@@ -359,7 +359,19 @@ static void Tick(HWND window)
         g_autoChecked = true;
         if (exclusive && IsDebuggerPresent())
         {
+            OutputDebugString("debugger present, enabling windowed mode...\n");
+
             ToggleWindowedMode();
+            const int debugWidth = 1600;
+            const int debugHeight = 900;
+
+            ApplySize(debugWidth, debugHeight);
+
+            RECT rect = {0, 0, debugWidth, debugHeight};
+            AdjustWindowRect(&rect, g_style, FALSE);
+
+            SetWindowPos(window, nullptr, 0, 0, rect.right - rect.left, rect.bottom - rect.top, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+
             return;
         }
     }

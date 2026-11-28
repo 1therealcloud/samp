@@ -917,6 +917,11 @@ BOOL __cdecl CustomModelFetchUrl(CustomModelWorker* worker, const char* proxy)
     curl_easy_setopt(curl, CURLOPT_REDIR_PROTOCOLS, (long)(CURLPROTO_HTTP | CURLPROTO_HTTPS));
     if (proxy && strlen(proxy))
         curl_easy_setopt(curl, (CURLoption)10004, proxy);
+
+    char buffer[290]; // url(257) + text + headroom
+    snprintf(buffer, sizeof(buffer), "CustomModels: fetching url: %s...\n", worker->url);
+    OutputDebugString(buffer);
+
     CURLcode result = curl_easy_perform(curl);
     if (result)
     {

@@ -19,6 +19,8 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 {
     if (reason == DLL_PROCESS_ATTACH)
     {
+        OutputDebugString("samp.dll attached\n");
+
         g_clientModule = module;
         Settings::Initialize();
         if (g_clientSettings.debug || g_clientSettings.online)
@@ -28,6 +30,9 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
             MH_Initialize();
 
             g_gameLoopAddress = (DWORD)ClientGameLoop;
+
+            OutputDebugString("Loading Archive\n");
+
             char archivePath[MAX_PATH];
             GetModuleFileNameA(g_clientModule, archivePath, MAX_PATH);
             int end = strlen(archivePath);
@@ -45,6 +50,7 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
             ArchiveInstallCursorHook();
             g_pGame = new CGame;
             _beginthread(ClientStartupThread, 0, 0);
+            OutputDebugString("SA:MP Inited\n");
         }
     }
     else if (reason == DLL_PROCESS_DETACH && (g_clientSettings.debug || g_clientSettings.online))
@@ -52,6 +58,8 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
         //ArchiveRemoveHooks();
         if (reserved == NULL)
         {
+            OutputDebugString("samp.dll detached\n");
+
             //MH_DisableHook(MH_ALL_HOOKS);
             //MH_RemoveHook(MH_ALL_HOOKS);
 

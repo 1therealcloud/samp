@@ -201,6 +201,11 @@ BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius
     memcpy(&g_audioStreamPosition.z, &z, 4);
     memcpy(&g_audioStreamRadius, &radius, 4);
     g_audioStreamSpatial = spatial;
+
+    char buffer[290]; // url(257) + text + headroom
+    snprintf(buffer, sizeof(buffer), "audioStream: fetching url: %s...\n", g_audioStreamUrl);
+    OutputDebugString(buffer);
+
     if (!g_pConfig->GetIntValue(g_audioStreamMessageOffKey))
         g_pChat->AddInfoMessage(g_audioStreamMessageFormat, g_audioStreamUrl);
     g_audioStreamStopRequested = 0;

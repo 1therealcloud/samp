@@ -236,6 +236,7 @@ __declspec(naked) void ClientGameLoop()
 
 void ClientRequestQuit()
 {
+    OutputDebugString("ClientRequestQuit called\n");
     if (g_pNetGame && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
         (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Disconnect(500, 0);
 
