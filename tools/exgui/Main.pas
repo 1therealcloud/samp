@@ -341,7 +341,8 @@ begin
 
   LinkName:= Path + String('\') + ShortcutName + '.lnk';
 
-  IPFile.Save(PWideChar(LinkName), false);
+  WStr:= LinkName;
+  IPFile.Save(PWideChar(WStr), false);
 end;
 
 function CompareHostName(a, b: Pointer): Integer;
@@ -468,6 +469,7 @@ begin
   if phe = nil then begin
     Result:= '';
     IPList.Values[HostName]:= '1';
+    WSACleanup;
     Exit;
   end;
   pPtr := PaPInAddr(phe^.h_addr_list);
@@ -536,8 +538,8 @@ begin
     Reg.OpenKey('SOFTWARE\SAMP', true);
     Reg.WriteString('gta_sa_exe', gta_sa_exe);
     Reg.CloseKey;
-    Reg.Free;
   end;
+  Reg.Free;
 end;
 
 // 0x000e3530
@@ -555,8 +557,8 @@ begin
     Reg.OpenKey('SOFTWARE\SAMP', true);
     Reg.WriteString('model_cache', model_cache);
     Reg.CloseKey;
-    Reg.Free;
   end;
+  Reg.Free;
 end;
 
 // 0x000e3674
@@ -916,6 +918,7 @@ var
   TopIndexes: Array[1..3] of Integer;
   TopIndexSaved: Integer;
 begin
+  TrackingChanges:= false;
   if QueryQueue.Count > 0 then begin
     lbServers.Items.BeginUpdate;
     TrackingChanges:= true;
@@ -950,6 +953,12 @@ begin
       smMode    : SortArray(Servers[0], 0, SizeOf(TServerInfo), 0, Length(Servers)-1, CompareMode);
       smMap     : SortArray(Servers[0], 0, SizeOf(TServerInfo), 0, Length(Servers)-1, CompareMap);
     end;
+    if (ActualIdx <> -1) and (Idx <> -1) then
+      for i:= 0 to Length(Servers) -1 do
+        if Servers[i].Address + ':' + IntToStr(Servers[i].Port) = OldServ then begin
+          Idx:= i;
+          break;
+        end;
   end;
 
   if Filtered then begin
@@ -1030,7 +1039,7 @@ begin
   end;
   NewServs.Free;
 
-  if Sorted then begin
+  if Sorted or (OldServ <> '') then begin
     for i:= 0 to lbServers.Count -1 do begin
       Idx:= StrToInt(lbServers.Items.Strings[i]);
       if Servers[Idx].Address + ':' + IntToStr(Servers[Idx].Port) = OldServ then begin
@@ -1339,9 +1348,10 @@ var
   Dummy: Boolean;
 begin
   Server:= GetClipBoardStr;
-  if (MasterFile <> 0) and (lbServers.ItemIndex <> -1) then begin
-    Server:= Servers[StrToIntDef(lbServers.Items.Strings[lbServers.ItemIndex], 0)].Address + ':' +
-              IntToStr(Servers[StrToIntDef(lbServers.Items.Strings[lbServers.ItemIndex], 0)].Port);
+  if MasterFile <> 0 then begin
+    if lbServers.ItemIndex <> -1 then
+      Server:= Servers[StrToIntDef(lbServers.Items.Strings[lbServers.ItemIndex], 0)].Address + ':' +
+                IntToStr(Servers[StrToIntDef(lbServers.Items.Strings[lbServers.ItemIndex], 0)].Port);
 
     tsServerLists.TabIndex:= 0;
     tsServerListsChange(tsServerLists, 0, Dummy);
@@ -1375,6 +1385,7 @@ begin
           SetLength(Servers, i);
           MessageDlg('This server is already on your list.', mtError, [mbOk], 0);
           Dupe:= True;
+          Break;
         end;
         if not Dupe then begin
           //QueryServerInfo(Server, true, true, false, false);
@@ -1707,17 +1718,19 @@ begin
         timeBeginPeriod(5);
         Servers[Idx].Ping:= timeGetTime - ping;
 
-        Value:= Servers[Idx].Ping;
-        if Value < 1 then Value:= 1;
-        i:= chSIPingChart.Series[0].AddY(Value, '', clBlue);
-        if i > 60 then begin
-          for j:= 1 to 61 do begin
-            chSIPingChart.Series[0].YValue[j-1]:= chSIPingChart.Series[0].YValue[j];
+        if (lbServers.ItemIndex <> -1) and (StrToIntDef(lbServers.Items.Strings[lbServers.ItemIndex], -1) = Idx) then begin
+          Value:= Servers[Idx].Ping;
+          if Value < 1 then Value:= 1;
+          i:= chSIPingChart.Series[0].AddY(Value, '', clBlue);
+          if i > 60 then begin
+            for j:= 1 to 61 do begin
+              chSIPingChart.Series[0].YValue[j-1]:= chSIPingChart.Series[0].YValue[j];
+            end;
+            chSIPingChart.Series[0].Delete(61);
           end;
-          chSIPingChart.Series[0].Delete(61);
-        end;
 
-        chSIPingChart.LeftAxis.Maximum:= chSIPingChart.Series[0].MaxYValue / 2 * 3;
+          chSIPingChart.LeftAxis.Maximum:= chSIPingChart.Series[0].MaxYValue / 2 * 3;
+        end;
 
         timeEndPeriod(5);
 
@@ -1976,6 +1989,7 @@ begin
     xTokenPriv.PrivilegeCount:= 1;
     xTokenPriv.Privileges[0].Attributes:= SE_PRIVILEGE_ENABLED;
     AdjustTokenPrivileges(hToken, False, xTokenPriv, 0, nil, iRetLen);
+    CloseHandle(hToken);
   End;
 end;
 const
@@ -2030,7 +2044,8 @@ begin
   CloseHandle(hThread);
   VirtualFreeEx(ProcInfo.hProcess, pLibRemote, MAX_PATH, MEM_RELEASE);
   ResumeThread(ProcInfo.hThread);
-  //CloseHandle(ProcInfo.hProcess);
+  CloseHandle(ProcInfo.hThread);
+  CloseHandle(ProcInfo.hProcess);
 end;
 
 // 0x000e98f8
@@ -2287,6 +2302,7 @@ begin
         mrOk: begin
           ServerConnect(ServAddr, ServPort, ServPass);
           Application.Terminate;
+          Exit;
         end;
         mrYes: begin
           {$IFNDEF DEBUG}
@@ -2312,6 +2328,7 @@ begin
       end;
       ServerConnect(ServAddr, ServPort, ServPass);
       Application.Terminate;
+      Exit;
     end;
   end;
   {$IFNDEF DEBUG}
@@ -2376,7 +2393,10 @@ end;
 // 0x000ead70
 procedure TfmMain.label_urlClick(Sender: TObject);
 begin
-  ShellExecute(0, 'open', PAnsiChar('http://' + (Sender as TLabel).Caption), '', '', SW_SHOWNORMAL);
+  if Pos('://', (Sender as TLabel).Caption) = 0 then
+    ShellExecute(0, 'open', PAnsiChar('http://' + (Sender as TLabel).Caption), '', '', SW_SHOWNORMAL)
+  else
+    ShellExecute(0, 'open', PAnsiChar((Sender as TLabel).Caption), '', '', SW_SHOWNORMAL);
 end;
 
 // 0x000eae20

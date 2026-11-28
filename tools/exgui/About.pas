@@ -214,7 +214,7 @@ begin
 
   Ticks:= timeGetTime;
   GameOver:= false;
-  BeginThread(nil, 0, @RenderTimer, nil, 0, RenderThread);
+  CloseHandle(BeginThread(nil, 0, @RenderTimer, nil, 0, RenderThread));
 end;
 
 // 0x000e12c4
@@ -224,11 +224,11 @@ begin
 
   GameOver:= true;
 
+  DeleteDC(hDC2);
+  ReleaseDC(fmAbout.Handle, hDC1);
   DeleteObject(hNormFont);
   DeleteObject(hBoldFont);
   DeleteObject(hBmp);
-  DeleteDC(hDC1);
-  DeleteDC(hDC2);
   FreeMem(Buf);
 
   LeaveCriticalSection(CritSect);

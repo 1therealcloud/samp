@@ -56,6 +56,7 @@ begin
   Idx:= StrToInt(fmMain.lbServers.Items.Strings[fmMain.lbServers.ItemIndex]);
   Servers[Idx].ServerPassword:= edServerPassword.Text;
   Servers[Idx].RconPassword:= edRconPassword.Text;
+  FavoritesChanged:= true;
   Close;
 end;
 
@@ -73,6 +74,7 @@ begin
   Idx:= StrToInt(fmMain.lbServers.Items.Strings[fmMain.lbServers.ItemIndex]);
   Servers[Idx].ServerPassword:= edServerPassword.Text;
   Servers[Idx].RconPassword:= edRconPassword.Text;
+  FavoritesChanged:= true;
   fmMain.ConnectClick(fmMain);
   Close;
 end;

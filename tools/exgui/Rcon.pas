@@ -43,7 +43,7 @@ end;
 
 procedure TfmRcon.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
-  Destroy;
+  Action:= caFree;
 end;
 
 procedure TfmRcon.edInputKeyPress(Sender: TObject; var Key: Char);

@@ -37,8 +37,8 @@ uses
 // 0x000cce34
 procedure TfmRconConfig.edHostKeyPress(Sender: TObject; var Key: Char);
 begin
-  if not (Key in ['0'..'9','a'..'z','A'..'Z','.',':'])
-    and (Key <> #8) and (Key <> #46) then
+  if not (Key in ['0'..'9','a'..'z','A'..'Z','.',':','-','_'])
+    and (Key >= #32) then
     Key:= #0;
 end;
 
