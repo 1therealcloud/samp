@@ -172,8 +172,6 @@ void GameHookUpdateSurfingAttachment();
 
 void GameHookGetContextPlayerSpeed();
 
-void GameHookSuppressWorldMarker();
-
 void GameHookPatchRenderCallback();
 
 void GameHookRenderCustomObjects();
@@ -563,10 +561,6 @@ extern DWORD g_hookAnimationContinueB;
 extern DWORD g_hookRenderObject;
 
 extern BYTE g_hookObjectRestore[5];
-
-extern DWORD g_hookMarker;
-
-extern DWORD g_hookMarkerArgument;
 
 extern DWORD g_hookSuppressAllMarkers;
 

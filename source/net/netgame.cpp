@@ -4,6 +4,7 @@
 #include "archive/ArchiveFS.h"
 #include "config.h"
 #include "game/aimstuff.h"
+#include "game/building_removal.h"
 #include "game/camera.h"
 #include "game/custommodels.h"
 #include "game/patches.h"
@@ -783,6 +784,7 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
 
 void CNetGame::ShutdownForRestart()
 {
+    GameRestoreBuildingRemovals();
     for (WORD id = 0; id < 1004; ++id)
     {
         CRemotePlayer* remote = pools->players->GetPlayer(id);

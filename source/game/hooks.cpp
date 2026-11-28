@@ -182,10 +182,6 @@ DWORD g_hookRenderObject;
 
 BYTE g_hookObjectRestore[5] = {0xe8, 0x3c, 0xff, 0xff, 0xff};
 
-DWORD g_hookMarker;
-
-DWORD g_hookMarkerArgument;
-
 DWORD g_hookSuppressAllMarkers;
 BYTE g_hookCameraHudPrepared;
 
@@ -627,6 +623,30 @@ void GameInstallHook(DWORD address, DWORD function, DWORD storage, const BYTE* j
     VirtualProtect((void*)address, size, oldProtect, &ignored);
 }
 
+static __declspec(naked) void* __cdecl GameOriginalLoadObjectInstance(const void*, const char*)
+{
+    __asm
+    {
+        push -1
+        push 0x83c931
+        mov eax, 0x538097
+        jmp eax
+    }
+}
+
+static void* __cdecl GameHookLoadObjectInstance(const void* instance, const char* name)
+{
+    void* entity = GameOriginalLoadObjectInstance(instance, name);
+    if (entity)
+    {
+        const float* position = (const float*)instance;
+        int model = *(const int*)((const BYTE*)instance + 0x1c);
+        if (GameShouldSuppressMarker(model, position[0], position[1], position[2]))
+            GameHideObjectEntity(entity);
+    }
+    return entity;
+}
+
 void GamePrepareHooks()
 {
     DWORD local_8;
@@ -824,7 +844,7 @@ void GameInstallHooks()
     *(BYTE*)0x00586c0a = 0xe8;
     *(DWORD*)0x00586c0b = (DWORD)GameHookGetContextPlayerSpeed - 0x586c0f;
     VirtualProtect((void*)0x00586c0a, 5, local_8, &local_4);
-    GameInstallHook(0x538090, (DWORD)GameHookSuppressWorldMarker, 0x538084, g_gameHookJump00151a3c, 7);
+    GameInstallHook(0x538090, (DWORD)GameHookLoadObjectInstance, 0x538084, g_gameHookJump00151a3c, 7);
     VirtualProtect((void*)0x00718599, 5, 0x40, &local_8);
     *(BYTE*)0x00718599 = 0xe8;
     *(DWORD*)0x0071859a = (DWORD)GameHookAdjustFontScale - 0x71859e;
@@ -1586,50 +1606,6 @@ __declspec(naked) void GameHookBlendPedAnimation()
         sub esp,0x14
         mov ecx,[esp+0x18]
         jmp dword ptr [g_hookAnimationContinueB]
-    }
-    // clang-format on
-}
-
-__declspec(naked) void GameHookSuppressWorldMarker()
-{
-    // clang-format off
-    __asm {
-        mov eax,[esp+4]
-        mov g_hookMarker,eax
-        mov eax,[esp+8]
-        mov g_hookMarkerArgument,eax
-        pushad
-        cmp g_hookMarker,0
-        je override_all
-        mov eax,g_hookMarker
-        mov ecx,[eax+8]
-        push ecx
-        mov edx,g_hookMarker
-        mov eax,[edx+4]
-        push eax
-        mov ecx,g_hookMarker
-        mov edx,[ecx]
-        push edx
-        mov eax,g_hookMarker
-        mov ecx,[eax+0x1c]
-        push ecx
-        call GameShouldSuppressMarker
-        add esp,16
-        test eax,eax
-        je override_all
-        mov edx,g_hookMarker
-        mov dword ptr [edx+0x1c],0x4b64
-    override_all:
-        cmp g_hookSuppressAllMarkers,0
-        je original
-        mov eax,g_hookMarker
-        mov dword ptr [eax+0x1c],0x4b64
-    original:
-        popad
-        push -1
-        push 0x83c931
-        mov eax,0x538097
-        jmp eax
     }
     // clang-format on
 }
