@@ -1267,7 +1267,7 @@ BOOL GameInitializeVersionPatches()
     memcpy((void*)0x866ccc, g_gameStartupTitle, 6);
     VirtualProtect((void*)0x745b87, 0x44, PAGE_EXECUTE_READWRITE, &oldProtect);
     memset((void*)0x745b87, 0x90, 0x44);
-    // GetBestRefreshRate (gta-reversed)
+    // patch resolution (// allow all screen aspect ratios)
     VirtualProtect((void*)0x7459e1, 2, PAGE_EXECUTE_READWRITE, &oldProtect);
     *(WORD*)0x7459e1 = 0x9090;
     // 60hz+ patch (GetBestRefreshRate (gta-reversed))

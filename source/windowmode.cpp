@@ -23,19 +23,19 @@ static const UINT_PTR g_timerId = 0x57D1;
 static const DWORD g_style = WS_OVERLAPPEDWINDOW | WS_VISIBLE;
 
 static bool g_enabled;
-static bool g_armed;                    // window is ours (windowed mode)
-static bool g_busy;                     // inside our own mode change, ignore WM_SIZE
-static bool g_resetting;                // inside IDirect3DDevice9::Reset (ours or rw's)
-static bool g_deviceCursorHidden;       // d3d cursor hidden by us while the mouse is over the frame / title bar
+static bool g_armed;              // window is ours (windowed mode)
+static bool g_busy;               // inside our own mode change, ignore WM_SIZE
+static bool g_resetting;          // inside IDirect3DDevice9::Reset (ours or rw's)
+static bool g_deviceCursorHidden; // d3d cursor hidden by us while the mouse is over the frame / title bar
 static BOOL g_deviceCursorWas;
-static bool g_freeCursor;               // after a resize: no grab until the next click in the client area
-static bool g_inDefProc;                // our own DefWindowProc for frame hit-tests, SetCursor is allowed there
-static bool g_sizeMove;                 // user is dragging / resizing
+static bool g_freeCursor; // after a resize: no grab until the next click in the client area
+static bool g_inDefProc;  // our own DefWindowProc for frame hit-tests, SetCursor is allowed there
+static bool g_sizeMove;   // user is dragging / resizing
 static bool g_clipped;
 static bool g_hasPlacement;
-static bool g_autoChecked;              // auto windowed mode is tried once
+static bool g_autoChecked; // auto windowed mode is tried once
 static int g_pendingWidth, g_pendingHeight;
-static D3DDISPLAYMODE g_savedMode;       // fullscreen mode to go back to on alt+enter
+static D3DDISPLAYMODE g_savedMode; // fullscreen mode to go back to on alt+enter
 static D3DPRESENT_PARAMETERS g_savedPresent;
 static bool g_hasSavedPresent, g_restorePresent;
 static WINDOWPLACEMENT g_placement;
