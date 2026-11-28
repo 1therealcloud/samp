@@ -13,3 +13,6 @@
 [submodule "third-party/minhook"]
 	path = third-party/minhook
 	url = https://github.com/TsudaKageyu/minhook.git
+[submodule "third-party/tracy"]
+	path = third-party/tracy
+	url = https://github.com/wolfpld/tracy.git
