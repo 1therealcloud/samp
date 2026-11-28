@@ -692,6 +692,325 @@ void GamePrepareHooks()
     return;
 }
 
+// CAnimBlendAssocGroup::CopyAnimation: an animation without a hierarchy crashes
+// the game, replace it with the closest valid one of the same group.
+static int __cdecl GameFixCopyAnimationId(BYTE* group, int animId)
+{
+    BYTE* associations = group ? *(BYTE**)(group + 4) : NULL;
+    if (!associations)
+        return animId;
+
+    int numAnimations = *(int*)(group + 8);
+    int idOffset = *(int*)(group + 12);
+    int useAnimId = animId - idOffset;
+
+    if (*(DWORD*)(associations + useAnimId * 0x14 + 0x10) == 0)
+    {
+        int newAnimId = useAnimId;
+        for (int i = 0; i < numAnimations; i++)
+        {
+            if (*(DWORD*)(associations + i * 0x14 + 0x10) && (abs(useAnimId - i) < abs(useAnimId - newAnimId) || newAnimId == useAnimId))
+                newAnimId = i;
+        }
+        useAnimId = newAnimId;
+    }
+    return useAnimId + idOffset;
+}
+
+// 0x5d9a6e: material without envmap plugin data in the vehicle render callback.
+static __declspec(naked) void GameHookGuardEnvMapMaterial()
+{
+    // clang-format off
+    __asm { mov eax,[esp+0x18]
+        test eax,eax
+        je cont
+        mov eax,dword ptr ds:[0x8d12cc]
+        mov ecx,[eax+esi]
+        test ecx,ecx
+        jne cont
+        xor ecx,ecx
+    cont:
+        push 0x5d9a74
+        ret }
+    // clang-format on
+}
+
+// 0x6b18b0: vehicle without colmodel, coldata or suspension lines.
+static __declspec(naked) void GameHookGuardVehicleSuspensionLines()
+{
+    // clang-format off
+    __asm { test eax,eax
+        je cont
+        mov eax,[eax+0x2c]
+        test eax,eax
+        je cont
+        mov ebx,[eax+0x10]
+        test ebx,ebx
+        je cont
+        mov cl,byte ptr [esi+0x429]
+        push 0x6b18b9
+        ret
+    cont:
+        push 0x6b3775
+        ret }
+    // clang-format on
+}
+
+// 0x5df949: ped model info without the data SetPedPositionInCar needs.
+// Goes through GameGetModelInfo because the model info table is relocated.
+static __declspec(naked) void GameHookGuardPedPositionInCarModel()
+{
+    // clang-format off
+    __asm { push eax
+        push ecx
+        push edx
+        push ecx
+        call GameGetModelInfo
+        mov edi,eax
+        pop edx
+        pop ecx
+        pop eax
+        test edi,edi
+        je cont
+        cmp dword ptr [edi+0x5c],0
+        je cont
+        push 0x5df950
+        ret
+    cont:
+        pop edi
+        push 0x5dfcc4
+        ret }
+    // clang-format on
+}
+
+// 0x4d1750: FrameUpdateCallBackSkinnedWithVelocityExtraction without anim data.
+static __declspec(naked) void GameHookGuardSkinnedAnimVelocity()
+{
+    // clang-format off
+    __asm { test ecx,ecx
+        je cont
+        mov eax,[ecx+0x10]
+        test eax,eax
+        push 0x4d1755
+        ret
+    cont:
+        push 0x4d1a44
+        ret }
+    // clang-format on
+}
+
+// 0x417bf8: CCollision::ProcessVerticalLine with a model without colmodel.
+static __declspec(naked) void GameHookGuardColModelVerticalLine()
+{
+    // clang-format off
+    __asm { test ecx,ecx
+        je cont
+        mov esi,[ecx+0x2c]
+        test esi,esi
+        push 0x417bfd
+        ret
+    cont:
+        push 0x417bff
+        ret }
+    // clang-format on
+}
+
+// 0x73485d: 2dfx atomic callback without the 2dfx plugin.
+static __declspec(naked) void GameHookGuard2dEffectPlugin()
+{
+    // clang-format off
+    __asm { test ecx,ecx
+        je cont
+        mov ecx,[edx+ecx]
+        test ecx,ecx
+        push 0x734862
+        ret
+    cont:
+        push 0x734871
+        ret }
+    // clang-format on
+}
+
+// 0x4d2c62: FrameUpdateCallBackSkinned without anim data.
+static __declspec(naked) void GameHookGuardSkinnedAnim()
+{
+    // clang-format off
+    __asm { test ecx,ecx
+        je cont
+        mov eax,[ecx+0x10]
+        test eax,eax
+        push 0x4d2c67
+        ret
+    cont:
+        push 0x4d2e03
+        ret }
+    // clang-format on
+}
+
+// 0x4d464e: invalid result of CAnimBlendAssocGroup::GetAnimation (0x4ce090).
+static __declspec(naked) void GameHookGuardAnimCacheRemoval()
+{
+    // clang-format off
+    __asm { cmp eax,0x2480
+        jb cont
+        mov al,byte ptr [eax+0xa]
+        shr al,5
+        push 0x4d4654
+        ret
+    cont:
+        push 0x4d4764
+        ret }
+    // clang-format on
+}
+
+// 0x4c7dad: GetWheelPosn for a vehicle without the wheel frame.
+static __declspec(naked) void GameHookGuardWheelFrame()
+{
+    // clang-format off
+    __asm { cmp ebp,0
+        je cont
+        mov edx,[ebp+0x40]
+        mov eax,[esp+0x10]
+        push 0x4c7db4
+        ret
+    cont:
+        mov edx,0
+        mov eax,[esp+0x10]
+        mov [eax],edx
+        mov [eax+4],edx
+        pop esi
+        mov [eax+8],edx
+        pop ebp
+        ret 0xc }
+    // clang-format on
+}
+
+// 0x648ee0: CTaskSimpleCarFallOut::FinishAnimFallOutCB with an already destroyed
+// task (the task destructor doesn't unregister the finish callback).
+static __declspec(naked) void GameHookGuardFallOutFinishTask()
+{
+    // clang-format off
+    __asm { mov eax,[esp+8]
+        test eax,eax
+        je skip
+        cmp dword ptr [eax],0x86efd0
+        jne skip
+        mov ecx,[eax+0x10]
+        push 0x648ee7
+        ret
+    skip:
+        ret }
+    // clang-format on
+}
+
+// 0x4cef08: CAnimBlendAssociation::Init with an invalid animation array.
+static __declspec(naked) void GameHookGuardAssociationInit()
+{
+    // clang-format off
+    __asm { mov edx,[edi+0xc]
+        cmp edx,0x480
+        jb altcode
+    lp1:
+        mov edx,[edi+0xc]
+        mov edx,[edx+eax*4]
+        mov ebx,[esi+0x10]
+        mov [ebx+ecx+0x10],edx
+        mov edx,[esi+0x10]
+        mov [edx+ecx+0x14],esi
+        movsx edx,word ptr [esi+0xc]
+        inc eax
+        add ecx,0x18
+        cmp eax,edx
+        jl lp1
+        push 0x4cef25
+        ret
+    altcode:
+        mov edx,0
+        mov ebx,[esi+0x10]
+        mov [ebx+ecx+0x10],edx
+        mov [ebx+ecx+0x14],edx
+        movsx edx,word ptr [esi+0xc]
+        inc eax
+        add ecx,0x18
+        cmp eax,edx
+        jl altcode
+        push 0x4cef25
+        ret }
+    // clang-format on
+}
+
+// 0x6e3d10: door index out of range.
+static __declspec(naked) void GameHookClampCarDoorIndex()
+{
+    // clang-format off
+    __asm { mov edx,[esp+8]
+        cmp edx,16
+        jb ok
+        mov edx,0
+        mov [esp+8],edx
+    ok:
+        mov edx,[esp+8]
+        lea eax,[edx+edx*2]
+        push 0x6e3d17
+        ret }
+    // clang-format on
+}
+
+// 0x646026: car door opening callback after the vehicle is gone.
+static __declspec(naked) void GameHookGuardOpenDoorFinishVehicle()
+{
+    // clang-format off
+    __asm { mov eax,[esi+0x10]
+        cmp eax,0
+        jz fix
+        lea eax,[esp+0x10]
+        push eax
+        push 0x64602b
+        ret
+    fix:
+        pop esi
+        pop ecx
+        ret }
+    // clang-format on
+}
+
+// 0x739fa0: CShotInfo::Update for a shot whose creator has no intelligence.
+static __declspec(naked) void GameHookGuardShotCreator()
+{
+    // clang-format off
+    __asm { cmp ebx,0x130
+        jz fix
+        mov edi,[ebx+ebp*4]
+        dec ebp
+        test edi,edi
+        push 0x739fa6
+        ret
+    fix:
+        mov edi,0
+        dec ebp
+        test edi,edi
+        push 0x739fa6
+        ret }
+    // clang-format on
+}
+
+// 0x4ce130: CAnimBlendAssocGroup::CopyAnimation, picks a valid animation id.
+static __declspec(naked) void GameHookSubstituteInvalidAnimId()
+{
+    // clang-format off
+    __asm { pushad
+        push [esp+32+4*1]
+        push ecx
+        call GameFixCopyAnimationId
+        add esp,4*2
+        mov [esp+32+4*1],eax
+        popad
+        mov eax,fs:0
+        push 0x4ce136
+        ret }
+    // clang-format on
+}
+
 void GameInstallHooks()
 {
     DWORD local_8;
@@ -943,6 +1262,66 @@ void GameInstallHooks()
     *(DWORD*)0x00872a74 = (DWORD)GameHookOverrideVehicleAudioState;
     VirtualProtect((void*)0x00872a74, 4, local_8, &local_4);
     GameInstallHook(0x5674e0, (DWORD)GameHookOverrideVerticalLineCollisionFlags, 0x5674db, g_gameHookJump00151a68, 6);
+    VirtualProtect((void*)0x005d9a6e, 5, 0x40, &local_8);
+    *(BYTE*)0x005d9a6e = 0xe9;
+    *(DWORD*)0x005d9a6f = (DWORD)GameHookGuardEnvMapMaterial - 0x5d9a73;
+    VirtualProtect((void*)0x005d9a6e, 5, local_8, &local_4);
+    VirtualProtect((void*)0x006b18b0, 5, 0x40, &local_8);
+    *(BYTE*)0x006b18b0 = 0xe9;
+    *(DWORD*)0x006b18b1 = (DWORD)GameHookGuardVehicleSuspensionLines - 0x6b18b5;
+    VirtualProtect((void*)0x006b18b0, 5, local_8, &local_4);
+    VirtualProtect((void*)0x005df949, 5, 0x40, &local_8);
+    *(BYTE*)0x005df949 = 0xe9;
+    *(DWORD*)0x005df94a = (DWORD)GameHookGuardPedPositionInCarModel - 0x5df94e;
+    VirtualProtect((void*)0x005df949, 5, local_8, &local_4);
+    VirtualProtect((void*)0x004d1750, 5, 0x40, &local_8);
+    *(BYTE*)0x004d1750 = 0xe9;
+    *(DWORD*)0x004d1751 = (DWORD)GameHookGuardSkinnedAnimVelocity - 0x4d1755;
+    VirtualProtect((void*)0x004d1750, 5, local_8, &local_4);
+    VirtualProtect((void*)0x00417bf8, 5, 0x40, &local_8);
+    *(BYTE*)0x00417bf8 = 0xe9;
+    *(DWORD*)0x00417bf9 = (DWORD)GameHookGuardColModelVerticalLine - 0x417bfd;
+    VirtualProtect((void*)0x00417bf8, 5, local_8, &local_4);
+    VirtualProtect((void*)0x0073485d, 5, 0x40, &local_8);
+    *(BYTE*)0x0073485d = 0xe9;
+    *(DWORD*)0x0073485e = (DWORD)GameHookGuard2dEffectPlugin - 0x734862;
+    VirtualProtect((void*)0x0073485d, 5, local_8, &local_4);
+    VirtualProtect((void*)0x004d2c62, 5, 0x40, &local_8);
+    *(BYTE*)0x004d2c62 = 0xe9;
+    *(DWORD*)0x004d2c63 = (DWORD)GameHookGuardSkinnedAnim - 0x4d2c67;
+    VirtualProtect((void*)0x004d2c62, 5, local_8, &local_4);
+    VirtualProtect((void*)0x004d464e, 5, 0x40, &local_8);
+    *(BYTE*)0x004d464e = 0xe9;
+    *(DWORD*)0x004d464f = (DWORD)GameHookGuardAnimCacheRemoval - 0x4d4653;
+    VirtualProtect((void*)0x004d464e, 5, local_8, &local_4);
+    VirtualProtect((void*)0x004c7dad, 5, 0x40, &local_8);
+    *(BYTE*)0x004c7dad = 0xe9;
+    *(DWORD*)0x004c7dae = (DWORD)GameHookGuardWheelFrame - 0x4c7db2;
+    VirtualProtect((void*)0x004c7dad, 5, local_8, &local_4);
+    VirtualProtect((void*)0x00648ee0, 5, 0x40, &local_8);
+    *(BYTE*)0x00648ee0 = 0xe9;
+    *(DWORD*)0x00648ee1 = (DWORD)GameHookGuardFallOutFinishTask - 0x648ee5;
+    VirtualProtect((void*)0x00648ee0, 5, local_8, &local_4);
+    VirtualProtect((void*)0x004cef08, 5, 0x40, &local_8);
+    *(BYTE*)0x004cef08 = 0xe9;
+    *(DWORD*)0x004cef09 = (DWORD)GameHookGuardAssociationInit - 0x4cef0d;
+    VirtualProtect((void*)0x004cef08, 5, local_8, &local_4);
+    VirtualProtect((void*)0x006e3d10, 5, 0x40, &local_8);
+    *(BYTE*)0x006e3d10 = 0xe9;
+    *(DWORD*)0x006e3d11 = (DWORD)GameHookClampCarDoorIndex - 0x6e3d15;
+    VirtualProtect((void*)0x006e3d10, 5, local_8, &local_4);
+    VirtualProtect((void*)0x00646026, 5, 0x40, &local_8);
+    *(BYTE*)0x00646026 = 0xe9;
+    *(DWORD*)0x00646027 = (DWORD)GameHookGuardOpenDoorFinishVehicle - 0x64602b;
+    VirtualProtect((void*)0x00646026, 5, local_8, &local_4);
+    VirtualProtect((void*)0x00739fa0, 5, 0x40, &local_8);
+    *(BYTE*)0x00739fa0 = 0xe9;
+    *(DWORD*)0x00739fa1 = (DWORD)GameHookGuardShotCreator - 0x739fa5;
+    VirtualProtect((void*)0x00739fa0, 5, local_8, &local_4);
+    VirtualProtect((void*)0x004ce130, 5, 0x40, &local_8);
+    *(BYTE*)0x004ce130 = 0xe9;
+    *(DWORD*)0x004ce131 = (DWORD)GameHookSubstituteInvalidAnimId - 0x4ce135;
+    VirtualProtect((void*)0x004ce130, 5, local_8, &local_4);
     return;
 }
 
