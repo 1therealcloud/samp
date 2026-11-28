@@ -4,7 +4,6 @@
 #include "net/localplayer.h"
 
 #include <stddef.h>
-#include <windows.h>
 
 struct CVector;
 class CMatrix;

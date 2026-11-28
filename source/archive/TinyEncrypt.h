@@ -7,8 +7,6 @@
 
 #pragma once
 
-#include <windows.h>
-
 #define TEA_KEY_SIZE 16
 
 class CTinyEncrypt

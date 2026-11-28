@@ -1,8 +1,6 @@
 #ifndef EVENTS_H
 #define EVENTS_H
 
-#include <windows.h>
-
 extern int g_scmEventRpcId;
 
 extern DWORD g_scmEventParameters[4];

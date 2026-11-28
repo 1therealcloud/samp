@@ -3,8 +3,6 @@
 
 #include "game/object.h"
 
-#include <windows.h>
-
 struct RPCParameters;
 class CObjectPool
 {

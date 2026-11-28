@@ -7,8 +7,6 @@
 
 #include "KeyPair.h"
 
-#include <wincrypt.h>
-
 #include <stdio.h>
 
 //------------------------------------

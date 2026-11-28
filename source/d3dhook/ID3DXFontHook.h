@@ -4,8 +4,6 @@
 
 #include <d3dx9.h>
 
-#include <windows.h>
-
 // Native vtable RVA 0x0011c438. No added destructor or reference count.
 class CFontWrapper : public ID3DXFont
 {

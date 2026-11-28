@@ -1,8 +1,6 @@
 #ifndef RENDERPANEL_H
 #define RENDERPANEL_H
 
-#include <windows.h>
-
 struct IDirect3DDevice9;
 class CDXUTDialog;
 class CRenderPanel

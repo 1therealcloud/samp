@@ -3,8 +3,6 @@
 
 #include "game/actor.h"
 
-#include <windows.h>
-
 #pragma pack(push, 1)
 // Packed native creation request; custom model is separate from constructor model.
 struct ActorCreateInfo

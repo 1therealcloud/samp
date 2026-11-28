@@ -1,8 +1,6 @@
 #ifndef PATCHES_H
 #define PATCHES_H
 
-#include <windows.h>
-
 void GameInstallVehicleDamageFilter();
 
 void GameInstallShotHooks();

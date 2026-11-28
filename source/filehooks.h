@@ -1,8 +1,6 @@
 #ifndef FILEHOOKS_H
 #define FILEHOOKS_H
 
-#include <windows.h>
-
 struct ArchiveFileRecord
 {
     HANDLE handle;

@@ -1,8 +1,6 @@
 #ifndef GANGZONEPOOL_H
 #define GANGZONEPOOL_H
 
-#include <windows.h>
-
 struct GangZone
 {
     float rectangle[4];

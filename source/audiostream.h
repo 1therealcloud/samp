@@ -1,8 +1,6 @@
 #ifndef AUDIOSTREAM_H
 #define AUDIOSTREAM_H
 
-#include <windows.h>
-
 struct CVector;
 
 class CAudioStream

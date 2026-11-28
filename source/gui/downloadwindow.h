@@ -1,8 +1,6 @@
 #ifndef DOWNLOADWINDOW_H
 #define DOWNLOADWINDOW_H
 
-#include <windows.h>
-
 struct IDirect3DDevice9;
 class CDXUTDialog;
 #pragma pack(push, 1)

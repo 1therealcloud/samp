@@ -1,8 +1,6 @@
 #ifndef OBJECTSELECTION_H
 #define OBJECTSELECTION_H
 
-#include <windows.h>
-
 #pragma pack(push, 1)
 class CObjectSelection
 {

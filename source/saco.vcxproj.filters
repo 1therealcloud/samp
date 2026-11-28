@@ -309,6 +309,7 @@
     <ClCompile Include="windowmode.cpp">
       <Filter>general</Filter>
     </ClCompile>
+    <ClCompile Include="stdafx.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="audiostream.h">
@@ -590,6 +591,7 @@
     <ClInclude Include="windowmode.h">
       <Filter>general</Filter>
     </ClInclude>
+    <ClInclude Include="stdafx.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="game\animation_names.inc">

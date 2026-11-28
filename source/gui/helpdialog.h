@@ -1,7 +1,6 @@
 #ifndef HELPDIALOG_H
 #define HELPDIALOG_H
 
-#include <windows.h>
 struct IDirect3DDevice9;
 class CHelpDialog
 {

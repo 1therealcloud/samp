@@ -1,8 +1,6 @@
 #ifndef KEYSTUFF_H
 #define KEYSTUFF_H
 
-#include <windows.h>
-
 struct KeyPad
 {
     WORD keys1[24], keys2[24];

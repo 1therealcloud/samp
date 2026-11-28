@@ -5,7 +5,6 @@
 #include <d3dx9.h>
 
 #include <stddef.h>
-#include <windows.h>
 
 class CDXUTDialog;
 class CDXUTEditBox;

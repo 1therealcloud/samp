@@ -2,7 +2,6 @@
 #define TASK_H
 
 #include <stddef.h>
-#include <windows.h>
 
 class CPed;
 struct CVector;

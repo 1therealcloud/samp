@@ -2,7 +2,6 @@
 #define TEXTDRAW_H
 
 #include <stddef.h>
-#include <windows.h>
 
 #pragma pack(push, 1)
 // Packed native transmit record; fields are transferred as raw bits by the constructor.

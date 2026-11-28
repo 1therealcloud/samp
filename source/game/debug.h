@@ -1,6 +1,6 @@
 #ifndef SAMP_GAME_DEBUG_H
 #define SAMP_GAME_DEBUG_H
-#include <windows.h>
+
 // Names follow the 0.2x task helper family; DL name lookup is disabled natively.
 // The unused task parameter follows that reference; DL consumes no argument.
 

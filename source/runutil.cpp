@@ -11,7 +11,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#include <windows.h>
 
 const char g_base64Alphabet[66] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
 

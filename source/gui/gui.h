@@ -29,7 +29,7 @@
 #include <d3dx9.h>
 
 #include <unknwn.h>
-#include <windows.h>
+
 class CDXUTDialog;
 class CDXUTControl;
 

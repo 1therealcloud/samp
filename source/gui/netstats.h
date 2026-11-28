@@ -2,7 +2,6 @@
 #define NETSTATS_H
 
 #include <stddef.h>
-#include <windows.h>
 
 struct IDirect3DDevice9;
 class CNetStats

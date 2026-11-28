@@ -1,8 +1,6 @@
 #ifndef HOOKS_H
 #define HOOKS_H
 
-#include <windows.h>
-
 class CPlayerPool;
 class CMatrix;
 struct CVector;

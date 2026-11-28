@@ -2,7 +2,6 @@
 #define ANIMATION_H
 
 #include <string.h>
-#include <windows.h>
 
 // limits come from the script engine string buffers (library 16, name 24)
 const size_t kAnimationLibraryMaxLength = 15;

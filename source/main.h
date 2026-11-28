@@ -7,7 +7,6 @@
 #include "game/game.h"
 
 #include <string>
-#include <windows.h>
 
 class CInput;
 class CChat;

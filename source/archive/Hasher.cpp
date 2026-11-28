@@ -7,8 +7,6 @@
 
 #include "Hasher.h"
 
-#include <wincrypt.h>
-
 //------------------------------------
 
 DWORD CHasher::ms_dwHashAlgorithm = CALG_SHA1;

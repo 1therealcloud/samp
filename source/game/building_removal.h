@@ -1,6 +1,5 @@
 #ifndef SAMP_GAME_BUILDING_REMOVAL_H
 #define SAMP_GAME_BUILDING_REMOVAL_H
-#include <windows.h>
 
 struct BuildingRemovalRecord
 {

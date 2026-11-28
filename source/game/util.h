@@ -5,7 +5,6 @@
 
 #include <d3d9.h>
 
-#include <windows.h>
 // GTA SA VA: 0x00c97c28; returns the current global, including an installed proxy.
 
 IDirect3DDevice9* GameGetCurrentD3DDevice();

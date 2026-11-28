@@ -4,7 +4,6 @@
 #include <d3dx9.h>
 
 #include <stddef.h>
-#include <windows.h>
 
 // Native green-underflow branch clears red and retains green; not generic saturation.
 

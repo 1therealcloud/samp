@@ -1,8 +1,6 @@
 #ifndef EXCEPTIONS_H
 #define EXCEPTIONS_H
 
-#include <windows.h>
-
 extern BYTE* g_clientCrashPedContext;
 
 extern WORD g_clientCrashLastRenderedObject;

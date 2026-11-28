@@ -4,7 +4,6 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <vector>
-#include <windows.h>
 
 #pragma pack(push, 1)
 struct CModelFileStream

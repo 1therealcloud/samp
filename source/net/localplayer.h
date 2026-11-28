@@ -7,7 +7,6 @@
 #include "synchronization.h"
 
 #include <stddef.h>
-#include <windows.h>
 
 class CPed;
 class CEntity;

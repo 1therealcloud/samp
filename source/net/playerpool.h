@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 #include <string>
-#include <windows.h>
 
 // Packed native pool; inclusive ID1004 accesses retain observed adjacent storage behavior.
 class CRemotePlayer;

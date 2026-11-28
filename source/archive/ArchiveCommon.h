@@ -9,8 +9,6 @@
 
 #include "Stream.h"
 
-#include <windows.h>
-
 // SAA_FILE_ID := {'S', 'A', 'M', 'P'} ignoring first 3 bits of each char
 //	first 3 bits are 010 anyhow :)
 #define SAA_FILE_ID 0x83433

@@ -1,7 +1,6 @@
 #ifndef SCRIPTING_H
 #define SCRIPTING_H
 
-#include <windows.h>
 // Initialize allocates and clears 224 bytes.
 struct CRunningScript
 {

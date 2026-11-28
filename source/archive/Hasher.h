@@ -9,8 +9,6 @@
 
 #include "CryptoContext.h"
 
-#include <windows.h>
-
 class CHasher
 {
 private:

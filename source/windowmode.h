@@ -3,8 +3,6 @@
 
 #include <d3d9.h>
 
-#include <windows.h>
-
 namespace WindowMode
 {
 void Install(HWND window);

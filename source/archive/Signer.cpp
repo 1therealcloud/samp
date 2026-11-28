@@ -7,8 +7,6 @@
 
 #include "Signer.h"
 
-#include <wincrypt.h>
-
 //------------------------------------
 
 CSigner::CSigner(void)

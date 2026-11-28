@@ -1,6 +1,5 @@
 #ifndef SAMP_RECOVERED_AIMSTUFF_H
 #define SAMP_RECOVERED_AIMSTUFF_H
-#include <windows.h>
 
 struct AimVector
 {

@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 #include <string>
-#include <windows.h>
 
 class CRemotePlayer;
 class CPlayerInfo

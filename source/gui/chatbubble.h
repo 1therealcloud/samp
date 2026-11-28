@@ -2,7 +2,6 @@
 #define CHATBUBBLE_H
 
 #include <stddef.h>
-#include <windows.h>
 
 struct ChatBubbleEntry
 {

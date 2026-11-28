@@ -4,7 +4,6 @@
 #include "game/scripting.h"
 
 #include <stddef.h>
-#include <windows.h>
 
 // Observed coordinator fields; the unused prefix remains opaque.
 class CVehiclePool;

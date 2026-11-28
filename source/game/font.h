@@ -1,8 +1,6 @@
 #ifndef FONT_H
 #define FONT_H
 
-#include <windows.h>
-
 void Font_PrintString(float x, float y, char* text);
 
 void Font_SetColor(DWORD color);

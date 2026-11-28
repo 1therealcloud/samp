@@ -1,7 +1,6 @@
 #ifndef SVRNETSTATS_H
 #define SVRNETSTATS_H
 
-#include <windows.h>
 struct IDirect3DDevice9;
 class CSrvNetStats
 {

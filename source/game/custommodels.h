@@ -2,7 +2,6 @@
 #define CUSTOMMODELS_H
 
 #include <stddef.h>
-#include <windows.h>
 
 #pragma pack(push, 1)
 struct CustomModelDownload

@@ -1,8 +1,6 @@
 #ifndef PICKUPPOOL_H
 #define PICKUPPOOL_H
 
-#include <windows.h>
-
 #pragma pack(push, 1)
 struct Pickup
 {

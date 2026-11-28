@@ -3,7 +3,6 @@
 
 #include <stddef.h>
 #include <string.h>
-#include <windows.h>
 
 // Five DWORDs passed to the collision adapter.
 struct GameEntityCollisionShape

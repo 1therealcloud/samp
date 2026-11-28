@@ -7,8 +7,6 @@
 
 #include "CryptoContext.h"
 
-#include <wincrypt.h>
-
 //------------------------------------
 
 DWORD CCryptoContext::ms_dwRefCount = 0;

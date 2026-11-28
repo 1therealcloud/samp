@@ -3,8 +3,6 @@
 
 #include "game/textdraw.h"
 
-#include <windows.h>
-
 struct RPCParameters;
 class CTextDrawPool
 {

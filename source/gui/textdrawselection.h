@@ -1,8 +1,6 @@
 #ifndef TEXTDRAWSELECTION_H
 #define TEXTDRAWSELECTION_H
 
-#include <windows.h>
-
 #pragma pack(push, 1)
 class CTextDrawSelection
 {
