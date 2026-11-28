@@ -126,19 +126,22 @@ DWORD CArchiveBuilder::HashString(PCHAR szString)
 
 PCHAR CArchiveBuilder::ExtractFileName(PCHAR szString)
 {
-	DWORD dwOffset = (DWORD)strlen(szString);
-	while((dwOffset > 0) && (szString[dwOffset] != '\\'))
-		dwOffset--;
-	if (dwOffset == 0)
-		return szString;
-	else
-		return szString+dwOffset+1;
+	// filelist may use either separator
+	PCHAR p = strrchr(szString, '\\');
+	PCHAR p2 = strrchr(szString, '/');
+	if (!p || (p2 && p2 > p))
+		p = p2;
+	return p ? p + 1 : szString;
 }
 
 //------------------------------------
 
 DWORD CArchiveBuilder::AddFile(PCHAR szFileName)
 {
+
+	// one slot is reserved for the invalid index, more files hang BuildEntryTable
+	if (m_vecEntries.size() + 1 >= m_dwNumEntries)
+		throw "Too many files for this archive.";
 
 	AB_ENTRY_MEMSTATE* pEntry = new AB_ENTRY_MEMSTATE();
 	
@@ -149,6 +152,12 @@ DWORD CArchiveBuilder::AddFile(PCHAR szFileName)
 	strncpy_s(pEntry->szFileName, szNameOnly, _TRUNCATE);
 	_strlwr_s(pEntry->szFileName);
 	pEntry->dwFileNameHash = HashString(pEntry->szFileName);
+
+	// same name (case-insensitive) or hash collision, client can only find one of them
+	for (size_t n = 0; n < m_vecEntries.size(); n++) {
+		if (m_vecEntries[n]->dwFileNameHash == pEntry->dwFileNameHash)
+			throw "Duplicate file name (or hash collision) in file list.";
+	}
 
 	FILE* fiFile;
 	fopen_s(&fiFile, szFileName, "rb");
@@ -162,8 +171,8 @@ DWORD CArchiveBuilder::AddFile(PCHAR szFileName)
 	
 	fseek(fiFile, 0, SEEK_SET);
 	
-	if (pEntry->dwFileSize > 16*1024*1024)
-		throw "Archive data file is greater than 16MB.";
+	if (pEntry->dwFileSize >= 16*1024*1024)
+		throw "Archive data file is 16MB or bigger.";
 
 	m_vecEntries.push_back(pEntry);
 
@@ -396,6 +405,8 @@ void CArchiveBuilder::WriteArchive(PCHAR szFileName)
         throw "pkey.bin not found.";
 
 	fopen_s(&fiArchive, szFileName, "w+b");
+	if (!fiArchive)
+		throw "Could not create archive file.";
 
 	pEntryTable = new SAA_ENTRY[m_dwNumEntries];
 

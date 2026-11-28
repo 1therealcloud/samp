@@ -32,9 +32,11 @@ void CSigner::SignHash(CHasher* pHasher)
         delete[] m_pbSignature;
 
     HCRYPTHASH hCryptHash = pHasher->GetContainer();
-    CryptSignHash(hCryptHash, AT_SIGNATURE, NULL, CRYPT_NOHASHOID, NULL, &m_dwLength);
+    if (!CryptSignHash(hCryptHash, AT_SIGNATURE, NULL, CRYPT_NOHASHOID, NULL, &m_dwLength))
+        throw "Failed to sign archive hash.";
     m_pbSignature = new BYTE[m_dwLength];
-    CryptSignHash(hCryptHash, AT_SIGNATURE, NULL, CRYPT_NOHASHOID, m_pbSignature, &m_dwLength);
+    if (!CryptSignHash(hCryptHash, AT_SIGNATURE, NULL, CRYPT_NOHASHOID, m_pbSignature, &m_dwLength))
+        throw "Failed to sign archive hash.";
 }
 
 //------------------------------------

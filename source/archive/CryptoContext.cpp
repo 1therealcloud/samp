@@ -57,6 +57,8 @@ HCRYPTPROV CCryptoContext::GetProvider()
 #ifdef ARCTOOL
 void CCryptoContext::GenerateRandom(DWORD dwLength, BYTE* pbBuffer)
 {
-    CryptGenRandom(m_hCryptProv, dwLength, pbBuffer);
+    // garbage in the table would silently break the archive
+    if (!CryptGenRandom(m_hCryptProv, dwLength, pbBuffer))
+        throw "CryptGenRandom failed.";
 }
 #endif

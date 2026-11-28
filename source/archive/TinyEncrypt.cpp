@@ -126,6 +126,8 @@ void CTinyEncrypt::LoadKey(PCHAR szFileName)
     FILE* fiKey;
 
     fopen_s(&fiKey, (CHAR*)szFileName, "rb");
+    if (!fiKey)
+        throw "Could not open TEA key file.";
     fread(m_pdwKey, 1, TEA_KEY_SIZE, fiKey);
     fclose(fiKey);
 }
@@ -137,6 +139,8 @@ void CTinyEncrypt::WriteKey(PCHAR szFileName)
     FILE* fiKey;
 
     fopen_s(&fiKey, (CHAR*)szFileName, "wb");
+    if (!fiKey)
+        throw "Could not write TEA key file.";
     fwrite(m_pdwKey, 1, TEA_KEY_SIZE, fiKey);
     fclose(fiKey);
 }
@@ -151,6 +155,8 @@ void CTinyEncrypt::WriteCHeaderFile(PSTR szFileName)
 
     // Generate the header file
     fopen_s(&fiHeader, szFileName, "wt");
+    if (!fiHeader)
+        throw "Could not write TEA key header.";
     fprintf(fiHeader, "//-----------------------------------------\n");
     fprintf(fiHeader, "// SAMP Archive 2 Tool - TEA Keys\n");
     fprintf(fiHeader, "//\n");

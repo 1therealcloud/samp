@@ -77,13 +77,12 @@ void CreateArchiveSingle(PCHAR szFile, PCHAR szArchive)
 // Helper for test routine
 PCHAR ExtractFileName(PCHAR szString)
 {
-	DWORD dwOffset = (DWORD)strlen(szString);
-	while((dwOffset > 0) && (szString[dwOffset] != '\\'))
-		dwOffset--;
-	if (dwOffset == 0)
-		return szString;
-	else
-		return szString+dwOffset+1;
+	// filelist may use either separator
+	PCHAR p = strrchr(szString, '\\');
+	PCHAR p2 = strrchr(szString, '/');
+	if (!p || (p2 && p2 > p))
+		p = p2;
+	return p ? p + 1 : szString;
 }
 
 // Test routine to see if the archive making works properly... 
@@ -94,7 +93,7 @@ void VerifyArchive(PCHAR szFileList, PCHAR szArchive)
 	CArchiveFS fs;
 
 	const DWORD BUFFER_SIZE = 1024;
-	BYTE* pbBuffer[BUFFER_SIZE];
+	BYTE pbBuffer[BUFFER_SIZE];
 
 	// Load the file list
 	FILE* fiList;
@@ -134,19 +133,15 @@ void VerifyArchive(PCHAR szFileList, PCHAR szArchive)
 
 				// Load the actual file and verify the data
 				fopen_s(&fiData, szToken, "rb");
+				if (!fiData)
+					throw "Could not open file for verification.";
 
 				if (dwFileSize == 0)
 					printf("  Warning: 0 byte file.\n");
 
 				for(DWORD i=0; i<dwFileSize; i+=BUFFER_SIZE)
 				{
-					DWORD dwReadBytes;
-					if ((i + BUFFER_SIZE) >= dwFileSize) {
-						// The last block, read using our real size
-						dwReadBytes = dwFileSize % BUFFER_SIZE;
-					} else {
-						dwReadBytes = BUFFER_SIZE;
-					}
+					DWORD dwReadBytes = (dwFileSize - i < BUFFER_SIZE) ? (dwFileSize - i) : BUFFER_SIZE;
 					dwReadBytes = (DWORD)fread(pbBuffer, 1, dwReadBytes, fiData);
 					if (memcmp(pbBuffer, pbFileData+i, dwReadBytes) != 0) {
 						throw "  Failed to verify file.\n";
@@ -174,7 +169,7 @@ void VerifyArchive(PCHAR szFileList, PCHAR szArchive)
 void VerifyArchiveSingle(PCHAR szFile, PCHAR szArchive)
 {
 	const DWORD BUFFER_SIZE = 1024;
-	BYTE* pbBuffer[BUFFER_SIZE];
+	BYTE pbBuffer[BUFFER_SIZE];
 
 	CArchiveFS fs(4, 0);
 
@@ -197,19 +192,15 @@ void VerifyArchiveSingle(PCHAR szFile, PCHAR szArchive)
 
 		// Load the actual file and verify the data
 		fopen_s(&fiData, szFile, "rb");
+		if (!fiData)
+			throw "Could not open file for verification.";
 
 		if (dwFileSize == 0)
 			printf("  Warning: 0 byte file.\n");
 
 		for(DWORD i=0; i<dwFileSize; i+=BUFFER_SIZE)
 		{
-			DWORD dwReadBytes;
-			if ((i + BUFFER_SIZE) >= dwFileSize) {
-				// The last block, read using our real size
-				dwReadBytes = dwFileSize % BUFFER_SIZE;
-			} else {
-				dwReadBytes = BUFFER_SIZE;
-			}
+			DWORD dwReadBytes = (dwFileSize - i < BUFFER_SIZE) ? (dwFileSize - i) : BUFFER_SIZE;
 			dwReadBytes = (DWORD)fread(pbBuffer, 1, dwReadBytes, fiData);
 			if (memcmp(pbBuffer, pbFileData+i, dwReadBytes) != 0) {
 				throw "  Failed to verify file.\n";
@@ -265,7 +256,7 @@ void PrintUsage()
 	printf("  -gk\tGenerates a new set of TEA and RSA keys\n");
 }
 
-DWORD main(DWORD argc, CHAR** argv) 
+int main(int argc, char** argv) 
 {
 
 	PrintBanner();
@@ -310,8 +301,15 @@ DWORD main(DWORD argc, CHAR** argv)
 				printf("Error: %s\n", error);
 			}
 		} else if (strcmp(argv[1], "-gk")==0) {
-			GenerateKeys();
-			printf("Generated keys successfully.\n");
+			try
+			{
+				GenerateKeys();
+				printf("Generated keys successfully.\n");
+			}
+			catch (PCHAR error)
+			{
+				printf("Error: %s\n", error);
+			}
 		} else if (argc > 3 && strcmp(argv[1], "-sc")==0) {
 			// generate file
 			PCHAR szFile = argv[2];
@@ -344,4 +342,6 @@ DWORD main(DWORD argc, CHAR** argv)
 			PrintUsage();
 		}
 	}
+
+	return 0;
 }

@@ -45,7 +45,8 @@ void CKeyPair::GenerateKey()
 {
     // Generate a key pair
     HCRYPTPROV hCryptProv = m_pContext->GetProvider();
-    CryptGenKey(hCryptProv, AT_SIGNATURE, (ms_dwRSAKeySize << 16) | CRYPT_EXPORTABLE, &m_hCryptKey);
+    if (!CryptGenKey(hCryptProv, AT_SIGNATURE, (ms_dwRSAKeySize << 16) | CRYPT_EXPORTABLE, &m_hCryptKey))
+        throw "Failed to generate RSA key.";
 }
 
 //------------------------------------
@@ -58,6 +59,8 @@ void CKeyPair::LoadFromFile(PCHAR szFileName)
 
     // Load the private key from a file
     fopen_s(&fiKey, (CHAR*)szFileName, "rb");
+    if (!fiKey)
+        throw "Could not open private key file.";
     fread(&dwKeySize, sizeof(dwKeySize), 1, fiKey);
     pbKeyBlob = new BYTE[dwKeySize];
     fread(pbKeyBlob, 1, dwKeySize, fiKey);
@@ -65,10 +68,13 @@ void CKeyPair::LoadFromFile(PCHAR szFileName)
 
     // Load the key pair
     HCRYPTPROV hCryptProv = m_pContext->GetProvider();
-    CryptImportKey(hCryptProv, pbKeyBlob, dwKeySize, NULL, CRYPT_EXPORTABLE, &m_hCryptKey);
+    BOOL bImported = CryptImportKey(hCryptProv, pbKeyBlob, dwKeySize, NULL, CRYPT_EXPORTABLE, &m_hCryptKey);
 
     // Clean up memory
     delete[] pbKeyBlob;
+
+    if (!bImported)
+        throw "Failed to import private key.";
 }
 
 //------------------------------------
@@ -86,6 +92,8 @@ void CKeyPair::WriteToFile(PCHAR szFileName)
 
     // Write the private key to a file
     fopen_s(&fiKey, (CHAR*)szFileName, "wb");
+    if (!fiKey)
+        throw "Could not write private key file.";
     fwrite(&dwKeySize, sizeof(dwKeySize), 1, fiKey);
     fwrite(pbKeyBlob, 1, dwKeySize, fiKey);
     fclose(fiKey);
@@ -110,6 +118,8 @@ void CKeyPair::WriteCHeaderFile(PSTR szFileName)
 
     // Generate the header file
     fopen_s(&fiHeader, szFileName, "wt");
+    if (!fiHeader)
+        throw "Could not write public key header.";
     fprintf(fiHeader, "//-----------------------------------------\n");
     fprintf(fiHeader, "// SAMP Archive 2 Tool - Public Keys\n");
     fprintf(fiHeader, "//\n");
