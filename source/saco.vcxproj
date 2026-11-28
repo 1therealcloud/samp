@@ -66,7 +66,7 @@
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
       <OmitFramePointers>true</OmitFramePointers>
-      <AdditionalIncludeDirectories>.;..\third-party\RakNet\Include;..\third-party\bass;..\third-party\minhook\include;..\third-party\dxut;..\third-party\curl\include;..\third-party\zlib;..\third-party\lzma\C;..\third-party\ttmath\ttmath;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;..\third-party\RakNet\Include;..\third-party\bass;..\third-party\minhook\include;..\third-party\dxut;..\third-party\curl\include;..\third-party\zlib;..\third-party\lzma\C;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;NDEBUG;_WINDOWS;_USRDLL;STRSAFE_NO_DEPRECATE;STRSAFE_USE_SECURE_CRT=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <StringPooling>true</StringPooling>
       <ExceptionHandling>Sync</ExceptionHandling>
@@ -86,7 +86,7 @@
     </ClCompile>
     <Link>
       <AdditionalOptions>/MERGE:.pstate=.data %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalDependencies>RakNet.lib;zlib.lib;libcurl.lib;lzma.lib;libcmt.lib;libcpmt.lib;oldnames.lib;d3dx9.lib;user32.lib;comctl32.lib;advapi32.lib;kernel32.lib;gdi32.lib;wsock32.lib;winmm.lib;psapi.lib;bass.lib;ws2_32.lib;crypt32.lib;shell32.lib;imm32.lib;ole32.lib;oleaut32.lib;uuid.lib;secur32.lib;version.lib;usp10.lib;d3d9.lib;minhook.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)samp.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>$(SolutionDir)build\libraries\Release;$(SolutionDir)third-party\bass;$(SolutionDir)third-party\dxsdk\libraries;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -113,7 +113,7 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
-      <AdditionalIncludeDirectories>.;..\third-party\RakNet\Include;..\third-party\bass;..\third-party\minhook\include;..\third-party\dxut;..\third-party\curl\include;..\third-party\zlib;..\third-party\lzma\C;..\third-party\ttmath\ttmath;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>.;..\third-party\RakNet\Include;..\third-party\bass;..\third-party\minhook\include;..\third-party\dxut;..\third-party\curl\include;..\third-party\zlib;..\third-party\lzma\C;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;STRSAFE_NO_DEPRECATE;STRSAFE_USE_SECURE_CRT=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <MinimalRebuild>false</MinimalRebuild>
       <ExceptionHandling>Sync</ExceptionHandling>
@@ -131,7 +131,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>RakNet.lib;zlib.lib;libcurl.lib;lzma.lib;bass.lib;minhook.lib;oldnames.lib;kernel32.lib;psapi.lib;user32.lib;gdi32.lib;advapi32.lib;ws2_32.lib;winmm.lib;imm32.lib;comctl32.lib;ole32.lib;oleaut32.lib;uuid.lib;shell32.lib;crypt32.lib;secur32.lib;version.lib;usp10.lib;d3d9.lib;d3dx9.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
       <OutputFile>$(OutDir)samp.dll</OutputFile>
       <SuppressStartupBanner>true</SuppressStartupBanner>
       <AdditionalLibraryDirectories>$(SolutionDir)build\libraries\Debug;$(SolutionDir)third-party\bass;$(SolutionDir)third-party\dxsdk\libraries;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
@@ -441,6 +441,10 @@
     </ProjectReference>
     <ProjectReference Include="..\third-party\lzma.vcxproj">
       <Project>{837e2777-c65d-410d-bad7-10467548789b}</Project>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\third-party\minhook.vcxproj">
+      <Project>{0ae0ba9c-2a10-4ce8-a40e-069c1dd27ea5}</Project>
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
     <ProjectReference Include="..\third-party\RakNet.vcxproj">
