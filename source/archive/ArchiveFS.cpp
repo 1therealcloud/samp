@@ -190,6 +190,8 @@ void CArchiveFS::LoadEntries()
 
     delete[] pbSignature;
 
+    OutputDebugString(bVerified ? "ArchiveFS: RSA ok\n" : "ArchiveFS: RSA INVALID\n");
+
     // Set the obfuscation decoding mask based on the bVerified value
     m_dwObfsMask = -((INT)bVerified); // if its 1 (true), then 0xffffffff, else 0.
 

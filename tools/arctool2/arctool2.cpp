@@ -17,10 +17,11 @@
 
 #include "ArchiveBuilder.h"
 
-void CreateArchive(PCHAR szFileList, PCHAR szArchive) 
+void CreateArchive(PCHAR szFileList, PCHAR szArchive, BOOL bSigned = TRUE) 
 {
 	
 	CArchiveBuilder archiveBuilder;
+	archiveBuilder.SetSigned(bSigned);
 
 	// Load the file list
 	FILE* fiList;
@@ -54,7 +55,6 @@ void CreateArchive(PCHAR szFileList, PCHAR szArchive)
 
 	// Clean up
 	delete[] szFiles;
-
 }
 
 
@@ -258,6 +258,7 @@ void PrintUsage()
 {
 	printf("Usage:\n");
 	printf("  -c [filelist.txt] [samp.saa]\n  \tGenerates samp.saa from filelist.txt\n");
+	printf("  -cu [filelist.txt] [samp.saa]\n  \tSame as -c, but unsigned (no pkey.bin needed)\n");
 	printf("  -v [filelist.txt] [samp.saa]\n  \tVerifies samp.saa using filelist.txt\n");
 	printf("  -sc file.dat file.saa\n  \tGenerates single file SAA\n");
 	printf("  -sv file.dat file.saa\n  \tVerifies single file SAA\n");
@@ -272,7 +273,7 @@ DWORD main(DWORD argc, CHAR** argv)
 	if (argc == 1) {
 		PrintUsage();
 	} else {
-		if (strcmp(argv[1], "-c")==0) {
+		if (strcmp(argv[1], "-c")==0 || strcmp(argv[1], "-cu")==0) {
 			// generate file
 			PCHAR szFileList = "filelist.txt";
 			PCHAR szArchive = "samp.saa";
@@ -283,7 +284,7 @@ DWORD main(DWORD argc, CHAR** argv)
 			try 
 			{
 				printf("Creating archive...\n");
-				CreateArchive(szFileList, szArchive);
+				CreateArchive(szFileList, szArchive, strcmp(argv[1], "-cu") != 0);
 				printf("Archive generated successfully.\n");
 			} 
 			catch (PCHAR error)
@@ -343,10 +344,4 @@ DWORD main(DWORD argc, CHAR** argv)
 			PrintUsage();
 		}
 	}
-
-#ifdef _DEBUG
-	getchar();
-#endif
-
-
 }

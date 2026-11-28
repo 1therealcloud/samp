@@ -263,7 +263,9 @@ void CArchiveBuilder::BuildEntryTable(SAA_ENTRY *pEntryTable, DWORD dwInvalidInd
 	// Now obfuscate the non-hash part of all our entries
 	// XOR it with the hash for good measure.
 	for(DWORD i=0; i<m_dwNumEntries; i++) {
-		pEntryTable[i].dwDataBlock ^= pEntryTable[i].dwFileNameHash;
+		// client only undoes this xor if the signature verifies
+		if (m_bSigned)
+			pEntryTable[i].dwDataBlock ^= pEntryTable[i].dwFileNameHash;
 		pEntryTable[i].dwDataBlock = OBFUSCATE_DATA(pEntryTable[i].dwDataBlock);
 	}
 
@@ -347,7 +349,7 @@ void CArchiveBuilder::BuildEntryData(FILE *fiArchive)
 
 //------------------------------------
 
-void CArchiveBuilder::SignArchive(FILE *fiArchive, DWORD dwSignatureOffset, SAA_FILE_HEADER *pHeader) 
+void CArchiveBuilder::SignArchive(FILE *fiArchive, DWORD dwSignatureOffset, SAA_FILE_HEADER *pHeader)
 {
 
 	// Sign the archive file
@@ -382,11 +384,16 @@ void CArchiveBuilder::SignArchive(FILE *fiArchive, DWORD dwSignatureOffset, SAA_
 
 //------------------------------------
 
-void CArchiveBuilder::WriteArchive(PCHAR szFileName) 
+void CArchiveBuilder::WriteArchive(PCHAR szFileName)
 {
 	SAA_FILE_HEADER header;
 	SAA_ENTRY *pEntryTable;
 	FILE* fiArchive;
+
+	if (GetFileAttributesA("skey.bin") == INVALID_FILE_ATTRIBUTES)
+        throw "skey.bin not found.";
+    if (m_bSigned && GetFileAttributesA("pkey.bin") == INVALID_FILE_ATTRIBUTES)
+        throw "pkey.bin not found.";
 
 	fopen_s(&fiArchive, szFileName, "w+b");
 
@@ -411,7 +418,17 @@ void CArchiveBuilder::WriteArchive(PCHAR szFileName)
 
 	// 5. Sign the data (excluding the header)
 	fflush(fiArchive);
-	SignArchive(fiArchive, (DWORD)ftell(fiArchive), &header);
+	if (m_bSigned)
+		SignArchive(fiArchive, (DWORD)ftell(fiArchive), &header);
+	else
+	{
+		// garbage sig, client always reads 128 bytes from the end
+		BYTE fakeSig[128];
+		CCryptoContext ctx;
+		ctx.GenerateRandom(sizeof(fakeSig), fakeSig);
+		fwrite(fakeSig, 1, sizeof(fakeSig), fiArchive);
+		header.headerV2.dwSignSize = sizeof(fakeSig);
+	}
 
 	// 6. Finish the header and write it
 	header.XorV2Identifier();

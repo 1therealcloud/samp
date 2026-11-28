@@ -39,6 +39,7 @@ private:
 	DWORD m_dwNumEntries;
 	DWORD m_dwFDSize;
 	BOOL  m_bProperHeader;
+	BOOL  m_bSigned = TRUE;
 
 	EntryMemStateVector_t m_vecEntries;
 
@@ -58,5 +59,6 @@ public:
 	~CArchiveBuilder(void);
 
 	DWORD AddFile(PCHAR szFileName);
+	void SetSigned(BOOL bSigned) { m_bSigned = bSigned; }
 	void WriteArchive(PCHAR szFileName);
 };

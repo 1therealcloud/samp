@@ -1,7 +1,6 @@
 #include "filehooks.h"
 
 #include "archive/ArchiveFS.h"
-#include "filechecks.h"
 
 #include <MinHook.h>
 
@@ -79,16 +78,8 @@ static HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LP
 {
     DWORD index = g_pArchive->GetFileIndex(ArchiveFileNameOnly((char*)name));
     if (index != 0xffffffff)
-    {
-        HANDLE handle = ArchiveCreateRecord(index);
-        char fileName[MAX_PATH];
-        DWORD digest[5];
-        strncpy_s(fileName, ArchiveFileNameOnly((char*)name), _TRUNCATE);
-        ArchiveLowercaseName(fileName);
-        ArchiveComputeNameDigest(fileName, strlen(fileName), digest);
-        ArchivePublishNameDigest(digest);
-        return handle;
-    }
+        return ArchiveCreateRecord(index);
+
     typedef HANDLE(WINAPI * Original)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
     return ((Original)g_archiveRealCreateFileA)(name, access, share, security, disposition, flags, templateFile);
 }

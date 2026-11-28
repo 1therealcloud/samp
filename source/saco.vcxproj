@@ -188,7 +188,6 @@
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="game\events.cpp" />
     <ClCompile Include="exceptions.cpp" />
-    <ClCompile Include="filechecks.cpp" />
     <ClCompile Include="filehooks.cpp" />
     <ClCompile Include="game\actor.cpp">
       <InlineFunctionExpansion Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">OnlyExplicitInline</InlineFunctionExpansion>
@@ -344,7 +343,6 @@
     <ClInclude Include="d3dhook\IDirect3DDevice9Hook.h" />
     <ClInclude Include="game\events.h" />
     <ClInclude Include="exceptions.h" />
-    <ClInclude Include="filechecks.h" />
     <ClInclude Include="filehooks.h" />
     <ClInclude Include="game\actor.h" />
     <ClInclude Include="game\aimstuff.h" />
@@ -417,6 +415,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <None Include="archive\keys\skey.bin" />
     <None Include="game\animation_names.inc" />
     <None Include="game\limit_values.inc" />
     <None Include="game\player_color_values.inc" />

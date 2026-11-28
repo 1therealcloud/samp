@@ -1,8 +1,8 @@
 #include "net/netgame.h"
 
+#include "SHA1.h"
 #include "archive/ArchiveFS.h"
 #include "config.h"
-#include "filechecks.h"
 #include "game/aimstuff.h"
 #include "game/camera.h"
 #include "game/custommodels.h"
@@ -213,55 +213,62 @@ void __cdecl NetDigestToHex(char* output, const BYTE* digest)
 
 void __cdecl NetGenerateGpci(char (&output)[101], const char* seed, DWORD factor)
 {
-    DWORD digest[5] = {0};
-    ArchiveComputeNameDigest(seed, (DWORD)strlen(seed), digest);
-    BYTE transformed[20];
-    memcpy(transformed, digest, 20);
-    for (int i = 0; i < 20; ++i)
+    CSHA1 sha1;
+    sha1.Update((BYTE*)seed, (DWORD)strlen(seed));
+    sha1.Final();
+    BYTE hashBytes[SHA1_LENGTH];
+    sha1.GetHash(hashBytes);
+
+    BYTE transformed[SHA1_LENGTH];
+    for (int index = 0; index < SHA1_LENGTH; ++index)
+        transformed[index] = hashBytes[(index & ~3) + 3 - (index & 3)];
+
+    for (int index = 0; index < SHA1_LENGTH; ++index)
     {
-        BYTE value = transformed[i], a = value & 3, b = (value >> 2) & 3, c = (value >> 4) & 3, d = value >> 6;
-        BYTE low = a > b ? (BYTE)((a << 2) | b) : (BYTE)((b << 2) | a);
-        BYTE high = c > d ? (BYTE)((c << 2) | d) : (BYTE)((d << 2) | c);
-        transformed[i] = (BYTE)((high << 4) | low);
+        BYTE value = transformed[index];
+        BYTE firstPair = value & 3, secondPair = (value >> 2) & 3, thirdPair = (value >> 4) & 3, fourthPair = value >> 6;
+        BYTE lowNibble = firstPair > secondPair ? (BYTE)((firstPair << 2) | secondPair) : (BYTE)((secondPair << 2) | firstPair);
+        BYTE highNibble = thirdPair > fourthPair ? (BYTE)((thirdPair << 2) | fourthPair) : (BYTE)((fourthPair << 2) | thirdPair);
+        transformed[index] = (BYTE)((highNibble << 4) | lowNibble);
     }
     if (!g_pNetGame)
         --factor;
 
     BYTE product[24] = {0};
     unsigned __int64 carry = 0;
-    for (int i = 19; i >= 0; --i)
+    for (int index = SHA1_LENGTH - 1; index >= 0; --index)
     {
-        unsigned __int64 current = (unsigned __int64)transformed[i] * factor + carry;
-        product[i + 4] = (BYTE)(current & 0xFF);
+        unsigned __int64 current = (unsigned __int64)transformed[index] * factor + carry;
+        product[index + 4] = (BYTE)(current & 0xFF);
         carry = current >> 8;
     }
-    for (int i = 3; i >= 0; --i)
+    for (int index = 3; index >= 0; --index)
     {
-        product[i] = (BYTE)(carry & 0xFF);
+        product[index] = (BYTE)(carry & 0xFF);
         carry >>= 8;
     }
 
     static const char hexDigits[] = "0123456789ABCDEF";
-    char* out = output;
+    char* outputCursor = output;
     bool started = false;
-    for (int i = 0; i < 24; ++i)
+    for (int index = 0; index < 24; ++index)
     {
-        BYTE high = (product[i] >> 4) & 0x0F;
-        BYTE low = product[i] & 0x0F;
-        if (started || high != 0)
+        BYTE highHalf = (product[index] >> 4) & 0x0F;
+        BYTE lowHalf = product[index] & 0x0F;
+        if (started || highHalf != 0)
         {
-            *out++ = hexDigits[high];
+            *outputCursor++ = hexDigits[highHalf];
             started = true;
         }
-        if (started || low != 0)
+        if (started || lowHalf != 0)
         {
-            *out++ = hexDigits[low];
+            *outputCursor++ = hexDigits[lowHalf];
             started = true;
         }
     }
     if (!started)
-        *out++ = '0';
-    *out = '\0';
+        *outputCursor++ = '0';
+    *outputCursor = '\0';
 }
 
 void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
@@ -271,30 +278,37 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
     CVector position = {1093.0f, -2036.0f, 90.0f}, rotation = {0, 0, 0}, target = {384.0f, -1557.0f, 20.0f};
     g_pGame->GetCamera()->Set(position, rotation);
     g_pGame->GetCamera()->PointAt(target, 2);
-    DWORD digest[5] = {0};
-    ArchiveComputeNameDigest(challenge, (DWORD)strlen(challenge), digest);
-    BYTE result[20];
-    memcpy(result, digest, 20);
+
+    CSHA1 sha1;
+    sha1.Update((BYTE*)challenge, (DWORD)strlen(challenge));
+    sha1.Final();
+    BYTE hashBytes[SHA1_LENGTH];
+    sha1.GetHash(hashBytes);
+
+    BYTE result[SHA1_LENGTH];
+    for (int index = 0; index < SHA1_LENGTH; ++index)
+        result[index] = hashBytes[(index & ~3) + 3 - (index & 3)];
+
     g_pGame->GetPlayerPed()->GetDistanceToCamera();
-    DWORD index = g_pArchive->GetFileIndex((DWORD)0xbaddea6b);
-    if (index != 0xffffffff)
+    DWORD fileIndex = g_pArchive->GetFileIndex((DWORD)0xbaddea6b);
+    if (fileIndex != 0xffffffff)
     {
-        BYTE* data = g_pArchive->GetFileData(index);
+        BYTE* data = g_pArchive->GetFileData(fileIndex);
         for (int group = 0; group < 4; ++group)
-            for (int i = group * 5; i < (group + 1) * 5; ++i)
+            for (int index = group * 5; index < (group + 1) * 5; ++index)
             {
-                BYTE value = result[i];
+                BYTE value = result[index];
                 BYTE key = group == 0 ? 0x2f : group == 1 ? 0x45 : group == 2 ? 0x6f : 0xdb;
-                for (int j = 0; j < 100; ++j)
-                    value = (BYTE)(data[j] ^ value ^ key);
-                result[i] = value;
+                for (int round = 0; round < 100; ++round)
+                    value = (BYTE)(data[round] ^ value ^ key);
+                result[index] = value;
             }
         // GTA SA virtual address: 0x004d3aa0; native changes protection and leaves it changed.
         UnFuck((void*)0x4d3aa0, 20);
         BYTE code[20];
         memcpy(code, (const void*)0x4d3aa0, 20);
-        for (int i = 0; i < 20; ++i)
-            result[i] ^= code[i];
+        for (int index = 0; index < 20; ++index)
+            result[index] ^= code[index];
     }
     NetDigestToHex(output, result);
 }

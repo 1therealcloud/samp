@@ -1,5 +1,8 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
+
+source/archive/keys/*.bin binary
+
 /third-party/bass/** -text
 /third-party/detours/** -text
 /third-party/dxut/** -text
