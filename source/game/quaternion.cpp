@@ -42,10 +42,7 @@ void GameQuaternionNormalize(GameQuaternion* quaternion)
     memcpy(&quaternion->x, &output.x, 12);
 }
 
-// Round the scale and selected products before assembling the basis.
-// Flags, padding and translation are untouched; zero input is not special-cased.
-
-void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matrix)
+void GameQuaternionToMatrix(const GameQuaternion* quaternion, CMatrix* matrix)
 {
     const double w = quaternion->w, x = quaternion->x, y = quaternion->y, z = quaternion->z;
     const volatile float scale = (float)(2.0 / (x * x + y * y + z * z + w * w));
@@ -65,15 +62,6 @@ void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matri
     matrix->at.x = (float)(wy + xz);
     matrix->at.y = (float)((double)yz - wx);
     matrix->at.z = (float)(1.0 - ((double)yy + xx));
-}
-
-// Native forwarding entry shares the cdecl argument frame with the body.
-
-__declspec(naked) void GameQuaternionToMatrix(const GameQuaternion* quaternion, CMatrix* matrix)
-{
-    // clang-format off
-    __asm { jmp GameQuaternionToMatrixBody }
-    // clang-format on
 }
 
 // Snapshot both inputs in D3DX x,y,z,w order before publishing the result.
@@ -120,10 +108,6 @@ void GameQuaternionToEuler(const GameQuaternion* quaternion, CVector* angles)
     angles->z = (float)atan2(2.0 * ((double)quaternion->z * quaternion->y + (double)quaternion->x * quaternion->w), (double)zz - ((double)yy + xx) + ww);
 }
 
-// Selected static CRT helper, not a recovered SA-MP implementation.
-
-extern "C" double __cdecl _copysign(double magnitude, double sign);
-
 // Native register/spill boundaries and unordered comparisons are observable.
 // Square-root terms are clamped with the original x87 status tests, then signs
 // are copied from the three antisymmetric differences by the selected CRT.
@@ -169,6 +153,14 @@ void GameQuaternionFromMatrixComponents(const CMatrix* matrix, GameQuaternion* o
 {
     GameMatrixComponentsToQuaternion(matrix->right.x, matrix->right.y, matrix->right.z, matrix->up.x, matrix->up.y, matrix->up.z, matrix->at.x, matrix->at.y, matrix->at.z, &out->w,
                                      &out->x, &out->y, &out->z);
+}
+
+// Separate identical native adapter, no implicit normalization.
+
+void GameQuaternionToMatrixComponents4F60(const GameQuaternion* quaternion, CMatrix* matrix)
+{
+    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
+                                     &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
 }
 
 // Inputs are snapshotted before output. Preserve the original near-opposite
@@ -253,20 +245,4 @@ void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, con
 float GameQuaternionLengthSquared(const GameQuaternion* quaternion)
 {
     return quaternion->x * quaternion->x + quaternion->y * quaternion->y + quaternion->z * quaternion->z + quaternion->w * quaternion->w;
-}
-
-// Separate identical native adapter; original distinct name is unresolved.
-
-void GameQuaternionFromMatrixComponents4DA0(const CMatrix* matrix, GameQuaternion* out)
-{
-    GameMatrixComponentsToQuaternion(matrix->right.x, matrix->right.y, matrix->right.z, matrix->up.x, matrix->up.y, matrix->up.z, matrix->at.x, matrix->at.y, matrix->at.z, &out->w,
-                                     &out->x, &out->y, &out->z);
-}
-
-// Separate identical native adapter, no implicit normalization.
-
-void GameQuaternionToMatrixComponents4F60(const GameQuaternion* quaternion, CMatrix* matrix)
-{
-    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
-                                     &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
 }

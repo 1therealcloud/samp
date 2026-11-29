@@ -11,9 +11,6 @@ void GameQuaternionFromMatrix(const CMatrix* matrix, GameQuaternion* out);
 void GameQuaternionNormalize(GameQuaternion* quaternion);
 // Writes the nine basis floats only; position and padding remain untouched.
 
-void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matrix);
-// Native forwarding entry.
-
 void GameQuaternionToMatrix(const GameQuaternion* quaternion, CMatrix* matrix);
 
 extern const float g_quaternionMatrixTwo;
@@ -61,7 +58,5 @@ void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, con
 // x squared plus y squared plus z squared then w squared.
 
 float GameQuaternionLengthSquared(const GameQuaternion* quaternion);
-
-void GameQuaternionFromMatrixComponents4DA0(const CMatrix* matrix, GameQuaternion* out);
 
 void GameQuaternionToMatrixComponents4F60(const GameQuaternion* quaternion, CMatrix* matrix);
