@@ -217,6 +217,57 @@ function EasyVertexColors(SourceDff: PChar; DayColor, NightColor: Cardinal;
   DestinationDff: PChar): Integer;
   cdecl; external 'kdff.dll' name 'EasyVertexColors';
 
+function GenerateColErrorText(ErrorCode: Integer): string;
+begin
+  case ErrorCode of
+    1: Result := 'could not load the dff file';
+    2: Result := 'could not read the geometry';
+    4: Result := 'could not generate the col (no vertices, more than 65535 faces or coordinates beyond +-256)';
+    5: Result := 'could not save the col file';
+  else
+    Result := 'unknown error';
+  end;
+end;
+
+function AppendColErrorText(ErrorCode: Integer): string;
+begin
+  case ErrorCode of
+    1: Result := 'could not load the dff file';
+    5: Result := 'could not save the dff file';
+    6: Result := 'dff already has a col';
+    7: Result := 'could not append the col file';
+  else
+    Result := 'unknown error';
+  end;
+end;
+
+function ImportNVCErrorText(ErrorCode: Integer): string;
+begin
+  case ErrorCode of
+    1: Result := 'could not load the source dff';
+    2: Result := 'could not load the night dff';
+    4: Result := 'could not read the geometry of the source dff';
+    5: Result := 'could not read the geometry of the night dff';
+    7: Result := 'could not rebuild the geometry';
+    8: Result := 'could not save the dff file';
+    9: Result := 'night dff has no vertex colors';
+  else
+    Result := 'unknown error';
+  end;
+end;
+
+function EasyColorsErrorText(ErrorCode: Integer): string;
+begin
+  case ErrorCode of
+    1: Result := 'could not load the dff file';
+    4: Result := 'could not read the geometry';
+    7: Result := 'could not rebuild the geometry';
+    8: Result := 'could not save the dff file';
+  else
+    Result := 'unknown error';
+  end;
+end;
+
 // 0x00072aec
 procedure TForm1.UpdateAllOpenSaveDialogsToFilePath(FilePath: string);
 begin
@@ -254,7 +305,8 @@ begin
       Memo1.Lines.Add('Saved dff with SA-MP col: ' + SaveDffFile.FileName);
     end
     else
-      Memo1.Lines.Add('Append col to dff error: ' + IntToStr(ErrorCode));
+      Memo1.Lines.Add('Append col to dff error: ' + IntToStr(ErrorCode) +
+        ' (' + AppendColErrorText(ErrorCode) + ')');
   end;
 end;
 
@@ -500,7 +552,8 @@ begin
         Edit1.Text := SaveDffFile.FileName;
       end
       else
-        Memo1.Lines.Add('Failed to import NVC: ' + IntToStr(ErrorCode));
+        Memo1.Lines.Add('Failed to import NVC: ' + IntToStr(ErrorCode) +
+          ' (' + ImportNVCErrorText(ErrorCode) + ')');
     end;
   end;
 end;
@@ -534,7 +587,8 @@ begin
       Edit1.Text := SaveDffFile.FileName;
     end
     else
-      Memo1.Lines.Add('Easy Colors Failed: ' + IntToStr(ErrorCode));
+      Memo1.Lines.Add('Easy Colors Failed: ' + IntToStr(ErrorCode) +
+        ' (' + EasyColorsErrorText(ErrorCode) + ')');
   end;
 end;
 
@@ -841,7 +895,8 @@ begin
     end
     else
     begin
-      Memo1.Lines.Add('Make Col error: ' + IntToStr(ErrorCode));
+      Memo1.Lines.Add('Make Col error: ' + IntToStr(ErrorCode) +
+        ' (' + GenerateColErrorText(ErrorCode) + ')');
       Edit2.Text := '';
     end;
   end;
