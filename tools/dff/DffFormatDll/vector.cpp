@@ -30,7 +30,13 @@ void Add(CVector* Result, const CVector* A, const CVector* B)
 
 void Normalize(CVector* Result, const CVector* Value)
 {
-    float Scale = 1.0f / static_cast<float>(sqrt(Value->z * Value->z + Value->y * Value->y + Value->x * Value->x));
+    float Length = static_cast<float>(sqrt(Value->z * Value->z + Value->y * Value->y + Value->x * Value->x));
+    if (Length == 0.0f)
+    {
+        Result->x = Result->y = Result->z = 0.0f;
+        return;
+    }
+    float Scale = 1.0f / Length;
     Result->x = Scale * Value->x;
     Result->y = Scale * Value->y;
     Result->z = Scale * Value->z;

@@ -3,6 +3,16 @@
 #include <stdlib.h>
 #include <string.h>
 
+static unsigned int GetUVSetCount(const CGeometry* Geometry)
+{
+    if (!(Geometry->Flags & 0x84))
+        return 0;
+    unsigned int Count = Geometry->Format & 0xff;
+    if (!Count)
+        Count = (Geometry->Flags & 0x80) ? 2 : 1;
+    return Count;
+}
+
 CGeometry::CGeometry() :
     Modified(false), Unknown01(false), Error(0), ErrorDetail(0), Flags(0), Format(0), TriangleCount(0), VertexCount(0), MorphCount(0), HasColors(false), HasNightColors(false),
     Colors(0), NightColors(0), UV(0), Triangles(0), Radius(0), HasVertices(0), HasNormals(0), Vertices(0), Normals(0), MaterialChunk(0), ExtensionChunk(0), MaterialCount(0),
@@ -150,10 +160,11 @@ bool CGeometry::Read(CMemoryStream* Stream, unsigned short Version)
     }
     if (Flags & 0x84)
     {
-        UV = static_cast<RwUV*>(calloc(VertexCount, 8));
-        if (!UV || Stream->Size - Stream->Position < VertexCount * 8)
+        unsigned int UVSize = VertexCount * 8 * GetUVSetCount(this);
+        UV = static_cast<RwUV*>(calloc(UVSize, 1));
+        if (!UV || Stream->Size - Stream->Position < UVSize)
             goto BadRead;
-        Stream->Read(UV, VertexCount * 8);
+        Stream->Read(UV, UVSize);
     }
     Triangles = static_cast<RwTriangle*>(calloc(TriangleCount, 8));
     if (!Triangles || Stream->Size - Stream->Position < TriangleCount * 8)
@@ -200,7 +211,7 @@ BadRead:
 bool CGeometry::ReadMaterials(CMemoryStream* Stream)
 {
     MaterialChunk = ReadChunk(Stream);
-    if (MaterialChunk->Header.Type != 8)
+    if (!MaterialChunk || MaterialChunk->Header.Type != 8)
     {
         if (!Error)
             Error = 0xabf3;
@@ -337,7 +348,7 @@ BadHeader:
 bool CGeometry::ReadExtensions(CMemoryStream* Stream)
 {
     ExtensionChunk = ReadChunk(Stream);
-    if (ExtensionChunk->Header.Type != 3)
+    if (!ExtensionChunk || ExtensionChunk->Header.Type != 3)
     {
         if (!Error)
             Error = 0xabf2;
@@ -390,6 +401,8 @@ bool CGeometry::ReadExtensions(CMemoryStream* Stream)
                     }
                     Data->Read(NightColors, VertexCount * 4);
                 }
+                else
+                    Data->Skip(Header.Size);
                 break;
             case 0x116:
             {
@@ -453,7 +466,7 @@ CRwChunk* CGeometry::WriteStruct()
     if ((Flags & 8) && HasColors)
         Chunk->Stream.Write(Colors, VertexCount * 4);
     if (Flags & 0x84)
-        Chunk->Stream.Write(UV, VertexCount * 8);
+        Chunk->Stream.Write(UV, VertexCount * 8 * GetUVSetCount(this));
     Chunk->Stream.Write(Triangles, TriangleCount * 8);
     Chunk->Stream.Write(&Center, 16);
     Chunk->Stream.Write(&HasVertices, 4);
@@ -500,7 +513,8 @@ bool CGeometry::ImportNightColors(const CGeometry* Source)
         NightColors = 0;
     }
     NightColors = static_cast<RwColor*>(calloc(VertexCount, 4));
-    memcpy(NightColors, Colors, VertexCount * 4);
+    if (Colors)
+        memcpy(NightColors, Colors, VertexCount * 4);
     int Count = static_cast<int>(Source->VertexCount);
     if (static_cast<int>(VertexCount) < Count)
         Count = VertexCount;

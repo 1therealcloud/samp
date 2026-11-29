@@ -105,6 +105,8 @@ int CClump::Load(const char* FileName)
         delete Root;
         Root = 0;
         Root = ReadChunk(&File);
+        if (!Root)
+            return 0;
     }
     if (Root->Header.Type == 0x10)
     {
@@ -115,10 +117,9 @@ int CClump::Load(const char* FileName)
             CRwChunk* Col = ReadChunk(&Extension->Stream);
             if (!Col)
                 return 1;
-            if (Col->Header.Type != 0x253f2ff)
-                return 1;
-            HasCol = true;
-            // The native reader retains this borrowed chunk allocation.
+            if (Col->Header.Type == 0x253f2ff)
+                HasCol = true;
+            delete Col;
             return 1;
         }
     }
@@ -130,7 +131,7 @@ int CClump::Load(const char* FileName)
 unsigned int CClump::Save(const char* FileName)
 {
     CMemoryStream Output;
-    if (!Root)
+    if (!Root || !Struct || !FrameList || !GeometryList || !Atomic || !Extension)
         return 0;
     Root->Header.Size = GeometryList->Header.Size + Extension->Header.Size + FrameList->Header.Size + Struct->Header.Size + 60 + Atomic->Header.Size;
     Output.Write(&Root->Header, 12);
@@ -230,7 +231,7 @@ bool CClump::ReadGeometry()
                         Error = Geometry->Error;
                     ErrorDetail = Geometry->ErrorDetail;
                     delete Geometry;
-                    // Native failure branch does not release the borrowed chunk.
+                    delete Chunk;
                     return false;
                 }
                 Geometries.Add(Geometry);

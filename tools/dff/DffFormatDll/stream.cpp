@@ -45,11 +45,10 @@ CMemoryStream::~CMemoryStream()
 
 unsigned int CMemoryStream::Skip(int Count)
 {
-    unsigned int Next = Position + Count;
-    if (Next < Size)
+    if (Count >= 0 && static_cast<unsigned int>(Count) < Size - Position)
     {
-        Position = Next;
-        return Next;
+        Position += Count;
+        return Position;
     }
     Position = Size;
     End = true;
@@ -143,8 +142,8 @@ unsigned int CMemoryStream::Load(const char* FileName)
     if (!File)
         return 0;
     OwnsData = true;
-    Data = static_cast<unsigned char*>(malloc(1));
-    Size = 1;
+    Data = 0;
+    Size = 0;
     unsigned char Buffer[2048];
     while (!feof(File))
     {
@@ -194,6 +193,9 @@ CRwChunk* ReadChunk(CMemoryStream* Stream)
     Value = 0;
     Stream->Read(&Value, 2);
     Chunk->Header.Version = static_cast<unsigned short>(Value);
+    unsigned int Remaining = Stream->Size - Stream->Position;
+    if (Chunk->Header.Size > Remaining)
+        Chunk->Header.Size = Remaining;
     Chunk->Stream.Size = Chunk->Header.Size;
     Chunk->Stream.Data = Stream->Data + Stream->Position;
     Chunk->Stream.Position = 0;

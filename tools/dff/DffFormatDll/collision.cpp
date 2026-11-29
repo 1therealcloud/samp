@@ -13,14 +13,20 @@ CColModel::CColModel() : Faces(0), FaceCount(0), Vertices(0), VertexCount(0), Gr
 
 CColModel::~CColModel()
 {
+    for (unsigned int i = 0; i < Spheres.Count; ++i)
+        free(Spheres.Get(i));
+    for (unsigned int i = 0; i < Boxes.Count; ++i)
+        free(Boxes.Get(i));
     Spheres.Resize(0);
     Boxes.Resize(0);
-    // Native destructor does not release face/vertex buffers or array payloads.
+    free(Faces);
+    free(Vertices);
 }
 
 bool CColModel::GenerateEmpty(const CGeometry* Geometry)
 {
     GetGeometryBounds(Geometry, &Header.Min, &Header.Max);
+    Header.Center = Geometry->Center;
     Header.Radius = Geometry->Radius;
     return true;
 }
@@ -28,8 +34,9 @@ bool CColModel::GenerateEmpty(const CGeometry* Geometry)
 bool CColModel::GenerateFaces(const CGeometry* Geometry)
 {
     GetGeometryBounds(Geometry, &Header.Min, &Header.Max);
+    Header.Center = Geometry->Center;
     Header.Radius = Geometry->Radius;
-    if (!Geometry->HasVertices)
+    if (!Geometry->HasVertices || Geometry->TriangleCount > 0xffff)
         return false;
     if (Faces)
     {
@@ -56,9 +63,14 @@ bool CColModel::GenerateFaces(const CGeometry* Geometry)
     for (unsigned int i = 0; i < Geometry->VertexCount; ++i)
     {
         // Native x87 product goes directly into CRT _ftol2 (truncate).
-        Vertices[i].x = static_cast<short>(static_cast<int>(Geometry->Vertices[i].x * 128.0f));
-        Vertices[i].y = static_cast<short>(static_cast<int>(Geometry->Vertices[i].y * 128.0f));
-        Vertices[i].z = static_cast<short>(static_cast<int>(Geometry->Vertices[i].z * 128.0f));
+        int x = static_cast<int>(Geometry->Vertices[i].x * 128.0f);
+        int y = static_cast<int>(Geometry->Vertices[i].y * 128.0f);
+        int z = static_cast<int>(Geometry->Vertices[i].z * 128.0f);
+        if (x < -32768 || x > 32767 || y < -32768 || y > 32767 || z < -32768 || z > 32767)
+            return false;
+        Vertices[i].x = static_cast<short>(x);
+        Vertices[i].y = static_cast<short>(y);
+        Vertices[i].z = static_cast<short>(z);
     }
     return true;
 }
@@ -66,6 +78,7 @@ bool CColModel::GenerateFaces(const CGeometry* Geometry)
 bool CColModel::GenerateBox(const CGeometry* Geometry)
 {
     GetGeometryBounds(Geometry, &Header.Min, &Header.Max);
+    Header.Center = Geometry->Center;
     Header.Radius = Geometry->Radius;
     ColBox* Box = static_cast<ColBox*>(calloc(1, sizeof(ColBox)));
     Box->Min = Header.Min;
@@ -135,7 +148,5 @@ bool CColModel::Save(const char* FileName, const char* ModelName)
     Output.Position = 0;
     Output.End = false;
     Output.Write(&Header, 0x78);
-    Output.Save(FileName);
-    // Original writer ignores the underlying file-save result.
-    return true;
+    return Output.Save(FileName) != 0;
 }

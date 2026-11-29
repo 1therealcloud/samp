@@ -20,7 +20,7 @@ int __cdecl GenerateColFromDff(const char* SourceDff, int Mode, const char* Dest
         OutputDebugStringA("[kdffdll:error:read] Could not load the dff file.\n");
         return 1;
     }
-    if (!Clump.ReadGeometry())
+    if (!Clump.ReadGeometry() || !Clump.Geometries.Get(0))
     {
         OutputDebugStringA("[kdffdll:error:read] Couldn't read the geometry.\n");
         return 2;
