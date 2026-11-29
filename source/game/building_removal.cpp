@@ -8,7 +8,6 @@
 #include <math.h>
 #include <string.h>
 
-
 struct BuildingRemovalRecord
 {
     int model;

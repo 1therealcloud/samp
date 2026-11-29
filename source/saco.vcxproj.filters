@@ -594,15 +594,6 @@
     <ClInclude Include="stdafx.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="game\animation_names.inc">
-      <Filter>game</Filter>
-    </None>
-    <None Include="game\limit_values.inc">
-      <Filter>game</Filter>
-    </None>
-    <None Include="game\player_color_values.inc">
-      <Filter>game</Filter>
-    </None>
     <None Include="archive\keys\skey.bin">
       <Filter>archive\keys</Filter>
     </None>

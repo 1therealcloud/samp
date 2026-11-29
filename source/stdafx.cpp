@@ -2,8 +2,6 @@
 
 #include "stdafx.h"
 
-
-
 // libs
 #pragma comment(lib, "bass.lib")
 
