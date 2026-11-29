@@ -792,7 +792,8 @@ procedure TForm1.Button3Click(Sender: TObject);
 var
   Mode, ErrorCode: Integer;
   Col: TColObject;
-  Stream: TFileStream;
+  Source, Output: TMemoryStream;
+  Magic: Cardinal;
 begin
   if SaveColFile.Execute then
   begin
@@ -806,13 +807,34 @@ begin
       if (Mode = 2) and chkMakeColOptimize.Checked then
       begin
         Memo1.Lines.Add('Performing col optimization');
+        Source := TMemoryStream.Create;
+        Output := TMemoryStream.Create;
         Col := TColObject.Create(nil);
-        Col.LoadFromFile(Edit2.Text);
-        Col.Optimize(True, True);
-        Stream := TFileStream.Create(Edit2.Text, fmCreate);
-        Col.Save(0, Stream, False);
-        Stream.Free;
-        // Native handler does not free the TColObject instance.
+        try
+          Source.LoadFromFile(Edit2.Text);
+          Magic := 0;
+          Source.Read(Magic, 4);
+          // loader silently ignores unknown data, leave the dll output alone then
+          if (Magic = $4C4C4F43) or (Magic = $324C4F43) or (Magic = $334C4F43) then
+          begin
+            Source.Position := 0;
+            Col.LoadFromStream(Source);
+            Col.Optimize(True, True);
+            Col.Save(0, Output, False);
+            // save writes nothing when the user declines its prompt
+            // (file is only touched once there is something to write)
+            if Output.Size > 0 then
+              Output.SaveToFile(Edit2.Text)
+            else
+              Memo1.Lines.Add('Col optimization cancelled, keeping unoptimized col');
+          end
+          else
+            Memo1.Lines.Add('Col optimization skipped: unexpected col header');
+        finally
+          Col.Free;
+          Output.Free;
+          Source.Free;
+        end;
       end;
       UpdateAllOpenSaveDialogsToFilePath(SaveColFile.FileName);
       Memo1.Lines.Add('Saved col: ' + Edit2.Text);

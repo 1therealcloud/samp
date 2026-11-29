@@ -60,10 +60,19 @@ var
   ImageSize: Integer;
   FourCC, MaskName: string;
   Pixels: Pointer;
+  HasS3TC: Boolean;
+
+  procedure Corrupt;
+  begin
+    raise Exception.CreateFmt('%s: corrupt texture data (texture %d)', [FileName, I]);
+  end;
+
 begin
   Loaded := False;
+  HasS3TC := GL_ARB_texture_compression and GL_EXT_texture_compression_s3tc and
+    Assigned(glCompressedTexImage2DARB);
   Stream.Position := 24;
-  Stream.Read(Count, 1);
+  if Stream.Read(Count, 1) < 1 then Corrupt;
   Stream.Position := 16;
   if Count > 200 then
     ShowMessage(Format('%s contains unusual number of textures: %d - please investigate.',
@@ -71,7 +80,7 @@ begin
   SetLength(Textures, Count);
   for I := 0 to Count - 1 do
   begin
-    Stream.Read(Header, $7c);
+    if Stream.Read(Header, $7c) < $7c then Corrupt;
     FillChar(Textures[I].Name, 32, 0);
     Move(Header.Name, Textures[I].Name, 32);
     glGenTextures(1, @Textures[I].TextureID);
@@ -82,58 +91,56 @@ begin
     if Header.Depth <> 0 then
     begin
       FourCC := Header.D3DFormat;
-      if Copy(FourCC, 0, 3) = 'DXT' then
+      if Header.MipMapCount = 0 then Header.MipMapCount := 1;
+      // palette comes before the first level, skip it or the stream gets out of sync
+      if Copy(FourCC, 0, 3) <> 'DXT' then
       begin
-        for Level := 0 to Header.MipMapCount - 1 do
+        if (Header.RasterFormat and $2000) <> 0 then
+          Stream.Seek(1024, soFromCurrent)
+        else if (Header.RasterFormat and $4000) <> 0 then
+          Stream.Seek(128, soFromCurrent);
+      end;
+      // always walk every level, even when the format can't be uploaded
+      for Level := 0 to Header.MipMapCount - 1 do
+      begin
+        if Stream.Read(ImageSize, 4) < 4 then Corrupt;
+        if (ImageSize < 0) or (Stream.Position + ImageSize > Stream.Size) then Corrupt;
+        if Level = 0 then
         begin
-          Stream.Read(ImageSize, 4);
-          if Level = 0 then
+          Pixels := Pointer(Cardinal(Stream.Memory) + Cardinal(Stream.Position));
+          if Copy(FourCC, 0, 3) = 'DXT' then
           begin
-            Pixels := Pointer(Cardinal(Stream.Memory) + Cardinal(Stream.Position));
-            case Header.D3DFormat[3] of
-              '1':
-                begin
-                  // Native @LStrFromArray stops at NUL, bounded by 32 bytes.
-                  MaskName := Header.Mask;
-                  if MaskName <> '' then
-                    glCompressedTexImage2DARB(GL_TEXTURE_2D, Level,
-                      GL_COMPRESSED_RGBA_S3TC_DXT1_EXT, Header.Width, Header.Height,
-                      0, ImageSize, Pixels)
-                  else
-                    glCompressedTexImage2DARB(GL_TEXTURE_2D, Level,
-                      GL_COMPRESSED_RGB_S3TC_DXT1_EXT, Header.Width, Header.Height,
-                      0, ImageSize, Pixels);
-                end;
-              '3': glCompressedTexImage2DARB(GL_TEXTURE_2D, Level,
-                GL_COMPRESSED_RGBA_S3TC_DXT3_EXT, Header.Width, Header.Height,
-                0, ImageSize, Pixels);
-            else
-              FourCC := Header.D3DFormat;
-              ShowMessage(FourCC);
-            end;
-          end;
-          Stream.Seek(ImageSize, soFromCurrent);
-        end;
-      end
-      else
-      begin
-        if Header.MipMapCount = 0 then Header.MipMapCount := 1;
-        if (Header.Depth = 32) or (Header.Depth = 24) then
-          for Level := 0 to Header.MipMapCount - 1 do
-          begin
-            Stream.Read(ImageSize, 4);
-            if Level = 0 then
-            begin
-              Pixels := Pointer(Cardinal(Stream.Memory) + Cardinal(Stream.Position));
-              if Header.Depth = 32 then
-                glTexImage2D(GL_TEXTURE_2D, Level, 4, Header.Width, Header.Height,
-                  0, GL_BGRA, GL_UNSIGNED_BYTE, Pixels)
+            if HasS3TC then
+              case Header.D3DFormat[3] of
+                '1':
+                  begin
+                    // Native @LStrFromArray stops at NUL, bounded by 32 bytes.
+                    MaskName := Header.Mask;
+                    if MaskName <> '' then
+                      glCompressedTexImage2DARB(GL_TEXTURE_2D, Level,
+                        GL_COMPRESSED_RGBA_S3TC_DXT1_EXT, Header.Width, Header.Height,
+                        0, ImageSize, Pixels)
+                    else
+                      glCompressedTexImage2DARB(GL_TEXTURE_2D, Level,
+                        GL_COMPRESSED_RGB_S3TC_DXT1_EXT, Header.Width, Header.Height,
+                        0, ImageSize, Pixels);
+                  end;
+                '3': glCompressedTexImage2DARB(GL_TEXTURE_2D, Level,
+                  GL_COMPRESSED_RGBA_S3TC_DXT3_EXT, Header.Width, Header.Height,
+                  0, ImageSize, Pixels);
               else
-                glTexImage2D(GL_TEXTURE_2D, Level, 3, Header.Width, Header.Height,
-                  0, GL_BGR, GL_UNSIGNED_BYTE, Pixels);
-            end;
-            Stream.Seek(ImageSize, soFromCurrent);
-          end;
+                FourCC := Header.D3DFormat;
+                ShowMessage(FourCC);
+              end;
+          end
+          else if Header.Depth = 32 then
+            glTexImage2D(GL_TEXTURE_2D, Level, 4, Header.Width, Header.Height,
+              0, GL_BGRA, GL_UNSIGNED_BYTE, Pixels)
+          else if Header.Depth = 24 then
+            glTexImage2D(GL_TEXTURE_2D, Level, 3, Header.Width, Header.Height,
+              0, GL_BGR, GL_UNSIGNED_BYTE, Pixels);
+        end;
+        Stream.Seek(ImageSize, soFromCurrent);
       end;
     end;
   end;

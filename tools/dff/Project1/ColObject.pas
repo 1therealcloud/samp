@@ -258,6 +258,11 @@ begin
     FaceCount[1] := 0;
     SetLength(FFaces[0], FaceCount[0]);
     for I := 0 to FaceCount[0] - 1 do FFaces[0][I] := ReadFace;
+    // col1 indices are not derived from the vertex count, validate them
+    for I := 0 to FaceCount[0] - 1 do
+      for J := 0 to 2 do
+        if FFaces[0][I].Indices[J] >= VertexCount[0] then
+          raise Exception.Create('Col: face vertex index out of range');
     for I := 0 to FaceCount[0] - 1 do CalculateFace(0, I, False);
     FChanged := True;
   end
@@ -564,6 +569,7 @@ var
   var K: Integer; Extent: Single;
   begin
     Extent := 0;
+    Node.Axis := 0;
     for K := 0 to 2 do
       if Extent < Node.Max[K] - Node.Min[K] then
       begin
@@ -578,14 +584,15 @@ var
   begin
     CenterBounds(Node);
     LongestAxis(Node);
-    if Node.Count < 51 then
+    Midpoint := (Node.Min[Node.Axis] + Node.Max[Node.Axis]) / 2;
+    // identical centers can't be split, recursing would never end
+    if (Node.Count < 51) or (Midpoint <= Node.Min[Node.Axis]) then
     begin
       Node.Low := nil;
       Node.High := nil;
     end
     else
     begin
-      Midpoint := (Node.Min[Node.Axis] + Node.Max[Node.Axis]) / 2;
       Node.Count := 0;
       Inc(GroupCount);
       New(Node.High);

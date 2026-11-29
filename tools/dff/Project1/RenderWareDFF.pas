@@ -312,6 +312,8 @@ begin
         Stream.Read(Count, 4);
         SetLength(Frames, Count);
         FFrameIndex := 0;
+        // count - 1 wraps for cardinal, so skip the empty list
+        if Count > 0 then
         for I := 0 to Count - 1 do
         begin
           for J := 0 to 2 do
@@ -432,7 +434,7 @@ procedure TDffLoader.ReadChunks(Stream: TStream; Parent: TDFFChunkHeader;
   ParentType, Depth: Integer);
 var
   Header: TDFFChunkHeader;
-  C, G, M, I, SavedPosition: Integer;
+  C, G, M, I, SavedPosition, ReadSize: Integer;
   ContinueReading: Boolean;
 begin
   ContinueReading := True;
@@ -473,16 +475,34 @@ begin
           SavedPosition := Integer(Stream.Position);
           Stream.Seek(4, soFromCurrent);
           G := Clumps[C].GeometryList.CurrentGeometry - 1;
-          M := Clumps[C].GeometryList.Geometries[G].MaterialList.CurrentMaterial - 1;
-          with Clumps[C].GeometryList.Geometries[G].MaterialList.Materials[M].Texture do
-            if Header.ChunkType = $120 then
-            begin
-              FillChar(PluginData, Header.DataSize, 0);
-              PluginSize := Header.DataSize;
-              Stream.Read(PluginData, Header.DataSize);
-            end
-            else
-              Stream.Read(ExtraData, Header.DataSize - 4);
+          if (G >= 0) and (G < Length(Clumps[C].GeometryList.Geometries)) then
+          begin
+            M := Clumps[C].GeometryList.Geometries[G].MaterialList.CurrentMaterial - 1;
+            if (M >= 0) and
+               (M < Length(Clumps[C].GeometryList.Geometries[G].MaterialList.Materials)) then
+              with Clumps[C].GeometryList.Geometries[G].MaterialList.Materials[M].Texture do
+                if Header.ChunkType = $120 then
+                begin
+                  // buffers are fixed size, clamp to them
+                  if Header.DataSize > Cardinal(SizeOf(PluginData)) then
+                    ReadSize := SizeOf(PluginData)
+                  else
+                    ReadSize := Header.DataSize;
+                  FillChar(PluginData, ReadSize, 0);
+                  PluginSize := ReadSize;
+                  Stream.Read(PluginData, ReadSize);
+                end
+                else
+                begin
+                  if Header.DataSize <= 4 then
+                    ReadSize := 0
+                  else if Header.DataSize - 4 > Cardinal(SizeOf(ExtraData)) then
+                    ReadSize := SizeOf(ExtraData)
+                  else
+                    ReadSize := Header.DataSize - 4;
+                  Stream.Read(ExtraData, ReadSize);
+                end;
+          end;
           Stream.Position := SavedPosition;
         end;
       $253f2fa:
@@ -795,13 +815,19 @@ begin
       Exit;
     end;
   end;
-  // The native bound here is the frame count, not the geometry count.
+  // native only checks the frame count here, geometry count is needed too
   if (GeometryIndex < Integer(Clumps[ClumpIndex].FrameList.Data.Count)) and
+     (GeometryIndex < Length(Clumps[ClumpIndex].GeometryList.Geometries)) and
      (GeometryIndex <> -1) then
   begin
     Geometry := @Clumps[ClumpIndex].GeometryList.Geometries[GeometryIndex];
     for SplitIndex := 0 to Integer(Geometry^.MaterialSplit.SplitCount) - 1 do
     begin
+      // bad material index in the file
+      if (Outline <> True) and
+         (Geometry^.MaterialSplit.Splits[SplitIndex].MaterialIndex >=
+          Cardinal(Length(Geometry^.MaterialList.Materials))) then
+        Continue;
       if Outline <> True then
       begin
         glDisable(GL_TEXTURE_2D);
