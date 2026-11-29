@@ -137,7 +137,7 @@ static bool Generate(const char* Dff, const char* Output, int Mode)
     CColModel Col;
     if (Clump.Load(Dff) < 1)
         printf("[error] Could not load the dff file: %s\n", Dff);
-    else if (!Clump.ReadGeometry())
+    else if (!Clump.ReadGeometry() || !Clump.Geometries.Get(0))
         printf("[error] Couldn't read the geometry for: %s\n", Dff);
     else
     {
@@ -150,7 +150,7 @@ static bool Generate(const char* Dff, const char* Output, int Mode)
         else
             Result = Col.GenerateFaces(Geometry);
         if (!Result)
-            printf("[error] Couldn't generate the col");
+            printf("[error] Couldn't generate the col\n");
         else if (!Col.Save(Output, "samp"))
             printf("[error] Could not save col to file: %s\n", Output);
         else
@@ -168,18 +168,28 @@ struct CommandLine
 
 static CommandLine Options;
 
-static void ReadQuoted(const char* Input, char* Output)
+template <size_t Size>
+static void ReadQuoted(const char*& Input, char (&Output)[Size])
 {
+    size_t Length = 0;
     while (*Input != '"')
         ++Input;
     ++Input;
     while (*Input && *Input != '"')
-        *Output++ = *Input++;
-    *Output = 0;
+    {
+        if (Length < Size - 1)
+            Output[Length++] = *Input;
+        ++Input;
+    }
+    if (*Input)
+        ++Input;
+    Output[Length] = 0;
 }
 
-static void ReadValue(const char* Input, char* Output)
+template <size_t Size>
+static void ReadValue(const char*& Input, char (&Output)[Size])
 {
+    size_t Length = 0;
     while (*Input == ' ')
         ++Input;
     if (*Input == '"')
@@ -187,20 +197,37 @@ static void ReadValue(const char* Input, char* Output)
         ReadQuoted(Input, Output);
         return;
     }
-    while (*Input && *Input != ' ' && *Input != '-' && *Input != '/')
-        *Output++ = *Input++;
-    *Output = 0;
+    while (*Input && *Input != ' ')
+    {
+        if (Length < Size - 1)
+            Output[Length++] = *Input;
+        ++Input;
+    }
+    Output[Length] = 0;
 }
 
 static void ParseCommandLine()
 {
     const char* Input = GetCommandLineA();
     memset(&Options, 0, sizeof(Options));
+    if (*Input == '"')
+    {
+        ++Input;
+        while (*Input && *Input != '"')
+            ++Input;
+        if (*Input)
+            ++Input;
+    }
+    else
+        while (*Input && *Input != ' ')
+            ++Input;
     while (*Input)
     {
         if (*Input == '-' || *Input == '/')
         {
             ++Input;
+            if (!*Input)
+                break;
             switch (*Input)
             {
                 case 'a':
@@ -217,18 +244,22 @@ static void ParseCommandLine()
                     break;
                 case 'c':
                 case 'n':
-                    ReadValue(++Input, Options.Other);
-                    break;
+                    ++Input;
+                    ReadValue(Input, Options.Other);
+                    continue;
                 case 'd':
-                    ReadValue(++Input, Options.Dff);
-                    break;
+                    ++Input;
+                    ReadValue(Input, Options.Dff);
+                    continue;
                 case 'o':
-                    ReadValue(++Input, Options.Output);
-                    break;
+                    ++Input;
+                    ReadValue(Input, Options.Output);
+                    continue;
                 case 'g':
                     Options.Mode = 4;
-                    ReadValue(++Input, Options.GenerationMode);
-                    break;
+                    ++Input;
+                    ReadValue(Input, Options.GenerationMode);
+                    continue;
             }
         }
         ++Input;
@@ -282,7 +313,7 @@ static void ProcessAll()
         while (FindNextFileA(Find, &Data));
         FindClose(Find);
     }
-    printf("[info] Processed %d files", Count);
+    printf("[info] Processed %d files\n", Count);
 }
 
 int main()
