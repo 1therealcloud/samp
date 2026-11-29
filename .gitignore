@@ -8,3 +8,7 @@ tools/dff/Project1/Project1.exe
 tools/dff/Project1/kdff.dll
 tools/exgui/samp.exe
 announce/announce
+/third-party/dxsdk/binaries
+*.user
+third-party/minhook/
+/.vs
