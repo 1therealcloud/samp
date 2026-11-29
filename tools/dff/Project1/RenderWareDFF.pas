@@ -879,7 +879,7 @@ begin
             else glDisableClientState(GL_COLOR_ARRAY);
         end;
         if Mode = 1 then
-          glColor4f(1.0 - 0.1 * Frac(0.1 * Integer(Application.Handle)), 0, 0, 1);
+          glColor4f(1.0 - 0.1 * Frac(0.1 * Integer(Application.Tag)), 0, 0, 1);
         if Mode = 2 then glColor4f(1, 1, 1, 1);
       end;
       if Geometry^.MaterialSplit.Flags = 0 then
