@@ -14,6 +14,9 @@ char g_clientCacheDirectory[261];
 char g_clientConfigFilename[520];
 char g_clientChatFilename[264];
 
+static BOOL g_configLoading;
+static BOOL g_configSaveDeferred;
+
 CConfig::CConfig(const char* file)
 {
     for (int i = 0; i < MAX_ENTRIES; ++i)
@@ -144,13 +147,18 @@ int CConfig::GetType(const char* text)
 {
     if (!text || !strlen(text))
         return VALUE_TYPE_NONE;
-    if (text[0] == '"' && text[strlen(text) - 1] == '"')
+    if (strlen(text) > 1 && text[0] == '"' && text[strlen(text) - 1] == '"')
         return VALUE_TYPE_STRING;
     return strchr(text, '.') ? VALUE_TYPE_FLOAT : VALUE_TYPE_INT;
 }
 
 BOOL CConfig::Save()
 {
+    if (g_configLoading)
+    {
+        g_configSaveDeferred = TRUE;
+        return TRUE;
+    }
     FILE* file = nullptr;
     fopen_s(&file, filename, "w");
     if (!file)
@@ -270,7 +278,8 @@ BOOL CConfig::Load()
     fopen_s(&file, filename, "r");
     if (!file)
         return FALSE;
-    char line[260], name[260], value[260];
+    g_configLoading = TRUE;
+    char line[260] = "", name[260], value[260];
     if (!feof(file))
     {
         do
@@ -308,13 +317,19 @@ BOOL CConfig::Load()
                 continue;
             value[valueLength] = 0;
             p = value + valueLength - 1;
-            while (*p == ' ' || *p == '\t' || *p == '\r')
+            while (p >= value && (*p == ' ' || *p == '\t' || *p == '\r'))
                 *p-- = 0;
             WriteRaw(name, value);
         }
         while (!feof(file));
     }
     fclose(file);
+    g_configLoading = FALSE;
+    if (g_configSaveDeferred)
+    {
+        g_configSaveDeferred = FALSE;
+        Save();
+    }
     return TRUE;
 }
 
@@ -379,7 +394,8 @@ void Settings::Initialize()
                     break;
             }
         }
-        ++line;
+        if (*line)
+            ++line;
     }
 }
 
