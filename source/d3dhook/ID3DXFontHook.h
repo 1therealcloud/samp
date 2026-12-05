@@ -70,10 +70,6 @@ int FontIsWideHexDigit(unsigned short);
 
 unsigned long FontParseWideColorTag(const wchar_t*);
 
-void FontNextAnsiGlyphColor();
-
 void FontNextGlyphColor();
-
-void InitializeFontDrawBuffers();
 
 #endif // ID3DXFONTHOOK_H

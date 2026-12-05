@@ -53,11 +53,6 @@ KeyPad* KeyStuff::GetInternalKeys()
     return g_keysInternal;
 }
 
-KeyPad* KeyStuff::GetLocalKeys()
-{
-    return &g_keysLocal;
-}
-
 KeyPad* KeyStuff::GetPlayerKeys(int player)
 {
     return &g_keysPlayers[player];
@@ -68,7 +63,3 @@ void KeyStuff::ResetKeys(int player)
     memset(&g_keysPlayers[player], 0, sizeof(KeyPad));
 }
 
-void KeyStuff::ResetInternalKeys()
-{
-    memset(g_keysInternal, 0, 96);
-}

@@ -16,26 +16,8 @@ extern const char g_base64Alphabet[66];
 
 extern const char* g_base64Encoding;
 
-int Util_strnicmp(const char* first, const char* second, size_t count);
-
 void Util_strupr(char* text);
 
-char* Util_stristr(const char* string, const char* pattern);
-
-void Util_Base64Encode(char* input, char* output);
-
-void Util_UrlUnencode(char* enc);
-
 char Util_toupper(char c);
-
-int Util_wildcmp(char* wild, char* string);
-
-char* Util_strrev(char* str);
-
-char* Util_itoa(int v, char* s, int r);
-
-void K_EncodeString(char* szInput, char* szOutput);
-
-char* K_DecodeString(unsigned char* szInput);
 
 #endif // RUNUTIL_H

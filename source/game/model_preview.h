@@ -12,19 +12,12 @@ public:
     CModelPreview();
 
     bool Reset();
-    // Descriptive native test-scene entry; uses the preview's existing render target.
-
-    void RenderTestScene(int model);
 
     void* RenderPed(int model, DWORD background, const CVector* rotation, float zoom);
 
     void* RenderVehicle(int model, DWORD background, const CVector* rotation, float zoom, int primary, int secondary);
 
-    void* RenderObjectEntity(int model, DWORD background, const CVector* rotation, float zoom);
-
     void* RenderObject(int model, DWORD background, const CVector* rotation, float zoom);
-
-    void Draw();
 };
 static_assert(sizeof(CModelPreview) == 28);
 

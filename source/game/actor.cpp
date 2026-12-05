@@ -25,13 +25,6 @@ const Scripting::OpcodeInfo g_actorConfigurationCommand = {0x446, "ii"};
 
 const Scripting::OpcodeInfo g_actorTaskFlagsCommand = {0x60b, "ii"};
 
-float CActor::GetHealth()
-{
-    if (!actorBackend)
-        return 0.0f;
-    return actorBackend->health;
-}
-
 void CActor::SetHealth(float health)
 {
     if (!actorBackend)
@@ -39,55 +32,6 @@ void CActor::SetHealth(float health)
     memcpy(&actorBackend->health, &health, 4);
     if (actorBackend->health <= 0.0f)
         Scripting::ProcessCommand(&g_actorKillCommand, m_nHandle);
-}
-
-float CActor::GetArmour()
-{
-    if (!actorBackend)
-        return 0.0f;
-    return actorBackend->armour;
-}
-
-void CActor::SetArmour(float armour)
-{
-    if (actorBackend)
-        memcpy(&actorBackend->armour, &armour, 4);
-}
-
-DWORD CActor::GetBackendFlags()
-{
-    if (!actorBackend)
-        return 0;
-    return actorBackend->flags;
-}
-
-void CActor::SetBackendFlags(DWORD flags)
-{
-    if (actorBackend)
-        actorBackend->flags = flags;
-}
-
-BOOL CActor::IsDead()
-{
-    return !actorBackend || !(actorBackend->health > 0.0f);
-}
-
-BYTE CActor::GetPedState()
-{
-    return *(BYTE*)&actorBackend->state530;
-}
-
-void CActor::SetPedState(BYTE value)
-{
-    if (actorBackend)
-        actorBackend->state530 = value;
-}
-
-DWORD CActor::IsInVehicle()
-{
-    if (!actorBackend)
-        return 0;
-    return (actorBackend->flags >> 8) & 1;
 }
 
 void CActor::SetInvulnerable(BYTE enabled)

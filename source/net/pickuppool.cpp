@@ -136,24 +136,3 @@ void CPickupPool::Process()
     }
 }
 
-void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner)
-{
-    if (count >= Capacity)
-        return;
-    int id = 0;
-    while (id < Capacity && handles[id])
-        ++id;
-    if (id == Capacity)
-        return;
-    pickups[id].model = model;
-    pickups[id].type = 4;
-    pickups[id].x = x;
-    pickups[id].y = y;
-    pickups[id].z = z;
-    handles[id] = g_pGame->CreateWeaponPickup(model, ammo, x, y, z);
-    weapons[id].enabled = 1;
-    weapons[id].owner = owner;
-    cooldown[id] = 0;
-    indices[id] = -1;
-    ++count;
-}

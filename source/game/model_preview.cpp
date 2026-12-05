@@ -68,36 +68,6 @@ bool CModelPreview::Reset()
     return false;
 }
 
-void CModelPreview::RenderTestScene(int model)
-{
-    CVector initialRotation = {0, 0, 0};
-    if (!g_pGame->IsStarted() || !camera)
-        return;
-    DWORD background = 0xff330033;
-    GameRwSetVisibilityCamera(camera);
-    GameRwClearCamera(camera, &background, 3);
-    GameRwBeginCameraUpdate(camera);
-    GameRwWorldAddLight(light);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    CVector position = {0, 0, 70.0f};
-    CObject* object = new CObject(model, position.x, position.y, position.z, initialRotation, 200.0f, 0, 0, 0);
-    object->Add();
-    object->Teleport(0.0f, 0.0f, 40.0f);
-    // GetMatrix deliberately leaves the four padding/flag words untouched.
-    CMatrix matrix;
-    object->GetMatrix(&matrix);
-    GameRotateRwMatrixOnAxis(&matrix, 0, 50.0f);
-    GameRotateRwMatrixOnAxis(&matrix, 2, -40.0f);
-    object->ApplyMatrix(matrix);
-    object->SetModelIndex(model);
-    object->RenderForModelPreview();
-    delete object;
-    GameRwEndCameraUpdate(camera);
-    GameRwWorldRemoveLight(light);
-}
-
 void* CModelPreview::RenderPed(int model, DWORD background, const CVector* rotation, float zoom)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
@@ -191,62 +161,6 @@ void* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* r
     return result;
 }
 
-void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVector* rotation, float zoom)
-{
-    CVector initialRotation = {0, 0, 0};
-    void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
-    void* result = GameRwCreateTexture(raster);
-    if (!raster || !result)
-        return 0;
-    if (model == 1373 || model == 3118 || model == 3552 || model == 3553)
-        model = 18631;
-    CVector initialPosition = {0, 0, 50.0f};
-    CObject* object = new CObject(model, initialPosition.x, initialPosition.y, initialPosition.z, initialRotation, 0, 0, 0, 0);
-    if (!object || !object->m_pGameEntity)
-        return result;
-    float distance = (g_previewObjectDistance - g_previewObjectRadiusScale * GameGetModelCollisionRadius(model)) * zoom;
-    CMatrix matrix;
-    memset(&matrix, 0, sizeof(matrix));
-    object->GetMatrix(&matrix);
-    if (model == 18631)
-        GameRotateRwMatrixOnAxis(&matrix, 2, 180.0f);
-    else
-    {
-        if (rotation->x != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 0, rotation->x);
-        if (rotation->y != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 1, rotation->y);
-        if (rotation->z != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 2, rotation->z);
-    }
-    object->ApplyMatrix(matrix);
-    CVector centre;
-    object->GetBoundCentre(&centre);
-    float height = g_previewHeight - (centre.z - g_previewHeight);
-    object->Teleport(-centre.x, distance, height);
-    BOOL changed = FALSE;
-    if (!object->GetRwObject())
-        changed = object->SetModelIndex(model);
-    GameRwSetCameraRasters(camera, raster, depthRaster);
-    GameRwSetVisibilityCamera(camera);
-    GameRwClearCamera(camera, &background, 3);
-    GameRwBeginCameraUpdate(camera);
-    GameRwWorldAddLight(light);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    ClientSetRenderState(14, 0);
-    if (object->GetRwObject())
-        object->RenderForModelPreview();
-    GameGetModelInfo(model);
-    GameRwEndCameraUpdate(camera);
-    GameRwWorldRemoveLight(light);
-    delete object;
-    if (changed && !GameGetModelReferenceCount(model))
-        g_pGame->ReleaseModel(model, 0);
-    return result;
-}
-
 void* CModelPreview::RenderObject(int model, DWORD background, const CVector* rotation, float zoom)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
@@ -308,16 +222,3 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     return result;
 }
 
-void CModelPreview::Draw()
-{
-    if (texture)
-    {
-        DWORD color = 0xffffffff;
-        TextDrawRect rect;
-        rect.left = 0;
-        rect.top = 0;
-        rect.right = 512;
-        rect.bottom = 512;
-        GameDrawTextDrawTexture(texture, &rect, &color);
-    }
-}

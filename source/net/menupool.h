@@ -15,10 +15,6 @@ class CMenuPool
     BYTE currentMenu, pendingClose;
 
 public:
-    // native accepts id 128 and reads past the pool, we return 0 for it
-
-    DWORD GetActiveState(BYTE id);
-
     void Process();
 
     char* GetTextPointer(const char* suffix);

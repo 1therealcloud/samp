@@ -260,32 +260,6 @@ static int ClientFindScreenshotFilename(std::string* path)
     return index;
 }
 
-static int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename)
-{
-    IDirect3DSurface9 *target = 0, *surface = 0;
-    POINT origin = {0, 0};
-    RECT rect;
-    ClientToScreen((*(HWND*)0x00c97c1c), &origin);
-    GetClientRect((*(HWND*)0x00c97c1c), &rect);
-    rect.left += origin.x;
-    rect.right += origin.x;
-    rect.top += origin.y;
-    rect.bottom += origin.y;
-    if (FAILED(device->GetRenderTarget(0, &target)))
-        return 1;
-    D3DSURFACE_DESC desc;
-    if (FAILED(target->GetDesc(&desc)))
-        return 2;
-    if (FAILED(device->CreateOffscreenPlainSurface(desc.Width, desc.Height, desc.Format, D3DPOOL_SYSTEMMEM, &surface, 0)))
-        return 3;
-    if (FAILED(device->GetRenderTargetData(target, surface)))
-        return 4;
-    D3DXSaveSurfaceToFileA(filename, D3DXIFF_PNG, surface, 0, &rect);
-    target->Release();
-    surface->Release();
-    return 0;
-}
-
 void ClientCaptureScreenshot()
 {
     g_renderScreenshotRequested = 0;
@@ -313,17 +287,6 @@ void ClientCaptureScreenshot()
     else
         g_pChat->AddDebugMessage(g_screenshotFailureMessage);
     // Original does not release surface and does not check create/save HRESULTs.
-}
-
-static void ClientRefreshWindowProcedure()
-{
-    HWND window = (*(HWND*)0x00c97c1c);
-    if (window)
-    {
-        g_clientPreviousWindowProcedure = (WNDPROC)GetWindowLongA(window, GWL_WNDPROC);
-        if (g_clientPreviousWindowProcedure != ClientWindowProcedure)
-            SetWindowLongA(window, GWL_WNDPROC, (LONG)ClientWindowProcedure);
-    }
 }
 
 BOOL ClientInstallWindowProcedure()

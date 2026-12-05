@@ -15,10 +15,6 @@ struct DeathWindowEntry
 class CDeathWindow
 {
 public:
-    // Raw initialization DWORD, without normalization.
-
-    BOOL AreAuxiliaryFontsInitialized();
-
     ~CDeathWindow();
 
     void CreateAuxiliaryFonts();

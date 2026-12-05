@@ -46,7 +46,6 @@ static_assert(offsetof(EntityBackendPrefix, speed) == 0x44);
 static_assert(offsetof(EntityBackendPrefix, turnSpeed) == 0x50);
 static_assert(sizeof(EntityBackendPrefix) == 0x5c);
 
-void GameChangeBackendEntityModel(void* entity, DWORD model);
 // Raw helper; no full object type or vtable meaning established.
 
 DWORD __stdcall GameReadBackendDword(const void* backend);
@@ -54,29 +53,6 @@ DWORD __stdcall GameReadBackendDword(const void* backend);
 class CEntity
 {
 public:
-    // Five history vectors occupy existing bytes04..3F; in-place shift order retained.
-
-    void SetAveragedSpeed(CVector speed);
-    // Native x87 sine/cosine; writes nine coefficients, preserving matrix padding/position.
-
-    void SetEulerRotation(float x, float y, float z);
-
-    // Descriptive raw flag names; invalid GTA backend vtable is excluded.
-    // Clearing bit40000 invokes virtual Add afterwards.
-
-    void SetStaticWaitingForCollision(BOOL enabled);
-
-    void DisableStreamingAndDeletion();
-    // Nonzero argument clears bit2000; zero sets it.
-
-    void SetSpeedApplicationEnabled(BOOL clear);
-
-    DWORD GetRwObjectWord38();
-
-    void GetRwMatrixAngles(float* x, float* y, float* z);
-
-    int GetModelAtomicCount();
-
     union
     {
         CVector m_aSpeedHistory[5];
@@ -122,10 +98,6 @@ public:
 
     void SetTurnSpeed(CVector speed);
 
-    void ApplyTurnSpeed();
-
-    float GetDistanceFromCentreOfMassToBaseOfModel();
-
     void GetBoundCentre(CVector* centre);
 
     int GetModelIndex();
@@ -135,20 +107,7 @@ public:
 
     float GetDistanceToCamera();
 
-    float GetDistanceToLocalPlayerNoHeight();
-
     void SetBackendHighFlag();
-
-    void ProcessControl();
-    // Additional native wrappers; original names/semantic argument types are unresolved.
-
-    void GetBackendBoundRect(DWORD argument);
-
-    void SetRenderClumpAlpha(DWORD argument);
-
-    void ApplyBackendTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
-
-    void AddVehicleAudioEvent(DWORD argument);
 
     void RenderForModelPreview();
 
@@ -207,10 +166,7 @@ extern const float g_entityEulerSign;
 extern const float g_entityBoundaryLift;
 
 extern const float g_entityUnavailableDistance;
-#endif
 
-#ifndef SAMP_ENTITY_COLLISION_H
-#define SAMP_ENTITY_COLLISION_H
 #include "game/util.h"
 typedef bool(__cdecl* GameEntityCollisionBackend)(const GameEntityCollisionShape*, const GameEntityCollisionShape*, void*);
 // Opaque native scratch span ends at saved-context RVA 002ABE5C.
@@ -242,18 +198,11 @@ struct GameCollisionSphere
     float radius;
 };
 
-BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollisionSphere* second);
-// Semantics unresolved; this is the observed pointer/zero backend adapter.
-
-BYTE GameHasCollisionLoaded(const void* data);
 // Raw native flag words are forwarded without bool normalization; result is AL.
 
 BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
                                DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
-#endif
 
-#ifndef SAMP_ENTITY_DETACH_H
-#define SAMP_ENTITY_DETACH_H
 // Shared original constants; definitions already maintained by chatbubble/object.
 
 extern const float g_chatBubbleHeightLift;
@@ -261,8 +210,5 @@ extern const float g_chatBubbleHeightLift;
 extern const float g_objectDegreesToRadians;
 
 extern const char g_entityDetachExceptionLabel[5];
-// Original owner/name unknown; ECX unused, two cdecl stack arguments.
-
-void __cdecl GameDetachBackendRwObject(void* entity, void* object);
 
 #endif // ENTITY_H

@@ -38,10 +38,6 @@ extern FARPROC g_scriptProcessOneCommand;
 extern int g_gameExceptionCount;
 
 int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, const char* warning);
-#endif
-
-#ifndef SAMP_PED_COMMANDS_H
-#define SAMP_PED_COMMANDS_H
 
 extern const Scripting::OpcodeInfo g_pedCommand087e;
 
@@ -154,10 +150,6 @@ extern const char g_pedDrinkAnimationM[15];
 extern const char g_pedDrinkAnimationF[15];
 
 extern const Scripting::OpcodeInfo g_pedDrunkShakeCommand;
-#endif
-
-#ifndef SAMP_WRAPPER_COMMANDS_H
-#define SAMP_WRAPPER_COMMANDS_H
 
 extern const Scripting::OpcodeInfo g_objectSetRotationCommand;
 

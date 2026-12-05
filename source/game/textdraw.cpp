@@ -241,17 +241,6 @@ void CTextDraw::PrepareModelPreview()
     }
 }
 
-RECT* CTextDraw::GetSelectableRect()
-{
-    return data.format.selectable && data.hasSelectableRect ? &data.selectableRect : 0;
-}
-
-void CTextDraw::SetHover(BYTE active, DWORD color)
-{
-    data.hovered = active;
-    data.hoverColor = color;
-}
-
 CTextDraw::~CTextDraw()
 {
     GameReleaseTextDrawTexture(data.format.textureSlot);

@@ -53,11 +53,6 @@ int g_objectEditRpc = 117;
 
 int g_objectEditAttachedRpc = 116;
 
-WORD CObjectEdit::GetObjectId()
-{
-    return objectId;
-}
-
 BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
 {
     BYTE* state = (BYTE*)this;

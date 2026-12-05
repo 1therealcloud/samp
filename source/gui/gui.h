@@ -141,8 +141,6 @@ void ClientDrawLabels();
 
 extern HWND g_gameInputCooperativeWindow;
 
-void GameReacquireInputDevice();
-
 void ClientInitializeDialogResources();
 
 #endif // GUI_H

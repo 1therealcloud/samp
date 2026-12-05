@@ -24,50 +24,20 @@ static_assert(sizeof(PedAccessoryState) == 52);
 class CPed : public CEntity
 {
 public:
-    PedBulletData* GetBulletData();
-
-    WORD GetCurrentWeaponTotalAmmo();
-
-    void ProcessCameraAimMarker();
-
     void ProcessVehicleHorn();
 
     void SetWeaponSkill(int skill, WORD value);
 
     void UpdateClumpAnimations(float timeStep, DWORD onScreen);
 
-    BYTE* GetControlFlags();
-    // Descriptive distance between mapped bone slots5 and6; result remains in ST0.
-
-    float GetArmBoneDistance();
-
     void SetBulletData(PedBulletData* data);
 
     void GiveWeapon(int weapon, int ammo);
 
-    void EnableGoggles();
-    // Returns the raw GTA hit entity; the output stays untouched on a miss.
-
-    void* GetAimHit(CVector* position);
-
-    void GetCameraAimRay(CVector* origin, CVector* target);
-
-    void* GetCameraAimHit(CVector* position);
     // Preserves native publication/clearing of shared firing context; always returns TRUE.
 
     BOOL FireWeapon();
 
-    void DrawBoneIds();
-
-    void DrawMappedBoneIds();
-
-    void DrawAnimationFrameIds();
-
-    void UpdateAndDrawBoneIds();
-
-    void ProcessAimMarker();
-
-    void ClearAimTarget();
     // Opaque task fields, not an established complete GTA animation-task class.
 
     DWORD PackAnimationTask(const void* task);
@@ -80,11 +50,6 @@ public:
 
     void ApplyPackedAnimation(DWORD packed);
 
-    int GetBoneId(int bone);
-    // Raw hierarchy field +0; higher-level flag meaning is not assumed.
-
-    DWORD GetBoneHierarchyFlags();
-
     void UpdateBoneMatrices();
     // Descriptive backend-name accessor, distinct from the global shopping subsection.
 
@@ -92,7 +57,6 @@ public:
 
     void SetBackendShoppingName(const char* name);
 
-    void GetAimOffsetMatrix(CMatrix* matrix);
     // Native always returns TRUE; invalid output/backend paths are not repaired.
 
     BOOL GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weaponOffsetOut);
@@ -110,12 +74,7 @@ public:
 
     BOOL HasJumpTask();
 
-    BOOL HasFightTask();
-
     BOOL HasFallAndGetUpTask();
-    // Raw backend +500 or wrapper +2e6 gate; existing field names retained.
-
-    BOOL HasAimTarget();
 
     void SetSecondaryPoseState(DWORD state);
 
@@ -130,29 +89,11 @@ public:
 
     void StopGangDrivebyTask();
 
-    void SetMoney(int amount);
-
     void CheckParachuteWeapon();
 
     BOOL HasNamedAnimationTask();
 
-    DWORD GetFightingStyle();
-
-    DWORD GetTransformedBonePosition(DWORD first, DWORD second);
-
     void ResetLocalControlWord();
-
-    void ApplyClumpAnimation(int mode, DWORD first, DWORD second, DWORD third);
-
-    int GetBoneCount();
-
-    CMatrix* GetBoneMatrices();
-
-    void SetBoneMatrixById(const CMatrix* matrix, int bone);
-
-    void SetBoneMatrix(const CMatrix* matrix, int bone);
-
-    float GetRootPoseFactor();
 
     void ProcessDancing();
 
@@ -162,31 +103,14 @@ public:
 
     BOOL EnablePassengerDrivebyMode();
 
-    void SetWalkStyle(const char* name);
-
     BOOL OpenParachute();
 
     void ProcessParachuteEvent(const char* name);
-
-    BOOL IsOnScreen();
-
-    void* GetContactEntity();
-
-    void* GetContactVehicle();
-
-    void SetCameraMode(BYTE mode);
-
-    void SetCameraExtZoomAndAspectRatio(float zoom, float aspect);
-
-    BYTE GetCameraMode();
 
     BOOL m_bUsingCellphone;
     BOOL m_accessoryOccupied[10];
     PedAccessoryState m_accessoryInfo[10];
     void* m_accessoryObjects[10];
-    // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
-
-    void* GetGtaActor();
     void* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
     BYTE m_nPlayerNumber;
@@ -235,17 +159,11 @@ public:
 
     const char* GetAnimationForDance(int move);
 
-    DWORD GetModelTable24();
-
     DWORD GetModelTable28();
 
     void* GetCurrentWeaponInfo();
 
-    float GetRotation();
-
     void StartDancing(int style);
-
-    BOOL IsPerformingAnimation(const char* name);
 
     void ApplyAnimation(const char* name, const char* library, float speed, DWORD loop, DWORD lockX, DWORD lockY, DWORD freeze, int time);
 
@@ -281,8 +199,6 @@ public:
 
     void SetAimZ(float value);
 
-    void HoldObject(DWORD object);
-
     void SetImmunities(DWORD bullet, DWORD fire, DWORD explosion, DWORD collision, DWORD melee);
 
     void HandsUp();
@@ -292,8 +208,6 @@ public:
     void ClearWeapons();
 
     DWORD GetBonePosition(int bone, CVector* position);
-
-    void RemoveWeaponModel(int weapon);
 
     BOOL CurrentWeaponHasAmmo();
 
@@ -319,8 +233,6 @@ public:
     void SetSpawnInfo(const CVector* position, float rotation);
 
     void LoadShoppingDataSubsection(const char* name);
-
-    void DeleteArrow();
 
     void EnableCellphone(BOOL enabled);
 
@@ -377,8 +289,6 @@ public:
     void SetArmour(float armour);
 
     void SetHealth(float health);
-
-    void ResetPointers();
 
     DWORD GetFlags();
 
@@ -452,8 +362,6 @@ extern const float g_pedDrunkShakeScale;
 
 extern const float g_pedDrunkSpeedThreshold;
 #endif
-
-BOOL __stdcall GameIsBackendOnScreen(void* backend);
 
 // Opaque player flag table; factory-selected slots are2..209.
 // Byte indices210..255 reach the verified adjacent gap/cache/ped storage.
@@ -538,20 +446,7 @@ extern void* g_pedFiringData;
 
 extern const char g_pedBoneIdFormat[3];
 
-BYTE* __stdcall GameGetPlayerControlFlags(BYTE player);
-
 int __stdcall GameGetWeaponModel(int weapon);
-
-void GameInitializePlayerPedTables();
-// Native has no bound check;210..255 reaches adjacent controller state.
-
-void* __stdcall GameGetPlayerPedUnchecked(BYTE player);
-
-void __stdcall GameSetPlayerControllerWords(BYTE player, DWORD first, DWORD second, DWORD third, DWORD fourth);
-
-BYTE __stdcall GameFindPlayerIndexByClump(void* clump);
-
-DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player);
 
 // Shared raw raster snapshot words (+14/+0C), retaining native table adjacency.
 

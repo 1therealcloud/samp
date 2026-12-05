@@ -19,8 +19,6 @@ void Font_SetFontStyle(int style);
 
 void Font_SetProportional(int proportional);
 
-void Font_SetRightJustifyWrap(float wrap);
-
 void Font_UseBox(int use, int unknown);
 
 void Font_UseBoxColor(DWORD color);

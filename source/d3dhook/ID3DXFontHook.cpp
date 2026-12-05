@@ -167,12 +167,6 @@ HRESULT STDMETHODCALLTYPE CFontWrapper::OnResetDevice()
     return font->OnResetDevice();
 }
 
-void InitializeFontDrawBuffers()
-{
-    g_fontOriginalText = (char*)calloc(1, 100001);
-    g_fontStrippedText = (char*)calloc(1, 100001);
-}
-
 void FontAnsiToWide(const char* text, wchar_t* output, int capacity)
 {
     memset(output, 0, capacity * sizeof(wchar_t));
@@ -197,31 +191,6 @@ unsigned long FontParseWideColorTag(const wchar_t* text)
         return wcstoul(digits, 0, 16);
     }
     return 0xffffffff;
-}
-
-void FontNextAnsiGlyphColor()
-{
-    char ch = g_fontOriginalText[g_fontGlyphCursor];
-    while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
-        ch = g_fontOriginalText[++g_fontGlyphCursor];
-    unsigned long color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
-    while (color != 0xffffffff)
-    {
-        g_fontGlyphColor = color | 0xff000000;
-        g_fontGlyphCursor += 8;
-        ch = g_fontOriginalText[g_fontGlyphCursor];
-        while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
-            ch = g_fontOriginalText[++g_fontGlyphCursor];
-        color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
-    }
-    if (g_fontOriginalText[g_fontGlyphCursor])
-    {
-        int length = mblen(g_fontOriginalText + g_fontGlyphCursor, MB_CUR_MAX);
-        if (length < 0)
-            ++g_fontGlyphCursor;
-        else
-            g_fontGlyphCursor += length;
-    }
 }
 
 void FontNextGlyphColor()

@@ -57,31 +57,6 @@ const float g_remoteAbsentDistance = 10000.0f;
 
 const char g_remoteCarJackedText[] = "~r~Car Jacked~w~!";
 
-void CRemotePlayer::ShowNameTag(BYTE show)
-{
-    m_state.showNameTag = show != 0;
-}
-
-float CRemotePlayer::GetReportedHealth()
-{
-    return m_state.reportedHealth;
-}
-
-float CRemotePlayer::GetReportedArmour()
-{
-    return m_state.reportedArmour;
-}
-
-void CRemotePlayer::SetTeam(BYTE team)
-{
-    m_state.team = team;
-}
-
-BYTE CRemotePlayer::GetTeam()
-{
-    return m_state.team;
-}
-
 void CRemotePlayer::UpdateUnoccupied(const void* data)
 {
     const UnoccupiedSyncData* sync = (const UnoccupiedSyncData*)data;
@@ -276,16 +251,6 @@ void CRemotePlayer::UpdateBullet(const void* data)
     }
     m_state.ped->SetBulletData(&bullet);
     m_state.ped->FireWeapon();
-}
-
-void CRemotePlayer::SetState(BYTE state)
-{
-    BYTE previous = m_state.playerState;
-    if (state != previous)
-    {
-        ChangeState(state, previous);
-        m_state.playerState = state;
-    }
 }
 
 void CRemotePlayer::Process()
@@ -590,14 +555,6 @@ BOOL CRemotePlayer::HasSurfingTarget()
     return id && id != 0xffff && id < 4100 ? TRUE : FALSE;
 }
 
-BOOL CRemotePlayer::SurfingOnObject()
-{
-    if (m_state.playerState != 17)
-        return FALSE;
-    WORD id = m_state.onfoot.surfingVehicle;
-    return id && id != 0xffff && id >= 2000 && id < 4100 ? TRUE : FALSE;
-}
-
 void CRemotePlayer::ProcessSpecialAction()
 {
     CPed* ped = m_state.ped;
@@ -701,45 +658,6 @@ void CRemotePlayer::UpdateOnfootSpeedAndPosition()
             const double difference = (double)(&target->x)[axis] - (&matrix.position.x)[axis];
             float& component = (&speed.x)[axis];
             component = (float)(difference * g_remoteOnfootCorrection + component);
-        }
-    m_state.ped->SetSpeed(speed);
-}
-
-void CRemotePlayer::UpdateOnfootXYSpeedAndPosition()
-{
-    CPed* ped = m_state.ped;
-    if (!ped)
-        return;
-    CMatrix matrix;
-    ped->GetMatrix(&matrix);
-    CVector* target = &m_state.onfootTargetPosition;
-    if (!m_state.ped->DoesExist())
-    {
-        matrix.position.x = target->x;
-        matrix.position.y = target->y;
-        m_state.ped->SetMatrix(matrix);
-        return;
-    }
-    volatile float* delta = (volatile float*)&m_state.positionInaccuracy;
-    delta[0] = FloatOffset(target->x, matrix.position.x);
-    const double y = FloatOffset(target->y, matrix.position.y);
-    delta[1] = (float)y;
-    if (delta[0] <= g_objectTurnVelocityScale && y <= g_objectTurnVelocityScale)
-        return;
-    if (delta[0] > g_quaternionMatrixTwo || y > g_quaternionMatrixTwo)
-    {
-        matrix.position.x = target->x;
-        matrix.position.y = target->y;
-        m_state.ped->SetMatrix(matrix);
-        return;
-    }
-    CVector speed;
-    m_state.ped->GetSpeed(&speed);
-    for (int i = 0; i < 2; ++i)
-        if (delta[i] > g_objectPoolSecondsPerTick)
-        {
-            float *wanted = (float*)target + i, *current = (float*)&matrix.position + i, *value = (float*)&speed + i;
-            *value = (float)(((double)*wanted - *current) * g_objectMutationStep + *value);
         }
     m_state.ped->SetSpeed(speed);
 }
@@ -1167,24 +1085,6 @@ void CRemotePlayer::SetColor(DWORD color)
     PlayerColors::Set(m_state.id, color);
 }
 
-DWORD CRemotePlayer::GetColorAsRGBA()
-{
-    return PlayerColors::Get(m_state.id);
-}
-
-float CRemotePlayer::GetDistanceToPlayer(CRemotePlayer* other)
-{
-    if (!m_state.ped)
-        return g_remoteAbsentDistance;
-    CMatrix first, second;
-    m_state.ped->GetMatrix(&first);
-    other->m_state.ped->GetMatrix(&second);
-    const double z = (double)first.position.z - second.position.z;
-    const double y = (double)first.position.y - second.position.y;
-    const double x = (double)first.position.x - second.position.x;
-    return (float)sqrt(x * x + y * y + z * z);
-}
-
 float CRemotePlayer::GetDistanceToLocalPlayer()
 {
     if (!m_state.ped)
@@ -1289,48 +1189,3 @@ int CRemotePlayer::GetStatus()
     return (int)m_state.status;
 }
 
-BYTE CRemotePlayer::GetState()
-{
-    return m_state.playerState;
-}
-
-void CRemotePlayer::SetId(WORD id)
-{
-    m_state.id = id;
-}
-
-WORD CRemotePlayer::GetId()
-{
-    return m_state.id;
-}
-
-void CRemotePlayer::SetNpc(DWORD value)
-{
-    m_state.isNpc = value;
-}
-
-void CRemotePlayer::ResetStateAndLabels()
-{
-    m_state.playerState = 0;
-    m_state.showNameTag = 1;
-}
-
-BYTE CRemotePlayer::GetSpecialAction()
-{
-    return m_state.specialAction;
-}
-
-DWORD CRemotePlayer::IsNpc()
-{
-    return m_state.isNpc;
-}
-
-CPed* CRemotePlayer::GetPed()
-{
-    return m_state.ped;
-}
-
-CVehicle* CRemotePlayer::GetVehicle()
-{
-    return m_state.vehicle;
-}

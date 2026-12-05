@@ -11,6 +11,4 @@ BOOL GameShouldSuppressMarker(int model, float x, float y, float z);
 
 void GameRestoreBuildingRemovals();
 
-void GameHideAllWorldEntities();
-
 #endif

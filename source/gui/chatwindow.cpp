@@ -22,29 +22,6 @@ extern CGame* g_pGame;
 
 extern CInput* g_pInput;
 
-LONG CChat::GetChatWindowBottom()
-{
-    return m_nWindowBottom;
-}
-
-void CChat::SetTimestamps(BYTE enabled)
-{
-    *((BYTE*)this + offsetof(CChat, m_bTimestamps)) = enabled;
-    m_bRedraw = TRUE;
-}
-
-BYTE CChat::GetTimestamps()
-{
-    return *((BYTE*)this + offsetof(CChat, m_bTimestamps));
-}
-
-// These declarations do not call back into the original DLL.
-
-int CChat::GetMode()
-{
-    return m_nMode;
-}
-
 void CChat::SwitchMode()
 {
     int mode = m_nMode;

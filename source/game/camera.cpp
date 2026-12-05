@@ -13,11 +13,6 @@ CCamera::~CCamera()
     *(BYTE*)&m_pMatrix = 0;
 }
 
-void CCamera::Fade(BOOL in)
-{
-    Scripting::ProcessCommand(&g_cameraFade, 500, in);
-}
-
 void CCamera::GetMatrix(CMatrix* matrix)
 {
     matrix->right.x = m_pMatrix->right.x;
@@ -32,29 +27,6 @@ void CCamera::GetMatrix(CMatrix* matrix)
     matrix->position.x = m_pMatrix->position.x;
     matrix->position.y = m_pMatrix->position.y;
     matrix->position.z = m_pMatrix->position.z;
-}
-
-void CCamera::SetMatrix(CMatrix matrix)
-{
-    m_pMatrix->right.x = matrix.right.x;
-    m_pMatrix->right.y = matrix.right.y;
-    m_pMatrix->right.z = matrix.right.z;
-    m_pMatrix->up.x = matrix.up.x;
-    m_pMatrix->up.y = matrix.up.y;
-    m_pMatrix->up.z = matrix.up.z;
-    m_pMatrix->at.x = matrix.at.x;
-    m_pMatrix->at.y = matrix.at.y;
-    m_pMatrix->at.z = matrix.at.z;
-    m_pMatrix->position.x = matrix.position.x;
-    m_pMatrix->position.y = matrix.position.y;
-    m_pMatrix->position.z = matrix.position.z;
-}
-
-void CCamera::TakeControl(void* target, int mode, int switchType)
-{
-    // The native adapter forwards complete stack DWORDs to GTA's thiscall.
-    typedef void(__fastcall * BackendFn)(void*, int, void*, DWORD, DWORD, DWORD);
-    reinterpret_cast<BackendFn>(0x50c7c0)((void*)0xb6f028, 0, target, (DWORD)mode, (DWORD)switchType, 1);
 }
 
 void CCamera::SetMoveVector(CVector* from, CVector* to, int time, BYTE mode)

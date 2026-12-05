@@ -319,51 +319,6 @@ DWORD g_gamePreviewPed[488];
 
 const Scripting::OpcodeInfo g_gameCurrentInteriorCommand = {0x77e, "v"};
 
-int CGame::GetScreenWidth()
-{
-    return *(int*)0xc17044;
-}
-
-int CGame::GetScreenHeight()
-{
-    return *(int*)0xc17048;
-}
-
-float CGame::GetHudVertScale()
-{
-    return *(const float*)0x859524;
-}
-
-float CGame::GetHudHorizScale()
-{
-    return *(const float*)0x859520;
-}
-
-int CGame::GetCursorMode()
-{
-    return m_nCursorMode;
-}
-
-void CGame::ResetInputEnableWait()
-{
-    m_nInputEnableWaitFrames = 0;
-}
-
-void CGame::SetHeadMovement(BOOL enabled)
-{
-    m_bHeadMove = enabled;
-}
-
-void CGame::SetCheckpointEnabled(DWORD enabled)
-{
-    m_checkpoints.enabled = enabled;
-}
-
-void CGame::SetRacingCheckpointEnabled(DWORD enabled)
-{
-    m_checkpoints.raceEnabled = enabled;
-}
-
 CGame::CGame()
 {
     m_pAudio = new CAudio;
@@ -437,19 +392,9 @@ void* CGame::GetWindowHandle()
     return *(void**)0xc97c1c;
 }
 
-CAudio* CGame::GetAudio()
-{
-    return m_pAudio;
-}
-
 CCamera* CGame::GetCamera()
 {
     return m_pCamera;
-}
-
-BOOL CGame::DoesHeadMoves()
-{
-    return m_bHeadMove;
 }
 
 // GTA SA virtual addresses: fixed range8E6C10..8E7C8C, stride20 (211 records).
@@ -544,50 +489,6 @@ void CGame::SetWorldGravity(float gravity)
     // GTA SA virtual address: 0x00863984; store raw float bits without x87 conversion.
     UnFuck((void*)0x863984, 4);
     *(DWORD*)0x863984 = *(DWORD*)&gravity;
-}
-
-void CGame::LoadScene(const char* name)
-{
-    // GTA SA virtual address: 0x005b8700, cdecl.
-    // clang-format off
-    __asm
-    {
-        push name
-        mov ebx, 0x5b8700
-        call ebx
-        pop ebx
-    }
-    // clang-format on
-}
-
-void CGame::LoadCollisionFile(const char* name)
-{
-    // GTA SA virtual address: 0x005b4e60, cdecl; native second argument is zero.
-    // clang-format off
-    __asm
-    {
-        push 0
-        push name
-        mov edx, 0x5b4e60
-        call edx
-        pop edx
-        pop edx
-    }
-    // clang-format on
-}
-
-void CGame::LoadCullZone(const char* name)
-{
-    // GTA SA virtual address: 0x005b4b40, cdecl.
-    // clang-format off
-    __asm
-    {
-        push name
-        mov edx, 0x5b4b40
-        call edx
-        pop edx
-    }
-    // clang-format on
 }
 
 void* CGame::GetWeaponInfo(int weapon, int skill)
@@ -695,16 +596,6 @@ void CGame::ResetMoney()
         else
             Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, -money);
     }
-}
-
-void CGame::DeleteRacingCheckpoint()
-{
-    if (m_checkpoints.raceCheckpoint)
-    {
-        Scripting::ProcessCommand(&g_gameDeleteRacingCheckpointCommand, m_checkpoints.raceCheckpoint);
-        m_checkpoints.raceCheckpoint = 0;
-    }
-    m_checkpoints.raceEnabled = 0;
 }
 
 DWORD CGame::CreateMarker(int icon, float x, float y, float z, DWORD color, int type)
@@ -1028,23 +919,6 @@ void UnFuck(void* address, SIZE_T size)
 // clang-format off
 #define CALL_GTA_CLEAR_MOUSE_DELTA() __asm { mov edx, 0x541bd0 } __asm { call edx }
 #define CALL_GTA_UPDATE_MOUSE() __asm { mov edx, 0x541dd0 } __asm { call edx }
-// clang-format on
-
-void GameClearMouseDelta()
-{
-    *(DWORD*)0xb73424 = 0;
-    *(DWORD*)0xb73428 = 0;
-    // clang-format off
-    CALL_GTA_CLEAR_MOUSE_DELTA()
-    // clang-format on
-}
-
-void GameUpdateMouse()
-{
-    // clang-format off
-    CALL_GTA_UPDATE_MOUSE()
-    // clang-format on
-}
 
 void GameDisableMousePointers()
 {
@@ -1378,12 +1252,6 @@ void CGame::LoadRequestedModels()
     Scripting::ProcessCommand(&g_gameLoadModelsCommand);
 }
 
-void GameLoadRequestedModelsAndEndThread()
-{
-    g_pGame->LoadRequestedModels();
-    _endthread();
-}
-
 // Invalid IDs report TRUE. Preserve the inclusive upper bound and raw result.
 
 BOOL CGame::IsModelAvailable(int model)
@@ -1451,19 +1319,6 @@ DWORD __cdecl GameReadPedModelTable28(int model)
     return *(DWORD*)(table + 0x28);
 }
 
-DWORD __cdecl GameReadPedModelTable2c(int model)
-{
-    if (model < 0 || model > 30000)
-        return 0;
-    void* info = GameGetModelInfo(model);
-    // GTA SA virtual address: observed model-info first-word identity0x0085bdc0.
-    if (!info || *(DWORD*)info != 0x85bdc0)
-        return 0;
-    // Keep the second lookup and native extra pointer indirection unchecked.
-    BYTE* table = *(BYTE**)GameGetModelInfo(model);
-    return *(DWORD*)(table + 0x2c);
-}
-
 DWORD __cdecl GameReadPedModelTable24(int model)
 {
     if (model < 0 || model > 30000)
@@ -1475,23 +1330,6 @@ DWORD __cdecl GameReadPedModelTable24(int model)
     // Keep the second lookup and native extra pointer indirection unchecked.
     BYTE* table = *(BYTE**)GameGetModelInfo(model);
     return *(DWORD*)(table + 0x24);
-}
-
-// Preserve the second lookup: its result is deliberately not null-checked again.
-
-float __cdecl GameSetModelCollisionRadius(int model, float radius)
-{
-    if (GameGetModelInfo(model))
-    {
-        BYTE* info = (BYTE*)GameGetModelInfo(model);
-        BYTE* collision = *(BYTE**)(info + 0x14);
-        if (collision)
-        {
-            *(float*)(collision + 0x24) = radius;
-            return radius;
-        }
-    }
-    return g_objectScaleLowerBound;
 }
 
 // Publish one raw DWORD at a time, preserving alias order and NaN payload bits.
@@ -1524,17 +1362,6 @@ BYTE __stdcall GameGetModelFlagsByte(int model)
     return flags;
 }
 
-// Native exposes AX; this reads the full overlapping two-byte field.
-
-WORD __stdcall GameGetModelFlagsWord(int model)
-{
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
-    WORD flags = 0;
-    if (info)
-        flags = *(WORD*)(info + 0x12);
-    return flags;
-}
-
 // These helpers receive an existing backend model-info pointer, not a model ID.
 
 void __stdcall GameSetModelDrawDistance(void* info, float distance)
@@ -1547,24 +1374,6 @@ float __stdcall GameGetModelDrawDistance(const void* info)
     return *(const float*)((const BYTE*)info + 0x18);
 }
 
-// Native writes +1C before invoking the backend virtual slot. Its meaning
-// remains unresolved; preserve the unchecked model lookup and callee-pop call.
-
-void __stdcall GameSetModelRenderObjectCall3c(int model, void* object)
-{
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
-    // clang-format off
-    __asm {
-        mov ecx,info
-        mov edx,object
-        mov dword ptr [ecx+0x1c],edx
-        push object
-        mov edx,dword ptr [ecx]
-        call dword ptr [edx+0x3c]
-    }
-    // clang-format on
-}
-
 // GTA SA virtual address: 0x004C4BC0; ECX=model info, initPairedModel=0.
 
 void __stdcall GameSetModelCollision(int model, void* collision)
@@ -1572,14 +1381,6 @@ void __stdcall GameSetModelCollision(int model, void* collision)
     void* info = GameGetModelInfo(model);
     typedef void(__fastcall * BackendFn)(void*, int, void*, DWORD);
     reinterpret_cast<BackendFn>(0x4c4bc0)((void*)info, 0, collision, 0);
-}
-
-// Native zero-extends the WORD, including FFFF -> 65535; lookup failure -> -1.
-
-DWORD __stdcall GameGetModelTxdIndex(int model)
-{
-    const BYTE* info = (const BYTE*)GameGetModelInfo(model);
-    return info ? *(const WORD*)(info + 0xa) : 0xffffffffu;
 }
 
 // No null check is present in either of the following native entries.
@@ -1603,34 +1404,6 @@ WORD __stdcall GameGetModelReferenceCount(int model)
     }
     // clang-format on
     return (WORD)result;
-}
-
-// Native preserves the first model-info pointer across the second lookup made
-// by the TXD-index helper. Backend call is ECX, no added failure cleanup.
-
-BOOL GameCleanupModelAndTxd(int model)
-{
-    void* info = GameGetModelInfo(model);
-    if (!info)
-        return FALSE;
-    int index = (int)GameGetModelTxdIndex(model);
-    typedef void(__fastcall * BackendFn)(void*, int);
-    reinterpret_cast<BackendFn>(0x4c4d50)((void*)info, 0);
-    if (GameTxdGetReferenceCount(index) == 0)
-    {
-        GameTxdRemove(index);
-        GameTxdRemoveSlot(index);
-    }
-    return TRUE;
-}
-
-// Clear the observed collision slot only; no destructor or release is native.
-
-void GameClearModelCollision(int model)
-{
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
-    if (info)
-        *(void**)(info + 0x14) = 0;
 }
 
 void CGame::SetWorldWeather(int weather)
@@ -1800,20 +1573,6 @@ void CGame::EnableHUD(BOOL enabled)
     }
 }
 
-DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
-{
-    int selected = model;
-    if (selected <= 20000 && selected >= 0 && !Scripting::ProcessCommand(&g_gameModelAvailableCommand, selected))
-    {
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, selected);
-        Scripting::ProcessCommand(&g_gameLoadModelsCommand);
-        while (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, selected))
-            ::Sleep(5);
-    }
-    Scripting::ProcessCommand(&g_gameCreateWeaponPickupCommand, selected, 4, ammo, (double)x, (double)y, (double)z, &model);
-    return (DWORD)model;
-}
-
 int __cdecl GameCameraSphereQuery(const void* sphere)
 {
     void* camera = *(void**)0xc1703c;
@@ -1872,178 +1631,6 @@ CObject* CGame::NewObject(int model, float x, float y, float z, CVector rotation
     return new CObject(model, x, y, z, rotation, drawDistance, 0, firstHour, lastHour);
 }
 
-void CGame::ReleaseAnimation(const char* name)
-{
-    if (Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, name))
-        Scripting::ProcessCommand(&g_gameReleaseAnimationCommand, name);
-}
-
-void CGame::EnableRadar(BOOL enabled)
-{
-    // GTA SA virtual address: radar-disable byte.
-    *(BYTE*)0xbaa3fb = enabled == 0;
-}
-
-void CGame::UpdateFarClippingPlane()
-{
-    EntityBackendPrefix* ped = (EntityBackendPrefix*)GameFindLocalPed();
-    if (ped)
-    {
-        DWORD interior;
-        Scripting::ProcessCommand(&g_gameCurrentInteriorCommand, &interior);
-        if ((BYTE)interior == 0)
-        {
-            g_gameFarClipDistance = g_gameFarClipBase - ped->matrix->position.z * 2.0f;
-            if (g_gameFarClipDistance < g_gameFarClipMinimum)
-                g_gameFarClipDistance = g_gameFarClipMinimum;
-        }
-        else
-            g_gameFarClipDistance = 400.0f;
-    }
-    else
-        g_gameFarClipDistance = g_gameFarClipBase;
-}
-
-const char* CGame::GetWeaponName(int weapon)
-{
-    switch (weapon)
-    {
-        case 1:
-            return g_gameWeaponName01;
-        case 2:
-            return g_gameWeaponName02;
-        case 3:
-            return g_gameWeaponName03;
-        case 4:
-            return g_gameWeaponName04;
-        case 5:
-            return g_gameWeaponName05;
-        case 6:
-            return g_gameWeaponName06;
-        case 7:
-            return g_gameWeaponName07;
-        case 8:
-            return g_gameWeaponName08;
-        case 9:
-            return g_gameWeaponName09;
-        case 10:
-        case 11:
-            return g_gameWeaponName10;
-        case 12:
-        case 13:
-            return g_gameWeaponName12;
-        case 14:
-            return g_gameWeaponName14;
-        case 15:
-            return g_gameWeaponName15;
-        case 16:
-            return g_gameWeaponName16;
-        case 17:
-            return g_gameWeaponName17;
-        case 18:
-            return g_gameWeaponName18;
-        case 19:
-        case 20:
-        case 21:
-        case 44:
-        case 45:
-        case 47:
-        case 48:
-        case 50:
-        case 51:
-        case 52:
-            return g_pedEmptyDanceAnimation;
-        case 22:
-            return g_gameWeaponName22;
-        case 23:
-            return g_gameWeaponName23;
-        case 24:
-            return g_gameWeaponName24;
-        case 25:
-            return g_gameWeaponName25;
-        case 26:
-            return g_gameWeaponName26;
-        case 27:
-            return g_gameWeaponName27;
-        case 28:
-            return g_gameWeaponName28;
-        case 29:
-            return g_gameWeaponName29;
-        case 30:
-            return g_gameWeaponName30;
-        case 31:
-            return g_gameWeaponName31;
-        case 32:
-            return g_gameWeaponName32;
-        case 33:
-            return g_gameWeaponName33;
-        case 34:
-            return g_gameWeaponName34;
-        case 35:
-            return g_gameWeaponName35;
-        case 36:
-            return g_gameWeaponName36;
-        case 37:
-            return g_gameWeaponName37;
-        case 38:
-            return g_gameWeaponName38;
-        case 39:
-            return g_gameWeaponName39;
-        case 40:
-            return g_gameWeaponName40;
-        case 41:
-            return g_gameWeaponName41;
-        case 42:
-            return g_gameWeaponName42;
-        case 43:
-            return g_gameWeaponName43;
-        case 46:
-            return g_gameWeaponName46;
-        case 49:
-            return g_gameWeaponName49;
-        case 53:
-            return g_gameWeaponName53;
-        case 54:
-            return g_gameWeaponName54;
-        default:
-            return g_pedEmptyDanceAnimation;
-    }
-}
-
-void CGame::Restart()
-{
-    // GTA SA virtual addresses: restart flags and three no-argument backend calls.
-    *(BYTE*)0xba67a5 = 1;
-    *(BYTE*)0xba67a6 = 1;
-    // clang-format off
-    __asm
-    {
-        mov edx, 0x53c550
-        call edx
-        mov edx, 0x561aa0
-        call edx
-        mov edx, 0x53c680
-        call edx
-    }
-    // clang-format on
-    *(BYTE*)0xba6831 = 1;
-}
-
-void CGame::SetNumberOfIntroTextLinesThisFrame(WORD value)
-{
-    *(WORD*)0xa44b68 = value;
-}
-
-int CGame::GetTimer()
-{
-    return *(int*)0xb7cb84;
-}
-
-BOOL CGame::UsingGamepad()
-{
-    return *(BYTE*)0xba6818 != 0;
-}
-
 CPed* CGame::CreatePed(int model, CVector position, float rotation, DWORD, BOOL playerFlag)
 {
     BYTE slot = 2;
@@ -2070,25 +1657,6 @@ foundSlot:
     return ped;
 }
 
-void CGame::SetTimeScale(float scale)
-{
-    *(float*)0xb7cb5c = scale;
-    *(float*)0xb7cb58 = scale;
-    g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
-}
-
-BYTE CGame::FindFreePlayerSlot()
-{
-    BYTE player = 2;
-    do
-    {
-        if (g_gameUsedPlayerSlots[player] != 1)
-            return player;
-    }
-    while (++player != 210);
-    return 0;
-}
-
 BYTE CGame::CountUsedPlayerSlots()
 {
     BYTE count = 0;
@@ -2104,102 +1672,6 @@ BYTE CGame::CountUsedPlayerSlots()
     return count;
 }
 
-void CGame::SetEightByteName(const char* name)
-{
-    if (name && *name && strlen(name) <= 8)
-        GameSetEightByteName(name);
-}
-
-BOOL CGame::DeleteEntity(CEntity* entity)
-{
-    if (entity)
-    {
-        delete entity;
-        return TRUE;
-    }
-    return FALSE;
-}
-
-int CGame::GetWeaponModel(int weapon)
-{
-    return GameGetWeaponModel(weapon);
-}
-
-BOOL CGame::IsKeyPressed(int key)
-{
-    KeyPad* keys = KeyStuff::GetInternalKeys();
-    return *((WORD*)keys + key) != 0;
-}
-
-BOOL CGame::LoadModelNow(int model)
-{
-    DWORD offset = (DWORD)model * 20;
-    if (model > 20000 || model < 0)
-        return TRUE;
-    if (Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
-        return TRUE;
-    // GTA SA virtual addresses: request/load are direct cdecl backends here.
-    // clang-format off
-    __asm
-    {
-        push 2
-        push model
-        mov edx, 0x4087e0
-        call edx
-        pop edx
-        pop edx
-        push 0
-        mov edx, 0x40ea10
-        call edx
-        pop edx
-    }
-    // clang-format on
-    if (*(BYTE*)(0x8e4cd0 + offset) == 1)
-    {
-        if (*(BYTE*)(0x8e4cc6 + offset) & 2)
-        {
-            // clang-format off
-            __asm
-            {
-                push model
-                mov edx, 0x409c10
-                call edx
-                pop edx
-                push model
-                mov edx, 0x409c70
-                call edx
-                pop edx
-            }
-            // clang-format on
-        }
-        return TRUE;
-    }
-    return FALSE;
-}
-
-DWORD CGame::GetWeather()
-{
-    // GTA SA virtual address: raw weather DWORD.
-    return *(DWORD*)0xc81318;
-}
-
-BYTE CGame::GetShowHudPreference()
-{
-    return *(BYTE*)0xba6769;
-}
-
-BOOL CGame::IsVSyncEnabled()
-{
-    // GTA SA virtual address: frontend flag, normalized to BOOL.
-    return *(BYTE*)0xba6794 != 0;
-}
-
-void CGame::EnableVSync()
-{
-    // GTA SA virtual address: native writes exactly one byte.
-    *(BYTE*)0xba6794 = 1;
-}
-
 void CGame::SetTimer(DWORD value)
 {
     if (m_bClockEnabled)
@@ -2212,34 +1684,6 @@ void CGame::SetTimer(DWORD value)
 DWORD CGame::GetRenderedBuildingCount()
 {
     return *(DWORD*)0xb71804;
-}
-
-// Eight bytes are read by the native getter; the wrapper also permits8 chars
-// plus the terminating NUL. Longer native-helper overflow adjacency is unproven.
-
-void GameSetEightByteName(const char* name)
-{
-    volatile DWORD* words = (volatile DWORD*)g_gameEightByteName;
-    words[0] = 0;
-    words[1] = 0;
-    // Native forward copy also retains the clear-before-read alias behavior.
-    char* out = g_gameEightByteName;
-    do
-    {
-        *out++ = *name;
-    }
-    while (*name++);
-}
-
-bool GameCopyEightByteName(void* output)
-{
-    volatile DWORD* out = (volatile DWORD*)output;
-    const volatile DWORD* source = (const volatile DWORD*)g_gameEightByteName;
-    out[0] = 0;
-    out[1] = 0;
-    out[0] = source[0];
-    out[1] = source[1];
-    return true;
 }
 
 void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color)
@@ -2280,16 +1724,6 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
     }
     if (vehicle)
         delete vehicle;
-}
-
-void GameFreeModelInfo(int model)
-{
-    void* info = g_gameModelInfoTable[model];
-    if (info)
-    {
-        free(info);
-        g_gameModelInfoTable[model] = 0;
-    }
 }
 
 BYTE CGame::GetCurrentInterior()

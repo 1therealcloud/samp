@@ -32,7 +32,6 @@ static int ArchiveFindUnusedRecord();
 static int ArchiveFindRecord(HANDLE handle);
 static HANDLE ArchiveCreateRecord(DWORD index);
 static char* ArchiveFileNameOnly(char* path);
-static char* ArchiveLowercaseName(char* name);
 
 static HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile);
 static BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD read, LPOVERLAPPED overlapped);
@@ -264,17 +263,4 @@ static char* ArchiveFileNameOnly(char* path)
         --search;
     }
     return path;
-}
-
-//------------------------------------
-
-static char* ArchiveLowercaseName(char* name)
-{
-    char* cursor = name;
-    while (*cursor)
-    {
-        *cursor = (char)tolower(*cursor);
-        ++cursor;
-    }
-    return name;
 }

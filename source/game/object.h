@@ -82,11 +82,6 @@ class CObject : public CEntity
     BYTE timeVisibilityEnabled, visibilityStartHour, visibilityEndHour;
 
 public:
-    // Direct pointer to the internal Euler vector; no copy or backend query.
-
-    CVector* GetRotation();
-
-    void DisableCameraCollision();
     // Native eleven-word entry; lightingRequest retains its raw byte.
 
     CObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour);
@@ -97,9 +92,6 @@ public:
 
     virtual void Remove();
 
-    void AttachToBackend(void* target, const CVector* offset, const CVector* rotation);
-
-    void ProcessFrameObjectsOnce();
     // Render/Draw names follow the DL API map; original SA-MP spelling unconfirmed.
 
     void Render();
@@ -119,8 +111,6 @@ public:
     void SetupLighting();
 
     void RemoveLighting();
-
-    bool HasRwFrameFlag8();
 
     void UpdateCachedCentre();
 
@@ -201,7 +191,6 @@ extern void* g_objectSharedMaterialTexture;
 
 void* __stdcall GamePoolObjectGetAt(int handle);
 
-void* __cdecl ObjectFrameIdentity(void* object, void* data);
 // Raw render traversal callbacks return the input atomic pointer.
 
 void* __cdecl ObjectApplyMaterials(void* atomic, void* object);

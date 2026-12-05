@@ -13,13 +13,6 @@ int g_menuSelectedRpc = 132;
 
 int g_menuExitedRpc = 140;
 
-DWORD CMenuPool::GetActiveState(BYTE id)
-{
-    if (id >= 128)
-        return 0;
-    return active[id];
-}
-
 CMenuPool::CMenuPool()
 {
     for (BYTE i = 0; i < 128; ++i)

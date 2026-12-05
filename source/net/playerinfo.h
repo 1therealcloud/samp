@@ -8,21 +8,6 @@ class CRemotePlayer;
 class CPlayerInfo
 {
 public:
-    int GetScore();
-
-    DWORD GetPing();
-    // Native VC7 string length is at info+24; no terminator scan.
-
-    DWORD GetNameLength();
-
-    const char* GetName();
-
-    DWORD GetNpcFlag();
-
-    void SetScore(int value);
-
-    void SetPing(DWORD value);
-
     int score;
     DWORD npc;
     CRemotePlayer* remote;
@@ -31,8 +16,6 @@ public:
 #ifndef _DEBUG
     BYTE namePadding[4]; // Preserve the native record size.
 #endif
-
-    void SetName(const char* text);
 
     CPlayerInfo(const char* name, DWORD npc);
 

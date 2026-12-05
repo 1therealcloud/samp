@@ -30,63 +30,11 @@ struct GameCheckpointState
 class CGame
 {
 public:
-    // GTA SA VA: 0x00c17044; raw screen-width global, without a device query.
-
-    int GetScreenWidth();
-    // GTA SA VA: 0x00c17048; same raw signed screen metric as the 0.2x wrapper.
-
-    int GetScreenHeight();
-    // GTA SA VA: 0x00859524; returns the raw HUD vertical scale in ST0.
-
-    float GetHudVertScale();
-    // GTA SA VA: 0x00859520; returns the raw HUD horizontal scale in ST0.
-
-    float GetHudHorizScale();
-
-    int GetCursorMode();
-    // Clears the delay only; no immediate cursor/input backend calls.
-
-    void ResetInputEnableWait();
-    // Stores the raw BOOL DWORD without normalization.
-
-    void SetHeadMovement(BOOL enabled);
-    // Raw DWORD setters; no marker creation/deletion or bool normalization.
-
-    void SetCheckpointEnabled(DWORD enabled);
-
-    void SetRacingCheckpointEnabled(DWORD enabled);
     // Uses the native preview-ped buffer and a temporary vehicle when requested.
 
     void ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color);
 
-    void SetTimeScale(float scale);
-    // Native free means occupied DWORD !=1, not only zero.
-
-    BYTE FindFreePlayerSlot();
-
     BYTE CountUsedPlayerSlots();
-
-    void SetEightByteName(const char* name);
-    // Virtual scalar deletion; no pool-slot bookkeeping is performed.
-
-    BOOL DeleteEntity(CEntity* entity);
-    // Native forwarding entry to the recovered weapon-model switch.
-
-    int GetWeaponModel(int weapon);
-    // Native key index is unchecked, including negative/out-of-range values.
-
-    BOOL IsKeyPressed(int key);
-    // Invalid IDs and already-loaded models return TRUE without streaming calls.
-
-    BOOL LoadModelNow(int model);
-
-    DWORD GetWeather();
-
-    BYTE GetShowHudPreference();
-
-    BOOL IsVSyncEnabled();
-
-    void EnableVSync();
 
     void SetTimer(DWORD value);
 
@@ -94,22 +42,6 @@ public:
     // Native reserves slots2..209; sixth argument is ignored.
 
     CPed* CreatePed(int model, CVector position, float rotation, DWORD unused, BOOL playerFlag);
-
-    void ReleaseAnimation(const char* name);
-
-    void EnableRadar(BOOL enabled);
-
-    void UpdateFarClippingPlane();
-
-    const char* GetWeaponName(int weapon);
-
-    void Restart();
-
-    void SetNumberOfIntroTextLinesThisFrame(WORD value);
-
-    int GetTimer();
-
-    BOOL UsingGamepad();
 
     CObject* NewObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE firstHour, BYTE lastHour);
     CAudio* m_pAudio;
@@ -142,8 +74,6 @@ public:
 
     DWORD CreatePickup(int model, int type, float x, float y, float z, DWORD* index);
 
-    DWORD CreateWeaponPickup(int model, int ammo, float x, float y, float z);
-
     void DisplayGameText(const char* text, int time, int style);
 
     void ProcessCheckpoints();
@@ -155,8 +85,6 @@ public:
     void SetCheckpoint(const CVector* position, const CVector* size);
 
     DWORD CreateMarker(int icon, float x, float y, float z, DWORD color, int type);
-
-    void DeleteRacingCheckpoint();
 
     void ResetMoney();
 
@@ -173,12 +101,6 @@ public:
     void DisableAutoAiming();
 
     void* GetWeaponInfo(int weapon, int skill);
-
-    void LoadCullZone(const char* name);
-
-    void LoadCollisionFile(const char* name);
-
-    void LoadScene(const char* name);
 
     void SetWorldGravity(float gravity);
 
@@ -254,11 +176,7 @@ public:
 
     void* GetWindowHandle();
 
-    CAudio* GetAudio();
-
     CCamera* GetCamera();
-
-    BOOL DoesHeadMoves();
 
     void EnableHUD(BOOL enabled);
 };
@@ -276,10 +194,6 @@ static_assert(offsetof(CGame, m_bClockEnabled) == 0x69);
 extern BOOL g_gameUsedPlayerSlots[210];
 
 void UnFuck(void* address, SIZE_T size);
-
-void GameClearMouseDelta();
-
-void GameUpdateMouse();
 
 void GameDisableMousePointers();
 
@@ -366,13 +280,10 @@ BOOL __stdcall GameIsPedModel(int model);
 BOOL __stdcall GameHasModelInfoForObject(int model);
 struct CVector;
 
-float __cdecl GameSetModelCollisionRadius(int model, float radius);
-
 BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre);
 
 BYTE __stdcall GameGetModelFlagsByte(int model);
 
-WORD __stdcall GameGetModelFlagsWord(int model);
 // Raw EAX from model-info vtable +2C, gated by the existing game pointer.
 
 DWORD __cdecl GameQueryModelVirtual2c(int model);
@@ -381,23 +292,13 @@ void __stdcall GameSetModelDrawDistance(void* info, float distance);
 
 float __stdcall GameGetModelDrawDistance(const void* info);
 
-void __stdcall GameSetModelRenderObjectCall3c(int model, void* object);
-
 void __stdcall GameSetModelCollision(int model, void* collision);
-
-DWORD __stdcall GameGetModelTxdIndex(int model);
 
 void* __stdcall GameGetModelCollision(int model);
 
 WORD __stdcall GameGetModelReferenceCount(int model);
 
-BOOL GameCleanupModelAndTxd(int model);
-
-void GameClearModelCollision(int model);
-
 DWORD __cdecl GameReadPedModelTable28(int model);
-
-DWORD __cdecl GameReadPedModelTable2c(int model);
 
 DWORD __cdecl GameReadPedModelTable24(int model);
 
@@ -551,17 +452,8 @@ extern char g_gameEightByteName[9];
 
 extern BYTE g_gameTimerOverridden;
 
-void GameSetEightByteName(const char* name);
-
-bool GameCopyEightByteName(void* output);
 // Backing storage returned by the installed GTA preview hook.
 
 extern DWORD g_gamePreviewPed[488];
-
-// Unchecked index; native reloads selected table after the real CRT free.
-
-void GameFreeModelInfo(int model);
-
-void GameLoadRequestedModelsAndEndThread();
 
 #endif // GAME_H

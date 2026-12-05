@@ -79,27 +79,6 @@ public:
         StateAwaitingInit = 6,
         StateRestarting = 11
     };
-    // Raw selected client pointer; no initialization or connection-state gate.
-
-    RakClientInterface* GetRakClient();
-
-    CTextDrawPool* GetTextDrawPool();
-
-    CGangZonePool* GetGangZonePool();
-    // Raw first settings byte, zero-extended; no settings pointer guard.
-
-    DWORD GetUseCJWalk();
-
-    CLabelPool* GetLabelPool();
-
-    void SetLanMode(DWORD value);
-
-    CActorPool* GetActorPool();
-
-    DWORD GetState();
-    // Returns the raw DWORD at239, without bool normalization.
-
-    BOOL LanMode();
 
     void UpdateNetwork();
 
@@ -132,39 +111,19 @@ public:
 
     void ProcessCustomModelWait();
 
-    void InitialNotification();
-
     void InitializeGameLogic();
 
     void Packet_DisconnectionNotification(Packet* packet);
 
-    void Packet_InvalidPassword(Packet* packet);
-
     void ResetMapIcons();
 
     void CreateMapIcon(BYTE index, CVector position, BYTE icon, DWORD color, int type);
-    // Native excludes the player pool from this reset sequence.
-
-    void ResetPools();
 
     void Connect();
 
     void SpawnScreen();
-    // Packet arguments are deliberately ignored by these notification entries.
-
-    void Packet_RSAPublicKeyMismatch(Packet* packet);
-
-    void Packet_ConnectionBanned(Packet* packet);
-
-    void Packet_ConnectionRequestAccepted(Packet* packet);
-
-    void Packet_NoFreeIncomingConnections(Packet* packet);
-
-    void Packet_ConnectionAttemptFailed(Packet* packet);
 
     void InitializePools();
-
-    void ResetPlayerPool();
 
     void ResetVehiclePool();
 
@@ -184,9 +143,6 @@ public:
 
     void RemoveMapIcon(BYTE index);
 
-    void SetGameState(DWORD state);
-
-    CPickupPool* GetPickupPool();
     // Native tail adapter exposes the complete EDX:EAX counter result.
 
     __int64 GetCounter();
@@ -313,11 +269,5 @@ extern const char g_netJoiningMessage[];
 extern const char g_netClientVersion[];
 
 extern int g_netJoinRpc;
-
-// Native entries ignore ECX and pop one pointer argument.
-
-BYTE __stdcall NetGetPacketId(Packet* packet);
-
-BYTE __stdcall NetIsTimestampedPacket(Packet* packet);
 
 #endif // NETGAME_H

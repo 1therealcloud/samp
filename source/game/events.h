@@ -11,10 +11,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
 // Enters with ESI=CRunningScript; resumes GTA at 0x47bf2b instead of returning.
 
 void GameSetEventOpcode();
-#endif
 
-#ifndef SAMP_RECOVERED_DRIVER_OPCODE_H
-#define SAMP_RECOVERED_DRIVER_OPCODE_H
 #include "game/playerped.h"
 
 extern CPed* g_driverPed;

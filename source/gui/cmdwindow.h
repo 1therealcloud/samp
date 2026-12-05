@@ -22,9 +22,6 @@ struct InputRect : RECT
 class CInput
 {
 public:
-    // Returns the raw DWORD; distinct from the AL bool getter IsActive.
-
-    DWORD GetEnabledState();
     IDirect3DDevice9* m_pDevice;
     CDXUTDialog* m_pGameUi;
     CDXUTEditBox* m_pEditbox;

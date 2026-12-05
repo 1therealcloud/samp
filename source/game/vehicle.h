@@ -12,24 +12,6 @@ struct IDirect3DTexture9;
 class CVehicle : public CEntity
 {
 public:
-    // Stores the raw byte; does not reset/create the objective blip.
-
-    void SetObjective(BYTE objective);
-
-    void SetTurretRotation(float first, float second);
-
-    void SetHandbrakeOn(BOOL enabled);
-    // Native backend pointer is unchecked; result is returned in ST0.
-
-    float GetTurretVerticalRotation();
-    // Native backend pointer is unchecked; result is returned in ST0.
-
-    float GetTurretHorizontalRotation();
-
-    void SetLocked(BOOL locked);
-
-    BOOL IsWrecked();
-
     CVehicle* m_pTrailer;
     void* m_pGameVehicle;
     DWORD m_dwField50, m_dwField54;
@@ -96,19 +78,13 @@ public:
 
     BOOL HasTurret();
 
-    void SetVehicleAudioHornAndCounter(BYTE value);
-
     void Lock(BOOL locked);
-
-    BOOL UpdateLastDrivenTime();
 
     void AttachTrailer();
 
     void DetachTrailer();
 
     void EnableLights(BYTE enabled);
-
-    BYTE GetBackendLightsDisabledFlag();
 
     BOOL RemoveComponent(WORD component);
 
@@ -123,8 +99,6 @@ public:
     void SetWindowOpenFlag(BYTE window);
 
     void ClearWindowOpenFlag(BYTE window);
-
-    void ResetPointers();
 
     BOOL HasDriver();
 

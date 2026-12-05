@@ -81,31 +81,6 @@ struct LocalPlayerState
 class CLocalPlayer
 {
 public:
-    // Requests next class selection; does not spawn or change active state.
-
-    void ReturnToClassSelection();
-    // Raw DWORD flag used while the local ped is removed for RC driving.
-
-    DWORD GetRCModeState();
-    // Returns the raw DWORD, without bool normalization.
-
-    DWORD GetActiveState();
-
-    CEntity* GetSurfingEntity();
-    // Clears only the entity and mode, retaining lock and offset state.
-
-    void ClearSurfingEntityAndMode();
-
-    void SetTeam(BYTE team);
-
-    BYTE GetTeam();
-
-    BYTE GetAimTargetOffset(WORD* id, CVector* offset);
-
-    DWORD GetSpawnPermission();
-
-    DWORD IsSpectating();
-
     union
     {
         LocalPlayerState m_state;
@@ -151,8 +126,6 @@ public:
 
     DWORD NeedsToSendOnfootData(WORD keys, WORD upDown, WORD leftRight);
 
-    DWORD NeedsToSendIncarData(WORD keys, WORD upDown, WORD leftRight);
-
     void SendAimData();
 
     void SendTrailerData(WORD vehicle);
@@ -192,7 +165,6 @@ public:
 
     void SetColor(DWORD color);
 
-    DWORD GetColorAsRGBA();
     // Raw DWORD result: returns1 after500ms or when any byte differs.
 
     DWORD HasDataChanged(const void* previous, const void* current, DWORD length);
@@ -208,8 +180,6 @@ public:
     DWORD GetInCarSendRate();
 
     DWORD GetOnFootSendRate();
-
-    DWORD GetSendRate();
 
     void ApplySurfingPhysics();
 

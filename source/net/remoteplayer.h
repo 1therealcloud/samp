@@ -48,37 +48,6 @@ struct RemotePlayerState
 class CRemotePlayer
 {
 public:
-    // Any nonzero input byte becomes DWORD1; this is not a raw BOOL copy.
-
-    void ShowNameTag(BYTE show);
-    // Synchronization caches, not queries to the GTA ped backend.
-
-    float GetReportedHealth();
-
-    float GetReportedArmour();
-
-    void SetTeam(BYTE team);
-
-    BYTE GetTeam();
-
-    CPed* GetPed();
-
-    CVehicle* GetVehicle();
-
-    BYTE GetState();
-
-    void SetId(WORD id);
-
-    WORD GetId();
-
-    void SetNpc(DWORD value);
-
-    void ResetStateAndLabels();
-
-    BYTE GetSpecialAction();
-
-    DWORD IsNpc();
-
     union
     {
         RemotePlayerState m_state;
@@ -92,8 +61,6 @@ public:
 
     void UpdateBullet(const void* data);
 
-    void SetState(BYTE state);
-
     void Process();
 
     void ProcessHead();
@@ -105,13 +72,9 @@ public:
 
     BOOL HasSurfingTarget();
 
-    BOOL SurfingOnObject();
-
     void ProcessSpecialAction();
 
     void UpdateOnfootSpeedAndPosition();
-
-    void UpdateOnfootXYSpeedAndPosition();
 
     void UpdateIncarSpeedAndPosition();
 
@@ -147,15 +110,10 @@ public:
     ~CRemotePlayer();
 
     void ResetData();
-    // Native distance returns extended ST0; the other ped has no extra null guard.
-
-    float GetDistanceToPlayer(CRemotePlayer* other);
 
     float GetDistanceToLocalPlayer();
 
     void SetColor(DWORD color);
-
-    DWORD GetColorAsRGBA();
 
     void EnterVehicle(WORD id, BOOL passenger);
 

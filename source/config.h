@@ -77,10 +77,7 @@ public:
 
     int GetIntValue(const char*);
     const char* GetStringValue(const char*);
-    float GetFloatValue(const char*);
 
-    int GetValueType(const char*);
-    ConfigEntry* GetEntry(int);
     int GetType(const char*);
 
     BOOL Write(const char*, int, BOOL = FALSE);
@@ -88,7 +85,6 @@ public:
     BOOL Write(const char*, float, BOOL = FALSE);
     void WriteRaw(const char*, char*);
 
-    BOOL Free(const char*);
     BOOL Save();
     BOOL Load();
 };

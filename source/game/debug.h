@@ -1,11 +1,6 @@
 #ifndef SAMP_GAME_DEBUG_H
 #define SAMP_GAME_DEBUG_H
 
-// Names follow the 0.2x task helper family; DL name lookup is disabled natively.
-// The unused task parameter follows that reference; DL consumes no argument.
-
-const char* GameGetTaskName(void* task);
-
 extern const char g_taskNoneName[5];
 
 DWORD GameGetTaskType(void* task);
@@ -18,8 +13,6 @@ class CCamera;
 class CVehicle;
 
 void GameSetDebugState(DWORD first, DWORD second, DWORD stage);
-
-void GameClearDebugState();
 
 extern DWORD g_debugSelectedVehicleModel;
 
@@ -45,11 +38,5 @@ void GameDrawDebugEntities();
 DWORD __stdcall GameCountUnusedModelSlots();
 
 extern BYTE g_nativeDebugFlag18DC20;
-
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value);
-
-float GameDebugGroundHeight(const CVector* position);
-
-void GameDebugBindRasterResult();
 
 #endif

@@ -12,8 +12,6 @@ public:
 
     CAudio() : m_bSoundLoaded(FALSE), m_bOutdoorAmbienceTrackDisabled(false) {}
 
-    int GetRadioStation();
-
     void StartRadio(int station);
     // Native wrapper at A2080; external A2260 anchor points into HUD code.
 
@@ -24,8 +22,6 @@ public:
     void StopOutdoorAmbienceTrack();
 
     void SetOutdoorAmbienceTrack(int track);
-
-    bool IsOutdoorAmbienceTrackDisabled();
 
     void Play(int sound, CVector position);
 

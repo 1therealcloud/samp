@@ -5,12 +5,6 @@
 
 #include <stddef.h>
 
-// Native green-underflow branch clears red and retains green; not generic saturation.
-
-DWORD __stdcall FontDarkenColor(DWORD color, BYTE amount);
-// Saturates each RGB channel at255, retaining alpha.
-
-DWORD __stdcall FontLightenColor(DWORD color, BYTE amount);
 struct FontSize
 {
     long cx, cy;

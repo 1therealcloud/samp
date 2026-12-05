@@ -17,10 +17,6 @@ const float g_deathWindowVerticalFactor = 0.3f;
 
 const char g_deathAuxFontFace[9] = "SAMPAUX3";
 
-BOOL CDeathWindow::AreAuxiliaryFontsInitialized()
-{
-    return auxiliaryFontsInitialized;
-}
 extern "C" __int64 __cdecl _ftol2();
 
 CDeathWindow::~CDeathWindow()

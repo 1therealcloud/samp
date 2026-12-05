@@ -34,12 +34,6 @@ BYTE g_nativeDebugFlag18DC20 = 0;
 
 const char g_debugRasterMissingText[] = "No texture!";
 
-const char* GameGetTaskName(void* task)
-{
-    (void)task;
-    return g_taskNoneName;
-}
-
 DWORD GameGetTaskType(void* task)
 {
     DWORD result = 0;
@@ -98,11 +92,6 @@ void GameSetDebugState(DWORD first, DWORD second, DWORD stage)
     g_gameDebugStage = stage;
     g_debugSelectionFlagA = first;
     g_debugSelectionFlagB = second;
-}
-
-void GameClearDebugState()
-{
-    g_gameDebugStage = 0;
 }
 
 void GameRebuildDebugVehicle()
@@ -198,39 +187,7 @@ DWORD __stdcall GameCountUnusedModelSlots()
     return count;
 }
 
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
-{
-    g_nativeDebugFlag18DC20 = value;
-}
-
-// Ignores GTA result and returns raw collision-position Z, even on failure.
-
-float GameDebugGroundHeight(const CVector* position)
-{
-    CVector end;
-    memcpy(&end, position, 8);
-    end.z = -100.0f;
-    BYTE collision[52];
-    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
-    return *(float*)(collision + 8);
-}
-
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 
 #define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
 
-void GameDebugBindRasterResult()
-{
-    void* volatile& source = g_debugRasterSource;
-    void* volatile& result = g_debugRasterResult;
-    source = *(void**)0xc402d8;
-    result = ((void*(__cdecl*)(void*))0x7f37c0)(source);
-    if (!result)
-        g_pChat->AddDebugMessage(g_debugRasterMissingText);
-    // Native live result reloads: raw GTA globals, including publication of NULL.
-    *(void**)0xb4e690 = result;
-    *(void**)0xb4e68c = result;
-    *(void**)0xb4e47c = result;
-    *(void**)0xb4e3ec = result;
-    *(DWORD*)0x8a7780 = 0x40000000;
-}

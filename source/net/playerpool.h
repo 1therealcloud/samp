@@ -14,28 +14,6 @@ struct CVector;
 class CPlayerPool
 {
 public:
-    void SetScore(WORD id, int value);
-
-    void SetPing(WORD id, DWORD value);
-
-    void SetLocalId(WORD id);
-
-    int GetLargestId();
-
-    WORD GetLocalId();
-
-    // Native accepts adjacent ID1004 without checking connected state.
-
-    CPlayerInfo* GetPlayerInfo(WORD player);
-
-    const char* GetLocalPlayerName();
-    // Native adjusts this by2 to the embedded VC7 string; external B580 anchor does not.
-
-    void SetLocalPlayerName(const char* text);
-    // Raw slot write, including adjacent ID1004; no ownership/connected-state change.
-
-    void SetAt(WORD player, CPlayerInfo* info);
-
     BOOL Process();
     // Fourth raw word is copied into both native ray records.
 
@@ -121,16 +99,5 @@ extern DWORD g_playerPoolProcessCount;
 extern const char g_playerPoolRemoteException[];
 
 extern const char g_playerPoolLocalException[];
-#endif
-
-#ifndef SAMP_CACHED_ACTIVE_PLAYER_COUNT_H
-#define SAMP_CACHED_ACTIVE_PLAYER_COUNT_H
-
-extern DWORD g_cachedActivePlayerCount;
-
-extern DWORD g_activePlayerCountCountdown;
-// No this pointer consumed; original class ownership not established.
-
-DWORD GetCachedActivePlayerCount();
 
 #endif // PLAYERPOOL_H

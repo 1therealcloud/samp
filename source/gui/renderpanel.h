@@ -12,14 +12,6 @@ public:
 
     void ResetDialogControls(CDXUTDialog* dialog);
 
-    void UpdateLayout();
-
-    void GetRect(RECT* out);
-
-    void Show();
-
-    void Hide();
-
     void ProcessControls();
 
     void DrawLabels();

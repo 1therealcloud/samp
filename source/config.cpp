@@ -109,40 +109,6 @@ const char* CConfig::GetStringValue(const char* name)
     return entries[i].stringValue;
 }
 
-float CConfig::GetFloatValue(const char* name)
-{
-    int i = GetIndex(name);
-    if (i < 0)
-        return 0.0f;
-    if (entries[i].type != VALUE_TYPE_FLOAT)
-        return 0.0f;
-    return entries[i].floatValue;
-}
-
-BOOL CConfig::Free(const char* name)
-{
-    int i = GetIndex(name);
-    if (i < 0)
-        return FALSE;
-    if (entries[i].stringValue)
-        free(entries[i].stringValue);
-    memset(&entries[i], 0, sizeof(ConfigEntry));
-    occupied[i] = FALSE;
-    FindFirstFree();
-    return TRUE;
-}
-
-int CConfig::GetValueType(const char* name)
-{
-    int i = GetIndex(name);
-    return i < 0 ? VALUE_TYPE_NONE : entries[i].type;
-}
-
-CConfig::ConfigEntry* CConfig::GetEntry(int index)
-{
-    return index >= 0 && index < MAX_ENTRIES && occupied[index] ? &entries[index] : 0;
-}
-
 int CConfig::GetType(const char* text)
 {
     if (!text || !strlen(text))

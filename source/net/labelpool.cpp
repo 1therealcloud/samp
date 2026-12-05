@@ -18,13 +18,6 @@
 // Native label text uses the CRT calloc/free entries.
 #include <string.h>
 
-DWORD CLabelPool::IsActive(WORD id)
-{
-    if (id >= 2048)
-        return 0;
-    return active[id];
-}
-
 CLabelPool::CLabelPool()
 {
     for (int id = 0; id < 2048; id++)

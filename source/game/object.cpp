@@ -125,16 +125,6 @@ extern const float g_objectRenderDistanceThreshold = 600.0f;
 
 BYTE g_objectRenderFlag;
 
-CVector* CObject::GetRotation()
-{
-    return &eulerRotation;
-}
-
-void CObject::DisableCameraCollision()
-{
-    cameraCollisionDisabled = 1;
-}
-
 void CObject::SetRotation(const CVector* rotation)
 {
     if (m_pGameEntity && GamePoolObjectGetAt(m_nHandle))
@@ -797,24 +787,6 @@ void CObject::RemoveLighting()
     }
 }
 
-bool CObject::HasRwFrameFlag8()
-{
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40)
-        return false;
-    BYTE* rw = (BYTE*)GetRwObject();
-    if (!rw)
-        return false;
-    // Native follows parent, then requires an atomic (type1), not a frame(type0).
-    // Preserve that unusual path instead of treating the parent as a normal RwFrame.
-    ObjectRwAtomicPrefix* parent = (ObjectRwAtomicPrefix*)((ObjectRwObjectPrefix*)rw)->parent;
-    if (!parent || parent->object.type != ObjectRwAtomicType)
-        return false;
-    ObjectRwGeometryPrefix* geometry = parent->geometry;
-    if (geometry && (geometry->flags & ObjectRwGeometryPrelit))
-        return true;
-    return false;
-}
-
 void CObject::SetAttachedVehicle(WORD id, const CVector* offset, const CVector* rotation)
 {
     if (id == 0xffff)
@@ -1216,46 +1188,3 @@ void CObject::Draw()
     materialPassState = 1;
 }
 
-void* __cdecl ObjectFrameIdentity(void* object, void*)
-{
-    return object;
-}
-
-void CObject::ProcessFrameObjectsOnce()
-{
-    BYTE* rw = (BYTE*)GetRwObject();
-    if (!rw || materials.frameObjectsProcessed)
-        return;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
-    if (!frame)
-        return;
-    GameRwForAllFrameObjects(frame, ObjectFrameIdentity, this);
-    materials.frameObjectsProcessed = 1;
-}
-
-void CObject::AttachToBackend(void* target, const CVector* offset, const CVector* rotation)
-{
-    DWORD entity = (DWORD)m_pGameEntity;
-    DWORD other = (DWORD)target;
-    if (!entity || !other)
-        return;
-    float rx = rotation->x * g_objectDegreesToRadians;
-    float ry = rotation->y * g_objectDegreesToRadians;
-    float rz = rotation->z * g_objectDegreesToRadians;
-    float x = offset->x, y = offset->y, z = offset->z;
-    // GTA SA virtual address54D570: ECX receiver, seven callee-popped words.
-    // clang-format off
-    __asm {
-        push rz
-        push ry
-        push rx
-        push z
-        push y
-        push x
-        push other
-        mov ecx,entity
-        mov edx,0x54d570
-        call edx
-    }
-    // clang-format on
-}

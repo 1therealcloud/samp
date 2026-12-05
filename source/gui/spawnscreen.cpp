@@ -13,19 +13,6 @@
 
 const std::string g_spawnVersionText = "SA-MP " + g_ClientVersionString;
 
-SpawnScreenVertex::SpawnScreenVertex() {}
-
-SpawnScreenVertex::SpawnScreenVertex(const CVector& position, float w, DWORD color, float tu, float tv)
-{
-    memcpy(&x, &position.x, 4);
-    memcpy(&y, &position.y, 4);
-    memcpy(&z, &position.z, 4);
-    memcpy(&rhw, &w, 4);
-    this->color = color;
-    memcpy(&u, &tu, 4);
-    memcpy(&v, &tv, 4);
-}
-
 CSpawnScreen::~CSpawnScreen()
 {
     char* text = spawnText;
@@ -39,58 +26,6 @@ CSpawnScreen::~CSpawnScreen()
         delete ownedFonts;
         fonts = 0;
     }
-}
-
-void CSpawnScreen::Draw()
-{
-    if (!fonts || !spawnText)
-        return;
-    FontSize measured = fonts->GetTextScreenSize(spawnText, 0);
-    // GTA SA virtual address: screen height 0x00C17048. Integer arithmetic wraps.
-    LONG bottom = (LONG)(*(DWORD*)0xc17048 - 30), top = (LONG)((DWORD)bottom - (DWORD)measured.cy);
-    RECT textRect = {20, top, (LONG)(20u + (DWORD)measured.cx), bottom};
-    fonts->DrawText(0, spawnText, textRect, 0xffffffff, TRUE);
-    int imageTop = (int)((DWORD)top - 103), imageBottom = (int)((DWORD)imageTop + 73);
-    if (texture)
-    {
-        SpawnScreenVertex vertices[4];
-        const float topY = (float)((double)imageTop - g_textDrawHalf);
-        const float bottomY = (float)((double)imageBottom + g_textDrawHalf);
-        for (int i = 0; i < 4; ++i)
-        {
-            vertices[i].z = 0.1f;
-            vertices[i].rhw = 1.0f;
-            vertices[i].color = 0xffffffff;
-        }
-        vertices[0].x = 19.5f;
-        vertices[0].y = bottomY;
-        vertices[0].u = 0;
-        vertices[0].v = 1;
-        vertices[1].x = 19.5f;
-        vertices[1].y = topY;
-        vertices[1].u = 0;
-        vertices[1].v = 0;
-        vertices[2].x = 205.5f;
-        vertices[2].y = bottomY;
-        vertices[2].u = 1;
-        vertices[2].v = 1;
-        vertices[3].x = 205.5f;
-        vertices[3].y = topY;
-        vertices[3].u = 1;
-        vertices[3].v = 0;
-        states[0]->Capture();
-        states[1]->Apply();
-        device->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
-        device->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
-        device->SetFVF(0x144);
-        device->SetPixelShader(0);
-        device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, 28);
-        states[0]->Apply();
-    }
-    FontSize size = fonts->GetTextScreenSize(g_spawnVersionText.c_str(), 0);
-    LONG left = (LONG)(20u + (DWORD)((int)(185u - (DWORD)size.cx) / 2));
-    RECT versionRect = {left, imageBottom, (LONG)((DWORD)left + (DWORD)size.cx), (LONG)((DWORD)imageBottom + (DWORD)size.cy)};
-    fonts->DrawText(0, g_spawnVersionText.c_str(), versionRect, 0xff27abfa, TRUE);
 }
 
 void CSpawnScreen::SetText(const char* value)

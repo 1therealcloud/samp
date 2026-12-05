@@ -86,23 +86,8 @@ extern DWORD g_gamePedReferenceSites[4];
 
 extern BYTE g_gameDefaultModelFlags[1024];
 
-void _patch(DWORD address, BYTE* data, int byteCount);
-
-// Legacy entry: patches the raw IPL allocation pointer at native GTA sites.
-
-void SetIPLs(int iIPLs, int iGtaVersion);
-// Native36-byte records; allocation, initialization and pointer/count patches.
-
-void SetTimedObjects(int iTimedObjects);
-
 // Mutable native operand address table; seven entries.
 
 extern DWORD g_gameCount44OperandSites[7];
-
-void GamePatchCount44(DWORD count);
-
-void GameSetFontPatchBytes3();
-
-void GameApplyDebugInitializationPatches();
 
 #endif // PATCHES_H

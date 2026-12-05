@@ -10,8 +10,6 @@ public:
 
     BOOL Reset();
 
-    static void Update3D();
-
     BOOL Play(const char* url, float x, float y, float z, float radius, bool spatial);
 
     static void __cdecl Worker(void* argument);

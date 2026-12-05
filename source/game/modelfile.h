@@ -12,19 +12,6 @@ struct CModelFileStream
 
     CModelFileStream(BYTE* buffer, DWORD size);
 
-    float ReadFloat();
-
-    int ReadInt();
-
-    void SetBuffer(BYTE* buffer, DWORD size);
-
-    DWORD WriteByte(BYTE value);
-
-    WORD ReadWord();
-
-    BYTE* GetBuffer();
-
-    DWORD GetLength();
     BYTE* data;
     DWORD position, length;
     BYTE ended, owned;
@@ -36,16 +23,6 @@ struct CModelFileStream
 
     ~CModelFileStream();
 
-    int Compress();
-
-    int Decompress(DWORD outputLength);
-
-    DWORD WriteFileChunks(FILE* file);
-
-    DWORD SaveFile(const char* filename);
-
-    DWORD SaveHandle(FILE* file);
-
     bool CopyBuffer();
 
     DWORD Write(const void* input, DWORD count);
@@ -53,43 +30,22 @@ struct CModelFileStream
     DWORD Read(void* output, DWORD count);
 
     DWORD LoadFile(const char* filename);
-    // Equivalent native forwarding entry at RVA 0x000b9590; original duplicate identity unknown.
-
-    DWORD WriteDword(DWORD value);
-
-    DWORD WriteWord(WORD value);
 
     DWORD ReadDword();
 
     BYTE ReadByte();
 
-    BYTE* Current();
-
     DWORD Remaining();
 
     DWORD Skip(DWORD count);
-
-    void Reset();
-    // Returns the raw BYTE EOF flag.
-
-    BYTE HasEnded();
 };
 struct CModelFileChunk
 {
-    CModelFileChunk();
-
-    void SetBuffer(BYTE* buffer, DWORD size);
-
-    void UpdateLength();
     DWORD type, length;
     WORD build, version;
     CModelFileStream stream;
 
     ~CModelFileChunk();
-
-    DWORD GetType();
-
-    DWORD GetLength();
 };
 struct CTxdFile
 {
@@ -102,10 +58,6 @@ struct CTxdFile
     CTxdFile();
 
     ~CTxdFile();
-
-    DWORD GetTextureCount();
-
-    DWORD GetError();
 
     CModelFileChunk* ReadChunk(CModelFileStream* input);
 
@@ -121,10 +73,7 @@ struct CModelGeometry;
 struct CModelGeometryArray
 {
     CModelGeometryArray();
-    CModelGeometry* Get(DWORD index);
     DWORD GetCount();
-
-    void Clear();
 
     ~CModelGeometryArray();
 
@@ -138,10 +87,6 @@ struct CModelGeometryArray
 struct CModelMaterialArray
 {
     CModelMaterialArray();
-    void* Get(DWORD index);
-    DWORD GetCount();
-
-    void Clear();
 
     ~CModelMaterialArray();
 
@@ -155,10 +100,6 @@ struct CModelMaterialArray
 struct CModelMeshArray
 {
     CModelMeshArray();
-    BYTE* Get(DWORD index);
-    DWORD GetCount();
-
-    void Clear();
 
     ~CModelMeshArray();
 
@@ -187,13 +128,6 @@ struct CModelSkin
 };
 struct CModelGeometry
 {
-    CModelFileChunk* BuildStructure();
-
-    bool RemoveExtension(DWORD type);
-
-    bool CopySecondaryColors(const CModelGeometry* other);
-
-    CModelFileChunk* BuildChunk();
     BYTE modified, modifiedOther;
     DWORD error, detail;
     WORD flags, textureSets;
@@ -219,24 +153,6 @@ struct CModelGeometry
 
     ~CModelGeometry();
 
-    bool IsModified();
-
-    DWORD GetError();
-
-    DWORD GetDetail();
-
-    void SetError(DWORD value);
-
-    void SetDetail(DWORD value);
-
-    int GetVertexCount();
-
-    BYTE HasVertexColors();
-
-    void* GetVertexColors();
-
-    DWORD SetRepeatedVertexColors(const BYTE* first, const BYTE* second);
-
     CModelFileChunk* ReadChunk(CModelFileStream* input);
 
     bool ReadMaterial(CModelFileStream* input);
@@ -251,19 +167,6 @@ struct CModelGeometry
 };
 struct CDffFile
 {
-    bool RebuildGeometryList();
-
-    DWORD SaveFile(const char* filename);
-
-    DWORD SaveCompressedFile(const char* filename);
-
-    void SetError(DWORD value);
-
-    void SetDetail(DWORD value);
-
-    DWORD AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child);
-
-    DWORD AppendCollisionFile(const char* filename);
     DWORD error, detail;
     CModelFileStream stream;
     DWORD fileLength;
@@ -276,9 +179,6 @@ struct CDffFile
     CDffFile();
 
     ~CDffFile();
-    // Native dereferences every indexed geometry without a null check.
-
-    bool IsModified();
 
     CModelFileChunk* ReadChunk(CModelFileStream* input);
 
@@ -295,8 +195,6 @@ struct CDffFile
     DWORD ReadChildren(CModelFileChunk* chunk);
 
     DWORD LoadFile(const char* filename);
-
-    DWORD LoadCollisionFile(const char* filename);
 
     DWORD VerifyFrameExtension(CModelFileChunk* chunk);
 
@@ -340,34 +238,6 @@ class CModelCollisionFile
 {
 public:
     BYTE nativeState[0xa0];
-    // Returns1 even if the final file save fails; secondary API results ignored.
-
-    DWORD SaveFile(const char* filename, const char* modelName);
-    // Reorders the existing triangle buffer and replaces the group pointer.
-
-    DWORD BuildFaceGroups();
-    // Pointer publication only; no copy, validation or cleanup on insert failure.
-
-    DWORD AddSphere(ModelCollisionSphere* sphere);
-
-    DWORD AddBox(ModelCollisionBox* box);
-    // Creates one28-byte box from bounds; ignores bounds/insert failure results.
-
-    DWORD BuildBoxFromGeometry(const CModelGeometry* geometry);
-
-    DWORD SetInitialHeaderSize();
-    // Native entry does not consume this. Writes sentinel bounds before checking vertices.
-
-    DWORD CalculateGeometryBounds(const CModelGeometry* geometry, float* minimum, float* maximum);
-
-    DWORD SetGeometryBounds(const CModelGeometry* geometry);
-
-    DWORD BuildGeometry(const CModelGeometry* geometry);
-
-    bool ContainsVertex(const ModelCollisionVertex* vertex, const ModelCollisionBounds* bounds);
-    // Tests any vertex inside, not full triangle/box intersection.
-
-    bool TriangleHasVertexInBounds(const ModelCollisionTriangle* triangle, const ModelCollisionBounds* bounds);
 };
 typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
 struct CModelCollisionNode
@@ -376,19 +246,8 @@ struct CModelCollisionNode
     DWORD unknown18;
     CModelCollisionNode *left, *right;
     ModelCollisionTriangleVector triangles;
-    // Leaves bounds, unknown18 and vector allocator byte untouched.
-
-    CModelCollisionNode();
 
     ~CModelCollisionNode();
-    // Asymmetric traversal assumes paired children; no added null-right guard.
-
-    void CountLeaves(DWORD* count);
-
-    void WriteLeaves(CModelCollisionFile* file);
-    // No added depth limit or progress guard; native recurses for child count>80.
-
-    void Split(CModelCollisionFile* file);
 };
 // Native tail adapters establish boxes at78 and spheres at80. Original template
 // identifiers and owning lifecycle remain unestablished; both arrays hold pointers.
@@ -396,33 +255,13 @@ struct CModelCollisionBoxArray
 {
     void** items;
     DWORD count;
-
-    void* Get(DWORD index);
-
-    DWORD GetCount();
-
-    bool Resize(DWORD size);
-
-    DWORD Insert(void* value);
 };
 struct CModelCollisionSphereArray
 {
     void** items;
     DWORD count;
-
-    void* Get(DWORD index);
-
-    DWORD GetCount();
-
-    bool Resize(DWORD size);
-
-    DWORD Insert(void* value);
 };
-// Does not use incoming ECX.
 
-void __stdcall ModelCollisionMinVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
-
-void __stdcall ModelCollisionMaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
 #pragma pack(pop)
 
 static_assert(sizeof(ModelCollisionVertex) == 6);
@@ -431,8 +270,6 @@ static_assert(sizeof(ModelCollisionBounds) == 24);
 static_assert(sizeof(ModelCollisionFaceGroup) == 28);
 static_assert(sizeof(ModelCollisionBox) == 28);
 static_assert(sizeof(ModelCollisionSphere) == 20);
-//static_assert(sizeof(ModelCollisionTriangleVector) == 16);
-//static_assert(sizeof(CModelCollisionNode) == 0x34);
 static_assert(offsetof(CModelCollisionNode, left) == 0x1c);
 static_assert(offsetof(CModelCollisionNode, triangles) == 0x24);
 static_assert(sizeof(CModelCollisionBoxArray) == 8);
@@ -462,16 +299,6 @@ extern const char g_customDffVerifyError[];
 extern const char g_customDffParseError[];
 
 extern const BYTE g_modelLzmaProperties[5];
-// Uses the selected LZMA backend and allocator; preserves the native stdcall adapter.
-
-int __stdcall ModelLzmaEncode(BYTE* destination, DWORD* destinationLength, const BYTE* source, DWORD sourceLength, BYTE* properties, DWORD* propertySize, int level,
-                              DWORD dictionary, int lc, int lp, int pb, int fastBytes, int threads);
-// Stack ABI is stdcall-compatible; incoming ECX is unused. Original owner/name unknown.
-
-DWORD __stdcall ModelAppendChunk(CModelFileChunk* parent, const CModelFileChunk* child);
-// Does not use incoming ECX.
-
-DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filename);
 // Other model editing/writing paths remain under recovery.
 
 void GameParseStreamData(const void* data, DWORD length, void* destination);

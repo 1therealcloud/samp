@@ -55,13 +55,9 @@ BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
     }
     else if (reason == DLL_PROCESS_DETACH && (g_clientSettings.debug || g_clientSettings.online))
     {
-        //ArchiveRemoveHooks();
         if (reserved == NULL)
         {
             OutputDebugString("samp.dll detached\n");
-
-            //MH_DisableHook(MH_ALL_HOOKS);
-            //MH_RemoveHook(MH_ALL_HOOKS);
 
             MH_Uninitialize();
         }

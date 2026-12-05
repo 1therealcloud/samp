@@ -146,36 +146,6 @@ void CEntity::SetTurnSpeed(CVector speed)
     m_pEntity->turnSpeed.z = speed.z;
 }
 
-void CEntity::ApplyTurnSpeed()
-{
-    void* entity = m_pGameEntity;
-    if (!entity)
-        return;
-    // GTA SA virtual address: ECX thiscall backend.
-    typedef void(__fastcall * BackendFn)(void*, int);
-    reinterpret_cast<BackendFn>(0x542e20)((void*)entity, 0);
-}
-
-// GTA returns raw float bits in EAX, not an ST0 float result.
-
-float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
-{
-    void* entity = m_pGameEntity;
-    float distance = 0.0f;
-    if (!entity)
-        return 0.0f;
-    // GTA SA virtual address: result is raw float bits in EAX.
-    // clang-format off
-    __asm {
-        mov ecx,entity
-        mov edx,0x536be0
-        call edx
-        mov distance,eax
-    }
-    // clang-format on
-    return distance;
-}
-
 void CEntity::GetBoundCentre(CVector* centre)
 {
     void* entity = m_pGameEntity;
@@ -507,14 +477,6 @@ BOOL CEntity::SetModelIndex(int model)
     return loaded;
 }
 
-// GTA SA virtual address: 0x00403EC0; ECX is the opaque GTA entity.
-// Native forwards the complete argument word; backend reads its low model WORD.
-
-void GameChangeBackendEntityModel(void* entity, DWORD model)
-{
-    typedef void(__fastcall * BackendFn)(void*, int, DWORD);
-    reinterpret_cast<BackendFn>(0x403ec0)((void*)entity, 0, model);
-}
 // Caller context/semantic object type is not established; raw first DWORD only.
 
 DWORD __stdcall GameReadBackendDword(const void* backend)
@@ -556,114 +518,11 @@ float CEntity::GetDistanceToCamera()
     return (float)sqrt(x * x + y * y + z * z);
 }
 
-float CEntity::GetDistanceToLocalPlayerNoHeight()
-{
-    CPed* player = g_pGame->GetPlayerPed();
-    if (!player)
-        return g_entityUnavailableDistance;
-
-    CMatrix entityMatrix, referenceMatrix;
-    GetMatrix(&entityMatrix);
-    CNetGame* netGame = static_cast<CNetGame*>(g_pNetGame);
-    CLocalPlayer* local = netGame ? netGame->pools->players->local : 0;
-    if (local && (local->m_state.spectating || local->m_state.rcMode))
-        g_pGame->GetCamera()->GetMatrix(&referenceMatrix);
-    else
-        player->CEntity::GetMatrix(&referenceMatrix);
-
-    const double y = (double)entityMatrix.position.y - referenceMatrix.position.y;
-    const double x = (double)entityMatrix.position.x - referenceMatrix.position.x;
-    return (float)sqrt(x * x + y * y);
-}
-
 void CEntity::SetBackendHighFlag()
 {
     DWORD* backend = (DWORD*)m_pGameEntity;
     if (backend && *backend != 0x863c40)
         backend[7] |= 0x80000000;
-}
-
-// GTA vtable slot 10 (+28), ProcessControl. Native does not check backend.
-
-void CEntity::ProcessControl()
-{
-    DWORD vtable = m_pEntity->vtable;
-    void* entity = m_pGameEntity;
-    // GTA SA vtable slot10; no null check in native.
-    // clang-format off
-    __asm {
-        mov eax,vtable
-        mov ecx,entity
-        call dword ptr [eax+0x28]
-    }
-    // clang-format on
-}
-
-// GTA callees use their original ECX/stack ABI.
-
-void CEntity::GetBackendBoundRect(DWORD argument)
-{
-    void* entity = m_pGameEntity;
-    if (!entity)
-        return;
-    // GTA SA virtual address: 0x00534120; ECX=entity, one callee-popped word.
-    typedef void(__fastcall * BackendFn)(void*, int, DWORD);
-    reinterpret_cast<BackendFn>(0x534120)((void*)entity, 0, argument);
-}
-
-// GTA callees use their original ECX/stack ABI.
-
-void CEntity::SetRenderClumpAlpha(DWORD argument)
-{
-    if (!m_pEntity || !m_pEntity->rwObject || (DWORD)m_pEntity->vtable == 0x863c40)
-        return;
-    void* entity = m_pGameEntity;
-    // GTA SA virtual addresses: 0x00863C40 sentinel; 0x00732B00 cdecl backend.
-    // Native reloads the render pointer after its presence/sentinel checks.
-    // clang-format off
-    __asm {
-        mov eax,entity
-        mov edx,[eax+0x18]
-        push argument
-        push edx
-        mov eax,0x732b00
-        call eax
-        pop edx
-        pop edx
-    }
-    // clang-format on
-}
-
-// GTA callees use their original ECX/stack ABI.
-
-void CEntity::ApplyBackendTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6)
-{
-    void* entity = m_pGameEntity;
-    if (!entity)
-        return;
-    // GTA SA virtual address: 0x00542A50; six raw words, callee pops 24 bytes.
-    typedef void(__fastcall * BackendFn)(void*, int, DWORD, DWORD, DWORD, DWORD, DWORD, DWORD);
-    reinterpret_cast<BackendFn>(0x542a50)((void*)entity, 0, a1, a2, a3, a4, a5, a6);
-}
-
-// GTA callees use their original ECX/stack ABI.
-
-void CEntity::AddVehicleAudioEvent(DWORD argument)
-{
-    void* entity = m_pGameEntity;
-    if (!entity)
-        return;
-    // GTA SA virtual address: ECX subobject, two callee-popped words.
-    // clang-format off
-    __asm {
-        push 0
-        push argument
-        mov edx,entity
-        lea ecx,[edx+0x138]
-        mov edx,0x4f6420
-        call edx
-    }
-    // clang-format on
 }
 
 namespace RenderForModelPreview
@@ -849,21 +708,6 @@ __declspec(naked) bool __stdcall GameEntityCollisionQueryScoped(const GameEntity
     // clang-format on
 }
 
-// GTA SA virtual address: 0x00411E70; exactly two cdecl arguments.
-
-BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollisionSphere* second)
-{
-    return ((BOOL(__cdecl*)(const GameCollisionSphere*, const GameCollisionSphere*))0x411e70)(first, second);
-}
-
-// GTA SA virtual address: 0x00410CE0; exact query semantics remain unresolved.
-// Native forwards the input pointer plus a literal zero and returns raw AL.
-
-BYTE GameHasCollisionLoaded(const void* data)
-{
-    return ((BYTE(__cdecl*)(const void*, DWORD))0x410ce0)(data, 0);
-}
-
 // GTA SA virtual address: 0x0056BA00. Native is a transparent tail bridge:
 // preserve caller argument copies and the backend's raw AL return.
 
@@ -878,159 +722,3 @@ __declspec(naked) BYTE GameProcessLineOfSightRaw(const CVector* origin, const CV
     // clang-format on
 }
 
-void CEntity::SetStaticWaitingForCollision(BOOL enabled)
-{
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40)
-        return;
-    if (enabled)
-        *(DWORD*)((BYTE*)m_pGameEntity + 0x1c) |= 0x40000;
-    else
-    {
-        *(DWORD*)((BYTE*)m_pGameEntity + 0x1c) &= ~0x40000u;
-        Add();
-    }
-}
-
-void CEntity::DisableStreamingAndDeletion()
-{
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
-        *(DWORD*)((BYTE*)m_pGameEntity + 0x1c) |= 0x80400;
-}
-
-void CEntity::SetSpeedApplicationEnabled(BOOL clear)
-{
-    if (!m_pEntity || (DWORD)m_pEntity->vtable == 0x863c40)
-        return;
-    DWORD entity = (DWORD)m_pEntity;
-    // Tests bit 13 of the physical flags.
-    // clang-format off
-    if (!clear)
-    {
-        __asm mov edx,entity
-        __asm mov eax,[edx+0x40]
-        __asm or ah,0x20
-        __asm mov [edx+0x40],eax
-    }
-    else
-    {
-        __asm mov edx,entity
-        __asm mov eax,[edx+0x40]
-        __asm and ah,0xdf
-        __asm mov [edx+0x40],eax
-    }
-    // clang-format on
-}
-
-DWORD CEntity::GetRwObjectWord38()
-{
-    void* backend = m_pGameEntity;
-    if (!backend)
-        return 0;
-    BYTE* object = *(BYTE**)((BYTE*)backend + 0x18);
-    if (!object || *(DWORD*)backend == 0x863c40)
-        return 0;
-    return *(DWORD*)(object + 0x38);
-}
-
-void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
-{
-    if (!m_pGameEntity)
-        return;
-    CMatrix* matrix = *(CMatrix**)((BYTE*)m_pGameEntity + 0x14);
-    if (!matrix)
-        return;
-    float angle = 0;
-    GameQueryRwMatrixAngle(matrix, 0, &angle);
-    *x = angle;
-    GameQueryRwMatrixAngle(matrix, 1, &angle);
-    *y = angle;
-    GameQueryRwMatrixAngle(matrix, 2, &angle);
-    *z = angle;
-}
-
-int CEntity::GetModelAtomicCount()
-{
-    if (m_pEntity)
-    {
-        DWORD clump = GameGetModelData1c(m_pEntity->model);
-        if (clump)
-            return GameRwCountClumpAtomics((void*)clump);
-    }
-    return -1;
-}
-
-// History moves from last toward first in place: overlapping copies deliberately cascade.
-
-void CEntity::SetAveragedSpeed(CVector speed)
-{
-    for (int i = 3; i >= 0; --i)
-        memcpy(&m_aSpeedHistory[i], &m_aSpeedHistory[i + 1], sizeof(CVector));
-    memcpy(&m_aSpeedHistory[4], &speed, sizeof(speed));
-
-    const CVector* history = m_aSpeedHistory;
-    volatile float x = history[0].x + history[1].x;
-    x = x + history[2].x;
-    const volatile float yFirst = (float)((double)history[0].y + history[1].y + history[2].y);
-    const volatile float y = yFirst + history[3].y;
-    volatile float z = (float)((double)history[0].z + history[1].z + history[2].z + history[3].z);
-    z = z + history[4].z;
-    const volatile float yTotal = y + history[4].y;
-    const volatile float scaledZ = z * g_chatBubbleHeightLift;
-
-    m_pEntity->speed.x = (float)(((double)x + history[3].x + history[4].x) * g_chatBubbleHeightLift);
-    m_pEntity->speed.y = yTotal * g_chatBubbleHeightLift;
-    m_pEntity->speed.z = scaledZ;
-}
-
-void CEntity::SetEulerRotation(float x, float y, float z)
-{
-    const double xRadians = (double)x * g_objectDegreesToRadians;
-    const volatile float yRadians = y * g_objectDegreesToRadians;
-    const volatile float zRadians = z * g_objectDegreesToRadians;
-    const volatile float cx = (float)cos(xRadians);
-    const double sx = sin(xRadians);
-    const double cy = cos((double)yRadians), sy = sin((double)yRadians);
-    const double cz = cos((double)zRadians), sz = sin((double)zRadians);
-    const volatile float roundedSz = (float)sz;
-    const volatile float czsx = (float)(cz * sx);
-    const double szsx = sz * sx;
-
-    m_pEntity->matrix->right.x = (float)(cz * cy - szsx * sy);
-    m_pEntity->matrix->right.y = (float)(czsx * sy + (double)roundedSz * cy);
-    m_pEntity->matrix->right.z = (float)(-sy * cx);
-    m_pEntity->matrix->up.x = (float)(-(double)roundedSz * cx);
-    m_pEntity->matrix->up.y = (float)(cz * cx);
-    m_pEntity->matrix->up.z = (float)sx;
-    m_pEntity->matrix->at.x = (float)(szsx * cy + cz * sy);
-    m_pEntity->matrix->at.y = (float)(roundedSz * sy - czsx * cy);
-    m_pEntity->matrix->at.z = (float)(cy * cx);
-}
-
-// Does not use incoming ECX.
-// GTA SA virtual addresses: 0x00733160 and 0x00553260.
-
-void __cdecl GameDetachBackendRwObject(void* entity, void* object)
-{
-    if (!entity || !object)
-        return;
-    __try
-    {
-        BYTE* vtable = *(BYTE**)entity;
-        short model = *(short*)((BYTE*)entity + 0x22);
-        if (model >= 400 && model <= 611)
-            ((void(__cdecl*)(void*))0x733160)(object);
-        // clang-format off
-        __asm {
-            mov ecx,entity
-            mov eax,vtable
-            call dword ptr [eax+0x44]
-            mov ecx,entity
-            mov eax,vtable
-            call dword ptr [eax+0x48]
-        }
-        // clang-format on
-        ((void(__cdecl*)(void*))0x553260)(entity);
-    }
-    __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_entityDetachExceptionLabel))
-    {}
-}

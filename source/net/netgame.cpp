@@ -91,36 +91,6 @@ DWORD g_netPlayersInfoTick = 0;
 
 int g_netPlayersInfoRpc = 155;
 
-RakClientInterface* CNetGame::GetRakClient()
-{
-    return rakClient;
-}
-
-CTextDrawPool* CNetGame::GetTextDrawPool()
-{
-    return pools->textDraws;
-}
-
-CGangZonePool* CNetGame::GetGangZonePool()
-{
-    return pools->gangZones;
-}
-
-CActorPool* CNetGame::GetActorPool()
-{
-    return pools->actors;
-}
-
-DWORD CNetGame::GetState()
-{
-    return gameState;
-}
-
-BOOL CNetGame::LanMode()
-{
-    return (BOOL)lanMode;
-}
-
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
 {
     settings = (CNetGameSettings*)calloc(1, sizeof(CNetGameSettings));
@@ -392,25 +362,6 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
     if (g_renderAudioStream)
         g_renderAudioStream->Stop(true);
     gameState = StateWaitingToConnect;
-}
-
-// Descriptive free-function names; no native receiver use was observed.
-
-BYTE __stdcall NetGetPacketId(Packet* packet)
-{
-    if (!packet)
-        return 0xff;
-    BYTE id = packet->data[0];
-    if (id == 40)
-        return packet->data[5];
-    return id;
-}
-
-BYTE __stdcall NetIsTimestampedPacket(Packet* packet)
-{
-    if (!packet)
-        return 0;
-    return packet->data[0] == 40;
 }
 
 void CNetGame::UpdateNetwork()
@@ -916,12 +867,6 @@ void CNetGame::ProcessCustomModelWait()
         modelWaitTick = (DWORD)RakNet::GetTime();
 }
 
-void CNetGame::InitialNotification()
-{
-    if (g_pChat)
-        g_pChat->AddDebugMessage(g_netStartedMessage.c_str());
-}
-
 void CNetGame::InitializeGameLogic()
 {
     if (settings->manualVehicleControl)
@@ -939,13 +884,6 @@ void CNetGame::Packet_DisconnectionNotification(Packet* packet)
     if (g_renderAudioStream)
         g_renderAudioStream->Stop(true);
     rakClient->Disconnect(2000, 0);
-}
-
-void CNetGame::Packet_InvalidPassword(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netInvalidPasswordMessage);
-    rakClient->Disconnect(0, 0);
 }
 
 void CNetGame::ResetMapIcons()
@@ -973,19 +911,6 @@ void CNetGame::CreateMapIcon(BYTE index, CVector position, BYTE icon, DWORD colo
         }
         *slot = g_pGame->CreateMarker(icon, position.x, position.y, position.z, color, type);
     }
-}
-
-void CNetGame::ResetPools()
-{
-    ResetVehiclePool();
-    ResetActorPool();
-    ResetTextDrawPool();
-    ResetGangZonePool();
-    ResetLabelPool();
-    ResetMapIcons();
-    ResetPickupPool();
-    ResetObjectPool();
-    ResetMenuPool();
 }
 
 void CNetGame::Destroy()
@@ -1091,38 +1016,6 @@ void CNetGame::SpawnScreen()
     g_pGame->EnableHUD(FALSE);
 }
 
-void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netEncryptionFailedMessage);
-}
-
-void CNetGame::Packet_ConnectionBanned(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netConnectionBannedMessage);
-}
-
-void CNetGame::Packet_ConnectionRequestAccepted(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netConnectionAcceptedMessage);
-}
-
-void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netServerFullMessage);
-    gameState = StateWaitingToConnect;
-}
-
-void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netNoResponseMessage);
-    gameState = StateWaitingToConnect;
-}
-
 void CNetGame::InitializePools()
 {
     pools = (CNetGamePools*)calloc(1, sizeof(CNetGamePools));
@@ -1144,15 +1037,6 @@ void CNetGame::InitializePools()
     pools->pickups = pickups;
     CActorPool* actors = new CActorPool;
     pools->actors = actors;
-}
-
-void CNetGame::ResetPlayerPool()
-{
-    CPlayerPool* old = pools->players;
-    if (old)
-        delete old;
-    CPlayerPool* created = new CPlayerPool;
-    pools->players = created;
 }
 
 void CNetGame::ResetVehiclePool()
@@ -1237,16 +1121,6 @@ void CNetGame::RemoveMapIcon(BYTE index)
     }
 }
 
-void CNetGame::SetGameState(DWORD state)
-{
-    gameState = state;
-}
-
-CPickupPool* CNetGame::GetPickupPool()
-{
-    return pools->pickups;
-}
-
 __declspec(naked) __int64 CNetGame::GetCounter()
 {
     // clang-format off
@@ -1305,17 +1179,3 @@ CPlayerPool* CNetGame::GetPlayerPool()
     return pools->players;
 }
 
-CLabelPool* CNetGame::GetLabelPool()
-{
-    return pools->labels;
-}
-
-void CNetGame::SetLanMode(DWORD value)
-{
-    lanMode = value;
-}
-
-DWORD CNetGame::GetUseCJWalk()
-{
-    return settings->useCJWalk;
-}

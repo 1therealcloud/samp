@@ -40,9 +40,6 @@ extern float g_aimLocalSkills[11];
 extern float g_aimPlayerSkills[210][11];
 namespace AimStuff
 {
-
-void __stdcall GetCameraExtZoomAndAspectRatio(float* zoom, float* aspect);
-
 void __stdcall UpdateCamera();
 
 void __stdcall ApplyLocalCamera();
@@ -90,6 +87,3 @@ void __stdcall ApplyPlayerSkills(int player);
 } // namespace AimStuff
 #endif
 
-// Native writes only front.x/front.z and up.x/up.z; other aim words are untouched.
-
-void GameAimLookAtPartial(CameraAim* aim, float x, float y, float z);

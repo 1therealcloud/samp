@@ -10,11 +10,6 @@
 #undef Module32First
 #undef Module32Next
 
-/*
-#include "httpclient.h"
-#include "runutil.h"
-*/
-
 #include <stdio.h>
 #include <string.h>
 
@@ -24,19 +19,6 @@ static char g_clientCrashText[16384];
 
 BYTE* g_clientCrashPedContext = (BYTE*)0xb7cd74;
 WORD g_clientCrashLastRenderedObject;
-
-/*
-void ClientSendCrashReport()
-{
-    CHttpClient http;
-    char url[256], encoded[16384];
-    ClientConstructCrashText(TRUE);
-    strcpy_s(encoded, "data=");
-    Util_Base64Encode(g_clientCrashText, encoded + 5);
-    snprintf(url, sizeof(url), "team.sa-mp.com/report_037.php?addr=0x%X&gta=sa", g_clientExceptionContext->Eip);
-    http.ProcessURL(HTTP_POST, url, encoded, "www.sa-mp.com");
-}
-*/
 
 static void ClientDumpMemory(const BYTE* data, int count, char (&text)[16384], BOOL asDwords)
 {
@@ -160,7 +142,6 @@ static INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM 
                     EndDialog(dialog, TRUE);
                     break;
                 case 1002:
-                    //ClientSendCrashReport();
                     EnableWindow(GetDlgItem(dialog, 1002), FALSE);
                     SetDlgItemTextA(dialog, 1000, "Thanks for reporting this problem.");
                     break;

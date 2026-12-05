@@ -19,9 +19,6 @@ extern const float g_quaternionMatrixOne;
 
 void GameQuaternionSlerp(GameQuaternion* out, const GameQuaternion* from, const GameQuaternion* to, float amount);
 
-void GameQuaternionFromEuler(const CVector* angles, GameQuaternion* quaternion);
-
-void GameQuaternionToEuler(const GameQuaternion* quaternion, CVector* angles);
 // Shared native constant, existing storage in game/textdraw.cpp.
 
 extern const float g_textDrawHalf;
@@ -39,24 +36,10 @@ void GameMatrixComponentsToQuaternion(float m00, float m01, float m02, float m10
 
 void GameQuaternionFromMatrixComponents(const CMatrix* matrix, GameQuaternion* out);
 
-void GameQuaternionFromVectors(GameQuaternion* out, const CVector* from, const CVector* to);
-
 extern const float g_quaternionOppositeThreshold;
 #endif
 
 // Shared original double1 storage from ped code.
 
 extern const double g_pedParachuteOne;
-// Native double scalar helper; saturation intentionally uses FSIN, not copysign.
 
-void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double* roll, double* pitch, double* yaw);
-
-// No near-opposite fallback; input snapshot precedes output and normalization.
-
-void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, const CVector* to);
-
-// x squared plus y squared plus z squared then w squared.
-
-float GameQuaternionLengthSquared(const GameQuaternion* quaternion);
-
-void GameQuaternionToMatrixComponents4F60(const GameQuaternion* quaternion, CMatrix* matrix);

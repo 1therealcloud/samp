@@ -15,48 +15,6 @@ const char g_fontMeasureProbe[2] = "Y";
 
 CFonts* g_deviceFonts;
 
-DWORD __stdcall FontLightenColor(DWORD color, BYTE amount)
-{
-    BYTE alpha = (BYTE)(color >> 24);
-    BYTE red = (BYTE)(color >> 16), green = (BYTE)(color >> 8), blue = (BYTE)color;
-    if (red + amount < 255)
-        red += amount;
-    else
-        red = 255;
-    if (green + amount < 255)
-        green += amount;
-    else
-        green = 255;
-    if (blue + amount < 255)
-        blue += amount;
-    else
-        blue = 255;
-    DWORD result = ((DWORD)alpha << 8) | red;
-    result = (result << 8) | green;
-    return (result << 8) | blue;
-}
-
-DWORD __stdcall FontDarkenColor(DWORD color, BYTE amount)
-{
-    BYTE alpha = (BYTE)(color >> 24);
-    BYTE red = (BYTE)(color >> 16), green = (BYTE)(color >> 8), blue = (BYTE)color;
-    if (red > amount)
-        red -= amount;
-    else
-        red = 0;
-    if (green > amount)
-        green -= amount;
-    else
-        red = 0;
-    if (blue > amount)
-        blue -= amount;
-    else
-        blue = 0;
-    DWORD result = ((DWORD)alpha << 8) | red;
-    result = (result << 8) | green;
-    return (result << 8) | blue;
-}
-
 CFonts::CFonts(IDirect3DDevice9* device)
 {
     m_pDevice = device;

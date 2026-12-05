@@ -36,13 +36,9 @@ void ApplyPlayerKeys(int player);
 
 KeyPad* GetInternalKeys();
 
-KeyPad* GetLocalKeys();
-
 KeyPad* GetPlayerKeys(int player);
 
 void ResetKeys(int player);
-
-void ResetInternalKeys();
 } // namespace KeyStuff
 
 #endif // KEYSTUFF_H

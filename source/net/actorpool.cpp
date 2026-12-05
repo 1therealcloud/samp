@@ -10,13 +10,6 @@ CActor* CActorPool::Get(WORD id)
     return id < 1000 && active[id] ? actors[id] : 0;
 }
 
-BOOL CActorPool::DoesExist(WORD id)
-{
-    if (id >= 1000)
-        return FALSE;
-    return active[id];
-}
-
 void CActorPool::UpdateLargestId()
 {
     int largest = 0;

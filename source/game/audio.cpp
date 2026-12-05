@@ -2,22 +2,6 @@
 
 #include "game/scripting.h"
 
-int CAudio::GetRadioStation()
-{
-    // GTA SA radio manager VA: 0x008cb6f8; station byte is at +0xe9.
-    int station = 0;
-    // clang-format off
-    __asm {
-        mov ecx,0x8cb6f8
-        xor eax,eax
-        mov al,byte ptr [ecx+0xe9]
-        mov station,eax
-    }
-    // clang-format on
-    if (station < 0 || station > 12) return -1;
-    return station;
-}
-
 void CAudio::StartRadio(int station)
 {
     typedef void(__fastcall * BackendFn)(void*, int, DWORD, DWORD);
@@ -45,11 +29,6 @@ void CAudio::SetOutdoorAmbienceTrack(int track)
 {
     typedef void(__fastcall * BackendFn)(void*, int, DWORD);
     reinterpret_cast<BackendFn>(0x4d6d50)((void*)0x8ac15c, 0, (DWORD)track);
-}
-
-bool CAudio::IsOutdoorAmbienceTrackDisabled()
-{
-    return m_bOutdoorAmbienceTrackDisabled;
 }
 
 void CAudio::Play(int sound, CVector position)

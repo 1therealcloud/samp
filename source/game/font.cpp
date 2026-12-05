@@ -71,14 +71,6 @@ __declspec(naked) void Font_SetProportional(int proportional)
     // clang-format on
 }
 
-__declspec(naked) void Font_SetRightJustifyWrap(float wrap)
-{
-    // clang-format off
-    __asm mov eax,0x7194f0 // GTA SA virtual address.
-    __asm jmp eax
-    // clang-format on
-}
-
 __declspec(naked) void Font_UseBox(int use, int unknown)
 {
     // clang-format off

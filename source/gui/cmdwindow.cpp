@@ -19,11 +19,6 @@ extern void* g_pNetGame;
 
 int g_inputCommandRpcId = 50;
 
-DWORD CInput::GetEnabledState()
-{
-    return m_bEnabled;
-}
-
 CInput::CInput(IDirect3DDevice9* device)
 {
     m_bEnabled = FALSE;

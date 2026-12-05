@@ -443,11 +443,6 @@ DWORD CCustomModels::DeleteRecord(DWORD index)
     return 0xffffffff;
 }
 
-void CCustomModels::ClearRecords()
-{
-    ResizeRecords(0);
-}
-
 void CCustomModels::StopWorkers()
 {
     for (int i = 0; i < 6; ++i)
@@ -1204,23 +1199,6 @@ DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length)
     return ~crc;
 }
 
-DWORD __cdecl CustomModelFileCrc(const char* filename)
-{
-    FILE* file = nullptr;
-    fopen_s(&file, filename, g_customDownloadReadMode);
-    DWORD crc = 0;
-    if (!file)
-        return crc;
-    BYTE data[1024];
-    while (!feof(file))
-    {
-        DWORD length = (DWORD)fread(data, 1, 1024, file);
-        crc = CustomModelCrc(crc, data, length);
-    }
-    fclose(file);
-    return crc;
-}
-
 int CCustomModels::FindResourceIndex(BYTE type, DWORD hash)
 {
     DWORD count = *(DWORD*)(nativeState + 4);
@@ -1322,14 +1300,6 @@ BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
     return TRUE;
 }
 
-int CCustomModels::FindWorkerByFile(void* file)
-{
-    for (int i = 0; i != 6; ++i)
-        if (*(void**)(nativeState + 0x1457 + i * 0x230) == file)
-            return i;
-    return -1;
-}
-
 DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download)
 {
     CCustomModels* manager = g_customDownloadManager;
@@ -1344,23 +1314,6 @@ DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void
     return size * count;
 }
 
-int CCustomModels::CountMissingResources()
-{
-    if (!nativeState[0x21f])
-        return -1;
-    DWORD count = *(DWORD*)(nativeState + 4);
-    DWORD i = 0, missing = 0;
-    for (; i != count; ++i)
-    {
-        BYTE* record = (BYTE*)GetRecord(i);
-        if (!record || record[6])
-            continue;
-        if (record[7] == 1 || (record[7] == 2 && (*(DWORD*)(record + 8) == *(DWORD*)(nativeState + 0x217) || *(DWORD*)(record + 8) == 0xffffffff)))
-            if (!record[0] || !record[1])
-                ++missing;
-    }
-    return (int)missing;
-}
 // Cache mutation and manifest completion stay with the same manager class.
 
 BOOL CCustomModels::DeleteCachedDff(DWORD hash)
@@ -1796,11 +1749,6 @@ BYTE CCustomModels::GetObjectLastHour(int model)
     return 0;
 }
 
-DWORD CCustomModels::GetCount()
-{
-    return *(DWORD*)(nativeState + 4);
-}
-
 __forceinline void* CCustomModels::GetRecord(DWORD index)
 {
     if (index >= *(DWORD*)(nativeState + 4))
@@ -1808,98 +1756,3 @@ __forceinline void* CCustomModels::GetRecord(DWORD index)
     return (*(void***)nativeState)[index];
 }
 
-CCustomModels* CCustomModels::InitializeRecordStorage()
-{
-    *(void***)nativeState = 0;
-    *(DWORD*)(nativeState + 4) = 0;
-    return this;
-}
-
-DWORD CCustomModels::GetObjectDffHash(int model)
-{
-    DWORD count = *(DWORD*)(nativeState + 4), index = 0;
-    if (count)
-        do
-        {
-            BYTE* entry = index < count ? (*(BYTE***)nativeState)[index] : 0;
-            if (entry && *(int*)(entry + 0x10) == model && entry[7] == 2)
-                return *(DWORD*)(entry + 0x46);
-        }
-        while (++index != count);
-    return 0;
-}
-
-void CCustomModels::ProcessDelayedReleases()
-{
-    DWORD count = *(DWORD*)(nativeState + 4), index = 0;
-    if (count)
-        do
-        {
-            BYTE* entry = (BYTE*)GetRecord(index);
-            if (entry && entry[0x58] && entry[0x59])
-            {
-                DWORD delay = *(DWORD*)(entry + 0x5a);
-                if (!delay)
-                {
-                    GameCleanupModelAndTxd(*(int*)(entry + 0x10));
-                    entry[0x59] = 0;
-                    entry[0x58] = 0;
-                }
-                else
-                    *(DWORD*)(entry + 0x5a) = delay - 1;
-            }
-            count = *(DWORD*)(nativeState + 4);
-        }
-        while (++index != count);
-}
-
-DWORD CCustomModels::GetActiveVirtualWorld()
-{
-    return *(DWORD*)(nativeState + 0x217);
-}
-
-void CCustomModels::SetActiveVirtualWorld(DWORD world)
-{
-    if (*(DWORD*)(nativeState + 0x217) != world)
-    {
-        *(DWORD*)(nativeState + 0x217) = world;
-        nativeState[0x221] = 0;
-        nativeState[0x220] = 0;
-    }
-}
-
-BYTE CCustomModels::GetStopFlag()
-{
-    return nativeState[0x221];
-}
-
-void CCustomModels::RequestStop()
-{
-    nativeState[0x221] = 1;
-    StopWorkers();
-}
-
-void CCustomModels::ClearRecordStorage()
-{
-    ResizeRecords(0);
-}
-
-DWORD CCustomModels::CountEnabledActiveWorkers()
-{
-    CustomModelWorker* workers = (CustomModelWorker*)(nativeState + 0x1345);
-    DWORD count = 0;
-    for (int i = 0; i < 6; ++i)
-        if (workers[i].enabled && workers[i].active)
-            ++count;
-    return count;
-}
-
-DWORD CCustomModels::CountEnabledPausedWorkers()
-{
-    CustomModelWorker* workers = (CustomModelWorker*)(nativeState + 0x1345);
-    DWORD count = 0;
-    for (int i = 0; i < 6; ++i)
-        if (workers[i].enabled && workers[i].paused)
-            ++count;
-    return count;
-}

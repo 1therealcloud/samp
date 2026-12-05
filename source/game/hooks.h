@@ -227,49 +227,6 @@ void GameInstallModelInfoHook();
 
 extern BYTE g_gameCustomModelHookJump[6];
 
-void GameReleaseCachedRasterBuffer();
-
-void GameDisablePedRemoteCall();
-
-void GameRestorePedRemoteCall();
-
-void GameWriteProtectedDword(DWORD address, DWORD value);
-
-void GameWriteProtectedRelativeBranch(DWORD address, DWORD target, BYTE opcode);
-
-// Raw GameHook_* declarations below are installation addresses, not ordinary
-// C++ call interfaces: native register inputs, stack prologues and tail jumps.
-
-void GameRestoreHudDraw();
-
-void GameDisablePedControlCalls();
-
-void GameRestorePedControlCalls();
-
-void GameHookFilterVehicleCreation();
-
-void GameHookOverrideFarClipDistance();
-
-void GameHookGuardGameWindowState();
-
-void GameHookGuardNullPedTask();
-
-void GameHookGuardVehicleColorAccess();
-
-void GameHookCaptureRandomResult();
-
-void* GameAllocateHookBuffer();
-
-void GameHookApplyFrameLimiter();
-
-void GameHookGuardMenuState();
-
-void GameHookSetGunMoveAnimation();
-
-void GameHookCaptureVehicleSetClumpCaller();
-
-void GameHookCaptureObjectCall();
-
 extern DWORD g_hookGate18F4D0;
 
 extern DWORD g_hookRandomReturn;
@@ -378,32 +335,6 @@ extern DWORD g_hookGamepadAimVector;
 
 extern DWORD g_hookGamepadAimThis;
 
-void GameHookOverrideGunTaskParameter();
-
-void GameHookAllocatePedTask();
-
-void GameHookLogPedSpeech();
-
-void GameHookTemporarilyBypassRenderInit();
-
-void GameHookCapturePedAnimationRequest();
-
-void GameHookResolveAnimationByKey();
-
-void GameHookSkipVehicleDoorWhenDancing();
-
-void GameHookUpdateVehicleStateFlags();
-
-void GameHookCaptureThirdPersonCameraTarget();
-
-void GameHookCaptureWeaponAimRay();
-
-void GameHookCaptureCameraAimRay();
-
-void GameHookSkipGamepadInputPath();
-
-void GameHookLogGamepadAimUpdate();
-
 // Raw installation-only entries; register/stack ABI is documented in analysis.
 
 extern CMatrix g_hookAimOffsetMatrix;
@@ -457,16 +388,6 @@ extern DWORD g_hookVisibilityOverrideEntity;
 extern DWORD g_hookVisibilityEntity;
 
 extern DWORD g_hookVisibilityResult;
-
-void GameHookApplyRemoteSkillContextA();
-
-void GameHookApplyRemoteSkillContextB();
-
-void GameHookAdjustVehicleAimMatrix();
-
-void GameHookCaptureStreamingConversion();
-
-void GameHookPatchCustomObjectRenderPath();
 
 // Raw ABI entries are declared in hooks.h for address installation only.
 // Recovered bodies are naked because callers supply registers or an in-flight
@@ -780,7 +701,5 @@ WORD GameResolveDamagePlayer(void* entity);
 WORD GameResolveDamageActor(void* entity);
 
 extern CVehicle* g_hookEnterVehicle;
-
-void GameUpdateWeather();
 
 #endif // HOOKS_H

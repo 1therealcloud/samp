@@ -211,28 +211,3 @@ void __stdcall AimStuff::ApplyPlayerSkills(int player)
     g_aimInternalStats[79] = g_aimPlayerSkills[player][10];
 }
 
-void __stdcall AimStuff::GetCameraExtZoomAndAspectRatio(float* zoom, float* aspect)
-{
-    *zoom = GetCameraExtZoom();
-    *aspect = GetAspectRatio();
-}
-
-void GameAimLookAtPartial(CameraAim* aim, float x, float y, float z)
-{
-    CVector direction;
-    D3DXVECTOR3 eye(aim->source.x, aim->source.y, aim->source.z);
-    D3DXVECTOR3 target(x, y, z);
-    D3DXVECTOR3 vertical(0, 0, 1);
-    D3DXMATRIX matrix;
-    D3DXMatrixLookAtRH(&matrix, &eye, &target, &vertical);
-    CVector up;
-    direction.x = -matrix._13;
-    direction.y = -matrix._23;
-    direction.z = -matrix._33;
-    GameBuildAimUpVector(&direction, &up);
-    // Preserve the four observed DWORD publications, including shifted Y sources.
-    memcpy(&aim->front.x, &direction.y, 4);
-    memcpy(&aim->front.z, &direction.z, 4);
-    memcpy(&aim->up.x, &up.y, 4);
-    memcpy(&aim->up.z, &up.z, 4);
-}

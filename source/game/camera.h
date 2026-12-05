@@ -18,14 +18,7 @@ public:
 
     ~CCamera();
 
-    void Fade(BOOL in);
-
     void GetMatrix(CMatrix* matrix);
-
-    void SetMatrix(CMatrix matrix);
-    // Target is a GTA entity pointer, not a recovered CEntity wrapper.
-
-    void TakeControl(void* target, int mode, int switchType);
 
     void SetMoveVector(CVector* from, CVector* to, int time, BYTE mode);
 

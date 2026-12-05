@@ -52,25 +52,7 @@ public:
 
     void SetRotation(float heading);
 
-    float GetHealth();
-
     void SetHealth(float health);
-
-    float GetArmour();
-
-    void SetArmour(float armour);
-
-    DWORD GetBackendFlags();
-
-    void SetBackendFlags(DWORD flags);
-
-    BOOL IsDead();
-
-    BYTE GetPedState();
-
-    void SetPedState(BYTE value);
-
-    DWORD IsInVehicle();
 
     void SetInvulnerable(BYTE enabled);
 };

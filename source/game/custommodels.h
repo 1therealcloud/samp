@@ -30,34 +30,7 @@ static_assert(offsetof(CustomModelWorker, failed) == 0x10d);
 class CCustomModels
 {
 public:
-    // Record-array prefix initializer; does not free storage or reset download state.
-
-    CCustomModels* InitializeRecordStorage();
-    // Reloads the live record count after each entry; null entries are unchecked.
-
-    void ProcessDelayedReleases();
-    // First matching type-2 record, skipping null records; raw DFF hash at +46.
-
-    DWORD GetObjectDffHash(int model);
-
-    void ClearRecordStorage();
-
-    DWORD CountEnabledActiveWorkers();
-
-    DWORD CountEnabledPausedWorkers();
-
     void* GetRecord(DWORD index);
-
-    DWORD GetActiveVirtualWorld();
-    // Unchanged worlds retain both completion/stop flags.
-
-    void SetActiveVirtualWorld(DWORD world);
-
-    BYTE GetStopFlag();
-
-    void RequestStop();
-
-    DWORD GetCount();
 
     BYTE nativeState[0x206d];
 
@@ -85,11 +58,6 @@ public:
     void AbortDownload(CustomModelDownload* download, int error, const char* detail);
 
     BOOL BeginDirectDownload(BYTE type, DWORD hash);
-    // Includes null-file matches; does not check slot flags.
-
-    int FindWorkerByFile(void* file);
-
-    int CountMissingResources();
 
     DWORD SanitizeCacheHost(char* output, DWORD capacity, const char* host);
 
@@ -132,7 +100,6 @@ public:
 
     DWORD DeleteRecord(DWORD index);
 
-    void ClearRecords();
     // Signals six workers; does not join threads or free their storage.
 
     void StopWorkers();
@@ -220,9 +187,6 @@ extern const char g_customLocalCachePattern[];
 extern const DWORD g_customCrcTable[256];
 
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length);
-// Native loops on FILE EOF flag, without an ferror escape.
-
-DWORD __cdecl CustomModelFileCrc(const char* filename);
 
 extern CCustomModels* g_customDownloadManager;
 

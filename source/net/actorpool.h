@@ -39,9 +39,6 @@ class CActorPool
 
 public:
     CActor* Get(WORD id);
-    // Raw active DWORD, not normalized to bool.
-
-    BOOL DoesExist(WORD id);
     // Copies the fourth float directly into the ray records.
 
     WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue);

@@ -28,13 +28,6 @@ struct VehiclePoolQueueEntry
 class CVehiclePool
 {
 public:
-    // Unchecked WORD index into the native unoccupied-sync owner table.
-
-    void SetUnoccupiedSyncOwner(WORD vehicle, WORD player);
-    // First native stack word unused; endpoints are the second and third words.
-
-    WORD FindInLine(DWORD unused, const CVector* origin, const CVector* end);
-
     // Fourth raw word is copied into both native ray records.
 
     WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord);
@@ -43,9 +36,6 @@ public:
     // Native Create indexes the WORD ID without a bounds guard.
 
     BOOL Create(const VehiclePoolQueueEntry* entry);
-    // Mutates queued train IDs/models in place and clears active even on failure.
-
-    void ProcessWaitingList();
     // Does not consume this; original stack argument is a WORD vehicle ID.
 
     void SendDestroyNotification(WORD id);
@@ -65,15 +55,9 @@ public:
 
     WORD FindNearestToLocalPlayer();
 
-    WORD FindNearestToPoint(float x, float y, float z);
-
-    void Queue(const VehiclePoolQueueEntry* entry);
     // Native ID overload has no bounds check.
 
     DWORD GetRef(int id);
-    // No this data is consumed by the backend overload.
-
-    DWORD GetRef(void* backend);
     // Native unbounded live-largest-ID scan; returns bool in AL.
 
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);

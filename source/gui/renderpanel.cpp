@@ -50,46 +50,6 @@ void CRenderPanel::ResetDialogControls(CDXUTDialog* dialog)
     ((CDXUTDialog*)state[8])->GetSlider(34)->SetColorOverride(D3DXCOLOR(low, high, low, 1.0f));
 }
 
-void CRenderPanel::UpdateLayout()
-{
-    DWORD* state = (DWORD*)nativeState;
-    ((CDXUTDialog*)state[8])->SetSize(state[3], state[4]);
-    RECT rect;
-    GetClientRect((*(HWND*)0x00c97c1c), &rect);
-    LONG x = state[1] = rect.right - (LONG)state[3] - 5;
-    LONG y = state[2] = rect.bottom - (LONG)state[4] - 10;
-    ((CDXUTDialog*)state[8])->SetLocation(x, y);
-}
-
-void CRenderPanel::GetRect(RECT* out)
-{
-    DWORD* state = (DWORD*)nativeState;
-    out->left = state[1];
-    out->right = (LONG)(state[3] + (DWORD)out->left);
-    out->top = state[2];
-    out->bottom = (LONG)(state[4] + (DWORD)out->top);
-}
-
-void CRenderPanel::Show()
-{
-    FontSize measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
-    DWORD* state = (DWORD*)nativeState;
-    BYTE* dialog = (BYTE*)state[8];
-    strncpy_s((char*)dialog + 0x16, 256, g_renderPanelTitle, _TRUNCATE);
-    ((BYTE*)state[8])[0x14] = 1;
-    *(DWORD*)((BYTE*)state[8] + 0x126) = (DWORD)measured.cy + 4;
-    ((BYTE*)state[8])[0x13] = 1;
-    UpdateLayout();
-    state[9] = 1;
-}
-
-void CRenderPanel::Hide()
-{
-    DWORD* state = (DWORD*)nativeState;
-    ((BYTE*)state[8])[0x13] = 0;
-    state[9] = 0;
-}
-
 void CRenderPanel::ProcessControls()
 {
     DWORD* state = (DWORD*)nativeState;

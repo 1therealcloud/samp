@@ -11,8 +11,6 @@ class CTextDrawPool
     CTextDraw* draws[2304];
 
 public:
-    CTextDraw* Get(WORD id);
-
     CTextDrawPool();
 
     ~CTextDrawPool();

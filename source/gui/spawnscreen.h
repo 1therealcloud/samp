@@ -11,12 +11,6 @@ struct SpawnScreenVertex
     float x, y, z, rhw;
     DWORD color;
     float u, v;
-    // Native deliberately leaves all vertex bytes untouched.
-
-    SpawnScreenVertex();
-    // Copies raw float words, including NaN payloads.
-
-    SpawnScreenVertex(const CVector& position, float w, DWORD color, float tu, float tv);
 };
 class CSpawnScreen
 {
@@ -27,7 +21,6 @@ public:
 
     ~CSpawnScreen();
 
-    void Draw();
     BYTE unknown00[4];
     char* spawnText;
     CFonts* fonts;

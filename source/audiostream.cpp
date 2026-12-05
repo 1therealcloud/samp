@@ -103,28 +103,6 @@ void CAudioStream::DrawInfo()
     g_deviceFonts->DrawLittleText(0, text, rect, 0x100, 0x99ffffff, FALSE);
 }
 
-void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
-{
-    float x = input->x;
-    float y = input->y;
-    float z = input->z;
-
-    output->x = -x;
-    output->y = z;
-    output->z = y;
-}
-
-void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
-{
-    float x = input->x;
-    float y = input->y;
-    float z = input->z;
-
-    output->x = x;
-    output->y = -z;
-    output->z = -y;
-}
-
 BOOL CAudioStream::Stop(bool wait)
 {
     if (!initialized || !g_audioStreamRadioActive)
@@ -278,50 +256,3 @@ void __cdecl CAudioStream::Worker(void*)
     g_audioStreamRadioActive = 0;
 }
 
-void CAudioStream::Update3D()
-{
-    CPed* ped = g_pGame->GetPlayerPed();
-    if (!ped)
-        return;
-    CVector aim[2];
-    memcpy(aim, ped->GetCameraAim(), 24);
-    CVector front, listener, source;
-    AudioStreamSwapNegateYZ(&aim[0], &front);
-    AudioStreamSwapYZNegateX(&aim[1], &listener);
-    AudioStreamSwapYZNegateX(&g_audioStreamPosition, &source);
-    CVector velocity = {0, 0, 0};
-    BYTE* backend;
-    if (ped->IsInVehicle())
-    {
-        backend = (BYTE*)ped->GetVehicle();
-        if (!backend)
-            return;
-    }
-    else
-        backend = (BYTE*)ped->m_pGamePed;
-    memcpy(&velocity, backend + 0x44, 12);
-    BASS_Set3DFactors(1.0f, 1.0f, 2.0f);
-    BASS_Set3DPosition(0, (const BASS_3DVECTOR*)&velocity, (const BASS_3DVECTOR*)&front, 0);
-    if (g_audioStreamHandle && g_audioStreamSpatial)
-    {
-        CChat* chat = g_pChat;
-        CVector offset;
-        const float *listenerData = (const float*)&listener, *sourceData = (const float*)&source;
-        float* offsetData = (float*)&offset;
-
-        double debugZ = (double)listenerData[2] - (double)sourceData[2];
-        offsetData[0] = (float)((double)listenerData[0] - (double)sourceData[0]);
-        offsetData[1] = (float)((double)listenerData[1] - (double)sourceData[1]);
-        offsetData[2] = (float)debugZ;
-
-        double debugX = offsetData[0];
-        double debugY = offsetData[1];
-
-        chat->AddDebugMessage(g_audioStreamOffsetFormat, debugX, debugY, debugZ);
-        if (!BASS_ChannelSet3DAttributes(g_audioStreamHandle, 1, 10.0f, 100.0f, 360, 360, 1.0f))
-            g_pChat->AddDebugMessage(g_audioStreamAttributesError);
-        if (!BASS_ChannelSet3DPosition(g_audioStreamHandle, (const BASS_3DVECTOR*)&offset, 0, 0))
-            g_pChat->AddDebugMessage(g_audioStreamPositionError);
-    }
-    BASS_Apply3D();
-}

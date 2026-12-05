@@ -48,12 +48,6 @@ class CObjectPool
     CObject* objects[2100];
 
 public:
-    int GetLargestId();
-
-    DWORD IsActive(WORD id);
-
-    void UpdateAttachedObjectRotations();
-
     WORD FindInRay(float maxDistance, const CVector* origin, const CVector* end);
 
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
@@ -101,9 +95,6 @@ extern CObject* g_objectPoolRayDebugObject;
 extern const char g_objectPoolRayOriginText[8];
 
 extern const char g_objectPoolRayEndText[8];
-// No this pointer is consumed; class ownership and callers are not established.
-
-void DrawObjectPoolCollisionDebug();
 
 extern DWORD g_objectPoolLastTick;
 

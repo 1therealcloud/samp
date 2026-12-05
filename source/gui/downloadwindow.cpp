@@ -34,21 +34,9 @@ const char g_downloadCaptionFormat[38] = "Updating models.. [%d/%d] (%.2f KB/s)"
 
 const float g_downloadKilobytesPerByte = 0.0009765625f;
 
-CDownloadWindow* CDownloadWindow::InitializeRecordStorage()
-{
-    *(DWORD*)nativeState = 0;
-    *(DWORD*)(nativeState + 4) = 0;
-    return this;
-}
-
 DownloadRecordStorage::~DownloadRecordStorage()
 {
     ResizeRecords(0);
-}
-
-int CDownloadWindow::GetFilesCount()
-{
-    return *(int*)(nativeState + 4);
 }
 
 CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)
@@ -258,11 +246,6 @@ int CDownloadWindow::FindRecord(DWORD id)
         while (++i != count);
     }
     return -1;
-}
-
-void CDownloadWindow::ResetRecordStorage()
-{
-    ResizeRecords(0);
 }
 
 int CDownloadWindow::AddRecord(DownloadRecord* record)

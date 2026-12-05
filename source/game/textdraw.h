@@ -77,10 +77,6 @@ class CTextDraw
 public:
     CTextDraw(const TextDrawTransmit* info, const char* text);
 
-    RECT* GetSelectableRect();
-
-    void SetHover(BYTE active, DWORD color);
-
     ~CTextDraw();
 
     void SetText(const char* text);

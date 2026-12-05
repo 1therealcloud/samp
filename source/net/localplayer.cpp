@@ -106,41 +106,6 @@ const char g_localClassSelectionMessage[] = "Returning to class selection after 
 
 const float g_localQuaternionSyncThreshold = 0.00001f;
 
-void CLocalPlayer::ReturnToClassSelection()
-{
-    m_state.wantsAnotherClass = 1;
-}
-
-DWORD CLocalPlayer::GetRCModeState()
-{
-    return m_state.rcMode;
-}
-
-DWORD CLocalPlayer::GetActiveState()
-{
-    return m_state.active;
-}
-
-CEntity* CLocalPlayer::GetSurfingEntity()
-{
-    return m_state.surfingEntity;
-}
-
-void CLocalPlayer::ClearSurfingEntityAndMode()
-{
-    m_state.surfingEntity = 0;
-    m_state.surfingMode = 0;
-}
-
-void CLocalPlayer::SetTeam(BYTE team)
-{
-    m_state.team = team;
-}
-
-BYTE CLocalPlayer::GetTeam()
-{
-    return m_state.team;
-}
 // VC7 runtime helper.
 
 BYTE CLocalPlayer::GetSpecialAction()
@@ -329,11 +294,6 @@ void CLocalPlayer::SendIncarData()
 DWORD CLocalPlayer::NeedsToSendOnfootData(WORD keys, WORD upDown, WORD leftRight)
 {
     return keys != m_state.onfoot.keys || upDown != m_state.onfoot.upDown || leftRight != m_state.onfoot.leftRight ? 1 : 0;
-}
-
-DWORD CLocalPlayer::NeedsToSendIncarData(WORD keys, WORD upDown, WORD leftRight)
-{
-    return keys != m_state.incar.keys || upDown != m_state.incar.upDown || leftRight != m_state.incar.leftRight ? 1 : 0;
 }
 
 void CLocalPlayer::SendAimData()
@@ -794,12 +754,6 @@ void CLocalPlayer::SetColor(DWORD color)
 {
     CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
     PlayerColors::Set(*(WORD*)pool, color);
-}
-
-DWORD CLocalPlayer::GetColorAsRGBA()
-{
-    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
-    return PlayerColors::Get(*(WORD*)pool);
 }
 
 void CLocalPlayer::ResetData()
@@ -1271,14 +1225,6 @@ DWORD CLocalPlayer::GetOnFootSendRate()
     if (((CNetGame*)g_pNetGame)->lanMode)
         return 15;
     return g_pGame->CountUsedPlayerSlots() + g_localOnFootSendRate;
-}
-
-DWORD CLocalPlayer::GetSendRate()
-{
-    CPed* ped = m_state.ped;
-    if (!ped)
-        return 1000;
-    return ped->IsInVehicle() ? GetInCarSendRate() : GetOnFootSendRate();
 }
 
 void CLocalPlayer::ProcessHead()
@@ -2007,47 +1953,3 @@ BOOL CLocalPlayer::Process()
     return TRUE;
 }
 
-DWORD CLocalPlayer::GetSpawnPermission()
-{
-    return m_state.spawnPermission;
-}
-
-DWORD CLocalPlayer::IsSpectating()
-{
-    return m_state.spectating;
-}
-
-BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
-{
-    CVector hit;
-    void* entity = m_state.ped->GetCameraAimHit(&hit);
-    if (!entity)
-        return 0;
-    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
-    CObjectPool* objects = pools->objects;
-    CPlayerPool* players = pools->players;
-    CVehiclePool* vehicles = pools->vehicles;
-    BYTE kind = 0;
-    WORD selected = players->Find(entity);
-    if (selected != 0xffff)
-        kind = 1;
-    else
-    {
-        selected = vehicles->Find(entity);
-        if (selected != 0xffff)
-            kind = 2;
-        else
-        {
-            selected = objects->GetId(entity);
-            if (selected != 0xffff)
-                kind = 3;
-        }
-    }
-    if (selected == 0)
-        return 0;
-    offset->x = hit.x - (*(CMatrix**)((BYTE*)entity + 0x14))->position.x;
-    offset->y = hit.y - (*(CMatrix**)((BYTE*)entity + 0x14))->position.y;
-    offset->z = hit.z - (*(CMatrix**)((BYTE*)entity + 0x14))->position.z;
-    *id = selected;
-    return kind;
-}
