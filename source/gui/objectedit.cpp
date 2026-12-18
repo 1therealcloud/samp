@@ -53,12 +53,6 @@ int g_objectEditRpc = 117;
 // 0x00117f30
 int g_objectEditAttachedRpc = 116;
 
-// 0x00017850
-WORD CObjectEdit::GetObjectId()
-{
-    return objectId;
-}
-
 // 0x00072ff0
 BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
 {

@@ -3,17 +3,6 @@
 
 #include "game/textdraw.h"
 #include "gui/gui.h"
-// 0x000177d0
-CTextDraw* CTextDrawPool::Get(WORD id)
-{
-    if (id >= 2304)
-        return 0;
-    DWORD index = id;
-    if (active[index] == 0)
-        return 0;
-    return draws[index];
-}
-
 // 0x0001e260
 CTextDrawPool::CTextDrawPool()
 {

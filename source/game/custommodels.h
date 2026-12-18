@@ -80,12 +80,26 @@ public:
     // 0x0000c410
     void* GetRecord(DWORD index);
     // 0x00008200
-    DWORD GetActiveVirtualWorld();
+    DWORD GetActiveVirtualWorld()
+    {
+        return *(DWORD*)(nativeState + 0x217);
+    }
     // Unchanged worlds retain both completion/stop flags.
     // 0x00017820
-    void SetActiveVirtualWorld(DWORD world);
+    void SetActiveVirtualWorld(DWORD world)
+    {
+        if (*(DWORD*)(nativeState + 0x217) != world)
+        {
+            *(DWORD*)(nativeState + 0x217) = world;
+            nativeState[0x221] = 0;
+            nativeState[0x220] = 0;
+        }
+    }
     // 0x00008210
-    BYTE GetStopFlag();
+    BYTE GetStopFlag()
+    {
+        return nativeState[0x221];
+    }
     // 0x0000e400
     void RequestStop();
 

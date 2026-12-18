@@ -128,18 +128,6 @@ extern const float g_objectRenderDistanceThreshold = 600.0f;
 // 0x001e04a8
 BYTE g_objectRenderFlag;
 
-// 0x000715c0
-CVector* CObject::GetRotation()
-{
-    return &eulerRotation;
-}
-
-// 0x00017750
-void CObject::DisableCameraCollision()
-{
-    cameraCollisionDisabled = 1;
-}
-
 // 0x000a7c90
 void CObject::SetRotation(const CVector* rotation)
 {
@@ -273,7 +261,7 @@ void CObject::Move(CVector position, float speed, CVector rotation)
         CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
         CPlayerPool* players = pools->players;
         if (players)
-            players->local->ProcessSurfing();
+            players->GetLocalPlayer()->ProcessSurfing();
     }
     ClearBackendFlag8();
 }

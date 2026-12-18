@@ -81,9 +81,28 @@ public:
     // 0x00067df0
     CChat(IDirect3DDevice9*, CFonts*, const char*);
     // 0x00060d30
-    int GetMode();
+    int GetMode()
+    {
+        return m_nMode;
+    }
     // 0x00060d40
-    void SwitchMode();
+    void SwitchMode()
+    {
+        int mode = m_nMode;
+        m_bRedraw = TRUE;
+        if (mode == DISPLAY_MODE_OFF)
+        {
+            m_nMode = DISPLAY_MODE_NORMAL;
+            return;
+        }
+        if (mode == DISPLAY_MODE_NOSHADOW)
+        {
+            m_nMode = DISPLAY_MODE_OFF;
+            return;
+        }
+        if (mode == DISPLAY_MODE_NORMAL)
+            m_nMode = DISPLAY_MODE_NOSHADOW;
+    }
     // 0x00066b90
     void RecalcFontSize();
     // 0x00066c10

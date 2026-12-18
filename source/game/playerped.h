@@ -1,5 +1,6 @@
 #ifndef SAMP_RECOVERED_PED_H
 #define SAMP_RECOVERED_PED_H
+#include "game/aimstuff.h"
 #include "game/entity.h"
 #include "game/scripting.h"
 
@@ -183,7 +184,10 @@ public:
     // 0x00014200
     void SetCameraExtZoomAndAspectRatio(float zoom, float aspect);
     // 0x00002d00
-    BYTE GetCameraMode();
+    BYTE GetCameraMode()
+    {
+        return m_nPlayerNumber ? AimStuff::GetPlayerCameraMode(m_nPlayerNumber) : AimStuff::GetCameraMode();
+    }
 
     BOOL m_bUsingCellphone;
     BOOL m_accessoryOccupied[10];
@@ -191,7 +195,10 @@ public:
     void* m_accessoryObjects[10];
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
-    void* GetGtaActor();
+    void* GetGtaActor()
+    {
+        return m_pGamePed;
+    }
     void* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
     BYTE m_nPlayerNumber;

@@ -20,7 +20,12 @@ class CMenuPool
 public:
     // Native includes ID128, reading a DWORD at400 across the allocation edge.
     // 0x000177b0
-    DWORD GetActiveState(BYTE id);
+    DWORD GetActiveState(BYTE id)
+    {
+        if (id > 128)
+            return 0;
+        return *(DWORD*)((BYTE*)this + 0x200 + id * 4);
+    }
     // 0x00007ef0
     void Process();
     // 0x00007d50

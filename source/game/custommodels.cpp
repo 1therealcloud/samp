@@ -1982,29 +1982,6 @@ void CCustomModels::ProcessDelayedReleases()
         while (++index != count);
 }
 
-// 0x00008200
-DWORD CCustomModels::GetActiveVirtualWorld()
-{
-    return *(DWORD*)(nativeState + 0x217);
-}
-
-// 0x00017820
-void CCustomModels::SetActiveVirtualWorld(DWORD world)
-{
-    if (*(DWORD*)(nativeState + 0x217) != world)
-    {
-        *(DWORD*)(nativeState + 0x217) = world;
-        nativeState[0x221] = 0;
-        nativeState[0x220] = 0;
-    }
-}
-
-// 0x00008210
-BYTE CCustomModels::GetStopFlag()
-{
-    return nativeState[0x221];
-}
-
 // 0x0000e400
 void CCustomModels::RequestStop()
 {

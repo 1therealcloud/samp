@@ -110,12 +110,6 @@ const char g_localClassSelectionMessage[] = "Returning to class selection after 
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
 
-// 0x00017770
-void CLocalPlayer::ReturnToClassSelection()
-{
-    m_state.wantsAnotherClass = 1;
-}
-
 // 0x0009e940
 DWORD CLocalPlayer::GetRCModeState()
 {
@@ -132,19 +126,6 @@ DWORD CLocalPlayer::GetActiveState()
 CEntity* CLocalPlayer::GetSurfingEntity()
 {
     return m_state.surfingEntity;
-}
-
-// 0x00017760
-void CLocalPlayer::ClearSurfingEntityAndMode()
-{
-    m_state.surfingEntity = 0;
-    m_state.surfingMode = 0;
-}
-
-// 0x00017780
-void CLocalPlayer::SetTeam(BYTE team)
-{
-    m_state.team = team;
 }
 
 // 0x000a21d0
@@ -1011,12 +992,6 @@ CLocalPlayer::CLocalPlayer()
         m_state.lastAmmo[slot] = 0;
     }
     m_state.team = 0xff;
-}
-
-// 0x00002da0
-CPed* CLocalPlayer::GetPed()
-{
-    return m_state.ped;
 }
 
 // 0x00003e20
@@ -2297,12 +2272,6 @@ BOOL CLocalPlayer::Process()
     if (m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54 && ((CNetGame*)g_pNetGame)->gameState == CNetGame::StateConnected && !m_state.active && !m_state.spectating)
         ProcessClassSelection();
     return TRUE;
-}
-
-// 0x00002db0
-DWORD CLocalPlayer::GetSpawnPermission()
-{
-    return m_state.spawnPermission;
 }
 
 // 0x000135c0

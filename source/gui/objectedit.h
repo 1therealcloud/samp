@@ -12,7 +12,10 @@ class CObjectEdit
 {
 public:
     // 0x00017850
-    WORD GetObjectId();
+    WORD GetObjectId()
+    {
+        return objectId;
+    }
     BYTE unknown00[0x78];
     DWORD unknown78, unknown7c, unknown80, unknown84;
     WORD objectId;

@@ -54,12 +54,6 @@ CPlayerInfo::~CPlayerInfo()
     }
 }
 
-// 0x0000e2d0
-DWORD CPlayerInfo::GetNpcFlag()
-{
-    return npc;
-}
-
 // 0x0000e2e0
 void CPlayerInfo::SetScore(int value)
 {

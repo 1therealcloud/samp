@@ -87,8 +87,14 @@ public:
     CObject* Find(void* backend);
     // 0x00012910
     WORD GetId(void* backend);
-    // 0x00002e10
-    CEntity* Get(WORD id);
+    // 0x00002e10 (out-of-line copy where it is not inlined)
+    CEntity* Get(WORD id)
+    {
+        BYTE* state = (BYTE*)this;
+        if (id <= 2100 && *(DWORD*)(state + 4 + id * 4))
+            return *(CEntity**)(state + 0x20d4 + id * 4);
+        return 0;
+    }
     // 0x00012950
     void Process();
     // 0x00012a10

@@ -84,11 +84,20 @@ public:
     };
     // Raw selected client pointer; no initialization or connection-state gate.
     // 0x00001a90
-    RakClientInterface* GetRakClient();
+    RakClientInterface* GetRakClient()
+    {
+        return rakClient;
+    }
     // 0x00017800
-    CTextDrawPool* GetTextDrawPool();
+    CTextDrawPool* GetTextDrawPool()
+    {
+        return pools->textDraws;
+    }
     // 0x00017810
-    CGangZonePool* GetGangZonePool();
+    CGangZonePool* GetGangZonePool()
+    {
+        return pools->gangZones;
+    }
     // Raw first settings byte, zero-extended; no settings pointer guard.
     // 0x000a21f0
     DWORD GetSettingsByte0();
@@ -99,12 +108,21 @@ public:
     void SetLanMode(DWORD value);
 
     // 0x00002e50
-    CActorPool* GetActorPool();
+    CActorPool* GetActorPool()
+    {
+        return pools->actors;
+    }
     // 0x00002e60
-    DWORD GetState();
+    DWORD GetState()
+    {
+        return gameState;
+    }
     // Returns the raw DWORD at239, without bool normalization.
     // 0x00002e70
-    BOOL LanMode();
+    BOOL LanMode()
+    {
+        return (BOOL)lanMode;
+    }
     // 0x0000af40
     void UpdateNetwork();
     // 0x00009df0
@@ -199,8 +217,11 @@ public:
     void UpdatePlayersInfo();
     // 0x000081e0
     CMenuPool* GetMenuPool();
-    // 0x00002e40
-    CObjectPool* GetObjectPool();
+    // 0x00002e40 (out-of-line copy, called from the naked hooks)
+    CObjectPool* GetObjectPool()
+    {
+        return pools->objects;
+    }
     // Native coordinator allocation extent. Both strings have an extra byte;
     // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.
     union

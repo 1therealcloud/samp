@@ -56,22 +56,14 @@ void CTextDrawSelection::ResetTextDraws()
 {
     if (!g_pNetGame)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* pool = *(BYTE**)(pools + 0x20);
+    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
     if (!pool)
         return;
     for (int i = 0; i != 2304; ++i)
     {
-        // The native loop narrows the index before the pool lookup.
-        WORD id = (WORD)i;
-        if (id < 2304 && *(DWORD*)(pool + id * 4))
-        {
-            BYTE* draw = *(BYTE**)(pool + 0x2400 + id * 4);
-            if (!draw)
-                continue;
-            draw[0x9d1] = 0;
-            *(DWORD*)(draw + 0x9d2) = 0;
-        }
+        CTextDraw* draw = pool->Get(i);
+        if (draw)
+            draw->SetHover(0, 0);
     }
 }
 
@@ -84,35 +76,23 @@ void CTextDrawSelection::UpdateHovered()
     ScreenToClient(*(HWND*)0xc97c1c, &point);
     if (!g_pNetGame)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* pool = *(BYTE**)(pools + 0x20);
+    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
     if (!pool)
         return;
     int i = 0;
     unknown08 = 0xffff;
     for (; i != 2304; ++i)
     {
-        WORD id = (WORD)i;
-        if (id < 2304 && *(DWORD*)(pool + id * 4))
+        CTextDraw* draw = pool->Get(i);
+        if (draw)
         {
-            BYTE* draw = *(BYTE**)(pool + 0x2400 + id * 4);
-            if (!draw)
-                continue;
-            draw[0x9d1] = 0;
-            *(DWORD*)(draw + 0x9d2) = 0;
-            draw = *(DWORD*)(pool + id * 4) == 0 ? 0 : *(BYTE**)(pool + 0x2400 + id * 4);
-            if (!draw[0x9a7] || !draw[0x9bf])
-                continue;
-            RECT* rect = (RECT*)(draw + 0x9c1);
-            if (!rect)
-                continue;
-            if (!PtInRect(rect, point))
-                continue;
-            unknown08 = i;
-            draw = *(DWORD*)(pool + id * 4) == 0 ? 0 : *(BYTE**)(pool + 0x2400 + id * 4);
-            DWORD color = unknown04;
-            draw[0x9d1] = 1;
-            *(DWORD*)(draw + 0x9d2) = color;
+            draw->SetHover(0, 0);
+            RECT* rect = pool->Get(i)->GetSelectableRect();
+            if (rect && PtInRect(rect, point))
+            {
+                unknown08 = i;
+                pool->Get(i)->SetHover(1, unknown04);
+            }
         }
     }
 }

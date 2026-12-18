@@ -43,31 +43,6 @@ BYTE CChat::GetTimestamps()
 
 // These declarations do not call back into the original DLL.
 
-// 0x00060d30
-int CChat::GetMode()
-{
-    return m_nMode;
-}
-
-// 0x00060d40
-void CChat::SwitchMode()
-{
-    int mode = m_nMode;
-    m_bRedraw = TRUE;
-    if (mode == DISPLAY_MODE_OFF)
-    {
-        m_nMode = DISPLAY_MODE_NORMAL;
-        return;
-    }
-    if (mode == DISPLAY_MODE_NOSHADOW)
-    {
-        m_nMode = DISPLAY_MODE_OFF;
-        return;
-    }
-    if (mode == DISPLAY_MODE_NORMAL)
-        m_nMode = DISPLAY_MODE_NOSHADOW;
-}
-
 // 0x00066b90
 void CChat::RecalcFontSize()
 {

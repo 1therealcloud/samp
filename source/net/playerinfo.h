@@ -22,7 +22,10 @@ public:
     // 0x000170c0
     const char* GetName();
     // 0x0000e2d0
-    DWORD GetNpcFlag();
+    DWORD GetNpcFlag()
+    {
+        return npc;
+    }
     // 0x0000e2e0
     void SetScore(int value);
     // 0x0000e2f0

@@ -26,9 +26,15 @@ public:
     void SetLocalId(WORD id);
 
     // 0x00002dd0
-    int GetLargestId();
+    int GetLargestId()
+    {
+        return largestId;
+    }
     // 0x00002de0
-    WORD GetLocalId();
+    WORD GetLocalId()
+    {
+        return localId;
+    }
 
     // Returns the raw slot DWORD, not a normalized bool.
     // 0x000010b0
@@ -60,7 +66,10 @@ public:
         return 0;
     }
     // 0x0000a1d0
-    const char* GetLocalPlayerName();
+    const char* GetLocalPlayerName()
+    {
+        return localName.c_str();
+    }
     // Native adjusts this by2 to the embedded VC7 string; external B580 anchor does not.
     // 0x0000b5e0
     void SetLocalPlayerName(const char* text);
@@ -125,8 +134,8 @@ public:
     // Matches the GTA ped backend and retains live pool reloads after backend calls.
     // 0x000137c0
     WORD Find(void* ped);
-    // 0x00001a80
-    CLocalPlayer* GetLocalPlayer();
+    // 0x00001a80 (out-of-line copy, called from the naked hooks)
+    CLocalPlayer* GetLocalPlayer() { return local; }
     // Raw player-info DWORD +4; broader flag semantics not established.
     // 0x0000e300
     DWORD GetPlayerInfoFlag(WORD player);

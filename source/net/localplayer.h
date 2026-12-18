@@ -186,7 +186,10 @@ class CLocalPlayer
 public:
     // Requests next class selection; does not spawn or change active state.
     // 0x00017770
-    void ReturnToClassSelection();
+    void ReturnToClassSelection()
+    {
+        m_state.wantsAnotherClass = 1;
+    }
     // Raw DWORD flag used while the local ped is removed for RC driving.
     // 0x0009e940
     DWORD GetRCModeState();
@@ -197,16 +200,26 @@ public:
     CEntity* GetSurfingEntity();
     // Clears only the entity and mode, retaining lock and offset state.
     // 0x00017760
-    void ClearSurfingEntityAndMode();
+    void ClearSurfingEntityAndMode()
+    {
+        m_state.surfingEntity = 0;
+        m_state.surfingMode = 0;
+    }
     // 0x00017780
-    void SetTeam(BYTE team);
+    void SetTeam(BYTE team)
+    {
+        m_state.team = team;
+    }
     // 0x000a21d0
     BYTE GetTeam();
     // 0x00004230
     BYTE GetAimTargetOffset(WORD* id, CVector* offset);
 
     // 0x00002db0
-    DWORD GetSpawnPermission();
+    DWORD GetSpawnPermission()
+    {
+        return m_state.spawnPermission;
+    }
     // 0x000135c0
     DWORD IsSpectating();
 
@@ -322,7 +335,10 @@ public:
     // 0x000069d0
     void SendBullet(PedBulletData* data);
     // 0x00002da0
-    CPed* GetPed();
+    CPed* GetPed()
+    {
+        return m_state.ped;
+    }
     // Damage amount is a native float; take/give apply scaling before serialization.
     // 0x00005920
     void EnterVehicle(WORD vehicle, BOOL passenger);

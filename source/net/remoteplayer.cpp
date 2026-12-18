@@ -57,12 +57,6 @@ const float g_remoteAbsentDistance = 10000.0f;
 // 0x001181e8
 const char g_remoteCarJackedText[] = "~r~Car Jacked~w~!";
 
-// 0x00017790
-void CRemotePlayer::ShowNameTag(BYTE show)
-{
-    m_state.showNameTag = show != 0;
-}
-
 // 0x000739c0
 float CRemotePlayer::GetReportedHealth()
 {
@@ -1700,35 +1694,16 @@ int CRemotePlayer::GetStatus()
     return (int)m_state.status;
 }
 
-// 0x00002dc0
-BYTE CRemotePlayer::GetState()
-{
-    return m_state.playerState;
-}
-
 // 0x000135d0
 void CRemotePlayer::SetId(WORD id)
 {
     m_state.id = id;
 }
 
-// 0x000135e0
-WORD CRemotePlayer::GetId()
-{
-    return m_state.id;
-}
-
 // 0x000135f0
 void CRemotePlayer::SetRawFlag1C(DWORD value)
 {
     m_state.rawFlag1c = value;
-}
-
-// 0x00013600
-void CRemotePlayer::ResetStateAndLabels()
-{
-    m_state.playerState = 0;
-    m_state.showNameTag = 1;
 }
 
 // 0x00014220

@@ -321,18 +321,6 @@ DWORD g_gamePreviewPed[488];
 // 0x0011e7b8
 const Scripting::OpcodeInfo g_gameCurrentInteriorCommand = {0x77e, "v"};
 
-// 0x000607b0
-int CGame::GetScreenWidth()
-{
-    return *(int*)0xc17044;
-}
-
-// 0x00065ee0
-int CGame::GetScreenHeight()
-{
-    return *(int*)0xc17048;
-}
-
 // 0x000b26d0
 float CGame::GetHudVertScale()
 {
@@ -343,18 +331,6 @@ float CGame::GetHudVertScale()
 float CGame::GetHudHorizScale()
 {
     return *(const float*)0x859520;
-}
-
-// 0x00060d20
-int CGame::GetCursorMode()
-{
-    return m_nCursorMode;
-}
-
-// 0x0006d430
-void CGame::ResetInputEnableWait()
-{
-    m_nInputEnableWaitFrames = 0;
 }
 
 // 0x00067f10
@@ -452,30 +428,6 @@ void CGame::EnableClock(bool enable)
         m_bClockEnabled = FALSE;
         memset((void*)0x859a6c, 0, 10);
     }
-}
-
-// 0x00002d40
-void* CGame::GetWindowHandle()
-{
-    return *(void**)0xc97c1c;
-}
-
-// 0x00002d50
-CAudio* CGame::GetAudio()
-{
-    return m_pAudio;
-}
-
-// 0x00002d60
-CCamera* CGame::GetCamera()
-{
-    return m_pCamera;
-}
-
-// 0x00002d70
-BOOL CGame::DoesHeadMoves()
-{
-    return m_bHeadMove;
 }
 
 // GTA SA virtual addresses: fixed range8E6C10..8E7C8C, stride20 (211 records).

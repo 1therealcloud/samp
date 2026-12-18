@@ -107,42 +107,6 @@ DWORD g_netPlayersInfoTick = 0;
 // 0x00117b98
 int g_netPlayersInfoRpc = 155;
 
-// 0x00001a90
-RakClientInterface* CNetGame::GetRakClient()
-{
-    return rakClient;
-}
-
-// 0x00017800
-CTextDrawPool* CNetGame::GetTextDrawPool()
-{
-    return pools->textDraws;
-}
-
-// 0x00017810
-CGangZonePool* CNetGame::GetGangZonePool()
-{
-    return pools->gangZones;
-}
-
-// 0x00002e50
-CActorPool* CNetGame::GetActorPool()
-{
-    return pools->actors;
-}
-
-// 0x00002e60
-DWORD CNetGame::GetState()
-{
-    return gameState;
-}
-
-// 0x00002e70
-BOOL CNetGame::LanMode()
-{
-    return (BOOL)lanMode;
-}
-
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
 {
@@ -884,8 +848,8 @@ void CNetGame::ShutdownForRestart()
             remote->ResetData();
         }
     }
-    pools->players->local->ResetData();
-    pools->players->local->ToggleSpectating(FALSE);
+    pools->players->GetLocalPlayer()->ResetData();
+    pools->players->GetLocalPlayer()->ToggleSpectating(FALSE);
     AimStuff::ResetLocalSkills();
     gameState = StateRestarting;
     pools->players->Deactivate();
@@ -932,7 +896,7 @@ void CNetGame::ProcessPools()
         if ((DWORD)RakNet::GetTime() - modelWaitTick <= 1000)
             return;
         modelWaitActive = 0;
-        if (pools->players->local->m_state.active)
+        if (pools->players->GetLocalPlayer()->m_state.active)
         {
             g_pGame->GetPlayerPed()->SetControllable(TRUE);
             g_pGame->GetPlayerPed()->SetCollisionFlag(TRUE);
@@ -995,7 +959,7 @@ void CNetGame::ProcessPools()
 // 0x00008750
 void CNetGame::ProcessCustomModelWait()
 {
-    if (g_customModels && !modelWaitActive && pools->players->local->m_state.active && *(DWORD*)((BYTE*)g_customModels + 0x217) && g_customModels->MarkResourceRequests() > 0)
+    if (g_customModels && !modelWaitActive && pools->players->GetLocalPlayer()->m_state.active && *(DWORD*)((BYTE*)g_customModels + 0x217) && g_customModels->MarkResourceRequests() > 0)
     {
         modelWaitActive = 1;
         g_pGame->GetPlayerPed()->SetControllable(FALSE);
@@ -1408,12 +1372,6 @@ void CNetGame::UpdatePlayersInfo()
 CMenuPool* CNetGame::GetMenuPool()
 {
     return pools->menus;
-}
-
-// 0x00002e40
-CObjectPool* CNetGame::GetObjectPool()
-{
-    return pools->objects;
 }
 
 // 0x0000e3e0

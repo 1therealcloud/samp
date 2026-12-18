@@ -32,10 +32,18 @@ class CActorPool
 
 public:
     // 0x00001610
-    CActor* Get(WORD id);
+    CActor* Get(WORD id)
+    {
+        return id < 1000 && active[id] ? actors[id] : 0;
+    }
     // Raw active DWORD, not normalized to bool.
     // 0x00001640
-    BOOL DoesExist(WORD id);
+    BOOL DoesExist(WORD id)
+    {
+        if (id >= 1000)
+            return FALSE;
+        return active[id];
+    }
     // Copies the fourth float directly into the ray records.
     // 0x00001770
     WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue);

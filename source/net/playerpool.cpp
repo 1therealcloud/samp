@@ -22,12 +22,6 @@ DWORD g_cachedActivePlayerCount = 0;
 // 0x00156ac4
 DWORD g_activePlayerCountCountdown = 0;
 
-// 0x0000a1d0
-const char* CPlayerPool::GetLocalPlayerName()
-{
-    return localName.c_str();
-}
-
 // 0x0000b5e0
 void CPlayerPool::SetLocalPlayerName(const char* text)
 {
@@ -94,7 +88,7 @@ WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, cons
             continue;
         // Native GetPlayer admits low-WORD ID1004; remote itself is not guarded.
         CRemotePlayer* remote = GetPlayer((WORD)i);
-        CPed* ped = remote->m_state.ped;
+        CPed* ped = remote->GetPed();
         if (!ped || !ped->DoesExist())
             continue;
         BYTE nearer;
@@ -235,7 +229,7 @@ void CPlayerPool::ForceCollision()
         if (id >= 1004 || connected[id] != 1)
             continue;
         CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->m_state.ped;
+        CPed* ped = remote->GetPed();
         if (ped && !ped->IsInVehicle())
         {
             savedCollision[id] = ped->GetCollisionFlag();
@@ -253,7 +247,7 @@ void CPlayerPool::RestoreCollision()
         if (id >= 1004 || connected[id] != 1)
             continue;
         CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->m_state.ped;
+        CPed* ped = remote->GetPed();
         if (ped && !ped->IsInVehicle())
         {
             if (savedCollision[id])
@@ -262,12 +256,6 @@ void CPlayerPool::RestoreCollision()
                 ped->SetCollisionFlag(FALSE);
         }
     }
-}
-
-// 0x00001a80
-CLocalPlayer* CPlayerPool::GetLocalPlayer()
-{
-    return local;
 }
 
 // 0x000138c0
@@ -356,7 +344,7 @@ WORD CPlayerPool::Find(void* ped)
             CPlayerInfo* entry = players[player];
             CRemotePlayer* remote = entry ? entry->remote : 0;
             // Native dereferences remote+4 even for inconsistent/null records.
-            CPed* wrapper = remote->m_state.ped;
+            CPed* wrapper = remote->GetPed();
             if (wrapper && wrapper->m_pGamePed && wrapper->m_pGamePed == ped)
             {
                 entry = players[player];
@@ -373,11 +361,11 @@ WORD CPlayerPool::Find(void* ped)
 void CPlayerPool::Native013840()
 {
     CLocalPlayer* local = this->local;
-    if (local && local->m_state.ped)
+    if (local && local->GetPed())
     {
-        local->m_state.ped->ProcessAnimationPose();
+        local->GetPed()->ProcessAnimationPose();
         local = this->local;
-        local->m_state.ped->ProcessAccessories();
+        local->GetPed()->ProcessAccessories();
     }
     // Native captures the highest ID once; the WORD counter wraps naturally.
     int highest = largestId;
@@ -388,10 +376,10 @@ void CPlayerPool::Native013840()
         CPlayerInfo* entry = players[player];
         CRemotePlayer* remote = entry ? entry->remote : 0;
         // Preserve the native unchecked remote+4 read for inconsistent records.
-        if (remote->m_state.ped)
+        if (remote->GetPed())
         {
-            remote->m_state.ped->ProcessAnimationPose();
-            remote->m_state.ped->ProcessAccessories();
+            remote->GetPed()->ProcessAnimationPose();
+            remote->GetPed()->ProcessAccessories();
         }
     }
 }
@@ -400,7 +388,7 @@ void CPlayerPool::Native013840()
 CObject* CPlayerPool::FindAccessory(void* backend)
 {
     CLocalPlayer* local = this->local;
-    CPed* ped = local ? local->m_state.ped : 0;
+    CPed* ped = local ? local->GetPed() : 0;
     if (ped)
         for (int slot = 0; slot < 10; slot++)
         {
@@ -418,7 +406,7 @@ CObject* CPlayerPool::FindAccessory(void* backend)
         CPlayerInfo* entry = players[player];
         CRemotePlayer* remote = entry ? entry->remote : 0;
         // Native dereferences remote+4 even for inconsistent records.
-        ped = remote->m_state.ped;
+        ped = remote->GetPed();
         if (!ped)
             continue;
         for (int slot = 0; slot < 10; slot++)
@@ -445,18 +433,6 @@ const char* CPlayerPool::GetName(WORD player)
     if (!entry)
         return 0;
     return *(DWORD*)(entry + 0x28) >= 16 ? *(char**)(entry + 0x14) : (char*)entry + 0x14;
-}
-
-// 0x00002dd0
-int CPlayerPool::GetLargestId()
-{
-    return largestId;
-}
-
-// 0x00002de0
-WORD CPlayerPool::GetLocalId()
-{
-    return localId;
 }
 
 // 0x0000e330

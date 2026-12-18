@@ -23,12 +23,6 @@ extern void* g_pNetGame;
 // 0x0011c310
 int g_inputCommandRpcId = 50;
 
-// 0x00002e80
-DWORD CInput::GetEnabledState()
-{
-    return m_bEnabled;
-}
-
 // 0x00068e10
 CInput::CInput(IDirect3DDevice9* device)
 {

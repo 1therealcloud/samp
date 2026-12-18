@@ -81,9 +81,16 @@ public:
     // 0x000b32e0
     CTextDraw(const TextDrawTransmit* info, const char* text);
     // 0x00070d10
-    RECT* GetSelectableRect();
+    RECT* GetSelectableRect()
+    {
+        return data.format.selectable && data.hasSelectableRect ? &data.selectableRect : 0;
+    }
     // 0x00070d30
-    void SetHover(BYTE active, DWORD color);
+    void SetHover(BYTE active, DWORD color)
+    {
+        data.hovered = active;
+        data.hoverColor = color;
+    }
     // 0x000b2b50
     ~CTextDraw();
     // 0x000b2b60

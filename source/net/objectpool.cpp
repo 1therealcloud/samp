@@ -106,15 +106,6 @@ WORD CObjectPool::GetId(void* backend)
     return 0xffff;
 }
 
-// 0x00002e10
-CEntity* CObjectPool::Get(WORD id)
-{
-    BYTE* state = (BYTE*)this;
-    if (id <= 2100 && *(DWORD*)(state + 4 + id * 4))
-        return *(CEntity**)(state + 0x20d4 + id * 4);
-    return 0;
-}
-
 // 0x00012950
 void CObjectPool::Process()
 {

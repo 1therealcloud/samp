@@ -59,12 +59,12 @@ void GameProcessIncomingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD 
             if (player <= 1004)
             {
                 CRemotePlayer* remote = players->GetPlayer(player);
-                CLocalPlayer* local = players->local;
+                CLocalPlayer* local = players->GetLocalPlayer();
                 car = vehicles->Get(vehicle);
                 if (!car || !remote || !local)
                     return;
-                CPed* localPed = local->m_state.ped;
-                CPed* remotePed = remote->m_state.ped;
+                CPed* localPed = local->GetPed();
+                CPed* remotePed = remote->GetPed();
                 if (!localPed || !remotePed)
                     return;
                 if (!remotePed->IsInVehicle() || !localPed->IsInVehicle() || remotePed->IsPassenger() || !localPed->IsPassenger())

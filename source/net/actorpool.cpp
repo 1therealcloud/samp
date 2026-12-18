@@ -7,20 +7,6 @@
 
 #include <static_assert.h>
 
-// 0x00001610
-CActor* CActorPool::Get(WORD id)
-{
-    return id < 1000 && active[id] ? actors[id] : 0;
-}
-
-// 0x00001640
-BOOL CActorPool::DoesExist(WORD id)
-{
-    if (id >= 1000)
-        return FALSE;
-    return active[id];
-}
-
 // 0x00001660
 void CActorPool::UpdateLargestId()
 {

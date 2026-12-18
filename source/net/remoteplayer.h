@@ -53,7 +53,10 @@ class CRemotePlayer
 public:
     // Any nonzero input byte becomes DWORD1; this is not a raw BOOL copy.
     // 0x00017790
-    void ShowNameTag(BYTE show);
+    void ShowNameTag(BYTE show)
+    {
+        m_state.showNameTag = show != 0;
+    }
     // Synchronization caches, not queries to the GTA ped backend.
     // 0x000739c0
     float GetReportedHealth();
@@ -81,15 +84,25 @@ public:
     }
 
     // 0x00002dc0
-    BYTE GetState();
+    BYTE GetState()
+    {
+        return m_state.playerState;
+    }
     // 0x000135d0
     void SetId(WORD id);
     // 0x000135e0
-    WORD GetId();
+    WORD GetId()
+    {
+        return m_state.id;
+    }
     // 0x000135f0
     void SetRawFlag1C(DWORD value);
     // 0x00013600
-    void ResetStateAndLabels();
+    void ResetStateAndLabels()
+    {
+        m_state.playerState = 0;
+        m_state.showNameTag = 1;
+    }
     // 0x00014220
     BYTE GetSpecialAction();
     // 0x00014230

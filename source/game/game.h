@@ -46,10 +46,16 @@ class CGame
 public:
     // GTA SA VA: 0x00c17044; raw screen-width global, without a device query.
     // 0x000607b0
-    int GetScreenWidth();
+    int GetScreenWidth()
+    {
+        return *(int*)0xc17044;
+    }
     // GTA SA VA: 0x00c17048; same raw signed screen metric as the 0.2x wrapper.
     // 0x00065ee0
-    int GetScreenHeight();
+    int GetScreenHeight()
+    {
+        return *(int*)0xc17048;
+    }
     // GTA SA VA: 0x00859524; returns the raw HUD vertical scale in ST0.
     // 0x000b26d0
     float GetHudVertScale();
@@ -57,10 +63,16 @@ public:
     // 0x000b26e0
     float GetHudHorizScale();
     // 0x00060d20
-    int GetCursorMode();
+    int GetCursorMode()
+    {
+        return m_nCursorMode;
+    }
     // Clears the delay only; no immediate cursor/input backend calls.
     // 0x0006d430
-    void ResetInputEnableWait();
+    void ResetInputEnableWait()
+    {
+        m_nInputEnableWaitFrames = 0;
+    }
     // Stores the raw BOOL DWORD without normalization.
     // 0x00067f10
     void SetHeadMovement(BOOL enabled);
@@ -273,13 +285,25 @@ public:
     // 0x000a1280
     void EnableClock(bool);
     // 0x00002d40
-    void* GetWindowHandle();
+    void* GetWindowHandle()
+    {
+        return *(void**)0xc97c1c;
+    }
     // 0x00002d50
-    CAudio* GetAudio();
+    CAudio* GetAudio()
+    {
+        return m_pAudio;
+    }
     // 0x00002d60
-    CCamera* GetCamera();
+    CCamera* GetCamera()
+    {
+        return m_pCamera;
+    }
     // 0x00002d70
-    BOOL DoesHeadMoves();
+    BOOL DoesHeadMoves()
+    {
+        return m_bHeadMove;
+    }
     // 0x000a1bd0
     void EnableHUD(BOOL enabled);
 };

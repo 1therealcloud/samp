@@ -18,7 +18,15 @@ class CTextDrawPool
 
 public:
     // 0x000177d0
-    CTextDraw* Get(WORD id);
+    CTextDraw* Get(WORD id)
+    {
+        if (id >= 2304)
+            return 0;
+        DWORD index = id;
+        if (active[index] == 0)
+            return 0;
+        return draws[index];
+    }
     // 0x0001e260
     CTextDrawPool();
     // 0x0001e390

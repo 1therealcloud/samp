@@ -91,7 +91,7 @@ WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, con
 void CVehiclePool::Process()
 {
     DWORD now = GetTickCount();
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->pools->players->local;
+    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->pools->players->GetLocalPlayer();
     int sent = 0;
     if (m_nLargestId < 0)
         return;
@@ -245,13 +245,13 @@ void CVehiclePool::ProcessWaitingList()
 // 0x0001ecf0
 void CVehiclePool::SendDestroyNotification(WORD id)
 {
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->pools->players->local;
+    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->pools->players->GetLocalPlayer();
     if (local->m_state.lastVehicle == id)
     {
         RakNet::BitStream stream;
         stream.Write(id);
         (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_vehiclePoolDestroyRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-        local = ((CNetGame*)g_pNetGame)->pools->players->local;
+        local = ((CNetGame*)g_pNetGame)->pools->players->GetLocalPlayer();
         local->m_state.lastVehicle = 0xffff;
     }
 }

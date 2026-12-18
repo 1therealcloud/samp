@@ -298,12 +298,6 @@ void* g_pedFiringData;
 // 0x0011c6d4
 const char g_pedBoneIdFormat[3] = "%d";
 
-// 0x00013570
-void* CPed::GetGtaActor()
-{
-    return m_pGamePed;
-}
-
 // 0x000ab690
 CPed::CPed()
 {
@@ -2142,12 +2136,6 @@ void CPed::SetCameraMode(BYTE mode)
 void CPed::SetCameraExtZoomAndAspectRatio(float zoom, float aspect)
 {
     AimStuff::SetPlayerCamera(m_nPlayerNumber, zoom, aspect);
-}
-
-// 0x00002d00
-BYTE CPed::GetCameraMode()
-{
-    return m_nPlayerNumber ? AimStuff::GetPlayerCameraMode(m_nPlayerNumber) : AimStuff::GetCameraMode();
 }
 
 // 0x000b40c0
