@@ -1,9 +1,9 @@
+#include "main.h"
 #include "events.h"
 
 #include "game/patches.h"
 #include "game/playerped.h"
 #include "game/vehicle.h"
-#include "main.h"
 #include "net/localplayer.h"
 #include "net/netgame.h"
 #include "net/playerpool.h"

@@ -1,7 +1,7 @@
+#include "main.h"
 #include "net/gangzonepool.h"
 
 #include "game/game.h"
-#include "main.h"
 
 #include <stdlib.h>
 #include <string.h>

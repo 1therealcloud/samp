@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/remoteplayer.h"
 
 #include "game/aimstuff.h"
@@ -7,7 +8,6 @@
 #include "game/quaternion.h"
 #include "game/util.h"
 #include "gui/chatwindow.h"
-#include "main.h"
 #include "net/localplayer.h"
 #include "net/netgame.h"
 #include "net/objectpool.h"
@@ -1686,12 +1686,6 @@ void CRemotePlayer::ApplySurfingMatrix()
     m_state.ped->ApplyMatrix(pedMatrix);
 }
 
-// 0x00001080
-BOOL CRemotePlayer::IsActive()
-{
-    return m_state.ped && m_state.playerState != 0;
-}
-
 // 0x00015e30
 DWORD CRemotePlayer::GetColorAsARGB()
 {
@@ -1749,14 +1743,3 @@ DWORD CRemotePlayer::GetRawFlag1C()
     return m_state.rawFlag1c;
 }
 
-// 0x00001070
-CPed* CRemotePlayer::GetPed()
-{
-    return m_state.ped;
-}
-
-// 0x000010a0
-CVehicle* CRemotePlayer::GetVehicle()
-{
-    return m_state.vehicle;
-}

@@ -1,3 +1,4 @@
+#include "main.h"
 #include "gui/helpdialog.h"
 
 #include "game/scripting.h"

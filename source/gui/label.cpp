@@ -64,12 +64,11 @@ void CLabel::End()
 }
 
 // 0x0006b6d0
-void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL shadow, BOOL status)
+void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL shadow, BYTE status)
 {
     if (!device)
         return;
-    // Native tests only the low byte of the fifth argument.
-    if ((BYTE)status && !HasLineOfSight(position->x, position->y, position->z))
+    if (status && !HasLineOfSight(position->x, position->y, position->z))
         return;
     D3DVIEWPORT9 viewport;
     device->GetViewport(&viewport);

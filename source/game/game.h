@@ -1,9 +1,20 @@
 #ifndef GAME_H
 #define GAME_H
 
+// 0.2x game.h order. Verified by COMDAT placement: playerped.h (CPed), then
+// aimstuff.h, then CGame itself. The rest keeps the 0.2x sequence.
+// clang-format off
+#include "game/debug.h"
+#include "game/vehicle.h"
+#include "game/playerped.h"
+#include "game/aimstuff.h"
+#include "game/object.h"
 #include "game/audio.h"
 #include "game/camera.h"
 #include "game/scripting.h"
+#include "game/menu.h"
+#include "game/textdraw.h"
+// clang-format on
 
 #include <d3d9.h>
 
@@ -222,7 +233,12 @@ public:
     // 0x000a08f0
     void SetWorldTime(int hour, int minute);
     // 0x00001010
-    CPed* GetPlayerPed();
+    CPed* GetPlayerPed()
+    {
+        if (!m_pPlayerPed)
+            m_pPlayerPed = new CPed;
+        return m_pPlayerPed;
+    }
     // 0x000a06d0
     void InitGame();
     // 0x000a0720

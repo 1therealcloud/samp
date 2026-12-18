@@ -1,29 +1,12 @@
-#include "net/labelpool.h"
-
-#include "game/game.h"
-#include "game/playerped.h"
-#include "game/util.h"
-#include "gui/chatwindow.h"
-#include "gui/cmdwindow.h"
-#include "gui/gui.h"
-#include "gui/label.h"
 #include "main.h"
-#include "net/playerpool.h"
-#include "net/remoteplayer.h"
-#include "net/vehiclepool.h"
+#include "game/util.h"
+#include "gui/gui.h"
 
 #include <DXUTgui.h>
 
 #include <stdlib.h>
 // Native label text uses the CRT calloc/free entries.
 #include <string.h>
-// 0x0000e3c0
-DWORD CLabelPool::IsActive(WORD id)
-{
-    if (id >= 2048)
-        return 0;
-    return active[id];
-}
 
 // 0x00001190
 CLabelPool::CLabelPool()
@@ -91,9 +74,8 @@ void CLabelPool::Draw()
     CPed* local = g_pGame->GetPlayerPed();
     if (!local || !g_pNetGame)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
+    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     if (g_deviceLabel)
         g_deviceLabel->Begin();
     for (int id = 0; id < 2048; id++)
@@ -104,52 +86,25 @@ void CLabelPool::Draw()
         BOOL shadow = (entry->color & 0xff000000) == 0xff000000;
         if (!entry->text || !*entry->text)
             continue;
-        CVector position;
+        D3DXVECTOR3 position;
         if (entry->attachedPlayer != 0xffff)
         {
-            WORD player = entry->attachedPlayer;
-            if (player >= 1004 || !players->IsConnected(player))
+            if (!players->IsConnected(entry->attachedPlayer))
                 continue;
-            CRemotePlayer* remote = players->GetPlayer(player);
             // Native calls the predicate before a separate live lookup.
-            if (!remote->IsActive())
+            if (!players->GetPlayer(entry->attachedPlayer)->IsActive())
                 continue;
-            remote = players->GetPlayer(player);
-            CPed* ped = *(CPed**)((BYTE*)remote + 4);
+            CPed* ped = players->GetPlayer(entry->attachedPlayer)->GetPed();
             if (!ped)
                 continue;
-            BYTE nearby;
-            float* limit = &entry->drawDistance;
-            // clang-format off
-            __asm {
-                mov ecx,ped
-                call CEntity::GetDistanceToLocalPlayer
-                mov edx,limit
-                fcomp dword ptr [edx]
-                fnstsw ax
-                test ah,41h
-                setnp nearby
-            }
-            // clang-format on
-            if (!nearby) continue;
+            if (!(ped->GetDistanceToLocalPlayer() <= entry->drawDistance))
+                continue;
             CVector bone;
             ped->GetBonePosition(8, &bone);
             position.x = bone.x + entry->position.x;
             position.y = bone.y + entry->position.y;
-            memcpy(&position.z, &bone.z, 4);
-            float *zOffset = &entry->position.z, *height = &position.z;
-            // clang-format off
-            __asm {
-                mov ecx,ped
-                call CEntity::GetDistanceToCamera
-                fmul g_pedDrunkSpeedThreshold
-                mov edx,zOffset
-                fadd dword ptr [edx]
-                mov edx,height
-                fadd dword ptr [edx]
-                fstp dword ptr [edx]
-            }
-            // clang-format on
+            position.z = bone.z;
+            position.z += ped->GetDistanceToCamera() * g_pedDrunkSpeedThreshold + entry->position.z;
         }
         else if (entry->attachedVehicle != 0xffff)
         {
@@ -159,50 +114,32 @@ void CLabelPool::Draw()
             CVehicle* object = vehicles->Get(vehicle);
             if (!object)
                 continue;
-            BYTE nearby;
-            float* limit = &entry->drawDistance;
-            // clang-format off
-            __asm {
-                mov ecx,object
-                call CEntity::GetDistanceToLocalPlayer
-                mov edx,limit
-                fcomp dword ptr [edx]
-                fnstsw ax
-                test ah,41h
-                setnp nearby
-            }
-            // clang-format on
-            if (!nearby) continue;
+            if (!(object->GetDistanceToLocalPlayer() <= entry->drawDistance))
+                continue;
             CMatrix matrix;
             object->GetMatrix(&matrix);
             CVector offset;
-            memcpy(&offset, &entry->position, 12);
-            GameTransformPoint(&position, &matrix, &offset);
+            offset.x = entry->position.x;
+            offset.y = entry->position.y;
+            offset.z = entry->position.z;
+            CVector world;
+            GameTransformPoint(&world, &matrix, &offset);
+            position.x = world.x;
+            position.y = world.y;
+            position.z = world.z;
+            g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
+            continue;
         }
         else
         {
-            BYTE nearby;
-            float *point = &entry->position.x, *limit = &entry->drawDistance;
-            // clang-format off
-            __asm {
-                mov edx,point
-                push dword ptr [edx+8]
-                push dword ptr [edx+4]
-                push dword ptr [edx]
-                mov ecx,local
-                call CEntity::GetDistanceToPoint
-                mov edx,limit
-                fcomp dword ptr [edx]
-                fnstsw ax
-                test ah,41h
-                setnp nearby
-            }
-            // clang-format on
-            if (!nearby) continue;
-            memcpy(&position, &entry->position, 12);
+            if (!(local->GetDistanceToPoint(entry->position.x, entry->position.y, entry->position.z) <= entry->drawDistance))
+                continue;
+            position.x = entry->position.x;
+            position.y = entry->position.y;
+            position.z = entry->position.z;
         }
         // Per-label Draw remains unconditional even when Begin was skipped.
-        g_deviceLabel->Draw(&position, entry->text, entry->color, shadow, entry->behindWalls);
+        g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
     }
     if (g_deviceLabel)
         g_deviceLabel->End();

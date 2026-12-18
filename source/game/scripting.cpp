@@ -1,7 +1,7 @@
+#include "main.h"
 #include "game/scripting.h"
 
 #include "gui/chatwindow.h"
-#include "main.h"
 
 #include <stdarg.h>
 #include <string.h>

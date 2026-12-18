@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/localplayer.h"
 
 #include "cmdprocs.h"
@@ -14,7 +15,6 @@
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 #include "net/actorpool.h"
 #include "net/objectpool.h"
 #include "net/playerinfo.h"

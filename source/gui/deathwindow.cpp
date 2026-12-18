@@ -1,3 +1,4 @@
+#include "main.h"
 #include "gui/deathwindow.h"
 
 #include "gui/playertags.h"

@@ -1,7 +1,7 @@
+#include "main.h"
 #include "net/menupool.h"
 
 #include "game/keystuff.h"
-#include "main.h"
 #include "net/netgame.h"
 
 #include <BitStream.h>

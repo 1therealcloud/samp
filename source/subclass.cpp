@@ -1,9 +1,9 @@
+#include "main.h"
 #include "cmdprocs.h"
 #include "game/game.h"
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 
 #include <DXUT.h>
 #include <DXUTgui.h>

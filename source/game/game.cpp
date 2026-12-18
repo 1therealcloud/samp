@@ -1,3 +1,4 @@
+#include "main.h"
 #include "game/game.h"
 
 #include "game/aimstuff.h"
@@ -13,7 +14,6 @@
 #include "game/scripting.h"
 #include "game/util.h"
 #include "game/vehicle.h"
-#include "main.h"
 
 #include <GetTime.h>
 

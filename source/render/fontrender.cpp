@@ -1,4 +1,5 @@
 // SA-MP font orchestration; COM/D3DX implementations remain external.
+#include "main.h"
 #include "render/fontrender.h"
 
 #include "d3dhook/ID3DXFontHook.h"

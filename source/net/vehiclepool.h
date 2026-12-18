@@ -90,12 +90,20 @@ public:
     DWORD stateBD14[2000];
     BYTE unknownDC54[0x9c40];
     DWORD licensePlatesReady;
+    // 0x00001120
+    CVehicle* Get(WORD id)
+    {
+        return id < 2000 && m_bNotEmpty[id] ? m_pObjects[id] : 0;
+    }
     // 0x00001150
-    BOOL DoesExist(WORD id);
+    BOOL DoesExist(WORD id)
+    {
+        if (id >= 2000)
+            return FALSE;
+        return m_bNotEmpty[id];
+    }
     // 0x0001e650
     WORD Find(void* gameObject);
-    // 0x00001120
-    CVehicle* Get(WORD id);
     // Native unbounded largest-ID loop; complete pool extent remains open.
     // 0x0001e8a0
     void ShutdownLicensePlates();

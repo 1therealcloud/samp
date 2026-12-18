@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/scriptrpc.h"
 
 #include "game/actor.h"
@@ -9,7 +10,6 @@
 #include "gui/chatwindow.h"
 #include "gui/gui.h"
 #include "gui/textdrawselection.h"
-#include "main.h"
 #include "net/actorpool.h"
 #include "net/gangzonepool.h"
 #include "net/localplayer.h"

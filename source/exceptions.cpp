@@ -1,8 +1,8 @@
+#include "main.h"
 #include "exceptions.h"
 
 #include "game/game.h"
 #include "game/scripting.h"
-#include "main.h"
 
 #include <tlhelp32.h>
 // Native crash reports use the ANSI 548-byte Toolhelp record.

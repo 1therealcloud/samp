@@ -64,9 +64,21 @@ public:
     // 0x000a21e0
     BYTE GetTeam();
     // 0x00001070
-    CPed* GetPed();
+    CPed* GetPed()
+    {
+        return m_state.ped;
+    }
+    // Requires a ped pointer and nonzero native state byte.
+    // 0x00001080
+    BOOL IsActive()
+    {
+        return m_state.ped && m_state.playerState != 0;
+    }
     // 0x000010a0
-    CVehicle* GetVehicle();
+    CVehicle* GetVehicle()
+    {
+        return m_state.vehicle;
+    }
 
     // 0x00002dc0
     BYTE GetState();
@@ -172,9 +184,6 @@ public:
     DWORD GetColorAsARGB();
     // 0x00015fd0
     int GetStatus();
-    // Requires a ped pointer and nonzero native state byte.
-    // 0x00001080
-    BOOL IsActive();
     // Native on-foot attachment/surfing matrix pass.
     // 0x000144d0
     void ApplySurfingMatrix();

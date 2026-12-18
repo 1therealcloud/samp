@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/netgame.h"
 
 #include "anticheat.h"
@@ -13,7 +14,6 @@
 #include "game/util.h"
 #include "gui/chatwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 #include "net/actorpool.h"
 #include "net/gangzonepool.h"
 #include "net/labelpool.h"
@@ -33,7 +33,7 @@
 #include <NetworkTypes.h>
 #include <RakClientInterface.h>
 #include <RakNetworkFactory.h>
-#include <SocketLayer.h>
+#include <DatagramEncryption.h>
 #include <ttmathuint.h>
 
 #include <stdlib.h>
@@ -155,8 +155,9 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     rakClient = RakNetworkFactory::GetRakClientInterface();
     InitializePools();
     pools->players->localName.assign(nickname, strlen(nickname));
-    // Native helper RVA 0x0001f1d0 sets the datagram port key to port XOR 0xCCCC.
-    SocketLayer::Instance()->SetDatagramPort((unsigned short)port);
+    // Sets the key of the datagram encoding (RakNet DatagramEncryption.cpp, 0x0001f1d0).
+    SetDatagramPort((unsigned short)port);
+
     RegisterRPCs(rakClient);
     RegisterScriptRPCs(rakClient);
     rakClient->SetPassword(password);
@@ -1413,18 +1414,6 @@ CMenuPool* CNetGame::GetMenuPool()
 CObjectPool* CNetGame::GetObjectPool()
 {
     return pools->objects;
-}
-
-// 0x00001180
-CVehiclePool* CNetGame::GetVehiclePool()
-{
-    return pools->vehicles;
-}
-
-// 0x00001170
-CPlayerPool* CNetGame::GetPlayerPool()
-{
-    return pools->players;
 }
 
 // 0x0000e3e0

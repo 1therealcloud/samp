@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/textdrawpool.h"
 
 #include "game/textdraw.h"

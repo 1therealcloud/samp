@@ -235,10 +235,16 @@ public:
     void Process();
     // 0x00009570
     void Destroy();
-    // 0x00001180
-    CVehiclePool* GetVehiclePool();
     // 0x00001170
-    CPlayerPool* GetPlayerPool();
+    CPlayerPool* GetPlayerPool()
+    {
+        return pools->players;
+    }
+    // 0x00001180
+    CVehiclePool* GetVehiclePool()
+    {
+        return pools->vehicles;
+    }
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CNetGamePools) == 0x24);

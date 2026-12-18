@@ -1,5 +1,5 @@
-#include "main.h"
 
+#include "main.h"
 #include "anticheat.h"
 #include "cmdprocs.h"
 #include "config.h"

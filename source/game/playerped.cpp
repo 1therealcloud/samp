@@ -1,3 +1,4 @@
+#include "main.h"
 #include "game/playerped.h"
 
 #include "exceptions.h"
@@ -18,7 +19,6 @@
 #include "game/vehicle.h"
 #include "gui/gui.h"
 #include "gui/label.h"
-#include "main.h"
 #include "net/localplayer.h"
 #include "net/playerpool.h"
 #include "net/vehiclepool.h"
@@ -362,14 +362,6 @@ BOOL CPed::IsPassenger()
     if (vehicle && (*(DWORD*)(ped + 0x46c) & 0x100) && (*(void**)(vehicle + 0x460) != ped || *(short*)(vehicle + 0x22) == 0x23a || *(short*)(vehicle + 0x22) == 0x239))
         return TRUE;
     return FALSE;
-}
-
-// 0x00001010
-CPed* CGame::GetPlayerPed()
-{
-    if (!m_pPlayerPed)
-        m_pPlayerPed = new CPed;
-    return m_pPlayerPed;
 }
 
 // 0x000adca0

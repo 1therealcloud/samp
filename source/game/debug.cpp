@@ -1,3 +1,4 @@
+#include "main.h"
 #include "game/debug.h"
 
 #include "game/game.h"
@@ -9,7 +10,6 @@
 #include "game/vehicle.h"
 #include "gui/chatwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 
 #include <stdio.h>
 #include <string.h>

@@ -1,3 +1,4 @@
+#include "main.h"
 #include "game/hooks.h"
 
 #include "cmdprocs.h"
@@ -14,7 +15,6 @@
 #include "game/util.h"
 #include "gui/chatwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 #include "net/actorpool.h"
 #include "net/gangzonepool.h"
 #include "net/localplayer.h"

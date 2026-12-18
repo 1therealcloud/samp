@@ -1,3 +1,4 @@
+#include "main.h"
 #include "gui/svrnetstats.h"
 
 #include <string.h>

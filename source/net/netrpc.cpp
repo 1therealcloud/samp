@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/netrpc.h"
 
 #include "events.h"
@@ -12,7 +13,6 @@
 #include "gui/objectselection.h"
 #include "gui/scoreboard.h"
 #include "gui/svrnetstats.h"
-#include "main.h"
 #include "net/actorpool.h"
 #include "net/localplayer.h"
 #include "net/netgame.h"

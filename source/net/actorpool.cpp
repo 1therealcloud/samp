@@ -1,9 +1,9 @@
+#include "main.h"
 #include "net/actorpool.h"
 
 #include "game/actor.h"
 #include "game/custommodels.h"
 #include "gui/chatwindow.h"
-#include "main.h"
 
 #include <static_assert.h>
 

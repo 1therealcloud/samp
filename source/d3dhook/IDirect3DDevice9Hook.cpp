@@ -1,6 +1,7 @@
 // IDirect3DDevice9Hook.cpp
 
 #include "d3dhook/IDirect3DDevice9Hook.h"
+#include "main.h"
 
 #include "anticheat.h"
 #include "game/game.h"
@@ -10,7 +11,6 @@
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 #include "net/vehiclepool.h"
 
 #include <BitStream.h>

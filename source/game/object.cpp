@@ -1,3 +1,4 @@
+#include "main.h"
 #include "game/object.h"
 
 #include "d3dhook/IDirect3DDevice9Hook.h"
@@ -11,7 +12,6 @@
 #include "game/textdraw.h"
 #include "game/util.h"
 #include "gui/gui.h"
-#include "main.h"
 #include "net/localplayer.h"
 #include "net/netgame.h"
 #include "net/objectpool.h"

@@ -1,8 +1,8 @@
+#include "main.h"
 #include "gui/cmdwindow.h"
 
 #include "config.h"
 #include "gui/chatwindow.h"
-#include "main.h"
 #include "runutil.h"
 
 #include <BitStream.h>

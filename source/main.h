@@ -1,13 +1,61 @@
 #ifndef MAIN_H
 #define MAIN_H
 
+// Include order follows 0.2x main.h. Inline members are emitted as COMDATs in
+// the textual order of their definitions, and the linker keeps the copy from the
+// first object, so this order is visible in the binary (see tools/pe-match).
+// Verified from the original layout: dxstdafx.h (forced include) < game.h <
+// BitStream.h < localplayer < remoteplayer < playerpool < vehiclepool <
+// objectpool < netgame < custommodels / cmdwindow. Entries for headers that
+// 0.2x lacks are placed by analogy and remain unverified.
+// clang-format off
+#include <stdio.h>
+#include <windows.h>
+#include <process.h>
+#include <string>
+
+#include "game/game.h"
+
+#include <RakClientInterface.h>
+#include <BitStream.h>
+
+#include "net/localplayer.h"
+#include "net/remoteplayer.h"
+#include "net/netrpc.h"
+#include "net/playerpool.h"
+#include "net/vehiclepool.h"
+#include "net/pickuppool.h"
+#include "net/objectpool.h"
+#include "net/gangzonepool.h"
+#include "net/menupool.h"
+#include "net/textdrawpool.h"
+#include "net/labelpool.h"
+#include "net/actorpool.h"
+#include "net/playerinfo.h"
+#include "net/netgame.h"
+#include "net/scriptrpc.h"
+
+#include "game/custommodels.h"
+#include "filehooks.h"
+#include "render/fontrender.h"
+#include "gui/chatwindow.h"
+#include "gui/cmdwindow.h"
+#include "gui/deathwindow.h"
+#include "gui/spawnscreen.h"
+#include "gui/playertags.h"
+#include "gui/scoreboard.h"
+#include "gui/label.h"
+#include "gui/netstats.h"
+#include "gui/svrnetstats.h"
+#include "gui/helpdialog.h"
+#include "archive/ArchiveFS.h"
+#include "game/scripting.h"
+#include "d3dhook/IDirect3DDevice9Hook.h"
+
 #include "cmdprocs.h"
 #include "config.h"
 #include "game/debugscript.h"
-#include "game/game.h"
-
-#include <string>
-#include <windows.h>
+// clang-format on
 class CInput;
 class CChat;
 // 0x002aca3c

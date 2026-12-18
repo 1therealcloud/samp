@@ -1,3 +1,4 @@
+#include "main.h"
 #include "cmdprocs.h"
 
 #include "config.h"
@@ -11,7 +12,6 @@
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
 #include "gui/scoreboard.h"
-#include "main.h"
 #include "net/localplayer.h"
 
 #include <BitStream.h>

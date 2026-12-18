@@ -1,3 +1,4 @@
+#include "main.h"
 #include "gui/spawnscreen.h"
 
 #include "archive/ArchiveFS.h"
@@ -6,7 +7,6 @@
 #include "game/textdraw.h"
 #include "gui/chatwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 
 #include <new>
 #include <string.h>

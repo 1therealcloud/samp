@@ -1,9 +1,9 @@
+#include "main.h"
 #include "gui/netstats.h"
 
 #include "game/debug.h"
 #include "game/playerped.h"
 #include "gui/gui.h"
-#include "main.h"
 #include "net/localplayer.h"
 #include "net/objectpool.h"
 #include "net/vehiclepool.h"

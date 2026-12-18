@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/playerinfo.h"
 
 #include "net/remoteplayer.h"

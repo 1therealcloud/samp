@@ -1,3 +1,4 @@
+#include "main.h"
 #include "game/patches.h"
 
 #include "game/game.h"

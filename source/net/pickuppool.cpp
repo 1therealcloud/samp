@@ -1,8 +1,8 @@
+#include "main.h"
 #include "net/pickuppool.h"
 
 #include "game/game.h"
 #include "game/scripting.h"
-#include "main.h"
 #include "net/netgame.h"
 
 #include <BitStream.h>

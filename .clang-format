@@ -69,8 +69,10 @@ SpacesInParentheses: false
 SpacesInAngles: false
 SpaceAfterCStyleCast: false
 
-SortIncludes: CaseSensitive
-IncludeBlocks: Regroup
+# Include order is significant: inline accessors are emitted as COMDATs in
+# the textual order of their definitions (see tools/pe-match).
+SortIncludes: Never
+IncludeBlocks: Preserve
 IncludeIsMainRegex: '$'
 IncludeCategories:
   - Regex: '^"stdafx\.h"$'

@@ -1,6 +1,6 @@
+#include "main.h"
 #include "config.h"
 #include "gui/cmdwindow.h"
-#include "main.h"
 #include "runutil.h"
 
 #include <DXUT.h>

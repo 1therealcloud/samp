@@ -30,9 +30,35 @@ public:
     // 0x00002de0
     WORD GetLocalId();
 
+    // Returns the raw slot DWORD, not a normalized bool.
+    // 0x000010b0
+    DWORD IsConnected(WORD player)
+    {
+        if (player < 1004)
+            return connected[player];
+        return 0;
+    }
     // Native accepts adjacent ID1004 without checking connected state.
     // 0x000010d0
-    CPlayerInfo* GetPlayerInfo(WORD player);
+    CPlayerInfo* GetPlayerInfo(WORD player)
+    {
+        if (player <= 1004)
+        {
+            CPlayerInfo* entry = *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)player * 4);
+            if (entry)
+                return entry;
+        }
+        return 0;
+    }
+    // The original also accepts player ID 1004.
+    // 0x000010f0
+    CRemotePlayer* GetPlayer(WORD player)
+    {
+        CPlayerInfo* info = GetPlayerInfo(player);
+        if (info)
+            return *(CRemotePlayer**)((BYTE*)info + 8);
+        return 0;
+    }
     // 0x0000a1d0
     const char* GetLocalPlayerName();
     // Native adjusts this by2 to the embedded VC7 string; external B580 anchor does not.
@@ -99,14 +125,8 @@ public:
     // Matches the GTA ped backend and retains live pool reloads after backend calls.
     // 0x000137c0
     WORD Find(void* ped);
-    // The original also accepts player ID 1004.
-    // 0x000010f0
-    CRemotePlayer* GetPlayer(WORD player);
     // 0x00001a80
     CLocalPlayer* GetLocalPlayer();
-    // Returns the raw slot DWORD, not a normalized bool.
-    // 0x000010b0
-    DWORD IsConnected(WORD player);
     // Raw player-info DWORD +4; broader flag semantics not established.
     // 0x0000e300
     DWORD GetPlayerInfoFlag(WORD player);

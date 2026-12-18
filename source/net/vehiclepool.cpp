@@ -1,3 +1,4 @@
+#include "main.h"
 #include "net/vehiclepool.h"
 
 #include "d3dhook/IDirect3DDevice9Hook.h"
@@ -6,7 +7,6 @@
 #include "game/util.h"
 #include "gui/chatwindow.h"
 #include "gui/gui.h"
-#include "main.h"
 #include "net/localplayer.h"
 #include "net/netgame.h"
 #include "net/playerpool.h"
@@ -441,21 +441,6 @@ WORD CVehiclePool::Find(void* gameObject)
         if (gameObject == m_pGameObjects[i])
             return (WORD)i;
     return 0xffff;
-}
-
-// 0x00001120
-CVehicle* CVehiclePool::Get(WORD id)
-{
-    return id < 2000 && m_bNotEmpty[id] ? m_pObjects[id] : 0;
-}
-
-// Native returns the raw state DWORD; do not normalize it to bool.
-// 0x00001150
-BOOL CVehiclePool::DoesExist(WORD id)
-{
-    if (id >= 2000)
-        return FALSE;
-    return m_bNotEmpty[id];
 }
 
 // 0x0001e8e0
