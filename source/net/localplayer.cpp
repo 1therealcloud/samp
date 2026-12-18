@@ -901,7 +901,7 @@ void CLocalPlayer::SpectateVehicle(WORD id)
 void CLocalPlayer::SpectatePlayer(WORD id)
 {
     CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
-    if (!pool || id >= 1004 || !pool->connected[id])
+    if (!pool || !pool->IsConnected(id))
         return;
     CRemotePlayer* remote = pool->GetPlayer(id);
     BYTE state = *((BYTE*)remote + 0x1a);
@@ -1797,7 +1797,7 @@ void CLocalPlayer::ProcessSpectating()
     if (m_state.spectateType == 1)
     {
         WORD id = *(WORD*)&m_state.spectateId;
-        if (id >= 1004 || !players->connected[id])
+        if (!players->IsConnected(id))
         {
             m_state.spectateType = 0;
             m_state.spectateProcessed = 0;
@@ -1806,7 +1806,7 @@ void CLocalPlayer::ProcessSpectating()
     if (m_state.spectateType == 1)
     {
         WORD id = *(WORD*)&m_state.spectateId;
-        if (id < 1004 && players->connected[id])
+        if (players->IsConnected(id))
         {
             CRemotePlayer* remote = players->GetPlayer(id);
             if (!remote->m_state.ped || !remote->m_state.playerState || players->GetPlayer(id)->m_state.playerState == 32)

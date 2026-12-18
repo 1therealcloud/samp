@@ -19,6 +19,9 @@ class CGangZonePool;
 class CLabelPool;
 class CTextDrawPool;
 class RakClientInterface;
+
+// 0x001179c8
+extern const Scripting::OpcodeInfo g_netRemoveMapIconCommand;
 struct Packet;
 struct CVector;
 #pragma pack(push, 1)
@@ -289,8 +292,6 @@ STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
 extern DWORD g_netPlayersInfoTick;
 // 0x00117b98
 extern int g_netPlayersInfoRpc;
-// 0x001179c8
-extern const Scripting::OpcodeInfo g_netRemoveMapIconCommand;
 // 0x00117a0c
 extern const char g_netConnectingMessage[];
 // 0x00117a64

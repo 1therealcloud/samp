@@ -367,9 +367,8 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
     if (pools->players)
         for (DWORD i = 0; i != 1004; ++i)
         {
-            CPlayerPool* players = pools->players;
-            if (players->connected[(WORD)i])
-                players->Delete((WORD)i, 0);
+            if (GetPlayerPool()->IsConnected((WORD)i))
+                GetPlayerPool()->Delete((WORD)i, 0);
         }
     if (g_renderAudioStream)
         g_renderAudioStream->Stop(true);
@@ -760,7 +759,7 @@ void CNetGame::Packet_BulletSync(Packet* packet)
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read((char*)&data, 40);
     CPlayerPool* players = pools->players;
-    if (player < 1004 && players->connected[player])
+    if (players->IsConnected(player))
     {
         CRemotePlayer* remote = players->GetPlayer((WORD)player);
         if (remote)
@@ -827,7 +826,7 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
                 stream.ReadBits((BYTE*)&y, 16, true);
                 stream.ReadBits((BYTE*)&z, 16, true);
             }
-            if (player < 1004 && players->connected[player])
+            if (players->IsConnected(player))
             {
                 CRemotePlayer* remote = players->GetPlayer(player);
                 if (active)
@@ -1009,17 +1008,24 @@ void CNetGame::Packet_InvalidPassword(Packet* packet)
     rakClient->Disconnect(0, 0);
 }
 
+// 0x00008ca0
+inline void CNetGame::RemoveMapIcon(BYTE index)
+{
+    if (index < 100)
+    {
+        DWORD* icon = &mapIcons[index];
+        Scripting::ProcessCommand(&g_netRemoveMapIconCommand, *icon);
+        *icon = 0;
+    }
+}
+
 // 0x00009fb0
 void CNetGame::ResetMapIcons()
 {
     for (BYTE index = 0; index < 100; index++)
     {
-        DWORD* icon = &mapIcons[index];
-        if (*icon)
-        {
-            Scripting::ProcessCommand(&g_netRemoveMapIconCommand, *icon);
-            *icon = 0;
-        }
+        if (mapIcons[index])
+            RemoveMapIcon(index);
     }
 }
 
@@ -1306,16 +1312,6 @@ void CNetGame::ResetActorPool()
         delete old;
     CActorPool* created = new CActorPool;
     pools->actors = created;
-}
-// 0x00008ca0
-void CNetGame::RemoveMapIcon(BYTE index)
-{
-    if (index < 100)
-    {
-        DWORD* icon = &mapIcons[index];
-        Scripting::ProcessCommand(&g_netRemoveMapIconCommand, *icon);
-        *icon = 0;
-    }
 }
 
 // 0x000081f0

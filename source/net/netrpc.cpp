@@ -345,7 +345,7 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     stream.Read(color);
     stream.Read(style);
     stream.Read((char*)skills, 22);
-    if (!pool || id >= 1004 || !pool->connected[id] || !pool->players[id] || !pool->players[id]->remote)
+    if (!pool || !pool->IsConnected(id) || !pool->players[id] || !pool->players[id]->remote)
         return;
     CRemotePlayer* remote = pool->players[id]->remote;
     if (!remote->Spawn(team, model, customModel, &position, rotation, color, style))
@@ -445,7 +445,7 @@ void ScrWorldVehicleRemove(RPCParameters* parameters)
             local->ClearSurfingState();
     }
     for (WORD player = 0; player < 1004; ++player)
-        if (players->connected[player])
+        if (players->IsConnected(player))
         {
             CRemotePlayer* remote = players->players[player] ? players->players[player]->remote : 0;
             if (remote->GetPed() && remote->m_state.playerState && remote->m_state.vehicle == vehicle)
@@ -1015,7 +1015,7 @@ void ScrSetPlayerSkillLevel(RPCParameters* parameters)
         }
         else
         {
-            if (player >= 1004 || !pool->connected[player] || !pool->players[player])
+            if (!pool->IsConnected(player) || !pool->players[player])
                 return;
             CRemotePlayer* remote = pool->players[player]->remote;
             if (!remote || !remote->IsActive())
@@ -1098,7 +1098,7 @@ void ScrChatBubble(RPCParameters* parameters)
     {
         stream.Read(text, length);
         text[length] = 0;
-        if (player < 1004 && pool->connected[player])
+        if (pool->IsConnected(player))
             g_renderChatBubble->Add(player, text, color, distance, lifespan);
     }
 }
@@ -1166,7 +1166,7 @@ void ScrServerJoin(RPCParameters* parameters)
         if (npc)
             npcFlag = 1;
         pool->Create(player, name, npcFlag);
-        if (color && player < 1004 && pool->connected[player])
+        if (color && pool->IsConnected(player))
             pool->GetPlayer(player)->SetColor(color);
     }
 }

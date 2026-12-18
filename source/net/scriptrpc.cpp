@@ -441,7 +441,7 @@ void ScrSetPlayerAttachedObject(RPCParameters* parameters)
         ped = pool->GetLocalPlayer()->GetPed();
     else
     {
-        if (player >= 1004 || !pool->connected[player])
+        if (!pool->IsConnected(player))
             return;
         CRemotePlayer* remote = pool->players[player] ? pool->players[player]->remote : 0;
         ped = remote->GetPed();
@@ -723,7 +723,7 @@ void ScrSetPlayerFightingStyle(RPCParameters* parameters)
             ped = pool->GetLocalPlayer()->GetPed();
         else
         {
-            if (id >= 1004 || !pool->connected[id])
+            if (!pool->IsConnected(id))
                 return;
             CRemotePlayer* remote = pool->GetPlayer(id);
             ped = remote->GetPed();
@@ -801,7 +801,7 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
     }
     if (id == pool->localId)
         pool->GetLocalPlayer()->GetPed()->SetModelIndex(model);
-    else if ((WORD)id < 1004 && pool->connected[(WORD)id])
+    else if (pool->IsConnected((WORD)id))
     {
         CRemotePlayer* remote = pool->GetPlayer((WORD)id);
         if (remote->GetPed() && remote->m_state.playerState)
@@ -847,7 +847,7 @@ void ScrApplyAnimation(RPCParameters* parameters)
             ped = pool->GetLocalPlayer()->GetPed();
         else
         {
-            if (id >= 1004 || !pool->connected[id] || !pool->players[id] || !pool->players[id]->remote)
+            if (!pool->IsConnected(id) || !pool->players[id] || !pool->players[id]->remote)
                 return;
             CRemotePlayer* remote = pool->players[id]->remote;
             ped = remote->GetPed();
@@ -874,7 +874,7 @@ void ScrClearAnimations(RPCParameters* parameters)
             ped = pool->GetLocalPlayer()->GetPed();
         else
         {
-            if (id >= 1004 || !pool->connected[id] || !pool->players[id] || !pool->players[id]->remote)
+            if (!pool->IsConnected(id) || !pool->players[id] || !pool->players[id]->remote)
                 return;
             CRemotePlayer* remote = pool->players[id]->remote;
             ped = remote->GetPed();
@@ -1206,7 +1206,7 @@ void ScrShowPlayerNametagForPlayer(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(show);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->pools->players;
-    if (id < 1004 && pool->connected[id])
+    if (pool->IsConnected(id))
     {
         CRemotePlayer* remote = pool->GetPlayer(id);
         remote->m_state.showNameTag = show != 0;
@@ -1543,7 +1543,7 @@ void ScrDeathMessage(RPCParameters* parameters)
             killerName = pool->localName.c_str();
             killerColor = pool->GetLocalPlayer()->GetColorAsARGB();
         }
-        else if (killer < 1004 && pool->connected[killer])
+        else if (pool->IsConnected(killer))
         {
             killerName = pool->GetName(killer);
             killerColor = pool->GetPlayer(killer)->GetColorAsARGB();
@@ -1554,7 +1554,7 @@ void ScrDeathMessage(RPCParameters* parameters)
         victimName = pool->localName.c_str();
         victimColor = pool->GetLocalPlayer()->GetColorAsARGB();
     }
-    else if (victim < 1004 && pool->connected[victim])
+    else if (pool->IsConnected(victim))
     {
         victimName = pool->GetName(victim);
         CPlayerInfo* info = pool->players[victim];
