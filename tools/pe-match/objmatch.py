@@ -34,6 +34,7 @@ def coff_functions(path):
         secs.append((name.rstrip(b'\0'), (bytes(data), fields), ch))
     strtab = symoff + 18 * nsym
     out = {}
+    used = set()
     i = 0
     while i < nsym:
         raw = obj[symoff + 18 * i:symoff + 18 * i + 8]
@@ -43,11 +44,16 @@ def coff_functions(path):
             name = obj[strtab + o:obj.index(b'\0', strtab + o)].decode('latin1')
         else:
             name = raw.rstrip(b'\0').decode('latin1')
-        if cls == 2 and sec > 0 and typ == 0x20 and val == 0:
+        if cls in (2, 3) and sec > 0 and typ == 0x20 and val == 0:
             sname, data, ch = secs[sec - 1]
-            if sname == b'.text':
+            if sname == b'.text' and sec not in used:
                 out[name] = data
+                used.add(sec)
         i += 1 + aux
+    # .text without a function symbol at offset 0 (asm objects): keep it under the section name
+    for k, (sname, data, ch) in enumerate(secs, 1):
+        if sname == b'.text' and k not in used and data[0]:
+            out[f'{Path(path).name}:.text#{k}'] = data
     return out
 
 
