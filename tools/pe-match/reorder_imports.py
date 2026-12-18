@@ -90,8 +90,11 @@ for section in candidate.sections:
             if rva not in patched:
                 unknown.append((section.Name.rstrip(b'\0').decode(),hex(rva),hex(old)))
             offset = raw.find(needle,offset+1,end)
+# In a relocatable image every real absolute reference carries a HIGHLOW
+# relocation, so these are byte coincidences (e.g. an E8 opcode followed by
+# a rel32 whose bytes spell a slot address). Report, do not patch.
 if unknown:
-    raise ValueError(f"Absolute IAT slot values outside HIGHLOW relocations: {unknown}")
+    print(f"warning: IAT slot byte patterns outside HIGHLOW relocations (left unchanged): {unknown}", file=sys.stderr)
 
 if candidate.OPTIONAL_HEADER.CheckSum:
     p = pefile.PE(data=bytes(image))

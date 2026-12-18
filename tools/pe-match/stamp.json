@@ -1,0 +1,6 @@
+{
+  "comment": "Build metadata of the original samp.dll that the VC7.1 linker cannot reproduce: link time and the PDB signature (CodeView RSDS GUID as raw bytes, age).",
+  "timestamp": "0x5a6a3130",
+  "pdb_signature": "3e541b0ae18bff449a653704a9ae82b4",
+  "pdb_age": 1
+}
