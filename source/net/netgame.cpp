@@ -123,7 +123,8 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     RegisterRPCs(rakClient);
     RegisterScriptRPCs(rakClient);
     rakClient->SetPassword(password);
-    memset(mapIcons, 0, 100 * 4);
+    for (int i = 0; i < 100; i++)
+        mapIcons[i] = 0;
     g_pGame->EnableClock(false);
     g_pGame->EnableZoneDisplaying(0);
     settings->unknown01 = 0;
@@ -213,12 +214,13 @@ void __cdecl NetDigestToHex(char* output, const BYTE* digest)
 void __cdecl NetGenerateGpci(char* output, const char* seed, DWORD factor)
 {
     ArchiveNameSha1 sha;
-    DWORD digest[5] = {0};
+    DWORD digest[5];
+    memset(digest, 0, sizeof(digest));
     sha.Input((const BYTE*)seed, (DWORD)strlen(seed));
     sha.Result(digest);
     BYTE transformed[20];
     memcpy(transformed, digest, 20);
-    for (int i = 0; i < 20; ++i)
+    for (int i = 0; i != 20; ++i)
     {
         BYTE value = transformed[i], a = value & 3, b = (value >> 2) & 3, c = (value >> 4) & 3, d = value >> 6;
         BYTE low = a > b ? (BYTE)((a << 2) | b) : (BYTE)((b << 2) | a);
@@ -232,20 +234,21 @@ void __cdecl NetGenerateGpci(char* output, const char* seed, DWORD factor)
     ttmath::UInt<100> value;
     value.FromString(hex, 16, 0, 0);
     value.MulInt(factor);
-    std::string text;
-    value.ToString(text, 16);
-    strcpy(output, text.c_str());
+    strcpy(output, value.ToString(16).c_str());
 }
 
 // 0x000571b0
 void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
 {
     ArchiveNameSha1 sha;
-    if (!g_pGame || !GameFindLocalPed())
+    if (!g_pGame)
+        return;
+    if (!GameFindLocalPed())
         return;
     g_pGame->GetCamera()->SetPosition(1093.0f, -2036.0f, 90.0f, 0.0f, 0.0f, 0.0f);
     g_pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
-    DWORD digest[5] = {0};
+    DWORD digest[5];
+    memset(digest, 0, sizeof(digest));
     sha.Input((const BYTE*)challenge, (DWORD)strlen(challenge));
     sha.Result(digest);
     BYTE result[20];
@@ -255,20 +258,24 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
     if (index != 0xffffffff)
     {
         BYTE* data = g_pArchive->GetFileData(index);
-        for (int group = 0; group < 4; ++group)
-            for (int i = group * 5; i < (group + 1) * 5; ++i)
-            {
-                BYTE value = result[i];
-                BYTE key = group == 0 ? 0x2f : group == 1 ? 0x45 : group == 2 ? 0x6f : 0xdb;
-                for (int j = 0; j < 100; ++j)
-                    value = (BYTE)(data[j] ^ value ^ key);
-                result[i] = value;
-            }
+        int i = 0;
+        for (; i != 5; i++)
+            for (int j = 0; j != 100; j++)
+                result[i] = data[j] ^ result[i] ^ 0x2f;
+        for (; i != 10; i++)
+            for (int j = 0; j != 100; j++)
+                result[i] = data[j] ^ result[i] ^ 0x45;
+        for (; i != 15; i++)
+            for (int j = 0; j != 100; j++)
+                result[i] = data[j] ^ result[i] ^ 0x6f;
+        for (; i != 20; i++)
+            for (int j = 0; j != 100; j++)
+                result[i] = data[j] ^ result[i] ^ 0xdb;
         // GTA SA virtual address: 0x004d3aa0; native changes protection and leaves it changed.
         UnFuck((void*)0x4d3aa0, 20);
         BYTE code[20];
         memcpy(code, (const void*)0x4d3aa0, 20);
-        for (int i = 0; i < 20; ++i)
+        for (i = 0; i != 20; i++)
             result[i] ^= code[i];
     }
     NetDigestToHex(output, result);
@@ -279,30 +286,30 @@ void CNetGame::Packet_AuthKey(Packet* packet)
 {
     RakNet::BitStream input(packet->data, (int)packet->length, false);
     BYTE packetId = 0;
-    int state = (int)gameState;
-    if (state < 1 || state > 6)
+    if (gameState < 1 || gameState > 6)
         return;
     BYTE length = 0;
-    char challenge[260], response[256];
-    input.ReadBits(&packetId, 8, true);
-    input.ReadBits(&length, 8, true);
+    char challenge[260];
+    char response[260];
+    input.Read(packetId);
+    input.Read(length);
     input.Read(challenge, length);
     challenge[length] = 0;
     NetGenerateAuthKey(response, challenge);
     BYTE responseLength = (BYTE)strlen(response);
     RakNet::BitStream output;
-    packetId = 12;
-    output.WriteBits(&packetId, 8, true);
-    output.WriteBits(&responseLength, 8, true);
+    output.Write((BYTE)12);
+    output.Write(responseLength);
     output.Write(response, responseLength);
-    rakClient->Send(&output, (PacketPriority)0, (PacketReliability)8, 0);
+    rakClient->Send(&output, SYSTEM_PRIORITY, RELIABLE, 0);
 }
 
 // 0x0000aa60
 void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
 {
     RakNet::BitStream input(packet->data, (int)packet->length, true);
-    char serial[101] = {0};
+    char serial[101];
+    memset(serial, 0, sizeof(serial));
     BYTE packetId = 0;
     DWORD address = 0, port = 0, player = 0, challenge = 0;
     input.ReadBits(&packetId, 8, true);
@@ -318,38 +325,33 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     if (g_pChat)
         g_pChat->AddDebugMessage(g_netJoiningMessage);
     gameState = StateAwaitingInit;
-    size_t length = strlen(pools->players->localName.c_str());
-    RakNet::BitStream output;
 #if defined(DL_BUILD)
-    DWORD version = 4062; // 0xfde
-#else                     // DL_BUILD
-    DWORD version = 4057; // 0xfd9
-#endif                    // DL_BUILD
-    BYTE byte = 1;
-    output.WriteBits((BYTE*)&version, 32, true);
-    output.WriteBits(&byte, 8, true);
-    byte = (BYTE)length;
-    output.WriteBits(&byte, 8, true);
-    output.Write(pools->players->localName.c_str(), byte);
-    output.WriteBits((BYTE*)&challenge, 32, true);
+    int version = 4062; // 0xfde
+#else                   // DL_BUILD
+    int version = 4057; // 0xfd9
+#endif                  // DL_BUILD
+    BYTE mod = 1;
+    BYTE nameLength = (BYTE)strlen(GetPlayerPool()->GetLocalPlayerName());
+    RakNet::BitStream output;
+    output.Write(version);
+    output.Write(mod);
+    output.Write(nameLength);
+    output.Write(GetPlayerPool()->GetLocalPlayerName(), nameLength);
+    output.Write(challenge);
     // GTA SA virtual address: 0x00c9236c, original serial seed string.
     NetGenerateGpci(serial, (const char*)0xc9236c, 1001);
-    byte = (BYTE)strlen(serial);
-    output.WriteBits(&byte, 8, true);
-    output.Write(serial, byte);
+    BYTE serialLength = (BYTE)strlen(serial);
+    output.Write(serialLength);
+    output.Write(serial, serialLength);
 #if defined(DL_BUILD)
-    byte = 9;
-#else  // DL_BUILD
-    byte = 8;
-#endif // DL_BUILD
-    output.WriteBits(&byte, 8, true);
-#if defined(DL_BUILD)
+    output.Write((BYTE)9);
     output.Write(g_netClientVersion, 9);
 #else  // DL_BUILD
+    output.Write((BYTE)8);
     output.Write(g_netClientVersion, 8);
 #endif // DL_BUILD
-    output.WriteBits((BYTE*)&challenge, 32, true);
-    rakClient->RPC(&g_netJoinRpc, &output, (PacketPriority)1, (PacketReliability)8, 0, false);
+    output.Write(challenge);
+    rakClient->RPC(&g_netJoinRpc, &output, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x0000a9d0
@@ -372,9 +374,8 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
     gameState = StateWaitingToConnect;
 }
 
-// Descriptive free-function names; no native receiver use was observed.
 // 0x00008590
-BYTE __stdcall NetGetPacketId(Packet* packet)
+inline BYTE CNetGame::GetPacketID(Packet* packet)
 {
     if (!packet)
         return 0xff;
@@ -385,11 +386,54 @@ BYTE __stdcall NetGetPacketId(Packet* packet)
 }
 
 // 0x000085b0
-BYTE __stdcall NetIsTimestampedPacket(Packet* packet)
+BYTE CNetGame::IsTimestampedPacket(Packet* packet)
 {
     if (!packet)
         return 0;
     return packet->data[0] == 40;
+}
+
+// 0x00008a40
+inline void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
+{
+    (void)packet;
+    g_pChat->AddDebugMessage(g_netEncryptionFailedMessage);
+}
+
+// 0x00008a60
+inline void CNetGame::Packet_ConnectionBanned(Packet* packet)
+{
+    (void)packet;
+    g_pChat->AddDebugMessage(g_netConnectionBannedMessage);
+}
+
+// 0x00008aa0
+inline void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
+{
+    (void)packet;
+    g_pChat->AddDebugMessage(g_netServerFullMessage);
+    gameState = StateWaitingToConnect;
+}
+
+// 0x00008b10
+inline void CNetGame::Packet_InvalidPassword(Packet* packet)
+{
+    (void)packet;
+    g_pChat->AddDebugMessage(g_netInvalidPasswordMessage);
+    rakClient->Disconnect(0, 0);
+}
+
+// 0x00008b50
+inline void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
+{
+    (void)packet;
+    g_pChat->AddDebugMessage(g_netNoResponseMessage);
+    gameState = StateWaitingToConnect;
+}
+
+static inline void Packet_ModifiedPacket(Packet* packet)
+{
+    (void)packet;
 }
 
 // 0x0000af40
@@ -398,21 +442,44 @@ void CNetGame::UpdateNetwork()
     Packet* packet = rakClient->Receive();
     while (packet)
     {
-        BYTE id = packet->data[0];
-        if (id == 40)
-            id = packet->data[5];
+        BYTE id = GetPacketID(packet);
         switch (id)
         {
+            case 207:
+                Packet_OnfootSync(packet);
+                break;
+            case 200:
+                Packet_IncarSync(packet);
+                break;
+            case 211:
+                Packet_PassengerSync(packet);
+                break;
+            case 206:
+                Packet_BulletSync(packet);
+                break;
+            case 203:
+                Packet_AimSync(packet);
+                break;
+            case 210:
+                Packet_TrailerSync(packet);
+                break;
+            case 209:
+                Packet_UnoccupiedSync(packet);
+                break;
+            case 208:
+                Packet_MarkersSync(packet);
+                break;
             case 12:
                 Packet_AuthKey(packet);
                 break;
-            case 29:
-                g_pChat->AddDebugMessage(g_netNoResponseMessage);
-                gameState = StateWaitingToConnect;
+            case 36:
+                Packet_ConnectionBanned(packet);
+                break;
+            case 35:
+                Packet_RSAPublicKeyMismatch(packet);
                 break;
             case 31:
-                g_pChat->AddDebugMessage(g_netServerFullMessage);
-                gameState = StateWaitingToConnect;
+                Packet_NoFreeIncomingConnections(packet);
                 break;
             case 32:
                 Packet_DisconnectionNotification(packet);
@@ -420,42 +487,17 @@ void CNetGame::UpdateNetwork()
             case 33:
                 Packet_ConnectionLost(packet);
                 break;
+            case 37:
+                Packet_InvalidPassword(packet);
+                break;
+            case 29:
+                Packet_ConnectionAttemptFailed(packet);
+                break;
             case 34:
                 Packet_ConnectionSucceeded(packet);
                 break;
-            case 35:
-                g_pChat->AddDebugMessage(g_netEncryptionFailedMessage);
-                break;
-            case 36:
-                g_pChat->AddDebugMessage(g_netConnectionBannedMessage);
-                break;
-            case 37:
-                g_pChat->AddDebugMessage(g_netInvalidPasswordMessage);
-                rakClient->Disconnect(0, 0);
-                break;
-            case 200:
-                Packet_IncarSync(packet);
-                break;
-            case 203:
-                Packet_AimSync(packet);
-                break;
-            case 206:
-                Packet_BulletSync(packet);
-                break;
-            case 207:
-                Packet_OnfootSync(packet);
-                break;
-            case 208:
-                Packet_MarkersSync(packet);
-                break;
-            case 209:
-                Packet_UnoccupiedSync(packet);
-                break;
-            case 210:
-                Packet_TrailerSync(packet);
-                break;
-            case 211:
-                Packet_PassengerSync(packet);
+            case 38:
+                Packet_ModifiedPacket(packet);
                 break;
         }
         rakClient->DeallocatePacket(packet);
@@ -876,14 +918,6 @@ void CNetGame::Packet_DisconnectionNotification(Packet* packet)
     rakClient->Disconnect(2000, 0);
 }
 
-// 0x00008b10
-void CNetGame::Packet_InvalidPassword(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netInvalidPasswordMessage);
-    rakClient->Disconnect(0, 0);
-}
-
 // 0x00008ca0
 inline void CNetGame::RemoveMapIcon(BYTE index)
 {
@@ -1034,41 +1068,11 @@ void CNetGame::SpawnScreen()
     g_pGame->EnableHUD(FALSE);
 }
 
-// 0x00008a40
-void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netEncryptionFailedMessage);
-}
-
-// 0x00008a60
-void CNetGame::Packet_ConnectionBanned(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netConnectionBannedMessage);
-}
-
 // 0x00008a80
 void CNetGame::Packet_ConnectionRequestAccepted(Packet* packet)
 {
     (void)packet;
     g_pChat->AddDebugMessage(g_netConnectionAcceptedMessage);
-}
-
-// 0x00008aa0
-void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netServerFullMessage);
-    gameState = StateWaitingToConnect;
-}
-
-// 0x00008b50
-void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
-{
-    (void)packet;
-    g_pChat->AddDebugMessage(g_netNoResponseMessage);
-    gameState = StateWaitingToConnect;
 }
 
 // 0x00008230

@@ -116,7 +116,7 @@ public:
         return pools->actors;
     }
     // 0x00002e60
-    DWORD GetState()
+    int GetState()
     {
         return gameState;
     }
@@ -128,6 +128,10 @@ public:
     }
     // 0x0000af40
     void UpdateNetwork();
+    // 0x00008590
+    BYTE GetPacketID(Packet* packet);
+    // 0x000085b0
+    BYTE IsTimestampedPacket(Packet* packet); // the name is ours
     // 0x00009df0
     void Packet_AuthKey(Packet* packet);
     // 0x0000aa60
@@ -248,7 +252,7 @@ public:
             int serverPort;
             DWORD lanMode;
             DWORD mapIcons[100];
-            DWORD gameState;
+            int gameState;
             DWORD lastConnectAttempt;
             CNetGameSettings* settings;
             BYTE modelWaitActive;
@@ -350,11 +354,5 @@ extern const char g_netJoiningMessage[];
 extern const char g_netClientVersion[];
 // 0x00117bf8
 extern int g_netJoinRpc;
-
-// Native entries ignore ECX and pop one pointer argument.
-// 0x00008590
-BYTE __stdcall NetGetPacketId(Packet* packet);
-// 0x000085b0
-BYTE __stdcall NetIsTimestampedPacket(Packet* packet);
 
 #endif // NETGAME_H
