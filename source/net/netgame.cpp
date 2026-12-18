@@ -60,10 +60,6 @@ const char g_netClientVersion[] = "0.3.7-R5";
 #endif
 // 0x00117bf8
 int g_netJoinRpc = 25;
-// 0x00117ba0
-const double g_netQuaternionReciprocal = 1.0 / 65535.0;
-// 0x00117ba8
-const float g_netCompressedVectorScale = 1.0f / 32767.5f;
 
 // 0x00117bac
 const char g_netRestartingMessage[] = "The server is restarting..";
@@ -203,12 +199,14 @@ int __cdecl NetHexDigit(int value)
 // 0x00057170
 void __cdecl NetDigestToHex(char* output, const BYTE* digest)
 {
-    for (int offset = 0; offset < 40; offset += 2, ++digest)
+    int offset = 0;
+    while (offset < 40)
     {
-        output[offset] = (char)NetHexDigit(*digest >> 4);
-        output[offset + 1] = (char)NetHexDigit(*digest & 15);
+        output[offset++] = (char)NetHexDigit(*digest >> 4);
+        output[offset++] = (char)NetHexDigit(*digest & 15);
+        digest++;
     }
-    output[40] = 0;
+    output[offset] = 0;
 }
 
 // 0x0005fa60
@@ -245,9 +243,8 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
     ArchiveNameSha1 sha;
     if (!g_pGame || !GameFindLocalPed())
         return;
-    CVector position = {1093.0f, -2036.0f, 90.0f}, rotation = {0, 0, 0}, target = {384.0f, -1557.0f, 20.0f};
-    g_pGame->GetCamera()->Set(position, rotation);
-    g_pGame->GetCamera()->PointAt(target, 2);
+    g_pGame->GetCamera()->SetPosition(1093.0f, -2036.0f, 90.0f, 0.0f, 0.0f, 0.0f);
+    g_pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
     DWORD digest[5] = {0};
     sha.Input((const BYTE*)challenge, (DWORD)strlen(challenge));
     sha.Result(digest);
@@ -465,158 +462,20 @@ void CNetGame::UpdateNetwork()
         packet = rakClient->Receive();
     }
 }
-// Source-only wrapper for the two native BitStream<float> instantiations.
-// No fields or virtual interface are added: native ECX remains the base stream.
-class NativeSyncBitStream : public RakNet::BitStream
-{
-public:
-    NativeSyncBitStream(unsigned char* data, int length) : RakNet::BitStream(data, length, false) {}
-    // 0x00009370
-    bool ReadQuaternion(float& w, float& x, float& y, float& z);
-    // 0x0000a0a0
-    bool ReadVelocity(float& x, float& y, float& z);
-};
-
-// 0x00009370
-bool NativeSyncBitStream::ReadQuaternion(float& w, float& x, float& y, float& z)
-{
-    bool wNegative, xNegative, yNegative, zNegative;
-    unsigned short cx, cy, cz;
-    Read(wNegative);
-    Read(xNegative);
-    Read(yNegative);
-    Read(zNegative);
-    Read(cx);
-    Read(cy);
-    if (!Read(cz))
-        return false;
-    x = (float)(cx * g_netQuaternionReciprocal);
-    y = (float)(cy * g_netQuaternionReciprocal);
-    z = (float)(cz * g_netQuaternionReciprocal);
-    if (xNegative)
-        x = -x;
-    if (yNegative)
-        y = -y;
-    if (zNegative)
-        z = -z;
-    // clang-format off
-    // Preserve the unspilled residual and the second, signed store from ST0.
-    __asm {
-        mov eax,x
-        mov ecx,y
-        mov edx,z
-        fld dword ptr [eax]
-        fld dword ptr [ecx]
-        fld dword ptr [edx]
-        fld st(2)
-        fmulp st(3),st(0)
-        fxch st(2)
-        fsubr dword ptr [g_quaternionMatrixOne]
-        fld st(1)
-        fmul st(0),st(2)
-        fsubp st(1),st(0)
-        fld st(2)
-        fmul st(0),st(3)
-        fsubp st(1),st(0)
-        fstp st(2)
-        fstp st(0)
-        fcom dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah,5
-        jp quaternion_residual_ready
-        fstp st(0)
-        fld dword ptr [g_objectScaleLowerBound]
-    quaternion_residual_ready:
-        fsqrt
-        mov eax,w
-        fld st(0)
-        fstp dword ptr [eax]
-        cmp wNegative,0
-        je quaternion_positive_w
-        fchs
-        fstp dword ptr [eax]
-        jmp quaternion_w_done
-    quaternion_positive_w:
-        fstp st(0)
-    quaternion_w_done:
-    }
-    // clang-format on
-    return true;
-}
-
-// 0x0000a0a0
-bool NativeSyncBitStream::ReadVelocity(float& x, float& y, float& z)
-{
-    float magnitude;
-    if (!Read(magnitude))
-        return false;
-    BYTE positive;
-    // clang-format off
-    __asm {
-        fld magnitude
-        fcomp dword ptr [g_localQuaternionSyncThreshold]
-        fnstsw ax
-        test ah,41h
-        sete positive
-    }
-    // clang-format on
-    if (!positive)
-    {
-        x = 0.0f;
-        y = 0.0f;
-        z = 0.0f;
-        return true;
-    }
-    unsigned short compressed;
-    float normalizedX, normalizedY;
-    if (Read(compressed))
-        normalizedX = (float)compressed * g_netCompressedVectorScale - g_quaternionMatrixOne;
-    if (Read(compressed))
-        normalizedY = (float)compressed * g_netCompressedVectorScale - g_quaternionMatrixOne;
-    if (!Read(compressed))
-        return false;
-    // Native keeps the third normalized value in ST0 until its output store.
-    int value = compressed;
-    // clang-format off
-    __asm {
-        fild value
-        fmul dword ptr [g_netCompressedVectorScale]
-        fsub dword ptr [g_quaternionMatrixOne]
-        mov eax,x
-        mov ecx,y
-        mov edx,z
-        fld normalizedX
-        fstp dword ptr [eax]
-        fld normalizedY
-        fstp dword ptr [ecx]
-        fstp dword ptr [edx]
-        fld magnitude
-        fmul dword ptr [eax]
-        fstp dword ptr [eax]
-        fld magnitude
-        fmul dword ptr [ecx]
-        fstp dword ptr [ecx]
-        fld magnitude
-        fmul dword ptr [edx]
-        fstp dword ptr [edx]
-    }
-    // clang-format on
-    return true;
-}
-
 // 0x0000a420
 void CNetGame::Packet_OnfootSync(Packet* packet)
 {
-    NativeSyncBitStream stream(packet->data, (int)packet->length);
+    RakNet::BitStream stream(packet->data, (int)packet->length, false);
     BYTE packetId = 0;
-    bool surfing = false, animation = false;
+    bool animation = false, surfing = false;
     if (gameState != StateConnected)
         return;
-    LocalOnfootSyncData data = {0};
+    LocalOnfootSyncData data;
+    memset(&data, 0, sizeof(LocalOnfootSyncData));
     DWORD timestamp = 0;
     WORD player;
     bool present;
-    BYTE health, weapon = 0;
+    BYTE health;
     if (packet->data[0] == 40)
     {
         stream.ReadBits(&packetId, 8, true);
@@ -632,15 +491,26 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
         stream.ReadBits((BYTE*)&data.upDown, 16, true);
     stream.ReadBits((BYTE*)&data.keys, 16, true);
     stream.Read((char*)&data.position, 12);
-    stream.ReadQuaternion(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
+    stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
     stream.ReadBits(&health, 8, true);
     BYTE armour = health & 15, pedHealth = health >> 4;
-    data.armour = armour == 15 ? 100 : armour * 7;
-    data.health = pedHealth == 15 ? 100 : pedHealth * 7;
+    if (armour == 15)
+        data.armour = 100;
+    else if (armour == 0)
+        data.armour = 0;
+    else
+        data.armour = armour * 7;
+    if (pedHealth == 15)
+        data.health = 100;
+    else if (pedHealth == 0)
+        data.health = 0;
+    else
+        data.health = pedHealth * 7;
+    BYTE weapon = 0;
     stream.ReadBits(&weapon, 8, true);
     data.weaponAim = (data.weaponAim & 0xc0) | (weapon & 0x3f);
     stream.ReadBits((BYTE*)&data.specialAction, 8, true);
-    stream.ReadVelocity(data.speed.x, data.speed.y, data.speed.z);
+    stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
     stream.Read(surfing);
     if (surfing)
     {
@@ -662,14 +532,15 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
 // 0x0000a6f0
 void CNetGame::Packet_IncarSync(Packet* packet)
 {
-    NativeSyncBitStream stream(packet->data, (int)packet->length);
+    RakNet::BitStream stream(packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
-    LocalIncarSyncData data = {0};
+    LocalIncarSyncData data;
+    memset(&data, 0, sizeof(LocalIncarSyncData));
     DWORD timestamp = 0;
     WORD player, vehicleHealth;
-    BYTE health, weapon = 0;
+    BYTE health;
     bool present;
     if (packet->data[0] == 40)
     {
@@ -682,15 +553,26 @@ void CNetGame::Packet_IncarSync(Packet* packet)
     stream.ReadBits((BYTE*)&data.leftRight, 16, true);
     stream.ReadBits((BYTE*)&data.upDown, 16, true);
     stream.ReadBits((BYTE*)&data.keys, 16, true);
-    stream.ReadQuaternion(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
+    stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
     stream.Read((char*)&data.position, 12);
-    stream.ReadVelocity(data.speed.x, data.speed.y, data.speed.z);
+    stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
     stream.ReadBits((BYTE*)&vehicleHealth, 16, true);
     data.health = (float)vehicleHealth;
     stream.ReadBits(&health, 8, true);
     BYTE armour = health & 15, pedHealth = health >> 4;
-    data.armour = armour == 15 ? 100 : armour * 7;
-    data.pedHealth = pedHealth == 15 ? 100 : pedHealth * 7;
+    if (armour == 15)
+        data.armour = 100;
+    else if (armour == 0)
+        data.armour = 0;
+    else
+        data.armour = armour * 7;
+    if (pedHealth == 15)
+        data.pedHealth = 100;
+    else if (pedHealth == 0)
+        data.pedHealth = 0;
+    else
+        data.pedHealth = pedHealth * 7;
+    BYTE weapon = 0;
     stream.ReadBits(&weapon, 8, true);
     data.weaponAim = (data.weaponAim & 0xc0) | (weapon & 0x3f);
     stream.Read(present);
@@ -720,11 +602,12 @@ void CNetGame::Packet_UnoccupiedSync(Packet* packet)
     if (gameState != StateConnected)
         return;
     WORD player;
-    UnoccupiedSyncData data = {0};
+    UnoccupiedSyncData data;
+    memset(&data, 0, sizeof(UnoccupiedSyncData));
     stream.ReadBits(&packetId, 8, true);
     stream.ReadBits((BYTE*)&player, 16, true);
-    stream.Read((char*)&data, 67);
-    CRemotePlayer* remote = pools->players->GetPlayer(player);
+    stream.Read((char*)&data, sizeof(UnoccupiedSyncData));
+    CRemotePlayer* remote = GetPlayerPool()->GetPlayer(player);
     if (remote)
         remote->UpdateUnoccupied(&data);
 }
@@ -758,10 +641,9 @@ void CNetGame::Packet_BulletSync(Packet* packet)
     stream.ReadBits(&packetId, 8, true);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read((char*)&data, 40);
-    CPlayerPool* players = pools->players;
-    if (players->IsConnected(player))
+    if (GetPlayerPool()->IsConnected((WORD)player))
     {
-        CRemotePlayer* remote = players->GetPlayer((WORD)player);
+        CRemotePlayer* remote = GetPlayerPool()->GetPlayer((WORD)player);
         if (remote)
             remote->UpdateBullet(&data);
     }
@@ -807,35 +689,33 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
     RakNet::BitStream stream(packet->data, (int)packet->length, false);
     if (gameState != StateConnected)
         return;
-    CPlayerPool* players = pools->players;
     BYTE packetId = 0;
-    DWORD count = 0, index = 0;
+    DWORD count = 0, i = 0;
+    WORD player;
+    bool active;
+    short x, y, z;
+    CPlayerPool* players = GetPlayerPool();
     stream.ReadBits(&packetId, 8, true);
     stream.ReadBits((BYTE*)&count, 32, true);
-    BYTE active = packetId;
-    WORD player;
-    short x, y, z;
-    if (count)
-        do
+    for (; i != count; i++)
+    {
+        stream.ReadBits((BYTE*)&player, 16, true);
+        stream.Read(active);
+        if (active)
         {
-            stream.ReadBits((BYTE*)&player, 16, true);
-            stream.Read(*(bool*)&active);
-            if (active)
-            {
-                stream.ReadBits((BYTE*)&x, 16, true);
-                stream.ReadBits((BYTE*)&y, 16, true);
-                stream.ReadBits((BYTE*)&z, 16, true);
-            }
-            if (players->IsConnected(player))
-            {
-                CRemotePlayer* remote = players->GetPlayer(player);
-                if (active)
-                    remote->SetMarkerPosition(x, y, z);
-                else
-                    remote->SetMarkerState(FALSE);
-            }
+            stream.ReadBits((BYTE*)&x, 16, true);
+            stream.ReadBits((BYTE*)&y, 16, true);
+            stream.ReadBits((BYTE*)&z, 16, true);
         }
-        while (++index != count);
+        if (players->IsConnected(player))
+        {
+            CRemotePlayer* remote = players->GetPlayer(player);
+            if (!active)
+                remote->SetMarkerState(FALSE);
+            else
+                remote->SetMarkerPosition(x, y, z);
+        }
+    }
 }
 // 0x0000a230
 void CNetGame::ShutdownForRestart()
@@ -897,7 +777,7 @@ void CNetGame::ProcessPools()
         if ((DWORD)RakNet::GetTime() - modelWaitTick <= 1000)
             return;
         modelWaitActive = 0;
-        if (pools->players->GetLocalPlayer()->m_state.active)
+        if (GetPlayerPool()->GetLocalPlayer()->m_state.active)
         {
             g_pGame->GetPlayerPed()->SetControllable(TRUE);
             g_pGame->GetPlayerPed()->SetCollisionFlag(TRUE);
@@ -910,15 +790,13 @@ void CNetGame::ProcessPools()
         if (ped && !ped->GetBackendShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
             ped->LoadShoppingDataSubsection(g_netEmptyShoppingSubsection);
     }
-    CPlayerPool* players = pools->players;
-    if (players)
-        players->Process();
-    CVehiclePool* vehicles = pools->vehicles;
-    if (vehicles && (LONG)g_netVehicleProcessCounter > 2)
+    if (GetPlayerPool())
+        GetPlayerPool()->Process();
+    if (GetVehiclePool() && (LONG)g_netVehicleProcessCounter > 2)
     {
         __try
         {
-            vehicles->Process();
+            GetVehiclePool()->Process();
         }
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_netVehicleException))
         {
@@ -928,12 +806,11 @@ void CNetGame::ProcessPools()
     }
     else
         ++g_netVehicleProcessCounter;
-    CPickupPool* pickups = pools->pickups;
-    if (pickups && (LONG)g_netPickupProcessCounter > 5)
+    if (GetPickupPool() && (LONG)g_netPickupProcessCounter > 5)
     {
         __try
         {
-            pickups->Process();
+            GetPickupPool()->Process();
         }
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_netPickupException))
         {
@@ -943,12 +820,11 @@ void CNetGame::ProcessPools()
     }
     else
         ++g_netPickupProcessCounter;
-    CMenuPool* menus = pools->menus;
-    if (menus)
+    if (GetMenuPool())
     {
         __try
         {
-            menus->Process();
+            GetMenuPool()->Process();
         }
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_netMenuException))
         {
@@ -1151,14 +1027,9 @@ void CNetGame::SpawnScreen()
     if (g_pGame->GetPlayerPed()->IsInVehicle())
         g_pGame->GetPlayerPed()->WarpFromVehicle(1093.4000244140625f, -2036.5f, 82.710601806640625f);
     else
-    {
-        CVector position = {1133.0504150390625f, -2038.4034423828125f, 69.09999847412109375f};
-        g_pGame->GetPlayerPed()->Teleport(position);
-    }
-    CVector position = {1093.0f, -2036.0f, 90.0f}, rotation = {0, 0, 0};
-    g_pGame->m_pCamera->Set(position, rotation);
-    CVector point = {384.0f, -1557.0f, 20.0f};
-    g_pGame->m_pCamera->PointAt(point, 2);
+        g_pGame->GetPlayerPed()->Teleport(1133.0504150390625f, -2038.4034423828125f, 69.09999847412109375f);
+    g_pGame->GetCamera()->SetPosition(1093.0f, -2036.0f, 90.0f, 0.0f, 0.0f, 0.0f);
+    g_pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
     g_pGame->SetWorldWeather(1);
     g_pGame->EnableHUD(FALSE);
 }
@@ -1320,12 +1191,6 @@ void CNetGame::SetGameState(DWORD state)
     gameState = state;
 }
 
-// 0x000081d0
-CPickupPool* CNetGame::GetPickupPool()
-{
-    return pools->pickups;
-}
-
 // 0x000085d0
 __declspec(naked) __int64 CNetGame::GetCounter()
 {
@@ -1360,16 +1225,9 @@ void CNetGame::UpdatePlayersInfo()
     {
         g_netPlayersInfoTick = GetTickCount();
         RakNet::BitStream stream;
-        RakClientInterface* client = rakClient;
-        if (client)
-            client->RPC(&g_netPlayersInfoRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        if (rakClient)
+            rakClient->RPC(&g_netPlayersInfoRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
-}
-
-// 0x000081e0
-CMenuPool* CNetGame::GetMenuPool()
-{
-    return pools->menus;
 }
 
 // 0x0000e3e0

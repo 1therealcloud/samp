@@ -182,10 +182,8 @@ void GameDrawDebugEntities()
     {
         g_debugVehicleKeys = KeyStuff::GetInternalKeys();
         g_debugVehicleCamera = g_pGame->m_pCamera;
-        CVector position = {-4, -4, 502}, rotation = {0, 0, 0};
-        g_debugVehicleCamera->Set(position, rotation);
-        CVector point = {5, 5, 500};
-        g_debugVehicleCamera->PointAt(point, 1);
+        g_debugVehicleCamera->SetPosition(-4.0f, -4.0f, 502.0f, 0.0f, 0.0f, 0.0f);
+        g_debugVehicleCamera->LookAtPoint(5.0f, 5.0f, 500.0f, 1);
         g_pGame->GetPlayerPed()->SetControllable(FALSE);
         g_pGame->DisplayGameText(g_debugVehicleSelectText, 4000, 6);
         GameRebuildDebugVehicle();

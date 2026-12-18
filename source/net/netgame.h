@@ -212,14 +212,20 @@ public:
     // 0x000081f0
     void SetGameState(DWORD state);
     // 0x000081d0
-    CPickupPool* GetPickupPool();
+    CPickupPool* GetPickupPool()
+    {
+        return pools->pickups;
+    }
     // Native tail adapter exposes the complete EDX:EAX counter result.
     // 0x000085d0
     __int64 GetCounter();
     // 0x00008c00
     void UpdatePlayersInfo();
     // 0x000081e0
-    CMenuPool* GetMenuPool();
+    CMenuPool* GetMenuPool()
+    {
+        return pools->menus;
+    }
     // 0x00002e40 (out-of-line copy, called from the naked hooks)
     CObjectPool* GetObjectPool()
     {
@@ -328,10 +334,6 @@ extern const char g_netMenuException[];
 extern const char g_netEmptyShoppingSubsection[];
 // 0x00117b10
 extern const char g_netInvalidPasswordMessage[];
-// 0x00117ba0
-extern const double g_netQuaternionReciprocal;
-// 0x00117ba8
-extern const float g_netCompressedVectorScale;
 // 0x00057160
 int __cdecl NetHexDigit(int value);
 // 0x00057170

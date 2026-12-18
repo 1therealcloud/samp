@@ -42,9 +42,9 @@ public:
     // 0x0009d580
     void Restore();
     // 0x0009d5c0
-    void Set(CVector position, CVector rotation);
+    void SetPosition(float x, float y, float z, float rotationX, float rotationY, float rotationZ);
     // 0x0009d620
-    void PointAt(CVector point, int switchStyle);
+    void LookAtPoint(float x, float y, float z, int type);
     // 0x0009d670
     void Detach();
 };

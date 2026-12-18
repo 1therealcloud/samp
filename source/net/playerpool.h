@@ -40,20 +40,16 @@ public:
     // 0x000010b0
     DWORD IsConnected(WORD player)
     {
-        if (player < 1004)
-            return connected[player];
-        return 0;
+        if (player >= 1004)
+            return 0;
+        return connected[player];
     }
     // Native accepts adjacent ID1004 without checking connected state.
     // 0x000010d0
     CPlayerInfo* GetPlayerInfo(WORD player)
     {
-        if (player <= 1004)
-        {
-            CPlayerInfo* entry = *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)player * 4);
-            if (entry)
-                return entry;
-        }
+        if (player <= 1004 && players[player])
+            return players[player];
         return 0;
     }
     // The original also accepts player ID 1004.
