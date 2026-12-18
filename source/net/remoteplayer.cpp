@@ -93,7 +93,7 @@ void CRemotePlayer::UpdateUnoccupied(const void* data)
         return;
     CVehicle* vehicle = vehicles->Get(id);
     // Native publishes the owner even for an invalid/nonexistent vehicle index.
-    *(WORD*)((BYTE*)vehicles + 0x8e34 + id * 2) = m_state.id;
+    vehicles->SetUnoccupiedSyncOwner(id, m_state.id);
     if (!vehicle || vehicle->HasDriver() || vehicle->GetTractor())
         return;
     CMatrix matrix;

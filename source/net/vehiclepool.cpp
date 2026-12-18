@@ -22,12 +22,6 @@ int g_vehiclePoolDestroyRpc = 136;
 // 0x001184c4
 const char g_vehiclePoolQueueFullMessage[] = "All vehicle waiting slots are consumed!";
 
-// 0x00002df0
-void CVehiclePool::SetUnoccupiedSyncOwner(WORD vehicle, WORD player)
-{
-    *(WORD*)((BYTE*)this + 0x8e34 + vehicle * 2) = player;
-}
-
 // 0x0001e9f0
 WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
 {

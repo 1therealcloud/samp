@@ -69,8 +69,14 @@ struct LocalPassengerSyncData
     WORD leftRight, upDown, keys;
     CVector position;
 };
+struct LocalSpectatorSyncData
+{
+    WORD leftRight, upDown, keys;
+    CVector position;
+};
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(LocalAimSyncData) == 31);
+STATIC_ASSERT(sizeof(LocalSpectatorSyncData) == 18);
 STATIC_ASSERT(sizeof(LocalTrailerSyncData) == 54);
 STATIC_ASSERT(sizeof(LocalPassengerSyncData) == 24);
 
@@ -433,8 +439,6 @@ STATIC_ASSERT(offsetof(LocalPlayerState, lightsDamage) == 0x326);
 STATIC_ASSERT(offsetof(LocalPlayerState, tiresDamage) == 0x327);
 STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
-// 0x00117978
-extern const float g_localUnoccupiedRange;
 // 0x00117950
 extern int g_localWastedRpc;
 // 0x00117968
@@ -443,8 +447,6 @@ extern int g_localVehicleDamageRpc;
 extern const char g_localWorldBoundaryText[];
 // 0x00117854
 extern const Scripting::OpcodeInfo g_localPedCameraCommand;
-// 0x001178ac
-extern const float g_localCameraRayLength;
 // 0x001178b0
 extern int g_localCameraTargetRpc;
 // 0x00117920

@@ -30,9 +30,6 @@ struct VehiclePoolQueueEntry
 class CVehiclePool
 {
 public:
-    // Unchecked WORD index into the native unoccupied-sync owner table.
-    // 0x00002df0
-    void SetUnoccupiedSyncOwner(WORD vehicle, WORD player);
     // First native stack word unused; endpoints are the second and third words.
     // 0x0001e970
     WORD FindInLine(DWORD unused, const CVector* origin, const CVector* end);
@@ -85,11 +82,18 @@ public:
     CVehicle* m_pObjects[2000];
     BOOL m_bNotEmpty[2000];
     void* m_pGameObjects[2000];
-    BYTE unknown6ef4[0x2ee0];
+    BYTE unknown6ef4[0x1f40];
+    // the name is ours
+    WORD unoccupiedSyncOwner[2000];
     DWORD lastTick[2000];
     DWORD stateBD14[2000];
     BYTE unknownDC54[0x9c40];
     DWORD licensePlatesReady;
+    // 0x00002df0
+    void SetUnoccupiedSyncOwner(WORD vehicle, WORD player)
+    {
+        unoccupiedSyncOwner[vehicle] = player;
+    }
     // 0x00001120
     CVehicle* Get(WORD id)
     {
@@ -116,6 +120,7 @@ STATIC_ASSERT(offsetof(CVehiclePool, m_pObjects) == 0x1134);
 STATIC_ASSERT(offsetof(CVehiclePool, m_bNotEmpty) == 0x3074);
 STATIC_ASSERT(offsetof(CVehiclePool, m_pGameObjects) == 0x4fb4);
 STATIC_ASSERT(offsetof(CVehiclePool, queueActive) == 0xfa4);
+STATIC_ASSERT(offsetof(CVehiclePool, unoccupiedSyncOwner) == 0x8e34);
 STATIC_ASSERT(offsetof(CVehiclePool, lastTick) == 0x9dd4);
 STATIC_ASSERT(offsetof(CVehiclePool, stateBD14) == 0xbd14);
 STATIC_ASSERT(offsetof(CVehiclePool, licensePlatesReady) == 0x17894);
