@@ -1726,7 +1726,7 @@ void ScrPlaySound(RPCParameters* parameters)
     stream.Read(position.x);
     stream.Read(position.y);
     stream.Read(position.z);
-    g_pGame->m_pAudio->Play(sound, position);
+    g_pGame->GetAudio()->Play(sound, position.x, position.y, position.z);
 }
 
 // 0x0001ce80

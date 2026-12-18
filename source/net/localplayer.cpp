@@ -704,12 +704,10 @@ void CLocalPlayer::PrepareForClassSelection_Outcome(BOOL outcome)
 // 0x00003af0
 void CLocalPlayer::SetSpawnInfo(const void* info)
 {
-    const BYTE* data = (const BYTE*)info;
 #if defined(DL_BUILD)
-    for (int i = 0; i < 48; i += 4)
-        *(DWORD*)((BYTE*)&m_state.spawnInfo + i) = *(const DWORD*)(data + i);
-    *(WORD*)((BYTE*)&m_state.spawnInfo + 48) = *(const WORD*)(data + 48);
+    memcpy(&m_state.spawnInfo, info, sizeof(LocalSpawnInfo));
 #else  // DL_BUILD
+    const BYTE* data = (const BYTE*)info;
     BYTE* spawn = (BYTE*)&m_state.spawnInfo;
     const size_t customModelOffset = offsetof(LocalSpawnInfo, customModel);
     const size_t tailOffset = offsetof(LocalSpawnInfo, unknown09);
@@ -923,8 +921,7 @@ void CLocalPlayer::SetColor(DWORD color)
 // 0x00003e00
 DWORD CLocalPlayer::GetColorAsRGBA()
 {
-    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
-    return PlayerColors::Get(*(WORD*)pool);
+    return PlayerColors::Get(((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalId());
 }
 
 // 0x00002ec0
@@ -1007,12 +1004,13 @@ STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED 
 // 0x00003970
 DWORD CLocalPlayer::HasDataChanged(const void* previous, const void* current, DWORD length)
 {
+    DWORD changed = 0;
     if (GetTickCount() - m_state.lastChangedDataTick > 500 || memcmp(previous, current, length))
     {
         m_state.lastChangedDataTick = GetTickCount();
-        return 1;
+        changed = 1;
     }
-    return 0;
+    return changed;
 }
 
 // 0x00003650
@@ -1183,36 +1181,35 @@ void CLocalPlayer::Chat(char* text)
 // 0x00005e30
 void CLocalPlayer::NextClass()
 {
-    if (!m_state.rawFlag30a)
-        return;
-    m_state.spawnPermission = 0;
-    CMatrix matrix;
-    m_state.ped->GetMatrix(&matrix);
-    CNetGameSettings* settings = ((CNetGame*)g_pNetGame)->settings;
-    DWORD selection = *(DWORD*)&m_state.selectedClass;
-    if (selection == settings->spawnsAvailable - 1)
-        selection = 0;
-    else
-        selection++;
-    *(DWORD*)&m_state.selectedClass = selection;
-    g_pGame->m_pAudio->Play(1052, matrix.position);
-    RequestClass(m_state.selectedClass);
+    if (m_state.rawFlag30a)
+    {
+        m_state.spawnPermission = 0;
+        CMatrix matrix;
+        m_state.ped->GetMatrix(&matrix);
+        if (m_state.selectedClass == (int)((CNetGame*)g_pNetGame)->settings->spawnsAvailable - 1)
+            m_state.selectedClass = 0;
+        else
+            m_state.selectedClass++;
+        g_pGame->GetAudio()->Play(1052, matrix.position.x, matrix.position.y, matrix.position.z);
+        RequestClass(m_state.selectedClass);
+    }
 }
 
 // 0x00005ec0
 void CLocalPlayer::PrevClass()
 {
-    if (!m_state.rawFlag30a)
-        return;
-    m_state.spawnPermission = 0;
-    CMatrix matrix;
-    m_state.ped->GetMatrix(&matrix);
-    DWORD selection = *(DWORD*)&m_state.selectedClass;
-    if (!selection)
-        selection = ((CNetGame*)g_pNetGame)->settings->spawnsAvailable;
-    *(DWORD*)&m_state.selectedClass = selection - 1;
-    g_pGame->m_pAudio->Play(1053, matrix.position);
-    RequestClass(m_state.selectedClass);
+    if (m_state.rawFlag30a)
+    {
+        m_state.spawnPermission = 0;
+        CMatrix matrix;
+        m_state.ped->GetMatrix(&matrix);
+        if (m_state.selectedClass == 0)
+            m_state.selectedClass = ((CNetGame*)g_pNetGame)->settings->spawnsAvailable - 1;
+        else
+            m_state.selectedClass--;
+        g_pGame->GetAudio()->Play(1053, matrix.position.x, matrix.position.y, matrix.position.z);
+        RequestClass(m_state.selectedClass);
+    }
 }
 
 // 0x00005920
@@ -1407,30 +1404,37 @@ __declspec(noinline) void CLocalPlayer::SetSurfingEntity(CEntity* entity, DWORD 
 // 0x000039c0
 DWORD CLocalPlayer::GetInCarSendRate()
 {
-    if (!m_state.ped)
-        return 1000;
-    if (((CNetGame*)g_pNetGame)->lanMode)
-        return 15;
-    return g_pGame->CountUsedPlayerSlots() + g_localInCarSendRate;
+    if (m_state.ped)
+    {
+        if (((CNetGame*)g_pNetGame)->LanMode())
+            return 15;
+        return g_pGame->CountUsedPlayerSlots() + g_localInCarSendRate;
+    }
+    return 1000;
 }
 
 // 0x00003a00
 DWORD CLocalPlayer::GetOnFootSendRate()
 {
-    if (!m_state.ped)
-        return 1000;
-    if (((CNetGame*)g_pNetGame)->lanMode)
-        return 15;
-    return g_pGame->CountUsedPlayerSlots() + g_localOnFootSendRate;
+    if (m_state.ped)
+    {
+        if (((CNetGame*)g_pNetGame)->LanMode())
+            return 15;
+        return g_pGame->CountUsedPlayerSlots() + g_localOnFootSendRate;
+    }
+    return 1000;
 }
 
 // 0x00003a40
 DWORD CLocalPlayer::GetSendRate()
 {
-    CPed* ped = m_state.ped;
-    if (!ped)
-        return 1000;
-    return ped->IsInVehicle() ? GetInCarSendRate() : GetOnFootSendRate();
+    if (m_state.ped)
+    {
+        if (m_state.ped->IsInVehicle())
+            return GetInCarSendRate();
+        return GetOnFootSendRate();
+    }
+    return 1000;
 }
 
 // 0x00002fd0
@@ -1622,27 +1626,27 @@ void CLocalPlayer::ProcessPassengerEntry()
 // 0x00004a30
 WORD CLocalPlayer::GetAimedPlayer()
 {
-    CPed* ped = m_state.ped;
-    if (!ped)
+    if (!m_state.ped)
         return 0xffff;
-    void* target = ped->GetAimedPed();
+    void* target = m_state.ped->GetAimedPed();
     if (!target)
         return 0xffff;
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
-    return players ? players->Find(target) : 0xffff;
+    if (!((CNetGame*)g_pNetGame)->GetPlayerPool())
+        return 0xffff;
+    return ((CNetGame*)g_pNetGame)->GetPlayerPool()->Find(target);
 }
 
 // 0x00004a60
 WORD CLocalPlayer::GetAimedActor()
 {
-    CPed* ped = m_state.ped;
-    if (!ped)
+    if (!m_state.ped)
         return 0xffff;
-    void* target = ped->GetAimedPed();
+    void* target = m_state.ped->GetAimedPed();
     if (!target)
         return 0xffff;
-    CActorPool* actors = ((CNetGame*)g_pNetGame)->pools->actors;
-    return actors ? (WORD)actors->Find(target) : 0xffff;
+    if (!((CNetGame*)g_pNetGame)->GetActorPool())
+        return 0xffff;
+    return ((CNetGame*)g_pNetGame)->GetActorPool()->Find(target);
 }
 
 // 0x00005f40

@@ -84,7 +84,7 @@ bool CAudio::IsOutdoorAmbienceTrackDisabled()
 }
 
 // 0x000a20e0
-void CAudio::Play(int sound, CVector position)
+void CAudio::Play(int sound, float x, float y, float z)
 {
     if (sound == 0)
     {
@@ -101,12 +101,12 @@ void CAudio::Play(int sound, CVector position)
     else if (sound < 1000)
         SetOutdoorAmbienceTrack(sound);
     else if (sound < 2000)
-        Scripting::ProcessCommand(&g_audioPlay, (double)position.x, (double)position.y, (double)position.z, sound);
+        Scripting::ProcessCommand(&g_audioPlay, (double)x, (double)y, (double)z, sound);
     else
     {
         Scripting::ProcessCommand(&g_audioUnload, 1);
         Scripting::ProcessCommand(&g_audioLoad, 1, sound);
-        Scripting::ProcessCommand(&g_audioSetPosition, 1, (double)position.x, (double)position.y, (double)position.z);
+        Scripting::ProcessCommand(&g_audioSetPosition, 1, (double)x, (double)y, (double)z);
         m_bSoundLoaded = TRUE;
     }
 }
