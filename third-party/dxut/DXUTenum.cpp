@@ -184,7 +184,7 @@ HRESULT CD3DEnumeration::Enumerate( IDirect3D9* pD3D,
     {
         pAdapterInfo = m_AdapterInfoList.GetAt(i);
 
-        StringCchCopyA( pAdapterInfo->szUniqueDescription, 101, pAdapterInfo->AdapterIdentifier.Description );
+        strcpy(pAdapterInfo->szUniqueDescription,pAdapterInfo->AdapterIdentifier.Description);
         pAdapterInfo->szUniqueDescription[100] = 0;
 
         if( !bUniqueDesc )

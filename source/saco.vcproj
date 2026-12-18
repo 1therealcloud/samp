@@ -256,7 +256,8 @@
 				GenerateMapFile="TRUE"
 				MapFileName="$(OutDir)\samp.map"
 				GenerateDebugInformation="TRUE"
-				ProgramDatabaseFile="$(OutDir)\samp.pdb"
+				ProgramDatabaseFile="c:\sampcvs\main\saco\Release\samp.pdb"
+				SetChecksum="TRUE"
 				SubSystem="2"
 				OptimizeReferences="1"
 				EnableCOMDATFolding="1"
@@ -266,7 +267,7 @@
 				Name="VCMIDLTool"/>
 			<Tool
 				Name="VCPostBuildEventTool"
-				CommandLine="copy /y &quot;$(SolutionDir)third-party\bass\bass.dll&quot; &quot;$(OutDir)\bass.dll&quot; &gt;nul&#x0D;&#x0A;if errorlevel 1 exit /b 1&#x0D;&#x0A;python &quot;$(SolutionDir)tools\pe-match\reorder_imports.py&quot; &quot;$(OutDir)\samp.dll&quot; imports.json"/>
+				CommandLine="copy /y &quot;$(SolutionDir)third-party\bass\bass.dll&quot; &quot;$(OutDir)\bass.dll&quot; &gt;nul&#x0D;&#x0A;if errorlevel 1 exit /b 1&#x0D;&#x0A;python &quot;$(SolutionDir)tools\pe-match\reorder_imports.py&quot; &quot;$(OutDir)\samp.dll&quot; imports.json&#x0D;&#x0A;if errorlevel 1 exit /b 1&#x0D;&#x0A;python &quot;$(SolutionDir)tools\pe-match\stamp.py&quot; &quot;$(OutDir)\samp.dll&quot;"/>
 			<Tool
 				Name="VCPreBuildEventTool"/>
 			<Tool
@@ -1375,7 +1376,6 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"
 							ForcedIncludeFiles="windows.h;$(NoInherit)"/>
 					</FileConfiguration>
 					<FileConfiguration
@@ -1394,7 +1394,6 @@
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"
 							ForcedIncludeFiles="windows.h;$(NoInherit)"/>
 					</FileConfiguration>
 				</File>
@@ -1407,7 +1406,6 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"
 							ForcedIncludeFiles="windows.h;$(NoInherit)"/>
 					</FileConfiguration>
 					<FileConfiguration
@@ -1426,7 +1424,6 @@
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"
 							ForcedIncludeFiles="windows.h;$(NoInherit)"/>
 					</FileConfiguration>
 				</File>
@@ -1486,13 +1483,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1504,13 +1501,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1522,13 +1519,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1540,13 +1537,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1558,13 +1555,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1576,13 +1573,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1594,13 +1591,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1612,13 +1609,13 @@
 						Name="Release|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Release DL|Win32">
 						<Tool
 							Name="VCCLCompilerTool"
-							BufferSecurityCheck="TRUE"/>
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 				<File
@@ -1676,6 +1673,21 @@
 						ExcludedFromBuild="TRUE">
 						<Tool
 							Name="VCCustomBuildTool"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\third-party\dxut\DXUTuniBuffer.cpp">
+					<FileConfiguration
+						Name="Release|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							InlineFunctionExpansion="1"/>
+					</FileConfiguration>
+					<FileConfiguration
+						Name="Release DL|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							InlineFunctionExpansion="1"/>
 					</FileConfiguration>
 				</File>
 			</Filter>

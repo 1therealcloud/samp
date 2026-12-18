@@ -2709,11 +2709,11 @@ HRESULT DXUTChangeDevice( DXUTDeviceSettings* pNewDeviceSettings, IDirect3DDevic
 
         // If different device windows are used for windowed mode and fullscreen mode,
         // hide the fullscreen window so that it doesn't obscure the screen.
-        if( DXUTGetHWNDDeviceFullScreen() != DXUTGetHWNDDeviceWindowed() )
+        if( DXUTGetHWNDDeviceWindowed() != DXUTGetHWNDDeviceFullScreen() )
             ShowWindow( DXUTGetHWNDDeviceFullScreen(), SW_HIDE );
 
         // If using the same window for windowed and fullscreen mode, reattach menu if one exists
-        if( DXUTGetHWNDDeviceFullScreen() == DXUTGetHWNDDeviceWindowed() )
+        if( DXUTGetHWNDDeviceWindowed() == DXUTGetHWNDDeviceFullScreen() )
         {
             if( GetDXUTState().GetMenu() != NULL )
                 SetMenu( DXUTGetHWNDDeviceWindowed(), GetDXUTState().GetMenu() );
@@ -2748,7 +2748,7 @@ HRESULT DXUTChangeDevice( DXUTDeviceSettings* pNewDeviceSettings, IDirect3DDevic
         SetWindowLongW( DXUTGetHWNDDeviceFullScreen(), GWL_STYLE, WS_POPUP|WS_SYSMENU );
 
         // If using the same window for windowed and fullscreen mode, save and remove menu 
-        if( DXUTGetHWNDDeviceFullScreen() == DXUTGetHWNDDeviceWindowed() )
+        if( DXUTGetHWNDDeviceWindowed() == DXUTGetHWNDDeviceFullScreen() )
         {
             HMENU hMenu = GetMenu( DXUTGetHWNDDeviceFullScreen() );
             GetDXUTState().SetMenu( hMenu );
@@ -3091,23 +3091,8 @@ LRESULT CALLBACK LowLevelKeyboardProc( int nCode, WPARAM wParam, LPARAM lParam )
     if (nCode < 0 || nCode != HC_ACTION)  // do not process message 
         return CallNextHookEx( GetDXUTState().GetKeyboardHook(), nCode, wParam, lParam); 
 
-    bool bEatKeystroke = false;
-    KBDLLHOOKSTRUCT* p = (KBDLLHOOKSTRUCT*)lParam;
-    switch (wParam) 
-    {
-        case WM_KEYDOWN:  
-        case WM_KEYUP:    
-        {
-            bEatKeystroke = ( !GetDXUTState().GetAllowShortcutKeys() && 
-                            (p->vkCode == VK_LWIN || p->vkCode == VK_RWIN) );
-            break;
-        }
-    }
-
-    if( bEatKeystroke )
-        return 1;
-    else
-        return CallNextHookEx( GetDXUTState().GetKeyboardHook(), nCode, wParam, lParam );
+    // SA-MP: the Windows-key filter is removed.
+    return CallNextHookEx( GetDXUTState().GetKeyboardHook(), nCode, wParam, lParam );
 }
 
 
@@ -3740,7 +3725,7 @@ void DXUTUpdateDeviceStats( D3DDEVTYPE DeviceType, DWORD BehaviorFlags, D3DADAPT
     if( DeviceType == D3DDEVTYPE_REF )
         StringCchCopy( pstrDeviceStats, 256, "REF" );
     else if( DeviceType == D3DDEVTYPE_HAL )
-        StringCchCopy( pstrDeviceStats, 256, "HAL" );
+        StringCchCopy( pstrDeviceStats, 256, "HA" ); // sic: "HA" in the original (and 0.2x)
     else if( DeviceType == D3DDEVTYPE_SW )
         StringCchCopy( pstrDeviceStats, 256, "SW" );
 
@@ -3789,7 +3774,7 @@ void DXUTUpdateDeviceStats( D3DDEVTYPE DeviceType, DWORD BehaviorFlags, D3DADAPT
         {
             const int cchDesc = sizeof(pAdapterIdentifier->Description);
             CHAR szDescription[cchDesc];
-            StringCchCopyA( szDescription, cchDesc, pAdapterIdentifier->Description );
+            strcpy(szDescription, pAdapterIdentifier->Description);
             szDescription[cchDesc-1] = 0;
             StringCchCat( pstrDeviceStats, 256, szDescription );
         }
@@ -3914,9 +3899,6 @@ LRESULT CALLBACK DXUTStaticWndProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
         uMsg == WM_RBUTTONDOWN ||
         uMsg == WM_RBUTTONUP ||
         uMsg == WM_RBUTTONDBLCLK ||
-        uMsg == WM_XBUTTONDOWN ||
-        uMsg == WM_XBUTTONUP ||
-        uMsg == WM_XBUTTONDBLCLK ||
         uMsg == WM_MOUSEWHEEL || 
         (GetDXUTState().GetNotifyOnMouseMove() && uMsg == WM_MOUSEMOVE) )
     {
@@ -3941,31 +3923,21 @@ LRESULT CALLBACK DXUTStaticWndProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
         bool bLeftButton  = ((nMouseButtonState & MK_LBUTTON) != 0);
         bool bRightButton = ((nMouseButtonState & MK_RBUTTON) != 0);
         bool bMiddleButton = ((nMouseButtonState & MK_MBUTTON) != 0);
-        bool bSideButton1 = ((nMouseButtonState & MK_XBUTTON1) != 0);
-        bool bSideButton2 = ((nMouseButtonState & MK_XBUTTON2) != 0);
 
         bool* bMouseButtons = GetDXUTState().GetMouseButtons();
         bMouseButtons[0] = bLeftButton;
         bMouseButtons[1] = bMiddleButton;
         bMouseButtons[2] = bRightButton;
-        bMouseButtons[3] = bSideButton1;
-        bMouseButtons[4] = bSideButton2;
+        bMouseButtons[3] = false;
+        bMouseButtons[4] = false;
 
         LPDXUTCALLBACKMOUSE pCallbackMouse = GetDXUTState().GetMouseFunc();
         if( pCallbackMouse )
-            pCallbackMouse( bLeftButton, bRightButton, bMiddleButton, bSideButton1, bSideButton2, nMouseWheelDelta, xPos, yPos, GetDXUTState().GetMouseFuncUserContext() );
+            pCallbackMouse( bLeftButton, bRightButton, bMiddleButton, false, false, nMouseWheelDelta, xPos, yPos, GetDXUTState().GetMouseFuncUserContext() );
     }
 
-    // Pass all messages to the app's MsgProc callback, and don't 
-    // process further messages if the apps says not to.
-    LPDXUTCALLBACKMSGPROC pCallbackMsgProc = GetDXUTState().GetWindowMsgFunc();
-    if( pCallbackMsgProc )
-    {
-        bool bNoFurtherProcessing = false;
-        LRESULT nResult = pCallbackMsgProc( hWnd, uMsg, wParam, lParam, &bNoFurtherProcessing, GetDXUTState().GetWindowMsgFuncUserContext() );
-        if( bNoFurtherProcessing )
-            return nResult;
-    }
+    // SA-MP: the app's MsgProc callback is not called here (as in 0.2x);
+    // the client handles window messages through its own subclass.
 
     switch( uMsg )
     {
@@ -4653,6 +4625,10 @@ DXUTDeviceSettings DXUTGetDeviceSettings()
     }
 } 
 
+// The original calls the GetSystemMetrics import directly here, while every
+// other multimon call in this file goes through the multimon.h stubs; how the
+// source escaped the macro is not known.
+#undef GetSystemMetrics
 #ifndef SM_REMOTESESSION  // needs WINVER >= 0x0500
 #define SM_REMOTESESSION  0x1000
 #endif
@@ -4823,13 +4799,8 @@ int DXUTMapButtonToArrayIndex( BYTE vButton )
     switch( vButton )
     {
         case MK_LBUTTON: return 0;
-        case VK_MBUTTON: 
         case MK_MBUTTON: return 1;
         case MK_RBUTTON: return 2;
-        case VK_XBUTTON1:
-        case MK_XBUTTON1: return 3;
-        case VK_XBUTTON2:
-        case MK_XBUTTON2: return 4;
     }
 
     return 0;
@@ -5033,7 +5004,7 @@ void DXUTGetDesktopResolution( UINT AdapterOrdinal, DWORD* pdwWidth, DWORD* pdwH
     ZeroMemory( &devMode, sizeof(DEVMODE) );
     devMode.dmSize = sizeof(DEVMODE);
     CHAR strDeviceName[256];
-    StringCchCopyA( strDeviceName, 256, pAdapterInfo->AdapterIdentifier.DeviceName );
+    strcpy(strDeviceName,pAdapterInfo->AdapterIdentifier.DeviceName);
     strDeviceName[255] = 0;
     EnumDisplaySettings( strDeviceName, ENUM_REGISTRY_SETTINGS, &devMode );
     *pdwWidth = devMode.dmPelsWidth;

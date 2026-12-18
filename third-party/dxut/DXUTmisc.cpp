@@ -58,11 +58,11 @@ void DXUTDisplaySwitchingToREFWarning()
             // need a copy of the dialog in its own .rc file. Also MessageBox API could be used here instead, but 
             // the MessageBox API is simpler to call but it can't provide a "Don't show again" checkbox
             typedef struct { DLGITEMTEMPLATE a; WORD b; WORD c; WORD d; WORD e; WORD f; } DXUT_DLG_ITEM; 
-            typedef struct { DLGTEMPLATE a; WORD b; WORD c; WCHAR d[2]; WORD e; WCHAR f[14]; DXUT_DLG_ITEM i1; DXUT_DLG_ITEM i2; DXUT_DLG_ITEM i3; DXUT_DLG_ITEM i4; DXUT_DLG_ITEM i5; } DXUT_DLG_DATA; 
+            typedef struct { DLGTEMPLATE a; WORD b; WORD c; TCHAR d[2]; WORD e; TCHAR f[14]; DXUT_DLG_ITEM i1; DXUT_DLG_ITEM i2; DXUT_DLG_ITEM i3; DXUT_DLG_ITEM i4; DXUT_DLG_ITEM i5; } DXUT_DLG_DATA; 
 
             DXUT_DLG_DATA dtp = 
             {                                                                                                                                                  
-                {WS_CAPTION|WS_POPUP|WS_VISIBLE|WS_SYSMENU|DS_ABSALIGN|DS_3DLOOK|DS_SETFONT|DS_MODALFRAME|DS_CENTER,0,5,0,0,269,82},0,0,L" ",8,L"MS Sans Serif", 
+                {WS_CAPTION|WS_POPUP|WS_VISIBLE|WS_SYSMENU|DS_ABSALIGN|DS_3DLOOK|DS_SETFONT|DS_MODALFRAME|DS_CENTER,0,5,0,0,269,82},0,0," ",8,"MS Sans Serif", 
                 {{WS_CHILD|WS_VISIBLE|SS_ICON|SS_CENTERIMAGE,0,7,7,24,24,0x100},0xFFFF,0x0082,0,0,0}, // icon
                 {{WS_CHILD|WS_VISIBLE,0,40,7,230,25,0x101},0xFFFF,0x0082,0,0,0}, // static text
                 {{WS_CHILD|WS_VISIBLE|BS_DEFPUSHBUTTON,0,80,39,50,14,IDYES},0xFFFF,0x0080,0,0,0}, // Yes button
@@ -304,7 +304,7 @@ HRESULT DXUTSetMediaSearchPath( LPCSTR strPath )
         // append slash if needed
         size_t ch;
         hr = StringCchLength( s_strSearchPath, MAX_PATH, &ch );
-        if( SUCCEEDED(hr) && ch != 0 && s_strSearchPath[ch-1] != '\\')
+        if( SUCCEEDED(hr) && s_strSearchPath[ch-1] != '\\')
         {
             hr = StringCchCat( s_strSearchPath, MAX_PATH, "\\" );
         }
@@ -2329,20 +2329,20 @@ HRESULT CDXUTDirectionWidget::StaticOnCreateDevice( IDirect3DDevice9* pd3dDevice
     s_pd3dDevice = pd3dDevice;
    
     // Read the D3DX effect file
-    V_RETURN( DXUTFindDXSDKMediaFileCch( str, MAX_PATH, "UI\\DXUTShared.fx" ) );
+    DXUTFindDXSDKMediaFileCch( str, MAX_PATH, "UI\\DXUTShared.fx" );
 
     // If this fails, there should be debug output as to 
     // why the .fx file failed to compile
-    V_RETURN( D3DXCreateEffectFromFile( s_pd3dDevice, str, NULL, NULL, D3DXFX_NOT_CLONEABLE, NULL, &s_pEffect, NULL ) );
+    D3DXCreateEffectFromFileA( s_pd3dDevice, str, NULL, NULL, D3DXFX_NOT_CLONEABLE, NULL, &s_pEffect, NULL );
 
     // Load the mesh with D3DX and get back a ID3DXMesh*.  For this
     // sample we'll ignore the X file's embedded materials since we know 
     // exactly the model we're loading.  See the mesh samples such as
     // "OptimizedMesh" for a more generic mesh loading example.
-    V_RETURN( DXUTFindDXSDKMediaFileCch( str, MAX_PATH, "UI\\arrow.x" ) );
+    DXUTFindDXSDKMediaFileCch( str, MAX_PATH, "UI\\arrow.x" );
 
-    V_RETURN( D3DXLoadMeshFromX( str, D3DXMESH_MANAGED, s_pd3dDevice, NULL, 
-                                 NULL, NULL, NULL, &s_pMesh) );
+    D3DXLoadMeshFromX( str, D3DXMESH_MANAGED, s_pd3dDevice, NULL, 
+                                 NULL, NULL, NULL, &s_pMesh);
 
     // Optimize the mesh for this graphics card's vertex cache 
     // so when rendering the mesh's triangle list the vertices will 
@@ -2351,8 +2351,8 @@ HRESULT CDXUTDirectionWidget::StaticOnCreateDevice( IDirect3DDevice9* pd3dDevice
     DWORD* rgdwAdjacency = new DWORD[s_pMesh->GetNumFaces() * 3];
     if( rgdwAdjacency == NULL )
         return E_OUTOFMEMORY;
-    V( s_pMesh->GenerateAdjacency(1e-6f,rgdwAdjacency) );
-    V( s_pMesh->OptimizeInplace(D3DXMESHOPT_VERTEXCACHE, rgdwAdjacency, NULL, NULL, NULL) );
+    s_pMesh->GenerateAdjacency(1e-6f,rgdwAdjacency);
+    s_pMesh->OptimizeInplace(D3DXMESHOPT_VERTEXCACHE, rgdwAdjacency, NULL, NULL, NULL);
     delete []rgdwAdjacency;
 
     return S_OK;
@@ -2452,12 +2452,13 @@ HRESULT CDXUTDirectionWidget::OnRender( D3DXCOLOR color, const D3DXMATRIX* pmVie
     D3DXMATRIXA16 mWorldViewProj;
     HRESULT hr;
 
-    V( s_pEffect->SetTechnique( "RenderWith1LightNoTexture" ) );
-    V( s_pEffect->SetVector( "g_MaterialDiffuseColor", (D3DXVECTOR4*)&color ) );
+    s_pEffect->SetTechnique( "RenderWith1LightNoTexture" );
+    s_pEffect->SetVector( "g_MaterialDiffuseColor", (D3DXVECTOR4*)&color);
 
     D3DXVECTOR3 vEyePt;
     D3DXVec3Normalize( &vEyePt, pEyePt );
-    V( s_pEffect->SetValue( "g_LightDir", &vEyePt, sizeof(D3DXVECTOR3) ) );
+    // SA-MP: every V(...) line of this function is cut out (SetValue, SetMatrix
+    // and the Begin/DrawSubset loop); the original ends after the matrix math.
 
     // Rotate arrow model to point towards origin
     D3DXMATRIX mRotateA, mRotateB;
@@ -2474,21 +2475,6 @@ HRESULT CDXUTDirectionWidget::OnRender( D3DXCOLOR color, const D3DXMATRIX* pmVie
 
     D3DXMATRIX mWorld = mRotate * mScale * mTrans;
     mWorldViewProj = mWorld * (m_mView) * (*pmProj);
-
-    V( s_pEffect->SetMatrix( "g_mWorldViewProjection", &mWorldViewProj ) );
-    V( s_pEffect->SetMatrix( "g_mWorld", &mWorld ) );
-
-    for( int iSubset=0; iSubset<2; iSubset++ )
-    {
-        V( s_pEffect->Begin(&cPasses, 0) );
-        for (iPass = 0; iPass < cPasses; iPass++)
-        {
-            V( s_pEffect->BeginPass(iPass) );
-            V( s_pMesh->DrawSubset(iSubset) );
-            V( s_pEffect->EndPass() );
-        }
-        V( s_pEffect->End() );
-    }
 
     return S_OK;
 }

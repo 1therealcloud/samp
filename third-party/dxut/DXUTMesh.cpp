@@ -160,17 +160,22 @@ HRESULT CDXUTMesh::CreateMaterials( LPCSTR strPath, IDirect3DDevice9 *pd3dDevice
             if( d3dxMtrls[i].pTextureFilename )
             {
                 CHAR strTexture[MAX_PATH];
+                CHAR strTextureTemp[MAX_PATH];
                 D3DXIMAGE_INFO ImgInfo;
+
+                // Leftover of the stock TCHAR->ANSI conversion (as in 0.2x)
+                strcpy(strTextureTemp,d3dxMtrls[i].pTextureFilename);
+                strTextureTemp[MAX_PATH-1] = 0;
 
                 // First attempt to look for texture in the same folder as the input folder.
                 StringCchCopy( strTexture, MAX_PATH, strPath );
-                StringCchCat( strTexture, MAX_PATH, d3dxMtrls[i].pTextureFilename );
+                StringCchCat( strTexture, MAX_PATH, strTextureTemp );
 
                 // Inspect the texture file to determine the texture type.
                 if( FAILED( D3DXGetImageInfoFromFile( strTexture, &ImgInfo ) ) )
                 {
                     // Search the media folder
-                    if( FAILED( DXUTFindDXSDKMediaFileCch( strTexture, MAX_PATH, d3dxMtrls[i].pTextureFilename ) ) )
+                    if( FAILED( DXUTFindDXSDKMediaFileCch( strTexture, MAX_PATH, strTextureTemp ) ) )
                         continue;  // Can't find. Skip.
 
                     D3DXGetImageInfoFromFile( strTexture, &ImgInfo );
@@ -784,12 +789,15 @@ HRESULT CDXUTMeshFile::LoadFrame( LPDIRECT3DDEVICE9 pd3dDevice,
     if( Guid == TID_D3DRMFrame )
     {
         // Get the frame name
-        CHAR strName[512] = {0};
+        CHAR  strAnsiName[512] = "";
+        CHAR  strName[512];
         SIZE_T dwNameLength = 512;
         SIZE_T cChildren;
-        if( FAILED( hr = pFileData->GetName( strName, &dwNameLength ) ) )
+        if( FAILED( hr = pFileData->GetName( strAnsiName, &dwNameLength ) ) )
             return hr;
 
+        // sic: the copy runs the wrong way, strName is never filled (as in 0.2x)
+        strcpy(strAnsiName, strName);
         strName[511] = 0;
 
         // Create the frame
@@ -836,12 +844,14 @@ HRESULT CDXUTMeshFile::LoadMesh( LPDIRECT3DDEVICE9 pd3dDevice,
         return E_FAIL;
 
     // Get the mesh name
-    CHAR strName[512] = {0};
+    CHAR  strAnsiName[512] = {0};
+    CHAR  strName[512];
     SIZE_T dwNameLength = 512;
     HRESULT hr;
-    if( FAILED( hr = pFileData->GetName( strName, &dwNameLength ) ) )
+    if( FAILED( hr = pFileData->GetName( strAnsiName, &dwNameLength ) ) )
         return hr;
 
+    strcpy(strName, strAnsiName);
     strName[511] = 0;
 
     // Create the mesh
@@ -880,10 +890,19 @@ HRESULT CDXUTMeshFile::CreateFromResource( LPDIRECT3DDEVICE9 pd3dDevice, LPCSTR 
         return E_FAIL;
     }
     
+    CHAR strTypeAnsi[MAX_PATH];
+    CHAR strResourceAnsi[MAX_PATH];
+
+    strcpy(strTypeAnsi, strType);
+    strTypeAnsi[MAX_PATH-1] = 0;
+
+    strcpy(strResourceAnsi, strResource);
+    strResourceAnsi[MAX_PATH-1] = 0;
+
     D3DXF_FILELOADRESOURCE dxlr;
     dxlr.hModule = NULL;
-    dxlr.lpName = strResource;
-    dxlr.lpType = strType;
+    dxlr.lpName = strResourceAnsi;
+    dxlr.lpType = strTypeAnsi;
 
     // Create enum object
     hr = pDXFile->CreateEnumObject( (void*)&dxlr, D3DXF_FILELOAD_FROMRESOURCE, 
@@ -946,16 +965,16 @@ HRESULT CDXUTMeshFile::Create( LPDIRECT3DDEVICE9 pd3dDevice, LPCSTR strFilename 
         return E_FAIL;
     }
 
+    // Find the path to the file, and convert it to ANSI (for the D3DXOF API)
     CHAR strPath[MAX_PATH];
-    hr = DXUTFindDXSDKMediaFileCch( strPath, MAX_PATH, strFilename );
-    if( FAILED(hr) )
-    {
-        SAFE_RELEASE( pDXFile );
-        return hr;
-    }
+    CHAR strPathANSI[MAX_PATH];
+    DXUTFindDXSDKMediaFileCch( strPath, sizeof(strPath) / sizeof(CHAR), strFilename );
+
+    strcpy(strPathANSI,strPath);
+    strPathANSI[MAX_PATH-1] = 0;
 
     // Create enum object
-    hr = pDXFile->CreateEnumObject( (void*)strPath, D3DXF_FILELOAD_FROMFILE,
+    hr = pDXFile->CreateEnumObject( (void*)strPathANSI, D3DXF_FILELOAD_FROMFILE,
                                     &pEnumObj );
     if( FAILED(hr) )
     {

@@ -28,9 +28,8 @@ CRenderPanel::CRenderPanel(IDirect3DDevice9* device)
 // 0x000710d0
 void CDXUTSlider::SetColorOverride(D3DXCOLOR color)
 {
-    BYTE* slider = (BYTE*)this;
-    slider[0x76] = 1;
-    memcpy(slider + 0x77, &color, sizeof(color));
+    m_bColorOverride = true;
+    m_ColorOverride = color;
 }
 
 // 0x00071140

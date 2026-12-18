@@ -864,6 +864,10 @@ protected:
 
     bool m_bPressed;
     RECT m_rcButton;
+
+    // SA-MP: fixed button colour (set by the render panel); the names are ours.
+    bool m_bColorOverride;
+    D3DXCOLOR m_ColorOverride;
 };
 
 
@@ -1473,10 +1477,6 @@ struct DXUTListBoxItemDL
 };
 
 // These public SDK aliases resolve to its original function-local storage.
-// 0x00181a8d
-extern bool g_dxutScrollDragging;
-// 0x00181a90
-extern int g_dxutScrollThumbOffsetY;
 // 0x00181a95
 extern bool g_dxutListScrollInitialized;
 class CDXUTListBoxDL : public CDXUTControl
