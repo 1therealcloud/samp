@@ -34,6 +34,8 @@
 #include <RakClientInterface.h>
 #include <RakNetworkFactory.h>
 #include <DatagramEncryption.h>
+// ttmath asserts are compiled in: the original throws RuntimeError with ttmath's own line numbers
+#define TTMATH_DEBUG
 #include <ttmathuint.h>
 
 #include <stdlib.h>
