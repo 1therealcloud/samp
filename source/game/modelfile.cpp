@@ -26,37 +26,6 @@ const float g_modelCollisionVertexInvScale = 0.0078125f;
 // 0x00117884
 extern const float g_textDrawHalf;
 
-// 0x000b36f0
-void CModelFileStream::Reset()
-{
-    position = 0;
-    ended = 0;
-}
-
-// 0x000b3700
-BYTE CModelFileStream::HasEnded()
-{
-    return ended;
-}
-
-// 0x000bc4e0
-int CModelGeometry::GetVertexCount()
-{
-    return vertexCount;
-}
-
-// 0x000bc4f0
-BYTE CModelGeometry::HasVertexColors()
-{
-    return hasColors;
-}
-
-// 0x000bc500
-void* CModelGeometry::GetVertexColors()
-{
-    return colors;
-}
-
 // 0x000bc510
 DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)
 {
@@ -125,29 +94,6 @@ int __stdcall ModelLzmaEncode(BYTE* destination, DWORD* destinationLength, const
     options.fb = fastBytes;
     options.numThreads = threads;
     return LzmaEncode(destination, (SizeT*)destinationLength, source, sourceLength, &options, properties, (SizeT*)propertySize, 0, 0, &g_Alloc, &g_Alloc);
-}
-
-// 0x0000b800
-CModelFileStream::CModelFileStream()
-{
-    data = 0;
-    length = 0;
-    position = 0;
-    ended = 0;
-    owned = 0;
-    compressed = 0;
-    scratchLength = 0;
-    scratch = 0;
-}
-
-// 0x0000b820
-CModelFileStream::~CModelFileStream()
-{
-    if (owned && data)
-    {
-        free(data);
-        data = 0;
-    }
 }
 
 // 0x000bc250
@@ -310,103 +256,6 @@ DWORD CModelFileStream::LoadFile(const char* filename)
     position = 0;
     ended = 0;
     return length;
-}
-
-// Equivalent native forwarding entry at RVA 0x000b9590; original duplicate identity unknown.
-// 0x000bc450
-DWORD CModelFileStream::WriteDword(DWORD value)
-{
-    return Write(&value, 4);
-}
-
-// 0x000bc460
-DWORD CModelFileStream::WriteWord(WORD value)
-{
-    return Write(&value, 2);
-}
-
-// 0x000bc470
-DWORD CModelFileStream::ReadDword()
-{
-    DWORD value = 0;
-    Read(&value, 4);
-    return value;
-}
-
-// 0x000b36a0
-BYTE CModelFileStream::ReadByte()
-{
-    BYTE value = 0;
-    Read(&value, 1);
-    return value;
-}
-
-// 0x000bc490
-BYTE* CModelFileStream::Current()
-{
-    return data + position;
-}
-
-// 0x000bc4a0
-DWORD CModelFileStream::Remaining()
-{
-    return length - position;
-}
-
-// 0x0000b850
-CModelFileChunk::~CModelFileChunk()
-{
-    // The stream member performs the native owned-buffer cleanup.
-}
-
-// 0x0000b8a0
-DWORD CModelFileChunk::GetType()
-{
-    return type;
-}
-
-// 0x0000b8b0
-DWORD CModelFileChunk::GetLength()
-{
-    return length;
-}
-
-// 0x0000b8c0
-CTxdFile::CTxdFile()
-{
-    error = 0;
-    fileLength = 0;
-    root = 0;
-    structure = 0;
-    textureCount = 0;
-    parsedCount = 0;
-}
-
-// 0x0000b8f0
-CTxdFile::~CTxdFile()
-{
-    if (structure)
-    {
-        delete structure;
-        structure = 0;
-    }
-    if (root)
-    {
-        delete root;
-        root = 0;
-    }
-}
-
-// 0x0000b970
-DWORD CTxdFile::GetTextureCount()
-{
-    return textureCount;
-}
-
-// 0x0000b980
-DWORD CTxdFile::GetError()
-{
-    return error;
 }
 
 // 0x000bda10
@@ -582,61 +431,6 @@ DWORD CTxdFile::LoadFile(const char* filename)
         }
     }
     return 1;
-}
-
-// 0x000bb280
-DWORD CDffFile::StoreFrames(CModelFileChunk* chunk)
-{
-    if (!frames)
-    {
-        frames = chunk;
-        return 1;
-    }
-    return 0;
-}
-
-// 0x000bb2a0
-DWORD CDffFile::StoreGeometryList(CModelFileChunk* chunk)
-{
-    if (!geometryList)
-    {
-        geometryList = chunk;
-        return 1;
-    }
-    return 0;
-}
-
-// 0x000bb2c0
-DWORD CDffFile::StoreAtomic(CModelFileChunk* chunk)
-{
-    if (!atomic)
-    {
-        atomic = chunk;
-        return 1;
-    }
-    return 0;
-}
-
-// 0x000bb2e0
-DWORD CDffFile::StoreStructure(CModelFileChunk* chunk)
-{
-    if (!structure)
-    {
-        structure = chunk;
-        return 1;
-    }
-    return 0;
-}
-
-// 0x000bb300
-DWORD CDffFile::StoreExtension(CModelFileChunk* chunk)
-{
-    if (!extension)
-    {
-        extension = chunk;
-        return 1;
-    }
-    return 0;
 }
 
 // 0x000bb320
@@ -852,185 +646,6 @@ CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)
     return chunk;
 }
 
-// inline
-CModelGeometryArray::CModelGeometryArray()
-{
-    items = 0;
-    count = 0;
-}
-
-// inline
-CModelGeometry* CModelGeometryArray::Get(DWORD index)
-{
-    if (index >= count)
-        return 0;
-    return items[index];
-}
-
-// inline
-DWORD CModelGeometryArray::GetCount()
-{
-    return count;
-}
-
-// inline
-CModelMaterialArray::CModelMaterialArray()
-{
-    items = 0;
-    count = 0;
-}
-
-// inline
-void* CModelMaterialArray::Get(DWORD index)
-{
-    return index < count ? items[index] : 0;
-}
-
-// inline
-DWORD CModelMaterialArray::GetCount()
-{
-    return count;
-}
-
-// inline
-CModelMeshArray::CModelMeshArray()
-{
-    items = 0;
-    count = 0;
-}
-
-// inline
-BYTE* CModelMeshArray::Get(DWORD index)
-{
-    return index < count ? items[index] : 0;
-}
-
-// inline
-DWORD CModelMeshArray::GetCount()
-{
-    return count;
-}
-
-// 0x0000c550
-__declspec(noinline) bool CModelMaterialArray::Resize(DWORD size)
-{
-    if (!size)
-    {
-        if (items)
-        {
-            free(items);
-            items = 0;
-        }
-        count = 0;
-        return true;
-    }
-    void** replacement = (void**)realloc(items, size * 4);
-    if (!replacement)
-        return false;
-    items = replacement;
-    DWORD i = count;
-    if (i < size)
-    {
-        do
-        {
-            items[i] = 0;
-        }
-        while (++i != size);
-    }
-    count = size;
-    return true;
-}
-
-// 0x0000c5c0
-__declspec(noinline) bool CModelMeshArray::Resize(DWORD size)
-{
-    if (!size)
-    {
-        if (items)
-        {
-            free(items);
-            items = 0;
-        }
-        count = 0;
-        return true;
-    }
-    BYTE** replacement = (BYTE**)realloc(items, size * 4);
-    if (!replacement)
-        return false;
-    items = replacement;
-    DWORD i = count;
-    if (i < size)
-    {
-        do
-        {
-            items[i] = 0;
-        }
-        while (++i != size);
-    }
-    count = size;
-    return true;
-}
-
-// 0x0000c630
-__declspec(noinline) bool CModelGeometryArray::Resize(DWORD size)
-{
-    if (!size)
-    {
-        if (items)
-        {
-            free(items);
-            items = 0;
-        }
-        count = 0;
-        return true;
-    }
-    CModelGeometry** replacement = (CModelGeometry**)realloc(items, size * 4);
-    if (!replacement)
-        return false;
-    items = replacement;
-    DWORD i = count;
-    if (i < size)
-    {
-        do
-        {
-            items[i] = 0;
-        }
-        while (++i != size);
-    }
-    count = size;
-    return true;
-}
-
-// 0x000bbe20
-DWORD CModelGeometryArray::Insert(CModelGeometry* geometry)
-{
-    DWORD previous = count, index = 0;
-    if (previous)
-    {
-        CModelGeometry** entries = items;
-        CModelGeometry** slot = entries;
-        do
-        {
-            if (!*slot)
-            {
-                if ((LONG)index >= 0)
-                {
-                    entries[index] = geometry;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
-        }
-        while (index != previous);
-    }
-    if (!Resize(previous + 1))
-        return 0xffffffff;
-    items[previous] = geometry;
-    return previous;
-}
-
 // 0x000bbe80
 CModelGeometry::CModelGeometry()
 {
@@ -1060,157 +675,11 @@ CModelGeometry::CModelGeometry()
     extension = 0;
 }
 
-// 0x0000d620
-CModelGeometry::~CModelGeometry()
-{
-    // These plugin buffer roles remain opaque; only the native ownership is established.
-    void** buffers[] = {&normals,
-                        &vertices,
-                        &triangles,
-                        &uv,
-                        &colors,
-                        &unknown20,
-                        (void**)(opaque75 + 4),
-                        (void**)(opaque75 + 8),
-                        (void**)(opaque75 + 12),
-                        (void**)(opaque75 + 16),
-                        (void**)(opaque75 + 32),
-                        (void**)(opaque75 + 36),
-                        (void**)(opaque75 + 40)};
-    for (unsigned i = 0; i < sizeof(buffers) / sizeof(buffers[0]); ++i)
-    {
-        if (*buffers[i])
-        {
-            free(*buffers[i]);
-            *buffers[i] = 0;
-        }
-    }
-    DWORD materialCount = materials.count;
-    for (DWORD j = 0; j != materialCount; ++j)
-        if (j < materials.count && materials.items[j])
-            free(materials.items[j]);
-    DWORD meshCount = meshes.count;
-    for (DWORD k = 0; k != meshCount; ++k)
-    {
-        if (k < meshes.count && meshes.items[k])
-        {
-            BYTE* mesh = meshes.items[k];
-            void*& indices = *(void**)(mesh + 8);
-            if (indices)
-            {
-                free(indices);
-                indices = 0;
-            }
-            free(mesh);
-        }
-    }
-    if (material)
-    {
-        delete material;
-        material = 0;
-    }
-    if (extension)
-    {
-        delete extension;
-        extension = 0;
-    }
-    // Member destructors clear meshes, then materials, matching native order.
-}
-
-// 0x000bb110
-bool CModelGeometry::IsModified()
-{
-    if (modified || modifiedOther)
-        return true;
-    return false;
-}
-
-// 0x000bb130
-DWORD CModelGeometry::GetError()
-{
-    return error;
-}
-
-// 0x000bb140
-DWORD CModelGeometry::GetDetail()
-{
-    return detail;
-}
-
 // 0x000bc4b0
 void CModelGeometry::SetError(DWORD value)
 {
     if (!error)
         error = value;
-}
-
-// 0x000bc4d0
-void CModelGeometry::SetDetail(DWORD value)
-{
-    detail = value;
-}
-
-// 0x0000d820
-CDffFile::CDffFile()
-{
-    error = 0;
-    detail = 0;
-    fileLength = 0;
-    root = 0;
-    structure = 0;
-    frames = 0;
-    geometryList = 0;
-    atomic = 0;
-    extension = 0;
-    hasCollision = 0;
-    unknown44 = 0;
-    frameData = 0;
-}
-
-// 0x0000d8f0
-CDffFile::~CDffFile()
-{
-    if (extension)
-    {
-        delete extension;
-        extension = 0;
-    }
-    if (atomic)
-    {
-        delete atomic;
-        atomic = 0;
-    }
-    if (geometryList)
-    {
-        delete geometryList;
-        geometryList = 0;
-    }
-    if (frames)
-    {
-        delete frames;
-        frames = 0;
-    }
-    if (structure)
-    {
-        delete structure;
-        structure = 0;
-    }
-    if (root)
-    {
-        delete root;
-        root = 0;
-    }
-    if (frameData)
-    {
-        ::operator delete(frameData);
-        frameData = 0;
-    }
-    int count = (int)geometries.count;
-    for (DWORD i = 0; (int)i < count; ++i)
-        if (i < geometries.count && geometries.items[i])
-            delete geometries.items[i];
-    // Native explicit clear precedes the geometry-array member destructor.
-    geometries.Resize(0);
 }
 
 // 0x000bc600
@@ -1260,80 +729,6 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
         input->ended = 1;
     }
     return chunk;
-}
-
-// 0x000bcdb0
-DWORD CModelMaterialArray::Insert(void* entry)
-{
-    DWORD previous = count, index = 0;
-    if (previous)
-    {
-        void** entries = items;
-        void** slot = entries;
-        do
-        {
-            if (!*slot)
-            {
-                if ((LONG)index >= 0)
-                {
-                    entries[index] = entry;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
-        }
-        while (index != previous);
-    }
-    if (!Resize(previous + 1))
-        return 0xffffffff;
-    items[previous] = entry;
-    return previous;
-}
-
-// 0x000bce10
-DWORD CModelMeshArray::Insert(BYTE* entry)
-{
-    DWORD previous = count, index = 0;
-    if (previous)
-    {
-        BYTE** entries = items;
-        BYTE** slot = entries;
-        do
-        {
-            if (!*slot)
-            {
-                if ((LONG)index >= 0)
-                {
-                    entries[index] = entry;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
-        }
-        while (index != previous);
-    }
-    if (!Resize(previous + 1))
-        return 0xffffffff;
-    items[previous] = entry;
-    return previous;
-}
-
-// 0x000b36c0
-DWORD CModelFileStream::Skip(DWORD count)
-{
-    DWORD next = position + count;
-    if (next < length)
-    {
-        position = next;
-        return next;
-    }
-    position = length;
-    ended = 1;
-    return length;
 }
 
 // 0x000bd180
@@ -1750,89 +1145,12 @@ DWORD CDffFile::ReadGeometries()
     return 1;
 }
 
-// 0x000bb040
-void CModelFileStream::SetBuffer(BYTE* buffer, DWORD size)
-{
-    data = buffer;
-    length = size;
-    position = 0;
-    ended = 0;
-    owned = 0;
-}
-
-// 0x000bb060
-DWORD CModelFileStream::WriteByte(BYTE value)
-{
-    return Write(&value, 1);
-}
-
 // 0x000bb070
 WORD CModelFileStream::ReadWord()
 {
     WORD value = 0;
     Read(&value, 2);
     return value;
-}
-
-// 0x000bb090
-BYTE* CModelFileStream::GetBuffer()
-{
-    return data;
-}
-
-// 0x000bb0a0
-DWORD CModelFileStream::GetLength()
-{
-    return length;
-}
-
-// 0x000bb0b0
-CModelFileChunk::CModelFileChunk()
-{
-    type = 0;
-    length = 0;
-    build = 0xffff;
-    version = 0x1803;
-}
-
-// 0x000bb0e0
-void CModelFileChunk::SetBuffer(BYTE* buffer, DWORD size)
-{
-    stream.data = buffer;
-    stream.length = size;
-    stream.position = 0;
-    stream.ended = 0;
-    stream.owned = 0;
-}
-
-// 0x000bb100
-void CModelFileChunk::UpdateLength()
-{
-    length = stream.length;
-}
-
-// 0x000bb150
-void CDffFile::SetError(DWORD value)
-{
-    if (!error)
-        error = value;
-}
-
-// 0x000bb160
-void CDffFile::SetDetail(DWORD value)
-{
-    detail = value;
-}
-
-// 0x000bb940
-DWORD CDffFile::AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child)
-{
-    if (!parent || !child)
-        return 0;
-    parent->stream.Write(child, 12);
-    parent->stream.Write(child->stream.data, child->stream.length);
-    parent->length += child->stream.length + 12;
-    return 1;
 }
 
 // 0x000bb990
@@ -2042,71 +1360,6 @@ DWORD CDffFile::SaveCompressedFile(const char* filename)
     return output.SaveFile(filename);
 }
 
-// 0x000b3630
-CModelFileStream::CModelFileStream(BYTE* buffer, DWORD size)
-{
-    data = buffer;
-    length = size;
-    position = 0;
-    ended = 0;
-    owned = 0;
-    compressed = 0;
-    scratchLength = 0;
-    scratch = 0;
-}
-
-// 0x000b3660
-float CModelFileStream::ReadFloat()
-{
-    float value = 0;
-    Read(&value, 4);
-    return value;
-}
-
-// 0x000b3680
-int CModelFileStream::ReadInt()
-{
-    int value = 0;
-    Read(&value, 4);
-    return value;
-}
-
-// 0x0000cf80
-void CModelGeometryArray::Clear()
-{
-    Resize(0);
-}
-
-// 0x0000cfa0
-void CModelMaterialArray::Clear()
-{
-    Resize(0);
-}
-
-// 0x0000cfb0
-void CModelMeshArray::Clear()
-{
-    Resize(0);
-}
-
-// 0x0000d5f0
-CModelMaterialArray::~CModelMaterialArray()
-{
-    Resize(0);
-}
-
-// 0x0000d600
-CModelMeshArray::~CModelMeshArray()
-{
-    Resize(0);
-}
-
-// 0x0000d610
-CModelGeometryArray::~CModelGeometryArray()
-{
-    Resize(0);
-}
-
 extern "C" __int64 __cdecl _ftol2();
 // 0x000b95d0
 DWORD CModelCollisionFile::SetInitialHeaderSize()
@@ -2159,7 +1412,7 @@ DWORD CModelCollisionFile::AddSphere(ModelCollisionSphere* sphere)
 }
 
 // 0x000ba1a0
-__declspec(noinline) DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
+DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
 {
     return ((CModelCollisionBoxArray*)(nativeState + 0x78))->Insert(box);
 }
@@ -2411,14 +1664,6 @@ DWORD CModelCollisionSphereArray::Insert(void* value)
     return previous;
 }
 
-// Shared native half constant, already maintained by textdraw.
-// 0x000bab60
-CModelCollisionNode::CModelCollisionNode()
-{
-    right = 0;
-    left = 0;
-}
-
 // 0x000ba750
 CModelCollisionNode::~CModelCollisionNode()
 {
@@ -2427,7 +1672,7 @@ CModelCollisionNode::~CModelCollisionNode()
 }
 
 // 0x000b9d10
-__declspec(noinline) void CModelCollisionNode::CountLeaves(DWORD* count)
+void CModelCollisionNode::CountLeaves(DWORD* count)
 {
     if (left)
     {

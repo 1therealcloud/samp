@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import link_order as lo  # noqa: E402
 
 ROOT = lo.ROOT
-SAMPLE = ('/Og /Ob2 /Oi /Ot /Oy /I "." /I "..\\third-party\\RakNet\\Include" /I "..\\third-party\\bass" '
+SAMPLE = ('/Og /Ob1 /Oi /Ot /Oy /I "." /I "..\\third-party\\RakNet\\Include" /I "..\\third-party\\bass" '
           '/I "..\\third-party\\detours" /I "..\\third-party\\dxut" /I "..\\third-party\\curl\\include" '
           '/I "..\\third-party\\zlib" /I "..\\third-party\\lzma\\C" /I "..\\third-party\\ttmath\\ttmath" '
           '/I "C:\\Program Files (x86)\\Microsoft DirectX 9.0 SDK (April 2005)\\Include" '
