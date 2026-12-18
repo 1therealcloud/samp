@@ -135,6 +135,9 @@
 				RelativePath=".\RakNet\Source\DataBlockEncryptor.cpp">
 			</File>
 			<File
+				RelativePath=".\RakNet\Source\DatagramEncryption.cpp">
+			</File>
+			<File
 				RelativePath=".\RakNet\Source\DataCompressor.cpp">
 			</File>
 			<File
