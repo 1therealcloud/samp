@@ -430,8 +430,6 @@ extern const float g_localAimAspectScale;
 extern int g_localWastedRpc;
 // 0x00117968
 extern int g_localVehicleDamageRpc;
-// 0x0011797c
-extern const float g_localPassengerEntryDistance;
 // 0x00117888
 extern const char g_localWorldBoundaryText[];
 // 0x00117854

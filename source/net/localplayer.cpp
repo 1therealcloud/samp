@@ -86,8 +86,6 @@ DWORD g_localInCarSendRate = 30;
 const char g_localWorldBoundaryText[] = "Stay within the ~r~world boundries";
 // 0x00117968
 int g_localVehicleDamageRpc = 106;
-// 0x0011797c
-const float g_localPassengerEntryDistance = 8.0f;
 // 0x00117854
 const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
 // 0x001178ac
@@ -867,11 +865,8 @@ BOOL CLocalPlayer::Spawn()
 // 0x00004080
 void CLocalPlayer::ToggleSpectating(BOOL enabled)
 {
-    if (m_state.spectating && !m_state.wantsAnotherClass)
-    {
-        if (!enabled)
-            Spawn();
-    }
+    if (m_state.spectating && !m_state.wantsAnotherClass && !enabled)
+        Spawn();
     else if (m_state.wantsAnotherClass && !enabled)
     {
         m_state.active = 0;
@@ -886,7 +881,7 @@ void CLocalPlayer::ToggleSpectating(BOOL enabled)
 // 0x000040f0
 void CLocalPlayer::SpectateVehicle(WORD id)
 {
-    CVehiclePool* pool = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     if (pool && id < 2000 && pool->m_bNotEmpty[id])
     {
         m_state.spectateType = 2;
@@ -898,7 +893,7 @@ void CLocalPlayer::SpectateVehicle(WORD id)
 // 0x00004140
 void CLocalPlayer::SpectatePlayer(WORD id)
 {
-    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     if (!pool || !pool->IsConnected(id))
         return;
     CRemotePlayer* remote = pool->GetPlayer(id);
@@ -914,7 +909,7 @@ void CLocalPlayer::SpectatePlayer(WORD id)
 // 0x00003de0
 void CLocalPlayer::SetColor(DWORD color)
 {
-    CPlayerPool* pool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     PlayerColors::Set(*(WORD*)pool, color);
 }
 
@@ -994,7 +989,7 @@ CLocalPlayer::CLocalPlayer()
 // 0x00003e20
 DWORD CLocalPlayer::GetColorAsARGB()
 {
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     WORD player = players->localId;
     DWORD color = PlayerColors::Get(player);
     return (color >> 8) | 0xff000000;
@@ -1155,7 +1150,7 @@ void CLocalPlayer::RequestSpawn()
 void CLocalPlayer::RequestClass(int selection)
 {
     RakNet::BitStream stream;
-    stream.WriteBits((const unsigned char*)&selection, 32, true);
+    stream.Write(selection);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localRequestClassRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
@@ -1164,7 +1159,7 @@ void CLocalPlayer::SendInteriorChange(BYTE interior)
 {
     ((BYTE*)this)[0x1d3] = interior;
     RakNet::BitStream stream;
-    stream.WriteBits(&interior, 8, true);
+    stream.Write(interior);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localInteriorChangeRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
@@ -1173,7 +1168,7 @@ void CLocalPlayer::Chat(char* text)
 {
     BYTE length = (BYTE)strlen(text);
     RakNet::BitStream stream;
-    stream.WriteBits(&length, 8, true);
+    stream.Write(length);
     stream.Write(text, length);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localChatRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
@@ -1216,20 +1211,19 @@ void CLocalPlayer::PrevClass()
 void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
 {
     RakNet::BitStream stream;
-    stream.WriteBits((const unsigned char*)&vehicle, 16, true);
-    BYTE flag = passenger != 0;
-    stream.WriteBits(&flag, 8, true);
+    BYTE flag = 0;
+    if (passenger)
+        flag = 1;
+    stream.Write(vehicle);
+    stream.Write(flag);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localEnterVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-    // Native looks up the vehicle only after sending, even for invalid IDs.
-    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
-    if (vehicle < 2000 && vehicles->m_bNotEmpty[vehicle])
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CVehicle* object = vehicles->Get(vehicle);
+    if (object && object->IsTrainPart())
     {
-        CVehicle* object = vehicles->m_pObjects[vehicle];
-        if (object && object->IsTrainPart())
-        {
-            Scripting::ProcessCommand(&g_localTrainCameraCommand, object->m_nHandle, 3, 2);
-            g_localTrainCameraTick = GetTickCount();
-        }
+        DWORD handle = object->m_nHandle;
+        Scripting::ProcessCommand(&g_localTrainCameraCommand, handle, 3, 2);
+        g_localTrainCameraTick = GetTickCount();
     }
 }
 
@@ -1237,21 +1231,19 @@ void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
 void CLocalPlayer::ExitVehicle(int vehicle)
 {
     RakNet::BitStream stream;
-    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
-    WORD id = (WORD)vehicle;
-    if (id >= 2000 || !vehicles->m_bNotEmpty[id])
-        return;
-    CVehicle* object = vehicles->m_pObjects[id];
-    if (!object)
-        return;
-    if (!GetPed()->IsPassenger())
-        m_state.lastVehicle = id;
-    if (object->IsTrainPart())
-        g_pGame->m_pCamera->Restore();
-    if (!object->IsRC())
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CVehicle* object = vehicles->Get((WORD)vehicle);
+    if (object)
     {
-        stream.WriteBits((const unsigned char*)&vehicle, 16, true);
-        ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localExitVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        if (!GetPed()->IsPassenger())
+            m_state.lastVehicle = (WORD)vehicle;
+        if (object->IsTrainPart())
+            g_pGame->m_pCamera->Restore();
+        if (!object->IsRC())
+        {
+            stream.Write((WORD)vehicle);
+            ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localExitVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        }
     }
 }
 
@@ -1262,10 +1254,10 @@ void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD
     damage *= g_localDamageScale;
     RakNet::BitStream stream;
     stream.Write1();
-    stream.WriteBits((const unsigned char*)&player, 16, true);
-    stream.WriteBits((const unsigned char*)&damage, 32, true);
-    stream.WriteBits((const unsigned char*)&weapon, 32, true);
-    stream.WriteBits((const unsigned char*)&bodyPart, 32, true);
+    stream.Write(player);
+    stream.Write(damage);
+    stream.Write(weapon);
+    stream.Write(bodyPart);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localPlayerDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
@@ -1275,10 +1267,10 @@ void CLocalPlayer::SendGiveDamage(WORD player, float damage, DWORD weapon, DWORD
     damage *= g_localDamageScale;
     RakNet::BitStream stream;
     stream.Write0();
-    stream.WriteBits((const unsigned char*)&player, 16, true);
-    stream.WriteBits((const unsigned char*)&damage, 32, true);
-    stream.WriteBits((const unsigned char*)&weapon, 32, true);
-    stream.WriteBits((const unsigned char*)&bodyPart, 32, true);
+    stream.Write(player);
+    stream.Write(damage);
+    stream.Write(weapon);
+    stream.Write(bodyPart);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localPlayerDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
@@ -1287,10 +1279,10 @@ void CLocalPlayer::SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD
 {
     RakNet::BitStream stream;
     stream.Write0();
-    stream.WriteBits((const unsigned char*)&actor, 16, true);
-    stream.WriteBits((const unsigned char*)&damage, 32, true);
-    stream.WriteBits((const unsigned char*)&weapon, 32, true);
-    stream.WriteBits((const unsigned char*)&bodyPart, 32, true);
+    stream.Write(actor);
+    stream.Write(damage);
+    stream.Write(weapon);
+    stream.Write(bodyPart);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localActorDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
@@ -1356,7 +1348,7 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
     payload.weapon = (BYTE)m_state.ped->GetCurrentWeapon();
     RakNet::BitStream stream;
     BYTE packet = 206;
-    stream.WriteBits(&packet, 8, true);
+    stream.Write(packet);
     stream.Write((const char*)&payload, 40);
     STATIC_ASSERT(HIGH_PRIORITY == 1 && UNRELIABLE_SEQUENCED == 7);
     ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
@@ -1578,15 +1570,15 @@ void CLocalPlayer::ProcessVehicleDamage(WORD id)
     m_state.tiresDamage = vehicle->GetTires();
     RakNet::BitStream stream;
     WORD sentId = m_state.damageVehicle;
-    stream.WriteBits((const unsigned char*)&sentId, 16, true);
+    stream.Write(sentId);
     DWORD panels = m_state.panelsDamage;
-    stream.WriteBits((const unsigned char*)&panels, 32, true);
+    stream.Write(panels);
     DWORD doors = m_state.doorsDamage;
-    stream.WriteBits((const unsigned char*)&doors, 32, true);
+    stream.Write(doors);
     BYTE lights = m_state.lightsDamage;
-    stream.WriteBits(&lights, 8, true);
+    stream.Write(lights);
     BYTE tires = m_state.tiresDamage;
-    stream.WriteBits(&tires, 8, true);
+    stream.Write(tires);
     STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE == 8);
     ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localVehicleDamageRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
@@ -1594,33 +1586,23 @@ void CLocalPlayer::ProcessVehicleDamage(WORD id)
 // 0x00006de0
 void CLocalPlayer::ProcessPassengerEntry()
 {
-    BYTE* keys = (BYTE*)KeyStuff::GetInternalKeys();
-    WORD enter = *(WORD*)(keys + 0x10);
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
-    if (!enter || *(WORD*)(keys + 0x40))
-        return;
-    WORD id = vehicles->FindNearestToLocalPlayer();
-    if (id >= 2000 || !vehicles->m_bNotEmpty[id])
-        return;
-    CVehicle* vehicle = vehicles->Get(id);
-    BYTE nearEnough = 0;
-    // clang-format off
-    __asm {
-        mov ecx,vehicle
-        call CEntity::GetDistanceToLocalPlayer
-        fcomp dword ptr [g_localPassengerEntryDistance]
-        fnstsw ax
-        test ah,5
-        jp passenger_too_far
-        mov nearEnough,1
-    passenger_too_far:
+    KeyPad* keys = KeyStuff::GetInternalKeys();
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    if (keys->keys1[8] && !keys->keys2[8])
+    {
+        WORD id = vehicles->FindNearestToLocalPlayer();
+        if (id < 2000 && vehicles->m_bNotEmpty[id])
+        {
+            CVehicle* vehicle = vehicles->Get(id);
+            if (vehicle->GetDistanceToLocalPlayer() < 8.0f)
+            {
+                if ((BYTE)m_state.ped->GetCurrentWeapon() == 46)
+                    m_state.ped->SetArmedWeapon(0, 0);
+                m_state.ped->EnterVehicle(vehicle->m_nHandle, TRUE);
+                EnterVehicle(id, TRUE);
+            }
+        }
     }
-    // clang-format on
-    if (!nearEnough) return;
-    if ((BYTE)m_state.ped->GetCurrentWeapon() == 46)
-        m_state.ped->SetArmedWeapon(0, 0);
-    m_state.ped->EnterVehicle(vehicle->m_nHandle, TRUE);
-    EnterVehicle(id, TRUE);
 }
 
 // 0x00004a30
@@ -1722,11 +1704,11 @@ void CLocalPlayer::UpdateWeapons()
         m_state.currentWeapon = weapon;
     RakNet::BitStream stream;
     BYTE packet = 204;
-    stream.WriteBits(&packet, 8, true);
+    stream.Write(packet);
     WORD target = m_state.aimedPlayer;
-    stream.WriteBits((const unsigned char*)&target, 16, true);
+    stream.Write(target);
     target = m_state.aimedActor;
-    stream.WriteBits((const unsigned char*)&target, 16, true);
+    stream.Write(target);
     for (BYTE index = 0; index < 13; ++index)
     {
         BYTE* backend = (BYTE*)m_state.ped->m_pGamePed;
@@ -1737,11 +1719,11 @@ void CLocalPlayer::UpdateWeapons()
             backend = (BYTE*)m_state.ped->m_pGamePed;
             m_state.lastAmmo[index] = *(DWORD*)(backend + index * 0x1c + 0x5ac);
             BYTE sentIndex = index;
-            stream.WriteBits(&sentIndex, 8, true);
+            stream.Write(sentIndex);
             BYTE type = m_state.lastWeapons[index];
-            stream.WriteBits(&type, 8, true);
+            stream.Write(type);
             WORD ammo = *(WORD*)&m_state.lastAmmo[index];
-            stream.WriteBits((const unsigned char*)&ammo, 16, true);
+            stream.Write(ammo);
             changed = true;
         }
     }
@@ -1776,7 +1758,7 @@ void CLocalPlayer::ProcessSpectating()
     {
         m_state.lastSpectatorSendTick = tick();
         BYTE packet = 212;
-        stream.WriteBits(&packet, 8, true);
+        stream.Write(packet);
         stream.Write((const char*)data, 18);
         ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 1);
         rate = GetOnFootSendRate() * 2;
@@ -2287,26 +2269,36 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
 {
     CVector hit;
     void* entity = m_state.ped->GetCameraAimHit(&hit);
+    BYTE kind = 0;
+    WORD selected = 0xffff;
     if (!entity)
         return 0;
     CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
     CObjectPool* objects = pools->objects;
     CPlayerPool* players = pools->players;
     CVehiclePool* vehicles = pools->vehicles;
-    BYTE kind = 0;
-    WORD selected = players->Find(entity);
-    if (selected != 0xffff)
+    WORD player = players->Find(entity);
+    if (player != 0xffff)
+    {
         kind = 1;
+        selected = player;
+    }
     else
     {
-        selected = vehicles->Find(entity);
-        if (selected != 0xffff)
+        WORD vehicle = vehicles->Find(entity);
+        if (vehicle != 0xffff)
+        {
             kind = 2;
+            selected = vehicle;
+        }
         else
         {
-            selected = objects->GetId(entity);
-            if (selected != 0xffff)
+            WORD object = objects->GetId(entity);
+            if (object != 0xffff)
+            {
                 kind = 3;
+                selected = object;
+            }
         }
     }
     if (selected == 0)

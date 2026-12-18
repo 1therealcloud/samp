@@ -515,11 +515,11 @@ void CDialog::Close(char response)
     if (serverSide)
     {
         RakNet::BitStream stream;
-        stream.WriteBits((const unsigned char*)&dialogId, 16, true);
+        stream.Write(dialogId);
         BYTE button = (BYTE)response;
-        stream.WriteBits(&button, 8, true);
-        stream.WriteBits((const unsigned char*)&selection, 16, true);
-        stream.WriteBits(&length, 8, true);
+        stream.Write(button);
+        stream.Write((WORD)selection);
+        stream.Write(length);
         if (length)
             stream.Write(reply, length);
         (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_dialogResponseRpcId, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);

@@ -312,7 +312,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     memset(serial, 0, sizeof(serial));
     BYTE packetId = 0;
     DWORD address = 0, port = 0, player = 0, challenge = 0;
-    input.ReadBits(&packetId, 8, true);
+    input.Read(packetId);
     input.ReadBits((BYTE*)&address, 32, true);
     input.ReadBits((BYTE*)&port, 16, true);
     input.ReadBits((BYTE*)&player, 16, true);
@@ -520,10 +520,10 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
     BYTE health;
     if (packet->data[0] == 40)
     {
-        stream.ReadBits(&packetId, 8, true);
+        stream.Read(packetId);
         stream.ReadBits((BYTE*)&timestamp, 32, true);
     }
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read(present);
     if (present)
@@ -534,7 +534,7 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
     stream.ReadBits((BYTE*)&data.keys, 16, true);
     stream.Read((char*)&data.position, 12);
     stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
-    stream.ReadBits(&health, 8, true);
+    stream.Read(health);
     BYTE armour = health & 15, pedHealth = health >> 4;
     if (armour == 15)
         data.armour = 100;
@@ -549,7 +549,7 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
     else
         data.health = pedHealth * 7;
     BYTE weapon = 0;
-    stream.ReadBits(&weapon, 8, true);
+    stream.Read(weapon);
     data.weaponAim = (data.weaponAim & 0xc0) | (weapon & 0x3f);
     stream.ReadBits((BYTE*)&data.specialAction, 8, true);
     stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
@@ -586,10 +586,10 @@ void CNetGame::Packet_IncarSync(Packet* packet)
     bool present;
     if (packet->data[0] == 40)
     {
-        stream.ReadBits(&packetId, 8, true);
+        stream.Read(packetId);
         stream.ReadBits((BYTE*)&timestamp, 32, true);
     }
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.ReadBits((BYTE*)&data.vehicle, 16, true);
     stream.ReadBits((BYTE*)&data.leftRight, 16, true);
@@ -600,7 +600,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
     stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
     stream.ReadBits((BYTE*)&vehicleHealth, 16, true);
     data.health = (float)vehicleHealth;
-    stream.ReadBits(&health, 8, true);
+    stream.Read(health);
     BYTE armour = health & 15, pedHealth = health >> 4;
     if (armour == 15)
         data.armour = 100;
@@ -615,7 +615,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
     else
         data.pedHealth = pedHealth * 7;
     BYTE weapon = 0;
-    stream.ReadBits(&weapon, 8, true);
+    stream.Read(weapon);
     data.weaponAim = (data.weaponAim & 0xc0) | (weapon & 0x3f);
     stream.Read(present);
     if (present)
@@ -646,7 +646,7 @@ void CNetGame::Packet_UnoccupiedSync(Packet* packet)
     WORD player;
     UnoccupiedSyncData data;
     memset(&data, 0, sizeof(UnoccupiedSyncData));
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read((char*)&data, sizeof(UnoccupiedSyncData));
     CRemotePlayer* remote = GetPlayerPool()->GetPlayer(player);
@@ -663,7 +663,7 @@ void CNetGame::Packet_TrailerSync(Packet* packet)
     BYTE packetId = 0;
     LocalTrailerSyncData data;
     WORD player;
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read((char*)&data, 54);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
@@ -680,7 +680,7 @@ void CNetGame::Packet_BulletSync(Packet* packet)
     BYTE packetId = 0;
     BulletSyncData data;
     DWORD player = 0;
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read((char*)&data, 40);
     if (GetPlayerPool()->IsConnected((WORD)player))
@@ -700,7 +700,7 @@ void CNetGame::Packet_AimSync(Packet* packet)
         return;
     WORD player;
     LocalAimSyncData data;
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read((char*)&data, 31);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
@@ -717,7 +717,7 @@ void CNetGame::Packet_PassengerSync(Packet* packet)
         return;
     WORD player;
     LocalPassengerSyncData data;
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&player, 16, true);
     stream.Read((char*)&data, 24);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
@@ -737,7 +737,7 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
     bool active;
     short x, y, z;
     CPlayerPool* players = GetPlayerPool();
-    stream.ReadBits(&packetId, 8, true);
+    stream.Read(packetId);
     stream.ReadBits((BYTE*)&count, 32, true);
     for (; i != count; i++)
     {
