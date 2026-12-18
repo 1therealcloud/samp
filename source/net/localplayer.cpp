@@ -30,10 +30,6 @@
 
 #include <static_assert.h>
 
-// 0x00117948
-const float g_localAimZoomScale = 63.0f;
-// 0x0011794c
-const float g_localAimAspectScale = 255.0f;
 // 0x00117950
 int g_localWastedRpc = 53;
 // 0x00117978
@@ -131,8 +127,18 @@ BYTE CLocalPlayer::GetTeam()
 {
     return m_state.team;
 }
-// VC7 runtime helper.
-extern "C" __int64 __cdecl _ftol2();
+// 0x00003970
+inline DWORD CLocalPlayer::HasDataChanged(const void* previous, const void* current, DWORD length)
+{
+    DWORD changed = 0;
+    if (GetTickCount() - m_state.lastChangedDataTick > 500 || memcmp(previous, current, length))
+    {
+        m_state.lastChangedDataTick = GetTickCount();
+        changed = 1;
+    }
+    return changed;
+}
+
 // 0x00003390
 BYTE CLocalPlayer::GetSpecialAction()
 {
@@ -140,9 +146,17 @@ BYTE CLocalPlayer::GetSpecialAction()
         return 2;
     if (GetPed()->DoesDancing())
     {
-        DWORD style = *(DWORD*)((BYTE*)GetPed() + 0x2d6);
-        if (style <= 3)
-            return (BYTE)(style + 5);
+        switch (*(DWORD*)((BYTE*)GetPed() + 0x2d6))
+        {
+        case 0:
+            return 5;
+        case 1:
+            return 6;
+        case 2:
+            return 7;
+        case 3:
+            return 8;
+        }
     }
     if (GetPed()->DoesHandsUp())
         return 10;
@@ -169,7 +183,9 @@ BYTE CLocalPlayer::GetSpecialAction()
     }
     if (GetPed()->HasDanceState())
         return 24;
-    return GetPed()->HasDanceStyle() ? 25 : 0;
+    if (GetPed()->HasDanceStyle())
+        return 25;
+    return 0;
 }
 
 // 0x00004db0
@@ -177,74 +193,37 @@ void CLocalPlayer::SendOnfootData()
 {
     RakNet::BitStream stream;
     WORD leftRight, upDown;
-    WORD keys = GetPed()->GetKeys(&leftRight, &upDown);
-    BYTE aim = GetPed()->GetAim();
+    WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+    BYTE aim = m_state.ped->GetAim();
     CMatrix matrix;
     CVector speed;
-    GetPed()->GetMatrix(&matrix);
-    GetPed()->GetSpeed(&speed);
+    m_state.ped->GetMatrix(&matrix);
+    m_state.ped->GetSpeed(&speed);
     LocalOnfootSyncData data;
     data.leftRight = leftRight;
     data.upDown = upDown;
     data.keys = keys;
+    data.aim = aim;
     data.position = matrix.position;
-    data.weaponAim = (BYTE)(aim << 6);
     GameQuaternionFromMatrixComponents(&matrix, &data.rotation);
     GameQuaternionNormalize(&data.rotation);
-    float* current = (float*)&data.rotation;
-    float* previous = (float*)&m_state.onfoot.rotation;
-    int keepPrevious = 1;
-    for (int i = 0; i < 4; ++i)
+    if (FloatOffset(data.rotation.w, m_state.onfoot.rotation.w) < 0.00001f &&
+        FloatOffset(data.rotation.x, m_state.onfoot.rotation.x) < 0.00001f &&
+        FloatOffset(data.rotation.y, m_state.onfoot.rotation.y) < 0.00001f &&
+        FloatOffset(data.rotation.z, m_state.onfoot.rotation.z) < 0.00001f)
     {
-        // Push the native float words unchanged, including exceptional bit patterns.
-        DWORD first = ((DWORD*)current)[i], second = ((DWORD*)previous)[i];
-        int close = 0;
-        // clang-format off
-        __asm {
-            push second
-            push first
-            call FloatOffset
-            add esp,8
-            fcomp dword ptr [g_localQuaternionSyncThreshold]
-            fnstsw ax
-            test ah,5
-            jp onfoot_component_different
-            mov close,1
-        onfoot_component_different:
-        }
-        // clang-format on
-        if (!close)
-        {
-            keepPrevious = 0;
-            break;
-        }
+        data.rotation = m_state.onfoot.rotation;
     }
-    if (keepPrevious)
-        memcpy(&data.rotation, previous, 16);
-    CLocalPlayer* self = this;
-    DWORD health, armour;
-    // clang-format off
-    __asm {
-        mov ecx,self
-        mov ecx,[ecx]
-        call CPed::GetHealth
-        call _ftol2
-        mov health,eax
-        mov ecx,self
-        mov ecx,[ecx]
-        call CPed::GetArmour
-        call _ftol2
-        mov armour,eax
-    }
-    // clang-format on
-    data.health = (BYTE)health;
-    data.armour = (BYTE)armour;
-    data.weaponAim |= (BYTE)(GetPed()->GetCurrentWeapon() & 0x3f);
+    data.health = (BYTE)m_state.ped->GetHealth();
+    data.armour = (BYTE)m_state.ped->GetArmour();
+    data.weapon = m_state.ped->GetCurrentWeapon();
     data.specialAction = GetSpecialAction();
     data.speed = speed;
     if (m_state.surfingMode)
     {
-        memcpy(&data.surfingOffset, &m_state.surfingOffset, 12);
+        data.surfingOffset.x = m_state.surfingOffset.x;
+        data.surfingOffset.y = m_state.surfingOffset.y;
+        data.surfingOffset.z = m_state.surfingOffset.z;
         data.surfingVehicle = m_state.surfingId;
     }
     else
@@ -265,24 +244,26 @@ void CLocalPlayer::SendOnfootData()
     }
 }
 
+
 // 0x00006e80
 void CLocalPlayer::SendIncarData()
 {
     RakNet::BitStream stream;
     CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
     WORD leftRight, upDown;
-    WORD keys = GetPed()->GetKeys(&leftRight, &upDown);
-    BYTE aim = GetPed()->GetAim();
-    LocalIncarSyncData data = {0};
-    if (!GetPed())
+    WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+    BYTE aim = m_state.ped->GetAim();
+    LocalIncarSyncData data;
+    memset(&data, 0, sizeof(LocalIncarSyncData));
+    if (!m_state.ped)
         return;
-    data.vehicle = vehicles->Find(GetPed()->GetVehicle());
+    data.vehicle = vehicles->Find(m_state.ped->GetVehicle());
     if (data.vehicle == 0xffff)
         return;
     data.leftRight = leftRight;
     data.upDown = upDown;
     data.keys = keys;
-    data.weaponAim = (BYTE)(aim << 6);
+    data.aim = aim;
     CVehicle* vehicle = vehicles->Get(data.vehicle);
     if (!vehicle)
         return;
@@ -294,58 +275,19 @@ void CLocalPlayer::SendIncarData()
     GameQuaternionFromMatrixComponents(&matrix, &rotation);
     GameQuaternionNormalize(&rotation);
     data.rotation = rotation;
-    float* current = (float*)&data.rotation;
-    float* previous = (float*)&m_state.incar.rotation;
-    int keepPrevious = 1;
-    for (int i = 0; i < 4; ++i)
+    if (FloatOffset(data.rotation.w, m_state.incar.rotation.w) < 0.00001f &&
+        FloatOffset(data.rotation.x, m_state.incar.rotation.x) < 0.00001f &&
+        FloatOffset(data.rotation.y, m_state.incar.rotation.y) < 0.00001f &&
+        FloatOffset(data.rotation.z, m_state.incar.rotation.z) < 0.00001f)
     {
-        // Push the native float words unchanged, including exceptional bit patterns.
-        DWORD first = ((DWORD*)current)[i], second = ((DWORD*)previous)[i];
-        int close = 0;
-        // clang-format off
-        __asm {
-            push second
-            push first
-            call FloatOffset
-            add esp,8
-            fcomp dword ptr [g_localQuaternionSyncThreshold]
-            fnstsw ax
-            test ah,5
-            jp incar_component_different
-            mov close,1
-        incar_component_different:
-        }
-        // clang-format on
-        if (!close)
-        {
-            keepPrevious = 0;
-            break;
-        }
+        data.rotation = m_state.incar.rotation;
     }
-    if (keepPrevious)
-        memcpy(&data.rotation, previous, 16);
     data.position = matrix.position;
     data.speed = speed;
     data.health = vehicle->GetHealth();
-    CLocalPlayer* self = this;
-    DWORD health, armour;
-    // clang-format off
-    __asm {
-        mov ecx,self
-        mov ecx,[ecx]
-        call CPed::GetHealth
-        call _ftol2
-        mov health,eax
-        mov ecx,self
-        mov ecx,[ecx]
-        call CPed::GetArmour
-        call _ftol2
-        mov armour,eax
-    }
-    // clang-format on
-    data.pedHealth = (BYTE)health;
-    data.armour = (BYTE)armour;
-    data.weaponAim |= (BYTE)(GetPed()->GetCurrentWeapon() & 0x3f);
+    data.pedHealth = (BYTE)m_state.ped->GetHealth();
+    data.armour = (BYTE)m_state.ped->GetArmour();
+    data.weapon = m_state.ped->GetCurrentWeapon();
     data.trailer = 0;
     CVehicle* trailer = vehicle->GetTrailer();
     if (trailer && trailer->m_pGameVehicle && trailer->GetTractor() == vehicle)
@@ -399,37 +341,17 @@ void CLocalPlayer::SendAimData()
     RakNet::BitStream stream;
     CameraAim* aim = GetPed()->GetCameraAim();
     LocalAimSyncData data;
-    BYTE player = *((BYTE*)GetPed() + 0x2b0);
-    data.cameraMode = player ? AimStuff::GetPlayerCameraMode(player) : AimStuff::GetCameraMode();
+    data.cameraMode = GetPed()->GetCameraMode();
     memcpy(data.vectors, aim, 24);
     data.aimZ = GetPed()->GetAimZ();
     float zoom = AimStuff::GetCameraExtZoom();
-    DWORD aspectValue, zoomValue;
-    // clang-format off
-    __asm {
-        call AimStuff::GetAspectRatio
-        fmul dword ptr [g_localAimAspectScale]
-        call _ftol2
-        mov aspectValue,eax
-        fld dword ptr [zoom]
-        fmul dword ptr [g_localAimZoomScale]
-        call _ftol2
-        mov zoomValue,eax
-    }
-    // clang-format on
-    data.aspect = (BYTE)aspectValue;
-    data.zoomWeapon = (BYTE)(zoomValue & 0x3f);
+    data.aspect = (BYTE)(AimStuff::GetAspectRatio() * 255.0f);
+    data.zoom = (BYTE)(zoom * 63.0f);
     DWORD* slot = (DWORD*)GetPed()->GetCurrentWeaponSlot();
-    DWORD weapon;
     if (slot[1] == 2)
-        weapon = 3;
+        data.weaponState = 3;
     else
-    {
-        weapon = slot[2];
-        if (weapon > 1)
-            weapon = 2;
-    }
-    data.zoomWeapon |= (BYTE)(weapon << 6);
+        data.weaponState = (BYTE)(slot[2] > 1 ? 2 : slot[2]);
     if (HasDataChanged(&m_state.aim, &data, 31))
     {
         stream.Write((BYTE)203);
@@ -438,6 +360,7 @@ void CLocalPlayer::SendAimData()
         memcpy(&m_state.aim, &data, 31);
     }
 }
+
 
 // 0x00005240
 void CLocalPlayer::SendTrailerData(WORD id)
@@ -473,44 +396,31 @@ void CLocalPlayer::SendTrailerData(WORD id)
 void CLocalPlayer::SendPassengerData()
 {
     RakNet::BitStream stream;
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     WORD leftRight, upDown;
-    WORD keys = GetPed()->GetKeys(&leftRight, &upDown);
-    BYTE aim = GetPed()->GetAim();
-    LocalPassengerSyncData data = {0};
-    data.vehicle = vehicles->Find(GetPed()->GetVehicle());
+    WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+    BYTE aim = m_state.ped->GetAim();
+    LocalPassengerSyncData data;
+    memset(&data, 0, sizeof(LocalPassengerSyncData));
+    data.vehicle = vehicles->Find(m_state.ped->GetVehicle());
     if (data.vehicle == 0xffff)
         return;
-    data.weaponAim = (BYTE)(aim << 6);
     data.leftRight = leftRight;
     data.upDown = upDown;
+    data.aim = aim;
     data.keys = keys;
-    CLocalPlayer* self = this;
-    DWORD health, armour;
-    // clang-format off
-    __asm {
-        mov ecx,self
-        mov ecx,[ecx]
-        call CPed::GetHealth
-        call _ftol2
-        mov health,eax
-        mov ecx,self
-        mov ecx,[ecx]
-        call CPed::GetArmour
-        call _ftol2
-        mov armour,eax
-    }
-    // clang-format on
-    data.health = (BYTE)health;
-    data.armour = (BYTE)armour;
-    data.seatFlags = (BYTE)(GetPed()->GetVehicleSeatIndex() & 0x3f);
-    if (GetPed()->HasDanceState())
-        data.seatFlags |= 0x80;
-    data.seatFlags |= (BYTE)((*(BYTE*)&m_state.passengerDriveby & 1) << 6);
-    data.weaponAim |= (BYTE)(GetPed()->GetCurrentWeapon() & 0x3f);
+    data.health = (BYTE)m_state.ped->GetHealth();
+    data.armour = (BYTE)m_state.ped->GetArmour();
+    data.seat = m_state.ped->GetVehicleSeatIndex();
+    if (m_state.ped->HasDanceState())
+        data.cuffed = 1;
+    else
+        data.cuffed = 0;
+    data.driveBy = m_state.passengerDriveby;
+    data.weapon = m_state.ped->GetCurrentWeapon();
     CMatrix matrix;
-    GetPed()->GetMatrix(&matrix);
-    data.position = matrix.position;
+    m_state.ped->GetMatrix(&matrix);
+    memcpy(&data.position, &matrix.position, sizeof(CVector));
     if (HasDataChanged(&m_state.passenger, &data, 24))
     {
         stream.Write((BYTE)211);
@@ -518,13 +428,16 @@ void CLocalPlayer::SendPassengerData()
         ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
         memcpy(&m_state.passenger, &data, 24);
     }
-    DWORD delay = m_state.passengerDriveby ? 100 : 1000;
+    DWORD delay = 1000;
+    if (m_state.passengerDriveby)
+        delay = 100;
     if (GetTickCount() - m_state.lastAimSendTick > delay)
     {
         m_state.lastAimSendTick = GetTickCount();
         SendAimData();
     }
 }
+
 
 // 0x00005660
 void CLocalPlayer::WastedNotification()
@@ -955,22 +868,21 @@ void CLocalPlayer::ResetData()
 // 0x00004af0
 CLocalPlayer::CLocalPlayer()
 {
-    DWORD(WINAPI * tick)() = GetTickCount;
-    m_state.classSelectionTick = tick();
-    m_state.headUpdateTick = tick();
-    m_state.headTaskTick = tick();
+    m_state.classSelectionTick = GetTickCount();
+    m_state.headUpdateTick = GetTickCount();
+    m_state.headTaskTick = GetTickCount();
     m_state.rcMode = 0;
     m_state.surfingMode = 0;
-    m_state.surfingTick = tick();
+    m_state.surfingTick = GetTickCount();
     m_state.rawSurfState2fa = 0;
     m_state.ped = g_pGame->GetPlayerPed();
     m_state.active = 0;
     m_state.wasted = 0;
     m_state.unknown131 = 0;
     m_state.zoneDisplayTick = 0;
-    m_state.lastSendTick = tick();
-    m_state.lastSpectatorSendTick = tick();
-    m_state.lastChangedDataTick = tick();
+    m_state.lastSendTick = GetTickCount();
+    m_state.lastSpectatorSendTick = GetTickCount();
+    m_state.lastChangedDataTick = GetTickCount();
     m_state.lastAimSendTick = m_state.lastSendTick;
     m_state.lastStatsSendTick = m_state.lastSendTick;
     m_state.spectating = 0;
@@ -978,10 +890,11 @@ CLocalPlayer::CLocalPlayer()
     m_state.spectateId = 0xffffffff;
     m_state.rawFlag30a = 0;
     ResetData();
-    for (int slot = 0; slot < 13; slot++)
+    BYTE i;
+    for (i = 0; i < 13; i++)
     {
-        m_state.lastWeapons[slot] = 0;
-        m_state.lastAmmo[slot] = 0;
+        m_state.lastWeapons[i] = 0;
+        m_state.lastAmmo[i] = 0;
     }
     m_state.team = 0xff;
 }
@@ -996,17 +909,6 @@ DWORD CLocalPlayer::GetColorAsARGB()
 }
 // The selected RakNet dependency uses SA-MP's shifted reliability enumeration.
 STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED == 10);
-// 0x00003970
-DWORD CLocalPlayer::HasDataChanged(const void* previous, const void* current, DWORD length)
-{
-    DWORD changed = 0;
-    if (GetTickCount() - m_state.lastChangedDataTick > 500 || memcmp(previous, current, length))
-    {
-        m_state.lastChangedDataTick = GetTickCount();
-        changed = 1;
-    }
-    return changed;
-}
 
 // 0x00003650
 void CLocalPlayer::ProcessSurfing()
@@ -1444,57 +1346,25 @@ void CLocalPlayer::ProcessHead()
     CMatrix matrix;
     m_state.ped->GetMatrix(&matrix);
     DWORD now = GetTickCount();
-    CLocalPlayer* self = this;
     if (now - m_state.headUpdateTick > 1000)
     {
         CameraAim* aim = AimStuff::GetInternalAim();
-        float z;
-        // clang-format off
-        __asm {
-            mov eax,aim
-            fld dword ptr [eax]
-            fmul dword ptr [g_remoteHeadDistance]
-            fadd dword ptr [matrix+48]
-            fld dword ptr [eax+4]
-            fmul dword ptr [g_remoteHeadDistance]
-            fadd dword ptr [matrix+52]
-            fld dword ptr [eax+8]
-            mov ecx,self
-            mov edx,now
-            mov [ecx+120h],edx
-            fmul dword ptr [g_remoteHeadDistance]
-            fadd dword ptr [matrix+56]
-            fstp dword ptr [z]
-            fxch st(1)
-            fsub dword ptr [matrix+48]
-            fstp dword ptr [ecx+114h]
-            fsub dword ptr [matrix+52]
-            fstp dword ptr [ecx+118h]
-            fld dword ptr [z]
-            fsub dword ptr [matrix+56]
-            fstp dword ptr [ecx+11ch]
-        }
-        // clang-format on
+        CVector lookAt;
+        lookAt.x = aim->front.x * 20.0f + matrix.position.x;
+        lookAt.y = aim->front.y * 20.0f + matrix.position.y;
+        lookAt.z = aim->front.z * 20.0f + matrix.position.z;
+        m_state.headUpdateTick = now;
+        m_state.headDirection.x = lookAt.x - matrix.position.x;
+        m_state.headDirection.y = lookAt.y - matrix.position.y;
+        m_state.headDirection.z = lookAt.z - matrix.position.z;
     }
     if (now - m_state.headTaskTick > 200)
     {
         CVector target;
-        ped = m_state.ped;
-        // clang-format off
-        __asm {
-            mov ecx,self
-            fld dword ptr [matrix+48]
-            fadd dword ptr [ecx+114h]
-            fstp dword ptr [target]
-            fld dword ptr [matrix+52]
-            fadd dword ptr [ecx+118h]
-            fstp dword ptr [target+4]
-            fld dword ptr [matrix+56]
-            fadd dword ptr [ecx+11ch]
-            fstp dword ptr [target+8]
-        }
-        // clang-format on
-        ped->ApplyCommandTask(g_remoteHeadTask, 0, 2000, -1, &target, 0, 0.1f, 500, 3, 0);
+        target.x = matrix.position.x + m_state.headDirection.x;
+        target.y = matrix.position.y + m_state.headDirection.y;
+        target.z = matrix.position.z + m_state.headDirection.z;
+        m_state.ped->ApplyCommandTask(g_remoteHeadTask, 0, 2000, -1, &target, 0, 0.1f, 500, 3, 0);
         m_state.headTaskTick = now;
     }
 }

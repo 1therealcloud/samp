@@ -186,7 +186,9 @@ public:
     // 0x00002d00
     BYTE GetCameraMode()
     {
-        return m_nPlayerNumber ? AimStuff::GetPlayerCameraMode(m_nPlayerNumber) : AimStuff::GetCameraMode();
+        if (!m_nPlayerNumber)
+            return AimStuff::GetCameraMode();
+        return AimStuff::GetPlayerCameraMode(m_nPlayerNumber);
     }
 
     BOOL m_bUsingCellphone;

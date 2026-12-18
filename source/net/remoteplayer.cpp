@@ -433,15 +433,15 @@ void CRemotePlayer::Process()
             SetOnfootTarget(&m_state.onfoot.position, &m_state.onfoot.speed);
         if (m_state.ped->DoesExist())
         {
-            BYTE weapon = m_state.onfoot.weaponAim & 0x3f;
+            BYTE weapon = m_state.onfoot.weapon;
             if ((BYTE)m_state.ped->GetCurrentWeapon() != weapon)
             {
                 m_state.ped->SetArmedWeapon(weapon, 0);
-                weapon = m_state.onfoot.weaponAim & 0x3f;
+                weapon = m_state.onfoot.weapon;
                 if ((BYTE)m_state.ped->GetCurrentWeapon() != weapon)
                 {
                     m_state.ped->GiveWeapon(weapon, 9999);
-                    m_state.ped->SetArmedWeapon(m_state.onfoot.weaponAim & 0x3f, 0);
+                    m_state.ped->SetArmedWeapon(m_state.onfoot.weapon, 0);
                 }
             }
         }
@@ -504,15 +504,15 @@ void CRemotePlayer::Process()
                 m_state.vehicle->SetTrailer(0);
             }
         }
-        BYTE weapon = m_state.incar.weaponAim & 0x3f;
+        BYTE weapon = m_state.incar.weapon;
         if ((BYTE)m_state.ped->GetCurrentWeapon() != weapon)
         {
             m_state.ped->SetArmedWeapon(weapon, 0);
-            weapon = m_state.incar.weaponAim & 0x3f;
+            weapon = m_state.incar.weapon;
             if ((BYTE)m_state.ped->GetCurrentWeapon() != weapon)
             {
                 m_state.ped->GiveWeapon(weapon, 9999);
-                m_state.ped->SetArmedWeapon(m_state.incar.weaponAim & 0x3f, 0);
+                m_state.ped->SetArmedWeapon(m_state.incar.weapon, 0);
             }
         }
         m_state.updateType = 0;
@@ -524,31 +524,31 @@ void CRemotePlayer::Process()
             return;
         if (m_state.ped->DoesExist())
         {
-            BYTE weapon = m_state.passenger.weaponAim & 0x3f;
+            BYTE weapon = m_state.passenger.weapon;
             if ((BYTE)m_state.ped->GetCurrentWeapon() != weapon)
             {
                 m_state.ped->SetArmedWeapon(weapon, 0);
-                weapon = m_state.passenger.weaponAim & 0x3f;
+                weapon = m_state.passenger.weapon;
                 if ((BYTE)m_state.ped->GetCurrentWeapon() != weapon)
                 {
                     m_state.ped->GiveWeapon(weapon, 9999);
-                    m_state.ped->SetArmedWeapon(m_state.passenger.weaponAim & 0x3f, 0);
+                    m_state.ped->SetArmedWeapon(m_state.passenger.weapon, 0);
                 }
             }
         }
         if (m_state.ped->GetState() == 50)
         {
-            if ((m_state.passenger.seatFlags & 0x40) && !m_state.ped->HasTaskType1022() && m_state.ped->DoesExist() && m_state.ped->EnablePassengerDrivebyMode())
+            if (m_state.passenger.driveBy && !m_state.ped->HasTaskType1022() && m_state.ped->DoesExist() && m_state.ped->EnablePassengerDrivebyMode())
                 m_state.passengerDriveby = 1;
-            if (!(m_state.passenger.seatFlags & 0x40) && m_state.ped->HasTaskType1022() && m_state.ped->DoesExist())
+            if (!m_state.passenger.driveBy && m_state.ped->HasTaskType1022() && m_state.ped->DoesExist())
             {
                 m_state.ped->StopTaskType1022();
                 m_state.passengerDriveby = 0;
             }
         }
-        if ((m_state.passenger.seatFlags & 0x80) && !m_state.ped->HasDanceState())
+        if (m_state.passenger.cuffed && !m_state.ped->HasDanceState())
             m_state.ped->SetDancePoseState(1);
-        else if (!(m_state.passenger.seatFlags & 0x80) && m_state.ped->HasDanceState())
+        else if (!m_state.passenger.cuffed && m_state.ped->HasDanceState())
             m_state.ped->SetDancePoseState(0);
         m_state.updateType = 0;
     }
@@ -1242,7 +1242,7 @@ void CRemotePlayer::OnEnterVehicle()
     CVehicle* vehicle = vehicles->Get(m_state.vehicleId);
     if (!vehicle)
         return;
-    BYTE weapon = (m_state.seat ? m_state.passenger.weaponAim : m_state.incar.weaponAim) & 0x3f;
+    BYTE weapon = m_state.seat ? m_state.passenger.weapon : m_state.incar.weapon;
     if ((BYTE)m_state.ped->GetCurrentWeapon() != weapon)
     {
         m_state.ped->SetArmedWeapon(weapon, 0);
@@ -1321,7 +1321,7 @@ void CRemotePlayer::UpdatePassenger(const void* data)
     for (int i = 0; i < 24; i += 4)
         *(DWORD*)((BYTE*)&m_state.passenger + i) = *(const DWORD*)(input + i);
     m_state.vehicleId = sync->vehicle;
-    m_state.seat = sync->seatFlags & 0x3f;
+    m_state.seat = sync->seat;
     m_state.vehicle = ((CNetGame*)g_pNetGame)->pools->vehicles->Get(m_state.vehicleId);
     m_state.reportedHealth = (float)sync->health;
     m_state.reportedArmour = (float)sync->armour;
@@ -1354,7 +1354,7 @@ void CRemotePlayer::UpdateAim(const void* data)
     memcpy(&aim.sourceBeforeLookBehind, sync->vectors + 12, 12);
     m_state.ped->SetAim(&aim);
     m_state.ped->SetAimZ(sync->aimZ);
-    int aspect = sync->aspect, zoom = sync->zoomWeapon & 0x3f;
+    int aspect = sync->aspect, zoom = sync->zoom;
     float aspectValue, zoomValue;
     // clang-format off
     __asm {
@@ -1369,7 +1369,7 @@ void CRemotePlayer::UpdateAim(const void* data)
     ped = m_state.ped;
     AimStuff::SetPlayerCamera(*((BYTE*)ped + 0x2b0), zoomValue, aspectValue);
     DWORD* slot = (DWORD*)m_state.ped->GetCurrentWeaponSlot();
-    BYTE weapon = sync->zoomWeapon >> 6;
+    BYTE weapon = sync->weaponState;
     if (weapon == 3)
         slot[1] = 2;
     else if (weapon != 2)

@@ -3972,23 +3972,21 @@ void GameRestorePedRemoteCall()
 // 0x000a5d40
 void GameWriteProtectedDword(DWORD address, DWORD value)
 {
-    BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
     DWORD oldProtection, ignoredProtection;
-    protect((void*)address, 4, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)address, 4, PAGE_EXECUTE_READWRITE, &oldProtection);
     *(DWORD*)address = value;
-    protect((void*)address, 4, oldProtection, &ignoredProtection);
+    VirtualProtect((void*)address, 4, oldProtection, &ignoredProtection);
 }
 
 // Opcode byte is passed through without restricting it to CALL/JMP.
 // 0x000a5df0
 void GameWriteProtectedRelativeBranch(DWORD address, DWORD target, BYTE opcode)
 {
-    BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
     DWORD oldProtection, ignoredProtection;
-    protect((void*)address, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)address, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
     *(BYTE*)address = opcode;
     *(DWORD*)(address + 1) = target - address - 5;
-    protect((void*)address, 5, oldProtection, &ignoredProtection);
+    VirtualProtect((void*)address, 5, oldProtection, &ignoredProtection);
 }
 
 // 0x000a22a0

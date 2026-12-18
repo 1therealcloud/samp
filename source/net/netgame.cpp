@@ -550,7 +550,7 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
         data.health = pedHealth * 7;
     BYTE weapon = 0;
     stream.Read(weapon);
-    data.weaponAim = (data.weaponAim & 0xc0) | (weapon & 0x3f);
+    data.weapon = weapon;
     stream.ReadBits((BYTE*)&data.specialAction, 8, true);
     stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
     stream.Read(surfing);
@@ -616,7 +616,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
         data.pedHealth = pedHealth * 7;
     BYTE weapon = 0;
     stream.Read(weapon);
-    data.weaponAim = (data.weaponAim & 0xc0) | (weapon & 0x3f);
+    data.weapon = weapon;
     stream.Read(present);
     if (present)
         data.siren = 1;

@@ -143,10 +143,9 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
             g_pGame->LoadRequestedModels();
             if (!g_pGame->IsModelAvailable(model))
             {
-                void(WINAPI * sleep)(DWORD) = Sleep;
                 do
                 {
-                    sleep(0);
+                    Sleep(0);
                 }
                 while (!g_pGame->IsModelAvailable(model));
             }
@@ -221,21 +220,19 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         g_pGame->RequestModel(0x1c1, 2);
         g_pGame->LoadRequestedModels();
         BOOL available = g_pGame->IsModelAvailable(0x21a);
-        // The five train waits share one resolved Sleep target.
-        void(WINAPI * sleep)(DWORD) = Sleep;
         while (!available)
         {
-            sleep(0);
+            Sleep(0);
             available = g_pGame->IsModelAvailable(0x21a);
         }
         while (!g_pGame->IsModelAvailable(0x23a))
-            sleep(0);
+            Sleep(0);
         while (!g_pGame->IsModelAvailable(0x219))
-            sleep(0);
+            Sleep(0);
         while (!g_pGame->IsModelAvailable(0x239))
-            sleep(0);
+            Sleep(0);
         while (!g_pGame->IsModelAvailable(0x1c1))
-            sleep(0);
+            Sleep(0);
         Scripting::ProcessCommand(&g_vehicleCreateTrainCommand, trainType, (double)x, (double)y, (double)z, direction, &handle);
         m_pGameVehicle = GamePoolVehicleGetAt(handle);
         m_pGameEntity = m_pGameVehicle;
@@ -995,12 +992,11 @@ BOOL CVehicle::AddComponent(WORD component)
         g_pGame->RequestModel(model, 2);
         g_pGame->LoadRequestedModels();
         Scripting::ProcessCommand(&g_vehicleRequestComponentCommand, model);
-        void(WINAPI * sleep)(DWORD) = Sleep;
         for (int attempts = 20; attempts != 0; --attempts)
         {
             if (Scripting::ProcessCommand(&g_vehicleComponentLoadedCommand, model))
                 break;
-            sleep(1);
+            Sleep(1);
         }
     }
     if (!Scripting::ProcessCommand(&g_vehicleComponentLoadedCommand, model))

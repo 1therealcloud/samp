@@ -15,7 +15,10 @@ struct LocalOnfootSyncData
     WORD leftRight, upDown, keys;
     CVector position;
     GameQuaternion rotation;
-    BYTE health, armour, weaponAim, specialAction;
+    BYTE health, armour;
+    BYTE weapon : 6;
+    BYTE aim : 2;
+    BYTE specialAction;
     CVector speed, surfingOffset;
     WORD surfingVehicle;
     DWORD animation;
@@ -26,7 +29,10 @@ struct LocalIncarSyncData
     GameQuaternion rotation;
     CVector position, speed;
     float health;
-    BYTE pedHealth, armour, weaponAim, siren, landingGear;
+    BYTE pedHealth, armour;
+    BYTE weapon : 6;
+    BYTE aim : 2;
+    BYTE siren, landingGear;
     WORD trailer;
     DWORD modelData;
 };
@@ -40,7 +46,9 @@ struct LocalAimSyncData
     BYTE cameraMode;
     BYTE vectors[24];
     float aimZ;
-    BYTE zoomWeapon, aspect;
+    BYTE zoom : 6;
+    BYTE weaponState : 2;
+    BYTE aspect;
 };
 struct LocalTrailerSyncData
 {
@@ -52,7 +60,12 @@ struct LocalTrailerSyncData
 struct LocalPassengerSyncData
 {
     WORD vehicle;
-    BYTE seatFlags, weaponAim, health, armour;
+    BYTE seat : 6;
+    BYTE driveBy : 1;
+    BYTE cuffed : 1;
+    BYTE weapon : 6;
+    BYTE aim : 2;
+    BYTE health, armour;
     WORD leftRight, upDown, keys;
     CVector position;
 };
@@ -96,7 +109,7 @@ STATIC_ASSERT(offsetof(LocalIncarSyncData, pedHealth) == 0x34);
 STATIC_ASSERT(offsetof(LocalIncarSyncData, trailer) == 0x39);
 STATIC_ASSERT(offsetof(LocalIncarSyncData, modelData) == 0x3b);
 STATIC_ASSERT(offsetof(LocalAimSyncData, aimZ) == 25);
-STATIC_ASSERT(offsetof(LocalAimSyncData, zoomWeapon) == 29);
+STATIC_ASSERT(offsetof(LocalAimSyncData, aspect) == 30);
 STATIC_ASSERT(offsetof(LocalTrailerSyncData, rotation) == 14);
 STATIC_ASSERT(offsetof(LocalTrailerSyncData, speed) == 30);
 STATIC_ASSERT(offsetof(LocalPassengerSyncData, keys) == 10);
@@ -422,10 +435,6 @@ STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
 // 0x00117978
 extern const float g_localUnoccupiedRange;
-// 0x00117948
-extern const float g_localAimZoomScale;
-// 0x0011794c
-extern const float g_localAimAspectScale;
 // 0x00117950
 extern int g_localWastedRpc;
 // 0x00117968

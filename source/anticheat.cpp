@@ -266,12 +266,11 @@ unsigned long CheckDuplicateD3D9Dlls() // legacy
     unsigned char next[] = {0xa9, 0xed, 0x8c, 0xae, 0x8d, 0xac, 0x66, 0x46, 0xc9, 0xac, 0xf, 0x8e, 0x0};
     HMODULE kernelModule = GetModuleHandleA(kernelName);
     char* snapshotName = K_DecodeString(snapshot);
-    FARPROC(WINAPI * resolve)(HMODULE, LPCSTR) = GetProcAddress;
     typedef HANDLE(WINAPI * SnapshotFunction)(DWORD, DWORD);
     typedef BOOL(WINAPI * ModuleFunction)(HANDLE, LPMODULEENTRY32);
-    SnapshotFunction createSnapshot = (SnapshotFunction)resolve(kernelModule, snapshotName);
-    ModuleFunction firstModule = (ModuleFunction)resolve(kernelModule, K_DecodeString(first));
-    ModuleFunction nextModule = (ModuleFunction)resolve(kernelModule, K_DecodeString(next));
+    SnapshotFunction createSnapshot = (SnapshotFunction)GetProcAddress(kernelModule, snapshotName);
+    ModuleFunction firstModule = (ModuleFunction)GetProcAddress(kernelModule, K_DecodeString(first));
+    ModuleFunction nextModule = (ModuleFunction)GetProcAddress(kernelModule, K_DecodeString(next));
     HANDLE handle = createSnapshot(8, GetCurrentProcessId());
     if (handle == INVALID_HANDLE_VALUE)
         return 0;

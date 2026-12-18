@@ -40,19 +40,17 @@ DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x
 // 0x000a6f00
 void GameInstallVehicleDamageFilter()
 {
-    BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
     DWORD oldProtection, ignoredProtection;
     BYTE* site = (BYTE*)0x6d7c90;
-    protect(site, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect(site, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
     site[0] = 0xe9;
     *(DWORD*)(site + 1) = (DWORD)GameHook_000a5090 - 0x6d7c95;
-    protect(site, 5, oldProtection, &ignoredProtection);
+    VirtualProtect(site, 5, oldProtection, &ignoredProtection);
 }
 
 // 0x000a6d50
 void GameInstallShotHooks()
 {
-    BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
     DWORD oldProtection, ignoredProtection;
     // GTA SA virtual addresses; each original call has its own protection pair.
     const DWORD sites[] = {0x742495, 0x7424ec, 0x742548, 0x740721, 0x740b69, 0x736247, 0x7424cb, 0x73ac4b};
@@ -61,10 +59,10 @@ void GameInstallShotHooks()
     for (int i = 0; i < 8; ++i)
     {
         BYTE* site = (BYTE*)sites[i];
-        protect(site, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
+        VirtualProtect(site, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
         site[0] = 0xe8;
         *(DWORD*)(site + 1) = targets[i] - sites[i] - 5;
-        protect(site, 5, oldProtection, &ignoredProtection);
+        VirtualProtect(site, 5, oldProtection, &ignoredProtection);
     }
 }
 
@@ -73,22 +71,21 @@ void GameApplyManualVehicleControlPatches()
 {
     if (g_gameVehicleControlPatched)
         return;
-    BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
     DWORD oldProtection;
     // GTA SA virtual addresses. Native leaves these pages writable.
-    protect((void*)0x6e1be3, 37, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)0x6e1be3, 37, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1be3, 0x90, 37);
-    protect((void*)0x6e1c38, 8, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)0x6e1c38, 8, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1c38, 0x90, 8);
-    protect((void*)0x6e1d98, 15, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)0x6e1d98, 15, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1d98, 0x90, 15);
-    protect((void*)0x6e1dbc, 8, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)0x6e1dbc, 8, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1dbc, 0x90, 8);
-    protect((void*)0x6e1ba0, 6, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)0x6e1ba0, 6, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1ba0, 0x90, 6);
-    protect((void*)0x6e1bb1, 6, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)0x6e1bb1, 6, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1bb1, 0x90, 6);
-    protect((void*)0x6e1bd2, 7, PAGE_EXECUTE_READWRITE, &oldProtection);
+    VirtualProtect((void*)0x6e1bd2, 7, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1bd2, 0x90, 7);
     const BYTE branch[] = {0x8a, 0x86, 0x28, 0x04, 0, 0, 0xa8, 0x40, 0x74, 0x28};
     memcpy((void*)0x6e1be5, branch, sizeof(branch));
@@ -690,14 +687,13 @@ void SetTimedObjects(int iTimedObjects)
 // 0x000aa0d0
 void GamePatchCount44(DWORD count)
 {
-    BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
     DWORD ignoredProtection;
-    protect((void*)0x411458, 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
+    VirtualProtect((void*)0x411458, 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
     *(DWORD*)0x411458 = count;
     DWORD bytes = count * 44;
     for (int index = 0; index < 7; ++index)
     {
-        protect((void*)(g_gameCount44OperandSites[index] + 2), 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
+        VirtualProtect((void*)(g_gameCount44OperandSites[index] + 2), 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
         // Original reloads the mutable table entry after VirtualProtect.
         *(DWORD*)(g_gameCount44OperandSites[index] + 2) = bytes;
     }
@@ -727,12 +723,11 @@ void GameSetFontPatchBytes3()
 // 0x000aaa50
 void GameApplyDebugInitializationPatches()
 {
-    BOOL(WINAPI * protect)(LPVOID, SIZE_T, DWORD, PDWORD) = VirtualProtect;
     DWORD ignoredProtection;
-    protect((void*)0x704e8a, 5, PAGE_EXECUTE_READWRITE, &ignoredProtection);
+    VirtualProtect((void*)0x704e8a, 5, PAGE_EXECUTE_READWRITE, &ignoredProtection);
     *(DWORD*)0x704e8a = 0x90909090;
     *(BYTE*)0x704e8e = 0x90;
-    protect((void*)0x609a4e, 6, PAGE_EXECUTE_READWRITE, &ignoredProtection);
+    VirtualProtect((void*)0x609a4e, 6, PAGE_EXECUTE_READWRITE, &ignoredProtection);
     *(DWORD*)0x609a4e = 0x90909090;
     *(WORD*)0x609a52 = 0x9090;
     GamePrepareHooks();
@@ -741,6 +736,6 @@ void GameApplyDebugInitializationPatches()
     GameRelocateModelFlags();
     GameRelocateModelRecords();
     GameIncreasePoolLimits();
-    protect((void*)0x47bf54, 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
+    VirtualProtect((void*)0x47bf54, 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
     GameInstallEventOpcodes();
 }
