@@ -1051,9 +1051,7 @@ void GameUpdateMouse()
 // 0x000a0320
 void GameDisableMousePointers()
 {
-    *(DWORD*)0xb7340c = 0;
-    *(DWORD*)0xb73410 = 0;
-    *(DWORD*)0xb73414 = 0;
+    memset((void*)0xb7340c, 0, 12);
     UnFuck((void*)0x53f47a, 4);
     UnFuck((void*)0x53f49a, 4);
     UnFuck((void*)0x53f4b3, 4);
@@ -1231,13 +1229,13 @@ void GameWaitUnprotect(BYTE* address, SIZE_T size, BYTE expected)
 {
     DWORD oldProtect;
     VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &oldProtect);
-    if (*address != expected)
+    if (expected != *address)
     {
         do
         {
             Sleep(1);
         }
-        while (*address != expected);
+        while (expected != *address);
         VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &oldProtect);
     }
 }
