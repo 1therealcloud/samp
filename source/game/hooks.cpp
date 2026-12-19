@@ -3328,12 +3328,13 @@ BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
     g_hookDamagePlayerPool = players;
     if (!players)
         return FALSE;
-    if (!(*(BYTE**)(net->nativeState + 0x3d5))[0x22])
-        return FALSE;
-    BYTE team = players->GetLocalPlayer()->m_state.team;
-    if (team == 0xff)
-        return FALSE;
-    return net->pools->players->GetPlayer(id)->nativeState[0x19] == team ? TRUE : FALSE;
+    BYTE team = (*(BYTE**)(net->nativeState + 0x3d5))[0x22];
+    if (team) {
+        team = players->GetLocalPlayer()->m_state.team;
+        if (team != 0xff && net->pools->players->GetPlayer(id)->nativeState[0x19] == team)
+            return TRUE;
+    }
+    return FALSE;
 }
 
 // 0x000a5090
@@ -3349,30 +3350,39 @@ __declspec(naked) void GameHook_000a5090()
         mov eax,[esp+8]
         mov g_hookVehicleDamageWord,eax
         pushad
-        push g_hookVehicleDamageWord
-        push g_hookVehicleDamageAttacker
-        push g_hookVehicleDamageReceiver
-        call GameShouldBlockVehicleDamage
-        add esp,0ch
-        mov g_hookVehicleDamageBlocked,eax
-        popad
-        cmp g_hookVehicleDamageBlocked,0
-        je vehicle_damage_continue
-        xor eax,eax
-        ret 18h
-    vehicle_damage_continue:
-        cmp g_gameVersion,1
-        jne vehicle_damage_eu
-        push -1
-        mov eax,404cdch
-        jmp eax
-    vehicle_damage_eu:
-        push -1
-        mov eax,404ce3h
-        jmp eax
     }
     // clang-format on
+    g_hookVehicleDamageBlocked = GameShouldBlockVehicleDamage((void*)g_hookVehicleDamageReceiver, (void*)g_hookVehicleDamageAttacker, g_hookVehicleDamageWord);
+    // clang-format off
+    __asm popad
+    // clang-format on
+    if (g_hookVehicleDamageBlocked) {
+        // clang-format off
+        __asm {
+            xor eax,eax
+            ret 18h
+        }
+        // clang-format on
+    }
+    if (g_gameVersion == 1) {
+        // clang-format off
+        __asm {
+            push -1
+            mov eax,404cdch
+            jmp eax
+        }
+        // clang-format on
+    } else {
+        // clang-format off
+        __asm {
+            push -1
+            mov eax,404ce3h
+            jmp eax
+        }
+        // clang-format on
+    }
 }
+
 
 // 0x000a5170
 void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target, const CVector* collision, void** entity)
