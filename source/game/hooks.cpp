@@ -1606,40 +1606,6 @@ using KeyStuff::UpdateKeys;
 // Raw entry ABI: weapon ECX=ped; ped control ECX=this, [ESP+4]=ped;
 // vehicle ECX=vehicle. Vehicle control preserves PUSHAD registers.
 
-// 0x000b3f60
-BYTE __stdcall GameFindPlayerPedIndex(void* ped)
-{
-    for (BYTE player = 0; player != 210; ++player)
-        if (g_gamePlayerPeds[player] == ped)
-            return player;
-    return 0;
-}
-
-// 0x000b4410
-BOOL __stdcall GameIsTrainVehicle(void* vehicle)
-{
-    if (vehicle)
-    {
-        g_gameVehicleModel = *(short*)((BYTE*)vehicle + 0x22);
-        if (g_gameVehicleModel == 0x21a || g_gameVehicleModel == 0x23a || g_gameVehicleModel == 0x219 || g_gameVehicleModel == 0x239 || g_gameVehicleModel == 0x1c1)
-            return TRUE;
-    }
-    return FALSE;
-}
-
-// 0x000b4460
-BOOL __stdcall GameHasOccupiedLinkedVehicle(void* vehicle)
-{
-    if (!vehicle)
-        return FALSE;
-    BYTE* linked = *(BYTE**)((BYTE*)vehicle + 0x4c4);
-    if (!linked)
-        return FALSE;
-    g_gameLinkedVehicle = (DWORD)linked;
-    BYTE* driver = *(BYTE**)(linked + 0x460);
-    return driver && (*(DWORD*)(driver + 0x46c) & 0x100) ? TRUE : FALSE;
-}
-
 // 0x000a2ab0
 __declspec(naked) void GameHook_000a2ab0()
 {
@@ -1791,382 +1757,209 @@ __declspec(naked) void GameHook_000a2e70()
 {
     // clang-format off
     __asm {
-        mov dword ptr [g_hookControlVehicle],ecx
-        mov eax,dword ptr [ecx]
-        mov [g_hookVehicleVtable],eax
+        mov g_hookControlVehicle,ecx
+        mov eax,[ecx]
+        mov g_hookVehicleVtable,eax
         pushad
-        mov eax,[g_hookVehicleVtable]
-        cmp eax,0x871120
-        mov edi,0x871680
-        jnz branch_100a2e9e
-        mov dword ptr [g_hookVehicleProcess],0x6b1880
-        jmp branch_100a2f4a
-    branch_100a2e9e:
-        cmp eax,0x8721a0
-        jnz branch_100a2eb4
-        mov dword ptr [g_hookVehicleProcess],0x6f1770
-        jmp branch_100a2f4a
-    branch_100a2eb4:
-        cmp eax,0x871360
-        jnz branch_100a2eca
-        mov dword ptr [g_hookVehicleProcess],0x6b9250
-        jmp branch_100a2f4a
-    branch_100a2eca:
-        cmp eax,0x871948
-        jnz branch_100a2edd
-        mov dword ptr [g_hookVehicleProcess],0x6c9260
-        jmp branch_100a2f4a
-    branch_100a2edd:
-        cmp eax,edi
-        jnz branch_100a2eed
-        mov dword ptr [g_hookVehicleProcess],0x6c7050
-        jmp branch_100a2f4a
-    branch_100a2eed:
-        cmp eax,0x871528
-        jnz branch_100a2f00
-        mov dword ptr [g_hookVehicleProcess],0x6bfa30
-        jmp branch_100a2f4a
-    branch_100a2f00:
-        cmp eax,0x8717d8
-        jnz branch_100a2f13
-        mov dword ptr [g_hookVehicleProcess],0x6c8250
-        jmp branch_100a2f4a
-    branch_100a2f13:
-        cmp eax,0x871ae8
-        jnz branch_100a2f26
-        mov dword ptr [g_hookVehicleProcess],0x6cdcc0
-        jmp branch_100a2f4a
-    branch_100a2f26:
-        cmp eax,0x872370
-        jnz branch_100a2f39
-        mov dword ptr [g_hookVehicleProcess],0x6f86a0
-        jmp branch_100a2f4a
-    branch_100a2f39:
-        cmp eax,0x871c28
-        jnz branch_100a2f4a
-        mov dword ptr [g_hookVehicleProcess],0x6ced20
-    branch_100a2f4a:
-        mov al,ds:[0x00b7cd74]
-        mov ecx,dword ptr [g_hookControlVehicle]
-        mov [g_hookSavedPlayer],al
-        mov esi,dword ptr [ecx + 0x460]
-        xor ebx,ebx
-        cmp esi,ebx
-        jz branch_100a3331
-        cmp dword ptr [esi + 0x598],ebx
-        jnz branch_100a327a
-        call GameFindLocalPed
-        cmp esi,eax
-        jz branch_100a3274
-        cmp byte ptr [g_hookSavedPlayer],bl
-        jnz branch_100a3274
-        push esi
-        call GameFindPlayerPedIndex
-        mov [g_hookPlayerIndex],al
-        call UpdateKeys
-        movzx ecx,byte ptr [g_hookPlayerIndex]
-        push ecx
-        call ApplyPlayerKeys
-        mov edx,dword ptr [g_aimInternalCameraMode]
-        mov al,byte ptr [edx]
-        xor ecx,ecx
-        mov cl,byte ptr [g_hookPlayerIndex]
-        add esp,0x4
-        mov [g_hookSavedCameraMode],al
-        push ecx
-        call GetPlayerCameraMode
-        mov edx,dword ptr [g_aimInternalCameraMode]
-        mov byte ptr [edx],al
-        mov eax,[g_hookCameraModeWord]
-        mov cx,word ptr [eax]
-        xor edx,edx
-        mov dl,byte ptr [g_hookPlayerIndex]
-        mov word ptr [g_hookSavedCameraModeWord],cx
-        push edx
-        call GetPlayerCameraMode
-        mov ecx,dword ptr [g_hookCameraModeWord]
-        movzx ax,al
-        mov word ptr [ecx],ax
-        mov eax,[g_hookCameraModeWord]
-        cmp word ptr [eax],0x4
-        jnz branch_100a300a
-        mov word ptr [eax],bx
-    branch_100a300a:
-        call UpdateAim
-        movzx edx,byte ptr [g_hookPlayerIndex]
-        push edx
-        call ApplyPlayerAim
-        mov eax,[g_hookControlVehicle]
-        test byte ptr [eax + 0x428],0x10
-        jnz branch_100a3063
-        cmp dword ptr [g_hookVehicleVtable],edi
-        jnz branch_100a3036
-        or byte ptr [eax + 0x36],0x20
-    branch_100a3036:
-        call GetInternalKeys
-        mov [g_hookVehicleKeys],eax
-        mov word ptr [eax + 0x1c],bx
-        mov eax,[g_hookVehicleKeys]
-        mov word ptr [eax + 0x4c],bx
-        mov ecx,dword ptr [g_hookVehicleKeys]
-        mov word ptr [ecx + 0x20],bx
-        mov edx,dword ptr [g_hookVehicleKeys]
-        mov word ptr [edx + 0x50],bx
-        jmp branch_100a3067
-    branch_100a3063:
-        and byte ptr [eax + 0x36],0xdf
-    branch_100a3067:
-        mov eax,[g_hookControlVehicle]
-        mov ecx,dword ptr [eax + 0x648]
-        mov dword ptr [g_hookVehicleLean],ecx
-        mov edx,dword ptr [eax + 0x64c]
-        mov eax,[g_clientCrashPedContext]
-        mov dword ptr [g_hookVehicleLeanTarget],edx
-        mov byte ptr [eax],bl
-        mov ecx,dword ptr [g_hookControlVehicle]
-        mov edx,dword ptr [ecx + 0x460]
-        mov dword ptr [edx + 0x598],0x4
-        mov eax,[g_hookControlVehicle]
-        mov cl,byte ptr [eax + 0x36]
-        mov byte ptr [g_hookVehicleStatus],cl
-        mov byte ptr [eax + 0x36],0x1a
-        mov edx,dword ptr [g_hookControlVehicle]
-        lea ecx,[edx + 0x138]
-        mov edx,0x502280
-        call edx
-        mov al,[g_hookVehicleStatus]
-        mov edx,dword ptr [g_hookControlVehicle]
-        mov byte ptr [edx + 0x36],al
-        mov ecx,dword ptr [g_hookControlVehicle]
-        mov edx,dword ptr [ecx + 0x460]
-        mov dword ptr [edx + 0x598],ebx
-        mov al,[g_hookPlayerIndex]
-        mov ecx,dword ptr [g_clientCrashPedContext]
-        mov byte ptr [ecx],al
-        mov eax,[g_hookControlVehicle]
-        mov esi,dword ptr [eax + 0x14]
-        cmp esi,ebx
-        jz branch_100a3126
-        mov ecx,0x10
-        mov edi,offset g_hookSavedMatrix
-        rep movsd
-        mov edx,dword ptr [eax + 0x44]
-        mov dword ptr [g_hookSavedSpeed],edx
-        mov ecx,dword ptr [eax + 0x48]
-        mov dword ptr [g_hookSavedSpeed+4],ecx
-        mov edx,dword ptr [eax + 0x4c]
-        mov dword ptr [g_hookSavedSpeed+8],edx
-    branch_100a3126:
-        mov ecx,dword ptr [g_hookControlVehicle]
-        mov eax,[g_hookVehicleProcess]
-        call eax
-        mov eax,[g_hookControlVehicle]
-        cmp dword ptr [eax + 0x14],ebx
-        jz branch_100a3169
-        push eax
-        call GameIsVehicleInStreamingArea
-        test eax,eax
-        jnz branch_100a3169
-        mov eax,[g_hookControlVehicle]
-        push eax
-        call GameIsTrainVehicle
-        test eax,eax
-        jnz branch_100a3169
-        mov ecx,dword ptr [g_hookControlVehicle]
-        mov edx,dword ptr [ecx + 0x14]
-        mov eax,[g_hookSavedMatrix+56]
-        mov dword ptr [edx + 0x38],eax
-        jmp branch_100a3198
-    branch_100a3169:
-        mov edx,dword ptr [g_hookControlVehicle]
-        mov ecx,dword ptr [edx + 0x14]
-        cmp ecx,ebx
-        jz branch_100a31a7
-        mov eax,[g_hookVehicleProcess]
-        cmp eax,0x6f1770
-        jz branch_100a3190
-        cmp eax,0x6c9260
-        jz branch_100a3190
-        cmp eax,0x6c7050
-        jnz branch_100a31ac
-    branch_100a3190:
-        mov eax,[g_hookSavedMatrix+56]
-        mov dword ptr [ecx + 0x38],eax
-    branch_100a3198:
-        fld dword ptr [g_hookSavedSpeed+8]
-        mov ecx,dword ptr [g_hookControlVehicle]
-        fstp dword ptr [ecx + 0x4c]
-    branch_100a31a7:
-        mov eax,[g_hookVehicleProcess]
-    branch_100a31ac:
-        cmp eax,0x6bfa30
-        jz branch_100a31be
-        cmp eax,0x6b9250
-        jnz branch_100a323f
-    branch_100a31be:
-        mov eax,[g_hookControlVehicle]
-        mov edx,dword ptr [g_hookVehicleLean]
-        mov dword ptr [eax + 0x648],edx
-        fld dword ptr [g_hookVehicleLeanTarget]
-        mov ecx,dword ptr [g_hookControlVehicle]
-        fstp dword ptr [ecx + 0x64c]
-        mov ecx,dword ptr [g_hookControlVehicle]
-        fld dword ptr [ecx + 0x64c]
-        fcomp dword ptr [ecx + 0x648]
-        fld dword ptr [ecx + 0x64c]
-        fnstsw ax
-        test ah,0x41
-        jnz branch_100a3214
-        fsub dword ptr [ecx + 0x648]
-        fmul dword ptr [g_textDrawHalf]
-        fadd dword ptr [ecx + 0x648]
-        jmp branch_100a3239
-    branch_100a3214:
-        fcomp dword ptr [ecx + 0x648]
-        fnstsw ax
-        test ah,0x5
-        jp branch_100a323f
-        fld dword ptr [ecx + 0x648]
-        fsub dword ptr [ecx + 0x64c]
-        fmul dword ptr [g_textDrawHalf]
-        fsubr dword ptr [ecx + 0x648]
-    branch_100a3239:
-        fstp dword ptr [ecx + 0x648]
-    branch_100a323f:
-        mov edx,dword ptr [g_clientCrashPedContext]
-        mov byte ptr [edx],bl
-        call ApplyLocalKeys
-        mov al,[g_hookSavedCameraMode]
-        mov ecx,dword ptr [g_aimInternalCameraMode]
-        mov byte ptr [ecx],al
-        mov dx,word ptr [g_hookSavedCameraModeWord]
-        mov eax,[g_hookCameraModeWord]
-        mov word ptr [eax],dx
-        call ApplyLocalAim
-        popad
-        ret
-    branch_100a3274:
-        mov ecx,dword ptr [g_hookControlVehicle]
-    branch_100a327a:
-        cmp esi,ebx
-        jz branch_100a3331
-        cmp dword ptr [esi + 0x598],ebx
-        jnz branch_100a3331
-        call GameFindLocalPed
-        mov ecx,dword ptr [g_hookControlVehicle]
-        cmp dword ptr [ecx + 0x460],eax
-        jnz branch_100a3331
-        test byte ptr [ecx + 0x428],0x10
-        jnz branch_100a32f6
-        cmp dword ptr [g_hookVehicleVtable],edi
-        jnz branch_100a32ba
-        or byte ptr [ecx + 0x36],0x20
-    branch_100a32ba:
-        mov dword ptr [g_hookRestoreKeys],0x1
-        call UpdateKeys
-        call GetInternalKeys
-        mov [g_hookVehicleKeys],eax
-        mov word ptr [eax + 0x1c],bx
-        mov ecx,dword ptr [g_hookVehicleKeys]
-        mov word ptr [ecx + 0x4c],bx
-        mov edx,dword ptr [g_hookVehicleKeys]
-        mov word ptr [edx + 0x20],bx
-        mov eax,[g_hookVehicleKeys]
-        mov word ptr [eax + 0x50],bx
-        jmp branch_100a32fa
-    branch_100a32f6:
-        and byte ptr [ecx + 0x36],0xdf
-    branch_100a32fa:
-        mov edx,dword ptr [g_hookControlVehicle]
-        lea ecx,[edx + 0x138]
-        mov edx,0x502280
-        call edx
-        mov ecx,dword ptr [g_hookControlVehicle]
-        mov eax,[g_hookVehicleProcess]
-        call eax
-        cmp dword ptr [g_hookRestoreKeys],ebx
-        jz branch_100a332d
-        mov dword ptr [g_hookRestoreKeys],ebx
-        call ApplyLocalKeys
-    branch_100a332d:
-        popad
-        ret
-    branch_100a3331:
-        push ecx
-        call GameHasOccupiedLinkedVehicle
-        test eax,eax
-        jnz branch_100a335b
-        mov ecx,dword ptr [g_hookControlVehicle]
-        push ecx
-        call GameIsTrainVehicle
-        test eax,eax
-        jnz branch_100a335b
-        mov edx,dword ptr [g_hookControlVehicle]
-        push edx
-        call GameIsVehicleInStreamingArea
-        test eax,eax
-        jz branch_100a33ad
-    branch_100a335b:
-        mov eax,[g_hookControlVehicle]
-        mov esi,dword ptr [eax + 0x14]
-        cmp esi,ebx
-        jz branch_100a338d
-        mov ecx,0x10
-        mov edi,offset g_hookSavedMatrix
-        rep movsd
-        mov ecx,dword ptr [eax + 0x44]
-        mov dword ptr [g_hookSavedSpeed],ecx
-        mov edx,dword ptr [eax + 0x48]
-        mov dword ptr [g_hookSavedSpeed+4],edx
-        mov eax,dword ptr [eax + 0x4c]
-        mov [g_hookSavedSpeed+8],eax
-    branch_100a338d:
-        mov edx,dword ptr [g_hookControlVehicle]
-        lea ecx,[edx + 0x138]
-        mov edx,0x502280
-        call edx
-        mov ecx,dword ptr [g_hookControlVehicle]
-        mov eax,[g_hookVehicleProcess]
-        call eax
-    branch_100a33ad:
+    }
+    // clang-format on
+    if (g_hookVehicleVtable == 0x871120)
+        g_hookVehicleProcess = 0x6b1880;
+    else if (g_hookVehicleVtable == 0x8721a0)
+        g_hookVehicleProcess = 0x6f1770;
+    else if (g_hookVehicleVtable == 0x871360)
+        g_hookVehicleProcess = 0x6b9250;
+    else if (g_hookVehicleVtable == 0x871948)
+        g_hookVehicleProcess = 0x6c9260;
+    else if (g_hookVehicleVtable == 0x871680)
+        g_hookVehicleProcess = 0x6c7050;
+    else if (g_hookVehicleVtable == 0x871528)
+        g_hookVehicleProcess = 0x6bfa30;
+    else if (g_hookVehicleVtable == 0x8717d8)
+        g_hookVehicleProcess = 0x6c8250;
+    else if (g_hookVehicleVtable == 0x871ae8)
+        g_hookVehicleProcess = 0x6cdcc0;
+    else if (g_hookVehicleVtable == 0x872370)
+        g_hookVehicleProcess = 0x6f86a0;
+    else if (g_hookVehicleVtable == 0x871c28)
+        g_hookVehicleProcess = 0x6ced20;
+
+    g_hookSavedPlayer = *(BYTE*)0xb7cd74;
+
+    if (*(BYTE**)(g_hookControlVehicle + 0x460) && !*(DWORD*)(*(BYTE**)(g_hookControlVehicle + 0x460) + 0x598) &&
+        *(void**)(g_hookControlVehicle + 0x460) != GameFindLocalPed() && !g_hookSavedPlayer)
+    {
+        // remote driver: run the vehicle with the driver's keys, camera and aim
+        g_hookPlayerIndex = GameFindPlayerPedIndex(*(void**)(g_hookControlVehicle + 0x460));
+        UpdateKeys();
+        ApplyPlayerKeys(g_hookPlayerIndex);
+        g_hookSavedCameraMode = *g_aimInternalCameraMode;
+        *g_aimInternalCameraMode = GetPlayerCameraMode(g_hookPlayerIndex);
+        g_hookSavedCameraModeWord = *g_hookCameraModeWord;
+        *g_hookCameraModeWord = GetPlayerCameraMode(g_hookPlayerIndex);
+        if (*g_hookCameraModeWord == 4)
+            *g_hookCameraModeWord = 0;
+        UpdateAim();
+        ApplyPlayerAim(g_hookPlayerIndex);
+        if (!(*(BYTE*)(g_hookControlVehicle + 0x428) & 0x10))
+        {
+            if (g_hookVehicleVtable == 0x871680)
+                *(BYTE*)(g_hookControlVehicle + 0x36) |= 0x20;
+            g_hookVehicleKeys = (DWORD)GetInternalKeys();
+            *(WORD*)(g_hookVehicleKeys + 0x1c) = 0;
+            *(WORD*)(g_hookVehicleKeys + 0x4c) = 0;
+            *(WORD*)(g_hookVehicleKeys + 0x20) = 0;
+            *(WORD*)(g_hookVehicleKeys + 0x50) = 0;
+        }
+        else
+        {
+            *(BYTE*)(g_hookControlVehicle + 0x36) &= 0xdf;
+        }
+        g_hookVehicleLean = *(DWORD*)(g_hookControlVehicle + 0x648);
+        g_hookVehicleLeanTarget = *(DWORD*)(g_hookControlVehicle + 0x64c);
+        *g_clientCrashPedContext = 0;
+        *(DWORD*)(*(BYTE**)(g_hookControlVehicle + 0x460) + 0x598) = 4;
+        g_hookVehicleStatus = *(BYTE*)(g_hookControlVehicle + 0x36);
+        *(BYTE*)(g_hookControlVehicle + 0x36) = 0x1a;
+        // clang-format off
+        __asm {
+            mov edx,g_hookControlVehicle
+            lea ecx,[edx+0x138]
+            mov edx,0x502280
+            call edx
+        }
+        // clang-format on
+        *(BYTE*)(g_hookControlVehicle + 0x36) = g_hookVehicleStatus;
+        *(DWORD*)(*(BYTE**)(g_hookControlVehicle + 0x460) + 0x598) = 0;
+        *g_clientCrashPedContext = g_hookPlayerIndex;
+        if (*(DWORD**)(g_hookControlVehicle + 0x14))
+        {
+            memcpy(g_hookSavedMatrix, *(DWORD**)(g_hookControlVehicle + 0x14), sizeof(g_hookSavedMatrix));
+            g_hookSavedSpeed[0] = *(DWORD*)(g_hookControlVehicle + 0x44);
+            g_hookSavedSpeed[1] = *(DWORD*)(g_hookControlVehicle + 0x48);
+            g_hookSavedSpeed[2] = *(DWORD*)(g_hookControlVehicle + 0x4c);
+        }
+        // clang-format off
+        __asm {
+            mov ecx,g_hookControlVehicle
+            mov eax,g_hookVehicleProcess
+            call eax
+        }
+        // clang-format on
+        if (*(DWORD**)(g_hookControlVehicle + 0x14) && !GameIsVehicleInStreamingArea((void*)g_hookControlVehicle) && !GameIsTrainVehicle((void*)g_hookControlVehicle))
+        {
+            (*(DWORD**)(g_hookControlVehicle + 0x14))[14] = g_hookSavedMatrix[14];
+            *(float*)(g_hookControlVehicle + 0x4c) = *(float*)&g_hookSavedSpeed[2];
+        }
+        else if (*(DWORD**)(g_hookControlVehicle + 0x14) &&
+                 (g_hookVehicleProcess == 0x6f1770 || g_hookVehicleProcess == 0x6c9260 || g_hookVehicleProcess == 0x6c7050))
+        {
+            (*(DWORD**)(g_hookControlVehicle + 0x14))[14] = g_hookSavedMatrix[14];
+            *(float*)(g_hookControlVehicle + 0x4c) = *(float*)&g_hookSavedSpeed[2];
+        }
+        if (g_hookVehicleProcess == 0x6bfa30 || g_hookVehicleProcess == 0x6b9250)
+        {
+            *(DWORD*)(g_hookControlVehicle + 0x648) = g_hookVehicleLean;
+            *(float*)(g_hookControlVehicle + 0x64c) = *(float*)&g_hookVehicleLeanTarget;
+            float* lean = (float*)(g_hookControlVehicle + 0x648);
+            if (lean[1] > lean[0])
+                lean[0] = (lean[1] - lean[0]) * g_textDrawHalf + lean[0];
+            else if (lean[1] < lean[0])
+                lean[0] = lean[0] - (lean[0] - lean[1]) * g_textDrawHalf;
+        }
+        *g_clientCrashPedContext = 0;
+        ApplyLocalKeys();
+        *g_aimInternalCameraMode = g_hookSavedCameraMode;
+        *g_hookCameraModeWord = g_hookSavedCameraModeWord;
+        ApplyLocalAim();
+        // clang-format off
+        __asm {
+            popad
+            ret
+        }
+        // clang-format on
+    }
+    else if (*(BYTE**)(g_hookControlVehicle + 0x460) && !*(DWORD*)(*(BYTE**)(g_hookControlVehicle + 0x460) + 0x598) &&
+             *(void**)(g_hookControlVehicle + 0x460) == GameFindLocalPed())
+    {
+        // local driver
+        if (!(*(BYTE*)(g_hookControlVehicle + 0x428) & 0x10))
+        {
+            if (g_hookVehicleVtable == 0x871680)
+                *(BYTE*)(g_hookControlVehicle + 0x36) |= 0x20;
+            g_hookRestoreKeys = 1;
+            UpdateKeys();
+            g_hookVehicleKeys = (DWORD)GetInternalKeys();
+            *(WORD*)(g_hookVehicleKeys + 0x1c) = 0;
+            *(WORD*)(g_hookVehicleKeys + 0x4c) = 0;
+            *(WORD*)(g_hookVehicleKeys + 0x20) = 0;
+            *(WORD*)(g_hookVehicleKeys + 0x50) = 0;
+        }
+        else
+        {
+            *(BYTE*)(g_hookControlVehicle + 0x36) &= 0xdf;
+        }
+        // clang-format off
+        __asm {
+            mov edx,g_hookControlVehicle
+            lea ecx,[edx+0x138]
+            mov edx,0x502280
+            call edx
+            mov ecx,g_hookControlVehicle
+            mov eax,g_hookVehicleProcess
+            call eax
+        }
+        // clang-format on
+        if (g_hookRestoreKeys)
+        {
+            g_hookRestoreKeys = 0;
+            ApplyLocalKeys();
+        }
+        // clang-format off
+        __asm {
+            popad
+            ret
+        }
+        // clang-format on
+    }
+    else
+    {
+        if (GameHasOccupiedLinkedVehicle((void*)g_hookControlVehicle) || GameIsTrainVehicle((void*)g_hookControlVehicle) ||
+            GameIsVehicleInStreamingArea((void*)g_hookControlVehicle))
+        {
+            if (*(DWORD**)(g_hookControlVehicle + 0x14))
+            {
+                memcpy(g_hookSavedMatrix, *(DWORD**)(g_hookControlVehicle + 0x14), sizeof(g_hookSavedMatrix));
+                g_hookSavedSpeed[0] = *(DWORD*)(g_hookControlVehicle + 0x44);
+                g_hookSavedSpeed[1] = *(DWORD*)(g_hookControlVehicle + 0x48);
+                g_hookSavedSpeed[2] = *(DWORD*)(g_hookControlVehicle + 0x4c);
+            }
+            // clang-format off
+            __asm {
+                mov edx,g_hookControlVehicle
+                lea ecx,[edx+0x138]
+                mov edx,0x502280
+                call edx
+                mov ecx,g_hookControlVehicle
+                mov eax,g_hookVehicleProcess
+                call eax
+            }
+            // clang-format on
+        }
+        // clang-format off
+        __asm {
+            popad
+            ret
+        }
+        // clang-format on
+    }
+    // clang-format off
+    __asm {
         popad
         ret
     }
     // clang-format on
 }
-// 0x000b6490
-BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
-{
-    g_gameLocalPedMatrix = *(DWORD*)(*(DWORD*)0xb7cd98 + 0x14);
-    g_gameVehicleMatrix = *(DWORD*)((BYTE*)vehicle + 0x14);
-    if (g_gameLocalPedMatrix && g_gameVehicleMatrix)
-    {
-        float* local = (float*)(g_gameLocalPedMatrix + 0x30);
-        float* position = (float*)(g_gameVehicleMatrix + 0x30);
-        float y1 = position[1], x1 = position[0], y2 = local[1], x2 = local[0];
-        g_gameVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
-        if (g_gameVehicleDistanceSquared <= g_gameStreamingDistanceSquared)
-        {
-            float* target = position;
-            BYTE visible = 0;
-            // clang-format off
-            __asm {
-                push 0
-                push target
-                mov edx, 0x410ce0
-                call edx
-                mov visible, al
-                pop edx
-                pop edx
-            }
-            // clang-format on
-            if (visible)
-                return TRUE;
-        }
-    }
-    return FALSE;
-}
-
 // Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a5870
 __declspec(naked) void GameHook_000a5870()

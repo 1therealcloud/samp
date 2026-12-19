@@ -3,6 +3,7 @@
 #include "game/custommodels.h"
 #include "game/debug.h"
 #include "game/game.h"
+#include "game/hooks.h"
 #include "game/modelfile.h"
 #include "game/playerped.h"
 #include "game/quaternion.h"
@@ -2453,4 +2454,71 @@ void __stdcall GameAssignPlayerPed(BYTE player, void* ped)
 {
     g_gamePlayerPeds[player] = ped;
     memset(g_gamePlayerControllerState[player], 0, 16);
+}
+
+// 0x000b3f60
+BYTE __stdcall GameFindPlayerPedIndex(void* ped)
+{
+    for (BYTE player = 0; player != 210; ++player)
+        if (g_gamePlayerPeds[player] == ped)
+            return player;
+    return 0;
+}
+
+// 0x000b4410
+BOOL __stdcall GameIsTrainVehicle(void* vehicle)
+{
+    if (vehicle)
+    {
+        g_gameVehicleModel = *(short*)((BYTE*)vehicle + 0x22);
+        if (g_gameVehicleModel == 0x21a || g_gameVehicleModel == 0x23a || g_gameVehicleModel == 0x219 || g_gameVehicleModel == 0x239 || g_gameVehicleModel == 0x1c1)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+// 0x000b4460
+BOOL __stdcall GameHasOccupiedLinkedVehicle(void* vehicle)
+{
+    if (!vehicle)
+        return FALSE;
+    BYTE* linked = *(BYTE**)((BYTE*)vehicle + 0x4c4);
+    if (!linked)
+        return FALSE;
+    g_gameLinkedVehicle = (DWORD)linked;
+    BYTE* driver = *(BYTE**)(linked + 0x460);
+    return driver && (*(DWORD*)(driver + 0x46c) & 0x100) ? TRUE : FALSE;
+}
+
+// 0x000b6490
+BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
+{
+    g_gameLocalPedMatrix = *(DWORD*)(*(DWORD*)0xb7cd98 + 0x14);
+    g_gameVehicleMatrix = *(DWORD*)((BYTE*)vehicle + 0x14);
+    if (g_gameLocalPedMatrix && g_gameVehicleMatrix)
+    {
+        float* local = (float*)(g_gameLocalPedMatrix + 0x30);
+        float* position = (float*)(g_gameVehicleMatrix + 0x30);
+        float y1 = position[1], x1 = position[0], y2 = local[1], x2 = local[0];
+        g_gameVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+        if (g_gameVehicleDistanceSquared <= g_gameStreamingDistanceSquared)
+        {
+            float* target = position;
+            BYTE visible = 0;
+            // clang-format off
+            __asm {
+                push 0
+                push target
+                mov edx, 0x410ce0
+                call edx
+                mov visible, al
+                pop edx
+                pop edx
+            }
+            // clang-format on
+            if (visible)
+                return TRUE;
+        }
+    }
+    return FALSE;
 }
