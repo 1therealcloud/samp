@@ -245,98 +245,95 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
 {
     list->RemoveAllItems();
     list->columnCount = 0;
-    // Observed adjacency: the native extra-column width access aliases the
-    // first DWORD of the129-byte cell buffer. No broader stack layout is claimed.
-    struct TableScratch
-    {
-        int widths[4];
-        char cell[129];
-        BYTE padding[7];
-        char line[256];
-    } scratch;
-    STATIC_ASSERT(offsetof(TableScratch, cell) == 16);
-    STATIC_ASSERT(offsetof(TableScratch, line) == 0x98);
-    memset(scratch.widths, 0, sizeof(scratch.widths));
-    memset(scratch.line, 0, sizeof(scratch.line));
-    int totalHeight = 0;
     const char* cursor = value;
-    const char* next = CopyLine(value, scratch.line, 256);
-    if ((BYTE)header)
-        cursor = next;
-    if (!strlen(scratch.line))
-        return -1;
     int columns = 0;
-    const char* column = scratch.line;
-    do
+    int totalHeight = 0;
+    int widths[4];
+    widths[3] = 0;
+    widths[0] = 0;
+    widths[1] = 0;
+    widths[2] = 0;
+    char line[MAX_PATH];
+    memset(line, 0, 256);
+    char cell[129];
+    if ((BYTE)header)
+        cursor = CopyLine(value, line, 256);
+    else
+        CopyLine(value, line, 256);
+    if (strlen(line))
     {
-        if (columns >= 4)
-            break;
-        memset(scratch.cell, 0, sizeof(scratch.cell));
-        column = CopyColumn(column, scratch.cell, 128);
-        memset(columnTitles[columns], 0, 129);
-        if ((BYTE)header)
+        const char* column = line;
+        do
         {
-            strncpy(columnTitles[columns], scratch.cell, 128);
-            int measured = GetTextWidth(scratch.cell);
-            if (measured > scratch.widths[columns])
-                scratch.widths[columns] = measured;
-        }
-        ++columns;
-    }
-    while (column);
-    columnCount = columns;
-    list->columnCount = columns - 1;
-    int row = 0;
-    while (cursor && *cursor)
-    {
-        memset(scratch.line, 0, sizeof(scratch.line));
-        cursor = CopyLine(cursor, scratch.line, 256);
-        bool added = false;
-        if (strlen(scratch.line))
-        {
-            int col = 0;
-            column = scratch.line;
-            do
+            if (columns >= 4)
+                break;
+            memset(cell, 0, sizeof(cell));
+            column = CopyColumn(column, cell, 128);
+            memset(columnTitles[columns], 0, 129);
+            if ((BYTE)header)
             {
-                if (col > columnCount)
-                    break;
-                memset(scratch.cell, 0, sizeof(scratch.cell));
-                column = CopyColumn(column, scratch.cell, 128);
-                int measured = GetTextWidth(scratch.cell);
-                int* width = (int*)((BYTE*)&scratch + col * 4);
-                if (measured > *width)
-                    *width = measured;
-                if (col == 0)
-                {
-                    list->AddItem(scratch.cell, (void*)row, -1);
-                    added = true;
-                    totalHeight += GetFontHeight();
-                }
-                else
-                    list->SetSubItemText(row, col - 1, scratch.cell);
-                ++col;
+                strncpy(columnTitles[columns], cell, 128);
+                int measured = GetTextWidth(cell);
+                if (measured > widths[columns])
+                    widths[columns] = measured;
             }
-            while (column);
+            ++columns;
         }
-        if (added)
-            ++row;
-        if (!cursor)
-            break;
-        if (*cursor == '\n')
-            ++cursor;
+        while (column);
+        columnCount = columns;
+        list->columnCount = columns - 1;
+        int row = 0;
+        while (cursor && *cursor)
+        {
+            memset(line, 0, 256);
+            cursor = CopyLine(cursor, line, 256);
+            bool added = false;
+            if (strlen(line))
+            {
+                int col = 0;
+                column = line;
+                do
+                {
+                    if (col > columnCount)
+                        break;
+                    memset(cell, 0, sizeof(cell));
+                    column = CopyColumn(column, cell, 128);
+                    int measured = GetTextWidth(cell);
+                    if (measured > widths[col])
+                        widths[col] = measured;
+                    if (col == 0)
+                    {
+                        list->AddItem(cell, (void*)row, -1);
+                        added = true;
+                        totalHeight += GetFontHeight();
+                    }
+                    else
+                        list->SetSubItemText(row, col - 1, cell);
+                    ++col;
+                }
+                while (column);
+            }
+            if (added)
+                ++row;
+            if (!cursor)
+                break;
+            if (*cursor == '\n')
+                ++cursor;
+        }
+        list->columnWidths[0] = widths[0] + 20;
+        columnWidths[0] = widths[0] + 20;
+        list->columnWidths[1] = widths[1] + 20;
+        columnWidths[1] = widths[1] + 20;
+        list->columnWidths[2] = widths[2] + 20;
+        columnWidths[2] = widths[2] + 20;
+        if (size)
+        {
+            size->cx = widths[0] + widths[1] + widths[2] + widths[3] + 80;
+            size->cy = totalHeight;
+        }
+        return 1;
     }
-    list->columnWidths[0] = scratch.widths[0] + 20;
-    columnWidths[0] = scratch.widths[0] + 20;
-    list->columnWidths[1] = scratch.widths[1] + 20;
-    columnWidths[1] = scratch.widths[1] + 20;
-    list->columnWidths[2] = scratch.widths[2] + 20;
-    columnWidths[2] = scratch.widths[2] + 20;
-    if (size)
-    {
-        size->cx = scratch.widths[0] + scratch.widths[1] + scratch.widths[2] + scratch.widths[3] + 80;
-        size->cy = totalHeight;
-    }
-    return 1;
+    return -1;
 }
 
 // 0x0006fa50
