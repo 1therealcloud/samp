@@ -3124,62 +3124,21 @@ __declspec(naked) void GameHook_000a46b0()
         mov edx, 0x5647f0
         call edx
         pushad
-        mov esi, dword ptr [g_pNetGame]
-        test esi, esi
-        je hook_a46b0_a4768
-        mov eax, dword ptr [esi + 0x3de]
-        mov eax, dword ptr [eax + 8]
-        test eax, eax
-        je hook_a46b0_a46e1
-        mov ecx, dword ptr [eax + 0x1e]
-        call CLocalPlayer::ApplySurfingPhysics
-        mov esi, dword ptr [g_pNetGame]
-    hook_a46b0_a46e1:
-        test esi, esi
-        je hook_a46b0_a4768
-        mov ecx, dword ptr [esi + 0x3de]
-        mov eax, dword ptr [ecx + 8]
-        test eax, eax
-        je hook_a46b0_a4768
-        xor edx, edx
-        mov dword ptr [g_hookSurfingIndex], edx
-        mov edi, edi
-    hook_a46b0_a4700:
-        cmp dx, 0x3ec
-        jae hook_a46b0_a4759
-        mov eax, dword ptr [esi + 0x3de]
-        mov ecx, dword ptr [eax + 8]
-        movzx eax, dx
-        shl eax, 2
-        mov edi, dword ptr [eax + ecx + 0xfd6]
-        test edi, edi
-        je hook_a46b0_a4759
-        mov eax, dword ptr [eax + ecx + 0x26]
-        test eax, eax
-        je hook_a46b0_a472e
-        mov ecx, dword ptr [eax + 8]
-        jmp hook_a46b0_a4730
-    hook_a46b0_a472e:
-        xor ecx, ecx
-    hook_a46b0_a4730:
-        test ecx, ecx
-        mov dword ptr [g_hookSurfingRemote], ecx
-        je hook_a46b0_a4759
-        mov eax, dword ptr [ecx + 4]
-        test eax, eax
-        je hook_a46b0_a4759
-        mov al, byte ptr [ecx + 0x1a]
-        test al, al
-        je hook_a46b0_a4759
-        call CRemotePlayer::ApplySurfingMatrix
-        mov esi, dword ptr [g_pNetGame]
-        mov edx, dword ptr [g_hookSurfingIndex]
-    hook_a46b0_a4759:
-        inc edx
-        cmp edx, 0x3ec
-        mov dword ptr [g_hookSurfingIndex], edx
-        jne hook_a46b0_a4700
-    hook_a46b0_a4768:
+    }
+    // clang-format on
+    if (g_pNetGame && ((CNetGame*)g_pNetGame)->GetPlayerPool())
+        ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
+    if (g_pNetGame && ((CNetGame*)g_pNetGame)->GetPlayerPool()) {
+        for (g_hookSurfingIndex = 0; g_hookSurfingIndex != 1004; g_hookSurfingIndex++) {
+            if (((CNetGame*)g_pNetGame)->GetPlayerPool()->IsConnected((WORD)g_hookSurfingIndex)) {
+                g_hookSurfingRemote = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer((WORD)g_hookSurfingIndex);
+                if (g_hookSurfingRemote && g_hookSurfingRemote->m_state.ped && g_hookSurfingRemote->m_state.playerState)
+                    g_hookSurfingRemote->ApplySurfingMatrix();
+            }
+        }
+    }
+    // clang-format off
+    __asm {
         popad
         ret
     }
