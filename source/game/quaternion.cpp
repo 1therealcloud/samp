@@ -51,11 +51,15 @@ void GameQuaternionFromMatrix(const CMatrix* matrix, GameQuaternion* out)
 void GameQuaternionNormalize(GameQuaternion* quaternion)
 {
     D3DXQUATERNION input, output;
-    memcpy(&input.x, &quaternion->x, 12);
-    memcpy(&input.w, &quaternion->w, 4);
+    input.w = quaternion->w;
+    input.x = quaternion->x;
+    input.y = quaternion->y;
+    input.z = quaternion->z;
     D3DXQuaternionNormalize(&output, &input);
-    memcpy(&quaternion->w, &output.w, 4);
-    memcpy(&quaternion->x, &output.x, 12);
+    quaternion->w = output.w;
+    quaternion->x = output.x;
+    quaternion->y = output.y;
+    quaternion->z = output.z;
 }
 
 // The original keeps sx, sz, xz and xy in x87 registers but spills other
@@ -186,19 +190,19 @@ extern "C" void __cdecl _CIasin();
 void GameQuaternionSlerp(GameQuaternion* out, const GameQuaternion* from, const GameQuaternion* to, float amount)
 {
     D3DXQUATERNION first, second, result;
-    memcpy(&first.w, &from->w, 4);
-    memcpy(&first.x, &from->x, 12);
-    memcpy(&second.w, &to->w, 4);
-    memcpy(&second.x, &to->x, 12);
+    first.w = from->w;
+    first.x = from->x;
+    first.y = from->y;
+    first.z = from->z;
+    second.w = to->w;
+    second.x = to->x;
+    second.y = to->y;
+    second.z = to->z;
     D3DXQuaternionSlerp(&result, &first, &second, amount);
-    // clang-format off
-    __asm {
-        mov eax,out
-        fld result.w
-        fstp dword ptr [eax]
-    }
-    // clang-format on
-    memcpy(&out->x, &result.x, 12);
+    out->w = result.w;
+    out->x = result.x;
+    out->y = result.y;
+    out->z = result.z;
 }
 
 // Euler inputs are radians. Native FSIN/FCOS and mixed float/x87 intermediates
