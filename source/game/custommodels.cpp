@@ -1314,8 +1314,8 @@ DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length)
 // 0x000628e0
 DWORD __cdecl CustomModelFileCrc(const char* filename)
 {
-    FILE* file = fopen(filename, g_customDownloadReadMode);
     DWORD crc = 0;
+    FILE* file = fopen(filename, g_customDownloadReadMode);
     if (!file)
         return crc;
     BYTE data[1024];
