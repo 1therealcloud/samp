@@ -93,7 +93,7 @@ public:
     // 0x000128d0
     CObject* Find(void* backend);
     // 0x00012910
-    WORD GetId(void* backend);
+    int GetId(void* backend);
     // 0x00002e10 (out-of-line copy where it is not inlined)
     CEntity* Get(WORD id)
     {

@@ -97,12 +97,12 @@ CObject* CObjectPool::Find(void* backend)
 }
 
 // 0x00012910
-WORD CObjectPool::GetId(void* backend)
+int CObjectPool::GetId(void* backend)
 {
     int largest = largestId;
     for (int i = 1; i <= largest; ++i)
         if (objects[i] && backend == objects[i]->m_pGameEntity)
-            return (WORD)i;
+            return i;
     return 0xffff;
 }
 
