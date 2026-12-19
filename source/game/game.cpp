@@ -1475,7 +1475,9 @@ DWORD __cdecl GameQueryModelVirtual2c(int model)
     DWORD result = 0;
     void* info;
     DWORD vtable;
-    if (!g_pGame || !GameGetModelInfo(model))
+    if (!g_pGame)
+        return 0;
+    if (!GameGetModelInfo(model))
         return 0;
     info = GameGetModelInfo(model);
     if (!info)
@@ -1544,43 +1546,44 @@ DWORD __cdecl GameReadPedModelTable24(int model)
 // 0x000b5ef0
 float __cdecl GameSetModelCollisionRadius(int model, float radius)
 {
-    if (GameGetModelInfo(model))
-    {
-        void* info = GameGetModelInfo(model);
-        BYTE* collision = 0;
-        // clang-format off
-        __asm {
-            mov eax, info
-            mov edx, [eax+0x14]
-            mov collision, edx
-        }
-        // clang-format on
-        if (collision)
-        {
-            *(float*)(collision + 0x24) = radius;
-            return radius;
-        }
+    if (!GameGetModelInfo(model))
+        return g_objectScaleLowerBound;
+    void* info = GameGetModelInfo(model);
+    BYTE* collision = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x14]
+        mov collision, edx
     }
-    return g_objectScaleLowerBound;
+    // clang-format on
+    if (!collision)
+        return g_objectScaleLowerBound;
+    *(float*)(collision + 0x24) = radius;
+    return radius;
 }
 
 // Publish one raw DWORD at a time, preserving alias order and NaN payload bits.
 // 0x000b5f50
 BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
 {
-    if (GameGetModelInfo(model))
-    {
-        BYTE* info = (BYTE*)GameGetModelInfo(model);
-        BYTE* collision = *(BYTE**)(info + 0x14);
-        if (collision)
-        {
-            *(DWORD*)&centre->x = *(DWORD*)(collision + 0x18);
-            *(DWORD*)&centre->y = *(DWORD*)(collision + 0x1c);
-            *(DWORD*)&centre->z = *(DWORD*)(collision + 0x20);
-            return TRUE;
-        }
+    if (!GameGetModelInfo(model))
+        return FALSE;
+    void* info = GameGetModelInfo(model);
+    BYTE* collision = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x14]
+        mov collision, edx
     }
-    return FALSE;
+    // clang-format on
+    if (!collision)
+        return FALSE;
+    *(DWORD*)&centre->x = *(DWORD*)(collision + 0x18);
+    *(DWORD*)&centre->y = *(DWORD*)(collision + 0x1c);
+    *(DWORD*)&centre->z = *(DWORD*)(collision + 0x20);
+    return TRUE;
 }
 
 // Native exposes only AL; no meaning is assigned to individual flag bits.
