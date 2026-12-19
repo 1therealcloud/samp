@@ -28,18 +28,23 @@ void GameQuaternionToMatrixComponents(const GameQuaternion* quaternion, CMatrix*
 void GameQuaternionFromMatrix(const CMatrix* matrix, GameQuaternion* out)
 {
     D3DXQUATERNION quaternion;
-    // GTA SA virtual addresses: USA 7EB5C0; all other version values use EU 7EB600.
+    D3DXQUATERNION* result = &quaternion;
+    // GTA SA virtual addresses: USA 7EB5C0; all other version values use EU 7EB600
     DWORD target = g_gameVersion == 1 ? 0x7eb5c0 : 0x7eb600;
-    ((void(__cdecl*)(D3DXQUATERNION*, const CMatrix*))target)(&quaternion, matrix);
     // clang-format off
-    // Native w publication is an x87 float load/store; xyz are raw DWORD copies.
     __asm {
-        mov eax,out
-        fld quaternion.w
-        fstp dword ptr [eax]
+        push matrix
+        push result
+        mov eax, target
+        call eax
+        pop edx
+        pop edx
     }
     // clang-format on
-    memcpy(&out->x, &quaternion.x, 12);
+    out->w = quaternion.w;
+    out->x = quaternion.x;
+    out->y = quaternion.y;
+    out->z = quaternion.z;
 }
 
 // 0x000b5040

@@ -1384,12 +1384,25 @@ DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius)
     DWORD sphere[4];
     memcpy(sphere, centre, 12);
     memcpy(sphere + 3, &radius, 4);
-    // GTA SA virtual address: current RenderWare camera pointer.
+    DWORD* spherePointer = sphere;
+    DWORD result = 0;
+    // GTA SA virtual address: current RenderWare camera pointer
     void* camera = *(void**)0xc1703c;
     if (!camera)
         return 0;
     DWORD target = g_gameVersion == 1 ? 0x7ee2d0 : 0x7ee310;
-    return ((DWORD(__cdecl*)(void*, const void*))target)(camera, sphere);
+    // clang-format off
+    __asm {
+        push spherePointer
+        push camera
+        mov edx, target
+        call edx
+        pop edx
+        pop edx
+        mov result, eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1170
