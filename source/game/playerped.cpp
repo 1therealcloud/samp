@@ -818,8 +818,11 @@ void CPed::EnableJetpack()
         *g_clientCrashPedContext = m_nPlayerNumber;
         CMatrix* matrix = *(CMatrix**)((BYTE*)m_pGamePed + 0x14);
         Teleport(matrix->position.x, matrix->position.y, matrix->position.z);
+        // clang-format off
         // GTA SA virtual address: 0x00439600, no stack arguments.
-        ((void(__cdecl*)())0x439600)();
+        __asm mov eax, 0x439600
+        __asm call eax
+        // clang-format on
         *g_clientCrashPedContext = 0;
     }
 }
@@ -1162,25 +1165,25 @@ void CPed::SetModelIndex(int model)
 // 0x000ace50
 void CPed::ApplyAnimation(const char* name, const char* library, float speed, DWORD loop, DWORD lockX, DWORD lockY, DWORD freeze, int time)
 {
-    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
+    BOOL loaded = FALSE;
+    int wait = 0;
+    if (!m_pGamePed)
         return;
-    if (_stricmp(library, g_pedBlockedAnimationLibrary) == 0)
+    if (!GamePoolPedGetAt(m_nHandle))
+        return;
+    if (!_stricmp(library, g_pedBlockedAnimationLibrary))
         return;
     if (!g_pGame->IsAnimationLoaded(library))
     {
         g_pGame->RequestAnimation(library);
-        if (!g_pGame->IsAnimationLoaded(library))
+        while (!g_pGame->IsAnimationLoaded(library))
         {
-            void(WINAPI* volatile sleep)(DWORD) = ::Sleep;
-            int attempts = 0;
-            do
-            {
-                sleep(1);
-                if (++attempts == 15)
-                    return;
-            }
-            while (!g_pGame->IsAnimationLoaded(library));
+            Sleep(1);
+            wait++;
+            if (wait == 15)
+                return;
         }
+        loaded = TRUE;
     }
     Scripting::ProcessCommand(&g_pedApplyAnimationCommand, m_nHandle, name, library, (double)speed, loop, lockX, lockY, freeze, time);
 }
@@ -1414,7 +1417,8 @@ void CPed::Kill()
 {
     if (!m_nHandle || !m_pGamePed)
         return;
-    if (HasJetpack())
+    BYTE* ped = (BYTE*)m_pGamePed;
+    if (!(*(DWORD*)(ped + 0x46c) & 0x100) && *(DWORD**)(*(BYTE**)(ped + 0x47c) + 0x10) && **(DWORD**)(*(BYTE**)(ped + 0x47c) + 0x10) == 0x8705c4)
         DisableJetpack();
     CallBackend730AndVehicle490();
     CMatrix matrix;
@@ -1615,220 +1619,355 @@ BOOL CPed::ApplyStuff()
 // 0x000af1d0
 WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
 {
+    WORD result = 0;
     KeyPad* keys = KeyStuff::GetInternalKeys();
     *leftRight = keys->keys1[0];
     *upDown = keys->keys1[1];
-    short horizontal = (short)keys->keys1[2];
-    short vertical = (short)keys->keys1[3];
-    DWORD bits = 0;
-    if (horizontal > 0)
-        bits |= 0x4000;
-    if (horizontal < 0)
-        bits |= 0x2000;
-    if (vertical > 0)
-        bits |= 0x1000;
-    if (vertical < 0)
-        bits |= 0x0800;
+    if ((short)keys->keys1[2] > 0)
+        result = 1;
+    result <<= 1;
+    if ((short)keys->keys1[2] < 0)
+        result |= 1;
+    result <<= 1;
+    if ((short)keys->keys1[3] > 0)
+        result |= 1;
+    result <<= 1;
+    if ((short)keys->keys1[3] < 0)
+        result |= 1;
+    result <<= 1;
     if (keys->keys1[21])
-        bits |= 0x0400;
+        result |= 1;
+    result <<= 1;
     if (keys->keys1[19])
-        bits |= 0x0200;
-    BYTE* backend = (BYTE*)m_pGamePed;
-    if (backend && (*(volatile DWORD*)(backend + 0x46c) & 0x100) && keys->keys1[5])
-        bits |= 0x0100;
+        result |= 1;
+    result <<= 1;
+    BYTE* ped = (BYTE*)m_pGamePed;
+    if (ped && (*(DWORD*)(ped + 0x46c) & 0x100) && keys->keys1[5])
+        result |= 1;
+    result <<= 1;
     if (keys->keys1[6])
-        bits |= 0x0080;
-    if (backend && (*(volatile DWORD*)(backend + 0x46c) & 0x100) && keys->keys1[7])
-        bits |= 0x0040;
+        result |= 1;
+    result <<= 1;
+    if (ped && (*(DWORD*)(ped + 0x46c) & 0x100) && keys->keys1[7])
+        result |= 1;
+    result <<= 1;
     if (keys->keys1[14])
-        bits |= 0x0020;
-    BOOL suppress = FALSE;
-    if (backend && !(*(volatile DWORD*)(backend + 0x46c) & 0x100))
+        result |= 1;
+    result <<= 1;
+    BOOL jetpack = FALSE;
+    if (ped && !(*(DWORD*)(ped + 0x46c) & 0x100))
     {
-        BYTE* manager = *(BYTE**)(backend + 0x47c);
-        BYTE* task = *(BYTE**)(manager + 0x10);
-        // GTA SA virtual address: native jetpack task vtable0x008705c4.
-        suppress = task && *(DWORD*)task == 0x8705c4;
+        BYTE* task = *(BYTE**)(*(BYTE**)(ped + 0x47c) + 0x10);
+        // GTA SA virtual address: native jetpack task vtable 0x008705c4.
+        if (task && *(DWORD*)task == 0x8705c4)
+            jetpack = TRUE;
     }
-    if (!suppress && keys->keys1[15])
-        bits |= 0x0010;
+    if (!jetpack && keys->keys1[15])
+        result |= 1;
+    result <<= 1;
     if (keys->keys1[16])
-        bits |= 0x0008;
-    BOOL fire = TRUE;
-    if (backend)
+        result |= 1;
+    result <<= 1;
+    BOOL empty = FALSE;
+    if (ped)
     {
-        // Native reload is separate from the earlier cached nonnull gate.
         BYTE* current = (BYTE*)*(void* volatile*)&m_pGamePed;
-        BYTE* slot = (BYTE*)((DWORD)current + 0x5a0 + *(current + 0x718) * 0x1c);
+        BYTE* slot = current + 0x5a0 + current[0x718] * 0x1c;
         if (slot)
         {
             DWORD weapon = *(DWORD*)slot;
-            if (weapon > 15 && weapon != 46 && !*(DWORD*)(slot + 0x0c))
-                fire = FALSE;
+            if (weapon > 15 && weapon != 46 && !*(DWORD*)(slot + 0xc))
+                empty = TRUE;
         }
     }
-    if (fire && keys->keys1[17])
-        bits |= 0x0004;
+    if (!empty && keys->keys1[17])
+        result |= 1;
+    result <<= 1;
     if (keys->keys1[18])
-        bits |= 0x0002;
+        result |= 1;
+    result <<= 1;
     if (keys->keys1[4])
-        bits |= 0x0001;
-    return (WORD)bits;
+        result |= 1;
+    return result;
 }
 
 // 0x000aef40
 void CPed::SetKeys(WORD mask, WORD leftRight, WORD upDown)
 {
     KeyPad* keys = KeyStuff::GetPlayerKeys(m_nPlayerNumber);
-    BOOL held = keys->keys1[0] != 0;
-    keys->keys1[0] = leftRight;
-    keys->keys2[0] = held && leftRight ? leftRight : 0;
-    held = keys->keys1[1] != 0;
-    keys->keys1[1] = upDown;
-    keys->keys2[1] = held && upDown ? upDown : 0;
-    if ((mask & 0x0001))
+    if (keys->keys1[0] && leftRight)
     {
-        WORD previous = keys->keys1[4];
-        keys->keys1[4] = 255;
-        keys->keys2[4] = previous != 0 ? 255 : 0;
+        keys->keys1[0] = leftRight;
+        keys->keys2[0] = leftRight;
+    }
+    else if (leftRight && !keys->keys1[0])
+    {
+        keys->keys1[0] = leftRight;
+        keys->keys2[0] = 0;
+    }
+    else if (!leftRight)
+    {
+        keys->keys1[0] = 0;
+        keys->keys2[0] = 0;
+    }
+    if (keys->keys1[1] && upDown)
+    {
+        keys->keys1[1] = upDown;
+        keys->keys2[1] = upDown;
+    }
+    else if (upDown && !keys->keys1[1])
+    {
+        keys->keys1[1] = upDown;
+        keys->keys2[1] = 0;
+    }
+    else if (!upDown)
+    {
+        keys->keys1[1] = 0;
+        keys->keys2[1] = 0;
+    }
+    if (mask & 1)
+    {
+        if (keys->keys1[4])
+        {
+            keys->keys1[4] = 0xff;
+            keys->keys2[4] = 0xff;
+        }
+        else
+        {
+            keys->keys1[4] = 0xff;
+            keys->keys2[4] = 0;
+        }
     }
     else
     {
         keys->keys1[4] = 0;
         keys->keys2[4] = 0;
     }
-    BYTE* backend = (BYTE*)*(void* volatile*)&m_pGamePed;
-    if (backend && (*(volatile DWORD*)(backend + 0x46c) & 0x100) && (mask & 0x0002))
+    mask >>= 1;
+    if (m_pGamePed && (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) && (mask & 1))
     {
-        WORD previous = keys->keys1[18];
-        keys->keys1[18] = 255;
-        keys->keys2[18] = previous != 0 ? 255 : 0;
+        if (keys->keys1[18])
+        {
+            keys->keys1[18] = 0xff;
+            keys->keys2[18] = 0xff;
+        }
+        else
+        {
+            keys->keys1[18] = 0xff;
+            keys->keys2[18] = 0;
+        }
     }
     else
     {
         keys->keys1[18] = 0;
         keys->keys2[18] = 0;
     }
-    if ((mask & 0x0004))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[17];
-        keys->keys1[17] = 255;
-        keys->keys2[17] = previous != 0 ? 255 : 0;
+        if (keys->keys1[17])
+        {
+            keys->keys1[17] = 0xff;
+            keys->keys2[17] = 0xff;
+        }
+        else
+        {
+            keys->keys1[17] = 0xff;
+            keys->keys2[17] = 0;
+        }
     }
     else
     {
         keys->keys1[17] = 0;
         keys->keys2[17] = 0;
     }
-    if ((mask & 0x0008))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[16];
-        keys->keys1[16] = 255;
-        keys->keys2[16] = previous != 0 ? 255 : 0;
+        if (keys->keys1[16])
+        {
+            keys->keys1[16] = 0xff;
+            keys->keys2[16] = 0xff;
+        }
+        else
+        {
+            keys->keys1[16] = 0xff;
+            keys->keys2[16] = 0;
+        }
     }
     else
     {
         keys->keys1[16] = 0;
         keys->keys2[16] = 0;
     }
-    BOOL down = (mask & 0x0010) != 0;
-    if (down)
+    mask >>= 1;
+    // GTA SA virtual address: jetpack task vtable 0x008705c4.
+    if ((mask & 1) && !(m_pGamePed && !(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) && *(DWORD**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10) && **(DWORD**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10) == 0x8705c4))
     {
-        BYTE* current = (BYTE*)*(void* volatile*)&m_pGamePed;
-        if (current && !(*(volatile DWORD*)(current + 0x46c) & 0x100))
+        if (keys->keys1[15])
         {
-            BYTE* manager = *(BYTE**)(current + 0x47c);
-            BYTE* task = *(BYTE**)(manager + 0x10);
-            // GTA SA virtual address: jetpack task vtable0x008705c4.
-            if (task && *(DWORD*)task == 0x8705c4)
-                down = FALSE;
+            keys->keys1[15] = 0xff;
+            keys->keys2[15] = 0xff;
         }
-    }
-    if (down)
-    {
-        WORD previous = keys->keys1[15];
-        keys->keys1[15] = 255;
-        keys->keys2[15] = previous != 0 ? 255 : 0;
+        else
+        {
+            keys->keys1[15] = 0xff;
+            keys->keys2[15] = 0;
+        }
     }
     else
     {
         keys->keys1[15] = 0;
         keys->keys2[15] = 0;
     }
-    if ((mask & 0x0020))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[14];
-        keys->keys1[14] = 255;
-        keys->keys2[14] = previous != 0 ? 255 : 0;
+        if (keys->keys1[14])
+        {
+            keys->keys1[14] = 0xff;
+            keys->keys2[14] = 0xff;
+        }
+        else
+        {
+            keys->keys1[14] = 0xff;
+            keys->keys2[14] = 0;
+        }
     }
     else
     {
         keys->keys1[14] = 0;
         keys->keys2[14] = 0;
     }
-    if ((mask & 0x0040))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[7];
-        keys->keys1[7] = 255;
-        keys->keys2[7] = previous != 0 ? 255 : 0;
+        if (keys->keys1[7])
+        {
+            keys->keys1[7] = 0xff;
+            keys->keys2[7] = 0xff;
+        }
+        else
+        {
+            keys->keys1[7] = 0xff;
+            keys->keys2[7] = 0;
+        }
     }
     else
     {
         keys->keys1[7] = 0;
         keys->keys2[7] = 0;
     }
-    if ((mask & 0x0080))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[6];
-        keys->keys1[6] = 255;
-        keys->keys2[6] = previous != 0 ? 255 : 0;
+        if (keys->keys1[6])
+        {
+            keys->keys1[6] = 0xff;
+            keys->keys2[6] = 0xff;
+        }
+        else
+        {
+            keys->keys1[6] = 0xff;
+            keys->keys2[6] = 0;
+        }
     }
     else
     {
         keys->keys1[6] = 0;
         keys->keys2[6] = 0;
     }
-    if ((mask & 0x0100))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[5];
-        keys->keys1[5] = 255;
-        keys->keys2[5] = previous != 0 ? 255 : 0;
+        if (keys->keys1[5])
+        {
+            keys->keys1[5] = 0xff;
+            keys->keys2[5] = 0xff;
+        }
+        else
+        {
+            keys->keys1[5] = 0xff;
+            keys->keys2[5] = 0;
+        }
     }
     else
     {
         keys->keys1[5] = 0;
         keys->keys2[5] = 0;
     }
-    if ((mask & 0x0200))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[19];
-        keys->keys1[19] = 255;
-        keys->keys2[19] = previous == 255 ? 255 : 0;
+        if (keys->keys1[19] == 0xff)
+        {
+            keys->keys1[19] = 0xff;
+            keys->keys2[19] = 0xff;
+        }
+        else
+        {
+            keys->keys1[19] = 0xff;
+            keys->keys2[19] = 0;
+        }
     }
     else
     {
         keys->keys1[19] = 0;
         keys->keys2[19] = 0;
     }
-    if ((mask & 0x0400))
+    mask >>= 1;
+    if (mask & 1)
     {
-        WORD previous = keys->keys1[21];
-        keys->keys1[21] = 255;
-        keys->keys2[21] = previous == 255 ? 255 : 0;
+        if (keys->keys1[21] == 0xff)
+        {
+            keys->keys1[21] = 0xff;
+            keys->keys2[21] = 0xff;
+        }
+        else
+        {
+            keys->keys1[21] = 0xff;
+            keys->keys2[21] = 0;
+        }
     }
     else
     {
         keys->keys1[21] = 0;
         keys->keys2[21] = 0;
     }
-    WORD direction = (mask >> 11) & 3;
-    WORD axis = direction == 2 ? 0x0080 : direction == 1 ? 0xff80 : 0;
-    keys->keys1[3] = axis;
-    keys->keys2[3] = axis;
-    direction = (mask >> 13) & 3;
-    axis = direction == 2 ? 0x0080 : direction == 1 ? 0xff80 : 0;
-    keys->keys1[2] = axis;
-    keys->keys2[2] = axis;
+    mask >>= 1;
+    BYTE value = mask & 3;
+    if (value == 2)
+    {
+        keys->keys1[3] = (WORD)128;
+        keys->keys2[3] = (WORD)128;
+    }
+    else if (value == 1)
+    {
+        keys->keys1[3] = (WORD)-128;
+        keys->keys2[3] = (WORD)-128;
+    }
+    else
+    {
+        keys->keys1[3] = 0;
+        keys->keys2[3] = 0;
+    }
+    mask >>= 2;
+    value = mask & 3;
+    if (value == 2)
+    {
+        keys->keys1[2] = (WORD)128;
+        keys->keys2[2] = (WORD)128;
+    }
+    else if (value == 1)
+    {
+        keys->keys1[2] = (WORD)-128;
+        keys->keys2[2] = (WORD)-128;
+    }
+    else
+    {
+        keys->keys1[2] = 0;
+        keys->keys2[2] = 0;
+    }
     KeyStuff::SetKeys(m_nPlayerNumber, keys);
 }
 
@@ -1998,33 +2137,42 @@ void CPed::WarpFromVehicle(float x, float y, float z)
 // 0x000b0ba0
 void CPed::Destroy()
 {
-    BYTE* original = (BYTE*)m_pGamePed;
+    DWORD pedPtr = (DWORD)m_pGamePed;
     KeyStuff::ResetKeys(m_nPlayerNumber);
     GameAssignPlayerPed(m_nPlayerNumber, 0);
-    if (m_pGamePed && GamePoolPedGetAt(m_nHandle) && *(DWORD*)m_pGamePed != 0x863c40)
+    // If it points to the CPlaceable vtable it's not valid
+    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle) || *(DWORD*)m_pGamePed == 0x863c40)
     {
-        if (m_parachuteObject)
-        {
-            Scripting::ProcessCommand(&g_pedDetachParachute, m_parachuteObject, 0.0, 0.0, 0.0, 0);
-            Scripting::ProcessCommand(&g_pedDestroyParachute, m_parachuteObject);
-            m_parachuteObject = 0;
-        }
-        if (HasAccessory())
-            DeleteAllAccessories();
-        if (m_stuffType)
-            DropStuff();
-        if (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100)
-            WarpFromVehicle(100.0f, 100.0f, 10.0f);
-        *(DWORD*)(*(BYTE**)(original + 0x480) + 0x4c) = 0;
-        ((void(__fastcall*)(void*, void*, int))(*(DWORD**)original)[0])(original, 0, 1);
         m_pGamePed = 0;
         m_pGameEntity = 0;
-        // Native successful deletion deliberately retains m_nHandle.
+        m_nHandle = 0;
         return;
     }
+    if (m_parachuteObject)
+    {
+        Scripting::ProcessCommand(&g_pedDetachParachute, m_parachuteObject, 0.0, 0.0, 0.0, 0);
+        Scripting::ProcessCommand(&g_pedDestroyParachute, m_parachuteObject);
+        m_parachuteObject = 0;
+    }
+    if (HasAccessory())
+        DeleteAllAccessories();
+    if (m_stuffType)
+        DropStuff();
+    if (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100)
+        WarpFromVehicle(100.0f, 100.0f, 10.0f);
+    // clang-format off
+    // fix for player destruction problem
+    __asm mov esi, pedPtr
+    __asm mov eax, [esi+1152]
+    __asm mov dword ptr [eax+76], 0
+    // destroy method
+    __asm mov ecx, pedPtr
+    __asm mov ebx, [ecx]
+    __asm push 1
+    __asm call [ebx]
+    // clang-format on
     m_pGamePed = 0;
     m_pGameEntity = 0;
-    m_nHandle = 0;
 }
 
 // 0x000acb10
@@ -2059,16 +2207,24 @@ void CPed::SetArmedWeapon(DWORD weapon, BYTE direct)
         *g_clientCrashPedContext = m_nPlayerNumber;
         AimStuff::UpdateLocalSkills();
         AimStuff::ApplyPlayerSkills(m_nPlayerNumber);
-        void* ped = m_pGamePed;
-        if ((!ped || !(*(DWORD*)((BYTE*)ped + 0x46c) & 0x100)) && !direct)
-        {
+        if ((!m_pGamePed || !(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100)) && !direct)
             Scripting::ProcessCommand(&g_pedSetArmedWeaponCommand, m_nHandle, weapon);
-            AimStuff::ApplyLocalSkills();
-            *g_clientCrashPedContext = 0;
-            return;
+        else
+        {
+            void* ped = m_pGamePed;
+            if (ped)
+            {
+                // clang-format off
+                // GTA SA virtual address: thiscall set current weapon.
+                __asm {
+                    mov ecx, ped
+                    push weapon
+                    mov edx, 0x5e6280
+                    call edx
+                }
+                // clang-format on
+            }
         }
-        if (ped)
-            ((void(__fastcall*)(void*, void*, DWORD))0x5e6280)(ped, 0, weapon);
         AimStuff::ApplyLocalSkills();
         *g_clientCrashPedContext = 0;
     }
@@ -2316,32 +2472,56 @@ BYTE CPed::GetDeathInfo(WORD* killer)
         BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
         CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
         CPlayerPool* players = *(CPlayerPool**)(pools + 8);
-        BYTE* ped = (BYTE*)m_pGamePed;
-        if (ped)
+        if (m_pGamePed)
         {
-            BYTE reason = ped[0x760];
-            if (reason == 53)
+            BYTE reason = *((BYTE*)m_pGamePed + 0x760);
+            if (reason < 43 || reason == 50 || reason == 51)
             {
-                *killer = 0xffff;
-                return reason;
-            }
-            bool direct = reason < 43 || reason == 50 || reason == 51;
-            if (direct || reason == 49 || reason == 54)
-            {
-                void* damager = *(void**)(ped + 0x764);
-                if (damager)
+                if (*(void**)((BYTE*)m_pGamePed + 0x764))
                 {
-                    if (direct)
+                    WORD id = players->Find(*(void**)((BYTE*)m_pGamePed + 0x764));
+                    if (id != 0xffff)
                     {
-                        WORD id = players->Find(damager);
+                        *killer = id;
+                        return reason;
+                    }
+                    if (vehicles->Find(*(void**)((BYTE*)m_pGamePed + 0x764)) != 0xffff)
+                    {
+                        BYTE* vehicle = *(BYTE**)((BYTE*)m_pGamePed + 0x764);
+                        id = players->Find(*(void**)(vehicle + 0x460));
                         if (id != 0xffff)
                         {
                             *killer = id;
                             return reason;
                         }
-                        damager = *(void**)((BYTE*)m_pGamePed + 0x764);
                     }
-                    if (vehicles->Find(damager) != 0xffff)
+                }
+                *killer = 0xffff;
+                return 0xff;
+            }
+            else if (reason == 53)
+            {
+                *killer = 0xffff;
+                return reason;
+            }
+            else if (reason == 49)
+            {
+                if (*(void**)((BYTE*)m_pGamePed + 0x764) && vehicles->Find(*(void**)((BYTE*)m_pGamePed + 0x764)) != 0xffff)
+                {
+                    BYTE* vehicle = *(BYTE**)((BYTE*)m_pGamePed + 0x764);
+                    WORD id = players->Find(*(void**)(vehicle + 0x460));
+                    if (id != 0xffff)
+                    {
+                        *killer = id;
+                        return reason;
+                    }
+                }
+            }
+            else if (reason == 54)
+            {
+                if (*(void**)((BYTE*)m_pGamePed + 0x764))
+                {
+                    if (vehicles->Find(*(void**)((BYTE*)m_pGamePed + 0x764)) != 0xffff)
                     {
                         BYTE* vehicle = *(BYTE**)((BYTE*)m_pGamePed + 0x764);
                         WORD id = players->Find(*(void**)(vehicle + 0x460));
@@ -2351,7 +2531,7 @@ BYTE CPed::GetDeathInfo(WORD* killer)
                             return reason;
                         }
                     }
-                    else if (reason == 54)
+                    else
                     {
                         *killer = 0xffff;
                         return reason;
@@ -2359,6 +2539,8 @@ BYTE CPed::GetDeathInfo(WORD* killer)
                 }
             }
         }
+        *killer = 0xffff;
+        return 0xff;
     }
     *killer = 0xffff;
     return 0xff;
@@ -2480,30 +2662,52 @@ void CPed::ProcessDancing()
     if (!unknown2d2 || !m_pGamePed || !CEntity::DoesExist() || m_nPlayerNumber)
         return;
     KeyPad* keys = KeyStuff::GetInternalKeys();
-    short vertical = (short)keys->keys2[1], horizontal = (short)keys->keys2[0];
+    short vertical = (short)keys->keys2[1];
+    short horizontal = (short)keys->keys2[0];
     if (!PerformingCustomAnimation())
     {
         DWORD style = *(DWORD*)unknown2d6;
         ApplyAnimation(g_pedDanceNames[style], g_pedDanceLibraries[style], 4.0f, 1, 0, 0, 0, 0);
     }
-    bool alternate = keys->keys1[16] != 0;
+    int alternate = keys->keys1[16];
     int move;
-    if (vertical > 0)
-        move = horizontal < 0 ? 4 : horizontal > 0 ? 5 : 0;
-    else if (vertical < 0)
-        move = horizontal < 0 ? 6 : horizontal > 0 ? 7 : 1;
-    else if (horizontal < 0)
+    if (vertical > 0 && horizontal == 0 && !alternate)
+        move = 0;
+    else if (vertical < 0 && horizontal == 0 && !alternate)
+        move = 1;
+    else if (vertical == 0 && horizontal < 0 && !alternate)
         move = 2;
-    else if (horizontal > 0)
+    else if (vertical == 0 && horizontal > 0 && !alternate)
         move = 3;
+    else if (vertical > 0 && horizontal < 0 && !alternate)
+        move = 4;
+    else if (vertical > 0 && horizontal > 0 && !alternate)
+        move = 5;
+    else if (vertical < 0 && horizontal < 0 && !alternate)
+        move = 6;
+    else if (vertical < 0 && horizontal > 0 && !alternate)
+        move = 7;
+    else if (vertical > 0 && horizontal == 0 && alternate)
+        move = 8;
+    else if (vertical < 0 && horizontal == 0 && alternate)
+        move = 9;
+    else if (vertical == 0 && horizontal < 0 && alternate)
+        move = 10;
+    else if (vertical == 0 && horizontal > 0 && alternate)
+        move = 11;
+    else if (vertical > 0 && horizontal < 0 && alternate)
+        move = 12;
+    else if (vertical > 0 && horizontal > 0 && alternate)
+        move = 13;
+    else if (vertical < 0 && horizontal < 0 && alternate)
+        move = 14;
+    else if (vertical < 0 && horizontal > 0 && alternate)
+        move = 15;
     else
         return;
-    if (alternate)
-        move += 8;
-    DWORD* last = (DWORD*)(unknown2d6 + 4);
-    if (*last == (DWORD)move)
+    if (move == *(int*)(unknown2d6 + 4))
         return;
-    *last = move;
+    *(int*)(unknown2d6 + 4) = move;
     const char* animation = GetAnimationForDance(move);
     if (animation)
     {
