@@ -51,13 +51,31 @@ unsigned long g_clientD3D9ImageSize; // CheckDuplicateD3D9Dlls (legacy)
 // 0x0009d690
 DWORD* GameIntegrityVehicleArray()
 {
-    return **(DWORD***)0xb74494;
+    DWORD* result;
+    // clang-format off
+    __asm {
+        mov eax, 0xb74494
+        mov edx, [eax]
+        mov eax, [edx]
+        mov result, eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x0009d6b0
 DWORD* GameIntegrityPedArray()
 {
-    return **(DWORD***)0xb74490;
+    DWORD* result;
+    // clang-format off
+    __asm {
+        mov eax, 0xb74490
+        mov edx, [eax]
+        mov eax, [edx]
+        mov result, eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x0009d6d0

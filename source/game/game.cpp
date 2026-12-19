@@ -1383,7 +1383,16 @@ void CGame::StartGame()
 // 0x000b41a0
 DWORD __stdcall GameGetModelData1c(int model)
 {
-    return *(DWORD*)((BYTE*)GameGetModelInfo(model) + 0x1c);
+    void* info = GameGetModelInfo(model);
+    DWORD result = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x1c]
+        mov result, edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000a0780
@@ -1622,8 +1631,16 @@ DWORD __stdcall GameGetModelTxdIndex(int model)
 // 0x000b42d0
 void* __stdcall GameGetModelCollision(int model)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
-    return *(void**)(info + 0x14);
+    void* info = GameGetModelInfo(model);
+    DWORD result = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x14]
+        mov result, edx
+    }
+    // clang-format on
+    return (void*)result;
 }
 
 // 0x000b4300
@@ -1734,7 +1751,14 @@ void CGame::LetTimeGo(char enabled)
 // 0x000b5d10
 void GameSetVideoMode(DWORD mode)
 {
-    ((void(__cdecl*)(DWORD))0x745c70)(mode);
+    // clang-format off
+    __asm {
+        mov eax, 0x745c70
+        push mode
+        call eax
+        pop edx
+    }
+    // clang-format on
 }
 
 // 0x0009fe50

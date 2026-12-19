@@ -1483,10 +1483,21 @@ BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
 // Preserves raw EAX from the fixed GTA backend; argument meaning unresolved.
 // GTA SA virtual address: 0x00705B60.
 // 0x000b14a0
+#pragma warning(push)
+#pragma warning(disable : 4035)
 DWORD GameCall705B60(DWORD argument)
 {
-    return ((DWORD(__cdecl*)(DWORD))0x705b60)(argument);
+    // result is left in eax
+    // clang-format off
+    __asm {
+        push argument
+        mov edx, 0x705b60
+        call edx
+        pop edx
+    }
+    // clang-format on
 }
+#pragma warning(pop)
 
 // Backend consumes three stack DWORDs (RET12); semantic types are unknown.
 // GTA SA virtual address: 0x0059C790.
