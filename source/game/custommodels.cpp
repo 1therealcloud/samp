@@ -1112,25 +1112,24 @@ bool CCustomModels::StartWorkers()
 {
     for (int i = 0; i < 6; ++i)
     {
-        CustomModelWorker* worker = (CustomModelWorker*)(nativeState + 0x1345 + i * 0x230);
-        if (worker->enabled)
+        if (((CustomModelWorker*)(nativeState + 0x1345))[i].enabled)
             continue;
-        worker->thread = (DWORD)_beginthread(CustomModelDownloadThread, 0, worker);
-        if (worker->thread == 0xffffffff)
+        ((CustomModelWorker*)(nativeState + 0x1345))[i].thread = (DWORD)_beginthread(CustomModelDownloadThread, 0, &((CustomModelWorker*)(nativeState + 0x1345))[i]);
+        if (((CustomModelWorker*)(nativeState + 0x1345))[i].thread == 0xffffffff)
         {
-            worker->enabled = 0;
-            worker->failed = 1;
-            worker->result = 0xffffffff;
+            ((CustomModelWorker*)(nativeState + 0x1345))[i].enabled = 0;
+            ((CustomModelWorker*)(nativeState + 0x1345))[i].failed = 1;
+            ((CustomModelWorker*)(nativeState + 0x1345))[i].result = 0xffffffff;
             return false;
         }
-        worker->id = i + 1;
-        worker->enabled = 1;
-        worker->stop = 0;
-        worker->active = 0;
-        worker->failed = 0;
-        worker->result = 0xffffffff;
-        memset(worker->url, 0, 257);
-        memset(&worker->download, 0, 0x11e);
+        ((CustomModelWorker*)(nativeState + 0x1345))[i].id = i + 1;
+        ((CustomModelWorker*)(nativeState + 0x1345))[i].enabled = 1;
+        ((CustomModelWorker*)(nativeState + 0x1345))[i].stop = 0;
+        ((CustomModelWorker*)(nativeState + 0x1345))[i].active = 0;
+        ((CustomModelWorker*)(nativeState + 0x1345))[i].failed = 0;
+        ((CustomModelWorker*)(nativeState + 0x1345))[i].result = 0xffffffff;
+        memset(((CustomModelWorker*)(nativeState + 0x1345))[i].url, 0, 257);
+        memset(&((CustomModelWorker*)(nativeState + 0x1345))[i].download, 0, 0x11e);
     }
     nativeState[0x1344] = 1;
     return true;
@@ -1146,13 +1145,12 @@ void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
         StartWorkers();
     for (int i = 0; i < 6; ++i)
     {
-        CustomModelWorker* worker = (CustomModelWorker*)(nativeState + 0x1345 + i * 0x230);
-        if (worker->enabled && !worker->active)
+        if (((CustomModelWorker*)(nativeState + 0x1345))[i].enabled && !((CustomModelWorker*)(nativeState + 0x1345))[i].active)
         {
-            worker->download = *download;
-            strncpy(worker->url, url, 256);
-            worker->active = 1;
-            worker->paused = 0;
+            ((CustomModelWorker*)(nativeState + 0x1345))[i].download = *download;
+            strncpy(((CustomModelWorker*)(nativeState + 0x1345))[i].url, url, 256);
+            ((CustomModelWorker*)(nativeState + 0x1345))[i].active = 1;
+            ((CustomModelWorker*)(nativeState + 0x1345))[i].paused = 0;
             return;
         }
     }
@@ -1233,7 +1231,12 @@ bool CCustomModels::VerifyDff(const char* filename, DWORD hash)
         g_pChat->AddInfoMessage(g_customDffVerifyError, hash, file.error);
         return false;
     }
-    if (!file.ReadFrames() || !file.ReadGeometries())
+    if (!file.ReadFrames())
+    {
+        g_pChat->AddInfoMessage(g_customDffParseError, hash, file.error, file.detail);
+        return false;
+    }
+    if (!file.ReadGeometries())
     {
         g_pChat->AddInfoMessage(g_customDffParseError, hash, file.error, file.detail);
         return false;
@@ -1419,18 +1422,18 @@ void CCustomModels::AbortDownload(CustomModelDownload* download, int error, cons
 // 0x0000d1c0
 BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
 {
-    if (!FillDownloadInfo(type, hash, DirectDownload()))
+    if (!FillDownloadInfo(type, hash, (CustomModelDownload*)(nativeState + 0x222)))
     {
         if (g_pChat)
             g_pChat->AddDebugMessage(g_customFillDownloadError, hash);
         return FALSE;
     }
     *(DWORD*)(nativeState + 0x1340) = 0;
-    DirectDownload()->file = fopen(DirectDownload()->temporaryPath, g_customDownloadWriteMode);
-    if (!DirectDownload()->file)
+    ((CustomModelDownload*)(nativeState + 0x222))->file = fopen(((CustomModelDownload*)(nativeState + 0x222))->temporaryPath, g_customDownloadWriteMode);
+    if (!((CustomModelDownload*)(nativeState + 0x222))->file)
         return FALSE;
     if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(DirectDownload()->type, DirectDownload()->hash, 0, 0, DirectDownload()->total, -1, 0);
+        g_renderDownloadWindow->UpdateRecord(((CustomModelDownload*)(nativeState + 0x222))->type, ((CustomModelDownload*)(nativeState + 0x222))->hash, 0, 0, ((CustomModelDownload*)(nativeState + 0x222))->total, -1, 0);
     *(DWORD*)(nativeState + 0x213) = 1;
     return TRUE;
 }
@@ -1697,11 +1700,11 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     if (!*(DWORD*)(g_renderDownloadWindow->nativeState + 0x30))
         g_renderDownloadWindow->Show(MarkResourceRequests());
     RakNet::BitStream stream;
-    stream.WriteBits((BYTE*)&hash, 32, true);
+    stream.Write(hash);
     if (type == 1)
-        (*(RakClientInterface**)(((CNetGame*)g_pNetGame)->nativeState + 0x2c))->RPC(&g_customRequestDffRpc, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_customRequestDffRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     else if (type == 2)
-        (*(RakClientInterface**)(((CNetGame*)g_pNetGame)->nativeState + 0x2c))->RPC(&g_customRequestTxdRpc, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_customRequestTxdRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     *(DWORD*)((BYTE*)this + 0x213) = 1;
     PauseReadyWorker();
     return TRUE;
