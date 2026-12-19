@@ -192,38 +192,24 @@ void CRemotePlayer::UpdateBullet(const void* data)
     if (!ped || !ped->DoesExist())
         return;
     const BulletSyncData* sync = (const BulletSyncData*)data;
-    PedBulletData bullet = {0};
-    memcpy(&bullet.origin, &sync->origin, 12);
-    memcpy(&bullet.target, &sync->target, 12);
-    memcpy(&bullet.offset, &sync->offset, 12);
+    PedBulletData bullet;
+    memset(&bullet, 0, sizeof(bullet));
+    bullet.origin.x = sync->origin.x;
+    bullet.origin.y = sync->origin.y;
+    bullet.origin.z = sync->origin.z;
+    bullet.target.x = sync->target.x;
+    bullet.target.y = sync->target.y;
+    bullet.target.z = sync->target.z;
+    bullet.offset.x = sync->offset.x;
+    bullet.offset.y = sync->offset.y;
+    bullet.offset.z = sync->offset.z;
     BYTE type = sync->type;
     if (type)
     {
-        for (int axis = 0; axis < 3; ++axis)
-        {
-            float* component = &bullet.offset.x + axis;
-            BYTE accepted = 0;
-            // clang-format off
-            // Native accepts unordered offsets and includes both +/-300 endpoints.
-            __asm {
-                mov eax,component
-                fld dword ptr [eax]
-                fcomp dword ptr [g_remoteBulletOffsetMaximum]
-                fnstsw ax
-                test ah,41h
-                jz bullet_offset_done
-                mov eax,component
-                fld dword ptr [eax]
-                fcomp dword ptr [g_remoteBulletOffsetMinimum]
-                fnstsw ax
-                test ah,5
-                jnp bullet_offset_done
-                mov accepted,1
-            bullet_offset_done:
-            }
-            // clang-format on
-            if (!accepted) return;
-        }
+        if (bullet.offset.x > g_remoteBulletOffsetMaximum || bullet.offset.x < g_remoteBulletOffsetMinimum ||
+            bullet.offset.y > g_remoteBulletOffsetMaximum || bullet.offset.y < g_remoteBulletOffsetMinimum ||
+            bullet.offset.z > g_remoteBulletOffsetMaximum || bullet.offset.z < g_remoteBulletOffsetMinimum)
+            return;
         if (type == 1)
         {
             CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
@@ -525,57 +511,25 @@ void CRemotePlayer::ProcessHead()
     CMatrix matrix;
     m_state.ped->GetMatrix(&matrix);
     DWORD now = GetTickCount();
-    CRemotePlayer* self = this;
     if (now - m_state.lastHeadUpdateTick > 1000)
     {
         CameraAim* aim = AimStuff::GetPlayerAim(*((BYTE*)m_state.ped + 0x2b0));
-        float z;
-        // clang-format off
-        __asm {
-            mov eax,aim
-            fld dword ptr [eax]
-            fmul dword ptr [g_remoteHeadDistance]
-            fadd dword ptr [matrix+48]
-            fld dword ptr [eax+4]
-            fmul dword ptr [g_remoteHeadDistance]
-            fadd dword ptr [matrix+52]
-            fld dword ptr [eax+8]
-            mov ecx,self
-            mov edx,now
-            mov [ecx+1e1h],edx
-            fmul dword ptr [g_remoteHeadDistance]
-            fadd dword ptr [matrix+56]
-            fstp dword ptr [z]
-            fxch st(1)
-            fsub dword ptr [matrix+48]
-            fstp dword ptr [ecx+1d5h]
-            fsub dword ptr [matrix+52]
-            fstp dword ptr [ecx+1d9h]
-            fld dword ptr [z]
-            fsub dword ptr [matrix+56]
-            fstp dword ptr [ecx+1ddh]
-        }
-        // clang-format on
+        CVector look;
+        look.x = aim->front.x * g_remoteHeadDistance + matrix.position.x;
+        look.y = aim->front.y * g_remoteHeadDistance + matrix.position.y;
+        look.z = aim->front.z * g_remoteHeadDistance + matrix.position.z;
+        m_state.lastHeadUpdateTick = now;
+        m_state.headDirection.x = look.x - matrix.position.x;
+        m_state.headDirection.y = look.y - matrix.position.y;
+        m_state.headDirection.z = look.z - matrix.position.z;
     }
     if (now - m_state.lastHeadTaskTick > 200)
     {
         CVector target;
-        ped = m_state.ped;
-        // clang-format off
-        __asm {
-            mov ecx,self
-            fld dword ptr [matrix+48]
-            fadd dword ptr [ecx+1d5h]
-            fstp dword ptr [target]
-            fld dword ptr [matrix+52]
-            fadd dword ptr [ecx+1d9h]
-            fstp dword ptr [target+4]
-            fld dword ptr [matrix+56]
-            fadd dword ptr [ecx+1ddh]
-            fstp dword ptr [target+8]
-        }
-        // clang-format on
-        ped->ApplyCommandTask(g_remoteHeadTask, 0, 1000, -1, &target, 0, 0.1f, 500, 3, 0);
+        target.x = matrix.position.x + m_state.headDirection.x;
+        target.y = matrix.position.y + m_state.headDirection.y;
+        target.z = matrix.position.z + m_state.headDirection.z;
+        m_state.ped->ApplyCommandTask(g_remoteHeadTask, 0, 1000, -1, &target, 0, 0.1f, 500, 3, 0);
         m_state.lastHeadTaskTick = now;
     }
 }
@@ -749,90 +703,34 @@ void CRemotePlayer::UpdateOnfootSpeedAndPosition()
 // 0x00014c00
 void CRemotePlayer::UpdateOnfootXYSpeedAndPosition()
 {
-    CPed* ped = m_state.ped;
-    if (!ped)
-        return;
     CMatrix matrix;
-    ped->GetMatrix(&matrix);
-    CVector* target = &m_state.onfootTargetPosition;
+    if (!m_state.ped)
+        return;
+    m_state.ped->GetMatrix(&matrix);
     if (!m_state.ped->DoesExist())
     {
-        matrix.position.x = target->x;
-        matrix.position.y = target->y;
+        matrix.position.x = m_state.onfootTargetPosition.x;
+        matrix.position.y = m_state.onfootTargetPosition.y;
         m_state.ped->SetMatrix(matrix);
         return;
     }
-    volatile float* delta = (volatile float*)&m_state.positionInaccuracy;
-    delta[0] = FloatOffset(target->x, matrix.position.x);
-    int action = 0;
-    CRemotePlayer* self = this;
-    // clang-format off
-    __asm {
-        mov ecx,self
-        push dword ptr [matrix+52]
-        push dword ptr [ecx+124h]
-        call FloatOffset
-        add esp,8
-        mov ecx,self
-        fst dword ptr [ecx+194h]
-        fld dword ptr [ecx+190h]
-        fcomp dword ptr [g_objectTurnVelocityScale]
-        fnstsw ax
-        test ah,41h
-        jp xy_significant
-        fcom dword ptr [g_objectTurnVelocityScale]
-        fnstsw ax
-        test ah,41h
-        jnp xy_discard_y
-    xy_significant:
-        fld dword ptr [ecx+190h]
-        fcomp dword ptr [g_quaternionMatrixTwo]
-        fnstsw ax
-        test ah,41h
-        je xy_teleport_pop
-        fcomp dword ptr [g_quaternionMatrixTwo]
-        fnstsw ax
-        test ah,41h
-        je xy_teleport
-        mov action,1
-        jmp xy_decided
-    xy_teleport_pop:
-        fstp st(0)
-    xy_teleport:
-        mov action,2
-        jmp xy_decided
-    xy_discard_y:
-        fstp st(0)
-    xy_decided:
-    }
-    // clang-format on
-    if (!action) return;
-    if (action == 2)
+    m_state.positionInaccuracy.x = FloatOffset(m_state.onfootTargetPosition.x, matrix.position.x);
+    m_state.positionInaccuracy.y = FloatOffset(m_state.onfootTargetPosition.y, matrix.position.y);
+    if (m_state.positionInaccuracy.x <= 0.01f && m_state.positionInaccuracy.y <= 0.01f)
+        return;
+    if (m_state.positionInaccuracy.x > 2.0f || m_state.positionInaccuracy.y > 2.0f)
     {
-        matrix.position.x = target->x;
-        matrix.position.y = target->y;
+        matrix.position.x = m_state.onfootTargetPosition.x;
+        matrix.position.y = m_state.onfootTargetPosition.y;
         m_state.ped->SetMatrix(matrix);
         return;
     }
     CVector speed;
     m_state.ped->GetSpeed(&speed);
-    for (int i = 0; i < 2; ++i)
-        if (delta[i] > g_objectPoolSecondsPerTick)
-        {
-            float *wanted = (float*)target + i, *current = (float*)&matrix.position + i, *value = (float*)&speed + i;
-            // clang-format off
-        __asm {
-            mov ecx,wanted
-            mov edx,current
-            mov eax,value
-            fld dword ptr [ecx]
-            fsub dword ptr [edx]
-            fmul dword ptr [g_objectMutationStep]
-            fadd dword ptr [eax]
-            fstp dword ptr [eax]
-        }
-            // clang-format on
-        }
+    if (m_state.positionInaccuracy.x > 0.001f)
+        speed.x += (m_state.onfootTargetPosition.x - matrix.position.x) * 0.1f;
+    if (m_state.positionInaccuracy.y > 0.001f)
+        speed.y += (m_state.onfootTargetPosition.y - matrix.position.y) * 0.1f;
     m_state.ped->SetSpeed(speed);
 }
 
@@ -1133,36 +1031,32 @@ void CRemotePlayer::UpdateAim(const void* data)
         return;
     AimStuff::SetPlayerCameraMode(sync->cameraMode, *((BYTE*)ped + 0x2b0));
     CameraAim aim;
-    memcpy(&aim.front, sync->vectors, 12);
-    CVector direction;
-    memcpy(&direction, sync->vectors, 12);
     CVector up = {0, 0, 0};
+    aim.front.x = sync->front.x;
+    aim.front.y = sync->front.y;
+    aim.front.z = sync->front.z;
+    CVector direction;
+    direction.x = sync->front.x;
+    direction.y = sync->front.y;
+    direction.z = sync->front.z;
     GameBuildAimUpVector(&direction, &up);
-    memcpy(&aim.up, &up, 12);
-    memcpy(&aim.source, sync->vectors + 12, 12);
-    memcpy(&aim.sourceBeforeLookBehind, sync->vectors + 12, 12);
+    aim.up.x = up.x;
+    aim.up.y = up.y;
+    aim.up.z = up.z;
+    aim.source.x = sync->position.x;
+    aim.source.y = sync->position.y;
+    aim.source.z = sync->position.z;
+    aim.sourceBeforeLookBehind.x = sync->position.x;
+    aim.sourceBeforeLookBehind.y = sync->position.y;
+    aim.sourceBeforeLookBehind.z = sync->position.z;
     m_state.ped->SetAim(&aim);
     m_state.ped->SetAimZ(sync->aimZ);
-    int aspect = sync->aspect, zoom = sync->zoom;
-    float aspectValue, zoomValue;
-    // clang-format off
-    __asm {
-        fild dword ptr [aspect]
-        fmul dword ptr [g_remoteAimAspectScale]
-        fstp dword ptr [aspectValue]
-        fild dword ptr [zoom]
-        fmul dword ptr [g_remoteAimZoomScale]
-        fstp dword ptr [zoomValue]
-    }
-    // clang-format on
-    ped = m_state.ped;
-    AimStuff::SetPlayerCamera(*((BYTE*)ped + 0x2b0), zoomValue, aspectValue);
+    AimStuff::SetPlayerCamera(*((BYTE*)m_state.ped + 0x2b0), (float)sync->zoom * g_remoteAimZoomScale, (float)sync->aspect * g_remoteAimAspectScale);
     DWORD* slot = (DWORD*)m_state.ped->GetCurrentWeaponSlot();
-    BYTE weapon = sync->weaponState;
-    if (weapon == 3)
+    if (sync->weaponState == 3)
         slot[1] = 2;
-    else if (weapon != 2)
-        slot[2] = weapon;
+    else if (sync->weaponState != 2)
+        slot[2] = sync->weaponState;
     else if (slot[2] < 2)
         slot[2] = 2;
 }
@@ -1423,40 +1317,24 @@ void CRemotePlayer::ApplySurfingMatrix()
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
     CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
     CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
-    CEntity* entity;
+    CEntity* entity = 0;
     if (id < 2000)
-        entity = vehicles->Get(id);
+    {
+        if (vehicles->m_bNotEmpty[id])
+            entity = vehicles->m_pObjects[id];
+    }
     else
-        entity = objects->Get((WORD)(id - 2000));
+    {
+        WORD object = id - 2000;
+        if (object <= 2100 && objects->active[object])
+            entity = (CEntity*)objects->objects[object];
+    }
     if (!entity)
         return;
-    for (int axis = 0; axis < 3; axis++)
-    {
-        float* component = (float*)&m_state.onfoot.surfingOffset + axis;
-        BYTE accepted;
-        // clang-format off
-        // Preserve FCOMP unordered acceptance and native +/-100 bounds.
-        __asm {
-            mov edx,component
-            fld dword ptr [edx]
-            fcomp g_vehicleTrainSpeedMaximum
-            fnstsw ax
-            test ah,41h
-            jz invalid_offset
-            fld dword ptr [edx]
-            fcomp g_vehicleTrainSpeedMinimum
-            fnstsw ax
-            test ah,5
-            jnp invalid_offset
-            mov accepted,1
-            jmp checked_offset
-        invalid_offset:
-            mov accepted,0
-        checked_offset:
-        }
-        // clang-format on
-        if (!accepted) return;
-    }
+    if (m_state.onfoot.surfingOffset.x > g_vehicleTrainSpeedMaximum || m_state.onfoot.surfingOffset.x < g_vehicleTrainSpeedMinimum ||
+        m_state.onfoot.surfingOffset.y > g_vehicleTrainSpeedMaximum || m_state.onfoot.surfingOffset.y < g_vehicleTrainSpeedMinimum ||
+        m_state.onfoot.surfingOffset.z > g_vehicleTrainSpeedMaximum || m_state.onfoot.surfingOffset.z < g_vehicleTrainSpeedMinimum)
+        return;
     CMatrix entityMatrix, pedMatrix;
     CVector speed, turnSpeed, position;
     entity->GetMatrix(&entityMatrix);

@@ -44,7 +44,8 @@ STATIC_ASSERT(sizeof(LocalIncarSyncData) == 63);
 struct LocalAimSyncData
 {
     BYTE cameraMode;
-    BYTE vectors[24];
+    CVector front;
+    CVector position;
     float aimZ;
     BYTE zoom : 6;
     BYTE weaponState : 2;

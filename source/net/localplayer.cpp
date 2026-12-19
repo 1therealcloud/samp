@@ -338,7 +338,7 @@ void CLocalPlayer::SendAimData()
     CameraAim* aim = GetPed()->GetCameraAim();
     LocalAimSyncData data;
     data.cameraMode = GetPed()->GetCameraMode();
-    memcpy(data.vectors, aim, 24);
+    memcpy(&data.front, aim, 24);
     data.aimZ = GetPed()->GetAimZ();
     float zoom = AimStuff::GetCameraExtZoom();
     data.aspect = (BYTE)(AimStuff::GetAspectRatio() * 255.0f);
