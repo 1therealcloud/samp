@@ -3756,8 +3756,6 @@ position->x = ((CVector*)collision)->x;
 void CPed::GetCameraAimRay(CVector* origin, CVector* target)
 {
     CVector source = {0, 0, 0}, destination = {0, 0, 0};
-    // Native saves these only on the nonlocal path. A later changed player byte
-    // still controls restoration, so do not invent initialized fallback values.
     BYTE savedMode;
     WORD savedModeWord;
     if (m_nPlayerNumber)
@@ -3775,22 +3773,21 @@ void CPed::GetCameraAimRay(CVector* origin, CVector* target)
         AimStuff::UpdateLocalSkills();
         AimStuff::ApplyPlayerSkills(m_nPlayerNumber);
     }
-    // This camera-mode query is present even though its return is unused.
     GetCameraMode();
     CVector* weaponOffset = (CVector*)GetCurrentWeaponInfo();
     if (*g_aimInternalCameraMode == 55)
     {
         CMatrix matrix;
-        GetBoneMatrix(&matrix, 6);
+        GetBoneMatrixById(&matrix, *(int*)(*(BYTE**)((BYTE*)m_pGamePed + 0x4a0) + 0x14));
         GameTransformRwPoint(origin, weaponOffset, &matrix);
     }
     else
     {
-        void* ped = m_pGamePed;
-        if (ped && *(DWORD*)ped != 0x863c40)
+        if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40)
         {
+            void* ped = m_pGamePed;
+            DWORD result;
             // clang-format off
-            // GTA SA virtual address: backend(origin,24,0), thiscall.
             __asm {
                 push 0
                 push 24
@@ -3798,34 +3795,34 @@ void CPed::GetCameraAimRay(CVector* origin, CVector* target)
                 mov ecx,ped
                 mov edx,5e4280h
                 call edx
+                mov result,eax
             }
             // clang-format on
         }
         origin->z = (weaponOffset->z + origin->z) + g_pedSpawnLift;
     }
-    CVector copied;
-    memcpy(&copied, origin, 12);
+    float range = 300.0f;
+    float x = origin->x;
+    float y = origin->y;
+    float z = origin->z;
     // clang-format off
-    // GTA SA virtual addresses: camera 00b6f028, thiscall 00514970.
     __asm {
         lea eax,destination
         push eax
         lea eax,source
         push eax
-        push copied.z
-        push copied.y
-        push copied.x
-        push 43960000h
+        push z
+        push y
+        push x
+        push range
         mov ecx,0b6f028h
         mov eax,514970h
         call eax
     }
-    __asm {
-        mov eax,target
-        fld destination.x
-        fstp dword ptr [eax]
-    } // clang-format on
-    memcpy(&target->y, &destination.y, 8);
+    // clang-format on
+    target->x = destination.x;
+    target->y = destination.y;
+    target->z = destination.z;
     if (m_nPlayerNumber)
     {
         *g_aimInternalCameraMode = savedMode;
