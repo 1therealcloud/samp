@@ -1053,10 +1053,12 @@ const char* CustomModelGetProxy()
     memset(g_customProxy, 0, 261);
     HKEY key;
     DWORD length = 260, type;
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, g_customRegistryKey, 0, 0x20019, &key))
-        return 0;
-    // Native intentionally does not close the opened key.
-    return RegQueryValueExA(key, g_customProxyValue, 0, &type, (BYTE*)g_customProxy, &length) == 0 ? g_customProxy : 0;
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, g_customRegistryKey, 0, 0x20019, &key) == ERROR_SUCCESS)
+    {
+        // native never closes the opened key
+        return RegQueryValueExA(key, g_customProxyValue, 0, &type, (BYTE*)g_customProxy, &length) == ERROR_SUCCESS ? g_customProxy : 0;
+    }
+    return 0;
 }
 
 #if defined(DL_BUILD)
