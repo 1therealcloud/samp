@@ -98,101 +98,41 @@ void CRemotePlayer::UpdateUnoccupied(const void* data)
         return;
     CMatrix matrix;
     vehicle->GetMatrix(&matrix);
-    memcpy(&matrix.right, &sync->right, 12);
-    memcpy(&matrix.up, &sync->up, 12);
-    const CVector* target = &sync->position;
-    bool significant = false, teleport = false;
-    for (int axis = 0; axis < 3; ++axis)
-    {
-        DWORD wanted = ((const DWORD*)target)[axis], current = ((DWORD*)&matrix.position)[axis];
-        BYTE changed;
-        // clang-format off
-        __asm {
-            push current
-            push wanted
-            call FloatOffset
-            fcomp dword ptr [g_objectMutationStep]
-            add esp,8
-            fnstsw ax
-            test ah,41h
-            setp changed
-        }
-        // clang-format on
-        if (changed)
-        {
-            significant = true;
-            break;
-        }
-    }
-    if (!significant)
+    matrix.up.x = sync->up.x;
+    matrix.up.y = sync->up.y;
+    matrix.up.z = sync->up.z;
+    matrix.right.x = sync->right.x;
+    matrix.right.y = sync->right.y;
+    matrix.right.z = sync->right.z;
+    if (FloatOffset(sync->position.x, matrix.position.x) <= g_objectMutationStep &&
+        FloatOffset(sync->position.y, matrix.position.y) <= g_objectMutationStep &&
+        FloatOffset(sync->position.z, matrix.position.z) <= g_objectMutationStep)
         return;
-    for (int axis = 0; axis < 3; ++axis)
+    if (FloatOffset(sync->position.x, matrix.position.x) > g_remoteVehicleAxisTeleportDistance ||
+        FloatOffset(sync->position.y, matrix.position.y) > g_remoteVehicleAxisTeleportDistance ||
+        FloatOffset(sync->position.z, matrix.position.z) > g_frameScaleMultiplier)
     {
-        DWORD wanted = ((const DWORD*)target)[axis], current = ((DWORD*)&matrix.position)[axis];
-        BYTE distant;
-        const float* limit = axis < 2 ? &g_remoteVehicleAxisTeleportDistance : &g_frameScaleMultiplier;
-        // clang-format off
-        __asm {
-            push current
-            push wanted
-            call FloatOffset
-            mov ecx,limit
-            fcomp dword ptr [ecx]
-            add esp,8
-            fnstsw ax
-            test ah,41h
-            sete distant
-        }
-        // clang-format on
-        if (distant)
-        {
-            teleport = true;
-            break;
-        }
-    }
-    if (teleport)
-    {
-        matrix.position = *target;
+        matrix.position = sync->position;
         vehicle->SetMatrix(matrix);
         vehicle->SetSpeed(sync->speed);
         vehicle->SetTurnSpeed(sync->turnSpeed);
-        return;
     }
-    vehicle->SetMatrix(matrix);
-    vehicle->SetSpeed(sync->speed);
-    vehicle->SetTurnSpeed(sync->turnSpeed);
-    CVector speed = {0, 0, 0};
-    vehicle->GetSpeed(&speed);
-    for (int axis = 0; axis < 3; ++axis)
+    else
     {
-        const float *wanted = &target->x + axis, *current = &matrix.position.x + axis;
-        float* value = &speed.x + axis;
-        // clang-format off
-        __asm {
-            mov ecx,current
-            push dword ptr [ecx]
-            mov edx,wanted
-            push dword ptr [edx]
-            call FloatOffset
-            fcomp qword ptr [g_remoteUnoccupiedCorrectionThreshold]
-            add esp,8
-            fnstsw ax
-            test ah,41h
-            jne unoccupied_axis_done
-            mov ecx,wanted
-            mov edx,current
-            mov eax,value
-            fld dword ptr [ecx]
-            fsub dword ptr [edx]
-            fmul dword ptr [g_remoteIncarCorrection]
-            fadd dword ptr [eax]
-            fstp dword ptr [eax]
-        unoccupied_axis_done:
-        }
-        // clang-format on
+        vehicle->SetMatrix(matrix);
+        vehicle->SetSpeed(sync->speed);
+        vehicle->SetTurnSpeed(sync->turnSpeed);
+        CVector speed = {0, 0, 0};
+        vehicle->GetSpeed(&speed);
+        if (FloatOffset(sync->position.x, matrix.position.x) > g_remoteUnoccupiedCorrectionThreshold)
+            speed.x += (sync->position.x - matrix.position.x) * g_remoteIncarCorrection;
+        if (FloatOffset(sync->position.y, matrix.position.y) > g_remoteUnoccupiedCorrectionThreshold)
+            speed.y += (sync->position.y - matrix.position.y) * g_remoteIncarCorrection;
+        if (FloatOffset(sync->position.z, matrix.position.z) > g_remoteUnoccupiedCorrectionThreshold)
+            speed.z += (sync->position.z - matrix.position.z) * g_remoteIncarCorrection;
+        vehicle->SetSpeed(speed);
+        vehicle->m_dwRemoteUnoccupiedSync = 1;
     }
-    vehicle->SetSpeed(speed);
-    vehicle->m_dwRemoteUnoccupiedSync = 1;
 }
 
 // 0x00015950
@@ -216,97 +156,33 @@ void CRemotePlayer::UpdateTrailer(const void* data)
     CMatrix matrix;
     trailer->GetMatrix(&matrix);
     GameQuaternionToMatrixComponents(&sync->rotation, &matrix);
-    const CVector* target = &sync->position;
-    bool significant = false, teleport = false;
-    for (int axis = 0; axis < 3; ++axis)
-    {
-        DWORD wanted = ((const DWORD*)target)[axis], current = ((DWORD*)&matrix.position)[axis];
-        BYTE changed;
-        // clang-format off
-        __asm {
-            push current
-            push wanted
-            call FloatOffset
-            fcomp dword ptr [g_textDrawHalf]
-            add esp,8
-            fnstsw ax
-            test ah,41h
-            setp changed
-        }
-        // clang-format on
-        if (changed)
-        {
-            significant = true;
-            break;
-        }
-    }
-    if (!significant)
+    if (FloatOffset(sync->position.x, matrix.position.x) <= g_textDrawHalf &&
+        FloatOffset(sync->position.y, matrix.position.y) <= g_textDrawHalf &&
+        FloatOffset(sync->position.z, matrix.position.z) <= g_textDrawHalf)
         return;
-    for (int axis = 0; axis < 3; ++axis)
+    if (FloatOffset(sync->position.x, matrix.position.x) > g_remoteVehicleAxisTeleportDistance ||
+        FloatOffset(sync->position.y, matrix.position.y) > g_remoteVehicleAxisTeleportDistance ||
+        FloatOffset(sync->position.z, matrix.position.z) > g_frameScaleMultiplier)
     {
-        DWORD wanted = ((const DWORD*)target)[axis], current = ((DWORD*)&matrix.position)[axis];
-        BYTE distant;
-        const float* limit = axis < 2 ? &g_remoteVehicleAxisTeleportDistance : &g_frameScaleMultiplier;
-        // clang-format off
-        __asm {
-            push current
-            push wanted
-            call FloatOffset
-            mov ecx,limit
-            fcomp dword ptr [ecx]
-            add esp,8
-            fnstsw ax
-            test ah,41h
-            sete distant
-        }
-        // clang-format on
-        if (distant)
-        {
-            teleport = true;
-            break;
-        }
-    }
-    if (teleport)
-    {
-        matrix.position = *target;
+        matrix.position = sync->position;
         trailer->SetMatrix(matrix);
         trailer->SetSpeed(sync->speed);
         trailer->SetTurnSpeed(sync->turnSpeed);
-        return;
     }
-    trailer->SetMatrix(matrix);
-    trailer->SetTurnSpeed(sync->turnSpeed);
-    CVector speed = {0, 0, 0};
-    trailer->GetSpeed(&speed);
-    for (int axis = 0; axis < 3; ++axis)
+    else
     {
-        const float *wanted = &target->x + axis, *current = &matrix.position.x + axis;
-        float* value = &speed.x + axis;
-        // clang-format off
-        __asm {
-            mov ecx,current
-            push dword ptr [ecx]
-            mov edx,wanted
-            push dword ptr [edx]
-            call FloatOffset
-            fcomp dword ptr [g_pedDrunkSpeedThreshold]
-            add esp,8
-            fnstsw ax
-            test ah,41h
-            jne trailer_axis_done
-            mov ecx,wanted
-            mov edx,current
-            mov eax,value
-            fld dword ptr [ecx]
-            fsub dword ptr [edx]
-            fmul dword ptr [g_remoteTrailerCorrection]
-            fadd dword ptr [eax]
-            fstp dword ptr [eax]
-        trailer_axis_done:
-        }
-        // clang-format on
+        trailer->SetMatrix(matrix);
+        trailer->SetTurnSpeed(sync->turnSpeed);
+        CVector speed = {0, 0, 0};
+        trailer->GetSpeed(&speed);
+        if (FloatOffset(sync->position.x, matrix.position.x) > g_pedDrunkSpeedThreshold)
+            speed.x += (sync->position.x - matrix.position.x) * g_remoteTrailerCorrection;
+        if (FloatOffset(sync->position.y, matrix.position.y) > g_pedDrunkSpeedThreshold)
+            speed.y += (sync->position.y - matrix.position.y) * g_remoteTrailerCorrection;
+        if (FloatOffset(sync->position.z, matrix.position.z) > g_pedDrunkSpeedThreshold)
+            speed.z += (sync->position.z - matrix.position.z) * g_remoteTrailerCorrection;
+        trailer->SetSpeed(speed);
     }
-    trailer->SetSpeed(speed);
 }
 
 // 0x00016010
@@ -399,12 +275,11 @@ void CRemotePlayer::UpdateBullet(const void* data)
 }
 
 // 0x00016230
-void CRemotePlayer::SetState(BYTE state)
+inline void CRemotePlayer::SetState(BYTE state)
 {
-    BYTE previous = m_state.playerState;
-    if (state != previous)
+    if (state != m_state.playerState)
     {
-        ChangeState(state, previous);
+        ChangeState(state, m_state.playerState);
         m_state.playerState = state;
     }
 }
@@ -1133,7 +1008,7 @@ void CRemotePlayer::UpdateIncarRotation()
         for (int i = 0; i < 3; ++i)
         {
             if (values[i] > g_pedDrunkShakeScale)
-                values[i] = g_pedDrunkShakeScale;
+                values[i] = 0.02f;
             else if (values[i] < g_remoteTurnSpeedMinimum)
                 values[i] = g_remoteTurnSpeedMinimum;
         }
@@ -1170,10 +1045,12 @@ void CRemotePlayer::UpdateTrain(const CMatrix* target, const CVector* targetSpee
 // 0x00014e50
 void CRemotePlayer::SetOnfootTarget(const CVector* position, const CVector* speed)
 {
-    for (int i = 0; i < 12; i += 4)
-        *(DWORD*)((BYTE*)&m_state.onfootTargetPosition + i) = *(const DWORD*)((const BYTE*)position + i);
-    for (int i = 0; i < 12; i += 4)
-        *(DWORD*)((BYTE*)&m_state.onfootTargetSpeed + i) = *(const DWORD*)((const BYTE*)speed + i);
+    m_state.onfootTargetPosition.x = position->x;
+    m_state.onfootTargetPosition.y = position->y;
+    m_state.onfootTargetPosition.z = position->z;
+    m_state.onfootTargetSpeed.x = speed->x;
+    m_state.onfootTargetSpeed.y = speed->y;
+    m_state.onfootTargetSpeed.z = speed->z;
     m_state.ped->SetSpeed(m_state.onfootTargetSpeed);
 }
 
@@ -1181,10 +1058,8 @@ void CRemotePlayer::SetOnfootTarget(const CVector* position, const CVector* spee
 void CRemotePlayer::SetIncarTarget(const CMatrix* matrix, const CVector* position, const CVector* speed)
 {
     GameQuaternionFromMatrix(matrix, &m_state.incarTargetRotation);
-    for (int i = 0; i < 12; i += 4)
-        *(DWORD*)((BYTE*)&m_state.incarTargetPosition + i) = *(const DWORD*)((const BYTE*)position + i);
-    for (int i = 0; i < 12; i += 4)
-        *(DWORD*)((BYTE*)&m_state.incarTargetSpeed + i) = *(const DWORD*)((const BYTE*)speed + i);
+    memcpy(&m_state.incarTargetPosition, position, sizeof(CVector));
+    memcpy(&m_state.incarTargetSpeed, speed, sizeof(CVector));
     m_state.vehicle->SetSpeed(*speed);
 }
 
@@ -1260,20 +1135,18 @@ void CRemotePlayer::OnEnterVehicle()
 // 0x00016da0
 void CRemotePlayer::UpdateOnfoot(const void* data, DWORD timestamp)
 {
-    const BYTE* input = (const BYTE*)data;
     const LocalOnfootSyncData* sync = (const LocalOnfootSyncData*)data;
     m_state.vehicle = 0;
     if (timestamp && (int)(timestamp - m_state.lastNetworkTimestamp) < 0)
         return;
     m_state.lastNetworkTimestamp = timestamp;
-    for (int i = 0; i < 68; i += 4)
-        *(DWORD*)((BYTE*)&m_state.onfoot + i) = *(const DWORD*)(input + i);
+    memcpy(&m_state.onfoot, sync, sizeof(LocalOnfootSyncData));
     m_state.reportedHealth = (float)sync->health;
     m_state.reportedArmour = (float)sync->armour;
     m_state.updateType = 16;
     m_state.lastUpdateTick = GetTickCount();
     m_state.specialAction = sync->specialAction;
-    if (*(int*)&m_state.onfoot.animation < 0)
+    if (m_state.onfoot.animation & 0x80000000)
         m_state.onfoot.animation = 0;
     CPed* ped = m_state.ped;
     if (ped && ped->IsInVehicle() && m_state.specialAction != 3 && m_state.specialAction != 4 && !m_state.ped->HasTaskType704())
@@ -1285,17 +1158,13 @@ void CRemotePlayer::UpdateOnfoot(const void* data, DWORD timestamp)
 // 0x00016e70
 void CRemotePlayer::UpdateIncar(const void* data, DWORD timestamp)
 {
-    const BYTE* input = (const BYTE*)data;
     const LocalIncarSyncData* sync = (const LocalIncarSyncData*)data;
     if (timestamp && (int)(timestamp - m_state.lastNetworkTimestamp) < 0)
         return;
     m_state.lastNetworkTimestamp = timestamp;
-    for (int i = 0; i < 60; i += 4)
-        *(DWORD*)((BYTE*)&m_state.incar + i) = *(const DWORD*)(input + i);
-    *(WORD*)((BYTE*)&m_state.incar.modelData + 1) = *(const WORD*)(input + 60);
-    *((BYTE*)&m_state.incar.modelData + 3) = input[62];
+    memcpy(&m_state.incar, sync, sizeof(LocalIncarSyncData));
     m_state.vehicleId = sync->vehicle;
-    m_state.vehicle = ((CNetGame*)g_pNetGame)->pools->vehicles->Get(sync->vehicle);
+    m_state.vehicle = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(m_state.vehicleId);
     m_state.seat = 0;
     m_state.reportedHealth = (float)sync->pedHealth;
     m_state.reportedArmour = (float)sync->armour;
@@ -1305,24 +1174,17 @@ void CRemotePlayer::UpdateIncar(const void* data, DWORD timestamp)
     CPed* ped = m_state.ped;
     if (ped && !ped->IsInVehicle())
         OnEnterVehicle();
-    BYTE oldState = m_state.playerState;
-    if (oldState != 19)
-    {
-        ChangeState(19, oldState);
-        m_state.playerState = 19;
-    }
+    SetState(19);
 }
 
 // 0x00016f60
 void CRemotePlayer::UpdatePassenger(const void* data)
 {
-    const BYTE* input = (const BYTE*)data;
     const LocalPassengerSyncData* sync = (const LocalPassengerSyncData*)data;
-    for (int i = 0; i < 24; i += 4)
-        *(DWORD*)((BYTE*)&m_state.passenger + i) = *(const DWORD*)(input + i);
+    memcpy(&m_state.passenger, sync, sizeof(LocalPassengerSyncData));
     m_state.vehicleId = sync->vehicle;
     m_state.seat = sync->seat;
-    m_state.vehicle = ((CNetGame*)g_pNetGame)->pools->vehicles->Get(m_state.vehicleId);
+    m_state.vehicle = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(m_state.vehicleId);
     m_state.reportedHealth = (float)sync->health;
     m_state.reportedArmour = (float)sync->armour;
     m_state.updateType = 18;
@@ -1394,10 +1256,9 @@ void CRemotePlayer::OnExitVehicle()
 // 0x00017120
 void CRemotePlayer::Chat(char* text)
 {
+    CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
     WORD id = m_state.id;
-    const char* name = ((CNetGame*)g_pNetGame)->pools->players->GetName(id);
-    DWORD color = (PlayerColors::Get(id) >> 8) | 0xff000000;
-    g_pChat->AddChatMessage(name, color, text);
+    g_pChat->AddChatMessage(players->GetName(id), (PlayerColors::Get(id) >> 8) | 0xff000000, text);
 }
 
 // 0x00016250

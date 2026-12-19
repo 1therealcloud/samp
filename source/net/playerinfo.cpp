@@ -22,12 +22,6 @@ DWORD CPlayerInfo::GetNameLength()
     return (DWORD)name.size();
 }
 
-// 0x000170c0
-const char* CPlayerInfo::GetName()
-{
-    return name.c_str();
-}
-
 // 0x0001da20
 void CPlayerInfo::SetName(const char* text)
 {

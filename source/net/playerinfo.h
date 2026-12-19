@@ -20,7 +20,10 @@ public:
     // 0x0006e300
     DWORD GetNameLength();
     // 0x000170c0
-    const char* GetName();
+    const char* GetName()
+    {
+        return name.c_str();
+    }
     // 0x0000e2d0
     DWORD GetNpcFlag()
     {

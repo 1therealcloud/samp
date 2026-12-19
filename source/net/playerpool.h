@@ -7,11 +7,12 @@
 
 #include <static_assert.h>
 
+#include "playerinfo.h"
+
 // Packed native pool; inclusive ID1004 accesses retain observed adjacent storage behavior.
 class CRemotePlayer;
 class CLocalPlayer;
 class CObject;
-class CPlayerInfo;
 struct CVector;
 #pragma pack(push, 1)
 class CPlayerPool
@@ -120,7 +121,15 @@ public:
     DWORD GetLocalPing();
     // MSVC small-string storage; native accepts the adjacent ID1004 as well.
     // 0x000170d0
-    const char* GetName(WORD player);
+    const char* GetName(WORD player)
+    {
+        if (player == localId)
+            return localName.c_str();
+        CPlayerInfo* info = GetPlayerInfo(player);
+        if (!info)
+            return 0;
+        return info->GetName();
+    }
     // Local accessories first, then connected remote-player accessories.
     // 0x00013a40
     CObject* FindAccessory(void* backend);

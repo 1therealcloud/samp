@@ -690,28 +690,28 @@ BOOL CLocalPlayer::Spawn()
     camera->Detach();
     camera->Restore();
     g_pGame->EnableHUD(TRUE);
-    GetPed()->SetControllable(TRUE);
+    m_state.ped->SetControllable(TRUE);
     if (!g_localSkipInitialState)
-        GetPed()->SetInitialState();
+        m_state.ped->SetInitialState();
     else
         g_localSkipInitialState = 0;
     g_pGame->RefreshRenderer(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y);
-    if (GetPed()->HasDanceState())
-        GetPed()->SetDancePoseState(0);
-    GetPed()->SetSpawnInfo(&m_state.spawnInfo.position, m_state.spawnInfo.rotation);
+    if (m_state.ped->HasDanceState())
+        m_state.ped->SetDancePoseState(0);
+    m_state.ped->SetSpawnInfo(&m_state.spawnInfo.position, m_state.spawnInfo.rotation);
     if (g_customModels && m_state.spawnInfo.customModel > 20000)
     {
         if (GameIsPedModel(m_state.spawnInfo.customModel))
-            GetPed()->SetModelIndex(m_state.spawnInfo.customModel);
+            m_state.ped->SetModelIndex(m_state.spawnInfo.customModel);
         else if (g_customModels->DoesExist(m_state.spawnInfo.customModel))
-            GetPed()->SetModelIndex(m_state.spawnInfo.customModel);
+            m_state.ped->SetModelIndex(m_state.spawnInfo.customModel);
         else
-            GetPed()->SetModelIndex(0);
+            m_state.ped->SetModelIndex(0);
     }
     else
-        GetPed()->SetModelIndex(m_state.spawnInfo.model);
-    GetPed()->ClearWeapons();
-    GetPed()->ResetDamageEntity();
+        m_state.ped->SetModelIndex(m_state.spawnInfo.model);
+    m_state.ped->ClearWeapons();
+    m_state.ped->ResetDamageEntity();
     SetSpecialAction(0);
     int weapon = m_state.spawnInfo.weapons[2];
     m_state.surfingMode = 0;
@@ -722,21 +722,21 @@ BOOL CLocalPlayer::Spawn()
     m_state.surfingEntity = 0;
     m_state.surfingLocked = 0;
     if (weapon != -1)
-        GetPed()->GiveWeapon(weapon, m_state.spawnInfo.ammo[2]);
+        m_state.ped->GiveWeapon(weapon, m_state.spawnInfo.ammo[2]);
     weapon = m_state.spawnInfo.weapons[1];
     if (weapon != -1)
-        GetPed()->GiveWeapon(weapon, m_state.spawnInfo.ammo[1]);
+        m_state.ped->GiveWeapon(weapon, m_state.spawnInfo.ammo[1]);
     weapon = m_state.spawnInfo.weapons[0];
     if (weapon != -1)
-        GetPed()->GiveWeapon(weapon, m_state.spawnInfo.ammo[0]);
+        m_state.ped->GiveWeapon(weapon, m_state.spawnInfo.ammo[0]);
     g_pGame->DisableTrainTraffic();
     UnFuck((void*)0x50ac20, 3);
     // GTA SA virtual addresses: native three-byte permanent RET8 patch.
     *(BYTE*)0x50ac20 = 0xc2;
     *(BYTE*)0x50ac21 = 8;
     *(BYTE*)0x50ac22 = 0;
-    GetPed()->Teleport(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y, m_state.spawnInfo.position.z + 1.0f);
-    GetPed()->SetRotation(m_state.spawnInfo.rotation);
+    m_state.ped->Teleport(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y, m_state.spawnInfo.position.z + 1.0f);
+    m_state.ped->SetRotation(m_state.spawnInfo.rotation);
     m_state.wasted = 0;
     m_state.active = 1;
     m_state.waitingForSpawnReply = 0;
@@ -1890,15 +1890,17 @@ BOOL CLocalPlayer::Process()
             m_state.ped->StopDancing();
         m_state.ped->ResetLocalControlWord();
         DWORD animation = m_state.ped->GetPackedAnimation();
-        if (animation)
+        if (!animation)
+        {
+            if (m_state.animation && m_state.animationSent)
+                m_state.animation = 0;
+        }
+        else
         {
             m_state.animation = animation;
             m_state.animationSent = 0;
         }
-        else if (m_state.animation && m_state.animationSent)
-            m_state.animation = 0;
-        DWORD(WINAPI * tick)() = GetTickCount;
-        DWORD now = tick();
+        DWORD now = GetTickCount();
         if (g_localTrainCameraTick != 0xffffffff && now - g_localTrainCameraTick > 5000 && !m_state.ped->IsInVehicle())
         {
             g_pGame->m_pCamera->Restore();
@@ -1959,7 +1961,7 @@ BOOL CLocalPlayer::Process()
             DWORD rate = GetInCarSendRate();
             if (now - m_state.lastSendTick > rate)
             {
-                m_state.lastSendTick = tick();
+                m_state.lastSendTick = GetTickCount();
                 SendIncarData();
             }
             m_state.passengerDriveby = 0;
@@ -1982,11 +1984,10 @@ BOOL CLocalPlayer::Process()
             }
             if (NeedsToSendOnfootData(keys, upDown, leftRight) || now - m_state.lastSendTick > GetOnFootSendRate())
             {
-                m_state.lastSendTick = tick();
+                m_state.lastSendTick = GetTickCount();
                 SendOnfootData();
             }
-            DWORD aimRate = !(keys & 0x84) ? 1000 : (g_netStatsShotCompMode == 2 ? g_localAimSendRate : 100);
-            if (now - m_state.lastAimSendTick > aimRate)
+            if (!(keys & 0x84) ? now - m_state.lastAimSendTick > 1000 : (g_netStatsShotCompMode == 2 ? now - m_state.lastAimSendTick > g_localAimSendRate : now - m_state.lastAimSendTick > 100))
             {
                 m_state.lastAimSendTick = now;
                 SendAimData();
@@ -2019,7 +2020,7 @@ BOOL CLocalPlayer::Process()
             DWORD rate = GetInCarSendRate();
             if (now - m_state.lastSendTick > rate)
             {
-                m_state.lastSendTick = tick();
+                m_state.lastSendTick = GetTickCount();
                 SendPassengerData();
             }
         }
@@ -2035,7 +2036,7 @@ BOOL CLocalPlayer::Process()
         {
             m_state.rawFlag30a = 0;
             if (g_renderSecondDialog)
-                *((BYTE*)g_renderSecondDialog + 0x13) = 0;
+                g_renderSecondDialog->SetVisible(false);
             g_pGame->SetCursorMode(0, FALSE);
         }
         ProcessSpectating();
@@ -2054,19 +2055,8 @@ BOOL CLocalPlayer::Process()
             m_state.ped->SetDancePoseState(0);
         if (m_state.spawnPermission && !m_state.wantsAnotherClass && ((CNetGame*)g_pNetGame)->gameState == CNetGame::StateConnected)
         {
-            CPed* ped = m_state.ped;
-            BYTE alive;
-            // clang-format off
-            __asm {
-                mov ecx,ped
-                call CPed::GetHealth
-                fcomp dword ptr [g_objectScaleLowerBound]
-                fnstsw ax
-                test ah,41h
-                setz alive
-            }
-            // clang-format on
-            if (alive) Spawn();
+            if (m_state.ped->GetHealth() > 0.0f)
+                Spawn();
             return TRUE;
         }
         m_state.wasted = 0;
