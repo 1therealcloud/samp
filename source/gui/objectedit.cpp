@@ -303,29 +303,6 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
     SendEditEndNotification(2);
     memcpy((BYTE*)this + 0xc3, &matrix, 64);
 }
-// Preserve the native x87 load order for the caller's difference argument.
-template <int axis>
-static __forceinline void ApplyAttachedAxis(BYTE* record, DWORD mode, const volatile float& difference)
-{
-    if (mode == 0)
-    {
-        float* value = (float*)(record + 8 + axis * 4);
-        *value = difference * g_objectMutationStep + *value;
-    }
-    else if (mode == 1)
-    {
-        float* value = (float*)(record + 0x14 + axis * 4);
-        *value = GameNormalizeAngle(difference * g_objectRotationFactor + *value);
-    }
-    else if (mode == 2)
-    {
-        float* value = (float*)(record + 0x20 + axis * 4);
-        *value = difference * g_objectMutationStep + *value;
-        if (*value < g_objectScaleLowerBound)
-            *value = 0;
-    }
-}
-
 // 0x00071cb0
 void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
 {
@@ -333,15 +310,48 @@ void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
     CPed* ped = g_pGame->GetPlayerPed();
     if (slot < 0 || slot >= 10 || !ped->m_accessoryOccupied[slot])
         return;
-    BYTE* record = (BYTE*)&ped->m_accessoryInfo[slot];
-    if (!record)
+    PedAccessoryState* info = &ped->m_accessoryInfo[slot];
+    if (!info)
         return;
     if (axis == 0)
-        ApplyAttachedAxis<0>(record, unknown7c, difference);
+    {
+        if (unknown7c == 0)
+            info->offset.x = difference * 0.1f + info->offset.x;
+        else if (unknown7c == 1)
+            info->rotation.x = GameNormalizeAngle(difference * 10.0f + info->rotation.x);
+        else if (unknown7c == 2)
+        {
+            info->scale.x = difference * 0.1f + info->scale.x;
+            if (info->scale.x < 0.0f)
+                info->scale.x = 0.0f;
+        }
+    }
     else if (axis == 1)
-        ApplyAttachedAxis<1>(record, unknown7c, difference);
+    {
+        if (unknown7c == 0)
+            info->offset.y = difference * 0.1f + info->offset.y;
+        else if (unknown7c == 1)
+            info->rotation.y = GameNormalizeAngle(difference * 10.0f + info->rotation.y);
+        else if (unknown7c == 2)
+        {
+            info->scale.y = difference * 0.1f + info->scale.y;
+            if (info->scale.y < 0.0f)
+                info->scale.y = 0.0f;
+        }
+    }
     else if (axis == 2)
-        ApplyAttachedAxis<2>(record, unknown7c, difference);
+    {
+        if (unknown7c == 0)
+            info->offset.z = difference * 0.1f + info->offset.z;
+        else if (unknown7c == 1)
+            info->rotation.z = GameNormalizeAngle(difference * 10.0f + info->rotation.z);
+        else if (unknown7c == 2)
+        {
+            info->scale.z = difference * 0.1f + info->scale.z;
+            if (info->scale.z < 0.0f)
+                info->scale.z = 0.0f;
+        }
+    }
 }
 
 // 0x00071600
