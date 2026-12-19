@@ -486,23 +486,10 @@ void GameIncreasePoolLimits()
 // 0x000a9d10
 void _patch(DWORD address, BYTE* data, int byteCount)
 {
-    DWORD oldProtection, ignoredProtection;
-    VirtualProtect((void*)address, byteCount, PAGE_EXECUTE_READWRITE, &oldProtection);
-    // clang-format off
-    // Native forward DWORD/byte copy, including its behavior for overlap.
-    __asm {
-        mov esi,data
-        mov edi,address
-        mov edx,byteCount
-        mov ecx,edx
-        shr ecx,2
-        rep movsd
-        mov ecx,edx
-        and ecx,3
-        rep movsb
-    }
-    // clang-format on
-    VirtualProtect((void*)address, byteCount, oldProtection, &ignoredProtection);
+    DWORD protection[2];
+    VirtualProtect((void*)address, byteCount, PAGE_EXECUTE_READWRITE, &protection[0]);
+    memcpy((void*)address, data, byteCount);
+    VirtualProtect((void*)address, byteCount, protection[0], &protection[1]);
 }
 
 // Legacy allocation patches; native retains these allocations indefinitely.
@@ -579,15 +566,12 @@ void SetTimedObjects(int iTimedObjects)
 // 0x000aa0d0
 void GamePatchCount44(DWORD count)
 {
-    DWORD ignoredProtection;
-    VirtualProtect((void*)0x411458, 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
+    UnFuck((void*)0x411458, 4);
     *(DWORD*)0x411458 = count;
-    DWORD bytes = count * 44;
-    for (int index = 0; index < 7; ++index)
+    for (int index = 0; index != 7; ++index)
     {
-        VirtualProtect((void*)(g_gameCount44OperandSites[index] + 2), 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
-        // Original reloads the mutable table entry after VirtualProtect.
-        *(DWORD*)(g_gameCount44OperandSites[index] + 2) = bytes;
+        UnFuck((void*)(g_gameCount44OperandSites[index] + 2), 4);
+        *(DWORD*)(g_gameCount44OperandSites[index] + 2) = count * 44;
     }
 }
 
