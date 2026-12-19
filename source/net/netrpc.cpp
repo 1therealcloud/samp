@@ -463,15 +463,15 @@ void ScrWorldVehicleRemove(RPCParameters* parameters)
         if (surfing == vehicles->Get(id))
             local->ClearSurfingState();
     }
-    for (WORD player = 0; player < 1004; ++player)
+    for (WORD player = 0; player != 1004; ++player)
         if (players->IsConnected(player))
         {
             CRemotePlayer* remote = players->players[player] ? players->players[player]->remote : 0;
             if (remote->GetPed() && remote->m_state.playerState && remote->m_state.vehicle == vehicle)
                 remote->OnExitVehicle();
         }
-    for (WORD other = 1; other < 2000; ++other)
-        if (vehicles->m_bNotEmpty[other] && other != id)
+    for (WORD other = 1; other != 2000; ++other)
+        if (vehicles->DoesExist(other) && other != id)
         {
             CVehicle* car = vehicles->Get(other);
             if (car->m_pTrailer == vehicle)
@@ -733,22 +733,21 @@ void Chat(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    if (((CNetGame*)g_pNetGame)->gameState == CNetGame::StateConnected)
-    {
-        char text[256];
-        memset(text, 0, sizeof(text));
-        WORD player;
-        BYTE length;
-        stream.Read(player);
-        stream.Read(length);
-        stream.Read(text, length);
-        text[length] = 0;
-        CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-        if (player == pool->GetLocalId())
-            g_pChat->AddChatMessage(pool->GetLocalPlayerName(), pool->GetLocalPlayer()->GetColorAsARGB(), text);
-        else if (player <= 1004 && pool->players[player] && pool->players[player]->remote)
-            pool->players[player]->remote->Chat(text);
-    }
+    WORD player;
+    BYTE length;
+    if (((CNetGame*)g_pNetGame)->gameState != CNetGame::StateConnected)
+        return;
+    char text[256];
+    memset(text, 0, 256);
+    stream.Read(player);
+    stream.Read(length);
+    stream.Read(text, length);
+    text[length] = 0;
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    if (player == pool->GetLocalId())
+        g_pChat->AddChatMessage(pool->GetLocalPlayerName(), pool->GetLocalPlayer()->GetColorAsARGB(), text);
+    else if (player <= 1004 && pool->players[player] && pool->players[player]->remote)
+        pool->players[player]->remote->Chat(text);
 }
 
 // 0x00010c20
@@ -1289,19 +1288,24 @@ void ScrSetRaceCheckpoint(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
+    float x, y, z;
     BYTE type;
-    CVector point;
+    CVector position, next;
     stream.Read(type);
-    stream.Read(point.x);
-    stream.Read(point.y);
-    stream.Read(point.z);
-    CVector position = point;
-    stream.Read(point.x);
-    stream.Read(point.y);
-    stream.Read(point.z);
-    CVector next = point;
-    stream.Read(point.x);
-    g_pGame->SetRacingCheckpoint(type, &position, &next, point.x);
+    stream.Read(x);
+    stream.Read(y);
+    stream.Read(z);
+    position.x = x;
+    position.y = y;
+    position.z = z;
+    stream.Read(x);
+    stream.Read(y);
+    stream.Read(z);
+    next.x = x;
+    next.y = y;
+    next.z = z;
+    stream.Read(x);
+    g_pGame->SetRacingCheckpoint(type, &position, &next, x);
     g_pGame->m_checkpoints.raceEnabled = 1;
 }
 
