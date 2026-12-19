@@ -3384,17 +3384,36 @@ void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
     void* clump = *(void**)(ped + 0x18);
     if (!clump)
         return;
-    // GTA SA virtual addresses: US/EU index helper selected before hierarchy call.
-    typedef int(__cdecl * GetIndex)(void*, int);
-    GetIndex getIndex = (GetIndex)(g_gameVersion == 1 ? 0x7c51a0 : 0x7c51e0);
-    BYTE* hierarchy = ((BYTE * (__cdecl*)(void*))0x734a40)(clump);
-    int index = getIndex(hierarchy, bone);
-    volatile DWORD* destination = (volatile DWORD*)(*(BYTE**)(hierarchy + 8) + (DWORD)index * 64);
-    const volatile DWORD* source = (const volatile DWORD*)matrix;
-    // Forward DWORD copy, including overlap, then clear native RW matrix flags.
-    for (int i = 0; i < 16; i++)
-        destination[i] = source[i];
-    destination[3] &= 0xfffdfffc;
+    BYTE* hierarchy = 0;
+    DWORD getter = 0x734a40;
+    DWORD indexTarget = 0x7c51a0;
+    if (g_gameVersion != 1)
+        indexTarget = 0x7c51e0;
+    DWORD index;
+    BYTE* destination;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx, getter
+        call edx
+        pop edx
+        mov hierarchy, eax
+        push bone
+        push hierarchy
+        mov edx, indexTarget
+        call edx
+        pop edx
+        pop edx
+        mov index, eax
+        mov eax, hierarchy
+        mov edx, [eax + 8]
+        mov destination, edx
+    }
+    // clang-format on
+    destination += index << 6;
+    memcpy(destination, matrix, 64);
+    // clear native rw matrix flags
+    *(DWORD*)(destination + 0xc) &= 0xfffdfffc;
 }
 
 // 0x000ae850
@@ -3947,21 +3966,39 @@ void CPed::DrawMappedBoneIds()
 // 0x000aecf0
 void CPed::DrawAnimationFrameIds()
 {
+    int bone = 0;
     if (!g_deviceLabel)
         return;
     CMatrix matrix;
     GetMatrix(&matrix);
     g_deviceLabel->Begin();
-    for (int bone = 0; bone < 30; bone++)
+    for (; bone != 30; bone++)
     {
-        BYTE* frame = (BYTE*)GetBoneQuaternion(bone);
+        if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(void**)((BYTE*)m_pGamePed + 0x18))
+            continue;
+        void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+        BYTE* hierarchy = 0;
+        // GTA SA virtual address: clump animation hierarchy lookup
+        DWORD function = 0x734a40;
+        // clang-format off
+        __asm {
+            push clump
+            mov edx, function
+            call edx
+            pop edx
+            mov hierarchy, eax
+        }
+        // clang-format on
+        BYTE* animation = *(BYTE**)(hierarchy + 0x20);
+        BYTE* frame = animation + 0x4c + *(DWORD*)(animation + 0x24) * bone;
         if (!frame)
             continue;
         CVector position;
         GameTransformPoint(&position, &matrix, (CVector*)(frame + 0x10));
+        CVector labelPosition = position;
         char text[256];
         sprintf(text, g_pedBoneIdFormat, bone);
-        g_deviceLabel->Draw(&position, text, 0xffffffff, 1, 0);
+        g_deviceLabel->Draw(&labelPosition, text, 0xffffffff, 1, 0);
     }
     g_deviceLabel->End();
 }

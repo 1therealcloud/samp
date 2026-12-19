@@ -16,22 +16,12 @@ int g_buildingRemovalCount;
 // 0x0009ca80
 void GameHideObjectEntity(void* entity)
 {
-    // clang-format off
-    __asm {
-        mov eax,entity
-        fld dword ptr [eax+0ch]
-        mov byte ptr [eax+2fh],1
-        fsub g_buildingRemovalDrop
-        fstp dword ptr [eax+0ch]
-        mov eax,dword ptr [eax+14h]
-        test eax,eax
-        jz hidden
-        fld dword ptr [eax+38h]
-        fsub g_buildingRemovalDrop
-        fstp dword ptr [eax+38h]
-    hidden:
-    }
-    // clang-format on
+    BYTE* object = (BYTE*)entity;
+    object[0x2f] = 1;
+    *(float*)(object + 0xc) -= g_buildingRemovalDrop;
+    BYTE* matrix = *(BYTE**)(object + 0x14);
+    if (matrix)
+        *(float*)(matrix + 0x38) -= g_buildingRemovalDrop;
 }
 
 // 0x0009cab0
