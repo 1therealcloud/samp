@@ -748,9 +748,12 @@ __declspec(naked) void GameHook_000a3ad0()
         pushad
         call GameFindLocalPed
         cmp g_hookCameraPed,eax
-        jne original
-        mov byte ptr ds:[0xc8a7c0],1
-        mov byte ptr ds:[0xc8a7c1],1
+        jne original }
+    // clang-format on
+    *(BYTE*)0xc8a7c0 = 1;
+    *(BYTE*)0xc8a7c1 = 1;
+    // clang-format off
+    __asm {
     original:
         popad
         mov ebx,0x73c260
@@ -943,30 +946,29 @@ __declspec(naked) void GameHook_000a4850()
 __declspec(naked) void GameHook_000a4960()
 {
     // clang-format off
-    __asm { pushad
-        push 4
-        push 0x858ba4
-        call UnFuck
-        push 4
-        push 0x858f84
-        call UnFuck
-        mov eax,dword ptr ds:[0x858ba4]
-        mov g_hookSavedFontA,eax
-        mov ecx,dword ptr ds:[0x858f84]
-        mov g_hookSavedFontB,ecx
-        mov dword ptr ds:[0x858ba4],0x42200000
-        add esp,16
-        mov dword ptr ds:[0x858f84],0x42480000
+    __asm pushad
+    // clang-format on
+    UnFuck((void*)0x858ba4, 4);
+    UnFuck((void*)0x858f84, 4);
+    g_hookSavedFontA = *(DWORD*)0x858ba4;
+    g_hookSavedFontB = *(DWORD*)0x858f84;
+    *(DWORD*)0x858ba4 = 0x42200000;
+    *(DWORD*)0x858f84 = 0x42480000;
+    // clang-format off
+    __asm {
         popad
         mov eax,0x717d30
         call eax
         pushad
-        mov edx,g_hookSavedFontA
-        mov dword ptr ds:[0x858ba4],edx
-        mov eax,g_hookSavedFontB
-        mov dword ptr ds:[0x858f84],eax
+    }
+    // clang-format on
+    *(DWORD*)0x858ba4 = g_hookSavedFontA;
+    *(DWORD*)0x858f84 = g_hookSavedFontB;
+    // clang-format off
+    __asm {
         popad
-        ret }
+        ret
+    }
     // clang-format on
 }
 
@@ -1025,27 +1027,12 @@ void GamePrepareHudDraw()
 {
     g_hookHudScaleX = *(DWORD*)0x859520;
     g_hookHudScaleY = *(DWORD*)0x859524;
-    BYTE enabled = g_hookHudAspectFix;
     g_hookHudWidth = (float)*(int*)0xc17044;
     g_hookHudHeight = (float)*(int*)0xc17048;
-    if (enabled)
+    if (g_hookHudAspectFix && g_hookHudWidth / g_hookHudHeight >= g_hookHudAspectThreshold)
     {
-        // clang-format off
-        __asm {
-            fld g_hookHudWidth
-            fdiv g_hookHudHeight
-            fcomp g_hookHudAspectThreshold
-            fnstsw ax
-            test ah,1
-            jnz done
-            mov dword ptr ds:[0x859524],0x3b1e98dd
-            fld g_hookHudWidth
-            fdiv g_hookHudHeight
-            fdivr g_hookHudScaleNumerator
-            fstp dword ptr ds:[0x859520]
-        done:
-        }
-        // clang-format on
+        *(DWORD*)0x859524 = 0x3b1e98dd;
+        *(float*)0x859520 = g_hookHudScaleNumerator / (g_hookHudWidth / g_hookHudHeight);
     }
 }
 
@@ -1073,10 +1060,11 @@ __declspec(naked) void GameHook_000a22c0()
         mov edx,0x58a330
         call edx
         pushad
-        mov eax,g_hookHudScaleX
-        mov dword ptr ds:[0x859520],eax
-        mov ecx,g_hookHudScaleY
-        mov dword ptr ds:[0x859524],ecx
+    }
+    // clang-format on
+    GameRestoreHudDraw();
+    // clang-format off
+    __asm {
         popad
         ret
     }
@@ -1456,11 +1444,13 @@ __declspec(naked) void GameHook_000a22f0()
         mov al,g_hookCameraHudPrepared
         test al,al
         jz finish
-        mov eax,g_hookHudScaleX
-        mov dword ptr ds:[0x859520],eax
-        mov ecx,g_hookHudScaleY
-        mov dword ptr ds:[0x859524],ecx
-        mov g_hookCameraHudPrepared,0
+    }
+    // clang-format on
+    *(DWORD*)0x859520 = g_hookHudScaleX;
+    *(DWORD*)0x859524 = g_hookHudScaleY;
+    g_hookCameraHudPrepared = 0;
+    // clang-format off
+    __asm {
     finish:
         popad
         ret
@@ -1520,23 +1510,22 @@ __declspec(naked) void GameHook_000a5b90()
         mov g_hookAudioArgument0,edx
         mov edx,[esp+8]
         mov g_hookAudioArgument1,edx
-        mov eax,dword ptr ds:[0xb72914]
-        mov g_hookAudioSavedState,eax
-        mov eax,g_pGame
-        test eax,eax
-        jz play
-        mov ecx,[eax]
-        mov al,[ecx+4]
-        test al,al
-        jz play
-        mov dword ptr ds:[0xb72914],1
-    play:
+    }
+    // clang-format on
+    g_hookAudioSavedState = *(DWORD*)0xb72914;
+    if (g_pGame && (*(BYTE**)g_pGame)[4])
+        *(DWORD*)0xb72914 = 1;
+    // clang-format off
+    __asm {
         push g_hookAudioArgument1
         push g_hookAudioArgument0
         mov edx,0x505a00
         call edx
-        mov edx,g_hookAudioSavedState
-        mov dword ptr ds:[0xb72914],edx
+    }
+    // clang-format on
+    *(DWORD*)0xb72914 = g_hookAudioSavedState;
+    // clang-format off
+    __asm {
         ret 8
     }
     // clang-format on
@@ -3758,27 +3747,34 @@ __declspec(naked) DWORD GameProcessShotLineOfSight(const CVector* origin, CVecto
 // 0x000a4200
 void GameReleaseCachedRasterBuffer()
 {
-    DWORD target = g_gameVersion == 1 ? 0x7fb020 : 0x7fb060;
+    DWORD func = 0x7fb060;
+    if (g_gameVersion == 1)
+        func = 0x7fb020;
     if (g_hookCachedBuffer)
-        ((DWORD(__cdecl*)(DWORD))target)(g_hookCachedBuffer);
+    {
+        // clang-format off
+        __asm {
+            push g_hookCachedBuffer
+            mov edx, func
+            call edx
+            pop edx
+        }
+        // clang-format on
+    }
     g_hookCachedBuffer = 0;
 }
 
 // 0x000a2690
 void GameDisablePedRemoteCall()
 {
-    // GTA SA virtual address: five-byte call site; page remains writable.
     UnFuck((void*)0x5e92f4, 5);
-    *(DWORD*)0x5e92f4 = 0x90909090;
-    *(BYTE*)0x5e92f8 = 0x90;
+    memset((void*)0x5e92f4, 0x90, 5);
 }
 
 // 0x000a26b0
 void GameRestorePedRemoteCall()
 {
-    // Native restore does not call VirtualProtect or flush the instruction cache.
-    *(DWORD*)0x5e92f4 = *(const DWORD*)g_hookPedRemoteRestore;
-    *(BYTE*)0x5e92f8 = g_hookPedRemoteRestore[4];
+    memcpy((void*)0x5e92f4, g_hookPedRemoteRestore, 5);
 }
 
 // 0x000a5d40
@@ -3802,17 +3798,10 @@ void GameWriteProtectedRelativeBranch(DWORD address, DWORD target, BYTE opcode)
 }
 
 // 0x000a22a0
-__declspec(naked) void GameRestoreHudDraw()
+void GameRestoreHudDraw()
 {
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [g_hookHudScaleX]
-        mov dword ptr ds:[0x859520], eax
-        mov ecx, dword ptr [g_hookHudScaleY]
-        mov dword ptr ds:[0x859524], ecx
-        ret
-    }
-    // clang-format on
+    *(DWORD*)0x859520 = g_hookHudScaleX;
+    *(DWORD*)0x859524 = g_hookHudScaleY;
 }
 
 // 0x000a2630
@@ -4070,20 +4059,23 @@ __declspec(naked) void GameHook_000a2cd0()
         mov dword ptr [g_hookPedControlThis], ecx
         mov eax, dword ptr [esp + 4]
         mov dword ptr [g_hookCameraPed], eax
-        push 4
-        push 0x858ef0
-        call UnFuck
-        mov eax, dword ptr ds:[0x858ef0]
-        mov dword ptr [g_hookCapture0018E588], eax
-        add esp, 8
-        mov dword ptr ds:[0x858ef0], 0x40000000
+    }
+    // clang-format on
+    UnFuck((void*)0x858ef0, 4);
+    g_hookCapture0018E588 = *(DWORD*)0x858ef0;
+    *(DWORD*)0x858ef0 = 0x40000000;
+    // clang-format off
+    __asm {
         mov ecx, dword ptr [g_hookPedControlThis]
         push dword ptr [g_hookCameraPed]
         mov eax, 0x62a380
         call eax
         mov dword ptr [g_hookCapture0018F37C], eax
-        mov ecx, dword ptr [g_hookCapture0018E588]
-        mov dword ptr ds:[0x858ef0], ecx
+    }
+    // clang-format on
+    *(DWORD*)0x858ef0 = g_hookCapture0018E588;
+    // clang-format off
+    __asm {
         mov eax, dword ptr [g_hookCapture0018F37C]
         ret 4
     }
@@ -4174,7 +4166,11 @@ __declspec(naked) void GameHook_000a3e70()
         push 0x6d64f0
         call UnFuck
         add esp, 8
-        mov byte ptr ds:[0x6d64f0], 0xc3
+    }
+    // clang-format on
+    *(BYTE*)0x6d64f0 = 0xc3;
+    // clang-format off
+    __asm {
         push 0
         push dword ptr [g_hookCapture0018EAB0]
         mov edx, 0x811c80
@@ -4807,8 +4803,11 @@ __declspec(naked) void GameHook_000a4cc0()
         mov dword ptr [eax + 0x10], ecx
         mov dx, word ptr [g_hookRestore5543C0+0x14]
         mov word ptr [eax + 0x14], dx
-        mov ax, word ptr [g_hookRestore5543DC]
-        mov word ptr ds:[0x5543dc], ax
+    }
+    // clang-format on
+    *(WORD*)0x5543dc = g_hookRestore5543DC;
+    // clang-format off
+    __asm {
         popad
         mov eax, dword ptr [g_hookCapture0018F610]
         ret
@@ -4819,10 +4818,17 @@ __declspec(naked) void GameHook_000a4cc0()
 // 0x000c54c0
 void ClientInstallRenderStateHook()
 {
-    // GTA SA VA: 0x00c97b24; capture the engine table once, as native does.
-    BYTE* table = *(BYTE**)0xc97b24;
-    g_clientPreviousRenderState = *(DWORD*)(table + 0x20);
-    *(DWORD*)(table + 0x20) = (DWORD)ClientRenderStateHook;
+    DWORD hook = (DWORD)ClientRenderStateHook;
+    // clang-format off
+    __asm {
+        mov ebx, 0xc97b24
+        mov eax, [ebx]
+        mov edx, [eax+0x20]
+        mov g_clientPreviousRenderState, edx
+        mov edx, hook
+        mov [eax+0x20], edx
+    }
+    // clang-format on
 }
 
 // 0x000c5450
