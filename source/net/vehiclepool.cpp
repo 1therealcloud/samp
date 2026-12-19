@@ -181,27 +181,29 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
         Delete(entry->id);
     }
     m_pObjects[entry->id] = g_pGame->CreateVehicle(entry->model, entry->position.x, entry->position.y, entry->position.z, entry->rotation, entry->siren);
-    if (!m_pObjects[entry->id])
-        return FALSE;
-    if (entry->primaryColor != -1 || entry->secondaryColor != -1)
-        m_pObjects[entry->id]->SetColor((BYTE)entry->primaryColor, (BYTE)entry->secondaryColor);
-    m_pObjects[entry->id]->SetHealth(entry->health);
-    m_pGameObjects[entry->id] = m_pObjects[entry->id]->m_pGameVehicle;
-    m_bNotEmpty[entry->id] = TRUE;
-    BYTE* state = (BYTE*)this;
-    *(float*)(state + 0x11ad4 + entry->id * 12) = entry->position.x;
-    *(float*)(state + 0x11ad8 + entry->id * 12) = entry->position.y;
-    *(float*)(state + 0x11adc + entry->id * 12) = entry->position.z;
-    if (entry->interior && m_bNotEmpty[entry->id])
-        m_pObjects[entry->id]->ChangeInterior(entry->interior);
-    if (entry->panels || entry->doors || entry->lights)
-        m_pObjects[entry->id]->UpdateDamage(entry->panels, entry->doors, entry->lights);
-    m_pObjects[entry->id]->SetTires(entry->tires);
-    stateBD14[entry->id] = 1;
-    *(DWORD*)(state + 0xdc54 + entry->id * 4) = 0;
-    *(DWORD*)(state + 0xfb94 + entry->id * 4) = 0;
-    UpdateLargestId();
-    return TRUE;
+    if (m_pObjects[entry->id])
+    {
+        if (entry->primaryColor != -1 || entry->secondaryColor != -1)
+            m_pObjects[entry->id]->SetColor(entry->primaryColor, entry->secondaryColor);
+        m_pObjects[entry->id]->SetHealth(entry->health);
+        m_pGameObjects[entry->id] = m_pObjects[entry->id]->m_pGameVehicle;
+        m_bNotEmpty[entry->id] = TRUE;
+        BYTE* state = (BYTE*)this;
+        *(float*)(state + 0x11ad4 + entry->id * 12) = entry->position.x;
+        *(float*)(state + 0x11ad8 + entry->id * 12) = entry->position.y;
+        *(float*)(state + 0x11adc + entry->id * 12) = entry->position.z;
+        if (entry->interior > 0 && m_bNotEmpty[entry->id])
+            m_pObjects[entry->id]->ChangeInterior(entry->interior);
+        if (entry->panels || entry->doors || entry->lights)
+            m_pObjects[entry->id]->UpdateDamage(entry->panels, entry->doors, entry->lights);
+        m_pObjects[entry->id]->SetTires(entry->tires);
+        stateBD14[entry->id] = 1;
+        *(DWORD*)(state + 0xdc54 + entry->id * 4) = 0;
+        *(DWORD*)(state + 0xfb94 + entry->id * 4) = 0;
+        UpdateLargestId();
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // 0x0001edc0
