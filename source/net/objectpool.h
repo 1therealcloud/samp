@@ -58,6 +58,12 @@ public:
     int GetLargestId();
     // 0x00012680
     DWORD IsActive(WORD id);
+    DWORD GetSlotState(WORD id)
+    {
+        if (id > 2100)
+            return 0;
+        return active[id];
+    }
     // 0x000129d0
     void UpdateAttachedObjectRotations();
 

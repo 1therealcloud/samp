@@ -44,9 +44,8 @@ void CObjectSelection::DrawLabels()
 {
     if (!g_pNetGame)
         return;
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-    // The original also accepts object ID 2100.
-    if (objectId > 2100 || !*(DWORD*)((BYTE*)pool + 4 + objectId * 4))
+    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    if (!pool->GetSlotState(objectId))
         return;
     CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
@@ -58,7 +57,7 @@ void CObjectSelection::DrawLabels()
     CVector position;
     memcpy(&position, &matrix.position, 12);
     ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
-    char text[256];
+    char text[260];
     sprintf(text, g_objectSelectionLabelFormat, (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
     g_deviceLabel->Begin();
     g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
@@ -130,29 +129,20 @@ void CObjectSelection::Draw()
 // 0x0006d710
 void CObjectSelection::SendNotification()
 {
-    BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-    WORD id = objectId;
-    if (id > 2100 || !*(DWORD*)(pool + 4 + id * 4))
-        return;
-    CObject* object = *(CObject**)(pool + 0x20d4 + id * 4);
+    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
         return;
     CMatrix matrix;
     object->GetMatrix(&matrix);
     RakNet::BitStream stream;
-    DWORD value = 0;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = objectId;
-    stream.WriteBits((const BYTE*)&value, 16, true);
-    value = object->GetModelIndex();
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    memcpy(&value, &matrix.position.x, 4);
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    memcpy(&value, &matrix.position.y, 4);
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    memcpy(&value, &matrix.position.z, 4);
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_objectSelectionRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    stream.Write((int)0);
+    stream.Write(objectId);
+    stream.Write(object->GetModelIndex());
+    stream.Write(matrix.position.x);
+    stream.Write(matrix.position.y);
+    stream.Write(matrix.position.z);
+    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_objectSelectionRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x0006d880
