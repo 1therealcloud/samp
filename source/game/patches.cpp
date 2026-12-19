@@ -407,10 +407,12 @@ void GameRelocateScanList()
 // 0x000aa5e0
 void GameRelocatePedModels()
 {
-    for (int i = 0; i < 319; i++)
+    int i = 0;
+    while (i != 319)
     {
         g_gamePedModels[i].vtable = 0x85bdc0;
         memset(g_gamePedModels[i].data, 0, 64);
+        i++;
     }
     UnFuck((void*)0x4c67ad, 4);
     *(DWORD*)0x4c67ad = (DWORD)g_gamePedModels;
