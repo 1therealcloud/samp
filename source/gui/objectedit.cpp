@@ -59,8 +59,7 @@ BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
         return FALSE;
     if (message == WM_LBUTTONDOWN)
     {
-        DWORD type = unknown113;
-        if (!state[0xa3] && (type == 0 || type == 1 || type == 2))
+        if (!state[0xa3] && unknown113 != -1 && (unknown113 == 0 || unknown113 == 1 || unknown113 == 2))
         {
             state[0xa3] = 1;
             GetCursorPos((POINT*)(state + 0xa7));
