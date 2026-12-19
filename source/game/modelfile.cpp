@@ -273,6 +273,61 @@ DWORD CTxdFile::LoadFile(const char* filename)
     return 1;
 }
 
+// 0x000bb280
+DWORD CDffFile::StoreFrames(CModelFileChunk* chunk)
+{
+    if (!frames)
+    {
+        frames = chunk;
+        return 1;
+    }
+    return 0;
+}
+
+// 0x000bb2a0
+DWORD CDffFile::StoreGeometryList(CModelFileChunk* chunk)
+{
+    if (!geometryList)
+    {
+        geometryList = chunk;
+        return 1;
+    }
+    return 0;
+}
+
+// 0x000bb2c0
+DWORD CDffFile::StoreAtomic(CModelFileChunk* chunk)
+{
+    if (!atomic)
+    {
+        atomic = chunk;
+        return 1;
+    }
+    return 0;
+}
+
+// 0x000bb2e0
+DWORD CDffFile::StoreStructure(CModelFileChunk* chunk)
+{
+    if (!structure)
+    {
+        structure = chunk;
+        return 1;
+    }
+    return 0;
+}
+
+// 0x000bb300
+DWORD CDffFile::StoreExtension(CModelFileChunk* chunk)
+{
+    if (!extension)
+    {
+        extension = chunk;
+        return 1;
+    }
+    return 0;
+}
+
 // 0x000bb320
 DWORD CDffFile::ReadChildren(CModelFileChunk* parent)
 {
@@ -280,38 +335,46 @@ DWORD CDffFile::ReadChildren(CModelFileChunk* parent)
     CModelFileChunk* chunk = ReadChunk(input);
     while (chunk)
     {
-        DWORD retained = 0, failure = 0;
         switch (chunk->type)
         {
             case 1:
-                retained = StoreStructure(chunk);
-                break;
-            case 3:
-                retained = StoreExtension(chunk);
+                if (!StoreStructure(chunk))
+                    delete chunk;
                 break;
             case 14:
-                retained = StoreFrames(chunk);
-                if (!retained)
-                    failure = 0xabf0;
-                break;
-            case 20:
-                retained = StoreAtomic(chunk);
-                if (!retained)
-                    failure = 0xabf1;
+                if (!StoreFrames(chunk))
+                {
+                    delete chunk;
+                    if (!error)
+                        error = 0xabf0;
+                    return 0;
+                }
                 break;
             case 26:
-                retained = StoreGeometryList(chunk);
-                if (!retained)
-                    failure = 0xabef;
+                if (!StoreGeometryList(chunk))
+                {
+                    delete chunk;
+                    if (!error)
+                        error = 0xabef;
+                    return 0;
+                }
                 break;
-        }
-        if (!retained)
-            delete chunk;
-        if (failure)
-        {
-            if (!error)
-                error = failure;
-            return 0;
+            case 3:
+                if (!StoreExtension(chunk))
+                    delete chunk;
+                break;
+            case 20:
+                if (!StoreAtomic(chunk))
+                {
+                    delete chunk;
+                    if (!error)
+                        error = 0xabf1;
+                    return 0;
+                }
+                break;
+            default:
+                delete chunk;
+                break;
         }
         chunk = ReadChunk(input);
     }
@@ -830,10 +893,10 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
 // 0x000bd700
 bool CModelGeometry::Read(CModelFileStream* input, WORD version)
 {
+    DWORD flagsValue = 0;
+    input->Read(&flagsValue, 2);
+    flags = (WORD)flagsValue;
     DWORD value = 0;
-    input->Read(&value, 2);
-    flags = (WORD)value;
-    value = 0;
     input->Read(&value, 2);
     textureSets = (WORD)value;
     value = 0;
@@ -847,15 +910,16 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
     morphCount = (int)value;
     if ((WORD)((version >> 6) + 0x300) < 0x340)
     {
-        value = 0;
-        input->Read(&value, 4);
-        value = 0;
-        input->Read(&value, 4);
-        value = 0;
-        input->Read(&value, 4);
+        input->ReadDword();
+        input->ReadDword();
+        input->ReadDword();
     }
     if (input->ended)
-        goto incomplete;
+    {
+        if (!error)
+            error = 0xabe1;
+        return false;
+    }
     if (triangleCount < 0 || triangleCount > 100000)
     {
         if (!error)
@@ -873,22 +937,38 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
         hasColors = 1;
         colors = calloc(vertexCount, 4);
         if (!colors || input->Remaining() < (DWORD)vertexCount * 4)
-            goto incomplete;
+        {
+            if (!error)
+                error = 0xabe1;
+            return false;
+        }
         input->Read(colors, (DWORD)vertexCount * 4);
     }
     if (flags & 0x84)
     {
         uv = calloc(vertexCount, 8);
         if (!uv || input->Remaining() < (DWORD)vertexCount * 8)
-            goto incomplete;
+        {
+            if (!error)
+                error = 0xabe1;
+            return false;
+        }
         input->Read(uv, (DWORD)vertexCount * 8);
     }
     triangles = calloc(triangleCount, 8);
     if (!triangles || input->Remaining() < (DWORD)triangleCount * 8)
-        goto incomplete;
+    {
+        if (!error)
+            error = 0xabe1;
+        return false;
+    }
     input->Read(triangles, (DWORD)triangleCount * 8);
     if (input->ended)
-        goto incomplete;
+    {
+        if (!error)
+            error = 0xabe1;
+        return false;
+    }
     input->Read(sphere, 16);
     hasVertices = input->ReadDword();
     hasNormals = input->ReadDword();
@@ -896,14 +976,22 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
     {
         vertices = calloc(vertexCount, 12);
         if (!vertices || input->Remaining() < (DWORD)vertexCount * 12)
-            goto incomplete;
+        {
+            if (!error)
+                error = 0xabe1;
+            return false;
+        }
         input->Read(vertices, (DWORD)vertexCount * 12);
     }
     if (flags & 0x10)
     {
         normals = calloc(vertexCount, 12);
         if (!normals || input->Remaining() < (DWORD)vertexCount * 12)
-            goto incomplete;
+        {
+            if (!error)
+                error = 0xabe1;
+            return false;
+        }
         input->Read(normals, (DWORD)vertexCount * 12);
     }
     if (!ReadMaterials(input))
@@ -919,10 +1007,6 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
         return false;
     }
     return true;
-incomplete:
-    if (!error)
-        error = 0xabe1;
-    return false;
 }
 
 // 0x000bbf00

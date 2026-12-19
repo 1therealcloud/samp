@@ -694,55 +694,15 @@ struct CDffFile
     // 0x000bb170
     CModelFileChunk* ReadChunk(CModelFileStream* input);
     // 0x000bb280
-    DWORD StoreFrames(CModelFileChunk* chunk)
-    {
-        if (!frames)
-        {
-            frames = chunk;
-            return 1;
-        }
-        return 0;
-    }
+    DWORD StoreFrames(CModelFileChunk* chunk);
     // 0x000bb2a0
-    DWORD StoreGeometryList(CModelFileChunk* chunk)
-    {
-        if (!geometryList)
-        {
-            geometryList = chunk;
-            return 1;
-        }
-        return 0;
-    }
+    DWORD StoreGeometryList(CModelFileChunk* chunk);
     // 0x000bb2c0
-    DWORD StoreAtomic(CModelFileChunk* chunk)
-    {
-        if (!atomic)
-        {
-            atomic = chunk;
-            return 1;
-        }
-        return 0;
-    }
+    DWORD StoreAtomic(CModelFileChunk* chunk);
     // 0x000bb2e0
-    DWORD StoreStructure(CModelFileChunk* chunk)
-    {
-        if (!structure)
-        {
-            structure = chunk;
-            return 1;
-        }
-        return 0;
-    }
+    DWORD StoreStructure(CModelFileChunk* chunk);
     // 0x000bb300
-    DWORD StoreExtension(CModelFileChunk* chunk)
-    {
-        if (!extension)
-        {
-            extension = chunk;
-            return 1;
-        }
-        return 0;
-    }
+    DWORD StoreExtension(CModelFileChunk* chunk);
     // 0x000bb320
     DWORD ReadChildren(CModelFileChunk* chunk);
     // 0x000bb460
