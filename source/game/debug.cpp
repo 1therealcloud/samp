@@ -584,12 +584,20 @@ void GameDebugWriteRasterImage(void* raster, const char* filename)
 // 0x000b5700
 void GameDebugDumpRasterImages()
 {
-    g_debugRasterSource = *(void**)0xc402d8;
-    BYTE* raster = (BYTE*)g_debugRasterSource;
-    // Native dereferences the first pointer BEFORE checking it for null.
-    g_gamePlayerTableUnknown2A9D98[0] = *(DWORD*)(raster + 0x14);
-    g_rwImageHeight = *(DWORD*)(raster + 0x10);
-    g_gamePlayerTableUnknown2A9D98[1] = *(DWORD*)(raster + 0xc);
+    // clang-format off
+    __asm {
+        mov eax, 0xc402d8
+        mov ebx, [eax]
+        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
+        mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
+        mov eax, [esi + 0x14]
+        mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+        mov eax, [esi + 0x10]
+        mov g_rwImageHeight, eax
+        mov eax, [esi + 0xc]
+        mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+    }
+    // clang-format on
     if (g_debugRasterSource)
     {
         GameDebugWriteRasterImage(g_debugRasterSource, g_debugRasterFirstFilename);
@@ -597,10 +605,17 @@ void GameDebugDumpRasterImages()
     }
     if (g_debugRasterAlternate)
     {
-        raster = (BYTE*)g_debugRasterAlternate;
-        g_gamePlayerTableUnknown2A9D98[0] = *(DWORD*)(raster + 0x14);
-        g_rwImageHeight = *(DWORD*)(raster + 0x10);
-        g_gamePlayerTableUnknown2A9D98[1] = *(DWORD*)(raster + 0xc);
+        // clang-format off
+        __asm {
+            mov esi, dword ptr [g_entityCollisionScratch + 0x1030]
+            mov eax, [esi + 0x14]
+            mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+            mov eax, [esi + 0x10]
+            mov g_rwImageHeight, eax
+            mov eax, [esi + 0xc]
+            mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+        }
+        // clang-format on
         if (g_debugRasterAlternate)
         {
             GameDebugWriteRasterImage(g_debugRasterAlternate, g_debugRasterSecondFilename);
