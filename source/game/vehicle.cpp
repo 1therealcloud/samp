@@ -436,8 +436,10 @@ BOOL CVehicle::IsTowtruck()
 {
     if (!m_pGameVehicle)
         return FALSE;
-    if (GamePoolVehicleGetAt(m_nHandle))
-        return *(short*)((BYTE*)m_pGameVehicle + 0x22) == 0x20d;
+    if (!GamePoolVehicleGetAt(m_nHandle))
+        return FALSE;
+    if (*(short*)((BYTE*)m_pGameVehicle + 0x22) == 0x20d)
+        return TRUE;
     return FALSE;
 }
 
