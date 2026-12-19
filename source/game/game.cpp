@@ -1313,13 +1313,14 @@ BOOL GameInitializeVersionPatches()
 }
 
 // 0x000a5c10
-DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD length, void* arg2)
+DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD nameLength, void* arg2)
 {
-    if (length > 23)
+    DWORD result = 0;
+    if (nameLength >= 24)
     {
         if (g_pGame)
         {
-            _snprintf(g_gameFrameNodeError, 256, "SA-MP: FrameNode name was too long (%u). SA-MP must exit.", length);
+            _snprintf(g_gameFrameNodeError, 256, "SA-MP: FrameNode name was too long (%u). SA-MP must exit.", nameLength);
             ShowWindow((*(HWND*)0x00c97c1c), SW_MINIMIZE);
             MessageBoxA(0, g_gameFrameNodeError, "SA-MP", MB_ICONWARNING);
         }
@@ -1328,7 +1329,20 @@ DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD length, void* arg2)
         __asm int 3
         // clang-format on
     }
-    return ((DWORD(__cdecl*)(void*, DWORD, void*))0x72fa50)(arg0, length, arg2);
+    // clang-format off
+    __asm {
+        push arg2
+        push nameLength
+        push arg0
+        mov edx, 0x72fa50
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000a5c90
