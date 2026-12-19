@@ -7,7 +7,6 @@
 
 #include <static_assert.h>
 
-struct CVector;
 #pragma pack(push, 1)
 class CSpawnScreen
 {

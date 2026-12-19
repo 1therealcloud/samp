@@ -107,34 +107,41 @@ void Commands::DebugCreateVehicle(char* params)
 {
     if (!g_clientSettings.debug)
         return;
+
     if (!strlen(params))
     {
         g_pChat->AddDebugMessage("Usage: /v (vehicle id).");
         return;
     }
     int model = atoi(params);
-    if (!g_pGame->IsStarted())
+
+    if (g_pGame->IsStarted())
+    {
+        g_pGame->RequestModel(model, 2);
+        g_pGame->LoadRequestedModels();
+
+        CPed* ped = g_pGame->GetPlayerPed();
+        if (ped)
+        {
+            CMatrix matrix;
+            ped->GetMatrix(&matrix);
+            char blank[9] = "";
+            sprintf(blank, g_debugVehicleTypeFormat, model);
+            CVehicle* vehicle = g_pGame->CreateVehicle(model, matrix.position.x - 5.0f, matrix.position.y - 5.0f,
+                                                       matrix.position.z + 1.0f, 0, FALSE);
+            vehicle->Add();
+            return;
+        }
+        else
+        {
+            g_pChat->AddDebugMessage("I couldn't find the player actor.");
+            return;
+        }
+    }
+    else
     {
         g_pChat->AddDebugMessage("game not loaded.");
-        return;
     }
-    g_pGame->RequestModel(model, 2);
-    g_pGame->LoadRequestedModels();
-    CPed* ped = g_pGame->GetPlayerPed();
-    if (!ped)
-    {
-        g_pChat->AddDebugMessage("I couldn't find the player actor.");
-        return;
-    }
-    CMatrix matrix;
-    ped->GetMatrix(&matrix);
-    char type[9] = {0};
-    sprintf(type, g_debugVehicleTypeFormat, model);
-    CVector position = matrix.position;
-    position.z += g_quaternionMatrixOne;
-    position.y -= g_scoreboardHeaderInset;
-    position.x -= g_scoreboardHeaderInset;
-    g_pGame->CreateVehicle(model, position.x, position.y, position.z, 0, FALSE)->Add();
 }
 
 // 0x000688f0
@@ -162,36 +169,47 @@ void Commands::SendRconCommand(char* params)
 void Commands::SavePosition(char* params)
 {
     CPed* ped = g_pGame->GetPlayerPed();
+    FILE* file;
+    DWORD vehicleId;
+    float angle;
     char path[260];
+
     sprintf(path, "%s\\savedpositions.txt", ClientGetDataDirectory());
-    FILE* file = fopen(path, "a");
+    file = fopen(path, "a");
     if (!file)
     {
         g_pChat->AddDebugMessage("I can't open the savepositions.txt file for append.");
         return;
     }
-    float angle;
+
     if (ped->IsInVehicle())
     {
         BYTE* vehicle = (BYTE*)ped->GetVehicle();
-        Scripting::ProcessCommand(&g_commandGetVehicleAngle, GamePoolVehicleGetIndex(vehicle), &angle);
+
+        vehicleId = GamePoolVehicleGetIndex(vehicle);
+        Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleId, &angle);
+
         BYTE* matrix = *(BYTE**)(vehicle + 0x14);
         fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34),
-                *(float*)(matrix + 0x38), angle, (unsigned)vehicle[0x434], (unsigned)vehicle[0x435], params);
+                *(float*)(matrix + 0x38), angle, vehicle[0x434], vehicle[0x435], params);
+
         fclose(file);
+
         g_pChat->AddInfoMessage("-> InCar position saved");
+
+        return;
     }
-    else
-    {
-        BYTE* backend = (BYTE*)ped->m_pGamePed;
-        Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
-        BYTE* matrix = *(BYTE**)(backend + 0x14);
-        double heading = angle, z = *(float*)(matrix + 0x38), y = *(float*)(matrix + 0x34), x = *(float*)(matrix + 0x30);
-        int model = ped->GetModelIndex();
-        fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", model, x, y, z, heading, params);
-        fclose(file);
-        g_pChat->AddInfoMessage("-> OnFoot position saved");
-    }
+
+    BYTE* actor = (BYTE*)ped->m_pGamePed;
+    Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
+
+    BYTE* matrix = *(BYTE**)(actor + 0x14);
+    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38),
+            angle, params);
+
+    fclose(file);
+
+    g_pChat->AddInfoMessage("-> OnFoot position saved");
 }
 
 // 0x000685c0
