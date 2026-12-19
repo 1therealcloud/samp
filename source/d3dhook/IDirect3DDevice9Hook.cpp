@@ -4,6 +4,7 @@
 #include "main.h"
 
 #include "anticheat.h"
+#include "game/aimstuff.h"
 #include "game/game.h"
 #include "game/hooks.h"
 #include "game/playerped.h"
@@ -11,6 +12,10 @@
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
+#include "gui/playertags.h"
+#include "net/netgame.h"
+#include "net/playerpool.h"
+#include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
 
 #include <BitStream.h>
@@ -21,6 +26,20 @@
 #include <stdio.h>
 #include <string.h>
 
+// 0x0017e988
+CMatrix g_nametagVehicleMatrix;
+// 0x0017eb08
+char g_nametagName[128];
+// 0x0017eb88
+CMatrix g_nametagLocalMatrix;
+// 0x0017ebcc
+CVector g_nametagBone;
+// 0x0017ebf4
+CVector g_nametagDrawPosition;
+// 0x0011c7a4
+const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
+// 0x0011c7b8
+const char g_nametagNameFormat[8] = "%s (%d)";
 // 0x0017ec00
 D3DMATRIX g_deviceViewMatrix;
 // 0x0017ec40
@@ -72,6 +91,61 @@ int g_renderMapClickRpc = 119;
 
 // 0x000c5e60
 IDirect3DDevice9Hook::IDirect3DDevice9Hook() {}
+
+// 0x00073cb0
+void ClientDrawPlayerTags()
+{
+    if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
+        return;
+    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
+    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
+    g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
+    g_devicePlayerTags->BeginHealthBar();
+    int highest = players->GetLargestId();
+    for (int i = 0; i <= highest; i++)
+    {
+        WORD id = (WORD)i;
+        if (players->IsConnected(id) != 1)
+            continue;
+        CPlayerInfo* info = players->players[id];
+        if (!info)
+            continue;
+        CRemotePlayer* remote = info->remote;
+        if (!remote)
+            continue;
+        CPed* ped = remote->GetPed();
+        if (!ped || !remote->GetState() || !remote->m_state.showNameTag)
+            continue;
+        if (!(ped->GetDistanceToCamera() <= ((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance))
+            continue;
+        if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
+        {
+            remote->GetVehicle()->GetMatrix(&g_nametagVehicleMatrix);
+            memcpy(&g_nametagBone, &g_nametagVehicleMatrix.position, 12);
+        }
+        else
+        {
+            if (!ped->DoesExist())
+                continue;
+            memset(&g_nametagBone, 0, 12);
+            ped->GetBonePosition(8, &g_nametagBone);
+        }
+        memcpy(&g_nametagDrawPosition, &g_nametagBone, 12);
+        CameraAim* aim = AimStuff::GetInternalAim();
+        DWORD visible = 0;
+        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
+            visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
+                                                aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
+        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
+            continue;
+        if (remote->m_state.rawFlag1c)
+            continue;
+        float armour = remote->m_state.reportedArmour;
+        float health = remote->m_state.reportedHealth;
+        g_devicePlayerTags->DrawHealthBar(&g_nametagDrawPosition, health, armour, ped->GetDistanceToCamera());
+    }
+    g_devicePlayerTags->EndHealthBar();
+}
 
 // 0x00073f60
 HRESULT __stdcall IDirect3DDevice9Hook::QueryInterface(REFIID riid, void** ppvObj)
@@ -831,6 +905,61 @@ HRESULT __stdcall IDirect3DDevice9Hook::DeletePatch(UINT Handle)
 HRESULT __stdcall IDirect3DDevice9Hook::CreateQuery(D3DQUERYTYPE Type, IDirect3DQuery9** ppQuery)
 {
     return g_gameD3DDevice->CreateQuery(Type, ppQuery);
+}
+
+// 0x00074dc0
+void ClientDrawLabels()
+{
+    if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
+        return;
+    g_devicePlayerTags->BeginLabel();
+    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
+    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
+    g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
+    int highest = players->GetLargestId();
+    for (int i = 0; i <= highest; i++)
+    {
+        WORD id = (WORD)i;
+        if (players->IsConnected(id) != 1)
+            continue;
+        CPlayerInfo* info = players->players[id];
+        if (!info)
+            continue;
+        CRemotePlayer* remote = info->remote;
+        if (!remote)
+            continue;
+        CPed* ped = remote->GetPed();
+        if (!ped || !remote->GetState() || !remote->m_state.showNameTag)
+            continue;
+        if (!(ped->GetDistanceToCamera() <= ((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance))
+            continue;
+        if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
+        {
+            remote->GetVehicle()->GetMatrix(&g_nametagVehicleMatrix);
+            memcpy(&g_nametagBone, &g_nametagVehicleMatrix.position, 12);
+        }
+        else
+        {
+            if (!ped->DoesExist())
+                continue;
+            memset(&g_nametagBone, 0, 12);
+            ped->GetBonePosition(8, &g_nametagBone);
+        }
+        memcpy(&g_nametagDrawPosition, &g_nametagBone, 12);
+        CameraAim* aim = AimStuff::GetInternalAim();
+        DWORD visible = 0;
+        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
+            visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
+                                                aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
+        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
+            continue;
+        sprintf(g_nametagName, g_nametagNameFormat, players->GetName(id), i);
+        if (remote->m_state.rawFlag1c)
+            continue;
+        g_devicePlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetColorAsARGB(), ped->GetDistanceToCamera(),
+                                      ((CNetGame*)g_pNetGame)->showNameTagStatus, remote->GetStatus());
+    }
+    g_devicePlayerTags->EndLabel();
 }
 
 // 0x000a41d0
