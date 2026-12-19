@@ -534,46 +534,69 @@ void CObjectEdit::EnterEditAttachedObject(int index)
 // 0x00071fe0
 void CObjectEdit::DrawButton(int processType, RECT rect)
 {
-    DWORD background = 0x99222222, foreground = 0xff999999;
-    int slot;
-    if (processType >= 0 && processType <= 2)
+    DWORD background = 0x99222222;
+    if (processType == 0)
     {
-        slot = processType;
-        if (unknown113 == (DWORD)processType)
+        if (unknown113 == 0)
             background = flags[1] ? 0xff774444 : 0xffaaaaaa;
-        foreground = processType == 0 ? 0xff9999cc : processType == 1 ? 0xffcc9999 : 0xff99cc99;
+        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, GetRenderChar(0), 1, &rect, 0x105, 0xff9999cc);
+        CenterButtonRect((RECT*)((BYTE*)this + 0x8), (const POINT*)&rect);
     }
-    else if (processType >= 3 && processType <= 5)
+    else if (processType == 1)
     {
-        slot = processType;
-        if (unknown113 == (DWORD)processType)
+        if (unknown113 == 1)
+            background = flags[1] ? 0xff774444 : 0xffaaaaaa;
+        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, GetRenderChar(1), 1, &rect, 0x105, 0xffcc9999);
+        CenterButtonRect((RECT*)((BYTE*)this + 0x18), (const POINT*)&rect);
+    }
+    else if (processType == 2)
+    {
+        if (unknown113 == 2)
+            background = flags[1] ? 0xff774444 : 0xffaaaaaa;
+        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
+        CenterButtonRect((RECT*)((BYTE*)this + 0x28), (const POINT*)&rect);
+    }
+    else if (processType == 3)
+    {
+        if (unknown113 == 3)
             background = 0xffaaaaaa;
-        if (unknown7c == (DWORD)(processType - 3))
+        if (unknown7c == 0)
             background = 0xff774444;
+        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, (const char*)&g_inputCommandRpcId, 1, &rect, 0x105, 0xff999999);
+        CenterButtonRect((RECT*)((BYTE*)this + 0x38), (const POINT*)&rect);
+    }
+    else if (processType == 4)
+    {
+        if (unknown113 == 4)
+            background = 0xffaaaaaa;
+        if (unknown7c == 1)
+            background = 0xff774444;
+        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, g_objectEditGlyphDefault, 1, &rect, 0x105, 0xff999999);
+        CenterButtonRect((RECT*)((BYTE*)this + 0x48), (const POINT*)&rect);
+    }
+    else if (processType == 5)
+    {
+        if (unknown113 == 5)
+            background = 0xffaaaaaa;
+        if (unknown7c == 2)
+            background = 0xff774444;
+        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, g_objectEditGlyphScale, 1, &rect, 0x105, 0xff999999);
+        CenterButtonRect((RECT*)((BYTE*)this + 0x58), (const POINT*)&rect);
     }
     else if (processType == 10)
     {
-        slot = 6;
         if (unknown113 == 10)
             background = 0xffaaaaaa;
+        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, g_objectEditGlyphSave, 1, &rect, 0x105, 0xff999999);
+        CenterButtonRect((RECT*)((BYTE*)this + 0x68), (const POINT*)&rect);
     }
-    else
-        return;
-    largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
-    ID3DXFont* font = smallFont;
-    const char* glyph;
-    if (processType <= 2)
-        glyph = GetRenderChar(processType);
-    else if (processType == 3)
-        glyph = (const char*)&g_inputCommandRpcId;
-    else if (processType == 4)
-        glyph = g_objectEditGlyphDefault;
-    else if (processType == 5)
-        glyph = g_objectEditGlyphScale;
-    else
-        glyph = g_objectEditGlyphSave;
-    font->DrawTextA(0, glyph, 1, &rect, 0x105, foreground);
-    CenterButtonRect((RECT*)((BYTE*)this + 8 + slot * 16), (const POINT*)&rect);
 }
 
 // 0x000726d0
