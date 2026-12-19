@@ -195,57 +195,77 @@ void CInput::Close()
 // 0x00069410
 void CInput::ProcessInput()
 {
+    char* end;
+    InputCommand command;
+
     if (!m_pEditbox)
         return;
 
     strncpy(m_szInput, m_pEditbox->GetText(), 128);
     m_szInput[128] = 0;
-    if (strlen(m_szInput))
+
+    if (!strlen(m_szInput))
     {
-        AddRecall(m_szInput);
-        m_nCurrentRecall = -1;
-
-        if (m_szInput[0] != '/')
+        if (m_bEnabled)
         {
-            if (m_pDefaultCommand)
-                m_pDefaultCommand(m_szInput);
+            if (g_pChat)
+                g_pChat->ScrollToBottom();
+            Close();
         }
-        else
-        {
-            char* name = m_szInput + 1;
-            char* space = name;
-            while (*space && *space != ' ')
-                ++space;
+        return;
+    }
 
-            if (!*space)
+    AddRecall(m_szInput);
+    m_nCurrentRecall = -1;
+
+    if (*m_szInput != '/')
+    {
+        if (m_pDefaultCommand)
+            m_pDefaultCommand(m_szInput);
+    }
+    else
+    {
+        end = m_szInput + 1;
+        while (*end && *end != ' ')
+            end++;
+        if (*end == 0)
+        {
+            command = GetCommandHandler(m_szInput + 1);
+            if (command)
             {
-                InputCommand command = GetCommandHandler(name);
-                if (command)
-                    command("");
-                else if (g_pNetGame)
+                command("");
+            }
+            else
+            {
+                if (g_pNetGame)
                     Send(m_szInput);
                 else
                     g_pChat->AddDebugMessage("I don't know that command.");
             }
+        }
+        else
+        {
+            char full[129];
+            strcpy(full, m_szInput);
+            *end = 0;
+            end++;
+            command = GetCommandHandler(m_szInput + 1);
+            if (command)
+            {
+                command(end);
+            }
             else
             {
-                // Preserve the complete command before splitting its name.
-                char full[129];
-                strcpy(full, m_szInput);
-                *space = 0;
-                InputCommand command = GetCommandHandler(name);
-                if (command)
-                    command(space + 1);
-                else if (g_pNetGame)
+                if (g_pNetGame)
                     Send(full);
                 else
                     g_pChat->AddDebugMessage("I don't know that command.");
             }
         }
-
-        m_szInput[0] = 0;
-        m_pEditbox->SetText("", false);
     }
+
+    *m_szInput = 0;
+    m_pEditbox->SetText("", false);
 
     if (m_bEnabled)
     {
@@ -254,16 +274,6 @@ void CInput::ProcessInput()
         Close();
     }
 }
-
-// Partial view: only the independently observed client field is described.
-#pragma pack(push, 1)
-struct InputNetGameView
-{
-    unsigned char unknown[0x2c];
-    RakClientInterface* client;
-};
-#pragma pack(pop)
-STATIC_ASSERT(offsetof(InputNetGameView, client) == 0x2c);
 
 // Native 0x1011c310 contains the 32-bit numeric RPC identifier 50.
 
@@ -277,8 +287,7 @@ void CInput::Send(const char* text)
         int length = (int)strlen(text);
         stream.Write(length);
         stream.Write(text, length);
-        InputNetGameView* netGame = (InputNetGameView*)g_pNetGame;
-        netGame->client->RPC(&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 
