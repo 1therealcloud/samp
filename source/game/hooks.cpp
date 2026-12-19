@@ -1540,12 +1540,11 @@ void GameHook_000a23d0()
         g_pGame->ProcessFrameLimiter();
     if (g_pNetGame)
     {
-        CObjectPool* objects = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-        if (objects)
+        if (((CNetGame*)g_pNetGame)->GetObjectPool())
         {
             __try
             {
-                objects->Process();
+                ((CNetGame*)g_pNetGame)->GetObjectPool()->Process();
             }
             __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s003"))
             {}
@@ -1562,29 +1561,31 @@ void GameHook_000a23d0()
     }
     if (g_pNetGame)
     {
-        CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
-        if (vehicles)
-            vehicles->ConstructLicensePlates();
+        if (((CNetGame*)g_pNetGame)->GetVehiclePool())
+            ((CNetGame*)g_pNetGame)->GetVehiclePool()->ConstructLicensePlates();
     }
     if (g_pNetGame)
     {
-        CObjectPool* objects = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-        if (objects)
-            objects->ConstructMaterials();
+        if (((CNetGame*)g_pNetGame)->GetObjectPool())
+            ((CNetGame*)g_pNetGame)->GetObjectPool()->ConstructMaterials();
     }
     if (g_pChat)
         g_pChat->RenderToSurface();
     __try
     {
-        ((void(__cdecl*)())0x53bee0)();
+        // clang-format off
+        __asm {
+            mov edx, 0x53bee0
+            call edx
+        }
+        // clang-format on
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s007"))
     {}
     if (g_pNetGame)
     {
-        CTextDrawPool* textdraws = *(CTextDrawPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20);
-        if (textdraws)
-            textdraws->Native01E330();
+        if (((CNetGame*)g_pNetGame)->GetTextDrawPool())
+            ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Native01E330();
     }
 }
 
