@@ -61,18 +61,17 @@ void CDeathWindow::PushBack()
 // 0x00069680
 void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format)
 {
-    format |= 0x100;
     rect.top--;
-    font->DrawTextA(sprite, text, -1, &rect, format, 0xff000000);
+    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.top += 2;
-    font->DrawTextA(sprite, text, -1, &rect, format, 0xff000000);
+    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.top--;
     rect.left--;
-    font->DrawTextA(sprite, text, -1, &rect, format, 0xff000000);
+    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.left += 2;
-    font->DrawTextA(sprite, text, -1, &rect, format, 0xff000000);
+    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.left--;
-    font->DrawTextA(sprite, text, -1, &rect, format, color);
+    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, color);
 }
 
 // 0x00069780
@@ -123,9 +122,7 @@ void CDeathWindow::ResetFonts()
     }
     int height = FontGetDeathWindowHeight();
     D3DXCreateSprite(device, &sprite);
-    const char* face = FontGetFace();
-    int weight = FontGetWeight();
-    D3DXCreateFontA(device, height, 0, weight, 1, FALSE, 1, 0, 0, 0, face, &font);
+    D3DXCreateFontA(device, height, 0, FontGetWeight(), 1, FALSE, 1, 0, 0, 0, FontGetFace(), &font);
     if (font)
         font->DrawTextA(0, g_deathLongestNick, -1, &longest, 0x400, 0xff000000);
     longestNickWidth = longest.right - longest.left;
@@ -139,34 +136,19 @@ void CDeathWindow::ResetFonts()
 // 0x0006a010
 void CDeathWindow::AddEntry(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
 {
+    int n = 4;
     PushBack();
-    DeathWindowEntry* entry = entries + 4;
-    entry->weapon = weapon;
-    entry->killerColor = killerColor;
-    entry->victimColor = victimColor;
-    // Native copies are unbounded, and null names clear only their first byte.
+    entries[n].weapon = weapon;
+    entries[n].victimColor = victimColor;
+    entries[n].killerColor = killerColor;
     if (killer)
-    {
-        char* out = entry->killer;
-        do
-        {
-            *out++ = *killer;
-        }
-        while (*killer++);
-    }
+        strcpy(entries[n].killer, killer);
     else
-        entry->killer[0] = 0;
+        entries[n].killer[0] = 0;
     if (victim)
-    {
-        char* out = entry->victim;
-        do
-        {
-            *out++ = *victim;
-        }
-        while (*victim++);
-    }
+        strcpy(entries[n].victim, victim);
     else
-        entry->victim[0] = 0;
+        entries[n].victim[0] = 0;
 }
 
 // 0x0006a0f0
