@@ -114,62 +114,26 @@ void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
 // 0x000b2c90
 void CTextDraw::Native0B2C90()
 {
-    BYTE* state = (BYTE*)this;
-    BYTE highlighted = data.hovered;
-    float scaleX, scaleY;
+    // GTA SA virtual addresses: screen size 0x00C17044, 640x448 scale 0x00859520
+    float scaleX = *(int*)0xc17044 * *(float*)0x859520;
+    float scaleY = *(int*)0xc17048 * *(float*)0x859524;
     TextDrawRect rect;
-    // clang-format off
-    __asm {
-        fild dword ptr ds:[0xc17044]
-        fmul dword ptr ds:[0x859520]
-        fstp scaleX
-        fild dword ptr ds:[0xc17048]
-        fmul dword ptr ds:[0x859524]
-        fstp scaleY
-        mov eax,state
-        fld dword ptr [eax+0x98b]
-        fmul scaleX
-        fstp rect.left
-        fld dword ptr [eax+0x98f]
-        fmul scaleY
-        fstp rect.top
-        fld dword ptr [eax+0x98b]
-        fadd dword ptr [eax+0x972]
-        fmul scaleX
-        fstp rect.right
-        fld dword ptr [eax+0x98f]
-        fadd dword ptr [eax+0x976]
-        fmul scaleY
-        fstp rect.bottom
-    }
-    // clang-format on
-    DWORD* color = (highlighted ? &data.hoverColor : &data.format.letterColor);
-    // The original leaves the index unchecked.
-    GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], &rect, color);
-    int left, top;
-    // clang-format off
-    __asm {
-        mov edi,state
-        fld rect.left
-        call _ftol2
-        mov left,eax
-        mov [edi+0x9c1],eax
-        fld scaleX
-        fmul dword ptr [edi+0x972]
-        fiadd left
-        call _ftol2
-        mov [edi+0x9c9],eax
-        fld rect.top
-        call _ftol2
-        mov top,eax
-        mov [edi+0x9c5],eax
-        fld scaleY
-        fmul dword ptr [edi+0x976]
-        fiadd top
-        call _ftol2
-        mov [edi+0x9cd],eax
-    }
-    // clang-format on
+    float x = data.format.x;
+    float y = data.format.y;
+    rect.left = x * scaleX;
+    rect.top = scaleY * y;
+    rect.right = (x + data.format.lineWidth) * scaleX;
+    rect.bottom = (y + data.format.lineHeight) * scaleY;
+    if (data.hovered)
+        GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], &rect, &data.hoverColor);
+    else
+        GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], &rect, &data.format.letterColor);
+    int left = (int)rect.left;
+    data.selectableRect.left = left;
+    data.selectableRect.right = (int)(scaleX * data.format.lineWidth + left);
+    int top = (int)rect.top;
+    data.selectableRect.top = top;
+    data.selectableRect.bottom = (int)(scaleY * data.format.lineHeight + top);
     data.hasSelectableRect = 1;
 }
 
