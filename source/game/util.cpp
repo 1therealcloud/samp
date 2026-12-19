@@ -1327,27 +1327,19 @@ void GameCreateSceneRasters()
     SCENE_DEPTH_RASTER = ((void*(__cdecl*)(int, int, int, int))0x7fb230)(2048, 1024, g_gamePlayerTableUnknown2A9D98[0], 1);
 }
 
-// Preserve all PUSHAD registers, camera publication, call order and saved-slot
-// reloads. Shared saved slots at RVAs 2ABE50/54 make this path non-reentrant.
-// GTA SA virtual address C9BCC0 is written but not restored by the native body.
 // 0x000b5860
-__declspec(naked) void GameRenderWithSceneRasters()
+void GameRenderWithSceneRasters()
 {
     // clang-format off
+    __asm pushad
+    // clang-format on
+    GameCreateSceneRasters();
+    BYTE* camera = *(BYTE**)g_rwSceneCameraSlot;
+    // GTA SA virtual address: current RenderWare camera
+    *(BYTE**)0xc9bcc0 = camera;
+    // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        push ecx
-        push ebx
-        push esi
-        push edi
-        pushad
-        call GameCreateSceneRasters
-        mov eax,g_rwSceneCameraSlot
-        mov eax,dword ptr [eax]
-        mov dword ptr [ebp + -0x4],eax
-        mov dword ptr ds:[0x00c9bcc0],eax
-        mov ebx,dword ptr [ebp + -0x4]
+        mov ebx,camera
         mov edx,dword ptr [ebx + 0x60]
         mov dword ptr [g_entityCollisionScratch+0x1038],edx
         mov edx,dword ptr [ebx + 0x64]
@@ -1362,18 +1354,12 @@ __declspec(naked) void GameRenderWithSceneRasters()
         call edx
         mov edx,0x732f30
         call edx
-        mov ebx,dword ptr [ebp + -0x4]
+        mov ebx,camera
         mov edx,dword ptr [g_entityCollisionScratch+0x1038]
         mov dword ptr [ebx + 0x60],edx
         mov edx,dword ptr [g_entityCollisionScratch+0x103c]
         mov dword ptr [ebx + 0x64],edx
         popad
-        pop edi
-        pop esi
-        pop ebx
-        mov esp,ebp
-        pop ebp
-        ret
     }
     // clang-format on
 }
