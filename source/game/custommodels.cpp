@@ -874,22 +874,33 @@ BOOL __stdcall GameIsObjectModelInfo(void* info)
 // 0x000a7560
 BOOL GamePatchModelInfoReferences()
 {
-    for (int i = 0; i < 707; ++i)
+    for (int i = 0; i != 707; i++)
     {
-        const GameModelReferencePatch* site = g_gameVersion == 1 ? g_gameModelReferencePatchesUS + i : g_gameModelReferencePatchesEU + i;
-        BYTE expected = site->opcode;
-        BYTE* address = (BYTE*)site->address;
-        if (*address != expected)
-            continue;
-        BYTE* operand;
-        if (expected == 0x8b || expected == 0x89 || expected == 0x39)
-            operand = address + 3;
-        else if (expected == 0xbe || expected == 0xbf)
-            operand = address + 1;
+        BYTE* address;
+        BYTE opcode;
+        if (g_gameVersion == 1)
+        {
+            address = (BYTE*)g_gameModelReferencePatchesUS[i].address;
+            opcode = g_gameModelReferencePatchesUS[i].opcode;
+        }
         else
-            continue;
-        UnFuck(operand, 4);
-        *(void***)operand = g_gameModelInfoTable;
+        {
+            address = (BYTE*)g_gameModelReferencePatchesEU[i].address;
+            opcode = g_gameModelReferencePatchesEU[i].opcode;
+        }
+        if (opcode == *address)
+        {
+            if (opcode == 0x8b || opcode == 0x89 || opcode == 0x39)
+            {
+                UnFuck(address + 3, 4);
+                *(void***)(address + 3) = g_gameModelInfoTable;
+            }
+            else if (opcode == 0xbe || opcode == 0xbf)
+            {
+                UnFuck(address + 1, 4);
+                *(void***)(address + 1) = g_gameModelInfoTable;
+            }
+        }
     }
     g_gameUseCustomModelInfo = 1;
     return TRUE;
@@ -898,10 +909,14 @@ BOOL GamePatchModelInfoReferences()
 // 0x000a75f0
 BOOL GameInitializeCustomModelInfo()
 {
-    // Native clears65535 DWORDs starting at1A0448, ending before enable1E0444.
+#if defined(MATCHING)
+    // native clears both banks with one memset over the adjacent arrays
+    memset(g_gameCustomModelPrefix, 0, 0xffff * 4);
+#else
     memset(g_gameCustomModelPrefix, 0, sizeof(g_gameCustomModelPrefix));
     memset(g_gameCustomModelInfo, 0, sizeof(g_gameCustomModelInfo));
-    // GTA SA virtual address: original model-info array0x00a9b0c8, exactly20000 entries.
+#endif
+    // GTA SA virtual address: original model-info array 0x00a9b0c8, exactly 20000 entries
     memcpy(g_gameModelInfoTable, (const void*)0xa9b0c8, 20000 * 4);
     GamePatchModelInfoReferences();
     GameInstallModelInfoHook();
