@@ -92,7 +92,15 @@ void GameDeviceIntegrityCycle()
 {
     DWORD vehicles = 0, peds = 0;
     DWORD* data;
-    if (g_integrityPending)
+    if (!g_integrityPending)
+    {
+        data = GameIntegrityVehicleArray();
+        g_integrityVehicleChecksum = data ? GameIntegrityXor(data, 2000) : 0;
+        data = GameIntegrityPedArray();
+        g_integrityPedChecksum = data ? GameIntegrityXor(data, 500) : 0;
+        g_integrityPending = 1;
+    }
+    else
     {
         data = GameIntegrityVehicleArray();
         if (data)
@@ -123,14 +131,6 @@ void GameDeviceIntegrityCycle()
                 ++g_integrityComparisons;
         }
         g_integrityPending = 0;
-    }
-    else
-    {
-        data = GameIntegrityVehicleArray();
-        g_integrityVehicleChecksum = data ? GameIntegrityXor(data, 2000) : 0;
-        data = GameIntegrityPedArray();
-        g_integrityPedChecksum = data ? GameIntegrityXor(data, 500) : 0;
-        g_integrityPending = 1;
     }
 }
 
@@ -258,8 +258,7 @@ DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWO
     if (g_pNetGame && g_pGame)
     {
         UnFuck((void*)0x541df5, 5);
-        *(DWORD*)0x541df5 = 0x90909090;
-        *(BYTE*)0x541df9 = 0x90;
+        memset((void*)0x541df5, 0x90, 5);
         GameDisableMouseCalls();
         GameClearMouseDelta();
         GameUpdateMouse();
