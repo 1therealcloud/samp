@@ -2465,48 +2465,38 @@ __declspec(naked) void GameHook_000a5af0()
 // 0x000a3430
 BOOL GameNotifyEnterVehicle()
 {
-    if (!g_pNetGame)
-        return TRUE;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    g_hookEventVehiclePool = *(CVehiclePool**)(pools + 0xc);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
-    g_hookEventLocalPlayer = *(CLocalPlayer**)((BYTE*)players + 0x1e);
-    g_hookEventVehicleId = g_hookEventVehiclePool->Find((void*)g_hookControlVehicle);
-    WORD id = g_hookEventVehicleId;
-    if (id == 0xffff || id >= 2000 || !g_hookEventVehiclePool->m_bNotEmpty[id])
-        return FALSE;
-    g_hookEnterVehicle = g_hookEventVehiclePool->m_pObjects[id];
-    if (g_hookEnterVehicle->m_dwLocked || *(short*)((BYTE*)g_hookEnterVehicle->m_pGameVehicle + 0x22) == 0x23a)
-        return FALSE;
-    if (g_hookEventLocalPlayer)
+    if (g_pNetGame)
     {
-        CPed* ped = *(CPed**)g_hookEventLocalPlayer;
-        if (ped && ped->HasDanceState())
+        g_hookEventVehiclePool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+        CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+        g_hookEventLocalPlayer = players->GetLocalPlayer();
+        g_hookEventVehicleId = g_hookEventVehiclePool->Find((void*)g_hookControlVehicle);
+        if (g_hookEventVehicleId == 0xffff)
             return FALSE;
-        if (g_hookEventLocalPlayer)
+        if (g_hookEventVehicleId >= 2000 || !g_hookEventVehiclePool->m_bNotEmpty[g_hookEventVehicleId])
+            return FALSE;
+        CVehicle* vehicle = g_hookEventVehiclePool->m_pObjects[g_hookEventVehicleId];
+        g_hookEnterVehicle = vehicle;
+        if (vehicle->m_dwLocked || *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22) == 0x23a)
+            return FALSE;
+        if (g_hookEventLocalPlayer && *(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->HasDanceState())
+            return FALSE;
+        if (g_hookEventLocalPlayer && *(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->HasDanceStyle())
+            return FALSE;
+        BYTE* driver = *(BYTE**)((BYTE*)g_hookEnterVehicle->m_pGameVehicle + 0x460);
+        if (driver)
         {
-            ped = *(CPed**)g_hookEventLocalPlayer;
-            if (ped && ped->HasDanceStyle())
+            if (*(DWORD*)(driver + 0x598))
+                return FALSE;
+            WORD player = players->Find(driver);
+            if (players->IsConnected(player) && players->GetPlayerInfoFlag(player))
                 return FALSE;
         }
+        // Native deliberately has no local-player null guard on this final path.
+        if (*(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->GetCurrentWeapon() == 46)
+            (*(CPed**)g_hookEventLocalPlayer)->SetArmedWeapon(0, 0);
+        g_hookEventLocalPlayer->EnterVehicle(g_hookEventVehicleId, FALSE);
     }
-    BYTE* driver = *(BYTE**)((BYTE*)g_hookEnterVehicle->m_pGameVehicle + 0x460);
-    if (driver)
-    {
-        if (*(DWORD*)(driver + 0x598))
-            return FALSE;
-        WORD player = players->Find(driver);
-        if (players->IsConnected(player) && players->GetPlayerInfoFlag(player))
-            return FALSE;
-    }
-    // Native deliberately has no local-player null guard on this final path.
-    CPed* ped = *(CPed**)g_hookEventLocalPlayer;
-    if (ped && ped->GetCurrentWeapon() == 46)
-    {
-        ped = *(CPed**)g_hookEventLocalPlayer;
-        ped->SetArmedWeapon(0, 0);
-    }
-    g_hookEventLocalPlayer->EnterVehicle(g_hookEventVehicleId, FALSE);
     return TRUE;
 }
 
