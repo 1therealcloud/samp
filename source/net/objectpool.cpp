@@ -239,29 +239,18 @@ void CObjectPool::DrawLast()
 // 0x00012ce0
 bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
-    const float limit = 200.0f;
-    for (int i = 0; i <= largestId; ++i)
+    for (int i = 0; i <= largestId; i++)
+    {
         if (active[i])
         {
             CObject* object = objects[i];
-            if (!object || !object->IsAdded() || object->cameraCollisionDisabled)
-                continue;
-            // Compare extended ST0 directly; rounding to float can change this gate.
-            BYTE nearby;
-            // clang-format off
-        __asm {
-            mov ecx,object
-            call CEntity::GetDistanceToCamera
-            fcomp limit
-            fnstsw ax
-            test ah,5
-            setnp nearby
+            if (object && object->IsAdded() && !object->cameraCollisionDisabled && object->GetDistanceToCamera() < 200.0f && !object->IsIgnored())
+            {
+                if (object->CEntity::TestCollisionShapes(first, second, 1))
+                    return true;
+            }
         }
-            // clang-format on
-            if (!nearby || object->IsIgnored()) continue;
-            if (object->CEntity::TestCollisionShapes(first, second, 1))
-                return true;
-        }
+    }
     return false;
 }
 
