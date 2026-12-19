@@ -494,22 +494,25 @@ void CDialog::Close(char response)
     if (!active)
         return;
     WORD dialogId = (WORD)id;
-    char reply[129] = {0};
-    int selection = -1;
+    char reply[129];
+    memset(reply, 0, sizeof(reply));
     BYTE length = 0;
-    if (type == 1 || type == 3)
-    {
-        strncpy(reply, input->GetText(), 128);
-        length = (BYTE)strlen(reply);
-    }
-    else if (type == 2 || type == 4 || type == 5)
+    int selection = -1;
+    if (type == 2 || type == 4 || type == 5)
     {
         selection = list->GetSelectedIndex(-1);
         CDXUTListBoxDL* selectedList = list;
         DXUTListBoxItemDL* item = selectedList->GetItem(selectedList->GetSelectedIndex(-1));
         if (item)
+        {
             strncpy(reply, item->text, 128);
+        }
         ChatStripColorTags(reply);
+        length = (BYTE)strlen(reply);
+    }
+    else if (type == 1 || type == 3)
+    {
+        strncpy(reply, input->GetText(), 128);
         length = (BYTE)strlen(reply);
     }
     if (serverSide)
