@@ -177,7 +177,7 @@ void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
     state[10] = (DWORD)dialog;
     if (!dialog)
         return;
-    CDXUTListBoxDL* created = new CDXUTListBoxDL((CDXUTDialog*)state[10]);
+    CDXUTListBox* created = new CDXUTListBox((CDXUTDialog*)state[10]);
     state[11] = (DWORD)created;
     ((CDXUTDialog*)state[10])->AddControl(created);
     ((CDXUTControl*)state[11])->SetLocation(2, 2);
@@ -186,12 +186,12 @@ void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
     ((CDXUTControl*)state[11])->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
     ((CDXUTControl*)state[11])->SetEnabled(false);
     ((CDXUTControl*)state[11])->SetVisible(false);
-    created = (CDXUTListBoxDL*)state[11];
-    created->columnCount = 2;
-    created = (CDXUTListBoxDL*)state[11];
-    created->columnWidths[0] = state[0x8f];
-    created = (CDXUTListBoxDL*)state[11];
-    created->columnWidths[1] = state[0x90];
+    created = (CDXUTListBox*)state[11];
+    created->m_nColumnCount = 2;
+    created = (CDXUTListBox*)state[11];
+    created->m_nColumnWidth[0] = state[0x8f];
+    created = (CDXUTListBox*)state[11];
+    created->m_nColumnWidth[1] = state[0x90];
 }
 
 // 0x0006a420
@@ -332,7 +332,7 @@ __declspec(noinline) void CDownloadWindow::ClearRecords()
                 RemoveRecord(i);
             }
         }
-    ((CDXUTListBoxDL*)state[11])->RemoveAllItems();
+    ((CDXUTListBox*)state[11])->RemoveAllItems();
 }
 
 // 0x0006ab10
@@ -368,14 +368,14 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
             _snprintf(text, 64, g_downloadModel);
         else
             _snprintf(text, 64, g_downloadTexture);
-        ((CDXUTListBoxDL*)state[11])->AddItem(text, (void*)0xffffffff, -1);
+        ((CDXUTListBox*)state[11])->AddItem(text, (void*)0xffffffff, -1);
         record->row = state[1];
         AddRecord(record);
         _snprintf(text, 64, g_downloadIdFormat, id);
-        ((CDXUTListBoxDL*)state[11])->SetSubItemText(record->row, 0, text);
-        ((CDXUTListBoxDL*)state[11])->SelectItem(record->row);
+        ((CDXUTListBox*)state[11])->SetSubItemText(record->row, 0, text);
+        ((CDXUTListBox*)state[11])->SelectItem(record->row);
         currentStatus = status;
-        ((CDXUTListBoxDL*)state[11])->GetItem(record->row)->flag = true;
+        ((CDXUTListBox*)state[11])->GetItem(record->row)->bNoHighlight = true;
     }
     else
     {
@@ -419,7 +419,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
         _snprintf(text, 64, g_downloadCompleteFormat, (double)percentage);
     }
     // Other native statuses leave the previous or untouched local text in place.
-    ((CDXUTListBoxDL*)state[11])->SetSubItemText(record->row, 1, text);
+    ((CDXUTListBox*)state[11])->SetSubItemText(record->row, 1, text);
     if ((LONG)state[0x94] > 0)
     {
         char title[68];

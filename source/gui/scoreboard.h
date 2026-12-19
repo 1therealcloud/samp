@@ -30,7 +30,7 @@ public:
             float idWidthRatio, scoreWidthRatio, nameWidthRatio;
             IDirect3DDevice9* device;
             CDXUTDialog* dialog;
-            CDXUTListBoxDL* list;
+            CDXUTListBox* list;
             DWORD unknown3c;
             int sortMode;
         };

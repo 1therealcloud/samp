@@ -623,7 +623,7 @@ protected:
 //-----------------------------------------------------------------------------
 class CDXUTScrollBar : public CDXUTControl
 {
-    friend class CDXUTListBoxDL;
+    friend class CDXUTListBox;
 public:
     // 0x0008E750
     CDXUTScrollBar( CDXUTDialog *pDialog = NULL );
@@ -694,11 +694,14 @@ protected:
 //-----------------------------------------------------------------------------
 struct DXUTListBoxItem
 {
-    CHAR strText[256];
+    CHAR strText[257];
+    CHAR strSubItems[3][129]; // SA-MP: column texts
     void*  pData;
 
     RECT  rcActive;
     bool  bSelected;
+    DWORD dwColor;            // SA-MP: per-item text color, 0 = element color
+    bool  bNoHighlight;       // SA-MP: drawn as unselected even when selected
 };
 
 class CDXUTListBox : public CDXUTControl
@@ -707,8 +710,8 @@ public:
     CDXUTListBox( CDXUTDialog *pDialog = NULL );
     virtual ~CDXUTListBox();
 
-    virtual HRESULT OnInit() { return m_pDialog->InitControl( &m_ScrollBar ); }
-    virtual bool    CanHaveFocus() { return (m_bVisible && m_bEnabled); }
+    virtual HRESULT OnInit();
+    virtual bool    CanHaveFocus();
     virtual bool    HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam );
     virtual bool    HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam );
 
@@ -720,24 +723,36 @@ public:
     void SetStyle( DWORD dwStyle ) { m_dwStyle = dwStyle; }
     void SetScrollBarWidth( int nWidth ) { m_nSBWidth = nWidth; UpdateRects(); }
     void SetBorder( int nBorder, int nMargin ) { m_nBorder = nBorder; m_nMargin = nMargin; }
-    HRESULT AddItem( const CHAR *wszText, void *pData );
-    HRESULT InsertItem( int nIndex, const CHAR *wszText, void *pData );
+    HRESULT AddItem( const CHAR *strText, void *pData, DWORD dwColor );
+    HRESULT InsertItem( int nIndex, const CHAR *strText, void *pData, DWORD dwColor );
+    void SetSubItemText( int nIndex, int nColumn, const CHAR *strText );
     void RemoveItem( int nIndex );
-    void RemoveItemByText( CHAR *wszText );
-    void RemoveItemByData( void *pData );
     void RemoveAllItems();
 
     DXUTListBoxItem *GetItem( int nIndex );
     int GetSelectedIndex( int nPreviousSelected = -1 );
-    DXUTListBoxItem *GetSelectedItem( int nPreviousSelected = -1 ) { return GetItem( GetSelectedIndex( nPreviousSelected ) ); }
+    DXUTListBoxItem *GetSelectedItem( int nPreviousSelected = -1 );
     void SelectItem( int nNewIndex );
+
+    // 0x0006a170
+    void SetColumnCount( int nCount );
+    // 0x0006ee80
+    int GetColumnCount();
+    // 0x0006a180
+    void SetColumnWidth( int nColumn, int nWidth );
+    // 0x0006ee90
+    int GetColumnWidth( int nColumn );
+    // 0x0006e260
+    CDXUTScrollBar* GetScrollBar();
 
     enum STYLE { MULTISELECTION = 1 };
 
-protected:
+    // SA-MP: columns, read and written directly by the game dialogs
+    int m_nColumnCount;
+    int m_nColumnWidth[3];
+    CDXUTScrollBar m_ScrollBar;
     RECT m_rcText;      // Text rendering bound
     RECT m_rcSelection; // Selection box bound
-    CDXUTScrollBar m_ScrollBar;
     int m_nSBWidth;
     int m_nBorder;
     int m_nMargin;
@@ -749,7 +764,6 @@ protected:
 
     CGrowableArray< DXUTListBoxItem* > m_Items;
 };
-
 
 //-----------------------------------------------------------------------------
 // ComboBox control
@@ -1407,153 +1421,22 @@ void InputEnableIme(bool);
 // 0x00085460
 void InputResetIme();
 
-#include <DXUT.h>
-#include <DXUTmisc.h>
-#include <d3dx9.h>
 #include <stddef.h>
-#include <windows.h>
-class CDXUTDialog;
-#pragma pack(push, 1)
-class CDXUTDialogDL;
-class CDXUTButtonDL;
-// ANSI factory view of the same parent, not a separately constructed dialog.
-class CDXUTDialogDL
-{
-public:
-    // 0x0006ee60
-    CDXUTButtonDL* GetButton(int id);
-    // 0x00090790
-    HRESULT AddButton(int id, const char* text, int x, int y, int width, int height, UINT hotkey = 0, bool isDefault = false, CDXUTButtonDL** created = 0);
-};
-// Native ANSI controls share the established packed SDK base, not its wide text.
-struct CDXUTStaticDL : CDXUTControl
-{
-    char text[260];
-    // 0x0008de50
-    CDXUTStaticDL(CDXUTDialog* parent);
-    // 0x0008dec0
-    virtual ~CDXUTStaticDL();
-    // 0x0008ded0
-    virtual void Render(IDirect3DDevice9* device, float elapsed);
-    // 0x0008deb0
-    virtual BOOL ContainsPoint(POINT point);
-    // 0x000875c0
-    HRESULT SetText(const char* text);
-};
-class CDXUTButtonDL : public CDXUTStaticDL
-{
-    friend class CDXUTDialogDL;
-    // 0x0008df20
-    CDXUTButtonDL(CDXUTDialog* parent);
 
-public:
-    bool pressed;
-    // 0x0008dfc0
-    virtual ~CDXUTButtonDL();
-    // 0x0008dfd0
-    virtual void Render(IDirect3DDevice9* device, float elapsed);
-    // 0x000848d0
-    virtual bool HandleKeyboard(UINT message, WPARAM wparam, LPARAM lparam);
-    // 0x00084930
-    virtual bool HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM lparam);
-    // 0x0008df80
-    virtual bool CanHaveFocus();
-    // 0x0008dfa0
-    virtual void OnHotkey();
-    // 0x0008df60
-    virtual BOOL ContainsPoint(POINT point);
-};
-// Observed native storage views. Construction, virtual interfaces and rendering
-// remain separate recovery work; these are not the SDK Unicode widget types.
-struct DXUTListBoxItemDL
-{
-    char text[257];
-    char subitems[3][129];
-    void* data;
-    RECT activeRect;
-    bool selected;
-    DWORD color;
-    bool flag;
-};
-
-// These public SDK aliases resolve to its original function-local storage.
 // 0x00181a95
 extern bool g_dxutListScrollInitialized;
-class CDXUTListBoxDL : public CDXUTControl
-{
-    STATIC_ASSERT(offsetof(CDXUTScrollBar, m_nPosition) == 0x8e);
-    STATIC_ASSERT(offsetof(CDXUTScrollBar, m_dArrowTS) == 0xaa);
-    friend class CDialog;
 
-public:
-    int columnCount;
-    int columnWidths[3];
-    CDXUTScrollBar scrollBar;
-    RECT textRect, selectionRect;
-    int scrollBarWidth, border, margin, textHeight;
-    DWORD style;
-    int selected, selectionStart;
-    bool drag;
-    CGrowableArray<DXUTListBoxItemDL*> items;
-    // Native column accessors are unchecked, including negative indices.
-    // 0x0006a170
-    void SetColumnCount(int value);
-    // 0x0006ee80
-    int GetColumnCount();
-    // 0x0006a180
-    void SetColumnWidth(int column, int value);
-    // 0x0006ee90
-    int GetColumnWidth(int column);
-    // 0x0008e810
-    CDXUTListBoxDL(CDXUTDialog* parent);
-    // 0x0008e8d0
-    virtual ~CDXUTListBoxDL();
-    // 0x0008e900
-    virtual void Render(IDirect3DDevice9* device, float elapsed);
-    // 0x0008a500
-    virtual bool HandleKeyboard(UINT message, WPARAM wparam, LPARAM lparam);
-    // 0x0008a6e0
-    virtual bool HandleMouse(UINT message, POINT point, WPARAM wparam, LPARAM lparam);
-    // 0x00088700
-    virtual void UpdateRects();
-    // 0x0008e8c0
-    virtual HRESULT OnInit();
-    // 0x0008e8a0
-    virtual bool CanHaveFocus();
-    // 0x0008a270
-    HRESULT AddItem(const char* text, void* data, int row);
-    // Unlike AddItem, native insertion leaves subitems and the final flag untouched.
-    // 0x0008a370
-    HRESULT InsertItem(int index, const char* text, void* data, DWORD color);
-    // 0x00088880
-    void SetSubItemText(int row, int column, const char* text);
-    // 0x0008a440
-    DXUTListBoxItemDL* GetItem(int row);
-    // 0x0008c270
-    void RemoveAllItems();
-    // 0x00088800
-    void RemoveItem(int index);
-    // 0x0008a470
-    void SelectItem(int index);
-    // 0x000888f0
-    int GetSelectedIndex(int previous = -1);
-    // 0x0006e240
-    DXUTListBoxItemDL* GetSelectedItem(int previous = -1);
-    // 0x0006e260
-    CDXUTScrollBar* GetScrollBar();
-};
-#pragma pack(pop)
-STATIC_ASSERT(sizeof(DXUTListBoxItemDL) == 0x29e);
 STATIC_ASSERT(sizeof(CDXUTControl) == 0x4d);
-STATIC_ASSERT(sizeof(CDXUTStaticDL) == 0x151);
-STATIC_ASSERT(sizeof(CDXUTButtonDL) == 0x152);
-STATIC_ASSERT(offsetof(DXUTListBoxItemDL, data) == 0x284);
+STATIC_ASSERT(sizeof(CDXUTStatic) == 0x151);
+STATIC_ASSERT(sizeof(CDXUTButton) == 0x152);
 STATIC_ASSERT(sizeof(CDXUTScrollBar) == 0xb2);
-STATIC_ASSERT(sizeof(CDXUTListBoxDL) == 0x158);
-STATIC_ASSERT(offsetof(CDXUTListBoxDL, scrollBar) == 0x5d);
-STATIC_ASSERT(offsetof(CDXUTListBoxDL, textRect) == 0x10f);
-STATIC_ASSERT(offsetof(CDXUTListBoxDL, selectionRect) == 0x11f);
-STATIC_ASSERT(offsetof(CDXUTListBoxDL, items) == 0x14c);
+STATIC_ASSERT(sizeof(DXUTListBoxItem) == 0x29e);
+STATIC_ASSERT(offsetof(DXUTListBoxItem, pData) == 0x284);
+STATIC_ASSERT(sizeof(CDXUTListBox) == 0x158);
+STATIC_ASSERT(offsetof(CDXUTListBox, m_ScrollBar) == 0x5d);
+STATIC_ASSERT(offsetof(CDXUTListBox, m_rcText) == 0x10f);
+STATIC_ASSERT(offsetof(CDXUTListBox, m_rcSelection) == 0x11f);
+STATIC_ASSERT(offsetof(CDXUTListBox, m_Items) == 0x14c);
 
 
 

@@ -8,7 +8,7 @@
 
 struct IDirect3DDevice9;
 class CDXUTDialog;
-class CDXUTListBoxDL;
+class CDXUTListBox;
 class CDXUTIMEEditBox;
 #pragma pack(push, 1)
 class CDialog
@@ -24,7 +24,7 @@ public:
             IDirect3DDevice9* device;
             int x, y, width, height, buttonWidth, buttonHeight;
             CDXUTDialog* dialog;
-            CDXUTListBoxDL* list;
+            CDXUTListBox* list;
             CDXUTIMEEditBox* input;
             BOOL active;
             int type, id;

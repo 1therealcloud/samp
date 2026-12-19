@@ -55,16 +55,16 @@ void CScoreboard::ResetDialogControls(CDXUTDialog* parent)
     if (!parent)
         return;
     parent->SetSize((int)width, (int)height);
-    list = new CDXUTListBoxDL(dialog);
+    list = new CDXUTListBox(dialog);
     dialog->AddControl(list);
     list->SetLocation(0, (int)headerHeight);
     list->SetSize((int)width, (int)(height - headerHeight));
     list->OnInit();
     list->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
-    list->columnCount = 3;
-    list->columnWidths[0] = (int)(idWidthRatio * width);
-    list->columnWidths[2] = (int)(scoreWidthRatio * width);
-    list->columnWidths[1] = (int)(nameWidthRatio * width);
+    list->m_nColumnCount = 3;
+    list->m_nColumnWidth[0] = (int)(idWidthRatio * width);
+    list->m_nColumnWidth[2] = (int)(scoreWidthRatio * width);
+    list->m_nColumnWidth[1] = (int)(nameWidthRatio * width);
     list->SetEnabled(false);
     list->SetVisible(false);
     Recalc();
@@ -75,11 +75,11 @@ void CScoreboard::SendNotification()
 {
     if (!enabled || !dialog)
         return;
-    CDXUTListBoxDL* selectedList = list;
-    DXUTListBoxItemDL* item = selectedList->GetItem(selectedList->GetSelectedIndex(-1));
+    CDXUTListBox* selectedList = list;
+    DXUTListBoxItem* item = selectedList->GetItem(selectedList->GetSelectedIndex(-1));
     if (item)
     {
-        WORD player = (WORD)atoi(item->text);
+        WORD player = (WORD)atoi(item->strText);
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
@@ -97,8 +97,8 @@ void CScoreboard::UpdateList()
     if (!players || !enabled || !dialog)
         return;
     int selected = list->GetSelectedIndex(-1);
-    CDXUTScrollBar* scroll = &list->scrollBar;
-    int position = list->scrollBar.GetTrackPos();
+    CDXUTScrollBar* scroll = &list->m_ScrollBar;
+    int position = list->m_ScrollBar.GetTrackPos();
     list->RemoveAllItems();
     players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
     int count = players->GetCount(FALSE) + 1;
