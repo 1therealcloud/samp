@@ -161,7 +161,7 @@ public:
     // 0x000b7910
     BOOL IsTowtruck();
     // 0x000b7c70
-    bool DoesExist();
+    BOOL DoesExist();
     // 0x000b7d40
     void SetField50(DWORD value);
     // 0x000b7d50

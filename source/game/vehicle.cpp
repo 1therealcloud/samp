@@ -442,7 +442,7 @@ BOOL CVehicle::IsTowtruck()
 }
 
 // 0x000b7c70
-bool CVehicle::DoesExist()
+BOOL CVehicle::DoesExist()
 {
     return GamePoolVehicleGetAt(m_nHandle) != 0;
 }
