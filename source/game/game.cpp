@@ -1033,13 +1033,6 @@ void CGame::LoadAnimationsAndModels()
         Scripting::ProcessCommand(&g_gameRequestModelCommand, 330);
 }
 
-// 0x000aa0b0
-void UnFuck(void* address, SIZE_T size)
-{
-    DWORD oldProtect;
-    VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &oldProtect);
-}
-
 // GTA's mouse routines are also called directly from the cursor handlers.
 // clang-format off
 #define CALL_GTA_CLEAR_MOUSE_DELTA() __asm { mov edx, 0x541bd0 } __asm { call edx }
