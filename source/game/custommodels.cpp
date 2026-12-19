@@ -967,7 +967,8 @@ void CCustomModels::Initialize()
     GameInitializeCustomModelInfo();
     GameRegisterCustomCollisionPlugin();
     _snprintf((char*)nativeState + 0x10e, 260, g_customLocalCachePattern, ClientGetCacheDirectory());
-    char host[26] = {0};
+    char host[26];
+    memset(host, 0, sizeof(host));
     SanitizeCacheHost(host, 25, (const char*)((CNetGame*)g_pNetGame)->nativeState + 0x30);
     _snprintf((char*)nativeState + 9, 260, g_customServerCachePattern, ClientGetCacheDirectory(), host, *(int*)(((CNetGame*)g_pNetGame)->nativeState + 0x235));
     if (!GameFileExists((char*)nativeState + 9))
