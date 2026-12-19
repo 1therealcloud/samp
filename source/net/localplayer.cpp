@@ -245,7 +245,7 @@ void CLocalPlayer::SendOnfootData()
 void CLocalPlayer::SendIncarData()
 {
     RakNet::BitStream stream;
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     WORD leftRight, upDown;
     WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
     BYTE aim = m_state.ped->GetAim();
@@ -483,7 +483,7 @@ void CLocalPlayer::SendUnoccupiedData(WORD id, BYTE seat)
     stream.Write((BYTE)209);
     stream.Write((char*)&data, 67);
     ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
-    vehicles->SetUnoccupiedSyncOwner(id, players->localId);
+    vehicles->SetUnoccupiedSyncOwner(id, players->GetLocalId());
     vehicle->m_dwLocalUnoccupiedSync = 1;
 }
 
@@ -518,13 +518,13 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
     }
     int closest = 0;
     int largest = players->largestId;
-    if (largest < players->localId)
-        largest = players->localId;
+    if (largest < players->GetLocalId())
+        largest = players->GetLocalId();
     float best = 100000.0f;
     for (int index = 0; index <= largest; index++)
     {
         CPed* ped;
-        if (index == players->localId)
+        if (index == players->GetLocalId())
             ped = m_state.ped;
         else
         {
@@ -548,7 +548,7 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
                 best = distance;
         }
     }
-    if (closest == players->localId && best <= 90.0f)
+    if (closest == players->GetLocalId() && best <= 90.0f)
     {
         SendUnoccupiedData(id, 0);
         return true;
@@ -874,7 +874,7 @@ CLocalPlayer::CLocalPlayer()
 DWORD CLocalPlayer::GetColorAsARGB()
 {
     CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    WORD player = players->localId;
+    WORD player = players->GetLocalId();
     DWORD color = PlayerColors::Get(player);
     return (color >> 8) | 0xff000000;
 }
@@ -1369,7 +1369,7 @@ void CLocalPlayer::ProcessWorldBoundaries()
 // 0x00003ea0
 void CLocalPlayer::ProcessVehicleWorldBoundaries()
 {
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     WORD id = vehicles->Find(m_state.ped->GetVehicle());
     if (g_pGame->GetCurrentInterior() || id == 0xffff || id >= 2000 || !vehicles->m_bNotEmpty[id])
         return;
@@ -1400,7 +1400,7 @@ void CLocalPlayer::PrepareForClassSelection()
 // 0x00005c20
 void CLocalPlayer::ProcessVehicleDamage(WORD id)
 {
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     if (id >= 2000 || !vehicles->m_bNotEmpty[id])
         return;
     CVehicle* vehicle = vehicles->m_pObjects[id];
@@ -1850,7 +1850,7 @@ BOOL CLocalPlayer::Process()
             if (m_state.ped->IsInVehicle() && !m_state.ped->IsPassenger())
             {
                 SendIncarData();
-                CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+                CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
                 m_state.lastVehicle = vehicles->Find(m_state.ped->GetVehicle());
             }
             m_state.ped->CallBackend730AndVehicle490();
@@ -1934,7 +1934,7 @@ BOOL CLocalPlayer::Process()
                 m_state.lastAimSendTick = now;
                 SendAimData();
             }
-            CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+            CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
             if (vehicles)
                 m_state.currentVehicle = vehicles->Find(m_state.ped->GetVehicle());
             WORD id = m_state.currentVehicle;

@@ -88,7 +88,7 @@ void CRemotePlayer::UpdateUnoccupied(const void* data)
     WORD id = sync->vehicle;
     if (!id || id == 0xffff)
         return;
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     if (!vehicles)
         return;
     CVehicle* vehicle = vehicles->Get(id);
@@ -142,7 +142,7 @@ void CRemotePlayer::UpdateTrailer(const void* data)
     WORD id = sync->vehicle;
     if (!id || id == 0xffff)
         return;
-    CVehicle* trailer = ((CNetGame*)g_pNetGame)->pools->vehicles->Get(id);
+    CVehicle* trailer = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(id);
     CVehicle* tractor = m_state.vehicle;
     if (!tractor || !trailer)
         return;
@@ -212,11 +212,11 @@ void CRemotePlayer::UpdateBullet(const void* data)
             return;
         if (type == 1)
         {
-            CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
+            CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
             if (players)
             {
                 WORD player = sync->targetId;
-                if (player == players->localId)
+                if (player == players->GetLocalId())
                     bullet.entity = g_pGame->GetPlayerPed()->m_pGamePed;
                 else
                 {
@@ -233,7 +233,7 @@ void CRemotePlayer::UpdateBullet(const void* data)
         }
         else if (type == 2)
         {
-            CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+            CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
             if (vehicles)
             {
                 WORD vehicle = sync->targetId;
@@ -933,7 +933,7 @@ BOOL CRemotePlayer::Spawn(BYTE team, int model, int customModel, const CVector* 
 // 0x00014660
 void CRemotePlayer::OnEnterVehicle()
 {
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->pools->vehicles;
+    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     CPed* ped = m_state.ped;
     if (!ped || ped->IsInVehicle())
         return;
@@ -1075,7 +1075,7 @@ void CRemotePlayer::OnExitVehicle()
 // 0x00017120
 void CRemotePlayer::Chat(char* text)
 {
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
+    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     WORD id = m_state.id;
     g_pChat->AddChatMessage(players->GetName(id), (PlayerColors::Get(id) >> 8) | 0xff000000, text);
 }
