@@ -346,7 +346,7 @@ void DrawObjectPoolCollisionDebug()
     }
     CVector position;
     memcpy(&position, g_objectPoolRayEnd.words, 12);
-    g_objectPoolRayDebugObject->Teleport(position);
+    g_objectPoolRayDebugObject->Teleport(position.x, position.y, position.z);
 }
 
 // 0x00012670

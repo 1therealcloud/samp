@@ -192,11 +192,6 @@ public:
     void UpdateRwFrame();
     // 0x0009ee80
     void Teleport(float x, float y, float z);
-    // Source adapter only; no established separate native entry.
-    void Teleport(CVector position)
-    {
-        Teleport(position.x, position.y, position.z);
-    }
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CEntity) == 72);

@@ -793,7 +793,7 @@ void CPed::EnableJetpack()
     {
         *g_clientCrashPedContext = m_nPlayerNumber;
         CMatrix* matrix = *(CMatrix**)((BYTE*)m_pGamePed + 0x14);
-        Teleport(matrix->position);
+        Teleport(matrix->position.x, matrix->position.y, matrix->position.z);
         // GTA SA virtual address: 0x00439600, no stack arguments.
         ((void(__cdecl*)())0x439600)();
         *g_clientCrashPedContext = 0;
@@ -1387,7 +1387,7 @@ void CPed::Kill()
     CallBackend730AndVehicle490();
     CMatrix matrix;
     GetMatrix(&matrix);
-    Teleport(matrix.position);
+    Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
     *(DWORD*)((BYTE*)m_pGamePed + 0x540) = 0;
     *g_clientCrashPedContext = m_nPlayerNumber;
     Scripting::ProcessCommand(&g_pedKillCommand, m_nHandle);
@@ -2643,7 +2643,7 @@ void CPed::ProcessAccessories()
         if (!DoesExist())
         {
             CVector zero = {0, 0, 0};
-            ((CEntity*)m_accessoryObjects[i])->Teleport(zero);
+            ((CEntity*)m_accessoryObjects[i])->Teleport(zero.x, zero.y, zero.z);
             continue;
         }
         if (!bonesUpdated)
@@ -3559,7 +3559,7 @@ void CPed::ProcessAimMarker()
             object->SetCollisionFlag(0);
             ((CEntity*)unknown2f9)->Add();
         }
-        ((CEntity*)unknown2f9)->Teleport(position);
+        ((CEntity*)unknown2f9)->Teleport(position.x, position.y, position.z);
     }
     else if (unknown2f9)
     {
@@ -3844,7 +3844,7 @@ void CPed::ProcessCameraAimMarker()
             object->SetCollisionFlag(0);
             ((CEntity*)unknown2f9)->Add();
         }
-        ((CEntity*)unknown2f9)->Teleport(position);
+        ((CEntity*)unknown2f9)->Teleport(position.x, position.y, position.z);
     }
     else if (unknown2f9)
     {
