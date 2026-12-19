@@ -325,7 +325,12 @@ void CTextDraw::SetText(const char* text)
 // 0x000b28d0
 void CTextDraw::LoadTexture()
 {
-    char dictionary[65] = {0}, texture[65] = {0}, selected[65] = {0};
+    char dictionary[65];
+    char texture[65];
+    char selected[65];
+    memset(dictionary, 0, sizeof(dictionary));
+    memset(texture, 0, sizeof(texture));
+    memset(selected, 0, sizeof(selected));
     const char* text = data.text;
     const char* colon = strchr(text, ':');
     if (!colon || strlen(text) >= 64 || strchr(text, '\\') || strchr(text, '/'))
