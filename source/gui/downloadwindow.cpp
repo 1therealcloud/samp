@@ -100,7 +100,7 @@ void CDownloadWindow::ResetFonts()
     *(DWORD*)(dialog + 0x11a) = top;
     DWORD captionHeight = *(DWORD*)((BYTE*)state[10] + 0x126);
     state[9] = state[6] - captionHeight;
-    FontSize measured = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
     CDXUTControl* list = (CDXUTControl*)state[11];
     list->SetLocation(2, (LONG)((DWORD)measured.cy + 2));
     DWORD listHeight = state[9] - (DWORD)measured.cy - 4;
@@ -124,7 +124,7 @@ void CDownloadWindow::Show(DWORD mode)
 {
     DWORD* state = (DWORD*)nativeState;
     state[0x94] = mode;
-    FontSize measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
     strcpy((char*)state[10] + 0x16, g_downloadWindowTitle);
     ((BYTE*)state[10])[0x14] = 1;
     *(DWORD*)((BYTE*)state[10] + 0x126) = (DWORD)measured.cy + 4;

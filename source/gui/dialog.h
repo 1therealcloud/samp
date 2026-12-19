@@ -29,7 +29,7 @@ public:
             BOOL active;
             int type, id;
             char* text;
-            int textWidth, textHeight;
+            SIZE textSize;
             char title[65];
             BOOL serverSide;
             int columnCount;

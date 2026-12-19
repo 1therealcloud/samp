@@ -363,12 +363,10 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         free(text);
     text = (char*)calloc(1, strlen(value) + 64);
     strcpy(text, value);
-    FontSize measured = g_deviceFonts->GetLittleTextScreenSize(text, 0x40);
-    textWidth = measured.cx;
-    textHeight = measured.cy;
+    textSize = g_deviceFonts->GetLittleTextScreenSize(text, 0x40);
     if (strlen(caption))
     {
-        FontSize titleSize = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+        SIZE titleSize = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
         // Native copies the original, untruncated caption and leaves stale caption
         // state untouched when the input caption is empty.
         strcpy((char*)dialog + 0x16, caption);
@@ -379,16 +377,18 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
     switch (type)
     {
         case 0:
-            width = textWidth + 40;
-            height = dialog->GetCaptionHeight() + textHeight + buttonHeight + 25;
+            width = textSize.cx + 40;
+            height = dialog->GetCaptionHeight() + textSize.cy + buttonHeight + 25;
             input->SetVisible(false);
             input->SetEnabled(false);
             ((CDXUTControl*)list)->SetVisible(false);
             ((CDXUTControl*)list)->SetEnabled(false);
             break;
         case 1:
-            width = textWidth + 40;
-            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textHeight + buttonHeight + dialog->GetCaptionHeight() + 25;
+        {
+            width = textSize.cx + 40;
+            int captionHeight = dialog->GetCaptionHeight();
+            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textSize.cy + buttonHeight + captionHeight + 25;
             input->SetVisible(true);
             input->SetEnabled(true);
             input->SetPasswordMode(false);
@@ -396,9 +396,12 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             ((CDXUTControl*)list)->SetVisible(false);
             ((CDXUTControl*)list)->SetEnabled(false);
             break;
+        }
         case 3:
-            width = textWidth + 40;
-            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textHeight + buttonHeight + dialog->GetCaptionHeight() + 25;
+        {
+            width = textSize.cx + 40;
+            int captionHeight = dialog->GetCaptionHeight();
+            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textSize.cy + buttonHeight + captionHeight + 25;
             input->SetVisible(true);
             input->SetEnabled(true);
             input->SetPasswordMode(true);
@@ -406,6 +409,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             ((CDXUTControl*)list)->SetVisible(false);
             ((CDXUTControl*)list)->SetEnabled(false);
             break;
+        }
         case 2:
         {
             PopulateList(text, &size);
@@ -432,10 +436,8 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             break;
         }
         case 4:
-        case 5:
         {
-            bool header = type == 5;
-            PopulateTable(text, &size, header);
+            PopulateTable(text, &size, FALSE);
             width = size.cx + 40;
             if (width < 400)
             {
@@ -444,16 +446,11 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 if (columns > 0)
                 {
                     int extra = (360 - size.cx) / columns;
-                    int i = 0;
-                    do
+                    for (int i = 0; i != list->columnCount; i++)
                     {
-                        int own = columnWidths[i];
-                        int widget = list->columnWidths[i];
-                        columnWidths[i] = own + extra;
-                        list->columnWidths[i] = widget + extra;
-                        ++i;
+                        columnWidths[i] = columnWidths[i] + extra;
+                        list->columnWidths[i] = list->columnWidths[i] + extra;
                     }
-                    while (i != list->columnCount);
                 }
             }
             if (width < buttonWidth * 2 + 30)
@@ -463,17 +460,44 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 listHeight = 200;
             else if (listHeight > 400)
                 listHeight = 400;
-            if (header)
+            height = dialog->GetCaptionHeight() + buttonHeight + listHeight + 15;
+            ((CDXUTControl*)list)->SetLocation(5, 5);
+            ((CDXUTControl*)list)->SetSize(width - 10, listHeight);
+            input->SetVisible(false);
+            input->SetEnabled(false);
+            ((CDXUTControl*)list)->SetVisible(true);
+            ((CDXUTControl*)list)->SetEnabled(true);
+            ((DialogControlAccess*)list)->UpdateRects();
+            break;
+        }
+        case 5:
+        {
+            PopulateTable(text, &size, TRUE);
+            width = size.cx + 40;
+            if (width < 400)
             {
-                FontSize headerSize = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
-                height = dialog->GetCaptionHeight() + buttonHeight + headerSize.cy + listHeight + 15;
-                ((CDXUTControl*)list)->SetLocation(5, headerSize.cy + 5);
+                width = 400;
+                int columns = list->columnCount;
+                if (columns > 0)
+                {
+                    int extra = (360 - size.cx) / columns;
+                    for (int i = 0; i != list->columnCount; i++)
+                    {
+                        columnWidths[i] = columnWidths[i] + extra;
+                        list->columnWidths[i] = list->columnWidths[i] + extra;
+                    }
+                }
             }
-            else
-            {
-                height = dialog->GetCaptionHeight() + buttonHeight + listHeight + 15;
-                ((CDXUTControl*)list)->SetLocation(5, 5);
-            }
+            if (width < buttonWidth * 2 + 30)
+                width = buttonWidth * 2 + 30;
+            int listHeight = size.cy + list->border * 2;
+            if (listHeight < 200)
+                listHeight = 200;
+            else if (listHeight > 400)
+                listHeight = 400;
+            SIZE headerSize = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
+            height = dialog->GetCaptionHeight() + buttonHeight + headerSize.cy + listHeight + 15;
+            ((CDXUTControl*)list)->SetLocation(5, headerSize.cy + 5);
             ((CDXUTControl*)list)->SetSize(width - 10, listHeight);
             input->SetVisible(false);
             input->SetEnabled(false);
@@ -483,10 +507,18 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             break;
         }
     }
-    bool second = strlen(secondButton) != 0;
-    ((CDXUTStaticDL*)dialog->GetControl(20, 0))->SetText(firstButton);
-    ((CDXUTStaticDL*)dialog->GetControl(21, 0))->SetText(second ? secondButton : g_pedEmptyDanceAnimation);
-    dialog->GetControl(21, 0)->SetVisible(second);
+    if (strlen(secondButton))
+    {
+        ((CDXUTStaticDL*)dialog->GetControl(20, 0))->SetText(firstButton);
+        ((CDXUTStaticDL*)dialog->GetControl(21, 0))->SetText(secondButton);
+        dialog->GetControl(21, 0)->SetVisible(true);
+    }
+    else
+    {
+        ((CDXUTStaticDL*)dialog->GetControl(20, 0))->SetText(firstButton);
+        ((CDXUTStaticDL*)dialog->GetControl(21, 0))->SetText(g_pedEmptyDanceAnimation);
+        dialog->GetControl(21, 0)->SetVisible(false);
+    }
     dialog->SetVisible(true);
     if (type == 1 || type == 3)
         dialog->RequestFocus(input);

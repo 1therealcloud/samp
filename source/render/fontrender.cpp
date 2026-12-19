@@ -112,9 +112,9 @@ void CFonts::OnResetDevice()
 }
 
 // 0x0006ac40
-FontSize CFonts::GetTextScreenSize(const char* text, int format)
+SIZE CFonts::GetTextScreenSize(const char* text, int format)
 {
-    FontSize size = {0, 0};
+    SIZE size = {0, 0};
     if (strlen(text) > 100000)
         return size;
     strcpy(m_szTempBuffer, text);
@@ -127,9 +127,9 @@ FontSize CFonts::GetTextScreenSize(const char* text, int format)
 }
 
 // 0x0006acf0
-FontSize CFonts::GetLittleTextScreenSize(const char* text, int format)
+SIZE CFonts::GetLittleTextScreenSize(const char* text, int format)
 {
-    FontSize size = {0, 0};
+    SIZE size = {0, 0};
     if (strlen(text) > 100000)
         return size;
     strcpy(m_szTempBuffer, text);

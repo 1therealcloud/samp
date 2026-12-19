@@ -76,7 +76,7 @@ void CRenderPanel::GetRect(RECT* out)
 // 0x00071350
 void CRenderPanel::Show()
 {
-    FontSize measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
     DWORD* state = (DWORD*)nativeState;
     BYTE* dialog = (BYTE*)state[8];
     strcpy((char*)dialog + 0x16, g_renderPanelTitle);

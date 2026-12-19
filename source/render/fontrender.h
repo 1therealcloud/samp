@@ -14,10 +14,6 @@ DWORD __stdcall FontDarkenColor(DWORD color, BYTE amount);
 // Saturates each RGB channel at255, retaining alpha.
 // 0x0006b270
 DWORD __stdcall FontLightenColor(DWORD color, BYTE amount);
-struct FontSize
-{
-    long cx, cy;
-};
 class CFonts
 {
 public:
@@ -36,9 +32,9 @@ public:
     // 0x0006ac00
     void OnResetDevice();
     // 0x0006ac40
-    FontSize GetTextScreenSize(const char*, int);
+    SIZE GetTextScreenSize(const char*, int);
     // 0x0006acf0
-    FontSize GetLittleTextScreenSize(const char*, int);
+    SIZE GetLittleTextScreenSize(const char*, int);
     // 0x0006ada0
     void DrawText(ID3DXSprite*, const char*, RECT, D3DCOLOR, BOOL);
     // 0x0006af20

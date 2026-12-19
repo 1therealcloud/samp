@@ -141,8 +141,8 @@ void CNetStats::Draw()
     }
     StatisticsToString(stats, g_netStatsScratch, 4);
     strcat(g_netStatsDisplay, g_netStatsScratch);
-    FontSize fullSize = g_deviceFonts->GetTextScreenSize(g_netStatsDisplay, 0);
-    FontSize probe = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE fullSize = g_deviceFonts->GetTextScreenSize(g_netStatsDisplay, 0);
+    SIZE probe = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
     RECT rect;
     rect.top = 10;
     // GTA SA virtual address: screen width 0x00C17044

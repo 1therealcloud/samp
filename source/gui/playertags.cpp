@@ -257,7 +257,7 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
     badge.right = x;
     badge.bottom = y;
     RECT rect = badge;
-    FontSize size = g_deviceFonts->GetLittleTextScreenSize(text, 0);
+    SIZE size = g_deviceFonts->GetLittleTextScreenSize(text, 0);
     rect.left -= size.cx / 2;
     rect.top += 17 - size.cy;
     rect.right += size.cx / 2;

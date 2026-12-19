@@ -211,7 +211,7 @@ void CScoreboard::Draw()
     rect.bottom = (LONG)(headerHeight + y);
     // Native reaches this dereference even after the nullable earlier net gates.
     g_deviceFonts->DrawLittleText(0, (char*)g_pNetGame + 0x131, rect, 0x120, 0xffbebebe, TRUE);
-    FontSize size = g_deviceFonts->GetLittleTextScreenSize(g_scoreboardCountProbe, 0);
+    SIZE size = g_deviceFonts->GetLittleTextScreenSize(g_scoreboardCountProbe, 0);
     rect.left = (LONG)((width - size.cx) + x);
     rect.right = (LONG)(x + width);
     g_deviceFonts->DrawLittleText(0, counter, rect, 0x120, 0xffbebebe, TRUE);
