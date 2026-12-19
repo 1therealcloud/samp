@@ -105,65 +105,64 @@ void CScoreboard::UpdateList()
     DWORD localId = *(WORD*)players;
     ScoreboardRow* rows = (ScoreboardRow*)calloc(count, sizeof(ScoreboardRow));
     // Native has no allocation failure branch and copies names without a bound.
-    const char* name = *(DWORD*)((BYTE*)players + 0x1a) >= 16 ? *(char**)((BYTE*)players + 6) : (char*)players + 6;
-    char* out = rows[0].name;
-    do
-    {
-        *out++ = *name;
-    }
-    while (*name++);
+    strcpy(rows[0].name, players->GetLocalPlayerName());
     rows[0].color = (*(CLocalPlayer**)((BYTE*)players + 0x1e))->GetColorAsARGB();
     rows[0].score = players->GetLocalScore();
     rows[0].ping = players->GetLocalPing();
     rows[0].id = *(WORD*)players;
-    ScoreboardRow* row = rows + 1;
+    int index = 1;
     for (int id = 0; id < 1004; id++)
     {
-        if (*(DWORD*)((BYTE*)players + 0xfd6 + id * 4) != 1 || (DWORD)id == localId || players->GetPlayerInfoFlag((WORD)id))
-            continue;
-        row->ping = players->GetPing((WORD)id);
-        name = players->GetName((WORD)id);
-        out = row->name;
-        do
+        if (players->IsConnected((WORD)id) == 1 && (DWORD)id != localId && !players->GetPlayerInfoFlag((WORD)id))
         {
-            *out++ = *name;
+            rows[index].ping = players->GetPing((WORD)id);
+            strcpy(rows[index].name, players->GetName((WORD)id));
+            rows[index].score = players->GetScore((WORD)id);
+            rows[index].color = players->GetPlayer((WORD)id)->GetColorAsARGB();
+            rows[index].id = id;
+            index++;
         }
-        while (*name++);
-        row->score = players->GetScore((WORD)id);
-        row->color = players->GetPlayer((WORD)id)->GetColorAsARGB();
-        row->id = id;
-        row++;
     }
     if (sortMode == 1)
     {
-        for (int last = count - 1; last > 0; last--)
-            for (int i = 1; i <= last; i++)
-                if (strcmp(rows[i].name, rows[i - 1].name) < 0)
-                    ScoreboardSwapRows(rows + i - 1, rows + i);
+        for (int pass = 0; pass < count - 1; pass++)
+        {
+            for (int i = 0; i < count - 1 - pass; i++)
+            {
+                if (strcmp(rows[i + 1].name, rows[i].name) < 0)
+                    ScoreboardSwapRows(&rows[i], &rows[i + 1]);
+            }
+        }
     }
     else if (sortMode == 2)
     {
-        for (int last = count - 1; last > 0; last--)
-            for (int i = 1; i <= last; i++)
-                if (rows[i].score > rows[i - 1].score)
-                    ScoreboardSwapRows(rows + i - 1, rows + i);
+        for (int pass = 0; pass < count - 1; pass++)
+        {
+            for (int i = 0; i < count - 1 - pass; i++)
+            {
+                if (rows[i + 1].score > rows[i].score)
+                    ScoreboardSwapRows(&rows[i], &rows[i + 1]);
+            }
+        }
     }
     char text[256];
     for (int i = 0; i < count; i++)
     {
-        row = rows + i;
-        sprintf(text, g_scoreboardUnsignedFormat, row->id);
-        list->AddItem(text, (void*)row->id, row->color);
-        if (list->GetItem(i) && *row->name)
+        sprintf(text, g_scoreboardUnsignedFormat, rows[i].id);
+        list->AddItem(text, (void*)rows[i].id, rows[i].color);
+        if (list->GetItem(i) && rows[i].name[0])
         {
-            list->SetSubItemText(i, 0, row->name);
-            sprintf(text, g_scoreboardSignedFormat, row->score);
+            list->SetSubItemText(i, 0, rows[i].name);
+            sprintf(text, g_scoreboardSignedFormat, rows[i].score);
             list->SetSubItemText(i, 1, text);
-            sprintf(text, g_scoreboardUnsignedFormat, row->ping);
+            sprintf(text, g_scoreboardUnsignedFormat, rows[i].ping);
             list->SetSubItemText(i, 2, text);
         }
     }
-    list->SelectItem(selected >= 0 ? selected : -1);
+    if (selected >= 0)
+        list->SelectItem(selected);
+    else
+        list->SelectItem(-1);
     free(rows);
     scroll->SetTrackPos(position);
 }

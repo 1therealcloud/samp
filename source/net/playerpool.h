@@ -116,13 +116,43 @@ public:
     // 0x000138c0
     int GetCount(BOOL includeFlagged);
     // 0x0006e290
-    int GetScore(WORD player);
+    int GetScore(WORD player)
+    {
+        BYTE* entry;
+        if (player > 1004)
+            goto noEntry;
+        entry = *(BYTE**)((BYTE*)this + 0x26 + player * 4);
+        if (!entry)
+        {
+        noEntry:
+            return 0;
+        }
+        return *(int*)entry;
+    }
     // 0x0006e2b0
-    DWORD GetPing(WORD player);
+    DWORD GetPing(WORD player)
+    {
+        BYTE* entry;
+        if (player > 1004)
+            goto noEntry;
+        entry = *(BYTE**)((BYTE*)this + 0x26 + player * 4);
+        if (!entry)
+        {
+        noEntry:
+            return 0;
+        }
+        return *(DWORD*)(entry + 0xc);
+    }
     // 0x0006e2e0
-    int GetLocalScore();
+    int GetLocalScore()
+    {
+        return localScore;
+    }
     // 0x0006e2f0
-    DWORD GetLocalPing();
+    DWORD GetLocalPing()
+    {
+        return localPing;
+    }
     // MSVC small-string storage; native accepts the adjacent ID1004 as well.
     // 0x000170d0
     const char* GetName(WORD player)

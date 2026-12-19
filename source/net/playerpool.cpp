@@ -270,48 +270,6 @@ int CPlayerPool::GetCount(BOOL includeFlagged)
     return count;
 }
 
-// 0x0006e290
-int CPlayerPool::GetScore(WORD player)
-{
-    BYTE* entry;
-    if (player > 1004)
-        goto noEntry;
-    entry = *(BYTE**)((BYTE*)this + 0x26 + player * 4);
-    if (!entry)
-    {
-    noEntry:
-        return 0;
-    }
-    return *(int*)entry;
-}
-
-// 0x0006e2b0
-DWORD CPlayerPool::GetPing(WORD player)
-{
-    BYTE* entry;
-    if (player > 1004)
-        goto noEntry;
-    entry = *(BYTE**)((BYTE*)this + 0x26 + player * 4);
-    if (!entry)
-    {
-    noEntry:
-        return 0;
-    }
-    return *(DWORD*)(entry + 0xc);
-}
-
-// 0x0006e2e0
-int CPlayerPool::GetLocalScore()
-{
-    return localScore;
-}
-
-// 0x0006e2f0
-DWORD CPlayerPool::GetLocalPing()
-{
-    return localPing;
-}
-
 // 0x0000e300
 DWORD CPlayerPool::GetPlayerInfoFlag(WORD player)
 {
