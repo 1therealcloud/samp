@@ -1929,18 +1929,22 @@ void* GameLoadPedDff(const char* path)
     void* stream = GameRwStreamOpen(2, 1, path);
     if (!stream)
         return 0;
-    // GTA SA virtual address, restored to the native fixed byte, not a snapshot.
-    BYTE* patch = (BYTE*)0x41b1d0;
-    UnFuck(patch, 1);
-    *patch = 0xc3;
+    // GTA SA virtual address, restored to the native fixed byte, not a snapshot
+    UnFuck((BYTE*)0x41b1d0, 1);
+    *(BYTE*)0x41b1d0 = 0xc3;
     g_gameCustomStreamRead = true;
-    void* clump = 0;
     if (GameRwFindChunk(stream, 0x10, 0, 0))
-        clump = GameRwReadClump(stream);
+    {
+        void* clump = GameRwReadClump(stream);
+        GameRwStreamClose(stream, 0);
+        *(BYTE*)0x41b1d0 = 0x64;
+        g_gameCustomStreamRead = false;
+        return clump;
+    }
     GameRwStreamClose(stream, 0);
-    *patch = 0x64;
+    *(BYTE*)0x41b1d0 = 0x64;
     g_gameCustomStreamRead = false;
-    return clump;
+    return 0;
 }
 
 // 0x000b1bc0
@@ -1949,20 +1953,19 @@ BOOL GameLoadObjectDff(const char* path, int model)
     void* stream = GameRwStreamOpen(2, 1, path);
     if (!stream)
         return FALSE;
-    BYTE* patch = (BYTE*)0x41b1d0;
-    UnFuck(patch, 1);
-    *patch = 0xc3;
+    UnFuck((BYTE*)0x41b1d0, 1);
+    *(BYTE*)0x41b1d0 = 0xc3;
     g_gameCustomStreamRead = true;
     if (!GameLoadAtomicStream(stream, model))
     {
         // Native failure leaves the stream open.
-        *patch = 0x64;
+        *(BYTE*)0x41b1d0 = 0x64;
         g_gameCustomStreamRead = false;
         return FALSE;
     }
     GameRwStreamClose(stream, 0);
     GameSetModelField8(model, 0);
-    *patch = 0x64;
+    *(BYTE*)0x41b1d0 = 0x64;
     g_gameCustomStreamRead = false;
     return TRUE;
 }
