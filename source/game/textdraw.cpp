@@ -47,13 +47,6 @@ void CTextDraw::OnLostDevice()
     }
 }
 
-extern "C"
-{
-    // Provided by the static MSVC runtime.
-    // 0x000f9324
-    __int64 __cdecl _ftol2();
-}
-
 // 0x000b2720
 int GameAllocateTextDrawTexture()
 {
@@ -114,9 +107,9 @@ void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
 // 0x000b2c90
 void CTextDraw::Native0B2C90()
 {
-    // GTA SA virtual addresses: screen size 0x00C17044, 640x448 scale 0x00859520
-    float scaleX = *(int*)0xc17044 * *(float*)0x859520;
-    float scaleY = *(int*)0xc17048 * *(float*)0x859524;
+    // GTA SA virtual address: 640x448 scale 0x00859520
+    float scaleX = g_pGame->GetScreenWidth() * *(float*)0x859520;
+    float scaleY = g_pGame->GetScreenHeight() * *(float*)0x859524;
     TextDrawRect rect;
     float x = data.format.x;
     float y = data.format.y;
