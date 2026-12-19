@@ -205,8 +205,10 @@ void CObjectPool::Draw()
 // 0x00012ad0
 void CObjectPool::DrawLast()
 {
-    float distances[1000] = {0};
-    CObject* ordered[1000] = {0};
+    float distances[1000];
+    CObject* ordered[1000];
+    memset(distances, 0, sizeof(distances));
+    memset(ordered, 0, sizeof(ordered));
     int count = 0;
     for (int i = 0; i <= largestId; ++i)
         if (active[i] && count < 1000)
@@ -219,15 +221,14 @@ void CObjectPool::DrawLast()
                 ++count;
             }
         }
-    // Stable descending bubble pass; unordered pairs do not exchange places.
-    for (int end = count - 1; end > 0; --end)
-        for (int i = 0; i < end; ++i)
+    for (int pass = 0; pass < count - 1; pass++)
+        for (int i = 0; i < count - 1 - pass; i++)
             if (distances[i + 1] > distances[i])
             {
                 float distance = distances[i];
+                CObject* object = ordered[i];
                 distances[i] = distances[i + 1];
                 distances[i + 1] = distance;
-                CObject* object = ordered[i];
                 ordered[i] = ordered[i + 1];
                 ordered[i + 1] = object;
             }
