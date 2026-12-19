@@ -37,6 +37,13 @@ const float g_dialogEditPadding = 14.0f;
 // 0x0011c348
 int g_dialogResponseRpcId = 62;
 
+// 0x0006eeb0
+inline void CDXUTEditBox::SetPasswordMode(bool enabled)
+{
+    m_nativeFlag126 = enabled;
+    m_Buffer.m_nativeMaskText = enabled;
+}
+
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)
 {
@@ -380,21 +387,25 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             ((CDXUTControl*)list)->SetEnabled(false);
             break;
         case 1:
-        case 3:
-        {
             width = textWidth + 40;
-            bool password = type == 3;
-            int captionHeight = dialog->GetCaptionHeight();
-            int editHeight = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding);
-            height = editHeight + textHeight + buttonHeight + captionHeight + 25;
+            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textHeight + buttonHeight + dialog->GetCaptionHeight() + 25;
             input->SetVisible(true);
             input->SetEnabled(true);
-            input->SetPasswordMode(password);
+            input->SetPasswordMode(false);
             input->SetText(g_pedEmptyDanceAnimation, false);
             ((CDXUTControl*)list)->SetVisible(false);
             ((CDXUTControl*)list)->SetEnabled(false);
             break;
-        }
+        case 3:
+            width = textWidth + 40;
+            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textHeight + buttonHeight + dialog->GetCaptionHeight() + 25;
+            input->SetVisible(true);
+            input->SetEnabled(true);
+            input->SetPasswordMode(true);
+            input->SetText(g_pedEmptyDanceAnimation, false);
+            ((CDXUTControl*)list)->SetVisible(false);
+            ((CDXUTControl*)list)->SetEnabled(false);
+            break;
         case 2:
         {
             PopulateList(text, &size);

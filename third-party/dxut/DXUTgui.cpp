@@ -4270,12 +4270,6 @@ const char* CDXUTEditBox::GetText()
 {
     return InputWideToAnsi(m_Buffer.GetBuffer());
 }
-// 0x0006eeb0
-void CDXUTEditBox::SetPasswordMode(bool enabled)
-{
-    m_nativeFlag126 = enabled;
-    m_Buffer.m_nativeMaskText = enabled;
-}
 
 
 //--------------------------------------------------------------------------------------
