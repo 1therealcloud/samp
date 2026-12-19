@@ -162,20 +162,17 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     CPlayerInfo* info = new CPlayerInfo(name, npc);
     if (id > 1004)
         return FALSE;
-    BYTE* state = (BYTE*)this;
-    CPlayerInfo** slot = (CPlayerInfo**)(state + 0x26 + id * 4);
-    *slot = info;
-    if (!info)
-        return FALSE;
-    info->remote->m_state.id = id;
-    if (npc)
+    players[id] = info;
+    if (info)
     {
-        CRemotePlayer* remote = *slot ? (*slot)->remote : 0;
-        remote->m_state.rawFlag1c = 1;
+        info->remote->m_state.id = id;
+        if (npc)
+            GetPlayer(id)->m_state.rawFlag1c = 1;
+        connected[id] = 1;
+        UpdateLargestId();
+        return TRUE;
     }
-    *(DWORD*)(state + 0xfd6 + id * 4) = 1;
-    UpdateLargestId();
-    return TRUE;
+    return FALSE;
 }
 
 // 0x00013f40
@@ -288,23 +285,23 @@ DWORD CPlayerPool::GetPlayerInfoFlag(WORD player)
 // 0x000137c0
 WORD CPlayerPool::Find(void* ped)
 {
-    for (WORD player = 0; (int)player <= largestId; ++player)
+    CPed* playerPed;
+
+    for (WORD player = 0; player <= largestId; player++)
     {
-        if (player < 1004 && connected[player] == 1)
+        if (TRUE == IsConnected(player))
         {
-            CPlayerInfo* entry = players[player];
-            CRemotePlayer* remote = entry ? entry->remote : 0;
-            // Native dereferences remote+4 even for inconsistent/null records.
-            CPed* wrapper = remote->GetPed();
-            if (wrapper && wrapper->m_pGamePed && wrapper->m_pGamePed == ped)
+            playerPed = GetPlayer(player)->GetPed();
+
+            if (playerPed)
             {
-                entry = players[player];
-                if (!entry)
-                    return *(WORD*)0;
-                return entry->remote->m_state.id;
+                void* testActor = playerPed->m_pGamePed;
+                if (testActor && ped == testActor)
+                    return GetPlayer(player)->GetId();
             }
         }
     }
+
     return 0xffff;
 }
 
@@ -412,28 +409,24 @@ void CPlayerPool::SetPing(WORD id, DWORD value)
 // 0x00003ff0
 DWORD GetCachedActivePlayerCount()
 {
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->pools->players;
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    WORD id = 0;
     if (g_activePlayerCountCountdown)
     {
-        --g_activePlayerCountCountdown;
+        g_activePlayerCountCountdown--;
         return g_cachedActivePlayerCount;
     }
     g_activePlayerCountCountdown = 30;
     g_cachedActivePlayerCount = 0;
-    if (!pool)
-        return 0;
-    int largest = pool->largestId;
-    DWORD count = 0;
-    for (WORD id = 0; (int)id <= largest; ++id)
+    if (pool)
     {
-        if (id < 1004 && pool->connected[id])
+        int largest = pool->GetLargestId();
+        while (id <= largest)
         {
-            CPlayerInfo* info = pool->players[id];
-            CRemotePlayer* remote = info ? info->remote : 0;
-            // The native body deliberately has no null-remote guard here.
-            if (*(void**)((BYTE*)remote + 4) && remote->GetState())
-                g_cachedActivePlayerCount = ++count;
+            if (pool->IsConnected(id) && pool->GetPlayer(id)->IsActive())
+                g_cachedActivePlayerCount++;
+            id++;
         }
     }
-    return count;
+    return g_cachedActivePlayerCount;
 }
