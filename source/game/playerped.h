@@ -435,7 +435,7 @@ public:
     // 0x000aca60
     BOOL HasDanceStyle();
     // 0x000ab870
-    DWORD GetCurrentWeapon();
+    BYTE GetCurrentWeapon();
     // 0x000abc80
     void SetArmedWeapon(DWORD weapon, BYTE direct);
 };

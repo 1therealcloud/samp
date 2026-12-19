@@ -597,13 +597,16 @@ void CPed::DeleteArrow()
 // 0x000adf00
 void CPed::LoadShoppingDataSubsection(const char* name)
 {
-    const char* end = name;
-    while (*end)
-        ++end;
-    if ((DWORD)(end - name) <= 8)
+    if (strlen(name) <= 8)
     {
+        // clang-format off
         // GTA SA virtual address: 0x0049bbe0, cdecl.
-        ((void(__cdecl*)(const char*))0x49bbe0)(name);
+        __asm { push name
+            mov edx,0x49bbe0
+            call edx
+            pop edx
+        }
+        // clang-format on
     }
 }
 
@@ -616,22 +619,9 @@ void CPed::SetSpawnInfo(const CVector* position, float rotation)
 // 0x000aba30
 BOOL CPed::IsDead()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped)
-        return TRUE;
-    BOOL dead;
-    // clang-format off
-    __asm { mov edx,ped
-        fld dword ptr [edx+0x540]
-        fcomp dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah,0x41
-        setne al
-        movzx eax,al
-        mov dead,eax
-    }
-    // clang-format on
-    return dead;
+    if (m_pGamePed && *(float*)((BYTE*)m_pGamePed + 0x540) > g_objectScaleLowerBound)
+        return FALSE;
+    return TRUE;
 }
 
 // 0x000acdb0
@@ -674,10 +664,14 @@ BYTE CPed::GetAim()
 // 0x000ad600
 BOOL CPed::PerformingCustomAnimation()
 {
-    if (!m_pGamePed || !CEntity::DoesExist())
+    if (!m_pGamePed)
+        return FALSE;
+    if (!CEntity::DoesExist())
         return FALSE;
     BYTE* tasks = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
-    return *(DWORD*)(tasks + 0x10) != 0;
+    if (*(DWORD*)(tasks + 0x10))
+        return TRUE;
+    return FALSE;
 }
 
 // 0x000ac9e0
@@ -706,11 +700,20 @@ void CPed::StopDancing()
 // 0x000ad510
 float CPed::GetAimZ()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped)
-        return g_objectScaleLowerBound;
-    BYTE* state = *(BYTE**)(ped + 0x480);
-    return *(float*)(state + 0x54);
+    if (m_pGamePed)
+    {
+        void* state = *(void**)((BYTE*)m_pGamePed + 0x480);
+        float z;
+        // clang-format off
+        __asm {
+            mov eax, state
+            mov ebx, [eax+0x54]
+            mov z, ebx
+        }
+        // clang-format on
+        return z;
+    }
+    return g_objectScaleLowerBound;
 }
 
 // 0x000abd80
@@ -731,14 +734,15 @@ BOOL CPed::CurrentWeaponHasAmmo()
 // 0x000ad4d0
 void CPed::RemoveWeaponModel(int weapon)
 {
-    void* ped = m_pGamePed;
-    if (ped)
+    if (m_pGamePed)
     {
-        BYTE* info = (BYTE*)g_pGame->GetWeaponInfo(weapon, 1);
-        DWORD model = *(DWORD*)(info + 0x0c);
+        void* ped = m_pGamePed;
+        void* info = g_pGame->GetWeaponInfo(weapon, 1);
         // clang-format off
         // GTA SA virtual address: 0x005e3990, ECX original backend, argument model.
-        __asm { push model
+        __asm { mov ebx,info
+            mov eax,[ebx+0xc]
+            push eax
             mov ecx,ped
             mov edx,0x5e3990
             call edx
@@ -750,10 +754,12 @@ void CPed::RemoveWeaponModel(int weapon)
 // 0x000ae080
 DWORD CPed::GetBonePosition(int bone, CVector* position)
 {
-    void* ped = m_pGamePed;
     // GTA SA virtual addresses: excluded vtable0x00863c40, callee0x005e4280.
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed)
         return 0;
+    if (*(DWORD*)m_pGamePed == 0x863c40)
+        return 0;
+    void* ped = m_pGamePed;
     DWORD result;
     // clang-format off
     __asm { push 0
@@ -825,8 +831,8 @@ void CPed::HoldObject(DWORD object)
         __asm { push 1
             push object
             mov ecx,ped
-            mov edx,0x5e4390
-            call edx
+            mov ebx,0x5e4390
+            call ebx
         }
         // clang-format on
     }
@@ -835,29 +841,18 @@ void CPed::HoldObject(DWORD object)
 // 0x000ad550
 void CPed::SetAimZ(float value)
 {
-    DWORD accepted;
-    // clang-format off
-    __asm { fld value
-        fcomp dword ptr [g_vehicleTrainSpeedMaximum]
-        fnstsw ax
-        test ah,0x41
-        jz reject
-        fld value
-        fcomp dword ptr [g_vehicleTrainSpeedMinimum]
-        fnstsw ax
-        test ah,5
-        jnp reject
-        mov accepted,1
-        jmp compared
-    reject:
-        mov accepted,0
-    compared:
-    }
-    // clang-format on
-    if (accepted && m_pGamePed)
+    if (value > g_vehicleTrainSpeedMaximum || value < g_vehicleTrainSpeedMinimum)
+        return;
+    if (m_pGamePed)
     {
-        BYTE* state = *(BYTE**)((BYTE*)m_pGamePed + 0x480);
-        *(DWORD*)(state + 0x54) = *(DWORD*)&value;
+        void* state = *(void**)((BYTE*)m_pGamePed + 0x480);
+        // clang-format off
+        __asm {
+            mov eax, state
+            mov ebx, value
+            mov [eax+0x54], ebx
+        }
+        // clang-format on
     }
 }
 
@@ -920,7 +915,9 @@ BOOL CPed::DoesHandsUp()
         BYTE* manager = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
         BYTE* task = *(BYTE**)(manager + 0x10);
         // GTA SA virtual address: task vtable0x0085a29c.
-        return task && *(DWORD*)task == 0x85a29c ? TRUE : FALSE;
+        if (!task)
+            return FALSE;
+        return *(DWORD*)task == 0x85a29c;
     }
     return FALSE;
 }
@@ -1159,7 +1156,10 @@ void CPed::ApplyAnimation(const char* name, const char* library, float speed, DW
 BOOL CPed::IsPerformingAnimation(const char* name)
 {
     if (m_pGamePed)
-        return Scripting::ProcessCommand(&g_pedIsPerformingAnimationCommand, m_nHandle, name) != 0;
+    {
+        if (Scripting::ProcessCommand(&g_pedIsPerformingAnimationCommand, m_nHandle, name))
+            return TRUE;
+    }
     return FALSE;
 }
 
@@ -2007,15 +2007,15 @@ BOOL CPed::HasDanceStyle()
 }
 
 // 0x000ab870
-DWORD CPed::GetCurrentWeapon()
+BYTE CPed::GetCurrentWeapon()
 {
-    if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
-    {
-        DWORD weapon = (DWORD)this;
-        Scripting::ProcessCommand(&g_pedGetCurrentWeaponCommand, m_nHandle, &weapon);
-        return weapon & 0xff;
-    }
-    return 0;
+    if (!m_pGamePed)
+        return 0;
+    if (!GamePoolPedGetAt(m_nHandle))
+        return 0;
+    DWORD weapon;
+    Scripting::ProcessCommand(&g_pedGetCurrentWeaponCommand, m_nHandle, &weapon);
+    return (BYTE)weapon;
 }
 
 // 0x000abc80
@@ -2058,32 +2058,65 @@ PedAccessoryState* CPed::GetAccessoryInfo(int index)
 // 0x000ae680
 void CPed::GetBoneMatrixById(CMatrix* out, int bone)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    // GTA SA virtual addresses: US/EU bone-index lookup and hierarchy lookup.
+    DWORD getIndex;
+    DWORD getHierarchy;
+    DWORD hierarchy;
+    void* clump;
+    int index;
+    DWORD matrices;
     // GTA SA virtual address: excluded vtable 0x00863c40.
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(void**)((BYTE*)m_pGamePed + 0x18))
         return;
-    void* clump = *(void**)(ped + 0x18);
-    if (!clump)
-        return;
-    typedef BYTE*(__cdecl * GetHierarchy)(void*);
-    typedef int(__cdecl * GetBoneIndex)(void*, int);
-    // GTA SA virtual addresses: hierarchy lookup and US/EU bone-index lookup.
-    GetBoneIndex getIndex = (GetBoneIndex)(g_gameVersion == 1 ? 0x7c51a0 : 0x7c51e0);
-    BYTE* hierarchy = ((GetHierarchy)0x734a40)(clump);
-    int index = getIndex(hierarchy, bone);
-    const DWORD* source = (const DWORD*)(*(BYTE**)(hierarchy + 8) + (DWORD)index * 64);
-    // Native REP MOVSD copies forward, including overlapping output.
-    volatile DWORD* destination = (volatile DWORD*)out;
-    for (int i = 0; i < 16; i++)
-        destination[i] = source[i];
+    clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+    hierarchy = 0;
+    getHierarchy = 0x734a40;
+    getIndex = 0x7c51a0;
+    if (g_gameVersion != 1)
+        getIndex = 0x7c51e0;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx, getHierarchy
+        call edx
+        pop edx
+        mov hierarchy, eax
+        push bone
+        push hierarchy
+        mov edx, getIndex
+        call edx
+        pop edx
+        pop edx
+        mov index, eax
+        mov eax, hierarchy
+        mov edx, [eax+8]
+        mov matrices, edx
+        mov eax, index
+        mov esi, matrices
+        mov edi, out
+        shl eax, 6
+        add esi, eax
+        mov ecx, 16
+        rep movsd
+    }
+    // clang-format on
 }
 
 // 0x000ae810
 void CPed::GetBoneMatrix(CMatrix* out, int bone)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    BYTE* entry = *(BYTE**)(ped + 0x488 + (DWORD)bone * 4);
-    GetBoneMatrixById(out, *(int*)(entry + 0x14));
+    void* ped = m_pGamePed;
+    int id;
+    // clang-format off
+    __asm {
+        mov edi, ped
+        mov eax, bone
+        mov edx, [edi+eax*4+0x488]
+        mov eax, [edx+0x14]
+        mov id, eax
+    }
+    // clang-format on
+    GetBoneMatrixById(out, id);
 }
 
 // 0x000ab840
@@ -2500,15 +2533,26 @@ void CPed::GiveStuff(int type)
 // 0x000ae7b0
 void* CPed::GetBoneQuaternion(int bone)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
     // GTA SA virtual address: excluded vtable 0x00863c40.
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed)
         return 0;
-    void* clump = *(void**)(ped + 0x18);
-    if (!clump)
+    if (*(DWORD*)m_pGamePed == 0x863c40)
         return 0;
+    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+        return 0;
+    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+    BYTE* hierarchy = 0;
     // GTA SA virtual address: clump animation hierarchy lookup.
-    BYTE* hierarchy = ((BYTE * (__cdecl*)(void*))0x734a40)(clump);
+    DWORD function = 0x734a40;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx, function
+        call edx
+        pop edx
+        mov hierarchy, eax
+    }
+    // clang-format on
     BYTE* animation = *(BYTE**)(hierarchy + 0x20);
     return (void*)((DWORD)animation + 0x4c + *(DWORD*)(animation + 0x24) * (DWORD)bone);
 }
@@ -2749,7 +2793,9 @@ BOOL CPed::HasTaskType704()
     if (!tasks)
         return FALSE;
     void* task = *(void**)(tasks + 0x10);
-    return task ? GameGetTaskType(task) == 704 : FALSE;
+    if (task && GameGetTaskType(task) == 704)
+        return TRUE;
+    return FALSE;
 }
 
 // 0x000ac2b0
@@ -2840,7 +2886,18 @@ BOOL CPed::HasAimTarget()
 void CPed::SetSecondaryPoseState(DWORD state)
 {
     m_danceStyle = state;
-    unknown2f7 = unknown2f6 = unknown2f8 = state != 0;
+    if (state)
+    {
+        unknown2f7 = 1;
+        unknown2f6 = 1;
+        unknown2f8 = 1;
+    }
+    else
+    {
+        unknown2f7 = 0;
+        unknown2f6 = 0;
+        unknown2f8 = 0;
+    }
 }
 
 // 0x000acab0
@@ -2882,7 +2939,9 @@ BOOL CPed::HasTaskType1022()
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return FALSE;
     void* task = *(void**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10);
-    return task ? GameGetTaskType(task) == 1022 : FALSE;
+    if (task && GameGetTaskType(task) == 1022)
+        return TRUE;
+    return FALSE;
 }
 
 // 0x000acca0
@@ -2930,7 +2989,9 @@ BOOL CPed::HasTaskType401()
 {
     BYTE* ped = (BYTE*)m_pGamePed;
     // GTA SA virtual address: excluded backend vtable.
-    if (!ped || *(DWORD*)ped == 0x863c40 || !*(void**)(ped + 0x18))
+    if (!ped || *(DWORD*)ped == 0x863c40)
+        return FALSE;
+    if (!*(void**)(ped + 0x18))
         return FALSE;
     void* task = *(void**)(*(BYTE**)(ped + 0x47c) + 0x10);
     if (!task)
@@ -2962,9 +3023,11 @@ DWORD CPed::GetBackendByte72D()
 // 0x000ae0d0
 DWORD CPed::CallBackend5E01C0(DWORD first, DWORD second)
 {
-    void* ped = m_pGamePed;
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed)
         return 0;
+    if (*(DWORD*)m_pGamePed == 0x863c40)
+        return 0;
+    void* ped = m_pGamePed;
     DWORD result;
     // clang-format off
     // GTA SA virtual address: thiscall backend(second,first,0).
@@ -3007,29 +3070,53 @@ void CPed::ApplyClumpAnimation(int mode, DWORD first, DWORD second, DWORD third)
 // 0x000ae5e0
 int CPed::GetBoneCount()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed)
         return 0;
-    void* clump = *(void**)(ped + 0x18);
-    if (!clump)
+    if (*(DWORD*)m_pGamePed == 0x863c40)
         return 0;
+    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+        return 0;
+    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
     // GTA SA virtual address: clump animation hierarchy lookup.
-    BYTE* hierarchy = ((BYTE * (__cdecl*)(void*))0x734a40)(clump);
-    return *(int*)(hierarchy + 4);
+    DWORD function = 0x734a40;
+    int result;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx, function
+        call edx
+        pop edx
+        mov edx, [eax+4]
+        mov result, edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000ae630
 CMatrix* CPed::GetBoneMatrices()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed)
         return 0;
-    void* clump = *(void**)(ped + 0x18);
-    if (!clump)
+    if (*(DWORD*)m_pGamePed == 0x863c40)
         return 0;
+    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+        return 0;
+    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
     // GTA SA virtual address: clump animation hierarchy lookup.
-    BYTE* hierarchy = ((BYTE * (__cdecl*)(void*))0x734a40)(clump);
-    return *(CMatrix**)(hierarchy + 8);
+    DWORD function = 0x734a40;
+    CMatrix* result;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx, function
+        call edx
+        pop edx
+        mov edx, [eax+8]
+        mov result, edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000ae710
@@ -3057,8 +3144,18 @@ void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
 // 0x000ae850
 void CPed::SetBoneMatrix(const CMatrix* matrix, int bone)
 {
-    BYTE* entry = *(BYTE**)((BYTE*)m_pGamePed + 0x488 + (DWORD)bone * 4);
-    SetBoneMatrixById(matrix, *(int*)(entry + 0x14));
+    void* ped = m_pGamePed;
+    int id;
+    // clang-format off
+    __asm {
+        mov edi, ped
+        mov eax, bone
+        mov edx, [edi+eax*4+0x488]
+        mov eax, [edx+0x14]
+        mov id, eax
+    }
+    // clang-format on
+    SetBoneMatrixById(matrix, id);
 }
 
 // 0x000aee20
@@ -3164,22 +3261,44 @@ void CPed::ApplyPackedAnimation(DWORD packed)
 // 0x000ae560
 int CPed::GetBoneId(int bone)
 {
-    BYTE* entry = *(BYTE**)((BYTE*)m_pGamePed + 0x488 + (DWORD)bone * 4);
-    return *(int*)(entry + 0x14);
+    void* ped = m_pGamePed;
+    int id;
+    // clang-format off
+    __asm {
+        mov edi, ped
+        mov eax, bone
+        mov edx, [edi+eax*4+0x488]
+        mov eax, [edx+0x14]
+        mov id, eax
+    }
+    // clang-format on
+    return id;
 }
 
 // 0x000ae590
 DWORD CPed::GetBoneHierarchyFlags()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed)
         return 0;
-    void* clump = *(void**)(ped + 0x18);
-    if (!clump)
+    if (*(DWORD*)m_pGamePed == 0x863c40)
         return 0;
+    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+        return 0;
+    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
     // GTA SA virtual address: clump animation hierarchy lookup.
-    BYTE* hierarchy = ((BYTE * (__cdecl*)(void*))0x734a40)(clump);
-    return *(DWORD*)hierarchy;
+    DWORD function = 0x734a40;
+    DWORD result;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx, function
+        call edx
+        pop edx
+        mov edx, [eax+0]
+        mov result, edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000ae890
@@ -3202,9 +3321,20 @@ __forceinline void CPed::UpdateBoneMatrices()
 // 0x000adf30
 const char* CPed::GetBackendShoppingName()
 {
-    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
+    if (!m_pGamePed)
         return 0;
-    return *(const char**)((BYTE*)m_pGamePed + 0x78c);
+    if (!GamePoolPedGetAt(m_nHandle))
+        return 0;
+    void* ped = m_pGamePed;
+    const char* name = 0;
+    // clang-format off
+    __asm {
+        mov eax, ped
+        mov ebx, [eax+0x78c]
+        mov name, ebx
+    }
+    // clang-format on
+    return name;
 }
 
 // 0x000adf80
@@ -3231,7 +3361,19 @@ void CPed::SetBackendShoppingName(const char* name)
 // 0x000aeae0
 void CPed::GetAimOffsetMatrix(CMatrix* matrix)
 {
-    GetBoneMatrix(matrix, 2);
+    int bone = 2;
+    void* ped = m_pGamePed;
+    int id;
+    // clang-format off
+    __asm {
+        mov edi, ped
+        mov eax, bone
+        mov edx, [edi+eax*4+0x488]
+        mov eax, [edx+0x14]
+        mov id, eax
+    }
+    // clang-format on
+    GetBoneMatrix(matrix, id);
     CameraAim* aim = AimStuff::GetInternalAim();
     // Native float constants at RVAs 0011b31c and 0011f384.
     matrix->position.x = aim->front.x * 0.04f + matrix->position.x;
@@ -3571,12 +3713,12 @@ void CPed::ProcessAimMarker()
 // 0x000afb10
 void CPed::ClearAimTarget()
 {
-    void* ped = m_pGamePed;
-    if (!ped)
+    if (!m_pGamePed)
         return;
-    if (!*(DWORD*)((BYTE*)ped + 0x500) && !m_lastDanceMove)
+    if (!*(DWORD*)((BYTE*)m_pGamePed + 0x500) && !m_lastDanceMove)
         return;
     m_lastDanceMove = 0;
+    void* ped = m_pGamePed;
     // clang-format off
     // GTA SA virtual address: native thiscall backend, no arguments.
     __asm {

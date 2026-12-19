@@ -1163,7 +1163,7 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
     WORD id = 0xffff;
     BulletSyncData payload;
     memset(&payload, 0, sizeof(BulletSyncData));
-    if ((BYTE)m_state.ped->GetCurrentWeapon() == 34 && !data->entity)
+    if (m_state.ped->GetCurrentWeapon() == 34 && !data->entity)
         return;
     if (data->entity)
     {
@@ -1232,7 +1232,7 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
     payload.offset.x = data->offset.x;
     payload.offset.y = data->offset.y;
     payload.offset.z = data->offset.z;
-    payload.weapon = (BYTE)m_state.ped->GetCurrentWeapon();
+    payload.weapon = m_state.ped->GetCurrentWeapon();
     RakNet::BitStream stream;
     stream.Write((BYTE)206);
     stream.Write((const char*)&payload, 40);
@@ -1450,7 +1450,7 @@ void CLocalPlayer::ProcessPassengerEntry()
             CVehicle* vehicle = vehicles->Get(id);
             if (vehicle->GetDistanceToLocalPlayer() < 8.0f)
             {
-                if ((BYTE)m_state.ped->GetCurrentWeapon() == 46)
+                if (m_state.ped->GetCurrentWeapon() == 46)
                     m_state.ped->SetArmedWeapon(0, 0);
                 m_state.ped->EnterVehicle(vehicle->m_nHandle, TRUE);
                 EnterVehicle(id, TRUE);
@@ -1536,7 +1536,7 @@ void CLocalPlayer::ProcessClassSelection()
 // 0x000060d0
 void CLocalPlayer::UpdateWeapons()
 {
-    BYTE weapon = (BYTE)m_state.ped->GetCurrentWeapon();
+    BYTE weapon = m_state.ped->GetCurrentWeapon();
     bool changed = false;
     WORD player = GetAimedPlayer();
     WORD actor = GetAimedActor();
@@ -2009,7 +2009,7 @@ BOOL CLocalPlayer::Process()
                 if (*(WORD*)(pad + 0x24) && m_state.ped->EnablePassengerDrivebyMode())
                     m_state.passengerDriveby = 1;
             }
-            else if ((BYTE)m_state.ped->GetCurrentWeapon() == 0 || !m_state.ped->CurrentWeaponHasAmmo())
+            else if (m_state.ped->GetCurrentWeapon() == 0 || !m_state.ped->CurrentWeaponHasAmmo())
             {
                 if (m_state.passengerDriveby)
                 {
