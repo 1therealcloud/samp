@@ -1783,19 +1783,18 @@ BOOL GameFileExists(const char* path)
 BOOL CCustomModels::LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash)
 {
     char name[28], txd[264], dff[264];
-    const char *primary = (const char*)this + 9, *fallback = (const char*)this + 0x10e;
     sprintf(name, "%X", txdHash);
-    sprintf(dff, "%s\\0x%X.dff", primary, dffHash);
+    sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 9, dffHash);
     if (!GameFileExists(dff))
     {
-        sprintf(dff, "%s\\0x%X.dff", fallback, dffHash);
+        sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 0x10e, dffHash);
         if (!GameFileExists(dff))
             return FALSE;
     }
-    sprintf(txd, "%s\\0x%X.txd", primary, txdHash);
+    sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 9, txdHash);
     if (!GameFileExists(txd))
     {
-        sprintf(txd, "%s\\0x%X.txd", fallback, txdHash);
+        sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 0x10e, txdHash);
         if (!GameFileExists(txd))
             return FALSE;
     }
@@ -1806,19 +1805,18 @@ BOOL CCustomModels::LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD t
 BOOL CCustomModels::LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash)
 {
     char name[28], txd[264], dff[264];
-    const char *primary = (const char*)this + 9, *fallback = (const char*)this + 0x10e;
     sprintf(name, "%X", txdHash);
-    sprintf(dff, "%s\\0x%X.dff", primary, dffHash);
+    sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 9, dffHash);
     if (!GameFileExists(dff))
     {
-        sprintf(dff, "%s\\0x%X.dff", fallback, dffHash);
+        sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 0x10e, dffHash);
         if (!GameFileExists(dff))
             return FALSE;
     }
-    sprintf(txd, "%s\\0x%X.txd", primary, txdHash);
+    sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 9, txdHash);
     if (!GameFileExists(txd))
     {
-        sprintf(txd, "%s\\0x%X.txd", fallback, txdHash);
+        sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 0x10e, txdHash);
         if (!GameFileExists(txd))
             return FALSE;
     }
