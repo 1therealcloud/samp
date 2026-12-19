@@ -676,6 +676,16 @@ void CCustomModels::ReleaseObjectEntry(int model)
     (void)model;
 }
 
+// 0x000a7630
+void* __stdcall GameGetModelInfo(int model)
+{
+    if (g_gameUseCustomModelInfo)
+        return g_gameModelInfoTable[model];
+    if (model >= 0 && model <= 20000)
+        return ((void**)0xa9b0c8)[model];
+    return 0;
+}
+
 // 0x000a7670
 void* GameClonePedModelInfo(int base, int model)
 {
