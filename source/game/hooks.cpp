@@ -558,6 +558,36 @@ void GameInstallModelInfoHook()
     GameInstallHook(0x4087ea, (DWORD)GameHook_000a5bf0, 0x4087d7, g_gameCustomModelHookJump, 6);
 }
 
+void InstallCallHook(DWORD address, DWORD function, BYTE code = 0xe8)
+{
+    DWORD oldProtection, ignoredProtection;
+    DWORD displacement = function - (address + 5);
+
+    VirtualProtect((void*)address, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
+    *(BYTE*)address = code;
+    *(DWORD*)(address + 1) = displacement;
+    VirtualProtect((void*)address, 5, oldProtection, &ignoredProtection);
+}
+
+// 0x000a6d50
+void GameInstallShotHooks()
+{
+    InstallCallHook(0x742495, (DWORD)GameHook_000a5540);
+    InstallCallHook(0x7424ec, (DWORD)GameHook_000a5540);
+    InstallCallHook(0x742548, (DWORD)GameHook_000a5540);
+    InstallCallHook(0x740721, (DWORD)GameProcessShotLineOfSight);
+    InstallCallHook(0x740b69, (DWORD)GameProcessShotLineOfSight);
+    InstallCallHook(0x736247, (DWORD)GameProcessShotLineOfSight);
+    InstallCallHook(0x7424cb, (DWORD)GameHook_000a5600);
+    InstallCallHook(0x73ac4b, (DWORD)GameHook_000a5650);
+}
+
+// 0x000a6f00
+void GameInstallVehicleDamageFilter()
+{
+    InstallCallHook(0x6d7c90, (DWORD)GameHook_000a5090, 0xe9);
+}
+
 // Raw installed callback: EAX returns the preview-ped backing storage.
 // 0x000a3ec0
 __declspec(naked) void GameHook_000a3ec0()
