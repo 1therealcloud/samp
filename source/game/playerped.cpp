@@ -4330,11 +4330,10 @@ void __stdcall GameSetPlayerControllerWords(BYTE player, DWORD first, DWORD seco
 {
     if (player < 210)
     {
-        DWORD* words = (DWORD*)g_gamePlayerControllerState[player];
-        words[0] = first;
-        words[1] = second;
-        words[2] = third;
-        words[3] = fourth;
+        *(DWORD*)&g_gamePlayerControllerState[player][0] = first;
+        *(DWORD*)&g_gamePlayerControllerState[player][4] = second;
+        *(DWORD*)&g_gamePlayerControllerState[player][8] = third;
+        *(DWORD*)&g_gamePlayerControllerState[player][12] = fourth;
     }
 }
 
