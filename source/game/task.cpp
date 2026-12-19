@@ -80,17 +80,32 @@ __declspec(noinline) void CTask::Destroy()
     if (IsDestroyed())
         return;
     BYTE* task = m_pTaskType;
-    DWORD release = m_bSelfCreated ? 0 : 1;
-    // clang-format off
-    __asm {
-        push ecx
-        mov ecx,task
-        mov eax,dword ptr [ecx]
-        push release
-        call dword ptr [eax]
-        pop ecx
+    if (m_bSelfCreated)
+    {
+        // clang-format off
+        __asm {
+            push ecx
+            mov ecx, task
+            mov eax, dword ptr [ecx]
+            push 0
+            call dword ptr [eax]
+            pop ecx
+        }
+        // clang-format on
     }
-    // clang-format on
+    else
+    {
+        // clang-format off
+        __asm {
+            push ecx
+            mov ecx, task
+            mov eax, dword ptr [ecx]
+            push 1
+            call dword ptr [eax]
+            pop ecx
+        }
+        // clang-format on
+    }
     m_pTaskType = 0;
     m_pPlayerPed = 0;
 }
