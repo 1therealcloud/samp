@@ -12,6 +12,7 @@
 #include "game/hooks.h"
 #include "game/keystuff.h"
 #include "game/object.h"
+#include "game/quaternion.h"
 #include "game/scripting.h"
 #include "game/task.h"
 #include "game/textdraw.h"
@@ -20,6 +21,7 @@
 #include "gui/gui.h"
 #include "gui/label.h"
 #include "net/localplayer.h"
+#include "net/netgame.h"
 #include "net/playerpool.h"
 #include "net/vehiclepool.h"
 
@@ -272,22 +274,37 @@ const double g_pedStuffOffset3X = 0.03999999910593033;
 const double g_pedStuffOffset3Y = 0.10000000149011612;
 // 0x0011f398
 const double g_pedStuffOffset3Z = -0.019999999552965164;
+struct PedPoseBone
+{
+    int bone;
+    GameQuaternion rotation;
+};
 // 0x00155298
-static const DWORD g_pedDancePose[9][5] = {
-    {0x00000009, 0xbf2b14fd, 0x3e38cda7, 0xbf38b8e1, 0xbc4c0bdd}, {0x0000000a, 0x3d2bd2b7, 0x3f07455a, 0x3d9ce0fc, 0x3f583090},
-    {0x0000000b, 0xbdcc5543, 0x3f0e6245, 0x3e959429, 0x3f4586fd}, {0x0000000c, 0xbf05aa93, 0xbec5dfa8, 0xbee184a1, 0x3f1ea37b},
-    {0x0000000d, 0xb97fda40, 0x00000000, 0x3e9b074a, 0x3f73fb8b}, {0x0000000f, 0x3f23e3c1, 0xbe08e326, 0xbf41388b, 0xbd510d39},
-    {0x00000010, 0x3c69ff0d, 0xbf01e00d, 0x3de86163, 0x3f5aa876}, {0x00000011, 0x3e027aea, 0xbf0cee39, 0x3ea91eeb, 0x3f418bc6},
-    {0x00000012, 0x3f1470da, 0x3eede311, 0xbe784a0e, 0x3f1fb0a3},
+static const PedPoseBone g_pedDancePose[9] = {
+    {9, {-0.668289f, 0.180472f, -0.721571f, -0.012454f}},
+    {10, {0.041949f, 0.528402f, 0.076601f, 0.844491f}},
+    {11, {-0.099772f, 0.556187f, 0.292146f, 0.771591f}},
+    {12, {-0.522134f, -0.386472f, -0.440465f, 0.619682f}},
+    {13, {-0.000244f, 0.0f, 0.30279f, 0.953057f}},
+    {15, {0.640194f, -0.133679f, -0.754769f, -0.051038f}},
+    {16, {0.014282f, -0.507325f, 0.113467f, 0.854133f}},
+    {17, {0.127422f, -0.55051f, 0.330314f, 0.756039f}},
+    {18, {0.579847f, 0.464623f, -0.24247f, 0.623789f}},
 };
 // 0x00155130
-static const DWORD g_pedSecondaryPose[12][5] = {
-    {0x00000007, 0x3d440e17, 0xbd80895d, 0x3f147b03, 0x3f4f8f69}, {0x00000009, 0xbf24ab2e, 0xbd978a2b, 0xbf3f8cfc, 0xbe140a28},
-    {0x0000000e, 0x00000000, 0x00000000, 0x3dee03b4, 0x3f7e43ee}, {0x00000013, 0x397fda40, 0x00000000, 0x3e2d883c, 0x3f7c4c16},
-    {0x0000000a, 0xbe05c422, 0x3f0c8440, 0xbde2070c, 0x3f517657}, {0x0000000b, 0x00000000, 0x00000000, 0xbf1f0175, 0x3f48a1cf},
-    {0x0000000c, 0xbf7ca3d7, 0xbd98023a, 0x3cdc0336, 0xbe104253}, {0x0000000d, 0xb97fda40, 0x00000000, 0x3e2d883c, 0x3f7c4c16},
-    {0x0000000f, 0x3f25b888, 0x3db5097d, 0xbf3d89be, 0xbe21c865}, {0x00000010, 0x3e368944, 0xbf13e76d, 0xbd8b06c4, 0x3f4b2a39},
-    {0x00000011, 0x00000000, 0x00000000, 0xbf1228dd, 0x3f522cba}, {0x00000012, 0xbf768134, 0xbd170a3d, 0xbc68101f, 0x3e88a99b},
+static const PedPoseBone g_pedSecondaryPose[12] = {
+    {7, {0.047865f, -0.062762f, 0.580002f, 0.810782f}},
+    {9, {-0.643237f, -0.073994f, -0.748245f, -0.14457f}},
+    {14, {0.0f, 0.0f, 0.116218f, 0.993224f}},
+    {19, {0.000244f, 0.0f, 0.169465f, 0.985536f}},
+    {10, {-0.130631f, 0.548893f, -0.110365f, 0.818212f}},
+    {11, {0.0f, 0.0f, -0.621116f, 0.783719f}},
+    {12, {-0.986875f, -0.074223f, 0.026857f, -0.140878f}},
+    {13, {-0.000244f, 0.0f, 0.169465f, 0.985536f}},
+    {15, {0.647347f, 0.088397f, -0.740383f, -0.157991f}},
+    {16, {0.178258f, -0.57775f, -0.067884f, 0.793613f}},
+    {17, {0.0f, 0.0f, -0.570936f, 0.820995f}},
+    {18, {-0.962909f, -0.036875f, -0.014164f, 0.266919f}},
 };
 // 0x002a9280
 char g_pedShoppingName[32];
@@ -629,12 +646,13 @@ void* CPed::GetWeaponSlot(DWORD weapon)
 {
     BYTE* ped = (BYTE*)m_pGamePed;
     if (ped)
+    {
         for (BYTE index = 0; index < 13; ++index)
         {
-            BYTE* slot = ped + 0x5a0 + index * 0x1c;
-            if (*(DWORD*)slot == weapon)
-                return slot;
+            if (*(DWORD*)(ped + 0x5a0 + index * 0x1c) == weapon)
+                return ped + 0x5a0 + index * 0x1c;
         }
+    }
     return 0;
 }
 
@@ -1046,15 +1064,30 @@ void CPed::CreateArrow(DWORD color)
 // 0x000abe20
 int CPed::GetVehicleSeatIndex()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (*(ped + 0x530) != 50)
-        return -1;
-    BYTE* vehicle = *(BYTE**)(ped + 0x58c);
-    if (!vehicle)
-        return -1;
-    for (int seat = 0; seat < 8; ++seat)
-        if (*(void**)(vehicle + 0x460 + seat * 4) == ped)
-            return seat;
+    void* ped = m_pGamePed;
+    if (*((BYTE*)ped + 0x530) == 50)
+    {
+        BYTE* vehicle = *(BYTE**)((BYTE*)ped + 0x58c);
+        if (vehicle)
+        {
+            if (*(void**)(vehicle + 0x460) == ped)
+                return 0;
+            if (*(void**)(vehicle + 0x464) == ped)
+                return 1;
+            if (*(void**)(vehicle + 0x468) == ped)
+                return 2;
+            if (*(void**)(vehicle + 0x46c) == ped)
+                return 3;
+            if (*(void**)(vehicle + 0x470) == ped)
+                return 4;
+            if (*(void**)(vehicle + 0x474) == ped)
+                return 5;
+            if (*(void**)(vehicle + 0x478) == ped)
+                return 6;
+            if (*(void**)(vehicle + 0x47c) == ped)
+                return 7;
+        }
+    }
     return -1;
 }
 
@@ -1285,15 +1318,14 @@ const char* CPed::GetAnimationForDance(int move)
     if (unknown2d2)
     {
         int style = *(int*)unknown2d6;
-        DWORD offset = (DWORD)move << 4;
         if (style >= 0 && style <= 2)
         {
-            if ((m_pGamePed && GameReadPedModelTable28(*(short*)((BYTE*)m_pGamePed + 0x22)) == 5) || GetModelTable28() == 22)
-                return (const char*)((DWORD)g_pedDanceMoveTables + offset);
-            return (const char*)((DWORD)g_pedDanceMoveTables + 0x100 + offset);
+            if ((!m_pGamePed || GameReadPedModelTable28(*(short*)((BYTE*)m_pGamePed + 0x22)) != 5) && GetModelTable28() != 22)
+                return g_pedDanceMoveTables[1][move];
+            return g_pedDanceMoveTables[0][move];
         }
         if (style == 3)
-            return (const char*)((DWORD)g_pedDanceMoveTables + 0x200 + offset);
+            return g_pedDanceMoveTables[2][move];
     }
     return g_pedEmptyDanceAnimation;
 }
@@ -1927,18 +1959,19 @@ BOOL CPed::HasAccessory()
 void CPed::DeleteAllAccessories()
 {
     for (int i = 0; i < 10; ++i)
-        if (m_accessoryOccupied[i] == 1)
+    {
+        if (i >= 0 && i < 10 && m_accessoryOccupied[i] == 1)
         {
-            void* object = m_accessoryObjects[i];
+            CEntity* object = (CEntity*)m_accessoryObjects[i];
             if (object)
             {
-                // Observed scalar-deleting virtual entry; no complete CObject ABI assumed.
-                ((void(__fastcall*)(void*, void*, int))(*(DWORD**)object)[0])(object, 0, 1);
+                delete object;
                 m_accessoryObjects[i] = 0;
             }
-            memset(&m_accessoryInfo[i], 0, 52);
-            m_accessoryOccupied[i] = FALSE;
+            memset(&m_accessoryInfo[i], 0, sizeof(m_accessoryInfo[i]));
+            m_accessoryOccupied[i] = 0;
         }
+    }
 }
 
 // 0x000ad800
@@ -2218,8 +2251,8 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     unknown2f6 = 0;
     unknown2f7 = 0;
     unknown2f8 = 0;
-    *(DWORD*)((BYTE*)this + 0x329) = 0;
-    memset(unknown2fd, 0, 44);
+    m_bHasBulletData = FALSE;
+    memset(&m_bulletData, 0, sizeof(m_bulletData));
     CMatrix matrix;
     GetMatrix(&matrix);
     memcpy(&matrix.position.x, &x, 4);
@@ -2241,8 +2274,8 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
         memset(&m_accessoryInfo[i], 0, 52);
     }
     unknown2f9 = 0;
-    *(DWORD*)((BYTE*)this + 0x329) = 0;
-    memset(unknown2fd, 0, 44);
+    m_bHasBulletData = FALSE;
+    memset(&m_bulletData, 0, sizeof(m_bulletData));
 }
 
 // 0x000b0710
@@ -2562,10 +2595,28 @@ void CPed::ApplySecondaryPose()
 {
     for (int i = 0; i < 12; i++)
     {
-        volatile DWORD* destination = (volatile DWORD*)GetBoneQuaternion(g_pedSecondaryPose[i][0]);
-        if (destination)
-            for (int j = 0; j < 4; j++)
-                destination[j] = g_pedSecondaryPose[i][j + 1];
+        int bone = g_pedSecondaryPose[i].bone;
+        // GTA SA virtual address: excluded vtable 0x00863c40.
+        if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40 && *(void**)((BYTE*)m_pGamePed + 0x18))
+        {
+            void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+            BYTE* hierarchy = 0;
+            // GTA SA virtual address: clump animation hierarchy lookup.
+            DWORD function = 0x734a40;
+            // clang-format off
+            __asm {
+                push clump
+                mov edx, function
+                call edx
+                pop edx
+                mov hierarchy, eax
+            }
+            // clang-format on
+            BYTE* animation = *(BYTE**)(hierarchy + 0x20);
+            GameQuaternion* rotation = (GameQuaternion*)(animation + 0x4c + *(DWORD*)(animation + 0x24) * bone);
+            if (rotation)
+                *rotation = g_pedSecondaryPose[i].rotation;
+        }
     }
     void* backend = m_pGamePed;
     if (backend)
@@ -2586,10 +2637,9 @@ void CPed::ApplyDancePose()
 {
     for (int i = 0; i < 9; i++)
     {
-        volatile DWORD* destination = (volatile DWORD*)GetBoneQuaternion(g_pedDancePose[i][0]);
-        if (destination)
-            for (int j = 0; j < 4; j++)
-                destination[j] = g_pedDancePose[i][j + 1];
+        GameQuaternion* rotation = (GameQuaternion*)GetBoneQuaternion(g_pedDancePose[i].bone);
+        if (rotation)
+            *rotation = g_pedDancePose[i].rotation;
     }
     float factor = 0.0f;
     void* root = GetBoneQuaternion(0);
@@ -3054,17 +3104,37 @@ void CPed::ResetLocalControlWord()
 // 0x000ae160
 void CPed::ApplyClumpAnimation(int mode, DWORD first, DWORD second, DWORD third)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(void**)((BYTE*)m_pGamePed + 0x18))
         return;
-    void* clump = *(void**)(ped + 0x18);
-    if (!clump)
-        return;
+    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
     // GTA SA virtual addresses: native clump animation backends.
     if (mode == 1)
-        ((void(__cdecl*)(void*, DWORD, DWORD))0x4d3aa0)(clump, first, second);
+    {
+        // clang-format off
+        __asm {
+            push second
+            push first
+            push clump
+            mov edx, 0x4d3aa0
+            call edx
+            add esp, 0xc
+        }
+        // clang-format on
+    }
     else if (mode == 2)
-        ((void(__cdecl*)(void*, DWORD, DWORD, DWORD))0x4d4610)(clump, first, second, third);
+    {
+        // clang-format off
+        __asm {
+            push third
+            push second
+            push first
+            push clump
+            mov edx, 0x4d4610
+            call edx
+            add esp, 0x10
+        }
+        // clang-format on
+    }
 }
 
 // 0x000ae5e0
@@ -3176,13 +3246,35 @@ DWORD CPed::PackAnimationTask(const void* task)
 {
     const BYTE* data = (const BYTE*)task;
     WORD index = GameFindAnimation((const char*)data + 0x28, (const char*)data + 0x10);
-    BYTE speed = (BYTE)(int)*(const float*)(data + 0x38);
+    BYTE speed = (BYTE)*(const float*)(data + 0x38);
     DWORD flags = *(const DWORD*)(data + 0x5c);
+    BYTE loop = 0;
+    BYTE lockX = 0;
+    BYTE lockY = 0;
+    BYTE freeze = 1;
+    BYTE direction = 0;
+    if (flags & 2)
+        loop = 1;
+    if (flags & 0x40)
+        lockX = 1;
+    if (flags & 0x80)
+        lockY = 1;
+    if (flags & 8)
+        freeze = 0;
     int time = *(const int*)(data + 0x40);
-    DWORD direction = time > 0 ? 2 : (time < 0 ? 1 : 0);
-    DWORD packedFlags = (direction << 4) | ((flags & 8) ? 0 : 8) | ((flags & 0x80) ? 4 : 0) | ((flags & 0x40) ? 2 : 0) | ((flags & 2) ? 1 : 0);
-    // Native sign-extends the index before OR, even for a failed lookup.
-    return (DWORD)(int)(short)index | ((DWORD)speed << 16) | (packedFlags << 24);
+    if (time > 0)
+        direction = 2;
+    else if (time == 0)
+        direction = 0;
+    else if (time < 0)
+        direction = 1;
+    DWORD packed = direction;
+    packed = (packed << 1) | freeze;
+    packed = (packed << 1) | lockY;
+    packed = (packed << 1) | lockX;
+    packed = (packed << 1) | loop;
+    packed = (packed << 8) | speed;
+    return (packed << 16) | (short)index;
 }
 
 // 0x000ae2a0
@@ -3340,21 +3432,33 @@ const char* CPed::GetBackendShoppingName()
 // 0x000adf80
 void CPed::SetBackendShoppingName(const char* name)
 {
-    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
+    if (!m_pGamePed)
         return;
-    BYTE* ped = (BYTE*)m_pGamePed;
+    if (!GamePoolPedGetAt(m_nHandle))
+        return;
+    void* ped = m_pGamePed;
     if (name && strlen(name))
     {
         if (strlen(name) > 31)
             return;
         memset(g_pedShoppingName, 0, 32);
         strncpy(g_pedShoppingName, name, 32);
-        *(char**)(ped + 0x78c) = g_pedShoppingName;
+        // clang-format off
+        __asm {
+            mov eax, ped
+            mov ebx, offset g_pedShoppingName
+            mov [eax+0x78c], ebx
+        }
+        // clang-format on
     }
     else
     {
-        // Native clears only the low byte of the field, not the whole pointer.
-        *(BYTE*)(ped + 0x78c) = 0;
+        // clang-format off
+        __asm {
+            mov eax, ped
+            mov byte ptr [eax+0x78c], 0
+        }
+        // clang-format on
     }
 }
 
@@ -3384,31 +3488,37 @@ void CPed::GetAimOffsetMatrix(CMatrix* matrix)
 // 0x000af5c0
 BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weaponOffsetOut)
 {
-    int bone = alternate ? 34 : 24;
+    int bone = 24;
+    if (alternate)
+        bone = 34;
     CVector* weaponOffset = (CVector*)GetCurrentWeaponInfo();
-    // Preserve read-before-backend-validation and raw three-word copy.
-    memcpy(weaponOffsetOut, weaponOffset, 12);
-    void* ped = m_pGamePed;
-    if (ped && *(DWORD*)ped != 0x863c40)
+    weaponOffsetOut->x = weaponOffset->x;
+    weaponOffsetOut->y = weaponOffset->y;
+    weaponOffsetOut->z = weaponOffset->z;
+    // GTA SA virtual addresses: excluded vtable 0x00863c40, callee 0x005e4280.
+    if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40)
     {
+        void* ped = m_pGamePed;
+        DWORD result;
         // clang-format off
-        // GTA SA virtual address: backend(position,bone,0), thiscall.
         __asm {
             push 0
             push bone
             push position
             mov ecx,ped
-            mov edx,5e4280h
+            mov edx,0x5e4280
             call edx
+            mov result,eax
         }
         // clang-format on
     }
     position->z = (weaponOffset->z + position->z) + g_pedSpawnLift;
-    ped = m_pGamePed;
-    if (ped && *(DWORD*)ped != 0x863c40)
+    if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40)
     {
+        void* ped = m_pGamePed;
+        DWORD result;
         // clang-format off
-        // GTA SA virtual address: backend(weaponOffsetOut,bone,0), thiscall.
+        // GTA SA virtual address: thiscall backend(weaponOffsetOut,bone,0).
         __asm {
             push 0
             push bone
@@ -3416,6 +3526,7 @@ BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weapo
             mov ecx,ped
             mov edx,5e01c0h
             call edx
+            mov result,eax
         }
         // clang-format on
     }
@@ -3425,7 +3536,10 @@ BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weapo
 // 0x000af490
 void* CPed::GetAimHit(CVector* position)
 {
-    if (!m_pGamePed || GetCameraMode() != 4)
+    void* entity = 0;
+    if (!m_pGamePed)
+        return 0;
+    if (GetCameraMode() != 4)
         return 0;
     CMatrix unused;
     GetMatrix(&unused);
@@ -3440,20 +3554,14 @@ void* CPed::GetAimHit(CVector* position)
     target.x = aim->front.x * 50.0f + bone.x;
     target.y = aim->front.y * 50.0f + bone.y;
     target.z = aim->front.z * 50.0f + bone.z;
-    BYTE collision[44];
-    void* entity = 0;
+    BYTE collision[52];
     GameProcessLineOfSightRaw(&origin, &target, collision, &entity, 1, 1, 1, 1, 0, 1, 0, 1);
     // Native ignores AL and tests the returned entity pointer instead.
     if (entity)
     {
-        // clang-format off
-        __asm {
-            mov eax,position
-            fld dword ptr collision
-            fstp dword ptr [eax]
-        }
-        // clang-format on
-        memcpy(&position->y, collision + 4, 8);
+position->x = ((CVector*)collision)->x;
+        position->y = ((CVector*)collision)->y;
+        position->z = ((CVector*)collision)->z;
     }
     return entity;
 }
@@ -3545,6 +3653,7 @@ void CPed::GetCameraAimRay(CVector* origin, CVector* target)
 // 0x000b0ce0
 void* CPed::GetCameraAimHit(CVector* position)
 {
+    void* entity = 0;
     if (!m_pGamePed)
         return 0;
     BYTE mode = GetCameraMode();
@@ -3552,19 +3661,13 @@ void* CPed::GetCameraAimHit(CVector* position)
         return 0;
     CVector origin, target;
     GetCameraAimRay(&origin, &target);
-    BYTE collision[44];
-    void* entity = 0;
+    BYTE collision[52];
     GameProcessLineOfSightRaw(&origin, &target, collision, &entity, 0, 1, 1, 1, 0, 0, 0, 0);
     if (entity)
     {
-        // clang-format off
-        __asm {
-            mov eax,position
-            fld dword ptr collision
-            fstp dword ptr [eax]
-        }
-        // clang-format on
-        memcpy(&position->y, collision + 4, 8);
+position->x = ((CVector*)collision)->x;
+        position->y = ((CVector*)collision)->y;
+        position->z = ((CVector*)collision)->z;
     }
     return entity;
 }
@@ -3590,7 +3693,7 @@ BOOL CPed::FireWeapon()
         AimStuff::ApplyPlayerSkills(m_nPlayerNumber);
     }
     g_pedFiringContext = this;
-    g_pedFiringData = *(DWORD*)(unknown2fd + 44) ? unknown2fd : 0;
+    g_pedFiringData = m_bHasBulletData ? &m_bulletData : 0;
     CVector origin = {0, 0, 0}, muzzle = {0, 0, 0};
     DWORD weapon;
     bool sniper = false;
@@ -3777,33 +3880,59 @@ float CPed::GetArmBoneDistance()
     CMatrix first, second;
     memset(&first, 0, 64);
     memset(&second, 0, 64);
-    GetBoneMatrix(&first, 5);
-    GetBoneMatrix(&second, 6);
+    {
+        int bone = 5;
+        void* ped = m_pGamePed;
+        int id;
+        // clang-format off
+        __asm {
+            mov edi, ped
+            mov eax, bone
+            mov edx, [edi+eax*4+0x488]
+            mov eax, [edx+0x14]
+            mov id, eax
+        }
+        // clang-format on
+        GetBoneMatrixById(&first, id);
+    }
+    {
+        int bone = 6;
+        void* ped = m_pGamePed;
+        int id;
+        // clang-format off
+        __asm {
+            mov edi, ped
+            mov eax, bone
+            mov edx, [edi+eax*4+0x488]
+            mov eax, [edx+0x14]
+            mov id, eax
+        }
+        // clang-format on
+        GetBoneMatrixById(&second, id);
+    }
     return GameDistanceBetweenPoints(first.position.x, first.position.y, first.position.z, second.position.x, second.position.y, second.position.z);
 }
 
 // 0x000aee80
 void CPed::SetBulletData(PedBulletData* data)
 {
-    volatile DWORD* destination = (volatile DWORD*)unknown2fd;
     if (!data)
     {
-        destination[11] = 0;
-        for (int i = 0; i < 11; i++)
-            destination[i] = 0;
+        m_bHasBulletData = FALSE;
+        memset(&m_bulletData, 0, sizeof(m_bulletData));
         return;
     }
-    const volatile DWORD* source = (const volatile DWORD*)data;
-    destination[11] = 1;
-    destination[10] = source[10];
-    // Preserve forward word reads/stores and the untouched leading DWORD.
-    for (int i = 1; i < 10; i++)
-        destination[i] = source[i];
-    if (m_nPlayerNumber || !g_pNetGame)
-        return;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
-    if (players)
-        (*(CLocalPlayer**)((BYTE*)players + 0x1e))->SendBullet(data);
+    m_bHasBulletData = TRUE;
+    m_bulletData.entity = data->entity;
+    m_bulletData.origin = data->origin;
+    m_bulletData.target = data->target;
+    m_bulletData.offset = data->offset;
+    if (!m_nPlayerNumber && g_pNetGame)
+    {
+        CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+        if (players)
+            players->GetLocalPlayer()->SendBullet(data);
+    }
 }
 
 // 0x000af390
@@ -3828,10 +3957,10 @@ void CPed::GiveWeapon(int weapon, int ammo)
     // clang-format off
     // GTA SA virtual address: backend GiveWeapon(weapon,ammo,1), thiscall.
     __asm {
+        mov ecx,ped
         push 1
         push ammo
         push weapon
-        mov ecx,ped
         mov edx,5e6080h
         call edx
     }
@@ -3960,15 +4089,18 @@ int __stdcall GameGetWeaponModel(int weapon)
 WORD CPed::GetCurrentWeaponTotalAmmo()
 {
     BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped)
-        return 0;
-    DWORD slot = (DWORD)ped + 0x5a0 + (DWORD)ped[0x718] * 28;
-    if (!slot)
+    if (ped)
+    {
+        DWORD slot = (DWORD)ped + 0x5a0 + (DWORD)ped[0x718] * 28;
+        if (slot)
+        {
+            DWORD weapon = *(DWORD*)slot;
+            if (weapon > 15 && weapon != 46)
+                return *(WORD*)(slot + 0xc);
+        }
         return 0xffff;
-    DWORD weapon = *(DWORD*)slot;
-    if (weapon <= 15 || weapon == 46)
-        return 0xffff;
-    return *(WORD*)(slot + 0xc);
+    }
+    return 0;
 }
 
 // 0x000b0ef0
@@ -4051,5 +4183,5 @@ DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player)
 // 0x000ab670
 PedBulletData* CPed::GetBulletData()
 {
-    return *(DWORD*)(unknown2fd + 44) ? (PedBulletData*)unknown2fd : 0;
+    return m_bHasBulletData ? &m_bulletData : 0;
 }

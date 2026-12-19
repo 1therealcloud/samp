@@ -217,7 +217,8 @@ public:
     BOOL m_bUrinating;
     BYTE unknown2f6, unknown2f7, unknown2f8;
     DWORD unknown2f9;
-    BYTE unknown2fd[48];
+    PedBulletData m_bulletData;
+    BOOL m_bHasBulletData;
     // 0x000ab690
     CPed();
     // 0x000b08e0
