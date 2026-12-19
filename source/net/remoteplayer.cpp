@@ -705,73 +705,44 @@ void CRemotePlayer::ProcessSpecialAction()
 // 0x000149f0
 void CRemotePlayer::UpdateOnfootSpeedAndPosition()
 {
-    CPed* ped = m_state.ped;
-    if (!ped)
-        return;
     CMatrix matrix;
-    ped->GetMatrix(&matrix);
-    CVector* target = &m_state.onfootTargetPosition;
+    if (!m_state.ped)
+        return;
+    m_state.ped->GetMatrix(&matrix);
     if (!m_state.ped->DoesExist())
     {
-        matrix.position = *target;
+        matrix.position.x = m_state.onfootTargetPosition.x;
+        matrix.position.y = m_state.onfootTargetPosition.y;
+        matrix.position.z = m_state.onfootTargetPosition.z;
         m_state.ped->SetMatrix(matrix);
         return;
     }
-    volatile float* delta = (volatile float*)&m_state.positionInaccuracy;
-    delta[0] = FloatOffset(target->x, matrix.position.x);
-    delta[1] = FloatOffset(target->y, matrix.position.y);
-    delta[2] = FloatOffset(target->z, matrix.position.z);
-    if (delta[0] <= g_localQuaternionSyncThreshold && delta[1] <= g_localQuaternionSyncThreshold && delta[2] <= g_localQuaternionSyncThreshold)
+    m_state.positionInaccuracy.x = FloatOffset(m_state.onfootTargetPosition.x, matrix.position.x);
+    m_state.positionInaccuracy.y = FloatOffset(m_state.onfootTargetPosition.y, matrix.position.y);
+    m_state.positionInaccuracy.z = FloatOffset(m_state.onfootTargetPosition.z, matrix.position.z);
+    if (m_state.positionInaccuracy.x <= 0.00001f &&
+        m_state.positionInaccuracy.y <= 0.00001f &&
+        m_state.positionInaccuracy.z <= 0.00001f)
         return;
-    if (delta[0] > g_quaternionMatrixTwo || delta[1] > g_quaternionMatrixTwo || delta[2] > g_quaternionMatrixOne)
+    if (m_state.positionInaccuracy.x > 2.0f ||
+        m_state.positionInaccuracy.y > 2.0f ||
+        m_state.positionInaccuracy.z > 1.0f)
     {
-        matrix.position = *target;
+        matrix.position.x = m_state.onfootTargetPosition.x;
+        matrix.position.y = m_state.onfootTargetPosition.y;
+        matrix.position.z = m_state.onfootTargetPosition.z;
         m_state.ped->SetMatrix(matrix);
         return;
     }
     CVector speed;
     m_state.ped->GetSpeed(&speed);
-    CRemotePlayer* self = this;
-    // clang-format off
-    __asm {
-        mov ecx,self
-        fld dword ptr [g_remoteOnfootCorrection]
-        fld dword ptr [ecx+190h]
-        fcomp dword ptr [g_localQuaternionSyncThreshold]
-        fnstsw ax
-        test ah,41h
-        jne onfoot_y_correction
-        fld dword ptr [ecx+120h]
-        fsub dword ptr [matrix+48]
-        fmul st(0),st(1)
-        fadd dword ptr [speed]
-        fstp dword ptr [speed]
-    onfoot_y_correction:
-        fld dword ptr [ecx+194h]
-        fcomp dword ptr [g_localQuaternionSyncThreshold]
-        fnstsw ax
-        test ah,41h
-        jne onfoot_z_correction
-        fld dword ptr [ecx+124h]
-        fsub dword ptr [matrix+52]
-        fmul st(0),st(1)
-        fadd dword ptr [speed+4]
-        fstp dword ptr [speed+4]
-    onfoot_z_correction:
-        fld dword ptr [ecx+198h]
-        fcomp dword ptr [g_localQuaternionSyncThreshold]
-        fnstsw ax
-        test ah,41h
-        jne onfoot_correction_done
-        fld dword ptr [ecx+128h]
-        fsub dword ptr [matrix+56]
-        fmul st(0),st(1)
-        fadd dword ptr [speed+8]
-        fstp dword ptr [speed+8]
-    onfoot_correction_done:
-        fstp st(0)
-    }
-    // clang-format on
+    float multiply = g_remoteOnfootCorrection;
+    if (m_state.positionInaccuracy.x > 0.00001f)
+        speed.x += (m_state.onfootTargetPosition.x - matrix.position.x) * multiply;
+    if (m_state.positionInaccuracy.y > 0.00001f)
+        speed.y += (m_state.onfootTargetPosition.y - matrix.position.y) * multiply;
+    if (m_state.positionInaccuracy.z > 0.00001f)
+        speed.z += (m_state.onfootTargetPosition.z - matrix.position.z) * multiply;
     m_state.ped->SetSpeed(speed);
 }
 
@@ -868,85 +839,48 @@ void CRemotePlayer::UpdateOnfootXYSpeedAndPosition()
 // 0x00014ec0
 void CRemotePlayer::UpdateIncarSpeedAndPosition()
 {
-    CVector speed = {0, 0, 0};
-    CVehicle* vehicle = m_state.vehicle;
-    if (!vehicle)
-        return;
     CMatrix matrix;
-    vehicle->GetMatrix(&matrix);
-    CVector* target = &m_state.incarTargetPosition;
-    if (!m_state.vehicle->DoesExist())
+    CVector speed = {0, 0, 0};
+    if (!m_state.vehicle)
+        return;
+    m_state.vehicle->GetMatrix(&matrix);
+    if (!m_state.vehicle->CEntity::DoesExist())
     {
-        matrix.position = *target;
+        matrix.position.x = m_state.incarTargetPosition.x;
+        matrix.position.y = m_state.incarTargetPosition.y;
+        matrix.position.z = m_state.incarTargetPosition.z;
         m_state.vehicle->SetMatrix(matrix);
         return;
     }
-    volatile float* delta = (volatile float*)&m_state.positionInaccuracy;
-    delta[0] = FloatOffset(target->x, matrix.position.x);
-    delta[1] = FloatOffset(target->y, matrix.position.y);
-    int significant = 0;
-    CRemotePlayer* self = this;
-    // clang-format off
-    __asm {
-        mov ecx,self
-        push dword ptr [matrix+56]
-        push dword ptr [ecx+140h]
-        call FloatOffset
-        add esp,8
-        mov ecx,self
-        fst dword ptr [ecx+198h]
-        fld dword ptr [ecx+190h]
-        fcomp dword ptr [g_pedDrunkSpeedThreshold]
-        fnstsw ax
-        test ah,41h
-        jp incar_significant_pop_z
-        fld dword ptr [ecx+194h]
-        fcomp dword ptr [g_pedDrunkSpeedThreshold]
-        fnstsw ax
-        test ah,41h
-        jp incar_significant_pop_z
-        fcomp dword ptr [g_pedDrunkSpeedThreshold]
-        fnstsw ax
-        test ah,41h
-        jnp incar_significance_done
-        jmp incar_significant
-    incar_significant_pop_z:
-        fstp st(0)
-    incar_significant:
-        mov significant,1
-    incar_significance_done:
-    }
-    // clang-format on
-    if (!significant) return;
+    m_state.positionInaccuracy.x = FloatOffset(m_state.incarTargetPosition.x, matrix.position.x);
+    m_state.positionInaccuracy.y = FloatOffset(m_state.incarTargetPosition.y, matrix.position.y);
+    m_state.positionInaccuracy.z = FloatOffset(m_state.incarTargetPosition.z, matrix.position.z);
+    if (m_state.positionInaccuracy.x <= 0.05f &&
+        m_state.positionInaccuracy.y <= 0.05f &&
+        m_state.positionInaccuracy.z <= 0.05f)
+        return;
     float zLimit = 0.5f;
     if (m_state.vehicle->GetSubtype() == 4 || m_state.vehicle->GetSubtype() == 5 || m_state.vehicle->GetSubtype() == 3)
         zLimit = 2.0f;
-    if (delta[0] > g_remoteIncarTeleportDistance || delta[1] > g_remoteIncarTeleportDistance || delta[2] > zLimit)
+    if (m_state.positionInaccuracy.x > 8.0f ||
+        m_state.positionInaccuracy.y > 8.0f ||
+        m_state.positionInaccuracy.z > zLimit)
     {
-        matrix.position = *target;
+        matrix.position.x = m_state.incarTargetPosition.x;
+        matrix.position.y = m_state.incarTargetPosition.y;
+        matrix.position.z = m_state.incarTargetPosition.z;
         m_state.vehicle->SetMatrix(matrix);
         m_state.vehicle->SetSpeed(m_state.incarTargetSpeed);
         return;
     }
     m_state.vehicle->GetSpeed(&speed);
-    for (int i = 0; i < 3; ++i)
-        if (delta[i] > g_pedDrunkSpeedThreshold)
-        {
-            float *wanted = (float*)target + i, *current = (float*)&matrix.position + i, *value = (float*)&speed + i;
-            // clang-format off
-        __asm {
-            mov ecx,wanted
-            mov edx,current
-            mov eax,value
-            fld dword ptr [ecx]
-            fsub dword ptr [edx]
-            fmul dword ptr [g_remoteIncarCorrection]
-            fadd dword ptr [eax]
-            fstp dword ptr [eax]
-        }
-            // clang-format on
-        }
-    if (FloatOffset(speed.x, 0) > g_objectTurnVelocityScale || FloatOffset(speed.y, 0) > g_objectTurnVelocityScale || FloatOffset(speed.z, 0) > g_objectTurnVelocityScale)
+    if (m_state.positionInaccuracy.x > 0.05f)
+        speed.x += (m_state.incarTargetPosition.x - matrix.position.x) * g_remoteIncarCorrection;
+    if (m_state.positionInaccuracy.y > 0.05f)
+        speed.y += (m_state.incarTargetPosition.y - matrix.position.y) * g_remoteIncarCorrection;
+    if (m_state.positionInaccuracy.z > 0.05f)
+        speed.z += (m_state.incarTargetPosition.z - matrix.position.z) * g_remoteIncarCorrection;
+    if (FloatOffset(speed.x, 0) > 0.01f || FloatOffset(speed.y, 0) > 0.01f || FloatOffset(speed.z, 0) > 0.01f)
         m_state.vehicle->SetSpeed(speed);
 }
 
@@ -963,34 +897,11 @@ void CRemotePlayer::UpdateOnfootRotation()
     GameQuaternionSlerp(&result, &m_state.onfoot.rotation, &current, 0.75f);
     GameQuaternionToMatrixComponents(&result, &matrix);
     m_state.ped->SetMatrix(matrix);
-    float angle;
-    // clang-format off
-    __asm {
-        fld dword ptr [matrix+16]
-        fchs
-        fld dword ptr [matrix+20]
-        fpatan
-        fmul dword ptr [g_entityRadiansToDegrees]
-        fst dword ptr [angle]
-        fcomp dword ptr [g_objectScaleLowerBound]
-        fld dword ptr [angle]
-        fnstsw ax
-        test ah,5
-        jp onfoot_heading_nonnegative
-        fadd dword ptr [g_anglePeriod]
-        jmp onfoot_heading_store
-    onfoot_heading_nonnegative:
-        fcomp dword ptr [g_anglePeriod]
-        fnstsw ax
-        test ah,1
-        jne onfoot_heading_ready
-        fld dword ptr [angle]
-        fsub dword ptr [g_anglePeriod]
-    onfoot_heading_store:
-        fstp dword ptr [angle]
-    onfoot_heading_ready:
-    }
-    // clang-format on
+    float angle = atan2(-matrix.up.x, matrix.up.y) * 57.295776f;
+    if (angle < 0.0f)
+        angle += 360.0f;
+    else if (angle >= 360.0f)
+        angle -= 360.0f;
     m_state.ped->SetRotation(angle);
 }
 
@@ -1027,17 +938,31 @@ void CRemotePlayer::UpdateIncarRotation()
 // 0x000153a0
 void CRemotePlayer::UpdateTrain(const CMatrix* target, const CVector* targetSpeed, float trainSpeed)
 {
+    CMatrix current;
+    CVector speed;
+    BOOL teleport = FALSE;
+    float difference;
     if (!m_state.ped || !m_state.vehicle)
         return;
-    CMatrix current;
     m_state.vehicle->GetMatrix(&current);
-    bool moveX = FloatOffset(target->position.x, current.position.x) > g_objectRotationFactor;
-    bool moveY = FloatOffset(target->position.y, current.position.y) > g_objectRotationFactor;
-    if (moveX || moveY)
-        m_state.vehicle->Teleport(target->position);
-    CVector speed;
+    if (target->position.x >= current.position.x)
+        difference = target->position.x - current.position.x;
+    else
+        difference = current.position.x - target->position.x;
+    if (difference > g_objectRotationFactor)
+        teleport = TRUE;
+    if (target->position.y >= current.position.y)
+        difference = target->position.y - current.position.y;
+    else
+        difference = current.position.y - target->position.y;
+    if (difference > g_objectRotationFactor)
+        teleport = TRUE;
+    if (teleport)
+        m_state.vehicle->Teleport(target->position.x, target->position.y, target->position.z);
     m_state.vehicle->GetSpeed(&speed);
-    speed = *targetSpeed;
+    speed.x = targetSpeed->x;
+    speed.y = targetSpeed->y;
+    speed.z = targetSpeed->z;
     m_state.vehicle->SetSpeed(speed);
     m_state.vehicle->SetTrainSpeed(trainSpeed);
 }
@@ -1075,36 +1000,38 @@ BOOL CRemotePlayer::Spawn(BYTE team, int model, int customModel, const CVector* 
         g_pGame->RemovePed(ped);
         m_state.ped = 0;
     }
-    ped = g_pGame->CreatePed(model, *position, rotation, 1, (BOOL)m_state.rawFlag1c);
-    if (!ped)
+    ped = g_pGame->CreatePed(model, position->x, position->y, position->z, rotation, 1, (BOOL)m_state.rawFlag1c);
+    if (ped)
     {
-        if (m_state.playerState)
-            m_state.playerState = 0;
-        return FALSE;
+        if (g_customModels && customModel > 20000)
+        {
+            if (GameIsPedModel(customModel))
+                ped->SetModelIndex(customModel);
+            else if (g_customModels->DoesExist(customModel))
+                ped->SetModelIndex(customModel);
+        }
+        if (color)
+            PlayerColors::Set(m_state.id, color);
+        DWORD marker = m_state.marker;
+        if (marker)
+        {
+            g_pGame->DeleteMarker(marker);
+            m_state.marker = 0;
+        }
+        if (*(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 0x30))
+            ped->CreateArrow(m_state.id);
+        m_state.ped = ped;
+        m_state.reportedHealth = 100.0f;
+        ped->SetKeys(0, 0, 0);
+        if (fightingStyle != 4)
+            ped->SetFightingStyle(fightingStyle);
+        if (m_state.playerState != 33)
+            m_state.playerState = 33;
+        return TRUE;
     }
-    if (g_customModels && customModel > 20000)
-    {
-        if (GameIsPedModel(customModel) || g_customModels->DoesExist(customModel))
-            ped->SetModelIndex(customModel);
-    }
-    if (color)
-        PlayerColors::Set(m_state.id, color);
-    DWORD marker = m_state.marker;
-    if (marker)
-    {
-        g_pGame->DeleteMarker(marker);
-        m_state.marker = 0;
-    }
-    if (*(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 0x30))
-        ped->CreateArrow(m_state.id);
-    m_state.ped = ped;
-    m_state.reportedHealth = 100.0f;
-    ped->SetKeys(0, 0, 0);
-    if (fightingStyle != 4)
-        ped->SetFightingStyle(fightingStyle);
-    if (m_state.playerState != 33)
-        m_state.playerState = 33;
-    return TRUE;
+    if (m_state.playerState)
+        m_state.playerState = 0;
+    return FALSE;
 }
 
 // 0x00014660

@@ -2134,28 +2134,33 @@ BOOL CGame::UsingGamepad()
     return *(BYTE*)0xba6818 != 0;
 }
 
-// 0x0009ff50
-CPed* CGame::CreatePed(int model, CVector position, float rotation, DWORD, BOOL playerFlag)
+// 0x0009ff00
+inline BYTE CGame::FindFreePlayerSlot()
 {
-    BYTE slot = 2;
+    BYTE player = 2;
     do
     {
-        if (g_gameUsedPlayerSlots[slot] != 1)
-            goto foundSlot;
+        if (g_gameUsedPlayerSlots[player] != 1)
+            return player;
     }
-    while (++slot != 210);
+    while (++player != 210);
     return 0;
+}
 
-foundSlot:
+// 0x0009ff50
+CPed* CGame::CreatePed(int model, float x, float y, float z, float rotation, DWORD, BOOL playerFlag)
+{
+    BYTE slot = FindFreePlayerSlot();
     if (!slot)
         return 0;
-    CPed* ped = new CPed(slot, model, position.x, position.y, position.z, rotation);
+    CPed* ped = new CPed(slot, model, x, y, z, rotation);
     if (ped && ped->m_pGamePed)
     {
-        if (playerFlag)
-            playerFlag = 1;
         g_gameUsedPlayerSlots[slot] = 1;
-        GameSetPlayerFlag(slot, playerFlag);
+        if (playerFlag)
+            GameSetPlayerFlag(slot, 1);
+        else
+            GameSetPlayerFlag(slot, 0);
     }
     // Native returns an allocated wrapper even when its GTA backend is null.
     return ped;
@@ -2167,19 +2172,6 @@ void CGame::SetTimeScale(float scale)
     *(float*)0xb7cb5c = scale;
     *(float*)0xb7cb58 = scale;
     g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
-}
-
-// 0x0009ff00
-BYTE CGame::FindFreePlayerSlot()
-{
-    BYTE player = 2;
-    do
-    {
-        if (g_gameUsedPlayerSlots[player] != 1)
-            return player;
-    }
-    while (++player != 210);
-    return 0;
 }
 
 // 0x0009ff30

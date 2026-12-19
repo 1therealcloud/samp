@@ -119,7 +119,7 @@ public:
     DWORD GetBackendWordB71804();
     // Native reserves slots2..209; sixth argument is ignored.
     // 0x0009ff50
-    CPed* CreatePed(int model, CVector position, float rotation, DWORD unused, BOOL playerFlag);
+    CPed* CreatePed(int model, float x, float y, float z, float rotation, DWORD unused, BOOL playerFlag);
 
     // 0x000a0ad0
     void ReleaseAnimation(const char* name);
