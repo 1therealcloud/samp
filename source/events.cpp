@@ -109,37 +109,79 @@ STATIC_ASSERT(offsetof(ScmNetGameView, pools) == 0x3de);
 // 0x00001d10
 void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType)
 {
-    if (g_pNetGame)
+    if (!g_pNetGame)
+        return;
+
+    int id;
+    CVehicle* vehicle;
+    CVehiclePool* pool = ((ScmNetGameView*)g_pNetGame)->pools->vehicles;
+    RakNet::BitStream stream;
+
+    switch (eventType)
     {
-        CVehiclePool* pool = ((ScmNetGameView*)g_pNetGame)->pools->vehicles;
-        RakNet::BitStream stream;
-        if (eventType < 1 || eventType > 4)
-            return;
-        WORD id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
-        CVehicle* vehicle = eventType == 4 ? pool->Get(id) : 0;
-        if (id == 0xffff)
-            return;
-        stream.Write((DWORD)id);
-        stream.Write(param2);
-        stream.Write(param3);
-        stream.Write(eventType);
-        ((ScmNetGameView*)g_pNetGame)->client->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-        if (eventType == 3)
+    case 1:
+        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
+        if (id != 0xffff)
         {
+            stream.Write((DWORD)id);
+            stream.Write(param2);
+            stream.Write(param3);
+            stream.Write(eventType);
+            ((ScmNetGameView*)g_pNetGame)->client->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        }
+        break;
+
+    case 2:
+        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
+        if (id != 0xffff)
+        {
+            stream.Write((DWORD)id);
+            stream.Write(param2);
+            stream.Write(param3);
+            stream.Write(eventType);
+            ((ScmNetGameView*)g_pNetGame)->client->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        }
+        break;
+
+    case 3:
+        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
+        if (id != 0xffff)
+        {
+            stream.Write((DWORD)id);
+            stream.Write(param2);
+            stream.Write(param3);
+            stream.Write(eventType);
+            ((ScmNetGameView*)g_pNetGame)->client->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             vehicle = pool->Get(id);
             if (vehicle)
                 vehicle->SetColor((int)param2, (int)param3);
         }
-        else if (eventType == 4 && vehicle && vehicle->m_pGameVehicle)
+        break;
+
+    case 4:
+        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
+        vehicle = pool->Get(id);
+        if (id != 0xffff)
         {
-            if (param2 == 0)
+            stream.Write((DWORD)id);
+            stream.Write(param2);
+            stream.Write(param3);
+            stream.Write(eventType);
+            ((ScmNetGameView*)g_pNetGame)->client->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            if (vehicle && vehicle->m_pGameVehicle)
             {
-                vehicle->SetColor(((BYTE*)vehicle->m_pGameVehicle)[0x434], ((BYTE*)vehicle->m_pGameVehicle)[0x435]);
-                vehicle->m_bInModShop = FALSE;
+                if (param2)
+                {
+                    vehicle->m_bInModShop = TRUE;
+                }
+                else
+                {
+                    vehicle->SetColor(((BYTE*)vehicle->m_pGameVehicle)[0x434], ((BYTE*)vehicle->m_pGameVehicle)[0x435]);
+                    vehicle->m_bInModShop = FALSE;
+                }
             }
-            else
-                vehicle->m_bInModShop = TRUE;
         }
+        break;
     }
 }
 
@@ -153,20 +195,17 @@ __declspec(naked) void GameSetEventOpcode()
         mov ecx,esi
         mov ebx,0x464080
         call ebx
-        mov eax,dword ptr ds:[0xa43c7c]
-        mov g_scmEventParameters[4],eax
-        mov ecx,dword ptr ds:[0xa43c80]
-        mov g_scmEventParameters[8],ecx
-        mov edx,dword ptr ds:[0xa43c84]
-        mov g_scmEventParameters[12],edx
-        mov eax,dword ptr ds:[0xa43c78]
-        mov g_scmEventParameters[0],eax
-        push g_scmEventParameters[0]
-        push g_scmEventParameters[12]
-        push g_scmEventParameters[8]
-        push g_scmEventParameters[4]
-        call GameProcessOutgoingEvent
-        add esp,16
+    }
+    // clang-format on
+
+    g_scmEventParameters[1] = *(DWORD*)0xa43c7c;
+    g_scmEventParameters[2] = *(DWORD*)0xa43c80;
+    g_scmEventParameters[3] = *(DWORD*)0xa43c84;
+    g_scmEventParameters[0] = *(DWORD*)0xa43c78;
+    GameProcessOutgoingEvent(g_scmEventParameters[1], g_scmEventParameters[2], g_scmEventParameters[3], g_scmEventParameters[0]);
+
+    // clang-format off
+    __asm {
         popad
         mov ebx,0x47bf2b
         jmp ebx
