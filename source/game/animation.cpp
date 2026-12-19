@@ -13,16 +13,20 @@ DWORD g_animationKeys[1812];
 // 0x0009c870
 WORD GameFindAnimation(const char* library, const char* name)
 {
+    char combined[40];
+    int i = 0;
     if (!library || !name)
         return 0xffff;
     if (strlen(library) + strlen(name) > 36)
         return 0xffff;
-    char combined[40];
     sprintf(combined, "%s:%s", library, name);
     Util_strupr(combined);
-    for (int i = 0; i < 1812; i++)
+    while (i != 1812)
+    {
         if (!strcmp(combined, g_animationNames[i]))
             return (WORD)(i + 1);
+        i++;
+    }
     return 0xffff;
 }
 
@@ -53,9 +57,11 @@ DWORD __stdcall GameAnimationKey(const char* name)
 // 0x0009c980
 void GameInitializeAnimationKeys()
 {
-    for (int i = 0; i < 1812; i++)
+    for (int i = 0; i != 1812; i++)
     {
-        char library[32] = {0}, name[32] = {0};
+        char library[32], name[32];
+        memset(library, 0, sizeof(library));
+        memset(name, 0, sizeof(name));
         char* separator = strchr(g_animationNames[i], ':');
         if (separator)
         {
