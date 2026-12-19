@@ -5,8 +5,9 @@
 
 #include <static_assert.h>
 
+#include "game/entity.h"
+
 class CMatrix;
-struct CVector;
 #pragma pack(push, 1)
 class CObjectEdit
 {
@@ -19,7 +20,8 @@ public:
     BYTE unknown00[0x78];
     DWORD unknown78, unknown7c, unknown80, unknown84;
     WORD objectId;
-    BYTE unknown8a[0x14];
+    BYTE unknown8a[8];
+    CVector rotation;
     DWORD lastTick;
     BYTE flags[5], unknowna7[0x5c];
     IDirect3DDevice9* device;

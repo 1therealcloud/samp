@@ -243,6 +243,8 @@ apply:
 // 0x00072cb0
 void CObjectEdit::ApplyObjectChanges(int axis, float difference)
 {
+    CVector position = {0, 0, 0};
+    CVector delta = {0, 0, 0};
     CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
     CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
@@ -252,21 +254,50 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
     object->ClearBackendFlag8();
     CMatrix matrix;
     memcpy(&matrix, (BYTE*)this + 0xc3, 64);
-    CVector position = matrix.position, delta = {0, 0, 0};
-    if (axis >= 0 && axis < 3)
+    position = matrix.position;
+    if (axis == 0)
     {
         if (unknown7c == 0)
         {
-            ((float*)&delta)[axis] = difference;
+            delta.x = difference;
             GameTransformPoint(&position, &matrix, &delta);
             matrix.position = position;
             object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
         else if (unknown7c == 1)
         {
-            float* angle = (float*)((BYTE*)this + 0x92 + axis * 4);
-            *angle = GameNormalizeAngle(difference * g_objectRotationFactor + *angle);
-            object->SetRotation((CVector*)((BYTE*)this + 0x92));
+            rotation.x = GameNormalizeAngle(difference * 10.0f + rotation.x);
+            object->SetRotation(&rotation);
+        }
+    }
+    else if (axis == 1)
+    {
+        if (unknown7c == 0)
+        {
+            delta.y = difference;
+            GameTransformPoint(&position, &matrix, &delta);
+            matrix.position = position;
+            object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
+        }
+        else if (unknown7c == 1)
+        {
+            rotation.y = GameNormalizeAngle(difference * 10.0f + rotation.y);
+            object->SetRotation(&rotation);
+        }
+    }
+    else if (axis == 2)
+    {
+        if (unknown7c == 0)
+        {
+            delta.z = difference;
+            GameTransformPoint(&position, &matrix, &delta);
+            matrix.position = position;
+            object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
+        }
+        else if (unknown7c == 1)
+        {
+            rotation.z = GameNormalizeAngle(difference * 10.0f + rotation.z);
+            object->SetRotation(&rotation);
         }
     }
     SendEditEndNotification(2);
