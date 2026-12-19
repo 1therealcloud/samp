@@ -210,10 +210,13 @@ BOOL CDialog::PopulateList(const char* value, SIZE* size)
 {
     list->RemoveAllItems();
     list->columnCount = 0;
-    int widest = 0, totalHeight = 0, row = 0;
+    int row = 0;
+    int widest = 0;
+    int totalHeight = 0;
     while (value && *value)
     {
-        char line[256] = {0};
+        char line[MAX_PATH];
+        memset(line, 0, 256);
         value = CopyLine(value, line, 256);
         if (strlen(line))
         {
