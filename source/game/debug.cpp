@@ -553,13 +553,39 @@ void GameDebugBindRasterResult()
 // 0x000b5690
 void GameDebugWriteRasterImage(void* raster, const char* filename)
 {
-    // Read the published scratch pointer again before every RenderWare call.
-    void* volatile& image = g_rwImageScratch;
-    image = ((void*(__cdecl*)(DWORD, DWORD, DWORD))0x8026e0)(g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
-    ((void*(__cdecl*)(void*))0x8027a0)(image);
-    ((void*(__cdecl*)(void*, void*))0x804250)(image, raster);
-    ((void*(__cdecl*)(void*, const char*))0x7ce990)(image, filename);
-    ((DWORD(__cdecl*)(void*))0x802740)(image);
+    // clang-format off
+    __asm {
+        push dword ptr [g_gamePlayerTableUnknown2A9D98]
+        push g_rwImageHeight
+        push dword ptr [g_gamePlayerTableUnknown2A9D98 + 4]
+        mov edx, 0x8026e0
+        call edx
+        mov g_rwImageScratch, eax
+        pop edx
+        pop edx
+        pop edx
+        push g_rwImageScratch
+        mov edx, 0x8027a0
+        call edx
+        pop edx
+        push raster
+        push g_rwImageScratch
+        mov edx, 0x804250
+        call edx
+        pop edx
+        pop edx
+        push filename
+        push g_rwImageScratch
+        mov edx, 0x7ce990
+        call edx
+        pop edx
+        pop edx
+        push g_rwImageScratch
+        mov edx, 0x802740
+        call edx
+        pop edx
+    }
+    // clang-format on
 }
 
 // 0x000b5700

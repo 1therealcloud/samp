@@ -2387,27 +2387,15 @@ DWORD CGame::GetBackendWordB71804()
 // 0x000a3ed0
 void GameSetEightByteName(const char* name)
 {
-    volatile DWORD* words = (volatile DWORD*)g_gameEightByteName;
-    words[0] = 0;
-    words[1] = 0;
-    // Native forward copy also retains the clear-before-read alias behavior.
-    char* out = g_gameEightByteName;
-    do
-    {
-        *out++ = *name;
-    }
-    while (*name++);
+    memset(g_gameEightByteName, 0, 8);
+    strcpy(g_gameEightByteName, name);
 }
 
 // 0x000a3f00
 bool GameCopyEightByteName(void* output)
 {
-    volatile DWORD* out = (volatile DWORD*)output;
-    const volatile DWORD* source = (const volatile DWORD*)g_gameEightByteName;
-    out[0] = 0;
-    out[1] = 0;
-    out[0] = source[0];
-    out[1] = source[1];
+    memset(output, 0, 8);
+    memcpy(output, g_gameEightByteName, 8);
     return true;
 }
 
