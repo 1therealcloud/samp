@@ -62,9 +62,9 @@ public:
     // 0x0001e5f0
     void AssignSpecialParams(WORD id, BYTE objective, BYTE locked);
     // 0x0001e6c0
-    WORD FindNearestToLocalPlayer();
+    int FindNearestToLocalPlayer();
     // 0x0001e730
-    WORD FindNearestToPoint(float x, float y, float z);
+    int FindNearestToPoint(float x, float y, float z);
     // 0x0001e7d0
     void Queue(const VehiclePoolQueueEntry* entry);
     // Native ID overload has no bounds check.

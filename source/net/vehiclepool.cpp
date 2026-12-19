@@ -322,80 +322,53 @@ void CVehiclePool::AssignSpecialParams(WORD id, BYTE objective, BYTE locked)
 }
 
 // 0x0001e6c0
-WORD CVehiclePool::FindNearestToLocalPlayer()
+int CVehiclePool::FindNearestToLocalPlayer()
 {
-    WORD selected = 0xffff;
-    float best = 10000.0f;
-    if (m_nLargestId < 0)
-        return selected;
-    WORD id = 0;
-    do
+    float leastDistance = 10000.0f;
+    float thisDistance;
+    WORD closest = 0xffff;
+
+    WORD x = 0;
+    while (x <= m_nLargestId)
     {
-        if (id < 2000 && m_bNotEmpty[id] && stateBD14[id])
+        if (DoesExist(x) && stateBD14[x])
         {
-            CVehicle* vehicle = m_pObjects[id];
-            int better = 0;
-            // clang-format off
-            __asm {
-                mov ecx,vehicle
-                call CEntity::GetDistanceToLocalPlayer
-                fcom dword ptr [best]
-                fnstsw ax
-                test ah,5
-                jp reject
-                fstp dword ptr [best]
-                mov better,1
-                jmp compared
-            reject:
-                fstp st(0)
-            compared:
+            thisDistance = m_pObjects[x]->GetDistanceToLocalPlayer();
+            if (thisDistance < leastDistance)
+            {
+                leastDistance = thisDistance;
+                closest = x;
             }
-            // clang-format on
-            if (better) selected = id;
         }
+        x++;
     }
-    while ((int)(WORD)++id <= m_nLargestId);
-    return selected;
+
+    return closest;
 }
 
 // 0x0001e730
-WORD CVehiclePool::FindNearestToPoint(float x, float y, float z)
+int CVehiclePool::FindNearestToPoint(float x, float y, float z)
 {
-    WORD selected = 0xffff;
-    float best = 20000.0f;
-    if (m_nLargestId < 0)
-        return selected;
+    float leastDistance = 20000.0f;
+    float thisDistance;
+    WORD closest = 0xffff;
+
     WORD id = 0;
-    do
+    while (id <= m_nLargestId)
     {
         if (m_bNotEmpty[id] && stateBD14[id])
         {
-            CVehicle* vehicle = m_pObjects[id];
-            int better = 0;
-            // clang-format off
-            __asm {
-                push z
-                push y
-                push x
-                mov ecx,vehicle
-                call CEntity::GetDistanceToPoint
-                fcom dword ptr [best]
-                fnstsw ax
-                test ah,5
-                jp reject
-                fstp dword ptr [best]
-                mov better,1
-                jmp compared
-            reject:
-                fstp st(0)
-            compared:
+            thisDistance = m_pObjects[id]->GetDistanceToPoint(x, y, z);
+            if (thisDistance < leastDistance)
+            {
+                leastDistance = thisDistance;
+                closest = id;
             }
-            // clang-format on
-            if (better) selected = id;
         }
+        id++;
     }
-    while ((int)(WORD)++id <= m_nLargestId);
-    return selected;
+
+    return closest;
 }
 // 0x0001e7d0
 void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
