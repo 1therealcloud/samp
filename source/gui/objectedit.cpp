@@ -858,21 +858,14 @@ void CObjectEdit::Render()
 // 0x00072350
 void CObjectEdit::SendEditEndNotification(int status)
 {
-    BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-    WORD id = objectId;
-    if (id > 2100 || !*(DWORD*)(pool + 4 + id * 4))
-        return;
-    CEntity* object = *(CEntity**)(pool + 0x20d4 + id * 4);
+    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+    CEntity* object = pool->Get(objectId);
     if (!object)
         return;
     if (status == 2 && (LONG)(GetTickCount() - lastTick) < 250)
         return;
-    DWORD tick = GetTickCount();
-    DWORD rotation[3];
-    rotation[0] = *(DWORD*)((BYTE*)this + 0x92);
-    rotation[2] = *(DWORD*)((BYTE*)this + 0x9a);
-    lastTick = tick;
-    rotation[1] = *(DWORD*)((BYTE*)this + 0x96);
+    lastTick = GetTickCount();
+    float rx = rotation.x, ry = rotation.y, rz = rotation.z;
     CMatrix matrix;
     object->GetMatrix(&matrix);
     RakNet::BitStream stream;
@@ -880,22 +873,14 @@ void CObjectEdit::SendEditEndNotification(int status)
         stream.Write1();
     else
         stream.Write0();
-    DWORD value = objectId;
-    stream.WriteBits((const BYTE*)&value, 16, true);
-    value = status;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    memcpy(&value, &matrix.position.x, 4);
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    memcpy(&value, &matrix.position.y, 4);
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    memcpy(&value, &matrix.position.z, 4);
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = rotation[0];
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = rotation[1];
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = rotation[2];
-    stream.WriteBits((const BYTE*)&value, 32, true);
+    stream.Write(objectId);
+    stream.Write(status);
+    stream.Write(matrix.position.x);
+    stream.Write(matrix.position.y);
+    stream.Write(matrix.position.z);
+    stream.Write(rx);
+    stream.Write(ry);
+    stream.Write(rz);
     (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_objectEditRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
