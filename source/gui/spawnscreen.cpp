@@ -24,13 +24,13 @@ SpawnScreenVertex::SpawnScreenVertex() {}
 // 0x000705d0
 SpawnScreenVertex::SpawnScreenVertex(const CVector& position, float w, DWORD color, float tu, float tv)
 {
-    memcpy(&x, &position.x, 4);
-    memcpy(&y, &position.y, 4);
-    memcpy(&z, &position.z, 4);
-    memcpy(&rhw, &w, 4);
+    x = position.x;
+    y = position.y;
+    z = position.z;
+    rhw = w;
     this->color = color;
-    memcpy(&u, &tu, 4);
-    memcpy(&v, &tv, 4);
+    u = tu;
+    v = tv;
 }
 
 // 0x000709d0
