@@ -35,7 +35,7 @@ WORD CObjectSelection::DefineObject()
     CVector origin, end;
     ObjectEditBuildCursorRay(150.0f, &origin, &end);
     // Reload the network/pool globals after the cursor-ray helper.
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
     return pool->FindInRay(150.0f, &origin, &end);
 }
 
@@ -113,7 +113,7 @@ void CObjectSelection::Draw()
     WORD id = DefineObject();
     if (id == 0xffff)
         return;
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
     if (id > 2100 || !*(DWORD*)((BYTE*)pool + 4 + id * 4))
         return;
     CEntity* object = pool->Get(id);
