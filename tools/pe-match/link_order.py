@@ -273,7 +273,7 @@ def main():
     rsp_path.write_text('\n'.join(f'"{t}"' for t in rsp) + '\n')
 
     r = subprocess.run([str(VC / 'Vc7' / 'bin' / 'link.exe'), f'@{rsp_path}', '/nologo'],
-                       env=vs_env(), capture_output=True, text=True, errors='replace')
+                       env=vs_env(), capture_output=True, text=True, errors='replace', cwd=ROOT / 'source')
     print((r.stdout + r.stderr).strip()[-2000:])
     if r.returncode:
         sys.exit(r.returncode)
