@@ -214,6 +214,19 @@ struct CModelFileChunk
         return length;
     }
 };
+// d3d9 texture native header as read from a txd
+struct CModelTextureNative
+{
+    DWORD platform;
+    DWORD filtering;
+    char name[32];
+    char mask[32];
+    DWORD rasterFormat;
+    DWORD format;
+    WORD width, height;
+    BYTE depth, levels, type, compression;
+};
+STATIC_ASSERT(sizeof(CModelTextureNative) == 88);
 struct CTxdFile
 {
     DWORD error;
@@ -390,6 +403,8 @@ struct CModelSkin
 };
 struct CModelGeometry
 {
+    // 0x000bc710
+    DWORD AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child);
     // 0x000bc900
     CModelFileChunk* BuildStructure();
     // 0x000bca90
@@ -905,9 +920,6 @@ extern const BYTE g_modelLzmaProperties[5];
 // 0x000c5040
 int __stdcall ModelLzmaEncode(BYTE* destination, DWORD* destinationLength, const BYTE* source, DWORD sourceLength, BYTE* properties, DWORD* propertySize, int level,
                               DWORD dictionary, int lc, int lp, int pb, int fastBytes, int threads);
-// Stack ABI is stdcall-compatible; incoming ECX is unused. Original owner/name unknown.
-// 0x000bc710
-DWORD __stdcall ModelAppendChunk(CModelFileChunk* parent, const CModelFileChunk* child);
 // Does not use incoming ECX.
 // 0x000bb5a0
 DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filename);

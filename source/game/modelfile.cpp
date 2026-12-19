@@ -68,7 +68,7 @@ bool CDffFile::IsModified()
 }
 
 // 0x000bc710
-DWORD __stdcall ModelAppendChunk(CModelFileChunk* parent, const CModelFileChunk* child)
+DWORD CModelGeometry::AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child)
 {
     if (!parent || !child)
         return 0;
@@ -161,18 +161,19 @@ DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
     input->Read(header, 12);
     if (header[0] != 1)
         return 0;
-    // Native builds a temporary 88-byte descriptor; it is never published.
-    DWORD value = 0;
-    input->Read(&value, 4);
-    if (value != 8 && value != 9)
+    CModelTextureNative native;
+    memset(&native, 0, sizeof(native));
+    native.platform = input->ReadDword();
+    if (native.platform != 8 && native.platform != 9)
     {
         if (!error)
             error = 0xd2f6;
         return 0;
     }
-    value = 0;
-    input->Read(&value, 4);
-    char name[65] = {0}, mask[65] = {0};
+    native.filtering = input->ReadDword();
+    char name[65], mask[65];
+    memset(name, 0, sizeof(name));
+    memset(mask, 0, sizeof(mask));
     input->Read(name, 32);
     if (strlen(name) > 31)
     {
@@ -180,8 +181,7 @@ DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
             error = 0xd2f5;
         return 0;
     }
-    char savedName[32], savedMask[32];
-    strncpy(savedName, name, 31);
+    strncpy(native.name, name, 31);
     input->Read(mask, 32);
     if (strlen(mask) > 31)
     {
@@ -189,24 +189,25 @@ DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
             error = 0xd2f5;
         return 0;
     }
-    strncpy(savedMask, mask, 31);
+    strncpy(native.mask, mask, 31);
+    native.rasterFormat = input->ReadDword();
+    native.format = input->ReadDword();
+    DWORD value = 0;
+    input->Read(&value, 2);
+    native.width = (WORD)value;
     value = 0;
-    input->Read(&value, 4);
-    value = 0;
-    input->Read(&value, 4);
-    DWORD width = 0, height = 0;
-    input->Read(&width, 2);
-    input->Read(&height, 2);
-    if ((WORD)width > 2048 || (WORD)height > 2048)
+    input->Read(&value, 2);
+    native.height = (WORD)value;
+    if (native.width > 2048 || native.height > 2048)
     {
         if (!error)
             error = 0xd2f7;
         return 0;
     }
-    input->ReadByte();
-    input->ReadByte();
-    input->ReadByte();
-    input->ReadByte();
+    native.depth = input->ReadByte();
+    native.levels = input->ReadByte();
+    native.type = input->ReadByte();
+    native.compression = input->ReadByte();
     ++parsedCount;
     return 1;
 }
@@ -401,8 +402,7 @@ DWORD CDffFile::ReadFrames()
 {
     if (!frames)
         return 0;
-    frames->stream.position = 0;
-    frames->stream.ended = 0;
+    frames->stream.Reset();
     DWORD header[3];
     frames->stream.Read(header, 12);
     if (header[0] != 1)
@@ -426,7 +426,7 @@ DWORD CDffFile::ReadFrames()
     CModelFileChunk* chunk = ReadChunk(&frames->stream);
     while (chunk)
     {
-        if (chunk->type == 3 && chunk->length && !VerifyFrameExtension(chunk))
+        if (chunk->type == 3 && chunk->length > 0 && !VerifyFrameExtension(chunk))
         {
             delete chunk;
             if (!error)
@@ -529,92 +529,120 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
 bool CModelGeometry::ReadMaterial(CModelFileStream* input)
 {
     CModelMaterialRecord* record = (CModelMaterialRecord*)calloc(1, 0xa4);
-    DWORD header[3], nested[3], failure = 9, remaining = 0;
+    DWORD header[3];
     input->Read(header, 12);
-    if (header[0] != 1 || header[1] != 28)
-        goto malformed;
-    for (unsigned field = 0; field < 7; ++field)
+    if (header[0] == 1 && header[1] == 28)
     {
-        DWORD value = 0;
-        input->Read(&value, 4);
-        record->values[field] = value;
-    }
-    if (record->values[3] > 2)
-    {
-        if (!error)
-            error = 0xabe8;
-        detail = record->values[3];
-        free(record);
-        return false;
-    }
-    for (DWORD i = 0; i != record->values[3]; ++i)
-    {
-        input->Read(header, 12);
-        if (header[0] != 6)
-            continue;
-        input->Read(header, 12);
-        if (header[0] != 1 || header[1] != 4)
-        {
-            failure = 4;
-            goto malformed;
-        }
-        DWORD value = 0;
-        input->Read(&value, 4);
-        record->textures[i].flags = value;
-        input->Read(header, 12);
-        if (header[0] != 2 || header[1] > 32)
-        {
-            failure = 5;
-            goto malformed;
-        }
-        input->Read(record->textures[i].name, header[1]);
-        input->Read(header, 12);
-        if (header[0] != 2 || header[1] > 32)
-        {
-            failure = 6;
-            goto malformed;
-        }
-        input->Read(record->textures[i].mask, header[1]);
-        input->Read(header, 12);
-        if (header[0] == 3)
-        {
-            if (header[1])
-                input->Skip(header[1]);
-        }
-        else if (header[1])
-        {
-            failure = 7;
-            goto malformed;
-        }
-    }
-    input->Read(header, 12);
-    if (header[0] != 3)
-    {
-        failure = 8;
-        goto malformed;
-    }
-    remaining = header[1];
-    while (remaining)
-    {
-        input->Read(nested, 12);
-        remaining -= 12;
-        if (nested[0] != 0x253f2fc && nested[0] != 0x253f2f6 && nested[0] != 0x120 && nested[0] != 0x135)
+        record->values[0] = input->ReadDword();
+        record->values[1] = input->ReadDword();
+        record->values[2] = input->ReadDword();
+        record->values[3] = input->ReadDword();
+        record->values[4] = input->ReadDword();
+        record->values[5] = input->ReadDword();
+        record->values[6] = input->ReadDword();
+        if (record->values[3] > 2)
         {
             if (!error)
-                error = 0xabe2;
-            detail = nested[0];
+                error = 0xabe8;
+            detail = record->values[3];
             free(record);
             return false;
         }
-        input->Skip(nested[1]);
-        remaining -= nested[1];
+        for (DWORD i = 0; i != record->values[3]; ++i)
+        {
+            DWORD texture[3];
+            input->Read(texture, 12);
+            if (texture[0] == 6)
+            {
+                DWORD structure[3];
+                input->Read(structure, 12);
+                if (structure[0] != 1 || structure[1] != 4)
+                {
+                    if (!error)
+                        error = 0xabe7;
+                    detail = 4;
+                    free(record);
+                    return false;
+                }
+                record->textures[i].flags = input->ReadDword();
+                DWORD string[3];
+                input->Read(string, 12);
+                if (string[0] != 2 || string[1] > 32)
+                {
+                    if (!error)
+                        error = 0xabe7;
+                    detail = 5;
+                    free(record);
+                    return false;
+                }
+                input->Read(record->textures[i].name, string[1]);
+                input->Read(string, 12);
+                if (string[0] != 2 || string[1] > 32)
+                {
+                    if (!error)
+                        error = 0xabe7;
+                    detail = 6;
+                    free(record);
+                    return false;
+                }
+                input->Read(record->textures[i].mask, string[1]);
+                DWORD extension[3];
+                input->Read(extension, 12);
+                if (extension[0] == 3)
+                {
+                    if (extension[1])
+                        input->Skip(extension[1]);
+                }
+                else if (extension[1])
+                {
+                    if (!error)
+                        error = 0xabe7;
+                    detail = 7;
+                    free(record);
+                    return false;
+                }
+            }
+        }
+        DWORD extension[3];
+        input->Read(extension, 12);
+        if (extension[0] != 3)
+        {
+            if (!error)
+                error = 0xabe7;
+            detail = 8;
+            free(record);
+            return false;
+        }
+        DWORD remaining = extension[1];
+        while (remaining)
+        {
+            DWORD nested[3];
+            input->Read(nested, 12);
+            remaining -= 12;
+            if (nested[0] == 0x253f2fc)
+                input->Skip(nested[1]);
+            else if (nested[0] == 0x253f2f6)
+                input->Skip(nested[1]);
+            else if (nested[0] == 0x120)
+                input->Skip(nested[1]);
+            else if (nested[0] == 0x135)
+                input->Skip(nested[1]);
+            else
+            {
+                if (!error)
+                    error = 0xabe2;
+                detail = nested[0];
+                free(record);
+                return false;
+            }
+            remaining -= nested[1];
+        }
+        materials.Insert(record);
+        return true;
     }
-    materials.Insert(record);
-    return true;
-malformed:
     if (!error)
         error = 0xabe7;
-    detail = failure;
+    detail = 9;
     if (record)
         free(record);
     return false;
@@ -624,38 +652,39 @@ malformed:
 bool CModelGeometry::ReadMaterials(CModelFileStream* input)
 {
     material = ReadChunk(input);
-    if (material->type != 8)
+    if (material->type == 8)
     {
-        if (!error)
-            error = 0xabf3;
-        return false;
-    }
-    DWORD header[3];
-    material->stream.Read(header, 12);
-    if (header[0] == 1)
-    {
-        DWORD count = 0;
-        material->stream.Read(&count, 4);
-        materialCount = (int)count;
-        material->stream.Skip(header[1] - 4);
-        if (materialCount <= 0 || materialCount >= 256)
+        DWORD header[3];
+        material->stream.Read(header, 12);
+        if (header[0] == 1)
         {
-            if (!error)
-                error = 0xabe9;
-            return false;
-        }
-        for (int i = 0; i < materialCount; ++i)
-        {
-            material->stream.Read(header, 12);
-            if (header[0] == 7 && !ReadMaterial(&material->stream))
+            DWORD count = 0;
+            material->stream.Read(&count, 4);
+            materialCount = (int)count;
+            material->stream.Skip(header[1] - 4);
+            if (materialCount <= 0 || materialCount >= 256)
             {
                 if (!error)
                     error = 0xabe9;
                 return false;
             }
+            for (int i = 0; i < materialCount; ++i)
+            {
+                DWORD child[3];
+                material->stream.Read(child, 12);
+                if (child[0] == 7 && !ReadMaterial(&material->stream))
+                {
+                    if (!error)
+                        error = 0xabe9;
+                    return false;
+                }
+            }
         }
+        return true;
     }
-    return true;
+    if (!error)
+        error = 0xabf3;
+    return false;
 }
 
 // 0x000bc760
@@ -663,18 +692,18 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
 {
     if (vertexCount <= 0)
         return false;
-    BYTE value = 0;
-    input->Read(&value, 1);
-    skin.boneCount = value;
-    value = 0;
-    input->Read(&value, 1);
-    skin.usedBoneCount = value;
-    value = 0;
-    input->Read(&value, 1);
-    skin.maxWeights = value;
-    value = 0;
-    input->Read(&value, 1);
-    skin.unknown3 = value;
+    BYTE boneCount = 0;
+    input->Read(&boneCount, 1);
+    skin.boneCount = boneCount;
+    BYTE usedBoneCount = 0;
+    input->Read(&usedBoneCount, 1);
+    skin.usedBoneCount = usedBoneCount;
+    BYTE maxWeights = 0;
+    input->Read(&maxWeights, 1);
+    skin.maxWeights = maxWeights;
+    BYTE unknown3 = 0;
+    input->Read(&unknown3, 1);
+    skin.unknown3 = unknown3;
     if (skin.boneCount >= 64 || skin.usedBoneCount > skin.boneCount)
         return false;
     skin.usedBones = calloc(skin.usedBoneCount, 1);
@@ -694,27 +723,22 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
     word = 0;
     input->Read(&word, 4);
     skin.unknown1c = word;
-    return !skin.unknown14 && !skin.unknown18 && !skin.unknown1c;
+    if (skin.unknown14 > 0 || skin.unknown18 > 0 || skin.unknown1c > 0)
+        return false;
+    return true;
 }
 
 // 0x000bce70
 bool CModelGeometry::ReadExtensions(CModelFileStream* input)
 {
     extension = ReadChunk(input);
-    if (extension->type != 3)
+    if (extension->type == 3)
     {
-        if (!error)
-            error = 0xabf2;
-        detail = 0;
-        return false;
-    }
-    while (extension->stream.Remaining() > 12)
-    {
-        DWORD header[3];
-        extension->stream.Read(header, 12);
-        switch (header[0])
+        while (extension->stream.Remaining() > 12)
         {
-            case 0x50e:
+            DWORD header[3];
+            extension->stream.Read(header, 12);
+            if (header[0] == 0x50e)
             {
                 unknown60 = 1;
                 DWORD value = 0;
@@ -746,12 +770,13 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
                     extension->stream.Read(indices, *(DWORD*)mesh * 4);
                     meshes.Insert(mesh);
                 }
-                break;
             }
-            case 0x253f2fd:
+            else if (header[0] == 0x253f2fd)
+            {
                 extension->stream.Skip(header[1]);
-                break;
-            case 0x253f2f9:
+            }
+            else if (header[0] == 0x253f2f9)
+            {
                 if (((header[1] - 4) >> 2) == (DWORD)vertexCount)
                 {
                     unknown1b = 1;
@@ -766,31 +791,40 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
                     }
                     extension->stream.Read(unknown20, (DWORD)vertexCount * 4);
                 }
-                break;
-            case 0x116:
+            }
+            else if (header[0] == 0x116)
             {
                 DWORD previous = extension->stream.position;
-                if (!ReadSkin(&extension->stream) || extension->stream.position - previous != header[1])
+                if (!ReadSkin(&extension->stream) || header[1] != extension->stream.position - previous)
                 {
                     if (!error)
                         error = 0xabe7;
                     detail = 0x116;
                     return false;
                 }
-                break;
             }
-            case 0x105:
-            case 0x253f2f8:
+            else if (header[0] == 0x105)
+            {
                 extension->stream.Skip(header[1]);
-                break;
-            default:
+            }
+            else if (header[0] == 0x253f2f8)
+            {
+                extension->stream.Skip(header[1]);
+            }
+            else
+            {
                 if (!error)
                     error = 0xabe2;
                 detail = header[0];
                 return false;
+            }
         }
+        return true;
     }
-    return true;
+    if (!error)
+        error = 0xabf2;
+    detail = 0;
+    return false;
 }
 
 // 0x000bd700
@@ -896,8 +930,7 @@ DWORD CDffFile::ReadGeometries()
 {
     if (!geometryList)
         return 0;
-    geometryList->stream.position = 0;
-    geometryList->stream.ended = 0;
+    geometryList->stream.Reset();
     DWORD header[3];
     geometryList->stream.Read(header, 12);
     if (header[0] != 1 || header[1] != 4)
@@ -923,7 +956,11 @@ DWORD CDffFile::ReadGeometries()
             if (header[0] == 1)
             {
                 CModelGeometry* geometry = new CModelGeometry;
-                if (!geometry->Read(&chunk->stream, chunk->version))
+                if (geometry->Read(&chunk->stream, chunk->version))
+                {
+                    geometries.Insert(geometry);
+                }
+                else
                 {
                     if (!error)
                         error = geometry->error;
@@ -931,7 +968,6 @@ DWORD CDffFile::ReadGeometries()
                     delete geometry;
                     return 0;
                 }
-                geometries.Insert(geometry);
             }
         }
         delete chunk;
@@ -995,26 +1031,19 @@ CModelFileChunk* CModelGeometry::BuildStructure()
 {
     CModelFileChunk* chunk = new CModelFileChunk;
     chunk->type = 1;
-    DWORD value = flags;
-    chunk->stream.Write(&value, 2);
-    value = textureSets;
-    chunk->stream.Write(&value, 2);
-    value = (DWORD)triangleCount;
-    chunk->stream.Write(&value, 4);
-    value = (DWORD)vertexCount;
-    chunk->stream.Write(&value, 4);
-    value = (DWORD)morphCount;
-    chunk->stream.Write(&value, 4);
+    chunk->stream.WriteWord(flags);
+    chunk->stream.WriteWord(textureSets);
+    chunk->stream.WriteDword((DWORD)triangleCount);
+    chunk->stream.WriteDword((DWORD)vertexCount);
+    chunk->stream.WriteDword((DWORD)morphCount);
     if ((flags & 8) && hasColors)
         chunk->stream.Write(colors, (DWORD)vertexCount * 4);
     if (flags & 0x84)
         chunk->stream.Write(uv, (DWORD)vertexCount * 8);
     chunk->stream.Write(triangles, (DWORD)triangleCount * 8);
     chunk->stream.Write(sphere, 16);
-    value = hasVertices;
-    chunk->stream.Write(&value, 4);
-    value = hasNormals;
-    chunk->stream.Write(&value, 4);
+    chunk->stream.WriteDword(hasVertices);
+    chunk->stream.WriteDword(hasNormals);
     if (hasVertices && vertices)
         chunk->stream.Write(vertices, (DWORD)vertexCount * 12);
     if ((flags & 0x10) && normals)
@@ -1056,40 +1085,38 @@ CModelFileChunk* CModelGeometry::BuildChunk()
     CModelFileChunk* chunk = new CModelFileChunk;
     CModelFileChunk* structure = BuildStructure();
     chunk->type = 0xf;
-    ModelAppendChunk(chunk, structure);
+    AppendChunk(chunk, structure);
     if (structure)
         delete structure;
-    ModelAppendChunk(chunk, material);
+    AppendChunk(chunk, material);
     if (unknown20)
     {
         CModelFileChunk* secondary = new CModelFileChunk;
         secondary->type = 0x253f2f9;
-        DWORD marker = 0x37505050;
-        secondary->stream.Write(&marker, 4);
+        secondary->stream.WriteDword(0x37505050);
         secondary->stream.Write(unknown20, (DWORD)vertexCount * 4);
         secondary->length = secondary->stream.length;
         RemoveExtension(0x253f2f9);
-        ModelAppendChunk(extension, secondary);
+        AppendChunk(extension, secondary);
         delete secondary;
     }
-    ModelAppendChunk(chunk, extension);
+    AppendChunk(chunk, extension);
     return chunk;
 }
 
 // 0x000bbcc0
 bool CDffFile::RebuildGeometryList()
 {
-    if (!geometries.count)
+    if (geometries.GetCount() <= 0)
         return false;
-    CModelGeometry* geometry = geometries.items[0];
+    CModelGeometry* geometry = geometries.Get(0);
     if (!geometry || !geometry->IsModified())
         return false;
     CModelFileChunk* replacement = new CModelFileChunk;
     CModelFileChunk* structure = new CModelFileChunk;
     replacement->type = 0x1a;
     structure->type = 1;
-    DWORD count = 1;
-    structure->stream.Write(&count, 4);
+    structure->stream.WriteDword(1);
     structure->length = structure->stream.length;
     CModelFileChunk* body = geometry->BuildChunk();
     AppendChunk(replacement, structure);
@@ -1112,18 +1139,15 @@ DWORD CDffFile::SaveFile(const char* filename)
     CModelFileStream output;
     if (!root)
         return 0;
-    root->length = geometryList->length + extension->length + frames->length + structure->length + atomic->length + 60;
+    DWORD length = structure->length + frames->length + geometryList->length + extension->length;
+    root->length = length + atomic->length + 60;
     output.Write(root, 12);
     structure->length = 12;
     output.Write(structure, 12);
     structure->stream.Reset();
-    DWORD value = 0;
-    structure->stream.Read(&value, 4);
-    output.Write(&value, 4);
-    value = 0;
-    output.Write(&value, 4);
-    value = 0;
-    output.Write(&value, 4);
+    output.WriteDword(structure->stream.ReadDword());
+    output.WriteDword(0);
+    output.WriteDword(0);
     output.Write(frames, 12);
     output.Write(frames->stream.data, frames->stream.length);
     output.Write(geometryList, 12);
@@ -1141,15 +1165,11 @@ DWORD CDffFile::SaveCompressedFile(const char* filename)
     CModelFileStream output;
     if (!root)
         return 0;
-    DWORD value = 0x504d4153;
-    output.Write(&value, 4);
-    BYTE mode = 1;
-    output.Write(&mode, 1);
-    value = root->stream.length;
-    output.Write(&value, 4);
+    output.WriteDword(0x504d4153);
+    output.WriteByte(1);
+    output.WriteDword(root->stream.length);
     root->stream.Compress();
-    value = root->stream.length;
-    output.Write(&value, 4);
+    output.WriteDword(root->stream.length);
     output.Write(root->stream.data, root->stream.length);
     return output.SaveFile(filename);
 }
