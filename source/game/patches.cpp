@@ -421,12 +421,14 @@ void GameRelocatePedModels()
 // 0x000aa630
 void GameRelocateModelRecords()
 {
-    for (int i = 0; i < 20000; i++)
+    int i = 0;
+    while (i != 20000)
     {
         g_gameModelRecords[i].vtable = 0x85bbf0;
         memset(g_gameModelRecords[i].data, 0, 28);
+        i++;
     }
-    for (int j = 0; j < 14; j++)
+    for (int j = 0; j != 14; j++)
     {
         UnFuck((void*)g_gameModelReferenceSites[j], 4);
         *(DWORD*)g_gameModelReferenceSites[j] = (DWORD)g_gameModelRecords;
