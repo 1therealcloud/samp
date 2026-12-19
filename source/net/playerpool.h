@@ -92,7 +92,11 @@ public:
     void Deactivate();
     // Native admits adjacent ID1004, without a connected-state requirement.
     // 0x0001da50
-    void SetName(WORD player, const char* text);
+    void SetName(WORD player, const char* text)
+    {
+        if (player <= 1004 && players[player])
+            players[player]->name.assign(text, strlen(text));
+    }
     // 0x00013e80
     CPlayerPool();
     // 0x00013fd0

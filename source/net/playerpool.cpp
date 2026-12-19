@@ -35,13 +35,6 @@ void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
         *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)player * 4) = info;
 }
 
-// 0x0001da50
-void CPlayerPool::SetName(WORD player, const char* text)
-{
-    if (player <= 1004 && players[player])
-        players[player]->name.assign(text, strlen(text));
-}
-
 // 0x000136c0
 BOOL CPlayerPool::Process()
 {
