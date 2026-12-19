@@ -132,9 +132,5 @@ public:
 extern BYTE g_legacyPlayerTagStorage[448];
 // 0x0011c6bc
 extern const char g_legacyPlayerTagTextureName[];
-// 0x0011c6b4
-extern const float g_legacyPlayerTagInv256;
-// 0x0011c6b8
-extern const float g_legacyPlayerTagInv16;
 
 #endif // PLAYERTAGS_H

@@ -45,10 +45,6 @@ const float g_playerTagDistanceHeight = 0.0475f;
 const char g_playerTagStatusBack[2] = "C";
 // 0x00118370
 const char g_playerTagStatusFront[2] = "E";
-// 0x0011c6b4
-const float g_legacyPlayerTagInv256 = 0.00390625f;
-// 0x0011c6b8
-const float g_legacyPlayerTagInv16 = 0.0625f;
 // 0x0011c6bc
 const char g_legacyPlayerTagTextureName[] = "bland.png";
 
@@ -307,11 +303,11 @@ struct LegacyHealthBarVertex
 // 0x0006d8b0
 void CLegacyPlayerTags::NameTextVertex_s::Initialise(float fX, float fY, float fTu, float fTv)
 {
-    memcpy(&x, &fX, 4);
-    memcpy(&y, &fY, 4);
+    x = fX;
+    y = fY;
     z = 0;
-    memcpy(&tu, &fTu, 4);
-    memcpy(&tv, &fTv, 4);
+    tu = fTu;
+    tv = fTv;
 }
 
 // 0x0006d8e0
@@ -432,108 +428,21 @@ void CLegacyPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD
 }
 
 // 0x0006d950
-__declspec(naked) void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pVB)
+void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pVB)
 {
-    // clang-format off
-    __asm {
-        sub esp, 8
-        movsx eax, byte ptr [esp + 0xc]
-        movzx edx, byte ptr g_legacyPlayerTagStorage[eax + 192]
-        mov dword ptr [esp + 0xc], edx
-        mov edx, eax
-        and edx, 0x8000000f
-        fild dword ptr [esp + 0xc]
-        push esi
-        push edi
-        fst dword ptr [esp + 0x14]
-        fmul dword ptr [ecx + 0x1c]
-        fadd dword ptr [esp + 0x18]
-        fld dword ptr [ecx + 0x18]
-        fmul dword ptr [ecx + 0x1c]
-        fadd dword ptr [esp + 0x1c]
-        jns quad_6d98d
-        dec edx
-        or edx, 0xfffffff0
-        inc edx
-    quad_6d98d:
-        mov dword ptr [esp + 8], edx
-        fild dword ptr [esp + 8]
-        sub eax, edx
-        mov edx, dword ptr [esp + 0x18]
-        fmul g_legacyPlayerTagInv16
-        fld dword ptr [esp + 0x14]
-        mov dword ptr [esp + 0x14], eax
-        fdiv dword ptr [ecx + 0x14]
-        mov eax, dword ptr [esp + 0x20]
-        mov ecx, dword ptr [esp + 0x1c]
-        mov dword ptr [eax + 4], ecx
-        xor ecx, ecx
-        mov dword ptr [eax + 8], ecx
-        mov esi, eax
-        fmul g_legacyPlayerTagInv16
-        fadd st(0),st(1)
-        fstp dword ptr [esp + 8]
-        fild dword ptr [esp + 0x14]
-        fmul g_legacyPlayerTagInv256
-        fst dword ptr [esp + 0x14]
-        fadd g_legacyPlayerTagInv16
-        fst dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x18]
-        fstp dword ptr [eax]
-        fld st(1)
-        fstp dword ptr [eax + 0xc]
-        fstp dword ptr [eax + 0x10]
-        mov dword ptr [eax + 0x14], edx
-        mov edx, dword ptr [esp + 0x14]
-        fld st(1)
-        mov dword ptr [eax + 0x24], edx
-        fstp dword ptr [eax + 0x18]
-        mov edx, dword ptr [esp + 8]
-        fstp dword ptr [eax + 0x20]
-        mov dword ptr [eax + 0x1c], ecx
-        mov dword ptr [eax + 0x34], edx
-        fld st(1)
-        mov edx, dword ptr [esp + 0x14]
-        fstp dword ptr [eax + 0x28]
-        mov dword ptr [eax + 0x38], edx
-        mov dword ptr [eax + 0x30], ecx
-        fstp dword ptr [eax + 0x2c]
-        mov edi, dword ptr [esi]
-        lea edx, [eax + 0x3c]
-        mov dword ptr [edx], edi
-        mov edi, dword ptr [esi + 4]
-        mov dword ptr [edx + 4], edi
-        mov edi, dword ptr [esi + 8]
-        mov dword ptr [edx + 8], edi
-        mov edi, dword ptr [esi + 0xc]
-        mov esi, dword ptr [esi + 0x10]
-        mov dword ptr [edx + 0xc], edi
-        mov dword ptr [edx + 0x10], esi
-        mov esi, dword ptr [eax + 0x28]
-        lea edx, [eax + 0x50]
-        mov dword ptr [edx], esi
-        mov esi, dword ptr [eax + 0x2c]
-        mov dword ptr [edx + 4], esi
-        mov esi, dword ptr [eax + 0x30]
-        mov dword ptr [edx + 8], esi
-        mov esi, dword ptr [eax + 0x34]
-        mov dword ptr [edx + 0xc], esi
-        mov esi, dword ptr [eax + 0x38]
-        mov dword ptr [edx + 0x10], esi
-        fstp dword ptr [eax + 0x64]
-        mov edx, dword ptr [esp + 0x1c]
-        mov dword ptr [eax + 0x68], edx
-        mov edx, dword ptr [esp + 0xc]
-        mov dword ptr [eax + 0x6c], ecx
-        mov ecx, dword ptr [esp + 8]
-        pop edi
-        mov dword ptr [eax + 0x70], ecx
-        mov dword ptr [eax + 0x74], edx
-        pop esi
-        add esp, 8
-        ret 0x10
-    }
-    // clang-format on
+    float x2 = x + ((float)g_legacyPlayerTagStorage[192 + c] * m_fScale);
+    float y = y2 + (m_fCharHeight * m_fScale);
+    float tu = (c % 16) / 16.0f;
+    float tu2 = tu + ((1 / 16.0f) * (g_legacyPlayerTagStorage[192 + c] / m_fCharWidth));
+    float tv = (c - (c % 16)) / 256.0f;
+    float tv2 = tv + 1 / 16.0f;
+
+    pVB[0].Initialise(x, y2, tu, tv2);
+    pVB[1].Initialise(x, y, tu, tv);
+    pVB[2].Initialise(x2, y, tu2, tv);
+    pVB[3] = pVB[0];
+    pVB[4] = pVB[2];
+    pVB[5].Initialise(x2, y2, tu2, tv2);
 }
 
 // 0x0006da80
