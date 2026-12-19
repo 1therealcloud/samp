@@ -3745,7 +3745,7 @@ void* CPed::GetAimHit(CVector* position)
     // Native ignores AL and tests the returned entity pointer instead.
     if (entity)
     {
-position->x = ((CVector*)collision)->x;
+        position->x = ((CVector*)collision)->x;
         position->y = ((CVector*)collision)->y;
         position->z = ((CVector*)collision)->z;
     }
@@ -3848,7 +3848,7 @@ void* CPed::GetCameraAimHit(CVector* position)
     GameProcessLineOfSightRaw(&origin, &target, collision, &entity, 0, 1, 1, 1, 0, 0, 0, 0);
     if (entity)
     {
-position->x = ((CVector*)collision)->x;
+        position->x = ((CVector*)collision)->x;
         position->y = ((CVector*)collision)->y;
         position->z = ((CVector*)collision)->z;
     }
