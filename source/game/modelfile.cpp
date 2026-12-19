@@ -101,23 +101,26 @@ int CModelFileStream::Compress()
 {
     BYTE properties[5];
     DWORD propertySize = 5;
-    scratchLength = length;
+    DWORD size = length;
+    scratchLength = size;
     if (compressed)
         return -1;
-    scratch = (BYTE*)malloc(length);
-    int result = ModelLzmaEncode(scratch, &scratchLength, data, length, properties, &propertySize, 1, 0x10000, 3, 0, 2, 32, 1);
-    if (result)
+    scratch = (BYTE*)malloc(size);
+    int result = ModelLzmaEncode(scratch, &scratchLength, data, size, properties, &propertySize, 1, 0x10000, 3, 0, 2, 32, 1);
+    if (!result)
+    {
+        if (owned)
+            free(data);
+        data = scratch;
+        owned = 1;
+        compressed = 1;
+        length = scratchLength;
+    }
+    else
     {
         free(scratch);
         compressed = 0;
-        return result;
     }
-    if (owned)
-        free(data);
-    data = scratch;
-    owned = 1;
-    length = scratchLength;
-    compressed = 1;
     return result;
 }
 
@@ -128,18 +131,20 @@ int CModelFileStream::Decompress(DWORD outputLength)
         return -1;
     scratch = (BYTE*)malloc(outputLength);
     int result = CustomModelLzmaDecode(scratch, &outputLength, data, &length, g_modelLzmaProperties, 5);
-    if (result)
+    if (!result)
+    {
+        if (owned)
+            free(data);
+        owned = 1;
+        data = scratch;
+        length = outputLength;
+        compressed = 0;
+    }
+    else
     {
         free(scratch);
         compressed = 1;
-        return result;
     }
-    if (owned)
-        free(data);
-    length = outputLength;
-    data = scratch;
-    owned = 1;
-    compressed = 0;
     return result;
 }
 
@@ -261,24 +266,11 @@ DWORD CModelFileStream::LoadFile(const char* filename)
 // 0x000bda10
 CModelFileChunk* CTxdFile::ReadChunk(CModelFileStream* input)
 {
-    if (!input->length || input->ended)
+    if (!input->length)
         return 0;
-    CModelFileChunk* chunk = (CModelFileChunk*)::operator new(0x23);
-    if (chunk)
-    {
-        chunk->stream.data = 0;
-        chunk->stream.length = 0;
-        chunk->stream.position = 0;
-        chunk->stream.ended = 0;
-        chunk->stream.owned = 0;
-        chunk->stream.compressed = 0;
-        chunk->stream.scratchLength = 0;
-        chunk->stream.scratch = 0;
-        chunk->type = 0;
-        chunk->length = 0;
-        chunk->build = 0xffff;
-        chunk->version = 0x1803;
-    }
+    if (input->ended)
+        return 0;
+    CModelFileChunk* chunk = new CModelFileChunk;
     DWORD word = 0;
     input->Read(&word, 4);
     chunk->type = word;
@@ -291,32 +283,23 @@ CModelFileChunk* CTxdFile::ReadChunk(CModelFileStream* input)
     word = 0;
     input->Read(&word, 2);
     chunk->version = (WORD)word;
-    chunk->stream.length = chunk->length;
-    chunk->stream.data = input->data + input->position;
-    chunk->stream.position = 0;
-    chunk->stream.ended = 0;
-    chunk->stream.owned = 0;
-    DWORD next = input->position + chunk->length;
-    if (next < input->length)
-        input->position = next;
-    else
-    {
-        input->position = input->length;
-        input->ended = 1;
-    }
+    chunk->stream.SetBuffer(input->data + input->position, chunk->length);
+    input->Skip(chunk->length);
     return chunk;
 }
 
 // 0x000bdb20
 DWORD CTxdFile::ReadStructure(CModelFileChunk* chunk)
 {
-    if (structure)
-        return 0;
-    structure = chunk;
-    DWORD count = 0;
-    chunk->stream.Read(&count, 2);
-    textureCount = (WORD)count;
-    return 1;
+    if (!structure)
+    {
+        structure = chunk;
+        DWORD count = 0;
+        chunk->stream.Read(&count, 2);
+        textureCount = (WORD)count;
+        return 1;
+    }
+    return 0;
 }
 
 // 0x000bdb60
@@ -384,13 +367,13 @@ DWORD CTxdFile::ReadChildren(CModelFileChunk* parent)
     CModelFileChunk* chunk = ReadChunk(input);
     while (chunk)
     {
-        if (chunk->type == 1)
+        switch (chunk->type)
         {
+        case 1:
             if (!ReadStructure(chunk))
                 delete chunk;
-        }
-        else if (chunk->type == 0x15)
-        {
+            break;
+        case 0x15:
             if (!ReadTexture(chunk))
             {
                 delete chunk;
@@ -399,9 +382,11 @@ DWORD CTxdFile::ReadChildren(CModelFileChunk* parent)
                 return 0;
             }
             // Native retains successful texture chunks without publishing a pointer.
-        }
-        else
+            break;
+        default:
             delete chunk;
+            break;
+        }
         chunk = ReadChunk(input);
     }
     return 1;
@@ -416,17 +401,20 @@ DWORD CTxdFile::LoadFile(const char* filename)
     root = ReadChunk(&stream);
     if (root)
     {
-        if (root->type != 0x16)
+        if (root->type == 0x16)
+        {
+            ReadChildren(root);
+            if (textureCount != parsedCount)
+            {
+                if (!error)
+                    error = 0xd2f2;
+                return 0;
+            }
+        }
+        else
         {
             if (!error)
                 error = 54000;
-            return 0;
-        }
-        ReadChildren(root);
-        if (textureCount != parsedCount)
-        {
-            if (!error)
-                error = 0xd2f2;
             return 0;
         }
     }
@@ -494,20 +482,23 @@ DWORD CDffFile::LoadFile(const char* filename)
             root = ReadChunk(&stream);
         }
         // Native does not recheck root after skipping the leading chunk.
-        if (root->type != 0x10)
+        if (root->type == 0x10)
+        {
+            if (!ReadChildren(root))
+                return 0;
+            if (extension && extension->length > 0)
+            {
+                CModelFileChunk* chunk = ReadChunk(&extension->stream);
+                if (chunk && chunk->type == 0x253f2ff)
+                    hasCollision = 1;
+                // The collision probe chunk is deliberately not deleted by native.
+            }
+        }
+        else
         {
             if (!error)
                 error = 44000;
             return 0;
-        }
-        if (!ReadChildren(root))
-            return 0;
-        if (extension && extension->length)
-        {
-            CModelFileChunk* chunk = ReadChunk(&extension->stream);
-            if (chunk && chunk->type == 0x253f2ff)
-                hasCollision = 1;
-            // The collision probe chunk is deliberately not deleted by native.
         }
     }
     return 1;
@@ -600,24 +591,11 @@ DWORD CDffFile::ReadFrames()
 // 0x000bb170
 CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)
 {
-    if (!input->length || input->ended)
+    if (!input->length)
         return 0;
-    CModelFileChunk* chunk = (CModelFileChunk*)::operator new(0x23);
-    if (chunk)
-    {
-        chunk->stream.data = 0;
-        chunk->stream.length = 0;
-        chunk->stream.position = 0;
-        chunk->stream.ended = 0;
-        chunk->stream.owned = 0;
-        chunk->stream.compressed = 0;
-        chunk->stream.scratchLength = 0;
-        chunk->stream.scratch = 0;
-        chunk->type = 0;
-        chunk->length = 0;
-        chunk->build = 0xffff;
-        chunk->version = 0x1803;
-    }
+    if (input->ended)
+        return 0;
+    CModelFileChunk* chunk = new CModelFileChunk;
     DWORD word = 0;
     input->Read(&word, 4);
     chunk->type = word;
@@ -630,19 +608,8 @@ CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)
     word = 0;
     input->Read(&word, 2);
     chunk->version = (WORD)word;
-    chunk->stream.length = chunk->length;
-    chunk->stream.data = input->data + input->position;
-    chunk->stream.position = 0;
-    chunk->stream.ended = 0;
-    chunk->stream.owned = 0;
-    DWORD next = input->position + chunk->length;
-    if (next < input->length)
-        input->position = next;
-    else
-    {
-        input->position = input->length;
-        input->ended = 1;
-    }
+    chunk->stream.SetBuffer(input->data + input->position, chunk->length);
+    input->Skip(chunk->length);
     return chunk;
 }
 
@@ -685,24 +652,11 @@ void CModelGeometry::SetError(DWORD value)
 // 0x000bc600
 CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
 {
-    if (!input->length || input->ended)
+    if (!input->length)
         return 0;
-    CModelFileChunk* chunk = (CModelFileChunk*)::operator new(0x23);
-    if (chunk)
-    {
-        chunk->stream.data = 0;
-        chunk->stream.length = 0;
-        chunk->stream.position = 0;
-        chunk->stream.ended = 0;
-        chunk->stream.owned = 0;
-        chunk->stream.compressed = 0;
-        chunk->stream.scratchLength = 0;
-        chunk->stream.scratch = 0;
-        chunk->type = 0;
-        chunk->length = 0;
-        chunk->build = 0xffff;
-        chunk->version = 0x1803;
-    }
+    if (input->ended)
+        return 0;
+    CModelFileChunk* chunk = new CModelFileChunk;
     DWORD word = 0;
     input->Read(&word, 4);
     chunk->type = word;
@@ -715,19 +669,8 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
     word = 0;
     input->Read(&word, 2);
     chunk->version = (WORD)word;
-    chunk->stream.length = chunk->length;
-    chunk->stream.data = input->data + input->position;
-    chunk->stream.position = 0;
-    chunk->stream.ended = 0;
-    chunk->stream.owned = 0;
-    DWORD next = input->position + chunk->length;
-    if (next < input->length)
-        input->position = next;
-    else
-    {
-        input->position = input->length;
-        input->ended = 1;
-    }
+    chunk->stream.SetBuffer(input->data + input->position, chunk->length);
+    input->Skip(chunk->length);
     return chunk;
 }
 
