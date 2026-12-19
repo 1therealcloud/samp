@@ -546,14 +546,6 @@ void* CPed::GetAimedPed()
     return *(void**)(ped + 0x79c);
 }
 
-// 0x00013580
-void* CPed::GetAccessory(int index)
-{
-    if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
-        return 0;
-    return m_accessoryObjects[index];
-}
-
 // 0x000ad4a0
 void CPed::ResetDamageEntity()
 {

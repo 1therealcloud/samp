@@ -335,35 +335,35 @@ void CPlayerPool::Native013840()
 // 0x00013a40
 CObject* CPlayerPool::FindAccessory(void* backend)
 {
-    CLocalPlayer* local = this->local;
-    CPed* ped = local ? local->GetPed() : 0;
-    if (ped)
-        for (int slot = 0; slot < 10; slot++)
-        {
-            if (!*(volatile BOOL*)&ped->m_accessoryOccupied[slot])
-                continue;
-            CEntity* object = (CEntity*)ped->m_accessoryObjects[slot];
-            if (object && object->m_pGameEntity == backend)
-                return *(volatile BOOL*)&ped->m_accessoryOccupied[slot] ? (CObject*)ped->m_accessoryObjects[slot] : 0;
-        }
-    int highest = largestId;
-    for (WORD player = 0; (int)player <= highest; ++player)
+    CPed* ped;
+    if (local)
     {
-        if (player >= 1004 || connected[player] != 1)
-            continue;
-        CPlayerInfo* entry = players[player];
-        CRemotePlayer* remote = entry ? entry->remote : 0;
-        // Native dereferences remote+4 even for inconsistent records.
-        ped = remote->GetPed();
-        if (!ped)
-            continue;
-        for (int slot = 0; slot < 10; slot++)
+        ped = local->GetPed();
+        if (ped)
         {
-            if (!*(volatile BOOL*)&ped->m_accessoryOccupied[slot])
-                continue;
-            CEntity* object = (CEntity*)ped->m_accessoryObjects[slot];
-            if (object && object->m_pGameEntity == backend)
-                return *(volatile BOOL*)&ped->m_accessoryOccupied[slot] ? (CObject*)ped->m_accessoryObjects[slot] : 0;
+            for (int i = 0; i < 10; i++)
+            {
+                CEntity* object = (CEntity*)ped->GetAccessory(i);
+                if (object && object->m_pGameEntity == backend)
+                    return (CObject*)ped->GetAccessory(i);
+            }
+        }
+    }
+    int largest = largestId;
+    for (WORD player = 0; player <= largest; player++)
+    {
+        if (TRUE == IsConnected(player))
+        {
+            ped = GetPlayer(player)->GetPed();
+            if (ped)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    CEntity* object = (CEntity*)ped->GetAccessory(i);
+                    if (object && object->m_pGameEntity == backend)
+                        return (CObject*)ped->GetAccessory(i);
+                }
+            }
         }
     }
     return 0;

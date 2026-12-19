@@ -345,7 +345,12 @@ public:
     // 0x000ad4a0
     void ResetDamageEntity();
     // 0x00013580
-    void* GetAccessory(int index);
+    void* GetAccessory(int index)
+    {
+        if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
+            return 0;
+        return m_accessoryObjects[index];
+    }
     // 0x000715d0
     PedAccessoryState* GetAccessoryInfo(int index);
     // 0x000ae680
