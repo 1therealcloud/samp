@@ -230,18 +230,6 @@ const Scripting::OpcodeInfo g_pedBehaviorObjectScalarCommand = {0x8d2, "if"};
 const Scripting::OpcodeInfo g_pedBehaviorObjectAnimationCommand = {0x75a, "issfii"};
 // 0x0011efb8
 const Scripting::OpcodeInfo g_pedBehaviorEffectCommand = {0x18c, "fffi"};
-// 0x0011f314
-const char g_pedParachuteOpen[10] = "PARA_OPEN";
-// 0x0011f308
-const char g_pedParachuteDecel[11] = "PARA_DECEL";
-// 0x0011f2ec
-const char g_pedParachuteFloat[11] = "PARA_FLOAT";
-// 0x0011f2d0
-const char g_pedParachuteSteerRight[12] = "PARA_STEERR";
-// 0x0011f2b4
-const char g_pedParachuteSteerLeft[12] = "PARA_STEERL";
-// 0x0011f294
-const char g_pedParachuteLandWater[16] = "PARA_LAND_WATER";
 // 0x0011f268
 const char g_pedParachuteOpenObject[12] = "PARA_OPEN_O";
 // 0x0011f2f8
@@ -1535,26 +1523,20 @@ void CPed::StartUrinating()
 // 0x000abeb0
 void CPed::PutIntoVehicle(int vehicle, int seat)
 {
-    if (!m_pGamePed || !GamePoolVehicleGetAt(vehicle) || !GamePoolPedGetAt(m_nHandle))
+    if (!m_pGamePed)
+        return;
+    if (!GamePoolVehicleGetAt(vehicle))
+        return;
+    if (!GamePoolPedGetAt(m_nHandle))
         return;
     if (GetCurrentWeapon() == 46)
         SetArmedWeapon(0, 0);
     BYTE* backend = (BYTE*)GamePoolVehicleGetAt(vehicle);
-    DWORD reject;
-    // clang-format off
-    __asm { fld dword ptr [g_objectScaleLowerBound]
-        mov eax,backend
-        fld dword ptr [eax+0x4c0]
-        fucompp
-        fnstsw ax
-        test ah,0x44
-        setnp al
-        movzx eax,al
-        mov reject,eax
-    }
-    // clang-format on
-    // GTA SA virtual address: excluded vehicle vtable0x00863c40.
-    if (reject || *(DWORD*)backend == 0x863c40) return;
+    if (*(float*)(backend + 0x4c0) == 0.0f)
+        return;
+    // GTA SA virtual address: excluded vehicle vtable 0x00863c40.
+    if (*(DWORD*)backend == 0x863c40)
+        return;
     if ((GameGetVehicleSubtype(backend) == 1 || GameGetVehicleSubtype(backend) == 2) && seat > (int)*(backend + 0x488))
         return;
     if (seat == 0)
@@ -1565,53 +1547,60 @@ void CPed::PutIntoVehicle(int vehicle, int seat)
         Scripting::ProcessCommand(&g_pedWarpDriverCommand, m_nHandle, vehicle);
     }
     else
-        Scripting::ProcessCommand(&g_pedWarpPassengerCommand, m_nHandle, vehicle, (DWORD)seat - 1u);
-    void* ped = m_pGamePed;
-    if (ped == GameFindLocalPed() && (*(DWORD*)((BYTE*)ped + 0x46c) & 0x100))
+    {
+        seat--;
+        Scripting::ProcessCommand(&g_pedWarpPassengerCommand, m_nHandle, vehicle, seat);
+    }
+    if (m_pGamePed == GameFindLocalPed() && (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100))
         g_pGame->m_pCamera->Restore();
     if (g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        CVehiclePool* pool = *(CVehiclePool**)(pools + 0xc);
+        CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
         WORD id = pool->Find(backend);
         if (id == 0xffff || id > 2000)
             return;
-        CVehicle* wrapper = pool->Get(id);
-        if (wrapper && wrapper->IsTrainPart() && m_pGamePed == GameFindLocalPed())
-            Scripting::ProcessCommand(&g_pedTrainCameraCommand, wrapper->m_nHandle, 3, 2);
+        CVehicle* train = pool->Get(id);
+        if (train && train->IsTrainPart() && m_pGamePed == GameFindLocalPed())
+            Scripting::ProcessCommand(&g_pedTrainCameraCommand, train->m_nHandle, 3, 2);
     }
 }
 
 // 0x000ad8a0
 BOOL CPed::ApplyStuff()
 {
-    if (!m_stuffType || !m_pGamePed || !CEntity::DoesExist())
+    if (!m_stuffType)
         return FALSE;
-    KeyPad* keys = m_nPlayerNumber ? KeyStuff::GetPlayerKeys(m_nPlayerNumber) : KeyStuff::GetInternalKeys();
+    if (!m_pGamePed)
+        return FALSE;
+    if (!CEntity::DoesExist())
+        return FALSE;
+    KeyPad* keys;
+    if (!m_nPlayerNumber)
+        keys = KeyStuff::GetInternalKeys();
+    else
+        keys = KeyStuff::GetPlayerKeys(m_nPlayerNumber);
     SetArmedWeapon(0, 0);
-    if (m_nPlayerNumber || PerformingCustomAnimation() || !keys->keys1[17])
-        return FALSE;
-    DWORD type = m_stuffType;
-    if (type == 4)
+    if (!m_nPlayerNumber && !PerformingCustomAnimation() && keys->keys1[17])
     {
-        ApplyAnimation(g_pedSmokeAnimation, g_pedSmokeLibrary, 700.0f, 0, 0, 0, 0, 2750);
-        return TRUE;
-    }
-    if (type == 1 || type == 2 || type == 3)
-    {
-        if (GetModelTable28() == 5 || GetModelTable28() == 22)
-            ApplyAnimation(g_pedDrinkAnimationF, g_pedDrinkLibrary, 4.0f, 0, 0, 0, 0, -1);
-        else
-            ApplyAnimation(g_pedDrinkAnimationM, g_pedDrinkLibrary, 4.0f, 0, 0, 0, 0, -1);
-        // Native reload after ApplyAnimation, modular add followed by signed upper bound.
-        if (m_stuffType != 3)
+        if (m_stuffType == 1 || m_stuffType == 2 || m_stuffType == 3)
         {
-            DWORD level = m_drunkLevel + 1250u;
-            m_drunkLevel = level;
-            if ((int)level > 50000)
-                m_drunkLevel = 50000;
+            if (GetModelTable28() == 5 || GetModelTable28() == 22)
+                ApplyAnimation(g_pedDrinkAnimationF, g_pedDrinkLibrary, 4.0f, 0, 0, 0, 0, -1);
+            else
+                ApplyAnimation(g_pedDrinkAnimationM, g_pedDrinkLibrary, 4.0f, 0, 0, 0, 0, -1);
+            if (m_stuffType != 3)
+            {
+                m_drunkLevel += 1250;
+                if ((int)m_drunkLevel > 50000)
+                    m_drunkLevel = 50000;
+            }
+            return TRUE;
         }
-        return TRUE;
+        else if (m_stuffType == 4)
+        {
+            ApplyAnimation(g_pedSmokeAnimation, g_pedSmokeLibrary, 700.0f, 0, 0, 0, 0, 2750);
+            return TRUE;
+        }
     }
     return FALSE;
 }
@@ -2602,7 +2591,7 @@ void CPed::ProcessParachuteEvent(const char* name)
     Scripting::ProcessCommand(&g_pedGetCurrentWeaponCommand, m_nHandle, &weapon);
     if ((BYTE)weapon != 46)
         return;
-    if (!strcmp(name, g_pedParachuteOpen))
+    if (!strcmp(name, "PARA_OPEN"))
     {
         if (!OpenParachute())
             return;
@@ -2610,50 +2599,38 @@ void CPed::ProcessParachuteEvent(const char* name)
         GetMatrix(&matrix);
         if (!GameFindLocalPed())
             return;
-        const float* local = (const float*)(*(BYTE**)((BYTE*)GameFindLocalPed() + 0x14) + 0x30);
-        const float* position = (const float*)&matrix.position;
-        double effectX, effectY, effectZ;
-        // clang-format off
-        __asm {
-            mov eax,position
-            mov edx,local
-            fld dword ptr [eax]
-            fsub dword ptr [edx]
-            fmul g_objectMutationStep
-            fadd dword ptr [edx]
-            fld dword ptr [eax+4]
-            fsub dword ptr [edx+4]
-            fmul g_objectMutationStep
-            fadd dword ptr [edx+4]
-            fld dword ptr [eax+8]
-            fsub dword ptr [edx+8]
-            fmul g_objectMutationStep
-            fadd dword ptr [edx+8]
-            fstp effectZ
-            fstp effectY
-            fstp effectX
-        }
-        // clang-format on
-        Scripting::ProcessCommand(&g_pedBehaviorEffectCommand, effectX, effectY, effectZ, 1039);
+        CMatrix* local = *(CMatrix**)((BYTE*)GameFindLocalPed() + 0x14);
+        float x = (matrix.position.x - local->position.x) * g_objectMutationStep + local->position.x;
+        float y = (matrix.position.y - local->position.y) * g_objectMutationStep + local->position.y;
+        float z = (matrix.position.z - local->position.z) * g_objectMutationStep + local->position.z;
+        Scripting::ProcessCommand(&g_pedBehaviorEffectCommand, (double)x, (double)y, (double)z, 1039);
         return;
     }
-    const char* animation = 0;
-    int loop = 1;
-    if (!strcmp(name, g_pedParachuteDecel))
-        animation = g_pedParachuteDecelObject;
-    else if (!strcmp(name, g_pedParachuteFloat))
-        animation = g_pedParachuteFloatObject;
-    else if (!strcmp(name, g_pedParachuteSteerRight))
-        animation = g_pedParachuteSteerRightObject;
-    else if (!strcmp(name, g_pedParachuteSteerLeft))
-        animation = g_pedParachuteSteerLeftObject;
-    else if (!strcmp(name, g_pedParachuteLandWater))
+    if (!strcmp(name, "PARA_DECEL"))
     {
-        animation = g_pedParachuteLandWaterObject;
-        loop = 0;
+        if (OpenParachute())
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteDecelObject, g_gameParachuteLibrary, 1.0, 1, 1);
     }
-    if (animation && OpenParachute())
-        Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, animation, g_gameParachuteLibrary, g_pedParachuteOne, loop, 1);
+    else if (!strcmp(name, "PARA_FLOAT"))
+    {
+        if (OpenParachute())
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteFloatObject, g_gameParachuteLibrary, 1.0, 1, 1);
+    }
+    else if (!strcmp(name, "PARA_STEERR"))
+    {
+        if (OpenParachute())
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteSteerRightObject, g_gameParachuteLibrary, 1.0, 1, 1);
+    }
+    else if (!strcmp(name, "PARA_STEERL"))
+    {
+        if (OpenParachute())
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteSteerLeftObject, g_gameParachuteLibrary, 1.0, 1, 1);
+    }
+    else if (!strcmp(name, "PARA_LAND_WATER"))
+    {
+        if (OpenParachute())
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteLandWaterObject, g_gameParachuteLibrary, 1.0, 0, 1);
+    }
 }
 
 // 0x000afcb0
@@ -2723,46 +2700,50 @@ void CPed::GiveStuff(int type)
         DropStuff();
     CMatrix matrix;
     GetMatrix(&matrix);
-    int model;
-    double x, y, z;
     if (type == 4)
     {
-        model = 1485;
-        x = g_pedParachuteZero;
-        y = g_pedParachuteZero;
-        z = g_pedParachuteZero;
+        Scripting::ProcessCommand(&g_pedBehaviorCreateObjectCommand, 1485, (double)matrix.position.x, (double)matrix.position.y, (double)matrix.position.z, &m_stuffObject);
+        if (!GamePoolObjectGetAt(m_stuffObject))
+        {
+            m_stuffObject = 0;
+            return;
+        }
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        m_stuffType = 4;
     }
     else if (type == 1)
     {
-        model = 1543;
-        x = g_pedStuffOffset1X;
-        y = g_pedStuffOffset1Y;
-        z = g_pedStuffOffset1Z;
+        Scripting::ProcessCommand(&g_pedBehaviorCreateObjectCommand, 1543, (double)matrix.position.x, (double)matrix.position.y, (double)matrix.position.z, &m_stuffObject);
+        if (!GamePoolObjectGetAt(m_stuffObject))
+        {
+            m_stuffObject = 0;
+            return;
+        }
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset1X, g_pedStuffOffset1Y, g_pedStuffOffset1Z, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        m_stuffType = 1;
     }
     else if (type == 2)
     {
-        model = 1486;
-        x = g_pedStuffOffset1X;
-        y = g_pedStuffOffset1Y;
-        z = g_pedStuffOffset2Z;
+        Scripting::ProcessCommand(&g_pedBehaviorCreateObjectCommand, 1486, (double)matrix.position.x, (double)matrix.position.y, (double)matrix.position.z, &m_stuffObject);
+        if (!GamePoolObjectGetAt(m_stuffObject))
+        {
+            m_stuffObject = 0;
+            return;
+        }
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset1X, g_pedStuffOffset1Y, g_pedStuffOffset2Z, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        m_stuffType = 2;
     }
     else if (type == 3)
     {
-        model = 1546;
-        x = g_pedStuffOffset3X;
-        y = g_pedStuffOffset3Y;
-        z = g_pedStuffOffset3Z;
+        Scripting::ProcessCommand(&g_pedBehaviorCreateObjectCommand, 1546, (double)matrix.position.x, (double)matrix.position.y, (double)matrix.position.z, &m_stuffObject);
+        if (!GamePoolObjectGetAt(m_stuffObject))
+        {
+            m_stuffObject = 0;
+            return;
+        }
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset3X, g_pedStuffOffset3Y, g_pedStuffOffset3Z, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        m_stuffType = 3;
     }
-    else
-        return;
-    Scripting::ProcessCommand(&g_pedBehaviorCreateObjectCommand, model, (double)matrix.position.x, (double)matrix.position.y, (double)matrix.position.z, &m_stuffObject);
-    if (!GamePoolObjectGetAt(m_stuffObject))
-    {
-        m_stuffObject = 0;
-        return;
-    }
-    Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, x, y, z, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
-    m_stuffType = type;
 }
 
 // Raw quaternion DWORDs from the native animation-frame tables.
