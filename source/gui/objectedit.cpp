@@ -339,25 +339,15 @@ CObjectEdit::CObjectEdit(IDirect3DDevice9* value)
 // 0x000716c0
 float CObjectEdit::WorldToScreen(const CVector* position, float* screen)
 {
-    CVector point;
-    memcpy(&point, position, 12);
+    CVector point = *position;
     D3DVIEWPORT9 viewport;
     device->GetViewport(&viewport);
     D3DXMATRIX identity;
     D3DXMatrixIdentity(&identity);
     D3DXVECTOR3 projected;
     D3DXVec3Project(&projected, (const D3DXVECTOR3*)&point, &viewport, (const D3DXMATRIX*)&g_deviceProjectionMatrix, (const D3DXMATRIX*)&g_deviceViewMatrix, &identity);
-    const float* projectedData = (const float*)&projected;
-    // clang-format off
-    __asm {
-        mov eax,screen
-        mov ecx,projectedData
-        fld dword ptr [ecx]
-        fstp dword ptr [eax]
-        mov edx,[ecx+4]
-        mov [eax+4],edx
-    }
-    // clang-format on
+    screen[0] = projected.x;
+    screen[1] = projected.y;
     return projected.z;
 }
 
@@ -369,61 +359,45 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
     line->SetAntialias(TRUE);
     CVector delta, point;
     D3DXVECTOR2 vertices[2];
-    float negativeSize;
-    for (int axis = 0; axis < 3; ++axis)
-    {
-        delta.x = 0;
-        delta.y = 0;
-        delta.z = 0;
-        memcpy((float*)&delta + axis, &axisSize, 4);
-        GameTransformPoint(&point, matrix, &delta);
-        const CVector* position = &point;
-        float* screen = (float*)&vertices[0];
-        BYTE visible;
-        // clang-format off
-        __asm {
-            push screen
-            push position
-            mov ecx,this
-            call CObjectEdit::WorldToScreen
-            fcomp g_quaternionMatrixOne
-            fnstsw ax
-            test ah,41h
-            setnz visible
-        }
-        // clang-format on
-        // Native permits unordered depth here and rejects only depth>1.
-        if (!visible) return 0;
-        if (axis == 0)
-        {
-            // clang-format off
-            __asm {
-                fld axisSize
-                fchs
-                fstp negativeSize
-            }
-            // clang-format on
-        }
-        memcpy((float*)&delta + axis, &negativeSize, 4);
-        GameTransformPoint(&point, matrix, &delta);
-        screen = (float*)&vertices[1];
-        // clang-format off
-        __asm {
-            push screen
-            push position
-            mov ecx,this
-            call CObjectEdit::WorldToScreen
-            fcomp g_quaternionMatrixOne
-            fnstsw ax
-            test ah,41h
-            setnz visible
-        }
-        // clang-format on
-        if (!visible) return 0;
-        line->Begin();
-        line->Draw(vertices, 2, 0xffcc9999);
-        line->End();
-    }
+    delta.x = axisSize;
+    delta.y = 0;
+    delta.z = 0;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+        return 0;
+    delta.x = -axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+        return 0;
+    line->Begin();
+    line->Draw(vertices, 2, 0xffcc9999);
+    line->End();
+    delta.x = 0;
+    delta.y = axisSize;
+    delta.z = 0;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+        return 0;
+    delta.y = -axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+        return 0;
+    line->Begin();
+    line->Draw(vertices, 2, 0xffcc9999);
+    line->End();
+    delta.x = 0;
+    delta.y = 0;
+    delta.z = axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+        return 0;
+    delta.z = -axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+        return 0;
+    line->Begin();
+    line->Draw(vertices, 2, 0xffcc9999);
+    line->End();
     return 1;
 }
 
