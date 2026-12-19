@@ -1334,13 +1334,14 @@ DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD length, void* arg2)
 }
 
 // 0x000a5c90
-DWORD __cdecl GameDataReadHook(void* arg0, DWORD length, void* arg2)
+DWORD __cdecl GameDataReadHook(void* arg0, DWORD dataLength, void* arg2)
 {
+    DWORD result = 0;
     if (g_gameCustomStreamRead)
     {
-        g_gameStreamBuffer = calloc(1, length);
-        GameReadStream(arg0, g_gameStreamBuffer, length);
-        GameParseStreamData(g_gameStreamBuffer, length, arg2);
+        g_gameStreamBuffer = calloc(1, dataLength);
+        GameReadStream(arg0, g_gameStreamBuffer, dataLength);
+        GameParseStreamData(g_gameStreamBuffer, dataLength, arg2);
         if (g_gameStreamBuffer)
         {
             free(g_gameStreamBuffer);
@@ -1348,7 +1349,20 @@ DWORD __cdecl GameDataReadHook(void* arg0, DWORD length, void* arg2)
         }
         return (DWORD)arg0;
     }
-    return ((DWORD(__cdecl*)(void*, DWORD, void*))0x6f9fd0)(arg0, length, arg2);
+    // clang-format off
+    __asm {
+        push arg2
+        push dataLength
+        push arg0
+        mov eax, 0x6f9fd0
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1a40

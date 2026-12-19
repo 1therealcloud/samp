@@ -1550,12 +1550,34 @@ BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
     void* clump = *(void**)((BYTE*)entity + 0x18);
     if (!clump)
         return FALSE;
-    // GTA SA virtual addresses; select index backend before the first callback.
-    DWORD indexTarget = g_gameVersion == 1 ? 0x7c51a0 : 0x7c51e0;
-    void* hierarchy = ((void*(__cdecl*)(void*))0x734a40)(clump);
-    DWORD index = ((DWORD(__cdecl*)(void*, int))indexTarget)(hierarchy, bone);
-    DWORD matrices = *(DWORD*)((BYTE*)hierarchy + 8);
-    memcpy(out, (void*)(matrices + (index << 6)), 64);
+    DWORD getter = 0x734a40;
+    BYTE* hierarchy = 0;
+    // GTA SA virtual addresses
+    DWORD indexTarget = 0x7c51a0;
+    if (g_gameVersion != 1)
+        indexTarget = 0x7c51e0;
+    DWORD index;
+    DWORD matrices;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx, getter
+        call edx
+        pop edx
+        mov hierarchy, eax
+        push bone
+        push hierarchy
+        mov edx, indexTarget
+        call edx
+        pop edx
+        pop edx
+        mov index, eax
+        mov eax, hierarchy
+        mov edx, [eax + 8]
+        mov matrices, edx
+    }
+    // clang-format on
+    memcpy(out, (BYTE*)matrices + index * 64, 64);
     return TRUE;
 }
 
