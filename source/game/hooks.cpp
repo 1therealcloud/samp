@@ -4763,10 +4763,16 @@ void GameRunPedControlBackend()
     }
 }
 
-// extracted readable body
-// inline
-void GameProcessPedControlBody()
+// Raw entry: ECX=GTA ped; original preserves all PUSHAD registers and returns.
+// 0x000a26d0
+__declspec(naked) void GameHook_000a26d0()
 {
+    // clang-format off
+    __asm {
+        mov g_hookCameraPed,ecx
+        pushad
+    }
+    // clang-format on
     g_hookCollisionPed = g_hookCameraPed;
     g_hookSavedPlayer = *g_clientCrashPedContext;
     g_hookPlayerIndex = GameFindPlayerPedIndex((void*)g_hookCameraPed);
@@ -4789,8 +4795,7 @@ void GameProcessPedControlBody()
         *g_clientCrashPedContext = g_hookPlayerIndex;
         g_hookPedControlField540 = *(DWORD*)(g_hookCollisionPed + 0x540);
         UnFuck((void*)0x5e92f4, 5);
-        *(DWORD*)0x5e92f4 = 0x90909090;
-        *(BYTE*)0x5e92f8 = 0x90;
+        memset((void*)0x5e92f4, 0x90, 5);
         GameRunPedControlBackend();
         memcpy((void*)0x5e92f4, g_hookPedRemoteRestore, 5);
         AimStuff::ApplyLocalSkills();
@@ -4806,9 +4811,8 @@ void GameProcessPedControlBody()
         if (g_pNetGame && *(DWORD*)(*(BYTE**)(*(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8) + 0x1e) + 0xf4))
         {
             BYTE* settings = *(BYTE**)((BYTE*)g_pNetGame + 0x3d5);
-            float positiveX = *(float*)(settings + 5), negativeX = *(float*)(settings + 9);
-            float positiveY = *(float*)(settings + 0xd), negativeY = *(float*)(settings + 0x11);
-            if (g_pGame->GetPlayerPed()->HasExceededWorldBoundries(positiveX, negativeX, positiveY, negativeY) && !g_pGame->GetCurrentInterior() &&
+            if (g_pGame->GetPlayerPed()->HasExceededWorldBoundries(*(float*)(settings + 5), *(float*)(settings + 9), *(float*)(settings + 0xd),
+                                                                   *(float*)(settings + 0x11)) && !g_pGame->GetCurrentInterior() &&
                 !(*(DWORD*)(g_hookCollisionPed + 0x46c) & 0x100) && (*(DWORD*)(g_hookCollisionPed + 0x46c) & 3))
             {
                 g_hookVehicleKeys = (DWORD)KeyStuff::GetInternalKeys();
@@ -4839,20 +4843,18 @@ void GameProcessPedControlBody()
         }
         memcpy((void*)0x6884c4, g_hookPedRestoreA, 6);
         memcpy((void*)0x688200, g_hookPedRestoreB, 6);
-        ((void(__fastcall*)(void*, void*))0x60ea90)((void*)g_hookCameraPed, 0);
+        // clang-format off
+        __asm {
+            mov ecx, g_hookCameraPed
+            mov edx, 0x60ea90
+            call edx
+        }
+        // clang-format on
         memset((void*)0x6884c4, 0x90, 6);
         memset((void*)0x688200, 0x90, 6);
     }
-}
-// Raw entry: ECX=GTA ped; original preserves all PUSHAD registers and returns.
-// 0x000a26d0
-__declspec(naked) void GameHook_000a26d0()
-{
     // clang-format off
     __asm {
-        mov g_hookCameraPed,ecx
-        pushad
-        call GameProcessPedControlBody
         popad
         ret
     }
