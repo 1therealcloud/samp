@@ -122,11 +122,13 @@ void CTextDraw::Native0B2C90()
     else
         GameDrawTextDrawTexture(g_textDrawTextures[data.format.textureSlot], &rect, &data.format.letterColor);
     int left = (int)rect.left;
+    float width = scaleX * data.format.lineWidth;
     data.selectableRect.left = left;
-    data.selectableRect.right = (int)(scaleX * data.format.lineWidth + left);
+    data.selectableRect.right = (int)(width + left);
     int top = (int)rect.top;
+    float height = scaleY * data.format.lineHeight;
     data.selectableRect.top = top;
-    data.selectableRect.bottom = (int)(scaleY * data.format.lineHeight + top);
+    data.selectableRect.bottom = (int)(height + top);
     data.hasSelectableRect = 1;
 }
 
@@ -339,15 +341,15 @@ void CTextDraw::LoadTexture()
     strcpy(texture, colon + 1);
     if (data.format.textureSlot == -1)
         return;
-    if (!memcmp(dictionary, "hud", 4))
+    if (!strcmp(dictionary, "hud"))
         strcpy(selected, "hud");
-    else if (!memcmp(dictionary, "samaps", 7))
+    else if (!strcmp(dictionary, "samaps"))
     {
         strcpy(selected, "samaps");
         if (!GameLoadTextureDictionary(selected, "samaps", 1))
             return;
     }
-    else if (!memcmp(dictionary, "vehicleprev", 12))
+    else if (!strcmp(dictionary, "vehicleprev"))
     {
         strcpy(selected, "vehicleprev");
         if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
