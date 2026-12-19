@@ -4829,78 +4829,41 @@ __declspec(naked) void GameHook_000a35e0()
         mov g_hookAnimationReturn,eax
         mov eax,[ebp+4]
         mov g_hookControlVehicle,eax
-        mov g_hookExitTaskArgument,0xffffffff
-        cmp g_hookIgnoreNextExit,0
-        jne clear_ignore
-        cmp g_hookAnimationReturn,0x5704a1
-        je notify
-        cmp g_hookAnimationReturn,0x5703fc
-        jne clear_ignore
-    notify:
-        cmp g_pNetGame,0
-        je done
-        call GameFindLocalPed
-        mov eax,[eax+0x58c]
-        cmp eax,g_hookControlVehicle
-        jne done
-        mov ecx,g_pNetGame
-        call CNetGame::GetVehiclePool
-        mov g_hookEventVehiclePool,eax
-        call GameFindLocalPed
-        mov ecx,[eax+0x58c]
-        push ecx
-        mov ecx,g_hookEventVehiclePool
-        call CVehiclePool::Find
-        mov g_hookEventVehicleId,ax
-        movzx edx,g_hookEventVehicleId
-        cmp edx,0xffff
-        je done
-        mov ax,g_hookEventVehicleId
-        push eax
-        mov ecx,g_hookEventVehiclePool
-        call CVehiclePool::Get
-        mov g_hookExitVehicle,eax
-        mov ecx,g_pNetGame
-        call CNetGame::GetPlayerPool
-        mov ecx,eax
-        call CPlayerPool::GetLocalPlayer
-        mov g_hookEventLocalPlayer,eax
-        cmp g_hookExitVehicle,0
-        je done
-        cmp g_hookEventLocalPlayer,0
-        je done
-        mov ecx,g_hookExitVehicle
-        call CVehicle::IsTrainPart
-        test eax,eax
-        je send_exit
-        mov g_hookExitTaskArgument,1
-        push offset g_hookExitMatrix
-        mov ecx,g_hookExitVehicle
-        call CEntity::GetMatrix
-        mov ecx,dword ptr [g_hookExitMatrix+0x38]
-        push ecx
-        fld dword ptr [g_hookExitMatrix+0x34]
-        fadd g_hookTrainExitOffset
-        push ecx
-        fstp dword ptr [esp]
-        fld dword ptr [g_hookExitMatrix+0x30]
-        fadd g_hookTrainExitOffset
-        push ecx
-        fstp dword ptr [esp]
-        mov ecx,g_hookEventLocalPlayer
-        call CLocalPlayer::GetPed
-        mov ecx,eax
-        call CPed::WarpFromVehicle
-        jmp done
-    send_exit:
-        mov dx,g_hookEventVehicleId
-        push edx
-        mov ecx,g_hookEventLocalPlayer
-        call CLocalPlayer::ExitVehicle
-        jmp done
-    clear_ignore:
-        mov g_hookIgnoreNextExit,0
-    done:
+    }
+    // clang-format on
+    g_hookExitTaskArgument = 0xffffffff;
+    if (!g_hookIgnoreNextExit && (g_hookAnimationReturn == 0x5704a1 || g_hookAnimationReturn == 0x5703fc))
+    {
+        if (g_pNetGame && *(DWORD*)((BYTE*)GameFindLocalPed() + 0x58c) == g_hookControlVehicle)
+        {
+            g_hookEventVehiclePool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+            g_hookEventVehicleId = g_hookEventVehiclePool->Find(*(void**)((BYTE*)GameFindLocalPed() + 0x58c));
+            if (g_hookEventVehicleId != 0xffff)
+            {
+                g_hookExitVehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
+                g_hookEventLocalPlayer = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+                if (g_hookExitVehicle && g_hookEventLocalPlayer)
+                {
+                    if (g_hookExitVehicle->IsTrainPart())
+                    {
+                        g_hookExitTaskArgument = 1;
+                        g_hookExitVehicle->GetMatrix(&g_hookExitMatrix);
+                        g_hookEventLocalPlayer->GetPed()->WarpFromVehicle(g_hookExitMatrix.position.x + g_hookTrainExitOffset, g_hookExitMatrix.position.y + g_hookTrainExitOffset, g_hookExitMatrix.position.z);
+                    }
+                    else
+                    {
+                        g_hookEventLocalPlayer->ExitVehicle(g_hookEventVehicleId);
+                    }
+                }
+            }
+        }
+    }
+    else
+    {
+        g_hookIgnoreNextExit = 0;
+    }
+    // clang-format off
+    __asm {
         push g_hookExitTaskArgument
         push 0x841618
         mov ecx,g_hookExitTask

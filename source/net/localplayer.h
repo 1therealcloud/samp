@@ -373,7 +373,7 @@ public:
     // 0x000068d0
     void SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD bodyPart);
     // 0x00005a40
-    void ExitVehicle(int vehicle);
+    void ExitVehicle(WORD vehicle);
     // Network/pool dependency used only when Move finds a player pool.
     // 0x00003650
     void ProcessSurfing();

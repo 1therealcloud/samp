@@ -1096,20 +1096,20 @@ void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
 }
 
 // 0x00005a40
-void CLocalPlayer::ExitVehicle(int vehicle)
+void CLocalPlayer::ExitVehicle(WORD vehicle)
 {
     RakNet::BitStream stream;
     CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
-    CVehicle* object = vehicles->Get((WORD)vehicle);
+    CVehicle* object = vehicles->Get(vehicle);
     if (object)
     {
         if (!GetPed()->IsPassenger())
-            m_state.lastVehicle = (WORD)vehicle;
+            m_state.lastVehicle = vehicle;
         if (object->IsTrainPart())
             g_pGame->m_pCamera->Restore();
         if (!object->IsRC())
         {
-            stream.Write((WORD)vehicle);
+            stream.Write(vehicle);
             ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localExitVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
     }
