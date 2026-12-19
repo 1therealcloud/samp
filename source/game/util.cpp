@@ -170,7 +170,6 @@ void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delt
     out->z = ((matrix->at.z * delta->z + matrix->up.z * delta->y) + matrix->right.z * delta->x) + matrix->position.z;
 }
 
-// Returns the extended-precision result in x87 ST0.
 // 0x000b44b0
 float FloatOffset(float first, float second)
 {
@@ -495,7 +494,6 @@ __declspec(naked) void GameInvertRwMatrix(CMatrix* out, const CMatrix* matrix)
     // clang-format on
 }
 
-// Returns the extended-precision result in x87 ST0.
 // 0x000b54b0
 float GameHeadingToRadians(float heading)
 {
@@ -1731,45 +1729,17 @@ void GameScaleVector(CVector* out, const CVector* vector, float scale)
     out->z = scale * vector->z;
 }
 
-// Native inclusive0..360 gate accepts NaN; preserves branch arithmetic.
 // 0x000b5520
-__declspec(naked) float GameHeadingToRadiansBounded(float heading)
+float GameHeadingToRadiansBounded(float heading)
 {
-    // clang-format off
-    __asm {
-        fld dword ptr [esp + 4]
-        fcomp g_anglePeriod
-        fnstsw ax
-        test ah, 0x41
-        je math_b558b
-        fld dword ptr [esp + 4]
-        fcomp g_objectScaleLowerBound
-        fnstsw ax
-        test ah, 5
-        jnp math_b558b
-        fld dword ptr [esp + 4]
-        fcomp g_angleUpperBound
-        fld dword ptr [esp + 4]
-        fnstsw ax
-        test ah, 0x41
-        jne math_b5578
-        fsub g_angleUpperBound
-        fmul g_headingPi
-        fmul g_headingInverseHalfTurn
-        fsubr g_headingPi
-        fchs
-        fmul g_entityEulerSign
-        ret
-    math_b5578:
-        fmul g_headingPi
-        fmul g_headingInverseHalfTurn
-        fmul g_entityEulerSign
-        ret
-    math_b558b:
-        fld g_objectScaleLowerBound
-        ret
-    }
-    // clang-format on
+    if (heading > 360.0f || heading < 0.0f)
+        return 0.0f;
+    float radians;
+    if (heading > 180.0f)
+        radians = -(3.1415927f - (((heading - 180.0f) * 3.1415927f) / 180.0f));
+    else
+        radians = (heading * 3.1415927f) / 180.0f;
+    return radians * g_entityEulerSign;
 }
 
 // 0x000b38d0
