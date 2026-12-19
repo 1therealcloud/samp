@@ -962,14 +962,18 @@ void GameRegisterCustomCollisionPlugin()
 // 0x0000b9c0
 DWORD CCustomModels::SanitizeCacheHost(char* output, DWORD capacity, const char* host)
 {
-    DWORD length = (DWORD)strlen(host), written = 0;
-    for (DWORD i = 0; i < length && capacity; ++i)
+    DWORD length = strlen(host);
+    DWORD i = 0, written = 0;
+    for (; i != length; i++)
     {
+        if (!capacity)
+            break;
         char c = host[i];
         if (c == '.' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'))
         {
-            output[written++] = c;
-            --capacity;
+            output[written] = c;
+            capacity--;
+            written++;
         }
     }
     output[written] = 0;
