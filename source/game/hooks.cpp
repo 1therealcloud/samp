@@ -3204,8 +3204,8 @@ __declspec(naked) void GameHook_000a56b0()
         jne hook_a56b0_a57ab
         mov edx, dword ptr [ecx + 0x3de]
         mov ecx, dword ptr [edx + 0x14]
-        push g_hookCollisionSecond
-        push g_hookCollisionFirst
+        push offset g_hookCollisionSecond
+        push offset g_hookCollisionFirst
         call CObjectPool::TestCollisionShapes
         test al, al
         je hook_a56b0_a57a6
@@ -3220,8 +3220,8 @@ __declspec(naked) void GameHook_000a56b0()
         je hook_a56b0_a57da
         test al, al
         jne hook_a56b0_a57da
-        push g_hookCollisionSecond
-        push g_hookCollisionFirst
+        push offset g_hookCollisionSecond
+        push offset g_hookCollisionFirst
         call CObjectPool::TestCollisionShapes
         test al, al
         je hook_a56b0_a57d5
@@ -3241,8 +3241,8 @@ __declspec(naked) void GameHook_000a56b0()
         jne hook_a56b0_a581d
         mov eax, dword ptr [ecx + 0x3de]
         mov ecx, dword ptr [eax + 0xc]
-        push g_hookCollisionSecond
-        push g_hookCollisionFirst
+        push offset g_hookCollisionSecond
+        push offset g_hookCollisionFirst
         call CVehiclePool::TestCollisionShapes
         test al, al
         je hook_a56b0_a5818
