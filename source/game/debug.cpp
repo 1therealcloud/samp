@@ -198,8 +198,9 @@ void GameDrawDebugEntities()
         g_debugSelectedVehicle->SetSpeed(speed);
         CMatrix matrix;
         g_debugSelectedVehicle->GetMatrix(&matrix);
-        CVector position = {5, 5, 500};
-        memcpy(&matrix.position, &position, 12);
+        matrix.position.x = 5.0f;
+        matrix.position.y = 5.0f;
+        matrix.position.z = 500.0f;
         g_debugSelectedVehicle->SetMatrix(matrix);
         preview = g_debugSelectedVehicle;
     }
@@ -293,32 +294,25 @@ void GameDebugOpenHeightmap()
 // 0x0009dcd0
 void GameDebugWriteHeightmap()
 {
-    DWORD firstX;
-    memcpy(&firstX, &g_debugHeightmapStartX, 4);
+    float firstX = g_debugHeightmapStartX;
     if (!g_debugHeightmapFile)
         return;
     CVector start;
-    memcpy(&start.y, &g_debugHeightmapStartY, 4);
+    start.y = g_debugHeightmapStartY;
     start.z = 530.0f;
     for (int row = 0; row < 200; ++row)
     {
-        // clang-format off
-        __asm {
-            fld dword ptr firstX
-            fstp dword ptr start
-        }
-        // clang-format on
+        start.x = firstX;
         for (int column = 0; column < 200; ++column)
         {
             CVector end;
             end.x = start.x;
-            memcpy(&end.y, &start.y, 4);
+            end.y = start.y;
             end.z = -100.0f;
             BYTE collision[52];
             void* entity;
             GameProcessLineOfSightRaw(&start, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
-            DWORD height;
-            memcpy(&height, collision + 8, 4);
+            float height = *(float*)(collision + 8);
             fwrite(&height, 1, 4, g_debugHeightmapFile);
             start.x += 1.0f;
         }
@@ -438,23 +432,13 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 // 0x0009dba0
 void GameDebugSelectHeightmapBlock(int index)
 {
-    int row = index > 29 ? index / 30 : 0;
-    int column = (int)((DWORD)index - (DWORD)row * 30);
-    int rawX = (int)((DWORD)column * 200), rawY = (int)((DWORD)row * 200);
-    double displayY;
-    // clang-format off
-    // Native prints Y before a float reload, but X after its float spill.
-    __asm {
-        fild rawX
-        fsub g_hookCollisionBoundHigh
-        fstp g_debugHeightmapStartX
-        fild rawY
-        fsubr g_hookCollisionBoundHigh
-        fst g_debugHeightmapStartY
-        fstp displayY
-    }
-    // clang-format on
-    g_pChat->AddDebugMessage(g_debugHeightmapBlockFormat, index, row, column, (double)g_debugHeightmapStartX, displayY);
+    int row = 0;
+    if (index > 29)
+        row = index / 30;
+    int column = index - row * 30;
+    g_debugHeightmapStartX = (float)(column * 200) - g_hookCollisionBoundHigh;
+    g_debugHeightmapStartY = g_hookCollisionBoundHigh - (float)(row * 200);
+    g_pChat->AddDebugMessage(g_debugHeightmapBlockFormat, index, row, column, g_debugHeightmapStartX, g_debugHeightmapStartY);
 }
 
 // 0x0009dc30
@@ -536,10 +520,19 @@ void GameDebugExportWorldPlacements()
 // 0x000b5610
 void GameDebugBindRasterResult()
 {
-    void* volatile& source = g_debugRasterSource;
     void* volatile& result = g_debugRasterResult;
-    source = *(void**)0xc402d8;
-    result = ((void*(__cdecl*)(void*))0x7f37c0)(source);
+    // clang-format off
+    __asm {
+        mov eax, 0xc402d8
+        mov ebx, [eax]
+        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
+        push dword ptr [g_entityCollisionScratch + 0x1028]
+        mov edx, 0x7f37c0
+        call edx
+        pop edx
+        mov dword ptr [g_entityCollisionScratch + 0x102c], eax
+    }
+    // clang-format on
     if (!result)
         g_pChat->AddDebugMessage(g_debugRasterMissingText);
     // Native live result reloads: raw GTA globals, including publication of NULL.
