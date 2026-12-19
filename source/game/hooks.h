@@ -240,7 +240,7 @@ void GameRestorePedRemoteCall();
 // 0x000a5d40
 void GameWriteProtectedDword(DWORD address, DWORD value);
 // 0x000a5df0
-void GameWriteProtectedRelativeBranch(DWORD address, DWORD target, BYTE opcode);
+void InstallCallHook(DWORD address, DWORD function, BYTE code = 0xe8);
 
 // Raw GameHook_* declarations below are installation addresses, not ordinary
 // C++ call interfaces: native register inputs, stack prologues and tail jumps.

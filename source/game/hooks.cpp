@@ -558,7 +558,8 @@ void GameInstallModelInfoHook()
     GameInstallHook(0x4087ea, (DWORD)GameHook_000a5bf0, 0x4087d7, g_gameCustomModelHookJump, 6);
 }
 
-void InstallCallHook(DWORD address, DWORD function, BYTE code = 0xe8)
+// 0x000a5df0
+void InstallCallHook(DWORD address, DWORD function, BYTE code)
 {
     DWORD oldProtection, ignoredProtection;
     DWORD displacement = function - (address + 5);
@@ -617,16 +618,16 @@ void GamePrepareHooks()
 {
     UnFuck((void*)0x53eb13, 4);
     *(DWORD*)0x0053eb13 = g_gameLoopAddress - 0x53eb17;
-    GameWriteProtectedRelativeBranch(0x58fc53, (DWORD)GameHook_000a22c0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x58fbbf, (DWORD)GameHook_000a22f0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x53c104, (DWORD)GameHook_000a23a0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x53e981, (DWORD)GameHook_000a23d0, 0xe8);
+    InstallCallHook(0x58fc53, (DWORD)GameHook_000a22c0);
+    InstallCallHook(0x58fbbf, (DWORD)GameHook_000a22f0);
+    InstallCallHook(0x53c104, (DWORD)GameHook_000a23a0);
+    InstallCallHook(0x53e981, (DWORD)GameHook_000a23d0);
     GameWriteProtectedDword(0x86d1b0, (DWORD)GameHook_000a3b90);
     GameWriteProtectedDword(0x86c0f0, (DWORD)GameHook_000a3b90);
     GameWriteProtectedDword(0x86c168, (DWORD)GameHook_000a3b90);
     GameWriteProtectedDword(0x86c248, (DWORD)GameHook_000a3b90);
     GameWriteProtectedDword(0x86c3a0, (DWORD)GameHook_000a3b90);
-    GameWriteProtectedRelativeBranch(0x53e930, (DWORD)GameHook_000a2200, 0xe8);
+    InstallCallHook(0x53e930, (DWORD)GameHook_000a2200);
     return;
 }
 
@@ -639,10 +640,10 @@ void GameInstallHooks()
     GameWriteProtectedDword(0x86d190, (DWORD)GameHook_000a26d0);
     GameWriteProtectedDword(0x86c0d0, (DWORD)GameHook_000a29d0);
     GameWriteProtectedDword(0x86d744, (DWORD)GameHook_000a2b50);
-    GameWriteProtectedRelativeBranch(0x7330a2, (DWORD)GameHook_000a2ab0, 0xe8);
+    InstallCallHook(0x7330a2, (DWORD)GameHook_000a2ab0);
     GameWriteProtectedDword(0x86d194, (DWORD)GameHook_000a3e50);
-    GameWriteProtectedRelativeBranch(0x5689fd, (DWORD)GameHook_000a46b0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x53ea03, (DWORD)GameHook_000a2370, 0xe8);
+    InstallCallHook(0x5689fd, (DWORD)GameHook_000a46b0);
+    InstallCallHook(0x53ea03, (DWORD)GameHook_000a2370);
     GameWriteProtectedDword(0x871148, (DWORD)GameHook_000a2e70);
     GameWriteProtectedDword(0x8721c8, (DWORD)GameHook_000a2e70);
     GameWriteProtectedDword(0x871388, (DWORD)GameHook_000a2e70);
@@ -653,30 +654,30 @@ void GameInstallHooks()
     GameWriteProtectedDword(0x871b10, (DWORD)GameHook_000a2e70);
     GameWriteProtectedDword(0x872398, (DWORD)GameHook_000a2e70);
     GameWriteProtectedDword(0x871c50, (DWORD)GameHook_000a2e70);
-    GameWriteProtectedRelativeBranch(0x501b1d, (DWORD)GameHook_000a33c0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x501b42, (DWORD)GameHook_000a33c0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x501fc2, (DWORD)GameHook_000a33c0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x502067, (DWORD)GameHook_000a33c0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x5021ae, (DWORD)GameHook_000a33c0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x5869bf, (DWORD)GameHook_000a3c60, 0xe8);
-    GameWriteProtectedRelativeBranch(0x5759e4, (DWORD)GameHook_000a3c60, 0xe8);
-    GameWriteProtectedRelativeBranch(0x609a4e, (DWORD)GameHook_000a3c80, 0xe8);
-    GameWriteProtectedRelativeBranch(0x4579c6, (DWORD)GameHook_000a3ca0, 0xe9);
-    GameWriteProtectedRelativeBranch(0x73c252, (DWORD)GameHook_000a3ad0, 0xe9);
-    GameWriteProtectedRelativeBranch(0x73ace2, (DWORD)GameHook_000a3ac0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x6f8cf8, (DWORD)GameHook_000a3b00, 0xe8);
+    InstallCallHook(0x501b1d, (DWORD)GameHook_000a33c0);
+    InstallCallHook(0x501b42, (DWORD)GameHook_000a33c0);
+    InstallCallHook(0x501fc2, (DWORD)GameHook_000a33c0);
+    InstallCallHook(0x502067, (DWORD)GameHook_000a33c0);
+    InstallCallHook(0x5021ae, (DWORD)GameHook_000a33c0);
+    InstallCallHook(0x5869bf, (DWORD)GameHook_000a3c60);
+    InstallCallHook(0x5759e4, (DWORD)GameHook_000a3c60);
+    InstallCallHook(0x609a4e, (DWORD)GameHook_000a3c80);
+    InstallCallHook(0x4579c6, (DWORD)GameHook_000a3ca0, 0xe9);
+    InstallCallHook(0x73c252, (DWORD)GameHook_000a3ad0, 0xe9);
+    InstallCallHook(0x73ace2, (DWORD)GameHook_000a3ac0);
+    InstallCallHook(0x6f8cf8, (DWORD)GameHook_000a3b00);
     GameInstallHook(0x6402f0, (DWORD)GameHook_000a3580, 0x6919bb, g_gameHookJump0015197c, 7);
     GameInstallHook(0x63b8c0, (DWORD)GameHook_000a35e0, 0x63b8ba, g_gameHookJump00151984, 7);
     GameInstallHook(0x438576, (DWORD)GameHook_000a37c0, 0x4385aa, g_gameHookJump00151994, 7);
     GameInstallHook(0x584770, (DWORD)GameHook_000a37a0, 0x584a79, g_gameHookJump0015198c, 7);
     GameInstallHook(0x53c900, (DWORD)GameHook_000a3800, 0x53c8f1, g_gameHookJump001519b0, 7);
     GameInstallHook(0x4b5ac0, (DWORD)GameHook_000a3a70, 0x4b5abc, g_gameHookJump001519b8, 6);
-    GameWriteProtectedRelativeBranch(0x4d41c0, (DWORD)GameHook_000a3b20, 0xe9);
-    GameWriteProtectedRelativeBranch(0x4e7427, (DWORD)GameHook_000a3ec0, 0xe8);
+    InstallCallHook(0x4d41c0, (DWORD)GameHook_000a3b20, 0xe9);
+    InstallCallHook(0x4e7427, (DWORD)GameHook_000a3ec0);
     GameInstallHook(0x738f3a, (DWORD)GameHook_000a3ce0, 0x738b1b, g_gameHookJump001519e8, 6);
     GameInstallHook(0x738877, (DWORD)GameHook_000a3d20, 0x73885b, g_gameHookJump001519f0, 6);
     GameInstallHook(0x6a0050, (DWORD)GameHook_000a3d90, 0x6a0043, g_gameHookJump001519d4, 9);
-    GameWriteProtectedRelativeBranch(0x6fded6, (DWORD)GameHook_000a4280, 0xe8);
+    InstallCallHook(0x6fded6, (DWORD)GameHook_000a4280);
     if (g_gameVersion == 1)
     {
         GameInstallHook(0x7fb020, (DWORD)GameHook_000a4190, 0x59c721, g_gameHookJump00151a34, 6);
@@ -687,11 +688,11 @@ void GameInstallHooks()
         GameInstallHook(0x7fb060, (DWORD)GameHook_000a4190, 0x59c721, g_gameHookJump00151a34, 6);
         g_gameHookFarClipReturn = 0x7fb066;
     }
-    GameWriteProtectedRelativeBranch(0x6d0e7e, (DWORD)GameHook_000a42c0, 0xe8);
+    InstallCallHook(0x6d0e7e, (DWORD)GameHook_000a42c0);
     GameWriteProtectedDword(0x866fa8, (DWORD)GameHook_000a42d0);
-    GameWriteProtectedRelativeBranch(0x586c0a, (DWORD)GameHook_000a4770, 0xe8);
+    InstallCallHook(0x586c0a, (DWORD)GameHook_000a4770);
     GameInstallHook(0x538090, (DWORD)GameHook_000a47d0, 0x538084, g_gameHookJump00151a3c, 7);
-    GameWriteProtectedRelativeBranch(0x718599, (DWORD)GameHook_000a4960, 0xe8);
+    InstallCallHook(0x718599, (DWORD)GameHook_000a4960);
     GameWriteProtectedDword(0x866f7c, (DWORD)GameHook_000a4850);
     GameWriteProtectedDword(0x866f80, (DWORD)GameHook_000a48c0);
     GameWriteProtectedDword(0x8585e8, (DWORD)GameHook_000a48c0);
@@ -700,15 +701,15 @@ void GameInstallHooks()
     GameWriteProtectedDword(0x8718d0, (DWORD)GameHook_000a49d0);
     GameWriteProtectedDword(0x871a40, (DWORD)GameHook_000a49d0);
     GameWriteProtectedDword(0x871be0, (DWORD)GameHook_000a49d0);
-    GameWriteProtectedRelativeBranch(0x5648d3, (DWORD)GameHook_000a4c30, 0xe8);
-    GameWriteProtectedRelativeBranch(0x53dfdd, (DWORD)GameHook_000a4df0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x53e019, (DWORD)GameHook_000a4e30, 0xe8);
+    InstallCallHook(0x5648d3, (DWORD)GameHook_000a4c30);
+    InstallCallHook(0x53dfdd, (DWORD)GameHook_000a4df0);
+    InstallCallHook(0x53e019, (DWORD)GameHook_000a4e30);
     GameInstallHook(0x5534b0, (DWORD)GameHook_000a4e70, 0x5534a6, g_gameHookJump00151a44, 9);
-    GameWriteProtectedRelativeBranch(0x5342f9, (DWORD)GameHook_000a5150, 0xe8);
+    InstallCallHook(0x5342f9, (DWORD)GameHook_000a5150);
     GameInstallHook(0x4b35a0, (DWORD)GameHook_000a5100, 0x4b3433, g_gameHookJump00151a50, 6);
-    GameWriteProtectedRelativeBranch(0x41b02e, (DWORD)GameHook_000a56b0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x41af80, (DWORD)GameHook_000a5820, 0xe8);
-    GameWriteProtectedRelativeBranch(0x41ab78, (DWORD)GameHook_000a5850, 0xe8);
+    InstallCallHook(0x41b02e, (DWORD)GameHook_000a56b0);
+    InstallCallHook(0x41af80, (DWORD)GameHook_000a5820);
+    InstallCallHook(0x41ab78, (DWORD)GameHook_000a5850);
     GameWriteProtectedDword(0x871178, (DWORD)GameHook_000a5870);
     GameWriteProtectedDword(0x8716d8, (DWORD)GameHook_000a5870);
     GameWriteProtectedDword(0x8719a0, (DWORD)GameHook_000a5870);
@@ -717,9 +718,9 @@ void GameInstallHooks()
     GameWriteProtectedDword(0x871580, (DWORD)GameHook_000a5910);
     GameWriteProtectedDword(0x871830, (DWORD)GameHook_000a59b0);
     GameWriteProtectedDword(0x8721f8, (DWORD)GameHook_000a5a50);
-    GameWriteProtectedRelativeBranch(0x6e0954, (DWORD)GameHook_000a5af0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x6b2bcb, (DWORD)GameHook_000a5af0, 0xe8);
-    GameWriteProtectedRelativeBranch(0x4f77da, (DWORD)GameHook_000a5af0, 0xe8);
+    InstallCallHook(0x6e0954, (DWORD)GameHook_000a5af0);
+    InstallCallHook(0x6b2bcb, (DWORD)GameHook_000a5af0);
+    InstallCallHook(0x4f77da, (DWORD)GameHook_000a5af0);
     GameWriteProtectedDword(0x872a74, (DWORD)GameHook_000a5b90);
     GameInstallHook(0x5674e0, (DWORD)GameHook_000a5d20, 0x5674db, g_gameHookJump00151a68, 6);
     return;
@@ -3520,17 +3521,6 @@ void GameWriteProtectedDword(DWORD address, DWORD value)
     VirtualProtect((void*)address, 4, PAGE_EXECUTE_READWRITE, &oldProtection);
     *(DWORD*)address = value;
     VirtualProtect((void*)address, 4, oldProtection, &ignoredProtection);
-}
-
-// Opcode byte is passed through without restricting it to CALL/JMP.
-// 0x000a5df0
-void GameWriteProtectedRelativeBranch(DWORD address, DWORD target, BYTE opcode)
-{
-    DWORD oldProtection, ignoredProtection;
-    VirtualProtect((void*)address, 5, PAGE_EXECUTE_READWRITE, &oldProtection);
-    *(BYTE*)address = opcode;
-    *(DWORD*)(address + 1) = target - address - 5;
-    VirtualProtect((void*)address, 5, oldProtection, &ignoredProtection);
 }
 
 // 0x000a22a0
