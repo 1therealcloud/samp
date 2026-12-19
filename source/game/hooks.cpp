@@ -3349,44 +3349,29 @@ void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target,
     (void)target;
     memset(&g_hookBulletHitData, 0, sizeof(g_hookBulletHitData));
     memcpy(&g_hookBulletHitData.origin, origin, 12);
-    memcpy(&g_hookBulletHitData.target, collision, 12);
+    g_hookBulletHitData.target.x = collision->x;
+    g_hookBulletHitData.target.y = collision->y;
+    g_hookBulletHitData.target.z = collision->z;
     if (entity)
     {
-        void* hit = *entity;
-        g_hookBulletHitEntity = hit;
-        if (hit && *(CMatrix**)((BYTE*)hit + 0x14))
+        g_hookBulletHitEntity = *entity;
+        if (g_hookBulletHitEntity && ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix)
         {
             if (!g_netStatsShotCompMode)
             {
                 memset(&g_hookBulletInverseMatrix, 0, sizeof(g_hookBulletInverseMatrix));
                 memset(&g_hookBulletOrthoMatrix, 0, sizeof(g_hookBulletOrthoMatrix));
-                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, *(CMatrix**)((BYTE*)hit + 0x14));
+                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix);
                 GameInvertRwMatrix(&g_hookBulletInverseMatrix, &g_hookBulletOrthoMatrix);
                 GameTransformPoint(&g_hookBulletHitData.offset, &g_hookBulletInverseMatrix, collision);
-                hit = g_hookBulletHitEntity;
             }
             else
             {
-                // clang-format off
-                __asm {
-                    mov edx,hit
-                    mov esi,collision
-                    mov eax,[edx+14h]
-                    fld dword ptr [esi]
-                    fsub dword ptr [eax+30h]
-                    fstp dword ptr [g_hookBulletHitData+28]
-                    mov ecx,[edx+14h]
-                    fld dword ptr [esi+4]
-                    fsub dword ptr [ecx+34h]
-                    fstp dword ptr [g_hookBulletHitData+32]
-                    mov eax,[edx+14h]
-                    fld dword ptr [esi+8]
-                    fsub dword ptr [eax+38h]
-                    fstp dword ptr [g_hookBulletHitData+36]
-                }
-                // clang-format on
+                g_hookBulletHitData.offset.x = collision->x - ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix->position.x;
+                g_hookBulletHitData.offset.y = collision->y - ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix->position.y;
+                g_hookBulletHitData.offset.z = collision->z - ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix->position.z;
             }
-            g_hookBulletHitData.entity = hit;
+            g_hookBulletHitData.entity = g_hookBulletHitEntity;
         }
     }
     g_pGame->GetPlayerPed()->SetBulletData(&g_hookBulletHitData);
