@@ -347,13 +347,6 @@ void GameApplyInGamePatches()
     return;
 }
 
-// 0x00002130
-void GameInstallEventOpcodes()
-{
-    *(DWORD*)0x47bf54 = (DWORD)GameSetEventOpcode;
-    *(DWORD*)0x47bf88 = (DWORD)GamePlayerDriverOpcode;
-}
-
 #include "game/limit_values.inc"
 // 0x000aa6a0
 void GameRelocateScanList()

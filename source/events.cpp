@@ -207,3 +207,10 @@ __declspec(naked) void GamePlayerDriverOpcode()
     }
     // clang-format on
 }
+
+// 0x00002130
+void GameInstallEventOpcodes()
+{
+    *(DWORD*)0x47bf54 = (DWORD)GameSetEventOpcode;
+    *(DWORD*)0x47bf88 = (DWORD)GamePlayerDriverOpcode;
+}
