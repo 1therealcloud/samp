@@ -18,7 +18,6 @@ void GameHideBuildingEntity(void* entity);
 void GameRemoveLodBuildings(float x, float y, float z, float radius);
 // 0x0009cc10
 void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radius);
-// Publishes an unbounded record after applying removal to the current world.
 // 0x0009d210
 void GameRemoveBuilding(int model, float x, float y, float z, float radius);
 // 0x0011e338
@@ -32,8 +31,6 @@ extern const float g_buildingLodCoordinateScale;
 extern BuildingRemovalRecord g_buildingRemovalRecords[1000];
 // 0x0018dc18
 extern int g_buildingRemovalCount;
-// 0x000b4570
-float __stdcall GameDistanceBetweenPoints(float x, float y, float z, float otherX, float otherY, float otherZ);
 // 0x0009cae0
 BOOL GameShouldSuppressMarker(int model, float x, float y, float z);
 #endif

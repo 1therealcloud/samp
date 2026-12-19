@@ -117,62 +117,23 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
 void GameRemoveBuilding(int model, float x, float y, float z, float radius)
 {
     GameRemoveBuildingsInRange(model, x, y, z, radius);
-    int count = g_buildingRemovalCount;
-    BuildingRemovalRecord* record = (BuildingRemovalRecord*)((BYTE*)g_buildingRemovalRecords + (DWORD)count * 20);
-    record->model = model;
-    memcpy(&record->x, &x, 4);
-    memcpy(&record->y, &y, 4);
-    memcpy(&record->z, &z, 4);
-    memcpy(&record->radius, &radius, 4);
-    g_buildingRemovalCount = (int)((DWORD)count + 1);
+    g_buildingRemovalRecords[g_buildingRemovalCount].model = model;
+    g_buildingRemovalRecords[g_buildingRemovalCount].x = x;
+    g_buildingRemovalRecords[g_buildingRemovalCount].y = y;
+    g_buildingRemovalRecords[g_buildingRemovalCount].z = z;
+    g_buildingRemovalRecords[g_buildingRemovalCount].radius = radius;
+    g_buildingRemovalCount++;
 }
-// Native ST0 returns an unspilled x87 result. Order is dz^2 + dy^2 + dx^2;
-// reassociation or a float temporary changes radius-boundary comparisons.
-// 0x000b4570
-__declspec(naked) float __stdcall GameDistanceBetweenPoints(float x, float y, float z, float otherX, float otherY, float otherZ)
-{
-    // clang-format off
-    __asm {
-        fld dword ptr [esp+4]
-        fsub dword ptr [esp+16]
-        fld dword ptr [esp+8]
-        fsub dword ptr [esp+20]
-        fld dword ptr [esp+12]
-        fsub dword ptr [esp+24]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st(0)
-        fsqrt
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        ret 24
-    }
-    // clang-format on
-}
-
 // 0x0009cae0
 BOOL GameShouldSuppressMarker(int model, float x, float y, float z)
 {
-    if (g_buildingRemovalCount)
+    for (int i = 0; i != g_buildingRemovalCount; i++)
     {
-        int index = 0;
-        do
+        if (g_buildingRemovalRecords[i].model == -1 || model == g_buildingRemovalRecords[i].model)
         {
-            const BuildingRemovalRecord& entry = g_buildingRemovalRecords[index];
-            if (entry.model == -1 || entry.model == model)
-            {
-                if (GameDistanceBetweenPoints(x, y, z, entry.x, entry.y, entry.z) <= entry.radius)
-                    return TRUE;
-            }
-            ++index;
+            if (GameDistanceBetweenPoints(x, y, z, g_buildingRemovalRecords[i].x, g_buildingRemovalRecords[i].y, g_buildingRemovalRecords[i].z) <= g_buildingRemovalRecords[i].radius)
+                return TRUE;
         }
-        while (index != g_buildingRemovalCount);
     }
     return FALSE;
 }

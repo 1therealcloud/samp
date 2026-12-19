@@ -497,41 +497,13 @@ __declspec(naked) void GameInvertRwMatrix(CMatrix* out, const CMatrix* matrix)
 
 // Returns the extended-precision result in x87 ST0.
 // 0x000b54b0
-__declspec(naked) float GameHeadingToRadians(float heading)
+float GameHeadingToRadians(float heading)
 {
-    // clang-format off
-    __asm {
-        fld float ptr [esp + 0x4]
-        fcomp float ptr g_anglePeriod
-        fnstsw ax
-        test ah,0x41
-        jz rw_100b550f
-        fld float ptr [esp + 0x4]
-        fcomp float ptr g_objectScaleLowerBound
-        fnstsw ax
-        test ah,0x5
-        jnp rw_100b550f
-        fld float ptr [esp + 0x4]
-        fcomp float ptr g_angleUpperBound
-        fld float ptr [esp + 0x4]
-        fnstsw ax
-        test ah,0x41
-        jnz rw_100b5502
-        fsub float ptr g_angleUpperBound
-        fmul float ptr g_headingPi
-        fmul float ptr g_headingInverseHalfTurn
-        fsubr float ptr g_headingPi
-        fchs
-        ret
-rw_100b5502:
-        fmul float ptr g_headingPi
-        fmul float ptr g_headingInverseHalfTurn
-        ret
-rw_100b550f:
-        fld float ptr g_objectScaleLowerBound
-        ret
-    }
-    // clang-format on
+    if (heading > 360.0f || heading < 0.0f)
+        return 0.0f;
+    if (heading > 180.0f)
+        return -(3.1415927f - (((heading - 180.0f) * 3.1415927f) / 180.0f));
+    return (heading * 3.1415927f) / 180.0f;
 }
 
 // Native unbounded axis lookup; target publication occurs before the call.
@@ -1645,62 +1617,33 @@ float __stdcall GameDistance2D(float x, float y, float otherX, float otherY)
     return (float)sqrt((y - otherY) * (y - otherY) + (x - otherX) * (x - otherX));
 }
 
+// 0x000b4570
+float __stdcall GameDistanceBetweenPoints(float x, float y, float z, float otherX, float otherY, float otherZ)
+{
+    float dx = x - otherX;
+    float dy = y - otherY;
+    float dz = z - otherZ;
+    return (float)sqrt(dz * dz + dy * dy + dx * dx);
+}
+
 // dz squared plus dy squared then dx squared.
 // 0x000b45b0
-__declspec(naked) float __stdcall GameSquaredDistance3D(float x, float y, float z, float otherX, float otherY, float otherZ)
+float __stdcall GameSquaredDistance3D(float x, float y, float z, float otherX, float otherY, float otherZ)
 {
-    // clang-format off
-    __asm {
-        fld dword ptr [esp + 4]
-        fsub dword ptr [esp + 0x10]
-        fld dword ptr [esp + 8]
-        fsub dword ptr [esp + 0x14]
-        fld dword ptr [esp + 0xc]
-        fsub dword ptr [esp + 0x18]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        ret 0x18
-    }
-    // clang-format on
+    float dx = x - otherX;
+    float dy = y - otherY;
+    float dz = z - otherZ;
+    return dz * dz + dy * dy + dx * dx;
 }
 
 // dx squared plus dy squared then dz squared; RET8.
 // 0x000b45f0
-__declspec(naked) float __stdcall GameSquaredDistanceVectors(const CVector* first, const CVector* second)
+float __stdcall GameSquaredDistanceVectors(const CVector* first, const CVector* second)
 {
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        mov ecx, dword ptr [esp + 8]
-        fld dword ptr [eax + 8]
-        fsub dword ptr [ecx + 8]
-        fld dword ptr [eax + 4]
-        fsub dword ptr [ecx + 4]
-        fld dword ptr [eax]
-        fsub dword ptr [ecx]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        ret 8
-    }
-    // clang-format on
+    float dz = first->z - second->z;
+    float dy = first->y - second->y;
+    float dx = first->x - second->x;
+    return dx * dx + dy * dy + dz * dz;
 }
 
 // x squared plus y squared then z squared.

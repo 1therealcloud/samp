@@ -353,6 +353,9 @@ float __stdcall GameSquaredDistance2D(float x, float y, float otherX, float othe
 // 0x000b4540
 float __stdcall GameDistance2D(float x, float y, float otherX, float otherY);
 
+// 0x000b4570
+float __stdcall GameDistanceBetweenPoints(float x, float y, float z, float otherX, float otherY, float otherZ);
+
 // dz squared plus dy squared then dx squared.
 // 0x000b45b0
 float __stdcall GameSquaredDistance3D(float x, float y, float z, float otherX, float otherY, float otherZ);

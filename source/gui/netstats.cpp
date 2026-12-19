@@ -101,7 +101,14 @@ void CNetStats::Draw()
                 vehicleCount++;
                 if (vehicles->Get(id)->m_pGameVehicle)
                 {
+#if defined(MATCHING)
+                    // the original inlines this second Get too, ours runs out of inline budget
+                    WORD vehicleId = (WORD)id;
+                    CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId] ? vehicles->m_pObjects[vehicleId] : 0;
+                    int model = *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22);
+#else
                     int model = *(short*)((BYTE*)vehicles->Get(id)->m_pGameVehicle + 0x22);
+#endif
                     modelCounts[model - 400]++;
                 }
             }
