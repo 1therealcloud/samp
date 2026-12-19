@@ -27,7 +27,7 @@ CLabelPool::~CLabelPool()
 }
 
 // 0x000011d0
-void CLabelPool::Create(WORD id, const char* text, DWORD color, CVector position, float drawDistance, BYTE behindWalls, WORD player, WORD vehicle)
+void CLabelPool::Create(WORD id, const char* text, DWORD color, float x, float y, float z, float drawDistance, BYTE behindWalls, WORD player, WORD vehicle)
 {
     if (id >= 2048)
         return;
@@ -38,17 +38,15 @@ void CLabelPool::Create(WORD id, const char* text, DWORD color, CVector position
         memset(&labels[id], 0, sizeof(TextLabel));
     }
     color = (color << 24) | (color >> 8);
-    char* allocated = (char*)calloc(1, strlen(text) + 1);
+    labels[id].text = (char*)calloc(1, strlen(text) + 1);
+    strcpy(labels[id].text, text);
     TextLabel* entry = &labels[id];
-    entry->text = allocated;
-    // Native copies after freeing the old text and does not recover from OOM.
-    strcpy(allocated, text);
     if (strlen(entry->text) < 400)
         ChatPrepareMessage(entry->text, 399);
     entry->color = color;
-    entry->position.x = position.x;
-    entry->position.y = position.y;
-    entry->position.z = position.z;
+    entry->position.x = x;
+    entry->position.y = y;
+    entry->position.z = z;
     memcpy(&entry->drawDistance, &drawDistance, 4);
     entry->behindWalls = behindWalls;
     entry->attachedPlayer = player;
@@ -59,7 +57,9 @@ void CLabelPool::Create(WORD id, const char* text, DWORD color, CVector position
 // 0x000012e0
 BOOL CLabelPool::Delete(WORD id)
 {
-    if (id >= 2048 || !active[id])
+    if (id >= 2048)
+        return FALSE;
+    if (!active[id])
         return FALSE;
     if (labels[id].text)
         free(labels[id].text);

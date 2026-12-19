@@ -384,7 +384,8 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
     CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     if (!pool)
         return;
-    VehiclePoolQueueEntry entry = {0};
+    VehiclePoolQueueEntry entry;
+    memset(&entry, 0, sizeof(entry));
     BYTE tuning[23];
     memset(tuning, 0, sizeof(tuning));
     stream.Read((char*)&entry, 40);
@@ -396,9 +397,19 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
     CVehicle* vehicle = pool->Get(entry.id);
     if (!vehicle)
         return;
-    if (entry.model == 537 || entry.model == 538)
+    if (entry.model == 537)
     {
-        entry.model = entry.model == 537 ? 569 : 570;
+        entry.model = 569;
+        ++entry.id;
+        pool->Create(&entry);
+        ++entry.id;
+        pool->Create(&entry);
+        ++entry.id;
+        pool->Create(&entry);
+    }
+    else if (entry.model == 538)
+    {
+        entry.model = 570;
         ++entry.id;
         pool->Create(&entry);
         ++entry.id;
@@ -416,7 +427,7 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
     }
     int first = *(int*)(tuning + 15), second = *(int*)(tuning + 19);
     if (first != -1 || second != -1)
-        vehicle->SetColor((BYTE)first, (BYTE)second);
+        vehicle->SetColor(first, second);
     RakNet::GetTimeNS();
 }
 
@@ -521,8 +532,11 @@ void ClientCheck(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    BYTE type = 0, result = 0;
-    DWORD argument = 0, offset = 0, length = 0;
+    BYTE type = 0;
+    DWORD offset = 0;
+    DWORD length = 0;
+    BYTE result = 0;
+    DWORD argument = 0;
     stream.Read(type);
     stream.Read(argument);
     stream.ReadBits((unsigned char*)&offset, 16, true);
@@ -621,15 +635,18 @@ void RequestClass(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
     BYTE outcome = 0;
+    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
     BYTE info[LocalSpawnInfoWireSize];
-    memset(info, 0, sizeof(info));
     stream.Read(outcome);
     stream.Read((char*)info, sizeof(info));
     if (outcome)
+    {
         local->SetSpawnInfo(info);
-    local->PrepareForClassSelection_Outcome(outcome != 0);
+        local->PrepareForClassSelection_Outcome(TRUE);
+    }
+    else
+        local->PrepareForClassSelection_Outcome(FALSE);
 }
 
 // 0x0000ff70
@@ -728,11 +745,7 @@ void Chat(RPCParameters* parameters)
         text[length] = 0;
         CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
         if (player == pool->GetLocalId())
-        {
-            const char* name = pool->localName.c_str();
-            DWORD color = pool->GetLocalPlayer()->GetColorAsARGB();
-            g_pChat->AddChatMessage(name, color, text);
-        }
+            g_pChat->AddChatMessage(pool->GetLocalPlayerName(), pool->GetLocalPlayer()->GetColorAsARGB(), text);
         else if (player <= 1004 && pool->players[player] && pool->players[player]->remote)
             pool->players[player]->remote->Chat(text);
     }
@@ -971,37 +984,78 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
     stream.Read(id);
     stream.Read((char*)params, 16);
     CVehicle* vehicle = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(id);
-    if (!vehicle)
-        return;
-    if (params[0] <= 1)
-        vehicle->SetField50(params[0]);
-    if (params[1] <= 1)
-        vehicle->SetField54(params[1]);
-    if (params[3] <= 1)
-        vehicle->Lock(params[3]);
-    if (params[6] <= 1)
-        ((BYTE*)vehicle)[0x64] = params[6];
-    if (params[5] <= 1)
-        vehicle->CallBackend6a6ae0(1, 0x11, params[5] ? 0x3f800000 : 0);
-    if (params[4] <= 1)
-        vehicle->CallBackend6a6ae0(0, 0x10, params[4] ? 0x3f800000 : 0);
-    if (params[2] <= 1)
+    if (vehicle)
     {
-        vehicle->EnableSiren(params[2]);
-        vehicle->SetBackendWord45c(params[2] ? 20000 : 0);
-    }
-    if (params[7] <= 1)
-        vehicle->EnableSiren(params[7]);
-    const DWORD component[] = {10, 8, 11, 9};
-    for (int i = 0; i < 4; i++)
-        if (params[8 + i] <= 1)
-            vehicle->CallBackend6a6ae0(2 + i, component[i], params[8 + i] ? 0x3f800000 : 0);
-    for (int j = 0; j < 4; j++)
-    {
-        if (params[12 + j] == 0)
-            vehicle->SetWindowOpenFlag((BYTE)component[j]);
-        else if (params[12 + j] == 1)
-            vehicle->ClearWindowOpenFlag((BYTE)component[j]);
+        if (params[0] == 0)
+            vehicle->SetField50(0);
+        else if (params[0] == 1)
+            vehicle->SetField50(1);
+        if (params[1] == 0)
+            vehicle->SetField54(0);
+        else if (params[1] == 1)
+            vehicle->SetField54(1);
+        if (params[3] == 0)
+            vehicle->Lock(0);
+        else if (params[3] == 1)
+            vehicle->Lock(1);
+        if (params[6] == 0)
+            ((BYTE*)vehicle)[0x64] = 0;
+        else if (params[6] == 1)
+            ((BYTE*)vehicle)[0x64] = 1;
+        if (params[5] == 0)
+            vehicle->CallBackend6a6ae0(1, 0x11, 0);
+        else if (params[5] == 1)
+            vehicle->CallBackend6a6ae0(1, 0x11, 0x3f800000);
+        if (params[4] == 0)
+            vehicle->CallBackend6a6ae0(0, 0x10, 0);
+        else if (params[4] == 1)
+            vehicle->CallBackend6a6ae0(0, 0x10, 0x3f800000);
+        if (params[2] == 0)
+        {
+            vehicle->EnableSiren(0);
+            vehicle->SetBackendWord45c(0);
+        }
+        else if (params[2] == 1)
+        {
+            vehicle->EnableSiren(1);
+            vehicle->SetBackendWord45c(20000);
+        }
+        if (params[7] == 0)
+            vehicle->EnableSiren(0);
+        else if (params[7] == 1)
+            vehicle->EnableSiren(1);
+        if (params[8] == 0)
+            vehicle->CallBackend6a6ae0(2, 10, 0);
+        else if (params[8] == 1)
+            vehicle->CallBackend6a6ae0(2, 10, 0x3f800000);
+        if (params[9] == 0)
+            vehicle->CallBackend6a6ae0(3, 8, 0);
+        else if (params[9] == 1)
+            vehicle->CallBackend6a6ae0(3, 8, 0x3f800000);
+        if (params[10] == 0)
+            vehicle->CallBackend6a6ae0(4, 11, 0);
+        else if (params[10] == 1)
+            vehicle->CallBackend6a6ae0(4, 11, 0x3f800000);
+        if (params[11] == 0)
+            vehicle->CallBackend6a6ae0(5, 9, 0);
+        else if (params[11] == 1)
+            vehicle->CallBackend6a6ae0(5, 9, 0x3f800000);
+        if (params[12] == 0)
+            vehicle->SetWindowOpenFlag(10);
+        else if (params[12] == 1)
+            vehicle->ClearWindowOpenFlag(10);
+        if (params[13] == 0)
+            vehicle->SetWindowOpenFlag(8);
+        else if (params[13] == 1)
+            vehicle->ClearWindowOpenFlag(8);
+        if (params[14] == 0)
+            vehicle->SetWindowOpenFlag(11);
+        else if (params[14] == 1)
+            vehicle->ClearWindowOpenFlag(11);
+        if (params[15] == 0)
+            vehicle->SetWindowOpenFlag(9);
+        else if (params[15] == 1)
+            vehicle->ClearWindowOpenFlag(9);
     }
 }
 
@@ -1043,25 +1097,25 @@ void ScrCreate3DTextLabel(RPCParameters* parameters)
     CLabelPool* pool = ((CNetGame*)g_pNetGame)->pools->labels;
     if (pool)
     {
+        BYTE behindWalls = 0;
         char text[2049];
         memset(text, 0, sizeof(text));
         WORD id, player, vehicle;
         DWORD color;
-        CVector position;
+        float x, y, z;
         float distance;
-        BYTE behindWalls = 0;
         stream.Read(id);
         stream.Read(color);
-        stream.Read(position.x);
-        stream.Read(position.y);
-        stream.Read(position.z);
+        stream.Read(x);
+        stream.Read(y);
+        stream.Read(z);
         stream.Read(distance);
         stream.Read(behindWalls);
         stream.Read(player);
         stream.Read(vehicle);
         StringCompressor::Instance()->DecodeString(text, 2048, &stream, 0);
         if (id < 2048)
-            pool->Create(id, text, color, position, distance, behindWalls, player, vehicle);
+            pool->Create(id, text, color, x, y, z, distance, behindWalls, player, vehicle);
     }
 }
 
@@ -1118,7 +1172,14 @@ void ScrShowDialog(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    char title[257] = {0}, button1[257] = {0}, button2[257] = {0}, text[4097] = {0};
+    char title[257];
+    memset(title, 0, sizeof(title));
+    char button1[257];
+    memset(button1, 0, sizeof(button1));
+    char button2[257];
+    memset(button2, 0, sizeof(button2));
+    char text[4097];
+    memset(text, 0, sizeof(text));
     short id;
     BYTE type, length;
     stream.Read(id);
@@ -1145,12 +1206,11 @@ void ScrClientMessage(RPCParameters* parameters)
     DWORD color, length;
     stream.Read(color);
     stream.Read(length);
-    if (length <= 255)
-    {
-        stream.Read(text, length);
-        text[length] = 0;
-        g_pChat->AddMessage(color, text);
-    }
+    if (length > 255)
+        return;
+    stream.Read(text, length);
+    text[length] = 0;
+    g_pChat->AddMessage(color, text);
 }
 
 // 0x0000fbb0
@@ -1369,62 +1429,58 @@ void ScrDisableRaceCheckpoint(RPCParameters* parameters)
 // 0x0000eb60
 void UnRegisterRPCs(RakClientInterface* client)
 {
-    const int* ids[] = {
-        &g_rpcScrSetIngameTimer,
-        &g_rpcScrWorldPlayerAdd,
-        &g_rpcScrWorldPlayerDeath,
-        &g_rpcScrWorldPlayerRemove,
-        &g_rpcScrWorldVehicleAdd,
-        &g_rpcScrWorldVehicleRemove,
-        &g_rpcScrSetVehicleParamsEx,
-        &g_localRequestClassRpc,
-        &g_localSpawnRequestRpc,
-        &g_rpcDamageVehicle,
-        &g_localEnterVehicleRpc,
-        &g_localExitVehicleRpc,
-        &g_rpcScrSetPlayerSkillLevel,
-        &g_rpcScrCreate3DTextLabel,
-        &g_rpcScrDestroy3DTextLabel,
-        &g_rpcScrChatBubble,
-        &g_rpcScrShowDialog,
-        &g_rpcScrServerJoin,
-        &g_rpcScrServerQuit,
-        &g_rpcScrInitGame,
-        &g_localChatRpc,
-        &g_rpcScrSetCheckpoint,
-        &g_rpcScrDisableCheckpoint,
-        &g_rpcScrSetRaceCheckpoint,
-        &g_rpcScrDisableRaceCheckpoint,
-        &g_netPlayersInfoRpc,
-        &g_rpcSrvNetStats,
-        &g_rpcScrGamemodeRestart,
-        &g_rpcConnectionRejected,
-        &g_rpcScrClientMessage,
-        &g_rpcScrSetWorldTime,
-        &g_rpcScrCreatePickup,
-        &g_rpcScrDestroyPickup,
-        &g_rpcScrDestroyWeaponPickup,
-        &g_scmEventRpcId,
-        &g_rpcScrSetWeather,
-        &g_rpcScrSetPlayerTime,
-        &g_rpcScrToggleClock,
-        &g_objectEditAttachedRpc,
-        &g_objectEditRpc,
-        &g_objectSelectionRpc,
-        &g_rpcScrCancelEdit,
-        &g_rpcScrUpdateCameraTarget,
-        &g_rpcClientCheck,
-        &g_rpcScrCreateActor,
-        &g_rpcScrDestroyActor,
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetIngameTimer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrWorldPlayerAdd));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrWorldPlayerDeath));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrWorldPlayerRemove));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrWorldVehicleAdd));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrWorldVehicleRemove));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleParamsEx));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_localRequestClassRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_localSpawnRequestRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcDamageVehicle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_localEnterVehicleRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_localExitVehicleRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSkillLevel));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreate3DTextLabel));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroy3DTextLabel));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrChatBubble));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowDialog));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrServerJoin));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrServerQuit));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrInitGame));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_localChatRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetCheckpoint));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisableCheckpoint));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetRaceCheckpoint));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisableRaceCheckpoint));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_netPlayersInfoRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcSrvNetStats));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGamemodeRestart));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcConnectionRejected));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrClientMessage));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetWorldTime));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreatePickup));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyPickup));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyWeaponPickup));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_scmEventRpcId));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetWeather));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerTime));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrToggleClock));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_objectEditAttachedRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_objectEditRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_objectSelectionRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCancelEdit));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrUpdateCameraTarget));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcClientCheck));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateActor));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyActor));
 #if defined(DL_BUILD)
-        &g_rpcScrModelInfo,
-        &g_rpcScrCustomModelsReset,
-        &g_rpcScrModelFile,
-        &g_rpcScrFinishedDownloading,
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrModelInfo));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCustomModelsReset));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrModelFile));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrFinishedDownloading));
 #endif // DL_BUILD
-    };
-    for (unsigned i = 0; i < sizeof(ids) / sizeof(ids[0]); i++)
-        client->UnregisterAsRemoteProcedureCall(const_cast<int*>(ids[i]));
 }
 
 // 0x00012310

@@ -120,19 +120,47 @@ def main():
                 claim(k, m.start())
                 break
     # then neighbours: pieces next to a placed one, at the same distance
-    changed = True
-    while changed:
-        changed = False
-        for k in range(len(ps)):
-            if k in where:
-                continue
-            for j in (k - 1, k + 1):
-                if j in where and 0 <= j < len(ps):
-                    pos = where[j] + ps[k][0] - ps[j][0]
-                    if fits(k, pos):
-                        claim(k, pos)
-                        changed = True
-                        break
+    def neighbours():
+        changed = True
+        while changed:
+            changed = False
+            for k in range(len(ps)):
+                if k in where:
+                    continue
+                for j in (k - 1, k + 1):
+                    if j in where and 0 <= j < len(ps):
+                        pos = where[j] + ps[k][0] - ps[j][0]
+                        if fits(k, pos):
+                            claim(k, pos)
+                            changed = True
+                            break
+
+    neighbours()
+    # runs of small unplaced pieces of one object (EH funclets and the like),
+    # searched together with the padding between them, which must match too
+    k = 0
+    while k < len(ps):
+        if k in where or len(ps[k][1]) >= a.min:
+            k += 1
+            continue
+        run = [k]
+        while run[-1] + 1 < len(ps) and run[-1] + 1 not in where and len(ps[run[-1] + 1][1]) < a.min \
+                and ps[run[-1] + 1][4] == ps[k][4]:
+            run.append(run[-1] + 1)
+        k = run[-1] + 1
+        a0 = ps[run[0]][0]
+        n = ps[run[-1]][0] + len(ps[run[-1]][1]) - a0
+        # enough fixed (non-address) bytes in the pieces themselves
+        if len(run) < 2 or sum(len(ps[j][1]) - len(ps[j][2]) for j in run) < a.min:
+            continue
+        body = bytes(ours.data[ours.off(a0):ours.off(a0) + n])
+        wild = {ps[j][0] - a0 + i for j in run for i in ps[j][2]}
+        for m in regex(body, wild).finditer(text):
+            if not any(claimed[m.start():m.end()]):
+                for j in run:
+                    claim(j, m.start() + ps[j][0] - a0)
+                break
+    neighbours()
 
     # original bytes: covered, and padding left out of the total
     pad = 0
