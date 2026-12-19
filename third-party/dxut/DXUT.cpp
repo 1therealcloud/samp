@@ -1942,8 +1942,9 @@ float DXUTRankDeviceCombo( CD3DEnumDeviceSettingsCombo* pDeviceSettingsCombo,
     }
     else
     {
-        int nBitDepthDelta = abs( (long) DXUTColorChannelBits(pDeviceSettingsCombo->AdapterFormat) -
-                                  (long) DXUTColorChannelBits(pOptimalDeviceSettings->AdapterFormat) );
+        UINT nComboBits = DXUTColorChannelBits(pDeviceSettingsCombo->AdapterFormat);
+        UINT nOptimalBits = DXUTColorChannelBits(pOptimalDeviceSettings->AdapterFormat);
+        int nBitDepthDelta = abs( (long) nComboBits - (long) nOptimalBits );
         float fScale = __max(0.9f - (float)nBitDepthDelta*0.2f, 0.0f);
         fCurRanking += fScale * fAdapterFormatWeight;
     }
