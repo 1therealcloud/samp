@@ -642,122 +642,143 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
 {
     if (!line)
         return FALSE;
-    RECT measured; // Native does not initialize this, including the null-font path.
+    RECT measured;
     if (largeFont)
         largeFont->DrawTextA(0, GetMaxSizeChar(), -1, &measured, 0x505, 0xff000000);
-    *(DWORD*)unknown00 = (DWORD)measured.right - (DWORD)measured.left;
-    *(DWORD*)(unknown00 + 4) = (DWORD)measured.bottom - (DWORD)measured.top;
+    *(DWORD*)unknown00 = measured.right - measured.left;
+    *(DWORD*)(unknown00 + 4) = measured.bottom - measured.top;
     line->SetAntialias(TRUE);
     D3DXVECTOR2 vertices[2];
-    const DWORD colors[3] = {0xff9999cc, 0xffcc9999, 0xff99cc99};
+    CVector delta, point;
     float negativeSize;
-    for (int axis = 0; axis < 3; axis++)
+    delta.x = axisSize;
+    delta.y = 0;
+    delta.z = 0;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+        return FALSE;
+    negativeSize = -axisSize;
+    delta.x = negativeSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+        return FALSE;
+    line->Begin();
+    line->Draw(vertices, 2, 0xff9999cc);
+    line->End();
+    if (!flags[1])
     {
-        CVector delta = {0, 0, 0}, point;
-        memcpy((float*)&delta + axis, &axisSize, 4);
-        GameTransformPoint(&point, matrix, &delta);
-        const CVector* position = &point;
-        float* screen = (float*)&vertices[0];
-        BYTE visible;
-        // clang-format off
-        __asm {
-            push screen
-            push position
-            mov ecx,this
-            call CObjectEdit::WorldToScreen
-            fcomp g_quaternionMatrixOne
-            fnstsw ax
-            test ah,41h
-            setnz visible
-        }
-        // clang-format on
-        if (!visible) return FALSE;
-        if (axis == 0)
+        if (fabs(vertices[0].x - vertices[1].x) > fabs(vertices[0].y - vertices[1].y))
         {
-            // clang-format off
-            __asm {
-                fld axisSize
-                fchs
-                fstp negativeSize
-            }
-            // clang-format on
+            if (vertices[0].x < vertices[1].x)
+                flags[2 + 0] = 1;
+            else
+                flags[2 + 0] = 0;
+            *(DWORD*)((BYTE*)this + 0xb7) = 0;
         }
-        memcpy((float*)&delta + axis, &negativeSize, 4);
-        GameTransformPoint(&point, matrix, &delta);
-        screen = (float*)&vertices[1];
-        // clang-format off
-        __asm {
-            push screen
-            push position
-            mov ecx,this
-            call CObjectEdit::WorldToScreen
-            fcomp g_quaternionMatrixOne
-            fnstsw ax
-            test ah,41h
-            setnz visible
-        }
-        // clang-format on
-        if (!visible) return FALSE;
-        line->Begin();
-        line->Draw(vertices, 2, colors[axis]);
-        line->End();
-        if (!flags[1])
+        else
         {
-            float* values = (float*)vertices;
-            BYTE horizontal, reverse;
-            // clang-format off
-            // Keep differences extended; unordered/tied magnitudes choose vertical.
-            __asm {
-                mov ecx,values
-                fld dword ptr [ecx]
-                fsub dword ptr [ecx+8]
-                fabs
-                fld dword ptr [ecx+4]
-                fsub dword ptr [ecx+12]
-                fabs
-                fcompp
-                fnstsw ax
-                test ah,5
-                setnp horizontal
-            }
-            // clang-format on
-            float* coordinate = values + (horizontal ? 0 : 1);
-            // clang-format off
-            __asm {
-                mov ecx,coordinate
-                fld dword ptr [ecx]
-                fcomp dword ptr [ecx+8]
-                fnstsw ax
-                test ah,5
-                setnp reverse
-            }
-            // clang-format on
-            *((BYTE*)this + 0xa4 + axis) = reverse;
-            *(DWORD*)((BYTE*)this + 0xb7 + axis * 4) = horizontal ? 0 : 1;
+            if (vertices[0].y < vertices[1].y)
+                flags[2 + 0] = 1;
+            else
+                flags[2 + 0] = 0;
+            *(DWORD*)((BYTE*)this + 0xb7) = 1;
         }
+    }
+    {
         LONG x = (LONG)vertices[0].x, y = (LONG)vertices[0].y;
-        RECT rect = {x, y, (LONG)((DWORD)x + 1), (LONG)((DWORD)y + 1)};
-        DrawButton(axis, rect);
+        RECT rect = {x, y, x + 1, y + 1};
+        DrawButton(0, rect);
+    }
+    delta.x = 0;
+    delta.y = axisSize;
+    delta.z = 0;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+        return FALSE;
+    delta.y = negativeSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+        return FALSE;
+    line->Begin();
+    line->Draw(vertices, 2, 0xffcc9999);
+    line->End();
+    if (!flags[1])
+    {
+        if (fabs(vertices[0].x - vertices[1].x) > fabs(vertices[0].y - vertices[1].y))
+        {
+            if (vertices[0].x < vertices[1].x)
+                flags[2 + 1] = 1;
+            else
+                flags[2 + 1] = 0;
+            *(DWORD*)((BYTE*)this + 0xbb) = 0;
+        }
+        else
+        {
+            if (vertices[0].y < vertices[1].y)
+                flags[2 + 1] = 1;
+            else
+                flags[2 + 1] = 0;
+            *(DWORD*)((BYTE*)this + 0xbb) = 1;
+        }
+    }
+    {
+        LONG x = (LONG)vertices[0].x, y = (LONG)vertices[0].y;
+        RECT rect = {x, y, x + 1, y + 1};
+        DrawButton(1, rect);
+    }
+    delta.x = 0;
+    delta.y = 0;
+    delta.z = axisSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+        return FALSE;
+    delta.z = negativeSize;
+    GameTransformPoint(&point, matrix, &delta);
+    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+        return FALSE;
+    line->Begin();
+    line->Draw(vertices, 2, 0xff99cc99);
+    line->End();
+    if (!flags[1])
+    {
+        if (fabs(vertices[0].x - vertices[1].x) > fabs(vertices[0].y - vertices[1].y))
+        {
+            if (vertices[0].x < vertices[1].x)
+                flags[2 + 2] = 1;
+            else
+                flags[2 + 2] = 0;
+            *(DWORD*)((BYTE*)this + 0xbf) = 0;
+        }
+        else
+        {
+            if (vertices[0].y < vertices[1].y)
+                flags[2 + 2] = 1;
+            else
+                flags[2 + 2] = 0;
+            *(DWORD*)((BYTE*)this + 0xbf) = 1;
+        }
+    }
+    {
+        LONG x = (LONG)vertices[0].x, y = (LONG)vertices[0].y;
+        RECT rect = {x, y, x + 1, y + 1};
+        DrawButton(2, rect);
     }
     LONG x = (LONG)vertices[1].x, y = (LONG)vertices[1].y;
-    RECT rect = {x, y, (LONG)((DWORD)x + 1), (LONG)((DWORD)y + 1)};
+    RECT rect = {x, y, x + 1, y + 1};
     DrawButton(10, rect);
     if (flags[0])
     {
-        DWORD shift = 0xfffffffe - *(DWORD*)unknown00;
-        rect.left = (LONG)((DWORD)rect.left + shift);
-        rect.right = (LONG)((DWORD)rect.right + shift);
+        rect.left += -2 - *(int*)unknown00;
+        rect.right += -2 - *(int*)unknown00;
         DrawButton(5, rect);
     }
     else
         ClearButtonRect((RECT*)((BYTE*)this + 0x58));
-    DWORD shift = 0xfffffffe - *(DWORD*)unknown00;
-    rect.left = (LONG)((DWORD)rect.left + shift);
-    rect.right = (LONG)((DWORD)rect.right + shift);
+    rect.left += -2 - *(int*)unknown00;
+    rect.right += -2 - *(int*)unknown00;
     DrawButton(4, rect);
-    shift = 0xfffffffe - *(DWORD*)unknown00;
-    rect.left = (LONG)((DWORD)rect.left + shift);
-    rect.right = (LONG)((DWORD)rect.right + shift);
+    rect.left += -2 - *(int*)unknown00;
+    rect.right += -2 - *(int*)unknown00;
     DrawButton(3, rect);
     return TRUE;
 }
