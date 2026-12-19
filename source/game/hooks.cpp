@@ -2133,69 +2133,37 @@ __declspec(naked) void GameHook_000a2e70()
     }
     // clang-format on
 }
-// Retain the unrounded x87 threshold test and native argument cleanup.
 // 0x000b6490
-__declspec(naked) BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
+BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
 {
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp,esp
-        push ecx
-        mov eax,ds:[0x00b7cd98]
-        mov eax,dword ptr [eax + 0x14]
-        test eax,eax
-        mov ecx,dword ptr [ebp + 0x8]
-        mov [g_gameLocalPedMatrix],eax
-        mov ecx,dword ptr [ecx + 0x14]
-        mov dword ptr [g_gameVehicleMatrix],ecx
-        jz branch_100b6519
-        test ecx,ecx
-        jz branch_100b6519
-        fld dword ptr [ecx + 0x34]
-        mov edx,dword ptr [eax + 0x34]
-        fld dword ptr [ecx + 0x30]
-        add ecx,0x30
-        fsubr dword ptr [eax + 0x30]
-        mov dword ptr [ebp + 0x8],edx
-        fld dword ptr [ebp + 0x8]
-        fsub st(0),st(2)
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fst dword ptr [g_gameVehicleDistanceSquared]
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        fcomp dword ptr [g_gameStreamingDistanceSquared]
-        fnstsw ax
-        test ah,0x41
-        jp branch_100b6519
-        mov dword ptr [ebp + -0x4],ecx
-        mov byte ptr [ebp + 0xb],0x0
-        push 0x0
-        push dword ptr [ebp + -0x4]
-        mov edx,0x410ce0
-        call edx
-        mov byte ptr [ebp + 0xb],al
-        pop edx
-        pop edx
-        mov al,byte ptr [ebp + 0xb]
-        test al,al
-        jz branch_100b6519
-        mov eax,0x1
-        mov esp,ebp
-        pop ebp
-        ret 0x4
-    branch_100b6519:
-        xor eax,eax
-        mov esp,ebp
-        pop ebp
-        ret 0x4
+    g_gameLocalPedMatrix = *(DWORD*)(*(DWORD*)0xb7cd98 + 0x14);
+    g_gameVehicleMatrix = *(DWORD*)((BYTE*)vehicle + 0x14);
+    if (g_gameLocalPedMatrix && g_gameVehicleMatrix)
+    {
+        float* local = (float*)(g_gameLocalPedMatrix + 0x30);
+        float* position = (float*)(g_gameVehicleMatrix + 0x30);
+        float y1 = position[1], x1 = position[0], y2 = local[1], x2 = local[0];
+        g_gameVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+        if (g_gameVehicleDistanceSquared <= g_gameStreamingDistanceSquared)
+        {
+            float* target = position;
+            BYTE visible = 0;
+            // clang-format off
+            __asm {
+                push 0
+                push target
+                mov edx, 0x410ce0
+                call edx
+                mov visible, al
+                pop edx
+                pop edx
+            }
+            // clang-format on
+            if (visible)
+                return TRUE;
+        }
     }
-    // clang-format on
+    return FALSE;
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
