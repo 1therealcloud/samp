@@ -98,7 +98,7 @@ void CScoreboard::UpdateList()
         return;
     int selected = list->GetSelectedIndex(-1);
     CDXUTScrollBar* scroll = &list->m_ScrollBar;
-    int position = list->m_ScrollBar.GetTrackPos();
+    int position = scroll->GetTrackPos();
     list->RemoveAllItems();
     players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
     int count = players->GetCount(FALSE) + 1;
@@ -145,7 +145,7 @@ void CScoreboard::UpdateList()
             }
         }
     }
-    char text[256];
+    char text[260];
     for (int i = 0; i < count; i++)
     {
         sprintf(text, g_scoreboardUnsignedFormat, rows[i].id);
