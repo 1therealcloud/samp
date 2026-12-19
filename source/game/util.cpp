@@ -324,17 +324,45 @@ void GameNormalizeVector(CVector* vector)
     // clang-format on
 }
 // GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.
+#pragma warning(push)
+#pragma warning(disable : 4035)
 // 0x000b4750
 CVector* GameVectorCrossProduct(CVector* out, const CVector* left, const CVector* right)
 {
-    return ((CVector * (__cdecl*)(CVector*, const CVector*, const CVector*))0x59c730)(out, left, right);
+    // clang-format off
+    __asm {
+        push right
+        push left
+        push out
+        mov edx, 0x59c730
+        call edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
 }
+#pragma warning(pop)
 // GTA SA virtual address: 0x0059C810, cdecl out/vector/matrix.
+#pragma warning(push)
+#pragma warning(disable : 4035)
 // 0x000b4790
 CVector* GameTransformVectorByTranspose(CVector* out, const CVector* vector, const CMatrix* matrix)
 {
-    return ((CVector * (__cdecl*)(CVector*, const CVector*, const CMatrix*))0x59c810)(out, vector, matrix);
+    // clang-format off
+    __asm {
+        push matrix
+        push vector
+        push out
+        mov edx, 0x59c810
+        call edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
 }
+#pragma warning(pop)
 
 // Backend quaternion layout is deliberately opaque, as in the other RW adapters.
 // GTA SA virtual addresses: USA 0x007EB5C0; all other values use 0x007EB600.
@@ -355,11 +383,25 @@ void GameRwQuaternionFromMatrix(void* quaternion, const CMatrix* matrix)
 }
 
 // GTA SA virtual address: 0x007EDDC0, fixed vector transform (no translation).
+#pragma warning(push)
+#pragma warning(disable : 4035)
 // 0x000b5210
 CVector* GameTransformRwVector(CVector* out, const CVector* vector, const CMatrix* matrix)
 {
-    return ((CVector * (__cdecl*)(CVector*, const CVector*, const CMatrix*))0x7eddc0)(out, vector, matrix);
+    // clang-format off
+    __asm {
+        push matrix
+        push vector
+        push out
+        mov edx, 0x7eddc0
+        call edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
 }
+#pragma warning(pop)
 
 // The version-2 switch is sticky: other versions do not reset this pointer.
 // GTA SA virtual addresses: initial 0x007EDD90, version-2 target 0x007EDDD0.
@@ -2440,14 +2482,35 @@ void* GameRwGetFirstAtomic(void* clump)
 // 0x000b1d40
 void* GameRwGetClumpAnimHierarchy(void* clump)
 {
-    return ((void*(__cdecl*)(void*))0x734b10)(clump);
+    void* result = 0;
+    DWORD target = 0x734b10;
+    // clang-format off
+    __asm {
+        push clump
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // GTA SA virtual address: 0x004D60E0, exactly one hierarchy argument.
 // 0x000b1d70
 void* GameRwCreateHierarchyAnimation(void* hierarchy)
 {
-    return ((void*(__cdecl*)(void*))0x4d60e0)(hierarchy);
+    void* result = 0;
+    // clang-format off
+    __asm {
+        push hierarchy
+        mov edx, 0x4d60e0
+        call edx
+        mov result, eax
+        pop edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1d20

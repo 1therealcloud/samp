@@ -1119,7 +1119,19 @@ __declspec(naked) bool __stdcall GameEntityCollisionQueryScoped(const GameEntity
 // 0x000b60e0
 BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollisionSphere* second)
 {
-    return ((BOOL(__cdecl*)(const GameCollisionSphere*, const GameCollisionSphere*))0x411e70)(first, second);
+    BOOL result = 0;
+    // clang-format off
+    __asm {
+        push second
+        push first
+        mov edx, 0x411e70
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
 }
 
 // GTA SA virtual address: 0x00410CE0; exact query semantics remain unresolved.
