@@ -136,6 +136,25 @@ def main():
                             break
 
     neighbours()
+    def place_run(run):
+        a0 = ps[run[0]][0]
+        n = ps[run[-1]][0] + len(ps[run[-1]][1]) - a0
+        # enough fixed (non-address) bytes in the pieces themselves
+        if len(run) < 2 or sum(len(ps[j][1]) - len(ps[j][2]) for j in run) < a.min:
+            return
+        body = bytes(ours.data[ours.off(a0):ours.off(a0) + n])
+        wild = {ps[j][0] - a0 + i for j in run for i in ps[j][2]}
+        for m in regex(body, wild).finditer(text):
+            if not any(claimed[m.start():m.end()]):
+                for j in run:
+                    claim(j, m.start() + ps[j][0] - a0)
+                return
+        # one differing piece must not drop the whole run: retry the halves
+        half = len(run) // 2
+        if half >= 2:
+            place_run(run[:half])
+            place_run(run[half:])
+
     # runs of small unplaced pieces of one object (EH funclets and the like),
     # searched together with the padding between them, which must match too
     k = 0
@@ -148,18 +167,7 @@ def main():
                 and ps[run[-1] + 1][4] == ps[k][4]:
             run.append(run[-1] + 1)
         k = run[-1] + 1
-        a0 = ps[run[0]][0]
-        n = ps[run[-1]][0] + len(ps[run[-1]][1]) - a0
-        # enough fixed (non-address) bytes in the pieces themselves
-        if len(run) < 2 or sum(len(ps[j][1]) - len(ps[j][2]) for j in run) < a.min:
-            continue
-        body = bytes(ours.data[ours.off(a0):ours.off(a0) + n])
-        wild = {ps[j][0] - a0 + i for j in run for i in ps[j][2]}
-        for m in regex(body, wild).finditer(text):
-            if not any(claimed[m.start():m.end()]):
-                for j in run:
-                    claim(j, m.start() + ps[j][0] - a0)
-                break
+        place_run(run)
     neighbours()
 
     # original bytes: covered, and padding left out of the total
