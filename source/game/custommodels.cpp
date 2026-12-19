@@ -911,24 +911,46 @@ BOOL GameInitializeCustomModelInfo()
 // 0x000b6390
 void* __cdecl GameCreateCollisionModel()
 {
-    // GTA SA virtual addresses: allocator0x0040fc30 and thiscall constructor0x0040fb60.
-    void* collision = ((void*(__cdecl*)(DWORD))0x40fc30)(0x30);
+    void* collision = 0;
+    // GTA SA virtual addresses: allocator 0x0040fc30 and thiscall constructor 0x0040fb60
     // clang-format off
-    __asm {mov ecx,collision
-        mov eax,0x40fb60
-        call eax}
+    __asm {
+        push 0x30
+        mov edx, 0x40fc30
+        call edx
+        mov collision, eax
+        pop edx
+        mov ecx, eax
+        mov edx, 0x40fb60
+        call edx
+    }
     // clang-format on
     return collision;
 }
 
 // 0x000b63c0
-BOOL __cdecl GameLoadCollisionData(const void* data, DWORD length, void* collision)
+BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
 {
     DWORD encoded = *((const DWORD*)data + 1);
-    if (encoded > length)
+    if (encoded > dataLength)
         return FALSE;
-    // Native subtraction may underflow; GTA SA cdecl loader0x00537ce0 result ignored.
-    ((void(__cdecl*)(const void*, DWORD, void*, DWORD))0x537ce0)((const BYTE*)data + 0x20, encoded - 0x18, collision, 0);
+    // native subtraction may underflow
+    dataLength = encoded - 0x18;
+    data = (const BYTE*)data + 0x20;
+    // clang-format off
+    __asm {
+        push 0
+        push collision
+        push dataLength
+        push data
+        mov edx, 0x537ce0
+        call edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
     return TRUE;
 }
 
