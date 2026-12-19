@@ -5000,8 +5000,13 @@ void GameRunPedControlBackend()
 {
     __try
     {
-        // GTA SA thiscall backend, ECX=the current saved ped.
-        ((void(__fastcall*)(void*, void*))0x60ea90)((void*)g_hookCameraPed, 0);
+        // clang-format off
+        __asm {
+            mov ecx, g_hookCameraPed
+            mov edx, 0x60ea90
+            call edx
+        }
+        // clang-format on
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_hookPedExceptionLabel))
     {
@@ -5010,18 +5015,16 @@ void GameRunPedControlBackend()
             g_hookFaultPlayerPool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
             if (g_hookFaultPlayerPool)
             {
-                WORD id = g_hookFaultPlayerPool->Find((void*)g_hookCameraPed);
-                g_hookFaultPlayerId = id;
-                if (id != 0xffff)
+                g_hookFaultPlayerId = g_hookFaultPlayerPool->Find((void*)g_hookCameraPed);
+                if (g_hookFaultPlayerId != 0xffff)
                 {
-                    g_hookFaultRemotePlayer = g_hookFaultPlayerPool->GetPlayer(id);
+                    g_hookFaultRemotePlayer = g_hookFaultPlayerPool->GetPlayer(g_hookFaultPlayerId);
                     if (g_hookFaultRemotePlayer)
                     {
                         g_hookFaultRemotePlayer->Remove();
-                        id = g_hookFaultPlayerId;
                     }
                     if (g_pChat)
-                        g_pChat->AddDebugMessage(g_hookPedRemovedMessage, (unsigned)id);
+                        g_pChat->AddDebugMessage(g_hookPedRemovedMessage, (unsigned)g_hookFaultPlayerId);
                 }
             }
         }
