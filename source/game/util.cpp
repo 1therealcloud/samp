@@ -405,13 +405,29 @@ CVector* GameTransformRwVector(CVector* out, const CVector* vector, const CMatri
 
 // The version-2 switch is sticky: other versions do not reset this pointer.
 // GTA SA virtual addresses: initial 0x007EDD90, version-2 target 0x007EDDD0.
+#pragma warning(push)
+#pragma warning(disable : 4035)
 // 0x000b5230
 CVector* GameTransformRwPoint(CVector* out, const CVector* point, const CMatrix* matrix)
 {
     if (g_gameVersion == 2)
         g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7eddd0;
-    return g_rwPointTransformBackend(out, point, 1, matrix);
+    // clang-format off
+    __asm {
+        push matrix
+        push 1
+        push point
+        push out
+        mov edx, g_rwPointTransformBackend
+        call edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
 }
+#pragma warning(pop)
 
 // Raw register-preserving native ABI; shared fields are existing arena views.
 // Input +1000, output +1004, target +1008 (native RVAs 2ABE18/1C/20).
@@ -1552,10 +1568,22 @@ DWORD GameCall705B60(DWORD argument)
 // Backend consumes three stack DWORDs (RET12); semantic types are unknown.
 // GTA SA virtual address: 0x0059C790.
 // 0x000b4770
+#pragma warning(push)
+#pragma warning(disable : 4035)
 DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
 {
-    return ((DWORD(__stdcall*)(DWORD, DWORD, DWORD))0x59c790)(first, second, third);
+    // stdcall backend, result is left in eax
+    // clang-format off
+    __asm {
+        push third
+        push second
+        push first
+        mov edx, 0x59c790
+        call edx
+    }
+    // clang-format on
 }
+#pragma warning(pop)
 
 // 0x000b4360
 void GameReplaceBuildingPoolModels(int model, int replacement)
@@ -2413,14 +2441,32 @@ void GameTxdRemoveRef(int index)
 void GameTxdRemove(int index)
 {
     if (index != -1)
-        ((void(__cdecl*)(int))0x731e90)(index);
+    {
+        // clang-format off
+        __asm {
+            push index
+            mov edx, 0x731e90
+            call edx
+            pop edx
+        }
+        // clang-format on
+    }
 }
 
 // 0x000b35d0
 void GameTxdRemoveSlot(int index)
 {
     if (index != -1)
-        ((void(__cdecl*)(int))0x731cd0)(index);
+    {
+        // clang-format off
+        __asm {
+            push index
+            mov edx, 0x731cd0
+            call edx
+            pop edx
+        }
+        // clang-format on
+    }
 }
 
 // 0x000b35f0
