@@ -1011,6 +1011,9 @@
 				RelativePath="game\modelfile.h">
 			</File>
 			<File
+				RelativePath="game\modelstream.cpp">
+			</File>
+			<File
 				RelativePath="game\object.cpp">
 				<FileConfiguration
 					Name="Release|Win32">
