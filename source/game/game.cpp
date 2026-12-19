@@ -1497,43 +1497,49 @@ DWORD __cdecl GameQueryModelVirtual2c(int model)
 // 0x000b3d00
 DWORD __cdecl GameReadPedModelTable28(int model)
 {
-    if (model < 0 || model > 30000)
+    BOOL isPed = FALSE;
+    if (model >= 0 && model <= 30000)
+    {
+        void* info = GameGetModelInfo(model);
+        // GTA SA virtual address: ped model info vtable
+        if (info && *(DWORD*)info == 0x85bdc0)
+            isPed = TRUE;
+    }
+    if (!isPed)
         return 0;
-    void* info = GameGetModelInfo(model);
-    // GTA SA virtual address: observed model-info first-word identity0x0085bdc0.
-    if (!info || *(DWORD*)info != 0x85bdc0)
-        return 0;
-    // Keep the second lookup and native extra pointer indirection unchecked.
-    BYTE* table = *(BYTE**)GameGetModelInfo(model);
-    return *(DWORD*)(table + 0x28);
+    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x28);
 }
 
 // 0x000b3d40
 DWORD __cdecl GameReadPedModelTable2c(int model)
 {
-    if (model < 0 || model > 30000)
+    BOOL isPed = FALSE;
+    if (model >= 0 && model <= 30000)
+    {
+        void* info = GameGetModelInfo(model);
+        // GTA SA virtual address: ped model info vtable
+        if (info && *(DWORD*)info == 0x85bdc0)
+            isPed = TRUE;
+    }
+    if (!isPed)
         return 0;
-    void* info = GameGetModelInfo(model);
-    // GTA SA virtual address: observed model-info first-word identity0x0085bdc0.
-    if (!info || *(DWORD*)info != 0x85bdc0)
-        return 0;
-    // Keep the second lookup and native extra pointer indirection unchecked.
-    BYTE* table = *(BYTE**)GameGetModelInfo(model);
-    return *(DWORD*)(table + 0x2c);
+    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x2c);
 }
 
 // 0x000b3d80
 DWORD __cdecl GameReadPedModelTable24(int model)
 {
-    if (model < 0 || model > 30000)
+    BOOL isPed = FALSE;
+    if (model >= 0 && model <= 30000)
+    {
+        void* info = GameGetModelInfo(model);
+        // GTA SA virtual address: ped model info vtable
+        if (info && *(DWORD*)info == 0x85bdc0)
+            isPed = TRUE;
+    }
+    if (!isPed)
         return 0;
-    void* info = GameGetModelInfo(model);
-    // GTA SA virtual address: observed model-info first-word identity0x0085bdc0.
-    if (!info || *(DWORD*)info != 0x85bdc0)
-        return 0;
-    // Keep the second lookup and native extra pointer indirection unchecked.
-    BYTE* table = *(BYTE**)GameGetModelInfo(model);
-    return *(DWORD*)(table + 0x24);
+    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x24);
 }
 
 // Preserve the second lookup: its result is deliberately not null-checked again.

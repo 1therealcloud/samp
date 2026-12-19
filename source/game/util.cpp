@@ -1849,7 +1849,7 @@ DWORD GameCountNonzeroPoolBytesB7449C()
     int capacity = *(int*)(pool + 8);
     DWORD count = 0;
     for (int index = 0; index < capacity; ++index)
-        if (pool[index + 4])
+        if (pool[index + 4] > 0)
             ++count;
     return count;
 }
@@ -1862,7 +1862,7 @@ DWORD GameCountNonzeroPoolBytesC8800C()
     int capacity = *(int*)(pool + 8);
     DWORD count = 0;
     for (int index = 0; index < capacity; ++index)
-        if (pool[index + 4])
+        if (pool[index + 4] > 0)
             ++count;
     return count;
 }
