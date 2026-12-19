@@ -2600,10 +2600,11 @@ void CPed::ProcessParachuteEvent(const char* name)
         if (!GameFindLocalPed())
             return;
         CMatrix* local = *(CMatrix**)((BYTE*)GameFindLocalPed() + 0x14);
-        float x = (matrix.position.x - local->position.x) * g_objectMutationStep + local->position.x;
-        float y = (matrix.position.y - local->position.y) * g_objectMutationStep + local->position.y;
-        float z = (matrix.position.z - local->position.z) * g_objectMutationStep + local->position.z;
-        Scripting::ProcessCommand(&g_pedBehaviorEffectCommand, (double)x, (double)y, (double)z, 1039);
+        CVector position;
+        position.x = (matrix.position.x - local->position.x) * g_objectMutationStep + local->position.x;
+        position.y = (matrix.position.y - local->position.y) * g_objectMutationStep + local->position.y;
+        position.z = (matrix.position.z - local->position.z) * g_objectMutationStep + local->position.z;
+        Scripting::ProcessCommand(&g_pedBehaviorEffectCommand, position.x, position.y, position.z, 1039);
         return;
     }
     if (!strcmp(name, "PARA_DECEL"))
@@ -3190,9 +3191,9 @@ void CPed::StopTaskType1022()
     // clang-format off
     // GTA SA virtual address: original task teardown, thiscall/1.
     __asm {
-        push 1
         mov ecx,task
         mov edx,6275e0h
+        push 1
         call edx
     }
     // clang-format on
@@ -3910,11 +3911,12 @@ BOOL CPed::FireWeapon()
 // 0x000aeb90
 void CPed::DrawBoneIds()
 {
+    int bone = 0;
     if (!g_deviceLabel)
         return;
     g_deviceLabel->Begin();
     CMatrix matrix;
-    for (int bone = 0; bone < 64; bone++)
+    for (; bone != 64; bone++)
     {
         GetBoneMatrixById(&matrix, bone);
         CVector position;
