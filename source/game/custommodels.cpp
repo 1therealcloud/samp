@@ -858,19 +858,6 @@ void __stdcall GameSetModelField8(int model, WORD value)
     }
 }
 
-// 0x000b40e0
-BOOL __stdcall GameIsObjectModelInfo(void* info)
-{
-    if (info)
-    {
-        // GTA SA vtable virtual addresses.
-        DWORD table = *(DWORD*)info;
-        if (table == 0x85bbf0 || table == 0x85bc30 || table == 0x85bc70 || table == 0x85bcb0 || table == 0x85bcf0)
-            return TRUE;
-    }
-    return FALSE;
-}
-
 // 0x000a7560
 BOOL GamePatchModelInfoReferences()
 {
