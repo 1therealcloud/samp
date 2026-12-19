@@ -37,7 +37,17 @@ char* GameGetAnimationName(short index)
 // 0x000b4080
 DWORD __stdcall GameAnimationKey(const char* name)
 {
-    return ((DWORD(__cdecl*)(const char*))0x53cf30)(name);
+    DWORD result = 0;
+    // clang-format off
+    __asm {
+        push name
+        mov edx, 0x53cf30
+        call edx
+        mov result, eax
+        pop edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x0009c980

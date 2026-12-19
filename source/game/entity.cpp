@@ -1139,7 +1139,19 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
 // 0x000b43f0
 BYTE GameQueryBackend410ce0(const void* data)
 {
-    return ((BYTE(__cdecl*)(const void*, DWORD))0x410ce0)(data, 0);
+    BYTE result = 0;
+    // clang-format off
+    __asm {
+        push 0
+        push data
+        mov edx, 0x410ce0
+        call edx
+        mov result, al
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
 }
 
 // GTA SA virtual address: 0x0056BA00. Native is a transparent tail bridge:

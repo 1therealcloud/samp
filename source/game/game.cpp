@@ -1352,10 +1352,24 @@ DWORD __cdecl GameDataReadHook(void* arg0, DWORD length, void* arg2)
 }
 
 // 0x000b1a40
-DWORD GameReadStream(void* stream, void* buffer, DWORD length)
+DWORD GameReadStream(void* stream, void* buffer, DWORD dataLength)
 {
-    DWORD address = g_gameVersion == 1 ? 0x7ec9d0 : 0x7eca10;
-    return ((DWORD(__cdecl*)(void*, void*, DWORD))address)(stream, buffer, length);
+    DWORD result = 0;
+    DWORD target = g_gameVersion == 1 ? 0x7ec9d0 : 0x7eca10;
+    // clang-format off
+    __asm {
+        push dataLength
+        push buffer
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000a0720

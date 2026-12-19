@@ -2434,8 +2434,18 @@ void GameTxdRemoveSlotByName(const char* name)
 // 0x000b1ce0
 void* GameRwGetGeometrySkin(void* geometry)
 {
+    void* result = 0;
     DWORD target = g_gameVersion == 1 ? 0x7c7550 : 0x7c7590;
-    return ((void*(__cdecl*)(void*))target)(geometry);
+    // clang-format off
+    __asm {
+        push geometry
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // GTA SA virtual addresses: backend74BDD0/+50; initialization flag C97B20.
@@ -2467,15 +2477,32 @@ int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback)
 void GameRwEnableAutoMipmapping()
 {
     DWORD target = g_gameVersion == 1 ? 0x7f3560 : 0x7f35a0;
-    ((void(__cdecl*)(DWORD))target)(1);
+    // clang-format off
+    __asm {
+        push 1
+        mov edx, target
+        call edx
+        pop edx
+    }
+    // clang-format on
 }
 
 // GTA SA virtual addresses: USA734820, all other version values734880 (+60).
 // 0x000b1ca0
 void* GameRwGetFirstAtomic(void* clump)
 {
+    void* result = 0;
     DWORD target = g_gameVersion == 1 ? 0x734820 : 0x734880;
-    return ((void*(__cdecl*)(void*))target)(clump);
+    // clang-format off
+    __asm {
+        push clump
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // GTA SA virtual address: 0x00734B10, exactly one clump argument.
