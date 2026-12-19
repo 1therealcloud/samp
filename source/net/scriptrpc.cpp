@@ -260,7 +260,7 @@ void ObjectReadMaterials(BYTE count, CObject* object, RakNet::BitStream* stream)
             if (strlen(dictionary) < 32 && strlen(texture) < 32)
             {
                 int materialModel = model;
-                if (model == 0xffff || model > 20000)
+                if (materialModel == 0xffff || materialModel > 20000)
                     materialModel = -1;
                 if (object)
                     object->SetMaterial(materialModel, index, dictionary, texture, color);
@@ -289,11 +289,13 @@ void ScrCreateObject(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    WORD id = 0xffff, vehicle = 0xffff, attachedObject = 0xffff;
+    WORD id = 0xffff;
     int model = -1;
-    CVector position = {0, 0, 0}, rotation = {0, 0, 0}, offset = {0, 0, 0}, attachedRotation = {0, 0, 0};
+    CVector position = {0, 0, 0}, rotation = {0, 0, 0};
     float distance = 0;
-    BYTE noCameraCollision = 0, syncRotation = 0, materials = 0;
+    WORD vehicle = 0xffff, attachedObject = 0xffff;
+    CVector offset = {0, 0, 0}, attachedRotation = {0, 0, 0};
+    BYTE syncRotation = 0, materials = 0, noCameraCollision = 0;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     stream.Read(id);
     stream.Read(model);
@@ -328,7 +330,7 @@ void ScrCreateObject(RPCParameters* parameters)
     }
     else if (attachedObject != 0xffff && object)
         object->SetAttachedObject(attachedObject, &offset, &attachedRotation, syncRotation);
-    if (materials)
+    if (materials > 0)
         ObjectReadMaterials(materials, object, &stream);
     if (object && noCameraCollision)
         ((BYTE*)object)[0x53] = 1;
@@ -344,7 +346,11 @@ void ScrSetObjectMaterial(RPCParameters* parameters)
     WORD id;
     stream.Read(id);
     CObject* object = (CObject*)pool->Get(id);
-    char dictionary[257] = {0}, texture[257] = {0}, font[257] = {0}, text[2049] = {0};
+    char dictionary[257], texture[257], font[257], text[2049];
+    memset(dictionary, 0, sizeof(dictionary));
+    memset(texture, 0, sizeof(texture));
+    memset(font, 0, sizeof(font));
+    memset(text, 0, sizeof(text));
     BYTE length = 0, type, index, size, fontSize, bold, alignment;
     DWORD color = 0, fontColor, backgroundColor;
     WORD model;
@@ -361,7 +367,7 @@ void ScrSetObjectMaterial(RPCParameters* parameters)
         if (strlen(dictionary) < 32 && strlen(texture) < 32)
         {
             int materialModel = model;
-            if (model == 0xffff)
+            if (materialModel == 0xffff)
                 materialModel = -1;
             if (object)
                 object->SetMaterial(materialModel, index, dictionary, texture, color);
@@ -426,7 +432,8 @@ void ScrSetPlayerAttachedObject(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    PedAccessoryState info = {0};
+    PedAccessoryState info;
+    memset(&info, 0, sizeof(info));
     WORD player;
     int index;
     bool create;
@@ -450,10 +457,10 @@ void ScrSetPlayerAttachedObject(RPCParameters* parameters)
     }
     if (ped)
     {
-        if (create)
-            ped->AddAccessory(index, &info);
-        else
+        if (!create)
             ped->DeleteAccessory(index);
+        else
+            ped->AddAccessory(index, &info);
     }
 }
 
