@@ -118,10 +118,7 @@ void CLabelPool::Draw()
                 continue;
             CMatrix matrix;
             object->GetMatrix(&matrix);
-            CVector offset;
-            offset.x = entry->position.x;
-            offset.y = entry->position.y;
-            offset.z = entry->position.z;
+            CVector offset = entry->position;
             CVector world;
             GameTransformPoint(&world, &matrix, &offset);
             position.x = world.x;
