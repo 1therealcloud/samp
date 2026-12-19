@@ -62,8 +62,6 @@ class CTaskTakeDamageFall : public CTask
 public:
     // 0x000b2410
     CTaskTakeDamageFall(DWORD fallType, DWORD number);
-    // 0x000b2630
-    virtual ~CTaskTakeDamageFall();
 };
 STATIC_ASSERT(sizeof(CTaskJetpack) == 16);
 STATIC_ASSERT(sizeof(CTaskTakeDamageFall) == 16);
@@ -73,8 +71,6 @@ class CTaskUseGoggles : public CTask
 public:
     // 0x000b2460
     CTaskUseGoggles();
-    // 0x000b2660
-    virtual ~CTaskUseGoggles();
 };
 // samp.dll vtable RVA: 0x0011f4a4
 class CTaskGoToPoint : public CTask
@@ -83,8 +79,6 @@ public:
     // Full native DWORD flag words are forwarded without bool normalization.
     // 0x000b24a0
     CTaskGoToPoint(DWORD moveState, const CVector* target, float radius, DWORD moveTowards, DWORD finalFlag);
-    // 0x000b2690
-    virtual ~CTaskGoToPoint();
 };
 // samp.dll vtable RVA: 0x0011f4c0
 class CTaskKillPedOnFootArmed : public CTask
@@ -93,8 +87,6 @@ public:
     // Wrapper argument order differs from the GTA constructor. Target is opaque GTA ped.
     // 0x000b24f0
     CTaskKillPedOnFootArmed(DWORD competence, DWORD duckTime, DWORD duckChance, DWORD duckingConditions, void* target);
-    // 0x000b26c0
-    virtual ~CTaskKillPedOnFootArmed();
 };
 STATIC_ASSERT(sizeof(CTaskUseGoggles) == 16);
 STATIC_ASSERT(sizeof(CTaskGoToPoint) == 16);

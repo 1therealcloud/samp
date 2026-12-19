@@ -236,9 +236,6 @@ CTaskTakeDamageFall::CTaskTakeDamageFall(DWORD fallType, DWORD number)
     }
     // clang-format on
 }
-// Native thunk delegates to base destruction only; it does not call Destroy.
-// 0x000b2630
-CTaskTakeDamageFall::~CTaskTakeDamageFall() {}
 
 // GTA SA virtual address: 0x00634EF0; no stack arguments, backend extent12.
 // 0x000b2460
@@ -257,9 +254,6 @@ CTaskUseGoggles::CTaskUseGoggles()
     }
     // clang-format on
 }
-// Native thunk only resets the base vptr; does not call Destroy.
-// 0x000b2660
-CTaskUseGoggles::~CTaskUseGoggles() {}
 // GTA SA virtual address: 0x00667CD0; backend extent48.
 // 0x000b24a0
 CTaskGoToPoint::CTaskGoToPoint(DWORD moveState, const CVector* target, float radius, DWORD moveTowards, DWORD finalFlag)
@@ -281,8 +275,6 @@ CTaskGoToPoint::CTaskGoToPoint(DWORD moveState, const CVector* target, float rad
     // clang-format on
 }
 
-// 0x000b2690
-CTaskGoToPoint::~CTaskGoToPoint() {}
 // GTA SA virtual address: 0x00621190; backend extent92. Native argument order:
 // target, duckingConditions, duckTime, duckChance, competence (full raw words).
 // 0x000b24f0
@@ -305,5 +297,3 @@ CTaskKillPedOnFootArmed::CTaskKillPedOnFootArmed(DWORD competence, DWORD duckTim
     // clang-format on
 }
 
-// 0x000b26c0
-CTaskKillPedOnFootArmed::~CTaskKillPedOnFootArmed() {}
