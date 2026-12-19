@@ -9,18 +9,6 @@
 
 struct CVector;
 #pragma pack(push, 1)
-struct SpawnScreenVertex
-{
-    float x, y, z, rhw;
-    DWORD color;
-    float u, v;
-    // Native deliberately leaves all vertex bytes untouched.
-    // 0x000705c0
-    SpawnScreenVertex();
-    // Copies raw float words, including NaN payloads.
-    // 0x000705d0
-    SpawnScreenVertex(const CVector& position, float w, DWORD color, float tu, float tv);
-};
 class CSpawnScreen
 {
 public:
@@ -32,7 +20,8 @@ public:
     ~CSpawnScreen();
     // 0x00070a30
     void Draw();
-    BYTE unknown00[8];
+    BOOL enabled;
+    char* text;
     CFonts* fonts;
     IDirect3DDevice9* device;
     IDirect3DTexture9* texture;
@@ -46,6 +35,5 @@ public:
 #pragma pack(pop)
 // 0x0011c74c
 extern const char g_spawnVersionText[];
-STATIC_ASSERT(sizeof(SpawnScreenVertex) == 28);
 
 #endif // SPAWNSCREEN_H
