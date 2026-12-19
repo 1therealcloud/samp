@@ -78,7 +78,29 @@ WORD GameFindAnimationByKey(DWORD key)
 // 0x000b4030
 DWORD __stdcall GameGetAnimationGroupKey(int group, int animation)
 {
-    // GTA SA virtual address: lookup returns an opaque association descriptor.
-    BYTE* entry = ((BYTE * (__cdecl*)(int, int))0x4d3a60)(group, animation);
-    return entry ? **(DWORD**)(entry + 0x10) : 0;
+    void* entry = 0;
+    DWORD result = 0;
+    // GTA SA virtual address: lookup returns an opaque association descriptor
+    // clang-format off
+    __asm {
+        push animation
+        push group
+        mov edx, 0x4d3a60
+        call edx
+        mov entry, eax
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    if (entry)
+    {
+        // clang-format off
+        __asm {
+            mov edx, [eax+0x10]
+            mov eax, [edx]
+            mov result, eax
+        }
+        // clang-format on
+    }
+    return result;
 }

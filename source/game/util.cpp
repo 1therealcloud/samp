@@ -2418,7 +2418,20 @@ void GameTxdRemoveSlot(int index)
 // 0x000b35f0
 DWORD GameTxdGetReferenceCount(int index)
 {
-    return index == -1 ? 0xffffffffu : ((DWORD(__cdecl*)(int))0x731aa0)(index);
+    DWORD result = 0xffffffff;
+    if (index != -1)
+    {
+        // clang-format off
+        __asm {
+            push index
+            mov edx, 0x731aa0
+            call edx
+            mov result, eax
+            pop edx
+        }
+        // clang-format on
+    }
+    return result;
 }
 
 // Native performs name lookup, then removes the slot only when it is not -1.
@@ -2427,7 +2440,16 @@ void GameTxdRemoveSlotByName(const char* name)
 {
     int index = GameTxdFind(name);
     if (index != -1)
-        ((void(__cdecl*)(int))0x731cd0)(index);
+    {
+        // clang-format off
+        __asm {
+            push index
+            mov edx, 0x731cd0
+            call edx
+            pop edx
+        }
+        // clang-format on
+    }
 }
 
 // GTA SA virtual addresses: USA7C7550, fallback7C7590. Exactly one argument.

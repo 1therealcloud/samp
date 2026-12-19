@@ -1525,8 +1525,15 @@ float __cdecl GameSetModelCollisionRadius(int model, float radius)
 {
     if (GameGetModelInfo(model))
     {
-        BYTE* info = (BYTE*)GameGetModelInfo(model);
-        BYTE* collision = *(BYTE**)(info + 0x14);
+        void* info = GameGetModelInfo(model);
+        BYTE* collision = 0;
+        // clang-format off
+        __asm {
+            mov eax, info
+            mov edx, [eax+0x14]
+            mov collision, edx
+        }
+        // clang-format on
         if (collision)
         {
             *(float*)(collision + 0x24) = radius;
@@ -1628,8 +1635,20 @@ void __stdcall GameSetModelCollision(int model, void* collision)
 // 0x000b4280
 DWORD __stdcall GameGetModelTxdIndex(int model)
 {
-    const BYTE* info = (const BYTE*)GameGetModelInfo(model);
-    return info ? *(const WORD*)(info + 0xa) : 0xffffffffu;
+    DWORD result = 0xffffffff;
+    void* info = GameGetModelInfo(model);
+    if (info)
+    {
+        // clang-format off
+        __asm {
+            mov edx, info
+            xor eax, eax
+            mov ax, [edx+0xa]
+            mov result, eax
+        }
+        // clang-format on
+    }
+    return result;
 }
 
 // No null check is present in either of the following native entries.
@@ -1897,12 +1916,24 @@ DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
 // 0x000b3df0
 int __cdecl GameCameraSphereQuery(const void* sphere)
 {
+    int result = 0;
+    DWORD target;
     void* camera = *(void**)0xc1703c;
     if (!camera)
         return 0;
-    typedef int(__cdecl * Query)(void*, const void*);
-    Query query = (Query)(g_gameVersion == 1 ? 0x7ee2d0 : 0x7ee310);
-    return query(camera, sphere);
+    target = g_gameVersion == 1 ? 0x7ee2d0 : 0x7ee310;
+    // clang-format off
+    __asm {
+        push sphere
+        push camera
+        mov edx, target
+        call edx
+        pop edx
+        pop edx
+        mov result, eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b6110
