@@ -16,7 +16,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-extern "C" __int64 __cdecl _ftol2();
 // 0x0011c6d0
 int g_scoreboardNotificationRpc = 23;
 // 0x0011c6d4
@@ -188,9 +187,13 @@ void CScoreboard::Draw()
     if (dialog)
     {
         // GTA SA virtual addresses: screen width 0x00c17044, height 0x00c17048.
-        int screenWidth = *(int*)0xc17044, screenHeight = *(int*)0xc17048;
-        if (screenWidth > 0 && screenHeight > 0)
-            dialog->SetLocation(screenWidth / 2 - (int)width / 2, screenHeight / 2 - (int)height / 2);
+        int screenWidth = *(int*)0xc17044;
+        if (screenWidth > 0)
+        {
+            int screenHeight = *(int*)0xc17048;
+            if (screenHeight > 0)
+                dialog->SetLocation(screenWidth / 2 - (int)width / 2, screenHeight / 2 - (int)height / 2);
+        }
         dialog->OnRender(10.0f);
     }
     int count = 0;
@@ -202,130 +205,35 @@ void CScoreboard::Draw()
     }
     char counter[64];
     sprintf(counter, g_scoreboardCountFormat, count);
-    int left, top, right, bottom;
-    CScoreboard* self = this;
-    // clang-format off
-    // Preserve extended arithmetic until each native integer conversion.
-    __asm {
-        mov esi,self
-        fld dword ptr [esi+8]
-        fadd g_scoreboardHeaderInset
-        call _ftol2
-        mov left,eax
-        fld dword ptr [esi+0ch]
-        fadd g_scoreboardHeaderInset
-        call _ftol2
-        mov top,eax
-        fld dword ptr [esi+8]
-        fadd dword ptr [esi+14h]
-        call _ftol2
-        mov right,eax
-        fld dword ptr [esi+1ch]
-        fadd dword ptr [esi+0ch]
-        call _ftol2
-        mov bottom,eax
-    }
-    // clang-format on
-    RECT host = {left, top, right, bottom};
+    RECT rect;
+    rect.left = (LONG)(x + g_scoreboardHeaderInset);
+    rect.top = (LONG)(y + g_scoreboardHeaderInset);
+    rect.right = (LONG)(x + width);
+    rect.bottom = (LONG)(headerHeight + y);
     // Native reaches this dereference even after the nullable earlier net gates.
-    g_deviceFonts->DrawLittleText(0, (char*)g_pNetGame + 0x131, host, 0x120, 0xffbebebe, TRUE);
+    g_deviceFonts->DrawLittleText(0, (char*)g_pNetGame + 0x131, rect, 0x120, 0xffbebebe, TRUE);
     FontSize size = g_deviceFonts->GetLittleTextScreenSize(g_scoreboardCountProbe, 0);
-    long* textWidth = &size.cx;
-    // clang-format off
-    __asm {
-        mov esi,self
-        mov edx,textWidth
-        fild dword ptr [edx]
-        fsubr dword ptr [esi+14h]
-        fadd dword ptr [esi+8]
-        call _ftol2
-        mov left,eax
-        fld dword ptr [esi+8]
-        fadd dword ptr [esi+14h]
-        call _ftol2
-        mov right,eax
-    }
-    // clang-format on
-    RECT players = {left, top, right, bottom};
-    g_deviceFonts->DrawLittleText(0, counter, players, 0x120, 0xffbebebe, TRUE);
-    int header;
-    // clang-format off
-    __asm {
-        mov esi,self
-        fld dword ptr [esi+10h]
-        fmul g_objectRotationFactor
-        fadd dword ptr [esi+8]
-        call _ftol2
-        mov left,eax
-        fld dword ptr [esi+10h]
-        fmul g_scoreboardIdRight
-        fadd dword ptr [esi+8]
-        call _ftol2
-        mov right,eax
-        fld dword ptr [esi+1ch]
-        call _ftol2
-        mov header,eax
-    }
-    // clang-format on
-    int lineTop = header - g_deviceFonts->m_nLittleFontHeight - 3;
-    // clang-format off
-    __asm {
-        mov esi,self
-        fild lineTop
-        fadd dword ptr [esi+0ch]
-        call _ftol2
-        mov top,eax
-        fild header
-        fadd dword ptr [esi+0ch]
-        call _ftol2
-        mov bottom,eax
-    }
-    // clang-format on
-    RECT column = {left, top, right, bottom};
-    g_deviceFonts->DrawLittleText(0, g_scoreboardIdTitle, column, 0x120, 0xff95b0d0, TRUE);
-    int advance;
-    // clang-format off
-    __asm {
-        mov esi,self
-        fld dword ptr [esi+24h]
-        fmul dword ptr [esi+14h]
-        call _ftol2
-        mov advance,eax
-    }
-    // clang-format on
-    left += advance;
-    right += advance;
-    column.left = left;
-    column.right = right;
-    g_deviceFonts->DrawLittleText(0, g_scoreboardNameTitle, column, 0x120, 0xff95b0d0, TRUE);
-    // clang-format off
-    __asm {
-        mov esi,self
-        fld dword ptr [esi+2ch]
-        fmul dword ptr [esi+14h]
-        call _ftol2
-        mov advance,eax
-    }
-    // clang-format on
-    left += advance;
-    right += advance;
-    column.left = left;
-    column.right = right;
-    g_deviceFonts->DrawLittleText(0, g_scoreboardScoreTitle, column, 0x120, 0xff95b0d0, TRUE);
-    // clang-format off
-    __asm {
-        mov esi,self
-        fld dword ptr [esi+28h]
-        fmul dword ptr [esi+14h]
-        call _ftol2
-        mov advance,eax
-    }
-    // clang-format on
-    left += advance;
-    right += advance;
-    column.left = left;
-    column.right = right;
-    g_deviceFonts->DrawLittleText(0, g_scoreboardPingTitle, column, 0x120, 0xff95b0d0, TRUE);
+    rect.left = (LONG)((width - size.cx) + x);
+    rect.right = (LONG)(x + width);
+    g_deviceFonts->DrawLittleText(0, counter, rect, 0x120, 0xffbebebe, TRUE);
+    rect.left = (LONG)(scale * 10.0f + x);
+    rect.right = (LONG)(scale * g_scoreboardIdRight + x);
+    int header = (int)headerHeight;
+    rect.top = (LONG)((header - g_deviceFonts->m_nLittleFontHeight - 3) + y);
+    rect.bottom = (LONG)(header + y);
+    g_deviceFonts->DrawLittleText(0, g_scoreboardIdTitle, rect, 0x120, 0xff95b0d0, TRUE);
+    int advance = (int)(idWidthRatio * width);
+    rect.left += advance;
+    rect.right += advance;
+    g_deviceFonts->DrawLittleText(0, g_scoreboardNameTitle, rect, 0x120, 0xff95b0d0, TRUE);
+    advance = (int)(nameWidthRatio * width);
+    rect.left += advance;
+    rect.right += advance;
+    g_deviceFonts->DrawLittleText(0, g_scoreboardScoreTitle, rect, 0x120, 0xff95b0d0, TRUE);
+    advance = (int)(scoreWidthRatio * width);
+    rect.left += advance;
+    rect.right += advance;
+    g_deviceFonts->DrawLittleText(0, g_scoreboardPingTitle, rect, 0x120, 0xff95b0d0, TRUE);
 }
 
 // 0x0006e460
