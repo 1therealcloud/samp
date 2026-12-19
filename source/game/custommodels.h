@@ -106,6 +106,11 @@ public:
     // 0x0000c430
     DWORD GetCount();
 
+    CustomModelDownload* DirectDownload()
+    {
+        return (CustomModelDownload*)(nativeState + 0x222);
+    }
+
     BYTE nativeState[0x206d];
     // 0x0000d070
     void ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, const void* data, DWORD length);

@@ -1432,19 +1432,18 @@ void CCustomModels::AbortDownload(CustomModelDownload* download, int error, cons
 // 0x0000d1c0
 BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
 {
-    CustomModelDownload* download = (CustomModelDownload*)(nativeState + 0x222);
-    if (!FillDownloadInfo(type, hash, download))
+    if (!FillDownloadInfo(type, hash, DirectDownload()))
     {
         if (g_pChat)
             g_pChat->AddDebugMessage(g_customFillDownloadError, hash);
         return FALSE;
     }
     *(DWORD*)(nativeState + 0x1340) = 0;
-    download->file = fopen(download->temporaryPath, g_customDownloadWriteMode);
-    if (!download->file)
+    DirectDownload()->file = fopen(DirectDownload()->temporaryPath, g_customDownloadWriteMode);
+    if (!DirectDownload()->file)
         return FALSE;
     if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 0, 0, download->total, -1, 0);
+        g_renderDownloadWindow->UpdateRecord(DirectDownload()->type, DirectDownload()->hash, 0, 0, DirectDownload()->total, -1, 0);
     *(DWORD*)(nativeState + 0x213) = 1;
     return TRUE;
 }
