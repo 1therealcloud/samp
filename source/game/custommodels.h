@@ -266,13 +266,6 @@ extern const char g_customFindTxdPattern[];
 extern const char g_customServerCachePattern[];
 // 0x00117c3c
 extern const char g_customLocalCachePattern[];
-// 0x00140378
-extern const DWORD g_customCrcTable[256];
-// 0x000628a0
-DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length);
-// Native loops on FILE EOF flag, without an ferror escape.
-// 0x000628e0
-DWORD __cdecl CustomModelFileCrc(const char* filename);
 // 0x00156b44
 extern CCustomModels* g_customDownloadManager;
 // 0x0000bcd0
