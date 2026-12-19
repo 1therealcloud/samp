@@ -140,61 +140,33 @@ void CTextDraw::Native0B2C90()
 // 0x000b2da0
 void CTextDraw::Native0B2DA0()
 {
-    BYTE* state = (BYTE*)this;
-    if (!state)
+    if (!this)
         return;
-    char *text = data.text, *end = text;
-    while (*end++)
-    {
-    }
-    if (end == text + 1)
+    int length = strlen(data.text);
+    if (!length)
         return;
-    char *buffer = data.processedText, *from = text, *to = buffer;
-    do
-    {
-        *to++ = *from;
-    }
-    while (*from++);
-    float screenW = (float)*(int*)0xc17044, screenH = (float)*(int*)0xc17048;
-    float hudX = *(float*)0x859520, hudY = *(float*)0x859524;
-    float scaleX, scaleY, wrapX, wrapY, posX, posY;
-    // clang-format off
-    __asm {
-        mov eax,state
-        fld screenH
-        fmul dword ptr [eax+0x967]
-        fmul hudY
-        fmul g_textDrawHalf
-        fstp scaleY
-        fld screenW
-        fmul dword ptr [eax+0x963]
-        fmul hudX
-        fstp scaleX
-    }
-    // clang-format on
-    Font_SetScale(scaleX, scaleY);
-    Font_SetColor(*(data.hovered ? &data.hoverColor : &data.format.letterColor));
+    strcpy(data.processedText, data.text);
+    char* buffer = data.processedText;
+    // GTA SA virtual address: 640x448 scale 0x00859520
+    int screenW = g_pGame->GetScreenWidth();
+    int screenH = g_pGame->GetScreenHeight();
+    float hudY = *(float*)0x859524;
+    float hudX = *(float*)0x859520;
+    Font_SetScale(screenW * data.format.letterWidth * hudX, screenH * data.format.letterHeight * hudY * g_textDrawHalf);
+    if (data.hovered)
+        Font_SetColor(data.hoverColor);
+    else
+        Font_SetColor(data.format.letterColor);
     Font_Unk12(0);
-    Font_SetJustify(data.format.alignRight ? 2 : (data.format.centered ? 0 : 1));
-    // clang-format off
-    __asm {
-        mov eax,state
-        fld screenW
-        fmul dword ptr [eax+0x972]
-        fmul hudX
-        fstp wrapX
-    }
-    // clang-format on
+    if (data.format.alignRight)
+        Font_SetJustify(2);
+    else if (data.format.centered)
+        Font_SetJustify(0);
+    else
+        Font_SetJustify(1);
+    float wrapX = screenW * data.format.lineWidth * hudX;
     Font_SetLineWidth(wrapX);
-    // clang-format off
-    __asm {
-        mov eax,state
-        fld screenW
-        fmul dword ptr [eax+0x976]
-        fmul hudX
-        fstp wrapY
-    }
-    // clang-format on
+    float wrapY = screenW * data.format.lineHeight * hudX;
     Font_SetLineHeight(wrapY);
     Font_UseBox(data.format.box, 0);
     Font_UseBoxColor(data.format.boxColor);
@@ -208,109 +180,31 @@ void CTextDraw::Native0B2DA0()
     Font_UnkConv(buffer, -1, -1, -1, -1, -1, -1, buffer);
     if (data.hasKeyCodes)
         Font_UnkConv2(buffer);
-    // clang-format off
-    __asm {
-        mov eax,state
-        fld g_textDrawVirtualHeight
-        fsub dword ptr [eax+0x98f]
-        fld screenH
-        fmul hudY
-        fmulp st(1),st(0)
-        fsubr screenH
-        fstp posY
-        fld g_textDrawVirtualWidth
-        fsub dword ptr [eax+0x98b]
-        fld screenW
-        fmul hudX
-        fmulp st(1),st(0)
-        fsubr screenW
-        fstp posX
-    }
-    // clang-format on
+    float posY = screenH - (g_textDrawVirtualHeight - data.format.y) * (screenH * hudY);
+    float posX = screenW - (g_textDrawVirtualWidth - data.format.x) * (screenW * hudX);
     Font_PrintString(posX, posY, buffer);
     Font_SetOutline(0);
     if (data.format.alignRight)
     {
-        // clang-format off
-        __asm {
-            mov edi,state
-            fld wrapX
-            fsub posX
-            fsubr posX
-            call _ftol2
-            mov [edi+0x9c1],eax
-            fld posX
-            call _ftol2
-            mov [edi+0x9c9],eax
-        }
-        // clang-format on
+        data.selectableRect.left = (int)(posX - (wrapX - posX));
+        data.selectableRect.right = (int)posX;
+        data.selectableRect.top = (int)posY;
+        data.selectableRect.bottom = (int)(posY + wrapY);
     }
     else if (data.format.centered)
     {
-        int left;
-        // clang-format off
-        __asm {
-            mov edi,state
-            fld wrapY
-            fmul g_textDrawHalf
-            fsubr posX
-            call _ftol2
-            mov left,eax
-            mov [edi+0x9c1],eax
-            fld wrapY
-            call _ftol2
-            add eax,left
-            mov [edi+0x9c9],eax
-        }
-        // clang-format on
+        int left = (int)(posX - wrapY * g_textDrawHalf);
+        data.selectableRect.left = left;
+        data.selectableRect.right = (int)wrapY + left;
+        data.selectableRect.top = (int)posY;
+        data.selectableRect.bottom = (int)(posY + wrapX);
     }
     else
     {
-        // clang-format off
-        __asm {
-            mov edi,state
-            fld posX
-            call _ftol2
-            mov [edi+0x9c1],eax
-            fld wrapX
-            fsub posX
-            fadd posX
-            call _ftol2
-            mov [edi+0x9c9],eax
-        }
-        // clang-format on
-    }
-    // clang-format off
-    __asm {
-        mov edi,state
-        fld posY
-        call _ftol2
-        mov [edi+0x9c5],eax
-    }
-    // clang-format on
-    if (!data.format.alignRight && data.format.centered)
-    {
-        // clang-format off
-        __asm {
-            mov edi,state
-            fld posY
-            fadd wrapX
-            call _ftol2
-            mov [edi+0x9cd],eax
-        }
-        // clang-format on
-    }
-    else
-    {
-        // clang-format off
-        __asm {
-            mov edi,state
-            fld posY
-            fadd wrapY
-            call _ftol2
-            mov [edi+0x9cd],eax
-        }
-        // clang-format on
+        data.selectableRect.left = (int)posX;
+        data.selectableRect.right = (int)(wrapX - posX + posX);
+        data.selectableRect.top = (int)posY;
+        data.selectableRect.bottom = (int)(posY + wrapY);
     }
     data.hasSelectableRect = 1;
 }
