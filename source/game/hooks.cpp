@@ -821,11 +821,11 @@ __declspec(naked) void GameHook_000a3ce0()
 __declspec(naked) void GameHook_000a3d20()
 {
     // clang-format off
-    __asm { cmp dword ptr [esi-0x20],0x27
-        mov edi,[ebp]
+    __asm { cmp dword ptr ds:[esi-0x20],0x27
+        mov edi,ss:[ebp]
         jne fallback
         mov eax,[esp]
-        cmp [esi-0x1c],eax
+        cmp ds:[esi-0x1c],eax
         jne fallback
         mov eax,0x738880
         jmp eax
