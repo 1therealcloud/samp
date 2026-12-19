@@ -15,8 +15,6 @@
 #include <RakClientInterface.h>
 
 #include <string.h>
-// 0x0011a7ac
-const float g_cursorRayUnsignedBias = 4294967296.0f;
 // 0x00118388
 const char g_objectEditGlyphMax[4] = "C";
 // 0x0011c340
@@ -412,91 +410,23 @@ void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector*
     POINT point;
     GetCursorPos(&point);
     ScreenToClient((*(HWND*)0x00c97c1c), &point);
-    LONG x = point.x, y = point.y;
-    DWORD width = description.Width, height = description.Height;
-    float normalizedX, normalizedY;
-    // clang-format off
-    __asm {
-        fild x
-        fadd st(0),st(0)
-        mov eax,width
-        test eax,eax
-        fild width
-        jge width_unsigned
-        fadd g_cursorRayUnsignedBias
-width_unsigned:
-        fdivp st(1),st(0)
-        fsub g_quaternionMatrixOne
-        fdiv dword ptr g_deviceProjectionMatrix
-        fstp normalizedX
-        fild y
-        fadd st(0),st(0)
-        mov eax,height
-        test eax,eax
-        fild height
-        jge height_unsigned
-        fadd g_cursorRayUnsignedBias
-height_unsigned:
-        fdivp st(1),st(0)
-        fsub g_quaternionMatrixOne
-        fdiv dword ptr [g_deviceProjectionMatrix+20]
-        fchs
-        fstp normalizedY
-    }
-    // clang-format on
-    D3DXMATRIX product, copy, inverse;
-    D3DXMatrixMultiply(&product, (const D3DXMATRIX*)&g_deviceWorldMatrix, (const D3DXMATRIX*)&g_deviceViewMatrix);
-    memcpy(&copy, &product, 64);
-    // Native ignores singular-matrix/API failures and leaves untouched output bytes.
-    D3DXMatrixInverse(&inverse, 0, &copy);
-    const float* inverseData = (const float*)&inverse;
-    // clang-format off
-    // Preserve y*x-basis summation order, float stores and overlapping outputs.
-    __asm {
-        mov eax,end
-        mov ecx,origin
-        mov esi,inverseData
-        fld dword ptr [esi+16]
-        fmul normalizedY
-        fld dword ptr [esi+0]
-        fmul normalizedX
-        faddp st(1),st(0)
-        fadd dword ptr [esi+32]
-        fstp dword ptr [eax]
-        fld dword ptr [esi+20]
-        fmul normalizedY
-        fld dword ptr [esi+4]
-        fmul normalizedX
-        faddp st(1),st(0)
-        fadd dword ptr [esi+36]
-        fstp dword ptr [eax+4]
-        fld dword ptr [esi+24]
-        fmul normalizedY
-        fld dword ptr [esi+8]
-        fmul normalizedX
-        faddp st(1),st(0)
-        fadd dword ptr [esi+40]
-        fstp dword ptr [eax+8]
-        mov edx,dword ptr [esi+52]
-        mov [ecx+4],edx
-        fld dword ptr [esi+48]
-        mov edx,dword ptr [esi+56]
-        fstp dword ptr [ecx]
-        mov [ecx+8],edx
-        fld rayLength
-        fmul dword ptr [eax]
-        fadd dword ptr [esi+48]
-        fstp dword ptr [eax]
-        fld rayLength
-        fmul dword ptr [eax+4]
-        fadd dword ptr [ecx+4]
-        fstp dword ptr [eax+4]
-        fld rayLength
-        fmul dword ptr [eax+8]
-        fadd dword ptr [ecx+8]
-        fstp dword ptr [eax+8]
-    }
-    // clang-format on
+    const D3DXMATRIX* projection = (const D3DXMATRIX*)&g_deviceProjectionMatrix;
+    D3DXVECTOR3 v;
+    v.x = (((2.0f * point.x) / description.Width) - 1) / projection->_11;
+    v.y = -(((2.0f * point.y) / description.Height) - 1) / projection->_22;
+    v.z = 1.0f;
+    D3DXMATRIX worldView = *(const D3DXMATRIX*)&g_deviceWorldMatrix * *(const D3DXMATRIX*)&g_deviceViewMatrix;
+    D3DXMATRIX m;
+    D3DXMatrixInverse(&m, 0, &worldView);
+    end->x = v.x * m._11 + v.y * m._21 + v.z * m._31;
+    end->y = v.x * m._12 + v.y * m._22 + v.z * m._32;
+    end->z = v.x * m._13 + v.y * m._23 + v.z * m._33;
+    origin->x = m._41;
+    origin->y = m._42;
+    origin->z = m._43;
+    end->x = rayLength * end->x + origin->x;
+    end->y = rayLength * end->y + origin->y;
+    end->z = rayLength * end->z + origin->z;
 }
 
 // 0x00071a30

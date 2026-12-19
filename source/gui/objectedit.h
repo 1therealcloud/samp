@@ -82,8 +82,6 @@ STATIC_ASSERT(sizeof(CObjectEdit) == 0x117);
 // Output stores may alias. API failures are ignored.
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end);
-// 0x0011a7ac
-extern const float g_cursorRayUnsignedBias;
 // 0x00118388
 extern const char g_objectEditGlyphMax[4];
 // 0x0011c340
