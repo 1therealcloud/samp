@@ -111,49 +111,16 @@ void CChatBubble::Draw()
         ped = *(CPed**)((BYTE*)remote + 4);
         if (!ped)
             continue;
-        BYTE nearby;
-        float* limit = &entry->drawDistance;
-        // clang-format off
-        __asm {
-            mov ecx,ped
-            call CEntity::GetDistanceToLocalPlayer
-            mov edx,limit
-            fcomp dword ptr [edx]
-            fnstsw ax
-            test ah,41h
-            setnp nearby
+        if (ped->GetDistanceToLocalPlayer() <= entry->drawDistance)
+        {
+            CVector bone;
+            ped->GetBonePosition(8, &bone);
+            CVector position = bone;
+            float padding = (int)(entry->rows - 1) * g_pedDrunkShakeScale;
+            float factor = (int)(entry->rows - 1) * g_chatBubbleLineDistanceScale;
+            position.z = (ped->GetDistanceToCamera() * (factor + g_chatBubbleDistanceBase) + padding) + position.z + g_chatBubbleHeightLift;
+            g_deviceLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
         }
-        // clang-format on
-        if (!nearby) continue;
-        CVector bone;
-        ped->GetBonePosition(8, &bone);
-        CVector position;
-        memcpy(&position, &bone, 12);
-        int adjustment = (int)((DWORD)entry->rows - 1u);
-        float padding, factor;
-        float* height = &position.z;
-        // clang-format off
-        __asm {
-            fild adjustment
-            fld g_pedDrunkShakeScale
-            fmul st(0),st(1)
-            fstp padding
-            fmul g_chatBubbleLineDistanceScale
-            fstp factor
-            mov ecx,ped
-            call CEntity::GetDistanceToCamera
-            fld factor
-            fadd g_chatBubbleDistanceBase
-            fmulp st(1),st(0)
-            fadd padding
-            mov edx,height
-            fadd dword ptr [edx]
-            fadd g_chatBubbleHeightLift
-            fstp dword ptr [edx]
-        }
-        // clang-format on
-        // Original per-entry draw is unconditional even if Begin was skipped.
-        g_deviceLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
     }
     if (g_deviceLabel)
         g_deviceLabel->End();
