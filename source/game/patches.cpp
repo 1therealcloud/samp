@@ -74,8 +74,6 @@ void GameApplyManualVehicleControlPatches()
 // 0x000aaad0
 void GameApplyInGamePatches()
 {
-    DWORD* patch;
-
     if (g_gameVersion == 1)
     {
         g_gameVersionAddressA = 0x7ee2a0;
@@ -104,14 +102,13 @@ void GameApplyInGamePatches()
     if (g_gameVersion == 1)
     {
         UnFuck((void*)0x00748063, 5);
-        patch = (DWORD*)(void*)0x00748063;
+        memset((void*)0x00748063, 0x90, 5);
     }
     else
     {
         UnFuck((void*)0x007480b3, 5);
-        patch = (DWORD*)(void*)0x007480b3;
+        memset((void*)0x007480b3, 0x90, 5);
     }
-    memset(patch, 0x90, 5);
     UnFuck((void*)0x0058fbe9, 5);
     memset((void*)0x0058fbe9, 0x90, 5);
     UnFuck((void*)0x0086d1ec, 1);
@@ -129,16 +126,17 @@ void GameApplyInGamePatches()
     UnFuck((void*)0x0056e0fa, 0x12);
     memset((void*)0x0056e0fa, 0x90, 18);
     UnFuck((void*)0x006bc9eb, 2);
-    *(WORD*)0x006bc9eb = 0x9090;
+    memset((void*)0x006bc9eb, 0x90, 2);
     UnFuck((void*)0x004bc6c1, 3);
     *(BYTE*)0x004bc6c1 = 0xb0;
     *(BYTE*)0x004bc6c2 = 0;
     *(BYTE*)0x004bc6c3 = 0x90;
     UnFuck((void*)0x0044ac75, 5);
-    *(BYTE*)0x0044ac79 = 0x90;
-    *(DWORD*)0x0044ac75 = 0x909001b0;
+    memset((void*)0x0044ac75, 0x90, 5);
+    *(BYTE*)0x0044ac75 = 0xb0;
+    *(BYTE*)0x0044ac76 = 1;
     UnFuck((void*)0x005b47b0, 1);
-    *(BYTE*)0x005b47b0 = 0xc3;
+    memset((void*)0x005b47b0, 0xc3, 1);
     UnFuck((void*)0x005e63a6, 0x13);
     memset((void*)0x005e63a6, 0x90, 19);
     UnFuck((void*)0x00621aea, 0xc);
@@ -187,8 +185,7 @@ void GameApplyInGamePatches()
     UnFuck((void*)0x00609cb4, 5);
     memset((void*)0x00609cb4, 0x90, 5);
     UnFuck((void*)0x0060f2c4, 0x19);
-    memset((void*)0x0060f2c4, 0x90, 20);
-    memset((void*)0x0060f2d8, 0x90, 5);
+    memset((void*)0x0060f2c4, 0x90, 25);
     UnFuck((void*)0x006b18f1, 5);
     memset((void*)0x006b18f1, 0x90, 5);
     UnFuck((void*)0x006b9298, 5);
@@ -212,7 +209,10 @@ void GameApplyInGamePatches()
     *(BYTE*)0x0058db61 = 0;
     *(BYTE*)0x0058db62 = 0;
     *(BYTE*)0x0058db63 = 0;
-    memset((void*)0x0058db64, 0x90, 4);
+    *(BYTE*)0x0058db64 = 0x90;
+    *(BYTE*)0x0058db65 = 0x90;
+    *(BYTE*)0x0058db66 = 0x90;
+    *(BYTE*)0x0058db67 = 0x90;
     UnFuck((void*)0x00575b0e, 5);
     memset((void*)0x00575b0e, 0x90, 5);
     UnFuck((void*)0x0063adc8, 6);
@@ -251,8 +251,7 @@ void GameApplyInGamePatches()
     UnFuck((void*)0x00570535, 0xf);
     memset((void*)0x00570535, 0x90, 15);
     UnFuck((void*)0x005e7847, 0x11);
-    memset((void*)0x005e7847, 0x90, 12);
-    memset((void*)0x005e7853, 0x90, 5);
+    memset((void*)0x005e7847, 0x90, 17);
     UnFuck((void*)0x00570546, 0xaf);
     memset((void*)0x00570546, 0x90, 0xaf);
     UnFuck((void*)0x006d1874, 0x18);
