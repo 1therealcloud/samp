@@ -246,12 +246,20 @@ BOOL ClientHandleCharacter(unsigned int character)
 void ClientToggleWindowedMode()
 {
     // GTA SA virtual addresses: current mode C97C18, mode table C97C48, change-mode 745C70.
-    int mode = *(int*)0xc97c18;
-    DWORD* windowed = (DWORD*)(*(DWORD*)0xc97c48 + mode * 20 + 16);
-    *windowed = *windowed == 0;
-    *(int*)0xc97c18 = -1;
-    ((void(__cdecl*)(int))0x745c70)(mode);
-    *(int*)0xc97c18 = mode;
+    int* current = (int*)0xc97c18;
+    int mode = *current;
+    DWORD* entry = (DWORD*)(*(DWORD*)0xc97c48 + mode * 20);
+    entry[4] = entry[4] == 0;
+    *current = -1;
+    // clang-format off
+    __asm {
+        mov eax, 0x745c70
+        push mode
+        call eax
+        add esp, 4
+    }
+    // clang-format on
+    *current = mode;
 }
 
 // 0x00061cf0

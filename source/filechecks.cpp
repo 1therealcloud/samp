@@ -199,14 +199,12 @@ void ArchiveComputeNameDigest(const void* data, DWORD length, DWORD* digest)
 // 0x00062500
 void ArchivePublishNameDigest(const DWORD* digest)
 {
-    for (int entry = 0; entry < 3; entry++)
-    {
-        int word = 0;
-        while (word < 5 && digest[word] == g_archiveTrackedNameDigests[entry][word])
-            ++word;
-        if (word == 5 && g_pGame)
-            ++g_pGame->m_nTrackedNameDigestMatches;
-    }
+    if (digest[0] == g_archiveTrackedNameDigests[0][0] && digest[1] == g_archiveTrackedNameDigests[0][1] && digest[2] == g_archiveTrackedNameDigests[0][2] && digest[3] == g_archiveTrackedNameDigests[0][3] && digest[4] == g_archiveTrackedNameDigests[0][4] && g_pGame)
+        ++g_pGame->m_nTrackedNameDigestMatches;
+    if (digest[0] == g_archiveTrackedNameDigests[1][0] && digest[1] == g_archiveTrackedNameDigests[1][1] && digest[2] == g_archiveTrackedNameDigests[1][2] && digest[3] == g_archiveTrackedNameDigests[1][3] && digest[4] == g_archiveTrackedNameDigests[1][4] && g_pGame)
+        ++g_pGame->m_nTrackedNameDigestMatches;
+    if (digest[0] == g_archiveTrackedNameDigests[2][0] && digest[1] == g_archiveTrackedNameDigests[2][1] && digest[2] == g_archiveTrackedNameDigests[2][2] && digest[3] == g_archiveTrackedNameDigests[2][3] && digest[4] == g_archiveTrackedNameDigests[2][4] && g_pGame)
+        ++g_pGame->m_nTrackedNameDigestMatches;
 }
 
 // 0x000628a0

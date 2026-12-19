@@ -1251,8 +1251,16 @@ void* GamePoolObjectGetArray()
 // 0x000b3930
 bool GamePoolHasObjectModel(int model)
 {
-    DWORD address = (DWORD) * *(void***)0xb7449c;
-    for (DWORD index = 0; index < 3100; ++index, address += 0x19c)
+    DWORD address;
+    // clang-format off
+    __asm {
+        mov eax, 0xb7449c
+        mov edx, [eax]
+        mov eax, [edx]
+        mov address, eax
+    }
+    // clang-format on
+    for (DWORD index = 0; index != 3100; ++index, address += 0x19c)
     {
         if (address && *(DWORD*)address && *(DWORD*)address != 0x863c40 && *(short*)(address + 0x22) == model)
             return true;
