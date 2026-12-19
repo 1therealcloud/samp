@@ -228,7 +228,7 @@ __declspec(naked) double __cdecl ClientGetFrameElapsed()
         mov cl, byte ptr [g_clientTimerFlags]
         fmul qword ptr [g_clientTimerMillisecondScale]
         mov eax, 2
-        test al, cl
+        test cl, al
         jne timer_c5bfa
         mov ecx, dword ptr [g_clientTimerFlags]
         fld st(0)

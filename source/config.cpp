@@ -429,9 +429,9 @@ __declspec(noinline) BOOL ClientPathExists(const char* path)
 void ClientInitializeCacheDirectory()
 {
     memset(g_clientCacheDirectory, 0, 261);
+    DWORD length = 260, type;
     BYTE configured[261];
     memset(configured, 0, sizeof(configured));
-    DWORD length = 260, type;
     HKEY key;
     sprintf(g_clientCacheDirectory, "%s\\cache", g_clientDataDirectory);
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\SAMP", 0, KEY_READ, &key) == ERROR_SUCCESS)

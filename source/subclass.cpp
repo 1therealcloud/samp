@@ -355,19 +355,21 @@ void ClientRefreshWindowProcedure()
 BOOL ClientInstallWindowProcedure()
 {
     HWND window = (*(HWND*)0x00c97c1c);
-    if (!window)
-        return FALSE;
-    SetClassLongA(window, GCL_STYLE, GetClassLongA(window, GCL_STYLE) | CS_DBLCLKS);
-    HWND current = (*(HWND*)0x00c97c1c);
-    if (current)
+    if (window)
     {
-        g_clientPreviousWindowProcedure = (WNDPROC)GetWindowLongA(current, GWL_WNDPROC);
-        if (g_clientPreviousWindowProcedure != ClientWindowProcedure)
-            SetWindowLongA(current, GWL_WNDPROC, (LONG)ClientWindowProcedure);
+        SetClassLongA(window, GCL_STYLE, GetClassLongA(window, GCL_STYLE) | CS_DBLCLKS);
+        HWND current = (*(HWND*)0x00c97c1c);
+        if (current)
+        {
+            g_clientPreviousWindowProcedure = (WNDPROC)GetWindowLongA(current, GWL_WNDPROC);
+            if (g_clientPreviousWindowProcedure != ClientWindowProcedure)
+                SetWindowLongA(current, GWL_WNDPROC, (LONG)ClientWindowProcedure);
+        }
+        SetWindowTextA(window, "GTA:SA:MP");
+        IsWindowUnicode(window);
+        return TRUE;
     }
-    SetWindowTextA(window, "GTA:SA:MP");
-    IsWindowUnicode(window);
-    return TRUE;
+    return FALSE;
 }
 
 // 0x00060de0
