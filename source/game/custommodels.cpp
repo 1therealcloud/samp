@@ -1220,7 +1220,7 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
 {
     if (!download)
         download = (CustomModelDownload*)(nativeState + 0x222);
-    BYTE* record = download->index < *(DWORD*)(nativeState + 4) ? (*(BYTE***)nativeState)[download->index] : 0;
+    BYTE* record = download->index >= *(DWORD*)(nativeState + 4) ? 0 : (*(BYTE***)nativeState)[download->index];
     if (download->file)
     {
         fclose((FILE*)download->file);
