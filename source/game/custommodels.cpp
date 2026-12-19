@@ -780,9 +780,17 @@ BOOL GameRegisterCustomObject(int base, int model, const char* name, const char*
 // 0x000b41d0
 void __stdcall GamePublishPedClump(int model, void* clump)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
-    *(void**)(info + 0x1c) = clump;
-    ((void(__fastcall*)(void*, void*, void*))(*(DWORD**)info)[16])(info, 0, clump);
+    void* info = GameGetModelInfo(model);
+    // clang-format off
+    __asm {
+        mov ecx, info
+        mov edx, clump
+        mov [ecx+0x1c], edx
+        push clump
+        mov edx, [ecx]
+        call dword ptr [edx+0x40]
+    }
+    // clang-format on
 }
 
 // 0x000b34a0
@@ -824,15 +832,30 @@ DWORD GameTxdLoad(int index, const char* path)
 // 0x000b4260
 void __stdcall GameSetModelTxd(int model, int index)
 {
-    *(WORD*)((BYTE*)GameGetModelInfo(model) + 0xa) = (WORD)index;
+    void* info = GameGetModelInfo(model);
+    // clang-format off
+    __asm {
+        mov edx, info
+        mov eax, index
+        mov word ptr [edx+0xa], ax
+    }
+    // clang-format on
 }
 
 // 0x000b4330
 void __stdcall GameSetModelField8(int model, WORD value)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    void* info = GameGetModelInfo(model);
     if (info)
-        *(WORD*)(info + 8) = value;
+    {
+        // clang-format off
+        __asm {
+            mov edx, info
+            mov bx, value
+            mov word ptr [edx+8], bx
+        }
+        // clang-format on
+    }
 }
 
 // 0x000b40e0
@@ -1764,39 +1787,103 @@ BOOL CCustomModels::LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWOR
 }
 
 // 0x000b19c0
-void* GameRwStreamOpen(int type, int access, const void* data)
+void* GameRwStreamOpen(int streamType, int access, const void* data)
 {
+    void* result = 0;
     // GTA SA virtual addresses; every version other than 1 uses the EU path.
     DWORD target = g_gameVersion == 1 ? 0x7ecef0 : 0x7ecf30;
-    return ((void*(__cdecl*)(int, int, const void*))target)(type, access, data);
+    // clang-format off
+    __asm {
+        push data
+        push access
+        push streamType
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1a00
 BOOL GameRwStreamClose(void* stream, void* data)
 {
+    BOOL result = 0;
     DWORD target = g_gameVersion == 1 ? 0x7ece20 : 0x7ece60;
-    return ((BOOL(__cdecl*)(void*, void*))target)(stream, data);
+    // clang-format off
+    __asm {
+        push data
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1a80
-BOOL GameRwFindChunk(void* stream, DWORD type, DWORD* length, DWORD* version)
+BOOL GameRwFindChunk(void* stream, DWORD chunkType, DWORD* chunkLength, DWORD* version)
 {
+    BOOL result = 0;
     DWORD target = g_gameVersion == 1 ? 0x7ed2d0 : 0x7ed310;
-    return ((BOOL(__cdecl*)(void*, DWORD, DWORD*, DWORD*))target)(stream, type, length, version);
+    // clang-format off
+    __asm {
+        push version
+        push chunkLength
+        push chunkType
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1ad0
 void* GameRwReadClump(void* stream)
 {
+    void* result = 0;
     DWORD target = g_gameVersion == 1 ? 0x74b420 : 0x74b470;
-    return ((void*(__cdecl*)(void*))target)(stream);
+    // clang-format off
+    __asm {
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1ba0
 DWORD GameLoadAtomicStream(void* stream, int model)
 {
-    // GTA SA virtual address; preserve zero-extension of AL.
-    return ((BYTE(__cdecl*)(void*, int))0x5371f0)(stream, model);
+    DWORD result;
+    // clang-format off
+    __asm {
+        push model
+        push stream
+        mov edx, 0x5371f0
+        call edx
+        movzx edx, al
+        mov result, edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000b1b10
