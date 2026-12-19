@@ -70,43 +70,49 @@ void CNetStats::Draw()
         uploadRate = (DWORD)(stats->totalBitsSent >> 3) - lastTotalSent;
         lastTotalSent = (DWORD)(stats->totalBitsSent >> 3);
     }
-    double down = (double)downloadRate * 0.0009765625;
-    double up = (double)uploadRate * 0.0009765625;
+    float down, up;
+    if (downloadRate != 0)
+        down = (float)downloadRate / 1024;
+    else
+        down = 0.0f;
+    if (uploadRate != 0)
+        up = (float)uploadRate / 1024;
+    else
+        up = 0.0f;
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
     CLocalPlayer* local = *(CLocalPlayer**)(*(BYTE**)(pools + 8) + 0x1e);
     CPed* ped = *(CPed**)local;
     sprintf(g_netStatsDisplay, g_netStatsRatesFormat, down, up);
-    BYTE modelCounts[212] = {0};
+    BYTE modelCounts[212];
+    memset(modelCounts, 0, sizeof(modelCounts));
     pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
     CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
     CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
-    DWORD vehicleCount = 0, uniqueModels = 0, objectCount = objects ? objects->GetCount() : 0;
+    DWORD vehicleCount = 0, uniqueModels = 0, objectCount = 0;
+    if (objects)
+        objectCount = objects->GetCount();
     if (vehicles)
     {
         int loadedModels = g_pGame->CountBackendVehicleModelRecords();
-        for (int id = 0; id < 2000; id++)
-            if (vehicles->m_bNotEmpty[id])
+        for (int id = 0; id != 2000; id++)
+        {
+            if (vehicles->DoesExist(id))
             {
-                ++vehicleCount;
-                // Preserve native unchecked wrapper and model index, BYTE wrap,
-                // and the second live wrapper load before the backend model read.
-                CVehicle* vehicle = vehicles->m_pObjects[id];
-                if (vehicle->m_pGameVehicle)
+                vehicleCount++;
+                if (vehicles->Get(id)->m_pGameVehicle)
                 {
-                    vehicle = vehicles->m_pObjects[id];
-                    int model = *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22);
-                    ++modelCounts[model - 400];
+                    int model = *(short*)((BYTE*)vehicles->Get(id)->m_pGameVehicle + 0x22);
+                    modelCounts[model - 400]++;
                 }
             }
-        for (int model = 0; model < 212; model++)
+        }
+        for (int model = 0; model != 212; model++)
+        {
             if (modelCounts[model])
-                ++uniqueModels;
-        DWORD freeModels = GameCountUnusedModelSlots();
-        DWORD shotComp = g_netStatsShotCompMode;
-        BYTE pedSlots = g_pGame->CountUsedPlayerSlots();
-        DWORD rwObjects = g_pGame->GetBackendWordB71804();
+                uniqueModels++;
+        }
         char text[256];
-        sprintf(text, g_netStatsModelsFormat, vehicleCount, uniqueModels, loadedModels, rwObjects, (DWORD)pedSlots, objectCount, shotComp, freeModels);
+        sprintf(text, g_netStatsModelsFormat, vehicleCount, uniqueModels, loadedModels, g_pGame->GetBackendWordB71804(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
         strcat(g_netStatsDisplay, text);
     }
     if (ped)
@@ -137,26 +143,32 @@ void CNetStats::Draw()
     strcat(g_netStatsDisplay, g_netStatsScratch);
     FontSize fullSize = g_deviceFonts->GetTextScreenSize(g_netStatsDisplay, 0);
     FontSize probe = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
-    // GTA SA virtual address: width captured once for title and all body lines.
-    int right = *(DWORD*)0xc17044 - 150;
-    RECT title = {10, 10, right, 10 + probe.cy};
-    g_deviceFonts->DrawText(0, g_netStatsTitle, title, 0xff8888ee, TRUE);
-    int top = 10 + probe.cy, bottom = 10 + probe.cy * 2;
-    int used = 0;
-    for (char* text = g_netStatsDisplay; *text; ++text)
+    RECT rect;
+    rect.top = 10;
+    // GTA SA virtual address: screen width 0x00C17044
+    rect.right = *(int*)0xc17044 - 150;
+    rect.left = 10;
+    rect.bottom = rect.top + probe.cy;
+    char* text = g_netStatsDisplay;
+    int x = 0;
+    g_deviceFonts->DrawText(0, g_netStatsTitle, rect, 0xff8888ee, TRUE);
+    rect.top += probe.cy;
+    rect.bottom += probe.cy;
+    while (*text)
     {
-        g_netStatsLine[used] = *text;
-        if (*text == '\n')
+        g_netStatsLine[x] = *text;
+        if (g_netStatsLine[x] == '\n')
         {
-            g_netStatsLine[used] = 0;
-            RECT line = {10, top, right, bottom};
-            g_deviceFonts->DrawText(0, g_netStatsLine, line, 0xffffffff, TRUE);
-            top += probe.cy;
-            bottom += probe.cy;
-            used = 0;
+            g_netStatsLine[x] = 0;
+            g_deviceFonts->DrawText(0, g_netStatsLine, rect, 0xffffffff, TRUE);
+            rect.top += probe.cy;
+            rect.bottom += probe.cy;
+            x = 0;
         }
         else
-            ++used;
+        {
+            x++;
+        }
+        text++;
     }
-    // Original draws only newline-terminated lines; no final-tail flush.
 }
