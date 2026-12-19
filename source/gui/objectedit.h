@@ -110,8 +110,6 @@ extern const char g_objectEditGlyphDefault[4];
 extern const char g_objectEditGlyphScale[4];
 // 0x00118350
 extern const char g_objectEditGlyphSave[4];
-// 0x0011c768
-extern const float g_objectEditDistanceScale;
 // 0x00117f2c
 extern int g_objectEditRpc;
 // 0x00117f30

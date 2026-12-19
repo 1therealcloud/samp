@@ -44,8 +44,6 @@ const char g_objectEditGlyphScale[4] = "1";
 // 0x00118350
 const char g_objectEditGlyphSave[4] = "H";
 
-// 0x0011c768
-const float g_objectEditDistanceScale = 0.125f;
 // 0x00117f2c
 int g_objectEditRpc = 117;
 // 0x00117f30
@@ -789,65 +787,36 @@ void CObjectEdit::Render()
     }
     if (!g_pNetGame)
         return;
+    CMatrix matrix;
     if (unknown78 == 1)
     {
-        WORD id = objectId;
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-        if (id <= 2100 && *(DWORD*)(pool + 4 + id * 4))
+        CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+        CEntity* object = pool->Get(objectId);
+        if (object)
         {
-            CEntity* object = *(CEntity**)(pool + 0x20d4 + id * 4);
-            if (object)
-            {
-                CMatrix matrix;
-                object->GetMatrix(&matrix);
-                float distance;
-                // clang-format off
-                __asm {
-                    mov ecx,object
-                    call CEntity::GetDistanceToCamera
-                    fmul g_objectEditDistanceScale
-                    fstp distance
-                }
-                // clang-format on
-                if (RenderControls(&matrix, distance)) unknown84 = 1;
-            }
+            object->GetMatrix(&matrix);
+            if (RenderControls(&matrix, object->GetDistanceToCamera() * 0.125f))
+                unknown84 = 1;
         }
     }
     else if (unknown78 == 2)
     {
-        int index = *(int*)((BYTE*)this + 0x8a);
-        CEntity* object = (CEntity*)g_pGame->GetPlayerPed()->GetAccessory(index);
-        // Reload the index and player after the first call, even when object is null.
+        CEntity* object = (CEntity*)g_pGame->GetPlayerPed()->GetAccessory(*(int*)((BYTE*)this + 0x8a));
         PedAccessoryState* info = g_pGame->GetPlayerPed()->GetAccessoryInfo(*(int*)((BYTE*)this + 0x8a));
         if (object)
         {
-            CMatrix matrix;
             object->GetMatrix(&matrix);
-            float distance;
-            // clang-format off
-            __asm {
-                mov ecx,object
-                call CEntity::GetDistanceToCamera
-                fstp distance
-            }
-            // clang-format on
+            float distance = object->GetDistanceToCamera();
             if (!unknown7c)
             {
                 CMatrix boneMatrix;
-                g_pGame->GetPlayerPed()->GetBoneMatrix(&boneMatrix, *(int*)((BYTE*)info + 4));
-                // Preserve matrix position and all three untouched padding DWORDs.
-                memcpy(&matrix.up, &boneMatrix.up, 12);
-                memcpy(&matrix.right, &boneMatrix.right, 12);
-                memcpy(&matrix.at, &boneMatrix.at, 12);
+                g_pGame->GetPlayerPed()->GetBoneMatrix(&boneMatrix, info->bone);
+                matrix.up = boneMatrix.up;
+                matrix.right = boneMatrix.right;
+                matrix.at = boneMatrix.at;
             }
-            // clang-format off
-            __asm {
-                fld distance
-                fmul g_objectEditDistanceScale
-                fstp distance
-            }
-            // clang-format on
-            if (RenderControls(&matrix, distance)) unknown84 = 1;
+            if (RenderControls(&matrix, distance * 0.125f))
+                unknown84 = 1;
         }
     }
     if (!flags[1])
