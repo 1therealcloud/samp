@@ -262,8 +262,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
             ((float*)&delta)[axis] = difference;
             GameTransformPoint(&position, &matrix, &delta);
             matrix.position = position;
-            CVector noRotation = {-1000.0f, -1000.0f, -1000.0f};
-            object->Move(position, 1.0f, noRotation);
+            object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
         else if (unknown7c == 1)
         {

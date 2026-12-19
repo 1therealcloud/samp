@@ -213,7 +213,7 @@ void CObject::AttachToObject(CObject* object)
 }
 
 // 0x000a97c0
-void CObject::Move(CVector position, float speed, CVector rotation)
+void CObject::Move(float x, float y, float z, float speed, float rotationX, float rotationY, float rotationZ)
 {
     CMatrix matrix;
     GetMatrix(&matrix);
@@ -229,23 +229,23 @@ void CObject::Move(CVector position, float speed, CVector rotation)
     }
     DWORD tick = RakNet::GetTime();
     moveStartTick = tick;
-    targetMatrix.position.x = position.x;
-    targetMatrix.position.y = position.y;
-    targetMatrix.position.z = position.z;
+    targetMatrix.position.x = x;
+    targetMatrix.position.y = y;
+    targetMatrix.position.z = z;
     moveSpeed = speed;
     motionFlags |= 1;
-    if (rotation.x > g_objectMotionRotationSentinel && rotation.y > g_objectMotionRotationSentinel && rotation.z > g_objectMotionRotationSentinel)
+    if (rotationX > g_objectMotionRotationSentinel && rotationY > g_objectMotionRotationSentinel && rotationZ > g_objectMotionRotationSentinel)
     {
         rotationEnabled = 1;
-        float x, y, z;
-        GetEulerInverted(&x, &y, &z);
-        targetEuler.x = GameNormalizeAngle(rotation.y);
-        targetEuler.y = GameNormalizeAngle(rotation.x);
-        targetEuler.z = GameNormalizeAngle(rotation.z);
-        angleDelta.x = GetAngleDifference(x, targetEuler.x);
-        angleDelta.y = GetAngleDifference(y, targetEuler.y);
-        angleDelta.z = GetAngleDifference(z, targetEuler.z);
-        Rotate(rotation.x, rotation.y, rotation.z);
+        float currentX, currentY, currentZ;
+        GetEulerInverted(&currentX, &currentY, &currentZ);
+        targetEuler.x = GameNormalizeAngle(rotationY);
+        targetEuler.y = GameNormalizeAngle(rotationX);
+        targetEuler.z = GameNormalizeAngle(rotationZ);
+        angleDelta.x = GetAngleDifference(currentX, targetEuler.x);
+        angleDelta.y = GetAngleDifference(currentY, targetEuler.y);
+        angleDelta.z = GetAngleDifference(currentZ, targetEuler.z);
+        Rotate(rotationX, rotationY, rotationZ);
         CMatrix rotated;
         GetMatrix(&rotated);
         GameQuaternionFromMatrix(&rotated, &startQuaternion);

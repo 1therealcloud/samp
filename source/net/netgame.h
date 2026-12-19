@@ -172,7 +172,7 @@ public:
     // 0x00009fb0
     void ResetMapIcons();
     // 0x00009ff0
-    void CreateMapIcon(BYTE index, CVector position, BYTE icon, DWORD color, int type);
+    void CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type);
     // Native excludes the player pool from this reset sequence.
     // 0x0000a1e0
     void ResetPools();

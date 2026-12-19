@@ -940,7 +940,7 @@ void CNetGame::ResetMapIcons()
 }
 
 // 0x00009ff0
-void CNetGame::CreateMapIcon(BYTE index, CVector position, BYTE icon, DWORD color, int type)
+void CNetGame::CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type)
 {
     if (index < 100)
     {
@@ -950,7 +950,7 @@ void CNetGame::CreateMapIcon(BYTE index, CVector position, BYTE icon, DWORD colo
             Scripting::ProcessCommand(&g_netRemoveMapIconCommand, *slot);
             *slot = 0;
         }
-        *slot = g_pGame->CreateMarker(icon, position.x, position.y, position.z, color, type);
+        *slot = g_pGame->CreateMarker(icon, x, y, z, color, type);
     }
 }
 

@@ -391,31 +391,33 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     WORD id, player;
-    CVector offset, rotation;
+    float offsetX, offsetY, offsetZ, rotationX, rotationY, rotationZ;
     stream.Read(id);
     stream.Read(player);
-    stream.Read(offset.x);
-    stream.Read(offset.y);
-    stream.Read(offset.z);
-    stream.Read(rotation.x);
-    stream.Read(rotation.y);
-    stream.Read(rotation.z);
-    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
-    CObject* object = (CObject*)pools->objects->Get(id);
+    stream.Read(offsetX);
+    stream.Read(offsetY);
+    stream.Read(offsetZ);
+    stream.Read(rotationX);
+    stream.Read(rotationY);
+    stream.Read(rotationZ);
+    CObject* object = (CObject*)((CNetGame*)g_pNetGame)->GetObjectPool()->Get(id);
     if (!object)
         return;
-    CPlayerPool* players = pools->players;
-    CPed* ped;
-    if (player == players->GetLocalId())
-        ped = players->GetLocalPlayer()->GetPed();
+    if (player == ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalId())
+    {
+        CPed* ped = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer()->GetPed();
+        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, *(DWORD*)((BYTE*)object + 0x44), *(DWORD*)((BYTE*)ped + 0x44), (double)offsetX, (double)offsetY,
+                              (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
+    }
     else
     {
-        if (player > 1004 || !players->players[player] || !players->players[player]->remote)
+        CRemotePlayer* remote = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer(player);
+        if (!remote)
             return;
-        ped = players->players[player]->remote->GetPed();
+        CPed* ped = remote->GetPed();
+        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, *(DWORD*)((BYTE*)object + 0x44), *(DWORD*)((BYTE*)ped + 0x44), (double)offsetX, (double)offsetY,
+                              (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
     }
-    Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, *(DWORD*)((BYTE*)object + 0x44), *(DWORD*)((BYTE*)ped + 0x44), (double)offset.x, (double)offset.y,
-                              (double)offset.z, (double)rotation.x, (double)rotation.y, (double)rotation.z);
 }
 
 // 0x00018a00
@@ -620,14 +622,13 @@ void ScrRemoveBuildingForPlayer(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     int model = 0;
-    CVector position = {0, 0, 0};
-    float radius = 0;
+    float x = 0, y = 0, z = 0, radius = 0;
     stream.Read(model);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(x);
+    stream.Read(y);
+    stream.Read(z);
     stream.Read(radius);
-    GameRemoveBuilding(model, position.x, position.y, position.z, radius);
+    GameRemoveBuilding(model, x, y, z, radius);
 }
 
 // 0x00018b40
@@ -701,7 +702,7 @@ void ScrSetSpawnInfo(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    BYTE info[LocalSpawnInfoWireSize] = {0};
+    BYTE info[LocalSpawnInfoWireSize];
     stream.Read((char*)info, sizeof(info));
     pool->GetLocalPlayer()->SetSpawnInfo(info);
 }
@@ -773,10 +774,10 @@ void ScrSetPlayerTeam(RPCParameters* parameters)
 void ScrSetPlayerSkin(RPCParameters* parameters)
 {
     int model = 0;
+    unsigned char* input = parameters->input;
 #if defined(DL_BUILD)
     int customModel = 0;
 #endif // DL_BUILD
-    unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
@@ -791,26 +792,28 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
     stream.Read(model);
 #if defined(DL_BUILD)
     stream.Read(customModel);
+    int skin = model;
     if (customModel > 20000 && (GameIsPedModel(customModel) || (g_customModels && g_customModels->DoesExist(customModel))))
-        model = customModel;
+        skin = customModel;
+#else  // DL_BUILD
+    int skin = model;
 #endif // DL_BUILD
-    if (!GameIsPedModel(model))
+    if (!GameIsPedModel(skin))
     {
         if (g_pChat)
-            g_pChat->AddInfoMessage(g_rpcInvalidSkinWarning, model);
+            g_pChat->AddInfoMessage(g_rpcInvalidSkinWarning, skin);
         return;
     }
     if (id == pool->GetLocalId())
-        pool->GetLocalPlayer()->GetPed()->SetModelIndex(model);
+        pool->GetLocalPlayer()->GetPed()->SetModelIndex(skin);
     else if (pool->IsConnected((WORD)id))
     {
         CRemotePlayer* remote = pool->GetPlayer((WORD)id);
         if (remote->GetPed() && remote->m_state.playerState)
         {
-            remote = pool->GetPlayer((WORD)id);
-            CPed* ped = remote->GetPed();
+            CPed* ped = pool->GetPlayer((WORD)id)->GetPed();
             if (ped)
-                ped->SetModelIndex(model);
+                ped->SetModelIndex(skin);
         }
     }
 }
@@ -821,12 +824,18 @@ void ScrApplyAnimation(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    char library[256] = {0}, name[256] = {0};
     WORD id;
-    BYTE libraryLength, nameLength;
+    BYTE libraryLength;
+    BYTE nameLength;
+    char library[256];
+    char name[256];
     float speed;
     bool loop, lockX, lockY, freeze;
     int time;
+    CPlayerPool* pool = NULL;
+    CPed* ped = NULL;
+    memset(library, 0, 256);
+    memset(name, 0, 256);
     stream.Read(id);
     stream.Read(libraryLength);
     stream.Read(library, libraryLength);
@@ -840,22 +849,25 @@ void ScrApplyAnimation(RPCParameters* parameters)
     stream.Read(time);
     library[libraryLength] = 0;
     name[nameLength] = 0;
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     if (pool)
     {
-        CPed* ped;
         if (id == pool->GetLocalId())
             ped = pool->GetLocalPlayer()->GetPed();
         else
         {
-            if (!pool->IsConnected(id) || !pool->players[id] || !pool->players[id]->remote)
-                return;
-            CRemotePlayer* remote = pool->players[id]->remote;
-            ped = remote->GetPed();
-            remote->m_state.scriptedAnimation = 1;
+            if (pool->IsConnected(id))
+            {
+                CRemotePlayer* remote = pool->GetPlayer(id);
+                if (remote)
+                {
+                    ped = remote->GetPed();
+                    remote->m_state.scriptedAnimation = 1;
+                }
+            }
         }
         if (ped)
-            ped->ApplyAnimation(name, library, speed, loop, lockX, lockY, freeze, time);
+            ped->ApplyAnimation(name, library, speed, (int)loop, (int)lockX, (int)lockY, (int)freeze, (int)time);
     }
 }
 
@@ -867,23 +879,28 @@ void ScrClearAnimations(RPCParameters* parameters)
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    CMatrix matrix;
+    CPlayerPool* pool = NULL;
+    CPed* ped = NULL;
+    pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     if (pool)
     {
-        CPed* ped;
         if (id == pool->GetLocalId())
             ped = pool->GetLocalPlayer()->GetPed();
         else
         {
-            if (!pool->IsConnected(id) || !pool->players[id] || !pool->players[id]->remote)
-                return;
-            CRemotePlayer* remote = pool->players[id]->remote;
-            ped = remote->GetPed();
-            remote->m_state.scriptedAnimation = 0;
+            if (pool->IsConnected(id))
+            {
+                CRemotePlayer* remote = pool->GetPlayer(id);
+                if (remote)
+                {
+                    ped = remote->GetPed();
+                    remote->m_state.scriptedAnimation = 0;
+                }
+            }
         }
         if (ped)
         {
-            CMatrix matrix;
             ped->GetMatrix(&matrix);
             ped->Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
         }
@@ -1004,25 +1021,26 @@ void ScrMoveObject(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     WORD id;
-    CVector origin, position, rotation;
-    float speed;
+    float currentX, currentY, currentZ;
+    float x, y, z, speed;
+    float rotationX, rotationY, rotationZ;
     stream.Read(id);
-    stream.Read(origin.x);
-    stream.Read(origin.y);
-    stream.Read(origin.z);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(currentX);
+    stream.Read(currentY);
+    stream.Read(currentZ);
+    stream.Read(x);
+    stream.Read(y);
+    stream.Read(z);
     stream.Read(speed);
-    stream.Read(rotation.x);
-    stream.Read(rotation.y);
-    stream.Read(rotation.z);
+    stream.Read(rotationX);
+    stream.Read(rotationY);
+    stream.Read(rotationZ);
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
     if (edit && edit->unknown80 && edit->objectId == id)
         return;
     CObject* object = (CObject*)((CNetGame*)g_pNetGame)->GetObjectPool()->Get(id);
     if (object)
-        object->Move(position, speed, rotation);
+        object->Move(x, y, z, speed, rotationX, rotationY, rotationZ);
 }
 
 // 0x0001bbe0
@@ -1047,12 +1065,16 @@ void ScrSetActorAnimation(RPCParameters* parameters)
     CActorPool* pool = ((CNetGame*)g_pNetGame)->GetActorPool();
     if (pool)
     {
-        char library[256] = {0}, name[256] = {0};
-        BYTE libraryLength, nameLength;
         WORD id;
+        BYTE libraryLength;
+        BYTE nameLength;
+        char library[256];
+        char name[256];
         float speed;
         bool loop, lockX, lockY, freeze;
         int time;
+        memset(library, 0, 256);
+        memset(name, 0, 256);
         stream.Read(id);
         stream.Read(libraryLength);
         stream.Read(library, libraryLength);
@@ -1068,7 +1090,7 @@ void ScrSetActorAnimation(RPCParameters* parameters)
         name[nameLength] = 0;
         CActor* actor = pool->Get(id);
         if (actor)
-            actor->PerformAnimation(name, library, speed, loop, lockX, lockY, freeze, time);
+            actor->PerformAnimation(name, library, speed, (int)loop, (int)lockX, (int)lockY, (int)freeze, (int)time);
     }
 }
 
@@ -1154,17 +1176,19 @@ void ScrSetPlayerMapIcon(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    BYTE id, icon, type;
-    CVector position;
+    BYTE id;
+    BYTE icon;
     DWORD color;
+    float position[3];
+    BYTE type;
     stream.Read(id);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(position[0]);
+    stream.Read(position[1]);
+    stream.Read(position[2]);
     stream.Read(icon);
     stream.Read(color);
     stream.Read(type);
-    ((CNetGame*)g_pNetGame)->CreateMapIcon(id, position, icon, color, type);
+    ((CNetGame*)g_pNetGame)->CreateMapIcon(id, position[0], position[1], position[2], icon, color, type);
 }
 
 // 0x0001a3e0
@@ -1184,16 +1208,18 @@ void ScrCreateExplosion(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    CVector position;
+    float x;
+    float y;
+    float z;
     int type;
     float radius;
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(x);
+    stream.Read(y);
+    stream.Read(z);
     stream.Read(type);
     stream.Read(radius);
     // Preserve native descriptor "fffii" despite its double-promoted radius argument.
-    Scripting::ProcessCommand(&g_rpcExplosionCommand, (double)position.x, (double)position.y, (double)position.z, type, (double)radius);
+    Scripting::ProcessCommand(&g_rpcExplosionCommand, (double)x, (double)y, (double)z, type, (double)radius);
 }
 
 // 0x0001b950
@@ -1206,12 +1232,8 @@ void ScrShowPlayerNametagForPlayer(RPCParameters* parameters)
     BYTE show;
     stream.Read(id);
     stream.Read(show);
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    if (pool->IsConnected(id))
-    {
-        CRemotePlayer* remote = pool->GetPlayer(id);
-        remote->m_state.showNameTag = show != 0;
-    }
+    if (((CNetGame*)g_pNetGame)->GetPlayerPool()->IsConnected(id))
+        ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer(id)->m_state.showNameTag = show != 0;
 }
 
 // 0x000197a0
@@ -1221,16 +1243,18 @@ void ScrSetVehiclePosition(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     WORD id;
-    CVector position;
+    float x;
+    float y;
+    float z;
     stream.Read(id);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(x);
+    stream.Read(y);
+    stream.Read(z);
     if (g_pNetGame)
     {
         CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
-        if (pool && id < 2000 && pool->m_bNotEmpty[id])
-            pool->m_pObjects[id]->Teleport(position.x, position.y, position.z);
+        if (pool && pool->DoesExist(id))
+            ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(id)->Teleport(x, y, z);
     }
 }
 
@@ -1290,9 +1314,9 @@ void ScrSetVehicleHealth(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(health);
     CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
-    if (pool && id < 2000 && pool->m_bNotEmpty[id])
+    if (pool && pool->DoesExist(id))
     {
-        CVehicle* vehicle = pool->Get(id);
+        CVehicle* vehicle = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(id);
         if (vehicle)
             vehicle->SetHealth(health);
     }
@@ -1487,12 +1511,13 @@ void ScrDisplayGametext(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    char text[256] = {0};
+    char text[256];
+    memset(text, 0, sizeof(text));
     int style, time, length;
     stream.Read(style);
     stream.Read(time);
     stream.Read(length);
-    if (length > 0 && length < 201)
+    if (length >= 1 && length <= 200)
     {
         stream.Read(text, length);
         text[length] = 0;
@@ -1506,20 +1531,21 @@ void ScrSetPlayerShopName(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    char name[33] = {0};
+    char name[33];
+    memset(name, 0, sizeof(name));
     stream.Read(name, 32);
     CPed* ped = g_pGame->GetPlayerPed();
     if (ped)
     {
-        if (strlen(name))
-        {
-            ped->SetBackendShoppingName(name);
-            ped->LoadShoppingDataSubsection(name);
-        }
-        else
+        if (!strlen(name))
         {
             ped->SetBackendShoppingName(0);
             ped->LoadShoppingDataSubsection("");
+        }
+        else
+        {
+            ped->SetBackendShoppingName(name);
+            ped->LoadShoppingDataSubsection(name);
         }
     }
 }
@@ -1551,41 +1577,62 @@ void ScrDeathMessage(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     WORD killer, victim;
     BYTE weapon;
+    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    const char* killerName = NULL;
+    const char* victimName = NULL;
+    DWORD killerColor = 0;
+    DWORD victimColor = 0;
     stream.Read(killer);
     stream.Read(victim);
     stream.Read(weapon);
     if (victim == 0xffff)
         return;
-    const char *killerName = 0, *victimName = 0;
-    DWORD killerColor = 0, victimColor = 0;
-    if (killer != 0xffff)
+    if (killer == 0xffff)
     {
-        if (killer == pool->GetLocalId())
+        killerName = NULL;
+        killerColor = 0;
+    }
+    else
+    {
+        if (pool->GetLocalId() == killer)
         {
-            killerName = pool->localName.c_str();
+            killerName = pool->GetLocalPlayerName();
             killerColor = pool->GetLocalPlayer()->GetColorAsARGB();
         }
-        else if (pool->IsConnected(killer))
+        else
         {
-            killerName = pool->GetName(killer);
-            killerColor = pool->GetPlayer(killer)->GetColorAsARGB();
+            if (pool->IsConnected(killer))
+            {
+                killerName = pool->GetName(killer);
+                killerColor = pool->GetPlayer(killer)->GetColorAsARGB();
+            }
+            else
+            {
+                killerName = NULL;
+                killerColor = 0;
+            }
         }
     }
-    if (victim == pool->GetLocalId())
+    if (pool->GetLocalId() == victim)
     {
-        victimName = pool->localName.c_str();
+        victimName = pool->GetLocalPlayerName();
         victimColor = pool->GetLocalPlayer()->GetColorAsARGB();
     }
-    else if (pool->IsConnected(victim))
+    else
     {
-        victimName = pool->GetName(victim);
-        CPlayerInfo* info = pool->players[victim];
-        CRemotePlayer* remote = info ? info->remote : 0;
-        victimColor = remote->GetColorAsARGB();
+        if (pool->IsConnected(victim))
+        {
+            victimName = pool->GetName(victim);
+            victimColor = pool->GetPlayer(victim)->GetColorAsARGB();
+        }
+        else
+        {
+            victimName = NULL;
+            victimColor = 0;
+        }
     }
     if (g_deviceDeathWindow)
         ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(killerName, victimName, killerColor, victimColor, weapon);
@@ -1601,10 +1648,13 @@ void ScrInitMenu(RPCParameters* parameters)
         return;
     CMenuPool* pool = ((CNetGame*)g_pNetGame)->GetMenuPool();
     BYTE id;
-    int twoColumns;
+    BOOL twoColumns;
     char text[32];
-    float x, y, width1, width2 = 0;
-    DWORD interaction[13];
+    float x;
+    float y;
+    float width1;
+    float width2 = 0.0f;
+    CMenuInteraction interaction;
     stream.Read(id);
     stream.Read(twoColumns);
     stream.Read(text, 32);
@@ -1613,34 +1663,33 @@ void ScrInitMenu(RPCParameters* parameters)
     stream.Read(width1);
     if (twoColumns)
         stream.Read(width2);
-    stream.Read(interaction[0]);
-    for (int i = 1; i < 13; i++)
-        stream.Read(interaction[i]);
-    // The original also checks menu ID 128.
-    if (id <= 128 && pool->active[id])
+    stream.Read(interaction.enabled);
+    for (BYTE i = 0; i < 12; i++)
+        stream.Read(interaction.rows[i]);
+    CMenu* menu;
+    if (pool->GetActiveState(id))
         pool->Delete(id);
-    CMenu* menu = pool->Create(id, text, x, y, (BYTE)((BYTE)twoColumns + 1), width1, width2, interaction);
-    if (menu)
+    menu = pool->Create(id, text, x, y, ((BYTE)twoColumns) + 1, width1, width2, &interaction);
+    if (!menu)
+        return;
+    BYTE count;
+    stream.Read(text, 32);
+    menu->SetColumnTitle(0, text);
+    stream.Read(count);
+    for (BYTE row = 0; row < count; row++)
     {
         stream.Read(text, 32);
-        menu->SetColumnTitle(0, text);
-        BYTE count;
+        menu->AddItem(0, row, text);
+    }
+    if (twoColumns)
+    {
+        stream.Read(text, 32);
+        menu->SetColumnTitle(1, text);
         stream.Read(count);
         for (BYTE row = 0; row < count; row++)
         {
             stream.Read(text, 32);
-            menu->AddItem(0, row, text);
-        }
-        if (twoColumns)
-        {
-            stream.Read(text, 32);
-            menu->SetColumnTitle(1, text);
-            stream.Read(count);
-            for (BYTE row = 0; row < count; row++)
-            {
-                stream.Read(text, 32);
-                menu->AddItem(1, row, text);
-            }
+            menu->AddItem(1, row, text);
         }
     }
 }
@@ -1689,14 +1738,17 @@ void ScrShowTextDraw(RPCParameters* parameters)
         stream.Read(id);
         stream.Read((char*)&info, 63);
         stream.Read(length);
-        if (length < 800)
+        if (length >= 800)
+        {
+            if (g_pChat)
+                g_pChat->AddInfoMessage(g_rpcLargeTextDrawWarning, (unsigned)length);
+        }
+        else
         {
             stream.Read(text, length);
             text[length] = 0;
             pool->Create(id, &info, text);
         }
-        else if (g_pChat)
-            g_pChat->AddInfoMessage(g_rpcLargeTextDrawWarning, (unsigned)length);
     }
 }
 
@@ -1889,10 +1941,10 @@ void ScrSetPlayerWorldBounds(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    stream.ReadBits(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 5, 32, true);
-    stream.ReadBits(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 9, 32, true);
-    stream.ReadBits(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 0xd, 32, true);
-    stream.ReadBits(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 0x11, 32, true);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->worldBounds[0]);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->worldBounds[1]);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->worldBounds[2]);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->worldBounds[3]);
 }
 
 // 0x0001a0d0
@@ -2234,102 +2286,98 @@ void RegisterScriptRPCs(RakClientInterface* client)
 // 0x00017c20
 void UnRegisterScriptRPCs(RakClientInterface* client)
 {
-    const int* ids[] = {
-        &g_rpcScrDisableVehicleCollisions,
-        &g_rpcScrForceClassSelection,
-        &g_rpcScrAttachObjectToPlayer,
-        &g_rpcScrInitMenu,
-        &g_rpcScrShowMenu,
-        &g_rpcScrHideMenu,
-        &g_rpcScrSetPlayerWantedLevel,
-        &g_rpcScrShowTextDraw,
-        &g_rpcScrHideTextDrawForPlayer,
-        &g_rpcScrTextDrawSetString,
-        &g_rpcScrGangZoneCreate,
-        &g_rpcScrGangZoneDestroy,
-        &g_rpcScrGangZoneFlash,
-        &g_rpcScrGangZoneStopFlash,
-        &g_rpcScrApplyAnimation,
-        &g_rpcScrClearAnimations,
-        &g_rpcScrSetPlayerSpecialAction,
-        &g_rpcScrEnableStuntBonusForPlayer,
-        &g_rpcScrSetPlayerFightingStyle,
-        &g_rpcScrSetPlayerVelocity,
-        &g_rpcScrSetVehicleVelocity,
-        &g_rpcScrSetPlayerWidescreen,
-        &g_rpcScrSetVehicleTires,
-        &g_rpcUnknown001183EC,
-        &g_rpcUnknown001183E8,
-        &g_rpcScrPlayCrimeReport,
-        &g_rpcScrSetPlayerMapIcon,
-        &g_rpcScrRemovePlayerMapIcon,
-        &g_rpcScrSetPlayerAmmo,
-        &g_rpcScrSetGravity,
-        &g_rpcScrSetVehicleHealth,
-        &g_rpcScrAttachTrailerToVehicle,
-        &g_rpcScrDetachTrailerFromVehicle,
-        &g_rpcScrCreateObject,
-        &g_rpcScrSetObjectPosition,
-        &g_rpcScrSetObjectRotation,
-        &g_rpcScrDestroyObject,
-        &g_rpcScrCreateExplosion,
-        &g_rpcScrShowPlayerNametagForPlayer,
-        &g_rpcScrMoveObject,
-        &g_rpcScrStopObject,
-        &g_rpcScrSetNumberPlate,
-        &g_rpcScrTogglePlayerSpectating,
-        &g_rpcUnknown001183A0,
-        &g_rpcScrPlayerSpectatePlayer,
-        &g_rpcScrPlayerSpectateVehicle,
-        &g_rpcScrMoveVehicleComponent,
-        &g_rpcScrSetPlayerShopName,
-        &g_rpcScrSetPlayerDrunkLevel,
-        &g_rpcScrSetPlayerArmedWeapon,
-        &g_rpcScrSetPlayerAttachedObject,
-        &g_rpcScrPlayAudioStream,
-        &g_rpcScrStopAudioStream,
-        &g_rpcScrRemoveBuildingForPlayer,
-        &g_rpcScrSetSpawnInfo,
-        &g_rpcScrSetPlayerTeam,
-        &g_rpcScrSetPlayerName,
-        &g_rpcScrSetPlayerSkin,
-        &g_rpcScrSetPlayerPosition,
-        &g_rpcScrSetPlayerPositionFindZ,
-        &g_rpcScrSetPlayerHealth,
-        &g_rpcScrPutPlayerInVehicle,
-        &g_rpcScrRemovePlayerFromVehicle,
-        &g_rpcScrSetPlayerColor,
-        &g_rpcScrDisplayGametext,
-        &g_rpcScrSetPlayerInterior,
-        &g_rpcScrSetPlayerCameraPosition,
-        &g_rpcScrSetPlayerCameraLookAt,
-        &g_rpcScrSetVehiclePosition,
-        &g_rpcScrSetVehicleZAngle,
-        &g_rpcScrSetVehicleParamsForPlayer,
-        &g_rpcScrSetCameraBehindPlayer,
-        &g_rpcScrTogglePlayerControllable,
-        &g_rpcScrPlaySound,
-        &g_rpcScrSetPlayerWorldBounds,
-        &g_rpcScrGivePlayerMoney,
-        &g_rpcScrSetPlayerFacingAngle,
-        &g_rpcScrResetPlayerMoney,
-        &g_rpcScrResetPlayerWeapons,
-        &g_rpcScrGivePlayerWeapon,
-        &g_rpcUnknown0011830C,
-        &g_rpcScrLinkVehicleToInterior,
-        &g_rpcScrDeathMessage,
-        &g_rpcScrAttachCameraToObject,
-        &g_rpcScrInterpolateCamera,
-        &g_textDrawClickRpc,
-        &g_rpcScrSetObjectMaterial,
-        &g_rpcScrStopObjectCameraCollision,
-        &g_rpcScrSetActorAnimation,
-        &g_rpcScrClearActorAnimations,
-        &g_rpcScrSetActorRotation,
-        &g_rpcScrSetActorPosition,
-        &g_rpcScrSetActorHealth,
-        &g_rpcUnknown001182D8,
-    };
-    for (unsigned i = 0; i < sizeof(ids) / sizeof(ids[0]); i++)
-        client->UnregisterAsRemoteProcedureCall(const_cast<int*>(ids[i]));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisableVehicleCollisions));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrForceClassSelection));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachObjectToPlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrInitMenu));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowMenu));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrHideMenu));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWantedLevel));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowTextDraw));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrHideTextDrawForPlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTextDrawSetString));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneCreate));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneDestroy));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneFlash));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneStopFlash));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrApplyAnimation));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrClearAnimations));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSpecialAction));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrEnableStuntBonusForPlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerFightingStyle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerVelocity));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleVelocity));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWidescreen));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleTires));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183EC));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183E8));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayCrimeReport));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerMapIcon));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemovePlayerMapIcon));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerAmmo));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetGravity));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleHealth));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachTrailerToVehicle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDetachTrailerFromVehicle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateObject));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectPosition));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectRotation));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyObject));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateExplosion));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowPlayerNametagForPlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrMoveObject));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopObject));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetNumberPlate));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTogglePlayerSpectating));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183A0));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayerSpectatePlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayerSpectateVehicle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrMoveVehicleComponent));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerShopName));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerDrunkLevel));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerArmedWeapon));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerAttachedObject));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayAudioStream));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopAudioStream));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemoveBuildingForPlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetSpawnInfo));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerTeam));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerName));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSkin));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerPosition));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerPositionFindZ));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerHealth));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPutPlayerInVehicle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemovePlayerFromVehicle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerColor));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisplayGametext));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerInterior));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerCameraPosition));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerCameraLookAt));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehiclePosition));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleZAngle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleParamsForPlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetCameraBehindPlayer));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTogglePlayerControllable));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlaySound));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWorldBounds));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGivePlayerMoney));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerFacingAngle));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrResetPlayerMoney));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrResetPlayerWeapons));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGivePlayerWeapon));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown0011830C));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrLinkVehicleToInterior));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDeathMessage));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachCameraToObject));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrInterpolateCamera));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_textDrawClickRpc));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectMaterial));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopObjectCameraCollision));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorAnimation));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrClearActorAnimations));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorRotation));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorPosition));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorHealth));
+    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001182D8));
 }
