@@ -69,75 +69,90 @@ __declspec(naked) DWORD Scripting::ExecBuffer()
 DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
 {
     va_list args;
+    const char* p = command->parameters;
     va_start(args, command);
     memcpy(g_scriptBuffer, &command->opcode, 2);
     int position = 2;
     WORD variables = 0;
-    memset(g_scriptThread->opaque + 0x3c, 0, 18 * 4);
+
+    for (int i = 0; i < 18; i++)
+        g_scriptThread->localVars[i] = 0;
+
     g_scriptLastOpcode = command->opcode;
-    for (const char* format = command->parameters; *format; format++)
+
+    while (*p)
     {
-        switch (*format)
+        switch (*p)
         {
             case 'i':
             {
-                DWORD value = va_arg(args, DWORD);
-                g_scriptBuffer[position++] = 1;
-                memcpy(g_scriptBuffer + position, &value, 4);
+                int i = va_arg(args, int);
+                g_scriptBuffer[position] = 1;
+                position++;
+                memcpy(&g_scriptBuffer[position], &i, 4);
                 position += 4;
                 break;
             }
             case 'f':
             {
-                float value = (float)va_arg(args, double);
-                g_scriptBuffer[position++] = 6;
-                memcpy(g_scriptBuffer + position, &value, 4);
+                float f = (float)va_arg(args, double);
+                g_scriptBuffer[position] = 6;
+                position++;
+                memcpy(&g_scriptBuffer[position], &f, 4);
                 position += 4;
                 break;
             }
             case 'v':
             {
-                DWORD* value = va_arg(args, DWORD*);
-                g_scriptBuffer[position++] = 3;
-                g_scriptVariables[variables] = value;
-                memcpy(g_scriptThread->opaque + 0x3c + variables * 4, value, 4);
-                memcpy(g_scriptBuffer + position, &variables, 2);
+                DWORD* v = va_arg(args, DWORD*);
+                g_scriptBuffer[position] = 3;
+                position++;
+                g_scriptVariables[variables] = v;
+                g_scriptThread->localVars[variables] = *v;
+                memcpy(&g_scriptBuffer[position], &variables, 2);
                 position += 2;
-                ++variables;
+                variables++;
                 break;
             }
             case 's':
             {
-                const char* text = va_arg(args, const char*);
-                BYTE length = (BYTE)strlen(text);
-                g_scriptBuffer[position++] = 14;
-                g_scriptBuffer[position++] = length;
-                memcpy(g_scriptBuffer + position, text, length);
+                char* sz = va_arg(args, char*);
+                unsigned char length = strlen(sz);
+                g_scriptBuffer[position] = 14;
+                position++;
+                g_scriptBuffer[position] = length;
+                position++;
+                memcpy(&g_scriptBuffer[position], sz, length);
                 position += length;
                 break;
             }
             case 'z':
-                g_scriptBuffer[position++] = 0;
+            {
+                g_scriptBuffer[position] = 0;
+                position++;
                 break;
+            }
             default:
-                va_end(args);
+            {
                 return 0;
+            }
         }
+        ++p;
     }
     va_end(args);
+
     DWORD result = 0;
-    // clang-format off
-    __asm fwait
-        // clang-format on
-        __try
+
+    __try
     {
         result = ExecBuffer();
-        for (WORD i = 0; i < variables; i++)
-            memcpy(g_scriptVariables[i], g_scriptThread->opaque + 0x3c + i * 4, 4);
-        // clang-format off
-        __asm fwait
-        // clang-format on
+        if (variables)
+        {
+            for (int i = 0; i < variables; i++)
+                *g_scriptVariables[i] = g_scriptThread->localVars[i];
+        }
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "opcode")) {}
+
     return result;
 }

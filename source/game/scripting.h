@@ -5,7 +5,9 @@
 // Initialize allocates and clears 224 bytes.
 struct CRunningScript
 {
-    BYTE opaque[224];
+    BYTE unknown00[0x3c];
+    DWORD localVars[18];
+    BYTE unknown84[0x5c];
 };
 // 0x002a93f0
 extern CRunningScript* g_scriptThread;
