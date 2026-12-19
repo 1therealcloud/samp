@@ -2475,9 +2475,26 @@ void* GameRwGetGeometrySkin(void* geometry)
 // 0x000b1da0
 int GameRwRegisterClumpPlugin(DWORD pluginId)
 {
+    int result = 0;
     DWORD target = g_gameVersion == 1 ? 0x74bdd0 : 0x74be20;
     *(DWORD*)0xc97b20 = 0;
-    int result = ((int(__cdecl*)(DWORD, DWORD, DWORD, DWORD, DWORD))target)(0, pluginId, 0x41b1a0, 0x41b1c0, 0x41b1b0);
+    // clang-format off
+    __asm {
+        push 0x41b1b0
+        push 0x41b1c0
+        push 0x41b1a0
+        push pluginId
+        push 0
+        mov edx, target
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
     *(DWORD*)0xc97b20 = 1;
     return result;
 }
@@ -2487,9 +2504,24 @@ int GameRwRegisterClumpPlugin(DWORD pluginId)
 // 0x000b1e00
 int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback)
 {
+    int result = 0;
     DWORD target = g_gameVersion == 1 ? 0x74be70 : 0x74bec0;
     *(DWORD*)0xc97b20 = 0;
-    int result = ((int(__cdecl*)(DWORD, DWORD, DWORD, DWORD))target)(pluginId, readCallback, 0x41b2f0, 0x41b300);
+    // clang-format off
+    __asm {
+        push 0x41b300
+        push 0x41b2f0
+        push readCallback
+        push pluginId
+        mov edx, target
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
     *(DWORD*)0xc97b20 = 1;
     return result;
 }

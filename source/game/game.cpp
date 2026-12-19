@@ -1460,18 +1460,21 @@ BOOL __stdcall GameModelQueryB4170(int model)
 // 0x000b5d90
 DWORD __cdecl GameQueryModelVirtual2c(int model)
 {
+    DWORD result = 0;
+    void* info;
+    DWORD vtable;
     if (!g_pGame || !GameGetModelInfo(model))
         return 0;
-    void* info = GameGetModelInfo(model);
+    info = GameGetModelInfo(model);
     if (!info)
         return 0;
-    DWORD result;
+    vtable = *(DWORD*)info;
     // clang-format off
     __asm {
-        mov ecx,info
-        mov edx,dword ptr [ecx]
-        call dword ptr [edx + 0x2c]
-        mov result,eax
+        mov edx, vtable
+        mov ecx, info
+        call dword ptr [edx+0x2c]
+        mov result, eax
     }
     // clang-format on
     return result;
