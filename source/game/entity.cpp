@@ -1441,21 +1441,33 @@ void __cdecl GameDetachBackendRwObject(void* entity, void* object)
         return;
     __try
     {
-        BYTE* vtable = *(BYTE**)entity;
-        short model = *(short*)((BYTE*)entity + 0x22);
-        if (model >= 400 && model <= 611)
-            ((void(__cdecl*)(void*))0x733160)(object);
+        DWORD vtable = *(DWORD*)entity;
+        void* self = entity;
         // clang-format off
         __asm {
-            mov ecx,entity
-            mov eax,vtable
-            call dword ptr [eax+0x44]
-            mov ecx,entity
-            mov eax,vtable
-            call dword ptr [eax+0x48]
+            // eax still holds the entity here
+            mov ax, word ptr [eax + 0x22]
+            cmp ax, 400
+            jl not_vehicle
+            cmp ax, 611
+            jg not_vehicle
+            push object
+            mov edx, 0x733160
+            call edx
+            pop edx
+        not_vehicle:
+            mov eax, vtable
+            mov ecx, self
+            call dword ptr [eax + 0x44]
+            mov eax, vtable
+            mov ecx, self
+            call dword ptr [eax + 0x48]
+            push self
+            mov edx, 0x553260
+            call edx
+            pop edx
         }
         // clang-format on
-        ((void(__cdecl*)(void*))0x553260)(entity);
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_entityDetachExceptionLabel))
     {}
