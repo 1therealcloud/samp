@@ -101,14 +101,6 @@ public:
             return (CEntity*)objects[id];
         return 0;
     }
-    CObject* GetAt(WORD id)
-    {
-        if (id > 2100)
-            return 0;
-        if (!active[id])
-            return 0;
-        return objects[id];
-    }
     // 0x00012950
     void Process();
     // 0x00012a10

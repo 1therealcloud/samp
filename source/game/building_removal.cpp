@@ -13,6 +13,18 @@ BuildingRemovalRecord g_buildingRemovalRecords[1000];
 // 0x0018dc18
 int g_buildingRemovalCount;
 
+// 0x0009d210
+void GameRemoveBuilding(int model, float x, float y, float z, float radius)
+{
+    GameRemoveBuildingsInRange(model, x, y, z, radius);
+    g_buildingRemovalRecords[g_buildingRemovalCount].model = model;
+    g_buildingRemovalRecords[g_buildingRemovalCount].x = x;
+    g_buildingRemovalRecords[g_buildingRemovalCount].y = y;
+    g_buildingRemovalRecords[g_buildingRemovalCount].z = z;
+    g_buildingRemovalRecords[g_buildingRemovalCount].radius = radius;
+    g_buildingRemovalCount++;
+}
+
 // 0x0009ca80
 void GameHideObjectEntity(void* entity)
 {
@@ -22,6 +34,20 @@ void GameHideObjectEntity(void* entity)
     BYTE* matrix = *(BYTE**)(object + 0x14);
     if (matrix)
         *(float*)(matrix + 0x38) -= g_buildingRemovalDrop;
+}
+
+// 0x0009cae0
+BOOL GameShouldSuppressMarker(int model, float x, float y, float z)
+{
+    for (int i = 0; i != g_buildingRemovalCount; i++)
+    {
+        if (g_buildingRemovalRecords[i].model == -1 || model == g_buildingRemovalRecords[i].model)
+        {
+            if (GameDistanceBetweenPoints(x, y, z, g_buildingRemovalRecords[i].x, g_buildingRemovalRecords[i].y, g_buildingRemovalRecords[i].z) <= g_buildingRemovalRecords[i].radius)
+                return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 // 0x0009cab0
@@ -50,7 +76,6 @@ void GameRemoveLodBuildings(float x, float y, float z, float radius)
         }
     }
 }
-
 // 0x0009cc10
 void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radius)
 {
@@ -112,31 +137,6 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
                 GameHideObjectEntity(entity);
         }
     }
-}
-
-// 0x0009d210
-void GameRemoveBuilding(int model, float x, float y, float z, float radius)
-{
-    GameRemoveBuildingsInRange(model, x, y, z, radius);
-    g_buildingRemovalRecords[g_buildingRemovalCount].model = model;
-    g_buildingRemovalRecords[g_buildingRemovalCount].x = x;
-    g_buildingRemovalRecords[g_buildingRemovalCount].y = y;
-    g_buildingRemovalRecords[g_buildingRemovalCount].z = z;
-    g_buildingRemovalRecords[g_buildingRemovalCount].radius = radius;
-    g_buildingRemovalCount++;
-}
-// 0x0009cae0
-BOOL GameShouldSuppressMarker(int model, float x, float y, float z)
-{
-    for (int i = 0; i != g_buildingRemovalCount; i++)
-    {
-        if (g_buildingRemovalRecords[i].model == -1 || model == g_buildingRemovalRecords[i].model)
-        {
-            if (GameDistanceBetweenPoints(x, y, z, g_buildingRemovalRecords[i].x, g_buildingRemovalRecords[i].y, g_buildingRemovalRecords[i].z) <= g_buildingRemovalRecords[i].radius)
-                return TRUE;
-        }
-    }
-    return FALSE;
 }
 
 // 0x0009cdd0

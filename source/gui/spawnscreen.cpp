@@ -128,25 +128,6 @@ void CSpawnScreen::SetText(const char* value)
     }
 }
 
-// 0x00070940
-void CSpawnScreen::OnLostDevice()
-{
-    if (texture)
-        texture->Release();
-    if (states[0])
-        states[0]->Release();
-    if (states[1])
-        states[1]->Release();
-    texture = 0;
-    states[0] = 0;
-    states[1] = 0;
-    if (fonts && fonts != g_deviceFonts)
-    {
-        fonts->OnLostDevice();
-        fonts = 0;
-    }
-}
-
 // 0x00070690
 void CSpawnScreen::OnResetDevice()
 {
@@ -201,6 +182,25 @@ void CSpawnScreen::OnResetDevice()
     }
     if (fonts && fonts != g_deviceFonts)
         fonts->OnResetDevice();
+}
+
+// 0x00070940
+void CSpawnScreen::OnLostDevice()
+{
+    if (texture)
+        texture->Release();
+    if (states[0])
+        states[0]->Release();
+    if (states[1])
+        states[1]->Release();
+    texture = 0;
+    states[0] = 0;
+    states[1] = 0;
+    if (fonts && fonts != g_deviceFonts)
+    {
+        fonts->OnLostDevice();
+        fonts = 0;
+    }
 }
 
 // 0x00070990

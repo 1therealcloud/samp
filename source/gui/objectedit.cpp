@@ -1116,7 +1116,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
     CVector position = {0, 0, 0};
     CVector delta = {0, 0, 0};
     CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-    CObject* object = pool->GetAt(objectId);
+    CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
         return;
     float x, y, z;

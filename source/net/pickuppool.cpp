@@ -23,6 +23,29 @@ int g_weaponPickupCollectedRpc = 97;
 // 0x00118144
 const Scripting::OpcodeInfo g_pickupCollectedCommand = {0x214, "i"};
 
+// 0x00013080
+void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner)
+{
+    if (count >= Capacity)
+        return;
+    int id = 0;
+    while (id < Capacity && handles[id])
+        ++id;
+    if (id == Capacity)
+        return;
+    pickups[id].model = model;
+    pickups[id].type = 4;
+    pickups[id].x = x;
+    pickups[id].y = y;
+    pickups[id].z = z;
+    handles[id] = g_pGame->CreateWeaponPickup(model, ammo, x, y, z);
+    weapons[id].enabled = 1;
+    weapons[id].owner = owner;
+    cooldown[id] = 0;
+    indices[id] = -1;
+    ++count;
+}
+
 // 0x00013170
 void CPickupPool::Create(const Pickup* pickup, int id)
 {
@@ -75,6 +98,7 @@ int CPickupPool::GetIndex(int index)
     return -1;
 }
 
+STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED == 10);
 // 0x00013310
 CPickupPool::~CPickupPool()
 {
@@ -85,7 +109,6 @@ CPickupPool::~CPickupPool()
     }
 }
 
-STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED == 10);
 // 0x00013340
 void CPickupPool::SendNotification(int index)
 {
@@ -125,27 +148,4 @@ void CPickupPool::Process()
             ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_pickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
     }
-}
-
-// 0x00013080
-void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner)
-{
-    if (count >= Capacity)
-        return;
-    int id = 0;
-    while (id < Capacity && handles[id])
-        ++id;
-    if (id == Capacity)
-        return;
-    pickups[id].model = model;
-    pickups[id].type = 4;
-    pickups[id].x = x;
-    pickups[id].y = y;
-    pickups[id].z = z;
-    handles[id] = g_pGame->CreateWeaponPickup(model, ammo, x, y, z);
-    weapons[id].enabled = 1;
-    weapons[id].owner = owner;
-    cooldown[id] = 0;
-    indices[id] = -1;
-    ++count;
 }

@@ -125,14 +125,6 @@ void CDownloadWindow::Draw()
     }
 }
 
-// 0x0006a410
-CDownloadWindow* CDownloadWindow::InitializeRecordStorage()
-{
-    *(DWORD*)nativeState = 0;
-    *(DWORD*)(nativeState + 4) = 0;
-    return this;
-}
-
 // 0x0006a420
 DownloadRecord* CDownloadWindow::GetRecord(DWORD index)
 {
@@ -426,4 +418,12 @@ void CDownloadWindow::Hide()
     ClearRecords();
     state[0x93] = 0;
     state[0x94] = 0xffffffff;
+}
+
+// 0x0006a410
+CDownloadWindow* CDownloadWindow::InitializeRecordStorage()
+{
+    *(DWORD*)nativeState = 0;
+    *(DWORD*)(nativeState + 4) = 0;
+    return this;
 }

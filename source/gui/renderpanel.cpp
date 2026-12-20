@@ -11,6 +11,13 @@
 #include <string.h>
 // 0x0011c75c
 const char g_renderPanelTitle[10] = "Transform";
+// 0x000710d0
+void CDXUTSlider::SetColorOverride(D3DXCOLOR color)
+{
+    m_bColorOverride = true;
+    m_ColorOverride = color;
+}
+
 // 0x00071100
 CRenderPanel::CRenderPanel(IDirect3DDevice9* device)
 {
@@ -23,13 +30,6 @@ CRenderPanel::CRenderPanel(IDirect3DDevice9* device)
     state[5] = 210;
     state[6] = 30;
     state[7] = 38;
-}
-
-// 0x000710d0
-void CDXUTSlider::SetColorOverride(D3DXCOLOR color)
-{
-    m_bColorOverride = true;
-    m_ColorOverride = color;
 }
 
 // 0x00071140

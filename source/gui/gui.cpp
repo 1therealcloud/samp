@@ -211,49 +211,6 @@ void ClientRefreshGuiFonts()
         g_renderDownloadWindow->ResetFonts();
 }
 
-// 0x000c6c30
-void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
-{
-    if (g_guiScoreboardDialog && event == 0x701 && g_deviceScoreboard)
-        g_deviceScoreboard->SendNotification();
-}
-
-// 0x000c6bf0
-void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, void* context)
-{
-    switch (id)
-    {
-        case 1:
-            if (event == 0x601 && g_pInput && !g_pInput->IsActive())
-                g_pInput->ProcessInput();
-            break;
-    }
-}
-
-// 0x000c6c60
-void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
-{
-    // Native resolves these pointers even for events that do not dispatch a command.
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* players = *(BYTE**)(pools + 8);
-    CLocalPlayer* local = *(CLocalPlayer**)(players + 0x1e);
-    switch (id)
-    {
-        case 4:
-            if (event == 0x101)
-                local->RequestSpawn();
-            break;
-        case 5:
-            if (event == 0x101)
-                local->NextClass();
-            break;
-        case 6:
-            if (event == 0x101)
-                local->PrevClass();
-            break;
-    }
-}
-
 // 0x000c6b60
 void CALLBACK ClientGuiDialogEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
@@ -286,6 +243,49 @@ void CALLBACK ClientGuiDialogEvent(UINT event, int id, CDXUTControl* control, vo
     }
     if (event == 0x701 && g_renderDialog)
         g_renderDialog->Close(1);
+}
+
+// 0x000c6bf0
+void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, void* context)
+{
+    switch (id)
+    {
+        case 1:
+            if (event == 0x601 && g_pInput && !g_pInput->IsActive())
+                g_pInput->ProcessInput();
+            break;
+    }
+}
+
+// 0x000c6c30
+void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
+{
+    if (g_guiScoreboardDialog && event == 0x701 && g_deviceScoreboard)
+        g_deviceScoreboard->SendNotification();
+}
+
+// 0x000c6c60
+void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
+{
+    // Native resolves these pointers even for events that do not dispatch a command.
+    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
+    BYTE* players = *(BYTE**)(pools + 8);
+    CLocalPlayer* local = *(CLocalPlayer**)(players + 0x1e);
+    switch (id)
+    {
+        case 4:
+            if (event == 0x101)
+                local->RequestSpawn();
+            break;
+        case 5:
+            if (event == 0x101)
+                local->NextClass();
+            break;
+        case 6:
+            if (event == 0x101)
+                local->PrevClass();
+            break;
+    }
 }
 
 // Both empty callbacks are confirmed native RET 16 bodies.

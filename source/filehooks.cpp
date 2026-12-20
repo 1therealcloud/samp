@@ -94,6 +94,184 @@ BOOL ArchiveIsIdeOrIplExtension(const char* extension)
 }
 #endif
 
+// 0x00061f90
+DWORD ArchiveHashLowercaseName(const char* name)
+{
+    DWORD hash = 0;
+    const char* end = name + strlen(name);
+    while (name < end)
+    {
+        char c = *name;
+        hash += (c > 'Z' || c < 'A') ? c : (c | 0x20);
+        hash *= 0x401;
+        hash ^= (DWORD)((LONG)hash >> 6);
+        ++name;
+    }
+    hash *= 9;
+    hash ^= (DWORD)((LONG)hash >> 11);
+    return hash * 0x8001;
+}
+
+// 0x00061ff0
+void __fastcall NativeIncrementDword0055(void* object)
+{
+    ++*(DWORD*)((BYTE*)object + 0x55);
+}
+
+// 0x00062000
+BOOL ArchiveIsCustomHandle(DWORD handle)
+{
+    return handle >= 0xff000001 && handle < 0xff000101;
+}
+
+// 0x00062020
+int ArchiveFindUnusedRecord()
+{
+    for (int i = 0; i != 50; i++)
+        if (g_archiveRecordUsed[i] == FALSE)
+            return i;
+    return -1;
+}
+
+// 0x00062040
+int ArchiveFindRecord(HANDLE handle)
+{
+    for (int i = 0; i != 50; i++)
+        if (g_archiveRecordUsed[i] == TRUE && g_archiveOpenRecords[i].handle == handle)
+            return i;
+    return -1;
+}
+
+// 0x00062070
+HANDLE ArchiveCreateRecord(DWORD index)
+{
+    int slot = ArchiveFindUnusedRecord();
+    if (slot == -1)
+        return 0;
+    g_archiveRecordUsed[slot] = TRUE;
+    g_archiveOpenRecords[slot].handle = (HANDLE)g_archiveNextHandle;
+    g_archiveNextHandle += 2;
+    g_archiveOpenRecords[slot].position = 0;
+    g_archiveOpenRecords[slot].size = g_pArchive->GetFileSize(index);
+    g_archiveOpenRecords[slot].start = g_pArchive->GetFileData(index);
+    g_archiveOpenRecords[slot].current = g_archiveOpenRecords[slot].start;
+    return g_archiveOpenRecords[slot].handle;
+}
+
+// 0x000620f0
+BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD read, LPOVERLAPPED overlapped)
+{
+    HANDLE event = 0;
+    int slot;
+    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    {
+        DWORD size = g_archiveOpenRecords[slot].size;
+        if (overlapped)
+        {
+            g_archiveOpenRecords[slot].position = overlapped->Offset;
+            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + overlapped->Offset);
+            event = overlapped->hEvent;
+        }
+        if (g_archiveOpenRecords[slot].position >= size)
+        {
+            if (read)
+                *read = 0;
+            if (event)
+                SetEvent(event);
+            SetLastError(ERROR_HANDLE_EOF);
+            return TRUE;
+        }
+        DWORD end = g_archiveOpenRecords[slot].position + requested;
+        if (end >= size)
+        {
+            DWORD count = requested - (end - size);
+            memcpy(buffer, g_archiveOpenRecords[slot].current, count);
+            g_archiveOpenRecords[slot].current += count;
+            g_archiveOpenRecords[slot].position += count;
+            if (read)
+                *read = count;
+            if (event)
+                SetEvent(event);
+            SetLastError(ERROR_HANDLE_EOF);
+            return TRUE;
+        }
+        memcpy(buffer, g_archiveOpenRecords[slot].current, requested);
+        g_archiveOpenRecords[slot].current += requested;
+        g_archiveOpenRecords[slot].position += requested;
+        if (read)
+            *read = requested;
+        if (event)
+            SetEvent(event);
+        return TRUE;
+    }
+    typedef BOOL(WINAPI * Original)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED);
+    return ((Original)g_archiveRealReadFile)(file, buffer, requested, read, overlapped);
+}
+
+// 0x00062270
+DWORD WINAPI Arch_GetFileSize(HANDLE file, PDWORD high)
+{
+    int slot;
+    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    {
+        if (high)
+            *high = 0;
+        return g_archiveOpenRecords[slot].size;
+    }
+    typedef DWORD(WINAPI * Original)(HANDLE, PDWORD);
+    return ((Original)g_archiveRealGetFileSize)(file, high);
+}
+
+// 0x000622c0
+DWORD WINAPI Arch_SetFilePointer(HANDLE file, LONG distance, PLONG high, DWORD method)
+{
+    int slot;
+    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    {
+        if (method == FILE_BEGIN)
+        {
+            g_archiveOpenRecords[slot].position = distance;
+            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + (DWORD)distance);
+        }
+        else if (method == FILE_CURRENT)
+        {
+            g_archiveOpenRecords[slot].position += distance;
+            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].current + (DWORD)distance);
+        }
+        else if (method == FILE_END)
+        {
+            g_archiveOpenRecords[slot].position = g_archiveOpenRecords[slot].size;
+            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + g_archiveOpenRecords[slot].size);
+        }
+        return g_archiveOpenRecords[slot].position;
+    }
+    typedef DWORD(WINAPI * Original)(HANDLE, LONG, PLONG, DWORD);
+    return ((Original)g_archiveRealSetFilePointer)(file, distance, high, method);
+}
+
+// 0x00062360
+BOOL WINAPI Arch_CloseHandle(HANDLE file)
+{
+    int slot;
+    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    {
+        g_archiveRecordUsed[slot] = FALSE;
+        return TRUE;
+    }
+    typedef BOOL(WINAPI * Original)(HANDLE);
+    return ((Original)g_archiveRealCloseHandle)(file);
+}
+
+// 0x000623a0
+DWORD WINAPI Arch_GetFileType(HANDLE file)
+{
+    int slot;
+    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+        return FILE_TYPE_DISK;
+    typedef DWORD(WINAPI * Original)(HANDLE);
+    return ((Original)g_archiveRealGetFileType)(file);
+}
+
 #if defined(MATCHING)
 // 0x00061e50
 // asm stub: compiler output of the c version below does not match yet
@@ -272,184 +450,6 @@ void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
     }
 }
 #endif
-
-// 0x00061f90
-DWORD ArchiveHashLowercaseName(const char* name)
-{
-    DWORD hash = 0;
-    const char* end = name + strlen(name);
-    while (name < end)
-    {
-        char c = *name;
-        hash += (c > 'Z' || c < 'A') ? c : (c | 0x20);
-        hash *= 0x401;
-        hash ^= (DWORD)((LONG)hash >> 6);
-        ++name;
-    }
-    hash *= 9;
-    hash ^= (DWORD)((LONG)hash >> 11);
-    return hash * 0x8001;
-}
-
-// 0x00061ff0
-void __fastcall NativeIncrementDword0055(void* object)
-{
-    ++*(DWORD*)((BYTE*)object + 0x55);
-}
-
-// 0x00062000
-BOOL ArchiveIsCustomHandle(DWORD handle)
-{
-    return handle >= 0xff000001 && handle < 0xff000101;
-}
-
-// 0x00062020
-int ArchiveFindUnusedRecord()
-{
-    for (int i = 0; i != 50; i++)
-        if (g_archiveRecordUsed[i] == FALSE)
-            return i;
-    return -1;
-}
-
-// 0x00062040
-int ArchiveFindRecord(HANDLE handle)
-{
-    for (int i = 0; i != 50; i++)
-        if (g_archiveRecordUsed[i] == TRUE && g_archiveOpenRecords[i].handle == handle)
-            return i;
-    return -1;
-}
-
-// 0x00062070
-HANDLE ArchiveCreateRecord(DWORD index)
-{
-    int slot = ArchiveFindUnusedRecord();
-    if (slot == -1)
-        return 0;
-    g_archiveRecordUsed[slot] = TRUE;
-    g_archiveOpenRecords[slot].handle = (HANDLE)g_archiveNextHandle;
-    g_archiveNextHandle += 2;
-    g_archiveOpenRecords[slot].position = 0;
-    g_archiveOpenRecords[slot].size = g_pArchive->GetFileSize(index);
-    g_archiveOpenRecords[slot].start = g_pArchive->GetFileData(index);
-    g_archiveOpenRecords[slot].current = g_archiveOpenRecords[slot].start;
-    return g_archiveOpenRecords[slot].handle;
-}
-
-// 0x000620f0
-BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD read, LPOVERLAPPED overlapped)
-{
-    HANDLE event = 0;
-    int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
-    {
-        DWORD size = g_archiveOpenRecords[slot].size;
-        if (overlapped)
-        {
-            g_archiveOpenRecords[slot].position = overlapped->Offset;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + overlapped->Offset);
-            event = overlapped->hEvent;
-        }
-        if (g_archiveOpenRecords[slot].position >= size)
-        {
-            if (read)
-                *read = 0;
-            if (event)
-                SetEvent(event);
-            SetLastError(ERROR_HANDLE_EOF);
-            return TRUE;
-        }
-        DWORD end = g_archiveOpenRecords[slot].position + requested;
-        if (end >= size)
-        {
-            DWORD count = requested - (end - size);
-            memcpy(buffer, g_archiveOpenRecords[slot].current, count);
-            g_archiveOpenRecords[slot].current += count;
-            g_archiveOpenRecords[slot].position += count;
-            if (read)
-                *read = count;
-            if (event)
-                SetEvent(event);
-            SetLastError(ERROR_HANDLE_EOF);
-            return TRUE;
-        }
-        memcpy(buffer, g_archiveOpenRecords[slot].current, requested);
-        g_archiveOpenRecords[slot].current += requested;
-        g_archiveOpenRecords[slot].position += requested;
-        if (read)
-            *read = requested;
-        if (event)
-            SetEvent(event);
-        return TRUE;
-    }
-    typedef BOOL(WINAPI * Original)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED);
-    return ((Original)g_archiveRealReadFile)(file, buffer, requested, read, overlapped);
-}
-
-// 0x00062270
-DWORD WINAPI Arch_GetFileSize(HANDLE file, PDWORD high)
-{
-    int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
-    {
-        if (high)
-            *high = 0;
-        return g_archiveOpenRecords[slot].size;
-    }
-    typedef DWORD(WINAPI * Original)(HANDLE, PDWORD);
-    return ((Original)g_archiveRealGetFileSize)(file, high);
-}
-
-// 0x000622c0
-DWORD WINAPI Arch_SetFilePointer(HANDLE file, LONG distance, PLONG high, DWORD method)
-{
-    int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
-    {
-        if (method == FILE_BEGIN)
-        {
-            g_archiveOpenRecords[slot].position = distance;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + (DWORD)distance);
-        }
-        else if (method == FILE_CURRENT)
-        {
-            g_archiveOpenRecords[slot].position += distance;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].current + (DWORD)distance);
-        }
-        else if (method == FILE_END)
-        {
-            g_archiveOpenRecords[slot].position = g_archiveOpenRecords[slot].size;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + g_archiveOpenRecords[slot].size);
-        }
-        return g_archiveOpenRecords[slot].position;
-    }
-    typedef DWORD(WINAPI * Original)(HANDLE, LONG, PLONG, DWORD);
-    return ((Original)g_archiveRealSetFilePointer)(file, distance, high, method);
-}
-
-// 0x00062360
-BOOL WINAPI Arch_CloseHandle(HANDLE file)
-{
-    int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
-    {
-        g_archiveRecordUsed[slot] = FALSE;
-        return TRUE;
-    }
-    typedef BOOL(WINAPI * Original)(HANDLE);
-    return ((Original)g_archiveRealCloseHandle)(file);
-}
-
-// 0x000623a0
-DWORD WINAPI Arch_GetFileType(HANDLE file)
-{
-    int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
-        return FILE_TYPE_DISK;
-    typedef DWORD(WINAPI * Original)(HANDLE);
-    return ((Original)g_archiveRealGetFileType)(file);
-}
 
 // 0x000623e0
 int WINAPI Arch_ShowCursor(BOOL visible)

@@ -211,42 +211,6 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
     return CallWindowProcA(g_clientPreviousWindowProcedure, window, message, wparam, lparam);
 }
 
-// 0x00061010
-BOOL ClientHandleCharacter(unsigned int character)
-{
-    if (g_pInput && g_pInput->m_bEnabled)
-    {
-        if (character == 27)
-        {
-            g_pInput->Close();
-            return TRUE;
-        }
-    }
-    else if (g_deviceScoreboard && *(DWORD*)g_deviceScoreboard)
-    {
-        if (character == 27)
-        {
-            g_deviceScoreboard->Close(true);
-            return TRUE;
-        }
-    }
-    else if (g_renderDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28))
-    {
-        if (character == 27)
-        {
-            g_renderDialog->Close(0);
-            return TRUE;
-        }
-    }
-    else if ((character == 'T' || character == '`' || character == 't') && g_pInput && (!g_renderDialog || !*(DWORD*)(g_renderDialog->nativeState + 0x28)) &&
-             !g_pGame->IsMenuVisible())
-    {
-        g_pInput->Open();
-        return TRUE;
-    }
-    return FALSE;
-}
-
 // 0x00060d90
 void ClientToggleWindowedMode()
 {
@@ -440,6 +404,42 @@ BOOL ClientHandleKeyRelease(unsigned int key)
             if (g_pInput->m_bEnabled && !g_pInput->IsActive())
                 g_pInput->RecallDown();
             break;
+    }
+    return FALSE;
+}
+
+// 0x00061010
+BOOL ClientHandleCharacter(unsigned int character)
+{
+    if (g_pInput && g_pInput->m_bEnabled)
+    {
+        if (character == 27)
+        {
+            g_pInput->Close();
+            return TRUE;
+        }
+    }
+    else if (g_deviceScoreboard && *(DWORD*)g_deviceScoreboard)
+    {
+        if (character == 27)
+        {
+            g_deviceScoreboard->Close(true);
+            return TRUE;
+        }
+    }
+    else if (g_renderDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28))
+    {
+        if (character == 27)
+        {
+            g_renderDialog->Close(0);
+            return TRUE;
+        }
+    }
+    else if ((character == 'T' || character == '`' || character == 't') && g_pInput && (!g_renderDialog || !*(DWORD*)(g_renderDialog->nativeState + 0x28)) &&
+             !g_pGame->IsMenuVisible())
+    {
+        g_pInput->Open();
+        return TRUE;
     }
     return FALSE;
 }
