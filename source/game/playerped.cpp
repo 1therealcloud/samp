@@ -4636,76 +4636,78 @@ void CPed::ApplyDancePose()
         if (rotation)
             *rotation = g_pedDancePose[i].rotation;
     }
-    float factor;
-    void* root = GetBoneQuaternion(0);
-    if (!root)
-        factor = 0.0f;
-    else
     {
-        CVector axis = {0, 0, 0};
-        factor = 0.0f;
-        GameQueryRwQuaternionAngle(root, &axis, &factor);
-        factor = 1.0f - axis.z;
-    }
-    if (GetModelTable28() == 5 || GetModelTable28() == 22)
-    {
-        void* quaternion = GetBoneQuaternion(9);
-        if (quaternion)
+        float factor;
+        void* root = GetBoneQuaternion(0);
+        if (!root)
+            factor = 0.0f;
+        else
         {
-            GameRotateRwQuaternion(quaternion, 1, -6.25f, 1);
-            GameRotateRwQuaternion(quaternion, 0, 12.5f, 1);
+            CVector axis = {0, 0, 0};
+            factor = 0.0f;
+            GameQueryRwQuaternionAngle(root, &axis, &factor);
+            factor = 1.0f - axis.z;
         }
-        quaternion = GetBoneQuaternion(15);
-        if (quaternion)
+        if (GetModelTable28() == 5 || GetModelTable28() == 22)
         {
-            GameRotateRwQuaternion(quaternion, 1, 6.25f, 1);
-            GameRotateRwQuaternion(quaternion, 0, -12.5f, 1);
+            void* quaternion = GetBoneQuaternion(9);
+            if (quaternion)
+            {
+                GameRotateRwQuaternion(quaternion, 1, -6.25f, 1);
+                GameRotateRwQuaternion(quaternion, 0, 12.5f, 1);
+            }
+            quaternion = GetBoneQuaternion(15);
+            if (quaternion)
+            {
+                GameRotateRwQuaternion(quaternion, 1, 6.25f, 1);
+                GameRotateRwQuaternion(quaternion, 0, -12.5f, 1);
+            }
         }
-    }
-    else if (GetModelTable24() == 124)
-    {
-        void* quaternion = GetBoneQuaternion(9);
-        if (quaternion)
+        else if (GetModelTable24() == 124)
         {
-            GameRotateRwQuaternion(quaternion, 1, 10.0f, 1);
-            GameRotateRwQuaternion(quaternion, 0, 25.0f, 1);
+            void* quaternion = GetBoneQuaternion(9);
+            if (quaternion)
+            {
+                GameRotateRwQuaternion(quaternion, 1, 10.0f, 1);
+                GameRotateRwQuaternion(quaternion, 0, 25.0f, 1);
+            }
+            quaternion = GetBoneQuaternion(15);
+            if (quaternion)
+            {
+                GameRotateRwQuaternion(quaternion, 1, -10.0f, 1);
+                GameRotateRwQuaternion(quaternion, 0, -25.0f, 1);
+            }
         }
-        quaternion = GetBoneQuaternion(15);
-        if (quaternion)
+        else
         {
-            GameRotateRwQuaternion(quaternion, 1, -10.0f, 1);
-            GameRotateRwQuaternion(quaternion, 0, -25.0f, 1);
+            // Native float constants: RVAs 0011e33c/0011f3c8/0011f3c4/
+            // 0011c194/0011f3c0. Every product is spilled to a float argument.
+            factor = factor + 0.25f;
+            void* quaternion = GetBoneQuaternion(9);
+            if (quaternion)
+            {
+                GameRotateRwQuaternion(quaternion, 1, factor * -5.0f, 1);
+                GameRotateRwQuaternion(quaternion, 0, factor * 25.0f, 1);
+            }
+            quaternion = GetBoneQuaternion(15);
+            if (quaternion)
+            {
+                GameRotateRwQuaternion(quaternion, 1, factor * 5.0f, 1);
+                GameRotateRwQuaternion(quaternion, 0, factor * -25.0f, 1);
+            }
         }
-    }
-    else
-    {
-        // Native float constants: RVAs 0011e33c/0011f3c8/0011f3c4/
-        // 0011c194/0011f3c0. Every product is spilled to a float argument.
-        factor = factor + 0.25f;
-        void* quaternion = GetBoneQuaternion(9);
-        if (quaternion)
+        void* backend = m_pGamePed;
+        if (backend)
         {
-            GameRotateRwQuaternion(quaternion, 1, factor * -5.0f, 1);
-            GameRotateRwQuaternion(quaternion, 0, factor * 25.0f, 1);
+            // clang-format off
+            // GTA SA virtual address: update ped bone matrices, thiscall.
+            __asm {
+                mov ecx,backend
+                mov eax,532b20h
+                call eax
+            }
+            // clang-format on
         }
-        quaternion = GetBoneQuaternion(15);
-        if (quaternion)
-        {
-            GameRotateRwQuaternion(quaternion, 1, factor * 5.0f, 1);
-            GameRotateRwQuaternion(quaternion, 0, factor * -25.0f, 1);
-        }
-    }
-    void* backend = m_pGamePed;
-    if (backend)
-    {
-        // clang-format off
-        // GTA SA virtual address: update ped bone matrices, thiscall.
-        __asm {
-            mov ecx,backend
-            mov eax,532b20h
-            call eax
-        }
-        // clang-format on
     }
 }
 
