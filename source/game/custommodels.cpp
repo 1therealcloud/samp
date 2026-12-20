@@ -2063,13 +2063,6 @@ void CCustomModels::ProcessDelayedReleases()
         while (++index != count);
 }
 
-// 0x0000e400
-void CCustomModels::RequestStop()
-{
-    nativeState[0x221] = 1;
-    StopWorkers();
-}
-
 // 0x0000cf90
 void CCustomModels::ClearRecordStorage()
 {

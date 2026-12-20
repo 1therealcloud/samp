@@ -237,12 +237,8 @@ void ScrCustomModelsComplete(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
-    CCustomModels* models = g_customModels;
-    if (models)
-    {
-        models->nativeState[0x221] = 1;
-        models->StopWorkers();
-    }
+    if (g_customModels)
+        g_customModels->RequestStop();
 }
 #endif // DL_BUILD
 

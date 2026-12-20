@@ -101,7 +101,11 @@ public:
         return nativeState[0x221];
     }
     // 0x0000e400
-    void RequestStop();
+    void RequestStop()
+    {
+        nativeState[0x221] = 1;
+        StopWorkers();
+    }
 
     // 0x0000c430
     DWORD GetCount();
