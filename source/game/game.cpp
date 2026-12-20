@@ -901,6 +901,13 @@ BYTE CGame::GetFrontendByteBA6769()
     return *(BYTE*)0xba6769;
 }
 
+#if defined(MATCHING)
+// 0x000a09c0
+void __stdcall GameStub000a09c0(int)
+{
+}
+#endif
+
 // 0x000a09d0
 BOOL CGame::IsFrontendFlagBA6794Set()
 {
@@ -1082,14 +1089,6 @@ void CGame::IncreasePlayerMoney(int amount)
     Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, amount);
 }
 
-// inlined counterpart of CGame::IsModelAvailable
-inline BOOL GameIsModelLoaded(int model)
-{
-    if (model <= 20000 && model >= 0)
-        return Scripting::ProcessCommand(&g_gameModelAvailableCommand, model);
-    return TRUE;
-}
-
 // GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
 // 0x000a0db0
 int CGame::GetPlayerMoney()
@@ -1203,6 +1202,10 @@ const char* CGame::GetWeaponName(int weapon)
             return g_pedEmptyDanceAnimation;
     }
 }
+
+// inlined counterpart of CGame::IsModelAvailable
+#define GameIsModelLoaded(model) \
+    ((model) <= 20000 && (model) >= 0 ? Scripting::ProcessCommand(&g_gameModelAvailableCommand, (model)) : TRUE)
 
 // 0x000a1010
 DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD* index)
@@ -1671,10 +1674,10 @@ void CGame::ProcessFrameLimiter()
     if ((LONG)(now - g_frameSampleTick) > 250)
     {
         LONG frames = (LONG)(g_frameSampleCount * 4u - 4u);
-        g_frameScale = frames > 16 ? g_frameScaleNumerator / frames : g_frameScaleMultiplier;
-        *(float*)0xb7cb5c = g_frameScale;
-        *(float*)0xb7cb58 = g_frameScale;
-        g_gamePatchValue1546f0 = g_frameScale * g_frameScaleMultiplier;
+        float scale = g_frameScale = frames > 16 ? g_frameScaleNumerator / frames : g_frameScaleMultiplier;
+        *(float*)0xb7cb5c = scale;
+        *(float*)0xb7cb58 = scale;
+        g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }
