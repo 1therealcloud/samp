@@ -389,6 +389,107 @@ void GameDebugWriteEntityPlacement(void* entity, FILE* file)
         fprintf(file, g_debugEntityPlacementFormat, (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
 }
 
+#if defined(MATCHING)
+#ifndef STUB_real_bff0000000000000
+#define STUB_real_bff0000000000000
+static const unsigned __int64 real_bff0000000000000 = 0xbff0000000000000;
+#endif
+extern "C" const float real_42652ee0;
+#pragma comment(linker, "/alternatename:_real_42652ee0=__real@42652ee0")
+// 0x0009d100
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        and esp, 0xfffffff8
+        sub esp, 0x24
+        mov eax, dword ptr [g_debugPlacementFile]
+        test eax, eax
+        push esi
+        jne L9d132
+        push offset g_renderMapClickRpc
+        push offset g_debugPlacementFilename
+        call fopen
+        add esp, 8
+        test eax, eax
+        mov dword ptr [g_debugPlacementFile], eax
+        je L9d1ff
+    L9d132:
+        mov esi, dword ptr [ebp + 8]
+        fld dword ptr [esi + 0xc]
+        lea eax, [esp + 8]
+        fld dword ptr [esi + 0x10]
+        push eax
+        fld dword ptr [esi + 0x14]
+        lea ecx, [esp + 0x14]
+        fld dword ptr [esi + 0x18]
+        push ecx
+        lea edx, [esp + 0x20]
+        push edx
+        sub esp, 0x20
+        fstp qword ptr [esp + 0x18]
+        fstp qword ptr [esp + 0x10]
+        fstp qword ptr [esp + 8]
+        fstp qword ptr [esp]
+        call GameQuaternionDoubleToEuler
+        fld qword ptr [esp + 0x34]
+        mov eax, dword ptr [esi + 0x1c]
+        fmul qword ptr [real_bff0000000000000]
+        add esp, 0x2c
+        push eax
+        fstp dword ptr [esp + 0x24]
+        call GameGetModelInfo
+        push eax
+        call GameGetModelDrawDistance
+        fstp dword ptr [esp + 8]
+        mov ecx, dword ptr [esi + 0x1c]
+        push ecx
+        call GameGetModelFlagsWord
+        mov edx, dword ptr [esi + 0x24]
+        xor ecx, ecx
+        test edx, edx
+        jl L9d1a2
+        mov ecx, 1
+    L9d1a2:
+        fld dword ptr [esp + 8]
+        movzx edx, ax
+        push edx
+        mov eax, dword ptr [esi + 0x1c]
+        push ecx
+        sub esp, 0x38
+        mov ecx, dword ptr [g_debugPlacementFile]
+        fstp qword ptr [esp + 0x30]
+        fld dword ptr [esp + 0x60]
+        fmul dword ptr [real_42652ee0]
+        fstp qword ptr [esp + 0x28]
+        fld qword ptr [g_pedParachuteZero]
+        fstp qword ptr [esp + 0x20]
+        fld qword ptr [g_pedParachuteZero]
+        fstp qword ptr [esp + 0x18]
+        fld dword ptr [esi + 8]
+        fstp qword ptr [esp + 0x10]
+        fld dword ptr [esi + 4]
+        fstp qword ptr [esp + 8]
+        fld dword ptr [esi]
+        fstp qword ptr [esp]
+        push eax
+        push offset g_debugPlacementFormat
+        push ecx
+        call fprintf
+        add esp, 0x4c
+    L9d1ff:
+        xor eax, eax
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x0009d100
 int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 {
@@ -424,6 +525,7 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
             (double)distance, nonnegative, (DWORD)flags);
     return 0;
 }
+#endif
 
 // 0x0009dba0
 void GameDebugSelectHeightmapBlock(int index)

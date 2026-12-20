@@ -160,6 +160,55 @@ void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
     // clang-format on
 }
 
+#if defined(MATCHING)
+// 0x00065fe0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL CAudioStream::Stop(bool wait)
+{
+    // clang-format off
+    __asm {
+        cmp byte ptr [ecx], 0
+        je L65fee
+        mov al, byte ptr [g_audioStreamRadioActive]
+        test al, al
+        jne L65ff3
+    L65fee:
+        xor eax, eax
+        ret 4
+    L65ff3:
+        mov al, byte ptr [esp + 4]
+        test al, al
+        mov byte ptr [g_audioStreamStopRequested], 1
+        je L66020
+        push esi
+        mov esi, dword ptr [Sleep]
+        _emit 0x8d
+        _emit 0xa4
+        _emit 0x24
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea esp, [esp]
+    L66010:
+        mov al, byte ptr [g_audioStreamRadioActive]
+        test al, al
+        je L6601f
+        push 2
+        call esi
+        jmp L66010
+    L6601f:
+        pop esi
+    L66020:
+        mov eax, dword ptr [g_audioStreamHandle]
+        push eax
+        call BASS_StreamFree
+        mov dword ptr [g_audioStreamHandle], 0
+        mov eax, 1
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x00065fe0
 BOOL CAudioStream::Stop(bool wait)
 {
@@ -173,6 +222,7 @@ BOOL CAudioStream::Stop(bool wait)
     g_audioStreamHandle = 0;
     return TRUE;
 }
+#endif
 
 #if defined(MATCHING)
 // 0x00066040
