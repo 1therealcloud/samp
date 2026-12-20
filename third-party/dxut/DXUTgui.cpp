@@ -3927,6 +3927,48 @@ void CDXUTListBox::UpdateRects()
     }
 }
 
+
+// 0x00088800
+void CDXUTListBox::RemoveItem(int index)
+{
+    if (index < 0 || index >= m_Items.GetSize())
+        return;
+    delete m_Items[index];
+    m_Items.Remove(index);
+    m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
+    if (m_nSelected >= m_Items.GetSize())
+        m_nSelected = m_Items.GetSize() - 1;
+    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+}
+
+
+// 0x00088880
+void CDXUTListBox::SetSubItemText(int row, int column, const char* value)
+{
+    if (row < 0 || row >= m_Items.GetSize() || column < 0 || column >= m_nColumnCount)
+        return;
+    memset(m_Items[row]->strSubItems[column], 0, 128);
+    strncpy(m_Items[row]->strSubItems[column], value, 128);
+}
+
+
+// 0x000888f0
+int CDXUTListBox::GetSelectedIndex(int previous)
+{
+    if (previous < -1)
+        return -1;
+    if (m_dwStyle & 1)
+    {
+        int count = m_Items.GetSize();
+        for (int i = previous + 1; i < count; ++i)
+            if (m_Items[i]->bSelected)
+                return i;
+        return -1;
+    }
+    return m_nSelected;
+}
+
+
 // 0x0008a270
 HRESULT CDXUTListBox::AddItem(const char* value, void* data, DWORD color)
 {
@@ -3973,18 +4015,6 @@ HRESULT CDXUTListBox::InsertItem(int index, const char* value, void* data, DWORD
     return result;
 }
 
-// 0x00088800
-void CDXUTListBox::RemoveItem(int index)
-{
-    if (index < 0 || index >= m_Items.GetSize())
-        return;
-    delete m_Items[index];
-    m_Items.Remove(index);
-    m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
-    if (m_nSelected >= m_Items.GetSize())
-        m_nSelected = m_Items.GetSize() - 1;
-    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-}
 
 // 0x0008c270
 void CDXUTListBox::RemoveAllItems()
@@ -4003,21 +4033,6 @@ DXUTListBoxItem* CDXUTListBox::GetItem(int row)
     return m_Items[row];
 }
 
-// 0x000888f0
-int CDXUTListBox::GetSelectedIndex(int previous)
-{
-    if (previous < -1)
-        return -1;
-    if (m_dwStyle & 1)
-    {
-        int count = m_Items.GetSize();
-        for (int i = previous + 1; i < count; ++i)
-            if (m_Items[i]->bSelected)
-                return i;
-        return -1;
-    }
-    return m_nSelected;
-}
 
 // 0x0008a470
 void CDXUTListBox::SelectItem(int index)
@@ -7442,14 +7457,6 @@ void CDXUTElement::Refresh()
 {
     TextureColor.Current = TextureColor.States[ DXUT_STATE_HIDDEN ];
     FontColor.Current = FontColor.States[ DXUT_STATE_HIDDEN ];
-}
-// 0x00088880
-void CDXUTListBox::SetSubItemText(int row, int column, const char* value)
-{
-    if (row < 0 || row >= m_Items.GetSize() || column < 0 || column >= m_nColumnCount)
-        return;
-    memset(m_Items[row]->strSubItems[column], 0, 128);
-    strncpy(m_Items[row]->strSubItems[column], value, 128);
 }
 
 #include "gui/chatwindow.h"
