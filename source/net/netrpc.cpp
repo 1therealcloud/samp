@@ -256,37 +256,40 @@ void ScrInitGame(RPCParameters* parameters)
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->useCJWalk);
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->unknown15);
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->unknown39);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->unknown34, 32, true);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->unknown34);
     stream.Read(*(bool*)&stunt);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance, 32, true);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance);
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->disableEnterExits);
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight);
     ((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight = 1;
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->manualVehicleControl);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->spawnsAvailable, 32, true);
-    stream.ReadBits((BYTE*)&player, 16, true);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->spawnsAvailable);
+    stream.Read(player);
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->showNameTags);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->playerMarkersMode, 32, true);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->worldHour, 8, true);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->weather, 8, true);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->gravity, 32, true);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->playerMarkersMode);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->worldHour);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->weather);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->gravity);
     stream.Read(*(bool*)&holdTime);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->unknown01, 32, true);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->unknown01);
     stream.Read(*(bool*)&((CNetGame*)g_pNetGame)->settings->instantKill);
-    stream.ReadBits((BYTE*)&g_localOnFootSendRate, 32, true);
-    stream.ReadBits((BYTE*)&g_localInCarSendRate, 32, true);
-    stream.ReadBits((BYTE*)&g_localAimSendRate, 32, true);
-    stream.ReadBits((BYTE*)&g_rpcInitValue13C0B4, 32, true);
-    stream.ReadBits((BYTE*)&mode, 32, true);
+    stream.Read(g_localOnFootSendRate);
+    stream.Read(g_localInCarSendRate);
+    stream.Read(g_localAimSendRate);
+    stream.Read(g_rpcInitValue13C0B4);
+    stream.Read(mode);
+    if (mode == 1)
+        g_netStatsShotCompMode = 0;
+    else if (mode == 2)
+        g_netStatsShotCompMode = 1;
+    else
+        g_netStatsShotCompMode = 2;
     if (mode == 1 || mode == 2)
     {
-        g_netStatsShotCompMode = mode == 1 ? 0 : 1;
         GameInstallShotHooks();
         if (g_pGame)
             g_pGame->DisableAutoAiming();
     }
-    else
-        g_netStatsShotCompMode = 2;
     stream.ReadBits(&length, 8, true);
     if (length)
     {
@@ -296,7 +299,7 @@ void ScrInitGame(RPCParameters* parameters)
     ((CNetGame*)g_pNetGame)->hostName[length] = 0;
     stream.Read((char*)models, 212);
     g_pGame->SetRequiredVehicleModels(models);
-    stream.ReadBits((BYTE*)&((CNetGame*)g_pNetGame)->settings->vehicleDamageFilter, 32, true);
+    stream.Read(((CNetGame*)g_pNetGame)->settings->vehicleDamageFilter);
     players->localId = player;
     g_pGame->EnableStuntBonus(stunt);
     if (holdTime)
