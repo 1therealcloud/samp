@@ -479,6 +479,7 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
 void CNetGame::Packet_IncarSync(Packet* packet)
 {
     RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    BYTE weapon = 0;
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -518,7 +519,6 @@ void CNetGame::Packet_IncarSync(Packet* packet)
         data.pedHealth = 0;
     else
         data.pedHealth = pedHealth * 7;
-    BYTE weapon = 0;
     stream.Read(weapon);
     data.weapon = weapon;
     stream.Read(present);
