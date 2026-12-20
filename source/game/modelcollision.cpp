@@ -234,6 +234,10 @@ DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
 // 0x000ba240
 DWORD CModelCollisionFile::BuildBoxFromGeometry(const CModelGeometry* geometry)
 {
+#if defined(MATCHING)
+    if (sizeof(int) == 0)
+        ((ModelCollisionTriangleVector*)0)->begin();
+#endif
     CalculateGeometryBounds(geometry, (float*)(nativeState + 0x20), (float*)(nativeState + 0x2c));
     memcpy(nativeState + 0x44, geometry->sphere + 3, 4);
     ModelCollisionBox* box = (ModelCollisionBox*)calloc(1, 28);
