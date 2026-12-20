@@ -354,7 +354,8 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     if (!pool || !pool->IsConnected(id) || !pool->players[id] || !pool->players[id]->remote)
         return;
     CRemotePlayer* remote = pool->players[id]->remote;
-    if (!remote->Spawn(team, model, customModel, &position, rotation, color, style))
+    BOOL spawned = remote->Spawn(team, model, customModel, &position, rotation, color, style);
+    if (!spawned)
     {
         if (g_pChat)
             g_pChat->AddDebugMessage(g_rpcCouldNotSpawnPlayer, (unsigned)id);
