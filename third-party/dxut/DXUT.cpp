@@ -4677,13 +4677,8 @@ void DXUTDisplayErrorMessage( HRESULT hr )
 }
 
 
-//--------------------------------------------------------------------------------------
-// The client ships a no-op DXTraceA with the original stdcall signature.
-//--------------------------------------------------------------------------------------
-extern "C" __declspec(noinline) HRESULT WINAPI DXTraceA( const CHAR*, DWORD, HRESULT, const CHAR*, BOOL )
-{
-    return S_OK;
-}
+
+extern "C" HRESULT WINAPI DXTraceA( const CHAR*, DWORD, HRESULT, const CHAR*, BOOL );
 
 #pragma comment(linker, "/include:?DXUTTrace@@YGJPBDKJ0_N@Z")
 HRESULT WINAPI DXUTTrace( const CHAR* strFile, DWORD dwLine, HRESULT hr,

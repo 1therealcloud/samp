@@ -6,6 +6,8 @@
 // Copyright (c) Microsoft Corporation. All rights reserved
 //--------------------------------------------------------------------------------------
 #include "dxstdafx.h"
+
+
 #undef min // use __min instead
 #undef max // use __max instead
 
@@ -2510,6 +2512,15 @@ HRESULT CDXUTDirectionWidget::UpdateLightDir()
     // Transform the default direction vector by the light's rotation matrix
     D3DXVec3TransformNormal( &m_vCurrentDir, &m_vDefaultDir, &m_mRot );
 
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// The client ships a no-op DXTraceA with the original stdcall signature.
+//--------------------------------------------------------------------------------------
+extern "C" __declspec(noinline) HRESULT WINAPI DXTraceA( const CHAR*, DWORD, HRESULT, const CHAR*, BOOL )
+{
     return S_OK;
 }
 
