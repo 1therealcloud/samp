@@ -573,6 +573,14 @@ void CPed::EnableCellphone(BOOL enabled)
     }
 }
 
+// 0x000ab8b0
+DWORD CPed::GetVehicleRef()
+{
+    if (!m_pGamePed)
+        return 0;
+    return GamePoolVehicleGetIndex(*(void**)((BYTE*)m_pGamePed + 0x58c));
+}
+
 // 0x000ab8d0
 void CPed::DeleteArrow()
 {

@@ -390,13 +390,7 @@ public:
     // 0x000ab970
     float GetHealth();
     // 0x000ab8b0
-    // 0x000ab8b0
-    DWORD GetVehicleRef()
-    {
-        if (!m_pGamePed)
-            return 0;
-        return GamePoolVehicleGetIndex(*(void**)((BYTE*)m_pGamePed + 0x58c));
-    }
+    DWORD GetVehicleRef();
     // 0x000aba10
     void SetFlags(DWORD flags);
     // 0x000ab9d0
