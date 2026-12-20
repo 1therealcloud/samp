@@ -6,6 +6,12 @@
 #include <string.h>
 #include <sys/stat.h>
 
+// 0x002ac390
+char g_customProxy[261];
+// 0x0011f9c0
+const char g_customRegistryKey[] = "Software\\SAMP";
+// 0x0011f9dc
+const char g_customProxyValue[] = "artwork_proxy";
 // 0x002aca0c
 CConfig* g_pConfig;
 
@@ -338,6 +344,20 @@ BOOL CConfig::Load()
     }
     fclose(file);
     return TRUE;
+}
+
+// 0x000c52d0
+const char* CustomModelGetProxy()
+{
+    memset(g_customProxy, 0, 261);
+    HKEY key;
+    DWORD length = 260, type;
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, g_customRegistryKey, 0, 0x20019, &key) == ERROR_SUCCESS)
+    {
+        // native never closes the opened key
+        return RegQueryValueExA(key, g_customProxyValue, 0, &type, (BYTE*)g_customProxy, &length) == ERROR_SUCCESS ? g_customProxy : 0;
+    }
+    return 0;
 }
 
 // Native parsers have no destination bound; missing opening quotes also have

@@ -4,6 +4,7 @@
 #include "game/util.h"
 
 #include <Alloc.h>
+#include <LzmaDec.h>
 #include <LzmaEnc.h>
 
 #include <new>
@@ -23,6 +24,24 @@ const float g_modelCollisionVertexScale = 128.0f;
 const float g_modelCollisionVertexInvScale = 0.0078125f;
 // 0x00117884
 extern const float g_textDrawHalf;
+
+// Original owning type/name unconfirmed; preserve this distinct native entry.
+// 0x000bbc60
+NativeModelArrayPrefix* NativeModelArrayPrefix::Initialize000bbc60()
+{
+    slots = 0;
+    count = 0;
+    return this;
+}
+
+// Original owning type/name unconfirmed; preserve this distinct native entry.
+// 0x000bbc70
+NativeModelArrayPrefix* NativeModelArrayPrefix::Initialize000bbc70()
+{
+    slots = 0;
+    count = 0;
+    return this;
+}
 
 // 0x000bc510
 DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)
@@ -2602,4 +2621,11 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
     else
         free(result);
     delete reader;
+}
+
+// 0x000c50d0
+int __stdcall CustomModelLzmaDecode(BYTE* destination, DWORD* destinationLength, const BYTE* source, DWORD* sourceLength, const BYTE* properties, DWORD propertySize)
+{
+    ELzmaStatus status;
+    return LzmaDecode(destination, (SizeT*)destinationLength, source, (SizeT*)sourceLength, properties, propertySize, LZMA_FINISH_ANY, &status, &g_Alloc);
 }

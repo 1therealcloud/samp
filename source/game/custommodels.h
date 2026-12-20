@@ -293,12 +293,6 @@ extern const char g_customDownloadCrcError[];
 void __cdecl CustomModelDownloadThread(void* worker);
 // 0x000c52d0
 const char* CustomModelGetProxy();
-// 0x002ac390
-extern char g_customProxy[261];
-// 0x0011f9c0
-extern const char g_customRegistryKey[];
-// 0x0011f9dc
-extern const char g_customProxyValue[];
 // 0x00117e58
 extern const char g_customUserAgent[];
 // 0x00117e9c

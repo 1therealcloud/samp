@@ -10,6 +10,8 @@
 #include "gui/chatwindow.h"
 #include "main.h"
 
+#include <sys/types.h>
+#include <sys/stat.h>
 #include <d3dx9math.h>
 
 #include <math.h>
@@ -74,6 +76,174 @@ BYTE g_entityCollisionScratch[0x1044];
 DWORD g_playerDefaultColors[1000] = {
 #include "game/player_color_values.inc"
 };
+
+// 0x000b19c0
+void* GameRwStreamOpen(int streamType, int access, const void* data)
+{
+    void* result = 0;
+    // GTA SA virtual addresses; every version other than 1 uses the EU path.
+    DWORD target = g_gameVersion == 1 ? 0x7ecef0 : 0x7ecf30;
+    // clang-format off
+    __asm {
+        push data
+        push access
+        push streamType
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1a00
+BOOL GameRwStreamClose(void* stream, void* data)
+{
+    BOOL result = 0;
+    DWORD target = g_gameVersion == 1 ? 0x7ece20 : 0x7ece60;
+    // clang-format off
+    __asm {
+        push data
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b34a0
+int GameTxdAdd(const char* name)
+{
+    int result;
+    // clang-format off
+    __asm {
+        push name
+        mov edx,0x731c80
+        call edx
+        pop edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b34c0
+DWORD GameTxdLoad(int index, const char* path)
+{
+    BYTE result = 0;
+    // Native supplies EAX=0 and takes only the backend AL result.
+    // clang-format off
+    __asm {
+        xor eax,eax
+        push path
+        push index
+        mov edx,0x7320b0
+        call edx
+        mov result,al
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b5900
+BOOL GameFileExists(const char* path)
+{
+    struct _stat state;
+    return _stat(path, &state) == 0;
+}
+
+// 0x000b6390
+void* __cdecl GameCreateCollisionModel()
+{
+    void* collision = 0;
+    // GTA SA virtual addresses: allocator 0x0040fc30 and thiscall constructor 0x0040fb60
+    // clang-format off
+    __asm {
+        push 0x30
+        mov edx, 0x40fc30
+        call edx
+        mov collision, eax
+        pop edx
+        mov ecx, eax
+        mov edx, 0x40fb60
+        call edx
+    }
+    // clang-format on
+    return collision;
+}
+
+#if defined(MATCHING)
+// 0x000b63c0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        mov eax, dword ptr [ebp + 8]
+        mov eax, dword ptr [eax + 4]
+        cmp eax, dword ptr [ebp + 0xc]
+        jbe Lb63d2
+        xor eax, eax
+        pop ebp
+        ret
+    Lb63d2:
+        sub eax, 0x18
+        mov dword ptr [ebp + 0xc], eax
+        add dword ptr [ebp + 8], 0x20
+        push 0
+        push dword ptr [ebp + 0x10]
+        push dword ptr [ebp + 0xc]
+        push dword ptr [ebp + 8]
+        mov edx, 0x537ce0
+        call edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+        mov eax, 1
+        pop ebp
+        ret
+    }
+    // clang-format on
+}
+#else
+// 0x000b63c0
+BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
+{
+    DWORD encoded = *((const DWORD*)data + 1);
+    if (encoded > dataLength)
+        return FALSE;
+    // native subtraction may underflow
+    dataLength = encoded - 0x18;
+    data = (const BYTE*)data + 0x20;
+    // clang-format off
+    __asm {
+        push 0
+        push collision
+        push dataLength
+        push data
+        mov edx, 0x537ce0
+        call edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return TRUE;
+}
+#endif
 
 // 0x000c5110
 IDirect3DDevice9* GameGetCurrentD3DDevice()
