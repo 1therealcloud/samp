@@ -278,8 +278,7 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
         *(DWORD*)(nativeState + 0x50) |= 8;
         output.Write(*(void**)(nativeState + 0x98), *(DWORD*)(nativeState + 0x9c) * 28);
         *(DWORD*)(nativeState + 4) += output.position - offset;
-        DWORD count = *(DWORD*)(nativeState + 0x9c);
-        output.Write(&count, 4);
+        output.WriteDword(*(DWORD*)(nativeState + 0x9c));
         *(DWORD*)(nativeState + 4) += 4;
     }
     if (*(DWORD*)(nativeState + 0x8c))
