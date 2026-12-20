@@ -3170,6 +3170,27 @@ void CDXUTComboBox::RemoveItem( UINT index )
 }
 
 
+
+
+// 0x0008c170
+inline HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
+{
+    DXUTFontNode* node = m_FontCache.GetAt(index);
+    if (node->pFont)
+    {
+        node->pFont->Release();
+        node->pFont = 0;
+    }
+    D3DXCreateFontA(m_pd3dDevice, node->nHeight, 0, node->nWeight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, node->strFace,
+                    &node->pFont);
+    CFontWrapper* wrapper = new CFontWrapper;
+    wrapper->font = node->pFont;
+    node->pFont = wrapper;
+    char debug[260];
+    sprintf(debug, "CDXUTDialogResourceManager::CreateFont(pFont=0x%X,pD3DDevice=0x%X)", wrapper, m_pd3dDevice);
+    return S_OK;
+}
+
 //--------------------------------------------------------------------------------------
 // 0x0008c210
 void CDXUTComboBox::RemoveAllItems()
@@ -7272,24 +7293,6 @@ void CDXUTIMEEditBox::Initialize()
 }
 
 
-// 0x0008c170
-inline HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
-{
-    DXUTFontNode* node = m_FontCache.GetAt(index);
-    if (node->pFont)
-    {
-        node->pFont->Release();
-        node->pFont = 0;
-    }
-    D3DXCreateFontA(m_pd3dDevice, node->nHeight, 0, node->nWeight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, node->strFace,
-                    &node->pFont);
-    CFontWrapper* wrapper = new CFontWrapper;
-    wrapper->font = node->pFont;
-    node->pFont = wrapper;
-    char debug[260];
-    sprintf(debug, "CDXUTDialogResourceManager::CreateFont(pFont=0x%X,pD3DDevice=0x%X)", wrapper, m_pd3dDevice);
-    return S_OK;
-}
 
 #include "d3dhook/ID3DXFontHook.h"
 #include "dxstdafx.h"
