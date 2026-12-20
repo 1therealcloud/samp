@@ -233,17 +233,6 @@ void Commands::Quit(char*)
 // 0x00068430
 void Commands::CmpStat(char*) {}
 
-// 0x00068910
-void Commands::DebugSetWorldWeather(char* params)
-{
-    if (!strlen(params))
-    {
-        g_pChat->AddDebugMessage("Usage: set_weather (weather number)");
-        return;
-    }
-    g_pGame->SetWorldWeather(atoi(params));
-}
-
 // 0x00068440
 void Commands::SavePosition(char* params)
 {
@@ -397,6 +386,17 @@ void Commands::DebugEnableVehicleSelection(char*)
 {
     if (g_clientSettings.debug)
         GameSetDebugState(0, 0, 10);
+}
+
+// 0x00068910
+void Commands::DebugSetWorldWeather(char* params)
+{
+    if (!strlen(params))
+    {
+        g_pChat->AddDebugMessage("Usage: set_weather (weather number)");
+        return;
+    }
+    g_pGame->SetWorldWeather(atoi(params));
 }
 
 // 0x00068960
