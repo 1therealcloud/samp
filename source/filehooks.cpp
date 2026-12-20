@@ -276,6 +276,53 @@ DWORD WINAPI Arch_GetFileType(HANDLE file)
     return ((Original)g_archiveRealGetFileType)(file);
 }
 
+#if defined(MATCHING)
+// 0x00061df0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL ArchiveIsIdeOrIplExtension(const char* extension)
+{
+    // clang-format off
+    __asm {
+        mov ecx, dword ptr [esp + 4]
+        mov al, byte ptr [ecx]
+        and al, 0xdf
+        inc ecx
+        cmp al, 0x49
+        je L61e00
+    L61dfd:
+        xor eax, eax
+        ret
+    L61e00:
+        xor eax, eax
+        mov al, byte ptr [ecx]
+        movsx edx, al
+        or edx, 0x20
+        add edx, 7
+        cmp edx, 0x6b
+        je L61e2f
+        and eax, 0xdf
+        sub eax, 0x11
+        cmp eax, 0x3f
+        jne L61dfd
+        movsx eax, byte ptr [ecx + 1]
+        or eax, 0x20
+        sub eax, 0x6b
+        cmp eax, 1
+        jne L61dfd
+        ret
+    L61e2f:
+        xor eax, eax
+        mov al, byte ptr [ecx + 1]
+        and eax, 0xdf
+        sub eax, 0x45
+        neg eax
+        sbb eax, eax
+        inc eax
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x00061df0
 BOOL ArchiveIsIdeOrIplExtension(const char* extension)
 {
@@ -287,6 +334,7 @@ BOOL ArchiveIsIdeOrIplExtension(const char* extension)
         return ((BYTE)extension[2] & 0xdf) == 'L';
     return FALSE;
 }
+#endif
 
 // 0x00061f90
 DWORD ArchiveHashLowercaseName(const char* name)
