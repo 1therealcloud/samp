@@ -47,7 +47,7 @@ public:
     void DrawWeaponSprite(const char* glyph, RECT rect, DWORD color);
     // Native returns the caller-provided output pointer in EAX.
     // 0x00069810
-    SIZE* GetWeaponSpriteRectSize(SIZE* size);
+    SIZE GetWeaponSpriteRectSize();
     // 0x00069890
     const char* GetWeaponSpriteId(BYTE weapon);
     // 0x0006a010

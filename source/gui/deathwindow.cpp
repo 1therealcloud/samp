@@ -84,13 +84,14 @@ void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, DWORD color)
 }
 
 // 0x00069810
-SIZE* CDeathWindow::GetWeaponSpriteRectSize(SIZE* size)
+SIZE CDeathWindow::GetWeaponSpriteRectSize()
 {
     RECT rect = {0, 0, 100, 100};
     if (weaponBackgroundFont)
         weaponBackgroundFont->DrawTextA(0, g_deathWeaponBackgroundGlyph, -1, &rect, 0x504, 0xff000000);
-    size->cx = rect.right - rect.left;
-    size->cy = rect.bottom - rect.top;
+    SIZE size;
+    size.cx = rect.right - rect.left;
+    size.cy = rect.bottom - rect.top;
     return size;
 }
 
@@ -128,9 +129,8 @@ void CDeathWindow::ResetFonts()
     longestNickWidth = longest.right - longest.left;
     D3DXCreateFontA(device, height + 8, 0, 400, 1, FALSE, 2, 0, 0, 0, g_deathWeaponFontFace, &weaponFont);
     D3DXCreateFontA(device, height + 12, 0, 400, 1, FALSE, 2, 0, 0, 0, g_deathWeaponFontFace, &weaponBackgroundFont);
-    SIZE first, second;
-    weaponWidth = GetWeaponSpriteRectSize(&first)->cx;
-    weaponHeight = GetWeaponSpriteRectSize(&second)->cy;
+    weaponWidth = GetWeaponSpriteRectSize().cx;
+    weaponHeight = GetWeaponSpriteRectSize().cy;
 }
 
 // 0x0006a010
