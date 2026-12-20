@@ -1521,6 +1521,74 @@ __declspec(naked) float GameApproximateSqrt(float value)
     // clang-format on
 }
 
+#if defined(MATCHING)
+// 0x000b62f0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        sub esp, 0x14
+        mov eax, dword ptr [ebp + 8]
+        test eax, eax
+        push esi
+        push edi
+        je Lb630e
+        cmp dword ptr [eax], 0x863c40
+        je Lb630e
+        mov eax, dword ptr [eax + 0x18]
+        test eax, eax
+        jne Lb6316
+    Lb630e:
+        xor eax, eax
+        pop edi
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret
+    Lb6316:
+        mov dword ptr [ebp - 0xc], eax
+        cmp dword ptr [g_gameVersion], 1
+        mov dword ptr [ebp - 8], 0
+        mov dword ptr [ebp - 4], 0x734a40
+        mov dword ptr [ebp + 8], 0x7c51a0
+        je Lb633e
+        mov dword ptr [ebp + 8], 0x7c51e0
+    Lb633e:
+        push dword ptr [ebp - 0xc]
+        mov edx, dword ptr [ebp - 4]
+        call edx
+        pop edx
+        mov dword ptr [ebp - 8], eax
+        push dword ptr [ebp + 0x10]
+        push dword ptr [ebp - 8]
+        mov edx, dword ptr [ebp + 8]
+        call edx
+        pop edx
+        pop edx
+        mov dword ptr [ebp - 0x10], eax
+        mov eax, dword ptr [ebp - 8]
+        mov edx, dword ptr [eax + 8]
+        mov dword ptr [ebp - 0x14], edx
+        mov eax, dword ptr [ebp - 0x10]
+        mov esi, dword ptr [ebp - 0x14]
+        mov edi, dword ptr [ebp + 0xc]
+        shl eax, 6
+        add esi, eax
+        mov ecx, 0x10
+        rep movsd
+        pop edi
+        mov eax, 1
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000b62f0
 BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
 {
@@ -1559,6 +1627,7 @@ BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
     memcpy(out, (BYTE*)matrices + index * 64, 64);
     return TRUE;
 }
+#endif
 
 // Preserves raw EAX from the fixed GTA backend; argument meaning unresolved.
 // GTA SA virtual address: 0x00705B60.
@@ -1772,6 +1841,39 @@ float GameHeadingToRadiansBounded(float heading)
     return radians * g_entityEulerSign;
 }
 
+#if defined(MATCHING)
+// 0x000b38d0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) DWORD GameCountNonzeroPoolBytesB7449C()
+{
+    // clang-format off
+    __asm {
+        mov ecx, 0xb7449c
+        mov edx, dword ptr [ecx]
+        push esi
+        mov esi, dword ptr [edx + 8]
+        xor eax, eax
+        xor ecx, ecx
+        test esi, esi
+        jle Lb38f3
+        push ebx
+    Lb38e4:
+        mov bl, byte ptr [edx + ecx + 4]
+        test bl, bl
+        jbe Lb38ed
+        inc eax
+    Lb38ed:
+        inc ecx
+        cmp ecx, esi
+        jl Lb38e4
+        pop ebx
+    Lb38f3:
+        pop esi
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000b38d0
 DWORD GameCountNonzeroPoolBytesB7449C()
 {
@@ -1784,7 +1886,41 @@ DWORD GameCountNonzeroPoolBytesB7449C()
             ++count;
     return count;
 }
+#endif
 
+#if defined(MATCHING)
+// 0x000b3900
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) DWORD GameCountNonzeroPoolBytesC8800C()
+{
+    // clang-format off
+    __asm {
+        mov ecx, 0xc8800c
+        mov edx, dword ptr [ecx]
+        push esi
+        mov esi, dword ptr [edx + 8]
+        xor eax, eax
+        xor ecx, ecx
+        test esi, esi
+        jle Lb3923
+        push ebx
+    Lb3914:
+        mov bl, byte ptr [edx + ecx + 4]
+        test bl, bl
+        jbe Lb391d
+        inc eax
+    Lb391d:
+        inc ecx
+        cmp ecx, esi
+        jl Lb3914
+        pop ebx
+    Lb3923:
+        pop esi
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000b3900
 DWORD GameCountNonzeroPoolBytesC8800C()
 {
@@ -1797,6 +1933,7 @@ DWORD GameCountNonzeroPoolBytesC8800C()
             ++count;
     return count;
 }
+#endif
 
 // 0x000b40e0
 BOOL __stdcall GameIsObjectModelInfo(void* info)
