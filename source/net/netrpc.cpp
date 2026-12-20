@@ -829,7 +829,7 @@ void EnterEditObject(RPCParameters* parameters)
     if (g_renderTextDrawSelection && g_renderTextDrawSelection->enabled)
         g_renderTextDrawSelection->Disable();
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
-    if (edit && edit->unknown80)
+    if (edit && edit->editing)
         edit->Disable(FALSE);
     if (g_renderObjectSelection)
         g_renderObjectSelection->Enable(TRUE);
@@ -842,7 +842,7 @@ void ScrCancelEdit(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
-    if (edit && edit->unknown80)
+    if (edit && edit->editing)
         edit->Disable(FALSE);
     if (g_renderObjectSelection && g_renderObjectSelection->enabled)
         g_renderObjectSelection->Enable(FALSE);

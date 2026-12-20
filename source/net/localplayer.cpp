@@ -100,9 +100,22 @@ const char g_localClassSelectionMessage[] = "Returning to class selection after 
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
 
+#if defined(MATCHING)
+// the original emits one more inline copy here that only returns 1, owner unknown
+// 0x00002eb0
+inline BOOL LocalPlayerUnknownTrue()
+{
+    return TRUE;
+}
+#endif
+
 // 0x00002ec0
 void CLocalPlayer::ResetData()
 {
+#if defined(MATCHING)
+    if (0)
+        LocalPlayerUnknownTrue();
+#endif
     m_state.hasSpawnInfo = 0;
     m_state.wantsAnotherClass = 0;
     m_state.waitingForSpawnReply = 0;
@@ -143,7 +156,7 @@ void CLocalPlayer::ProcessHead()
         return;
     if (ped->GetStuff())
         return;
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x80))
+    if (g_deviceObjectEdit && ((CObjectEdit*)g_deviceObjectEdit)->IsEditing())
         return;
     CMatrix matrix;
     m_state.ped->GetMatrix(&matrix);
@@ -2001,7 +2014,7 @@ void CLocalPlayer::ProcessClassSelection()
         g_pGame->EnableHUD(FALSE);
         g_pGame->SetCursorMode(2, FALSE);
     }
-    if (g_renderDialog && g_renderDialog->active)
+    if (g_renderDialog && g_renderDialog->IsActive())
         return;
     if (!m_state.rawFlag30a)
     {

@@ -53,7 +53,7 @@ int g_objectEditAttachedRpc = 116;
 BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
 {
     BYTE* state = (BYTE*)this;
-    if (!unknown80)
+    if (!editing)
         return FALSE;
     if (message == WM_LBUTTONDOWN)
     {
@@ -357,7 +357,7 @@ CObjectEdit::CObjectEdit(IDirect3DDevice9* value)
     device = value;
     unknown7c = 0;
     unknown113 = 0xffffffff;
-    unknown80 = 0;
+    editing = 0;
     unknown84 = 0;
     unknown78 = 0;
     flags[1] = 0;
@@ -531,7 +531,7 @@ void CObjectEdit::ClearButtonRect(RECT* out)
 // 0x00071ec0
 void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
 {
-    unknown80 = 1;
+    editing = 1;
     unknown78 = 1;
     SetEditMode(0);
     objectId = id;
@@ -557,7 +557,7 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
 // 0x00071f80
 void CObjectEdit::EnterEditAttachedObject(int index)
 {
-    unknown80 = 1;
+    editing = 1;
     unknown78 = 2;
     SetEditMode(0);
     *(int*)((BYTE*)this + 0x8a) = index;
@@ -1277,7 +1277,7 @@ BOOL CObjectEdit::RenderControls(const CMatrix* matrix, float axisSize)
 void CObjectEdit::Render()
 {
     unknown84 = 0;
-    if (!unknown80)
+    if (!editing)
         return;
     WORD leftRight, upDown;
     WORD keys = g_pGame->GetPlayerPed()->GetKeys(&leftRight, &upDown);
@@ -1379,7 +1379,7 @@ void CObjectEdit::Disable(BOOL send)
     BOOL notify = FALSE;
     if (send)
         notify = TRUE;
-    unknown80 = 0;
+    editing = 0;
     g_pGame->SetCursorMode(0, TRUE);
     if (g_pInput->m_bEnabled)
     {
@@ -1390,10 +1390,4 @@ void CObjectEdit::Disable(BOOL send)
         SendAttachedEditEndNotification(notify);
     if (unknown78 == 1)
         SendEditEndNotification(notify);
-}
-
-// 0x00002ea0
-DWORD __fastcall NativeReadDword0080(const void* object)
-{
-    return *(const DWORD*)((const BYTE*)object + 0x80);
 }

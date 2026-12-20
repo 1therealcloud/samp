@@ -17,8 +17,13 @@ public:
     {
         return objectId;
     }
+    // 0x00002ea0
+    DWORD IsEditing()
+    {
+        return editing;
+    }
     BYTE unknown00[0x78];
-    DWORD unknown78, unknown7c, unknown80, unknown84;
+    DWORD unknown78, unknown7c, editing, unknown84;
     WORD objectId;
     BYTE unknown8a[8];
     CVector rotation;
@@ -115,8 +120,5 @@ extern int g_objectEditRpc;
 // 0x00117f30
 extern int g_objectEditAttachedRpc;
 
-// Takes the receiver in ECX and returns a DWORD in EAX.
-// 0x00002ea0
-DWORD __fastcall NativeReadDword0080(const void* object);
 
 #endif // OBJECTEDIT_H

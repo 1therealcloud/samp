@@ -598,7 +598,7 @@ void ClickTextDraw(RPCParameters* parameters)
     if (g_renderObjectSelection && g_renderObjectSelection->enabled)
         g_renderObjectSelection->Enable(FALSE);
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
-    if (edit && edit->unknown80)
+    if (edit && edit->editing)
         edit->Disable(FALSE);
     if (enabled)
     {
@@ -1043,7 +1043,7 @@ void ScrMoveObject(RPCParameters* parameters)
     stream.Read(rotationY);
     stream.Read(rotationZ);
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
-    if (edit && edit->unknown80 && edit->objectId == id)
+    if (edit && edit->editing && edit->objectId == id)
         return;
     CObject* object = (CObject*)((CNetGame*)g_pNetGame)->GetObjectPool()->Get(id);
     if (object)

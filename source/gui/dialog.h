@@ -16,6 +16,11 @@ class CDialog
 public:
     // 0x0006fa50
     void Show(int id, int type, const char* title, const char* text, const char* button1, const char* button2, BOOL serverSide);
+    // 0x00002e90
+    BOOL IsActive()
+    {
+        return active;
+    }
     union
     {
         BYTE nativeState[0x29d];
