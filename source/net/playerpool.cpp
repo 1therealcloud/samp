@@ -528,28 +528,3 @@ void CPlayerPool::SetPing(WORD id, DWORD value)
         info->ping = value;
 }
 
-// Does not use ECX or stack arguments.
-// 0x00003ff0
-DWORD GetCachedActivePlayerCount()
-{
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    WORD id = 0;
-    if (g_activePlayerCountCountdown)
-    {
-        g_activePlayerCountCountdown--;
-        return g_cachedActivePlayerCount;
-    }
-    g_activePlayerCountCountdown = 30;
-    g_cachedActivePlayerCount = 0;
-    if (pool)
-    {
-        int largest = pool->GetLargestId();
-        while (id <= largest)
-        {
-            if (pool->IsConnected(id) && pool->GetPlayer(id)->IsActive())
-                g_cachedActivePlayerCount++;
-            id++;
-        }
-    }
-    return g_cachedActivePlayerCount;
-}

@@ -1069,6 +1069,32 @@ void CLocalPlayer::PrepareForClassSelection_Outcome(BOOL outcome)
     }
 }
 
+// Does not use ECX or stack arguments.
+// 0x00003ff0
+DWORD GetCachedActivePlayerCount()
+{
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    WORD id = 0;
+    if (g_activePlayerCountCountdown)
+    {
+        g_activePlayerCountCountdown--;
+        return g_cachedActivePlayerCount;
+    }
+    g_activePlayerCountCountdown = 30;
+    g_cachedActivePlayerCount = 0;
+    if (pool)
+    {
+        int largest = pool->GetLargestId();
+        while (id <= largest)
+        {
+            if (pool->IsConnected(id) && pool->GetPlayer(id)->IsActive())
+                g_cachedActivePlayerCount++;
+            id++;
+        }
+    }
+    return g_cachedActivePlayerCount;
+}
+
 // 0x00004080
 void CLocalPlayer::ToggleSpectating(BOOL enabled)
 {
@@ -1535,7 +1561,8 @@ void CLocalPlayer::DrawCameraTargetLabels()
     if (m_state.cameraTargets[0] != 0xffff)
     {
         sprintf(text, g_localCameraTargetObjectText, m_state.cameraTargets[0]);
-        CEntity* entity = ((CNetGame*)g_pNetGame)->GetObjectPool()->Get(m_state.cameraTargets[0]);
+        CObjectPool* objects = ((CNetGame*)g_pNetGame)->GetObjectPool();
+        CEntity* entity = objects->Get(m_state.cameraTargets[0]);
         if (entity)
         {
             CMatrix matrix;

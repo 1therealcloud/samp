@@ -97,9 +97,8 @@ public:
     // 0x00002e10 (out-of-line copy where it is not inlined)
     CEntity* Get(WORD id)
     {
-        BYTE* state = (BYTE*)this;
-        if (id <= 2100 && *(DWORD*)(state + 4 + id * 4))
-            return *(CEntity**)(state + 0x20d4 + id * 4);
+        if (id <= 2100 && active[id])
+            return (CEntity*)objects[id];
         return 0;
     }
     CObject* GetAt(WORD id)
