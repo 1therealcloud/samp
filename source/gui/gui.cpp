@@ -57,19 +57,6 @@ DWORD g_gameDebugStage;
 // 0x0018e1d0
 HWND g_gameInputCooperativeWindow;
 
-// 0x0006eea0
-void __fastcall NativeWriteByte0012(void* object, void*, BYTE value)
-{
-    *((BYTE*)object + 0x12) = value;
-}
-
-// The unused EDX parameter leaves value in the native single stack slot.
-// 0x000841a0
-void __fastcall NativeWriteDword013f(void* object, void*, DWORD value)
-{
-    *(DWORD*)((BYTE*)object + 0x13f) = value;
-}
-
 // 0x000c6950
 int FontGetHeight()
 {
