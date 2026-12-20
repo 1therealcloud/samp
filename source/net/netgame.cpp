@@ -1068,6 +1068,9 @@ void CNetGame::UpdateNetwork()
             case 12:
                 Packet_AuthKey(packet);
                 break;
+            case 38:
+                Packet_ModifiedPacket(packet);
+                break;
             case 36:
                 Packet_ConnectionBanned(packet);
                 break;
