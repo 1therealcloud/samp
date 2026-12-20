@@ -320,6 +320,87 @@ HRESULT DXUTSetMediaSearchPath( LPCSTR strPath )
 
 
 //--------------------------------------------------------------------------------------
+// 0x000972b0
+HRESULT DXUTFindDXSDKMediaFileCch(char* strDestPath, int cchDest, const char* strFilename)
+{
+    bool bFound;
+    char strSearchFor[MAX_PATH];
+
+    if (NULL == strFilename || strFilename[0] == 0 || NULL == strDestPath || cchDest < 10)
+        return E_INVALIDARG;
+
+    // Get the exe name, and exe path
+    char strExePath[MAX_PATH] = {0};
+    char strExeName[MAX_PATH] = {0};
+    char* strLastSlash = NULL;
+    GetModuleFileNameA(NULL, strExePath, MAX_PATH);
+    strExePath[MAX_PATH - 1] = 0;
+    strLastSlash = strrchr(strExePath, TEXT('\\'));
+    if (strLastSlash)
+    {
+        StringCchCopyA(strExeName, MAX_PATH, &strLastSlash[1]);
+
+        // Chop the exe name from the exe path
+        *strLastSlash = 0;
+
+        // Chop the .exe from the exe name
+        strLastSlash = strrchr(strExeName, TEXT('.'));
+        if (strLastSlash)
+            *strLastSlash = 0;
+    }
+
+    // Typical directories:
+    //      .\
+    //      ..\
+    //      ..\..\
+    //      %EXE_DIR%\
+    //      %EXE_DIR%\..\
+    //      %EXE_DIR%\..\..\
+    //      %EXE_DIR%\..\%EXE_NAME%
+    //      %EXE_DIR%\..\..\%EXE_NAME%
+
+    // Typical directory search
+    bFound = DXUTFindMediaSearchTypicalDirs(strDestPath, cchDest, strFilename, strExePath, strExeName);
+    if (bFound)
+        return S_OK;
+
+    // Typical directory search again, but also look in a subdir called "\media\"
+    StringCchPrintfA(strSearchFor, MAX_PATH, "media\\%s", strFilename);
+    bFound = DXUTFindMediaSearchTypicalDirs(strDestPath, cchDest, strSearchFor, strExePath, strExeName);
+    if (bFound)
+        return S_OK;
+
+    char strLeafName[MAX_PATH] = {0};
+
+    // Search all parent directories starting at .\ and using strFilename as the leaf name
+    StringCchCopyA(strLeafName, MAX_PATH, strFilename);
+    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, ".", strLeafName);
+    if (bFound)
+        return S_OK;
+
+    // Search all parent directories starting at the exe's dir and using strFilename as the leaf name
+    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, strExePath, strLeafName);
+    if (bFound)
+        return S_OK;
+
+    // Search all parent directories starting at .\ and using "media\strFilename" as the leaf name
+    StringCchPrintfA(strLeafName, MAX_PATH, "media\\%s", strFilename);
+    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, ".", strLeafName);
+    if (bFound)
+        return S_OK;
+
+    // Search all parent directories starting at the exe's dir and using "media\strFilename" as the leaf name
+    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, strExePath, strLeafName);
+    if (bFound)
+        return S_OK;
+
+    // On failure, return the file as the path but also return an error code
+    StringCchCopyA(strDestPath, cchDest, strFilename);
+
+    return DXUTERR_MEDIANOTFOUND;
+}
+
+//--------------------------------------------------------------------------------------
 // Search a set of typical directories
 //--------------------------------------------------------------------------------------
 // 0x000961c0
@@ -425,86 +506,6 @@ bool DXUTFindMediaSearchParentDirs(char* strSearchPath, int cchSearch, char* str
     return false;
 }
 
-//--------------------------------------------------------------------------------------
-// 0x000972b0
-HRESULT DXUTFindDXSDKMediaFileCch(char* strDestPath, int cchDest, const char* strFilename)
-{
-    bool bFound;
-    char strSearchFor[MAX_PATH];
-
-    if (NULL == strFilename || strFilename[0] == 0 || NULL == strDestPath || cchDest < 10)
-        return E_INVALIDARG;
-
-    // Get the exe name, and exe path
-    char strExePath[MAX_PATH] = {0};
-    char strExeName[MAX_PATH] = {0};
-    char* strLastSlash = NULL;
-    GetModuleFileNameA(NULL, strExePath, MAX_PATH);
-    strExePath[MAX_PATH - 1] = 0;
-    strLastSlash = strrchr(strExePath, TEXT('\\'));
-    if (strLastSlash)
-    {
-        StringCchCopyA(strExeName, MAX_PATH, &strLastSlash[1]);
-
-        // Chop the exe name from the exe path
-        *strLastSlash = 0;
-
-        // Chop the .exe from the exe name
-        strLastSlash = strrchr(strExeName, TEXT('.'));
-        if (strLastSlash)
-            *strLastSlash = 0;
-    }
-
-    // Typical directories:
-    //      .\
-    //      ..\
-    //      ..\..\
-    //      %EXE_DIR%\
-    //      %EXE_DIR%\..\
-    //      %EXE_DIR%\..\..\
-    //      %EXE_DIR%\..\%EXE_NAME%
-    //      %EXE_DIR%\..\..\%EXE_NAME%
-
-    // Typical directory search
-    bFound = DXUTFindMediaSearchTypicalDirs(strDestPath, cchDest, strFilename, strExePath, strExeName);
-    if (bFound)
-        return S_OK;
-
-    // Typical directory search again, but also look in a subdir called "\media\"
-    StringCchPrintfA(strSearchFor, MAX_PATH, "media\\%s", strFilename);
-    bFound = DXUTFindMediaSearchTypicalDirs(strDestPath, cchDest, strSearchFor, strExePath, strExeName);
-    if (bFound)
-        return S_OK;
-
-    char strLeafName[MAX_PATH] = {0};
-
-    // Search all parent directories starting at .\ and using strFilename as the leaf name
-    StringCchCopyA(strLeafName, MAX_PATH, strFilename);
-    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, ".", strLeafName);
-    if (bFound)
-        return S_OK;
-
-    // Search all parent directories starting at the exe's dir and using strFilename as the leaf name
-    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, strExePath, strLeafName);
-    if (bFound)
-        return S_OK;
-
-    // Search all parent directories starting at .\ and using "media\strFilename" as the leaf name
-    StringCchPrintfA(strLeafName, MAX_PATH, "media\\%s", strFilename);
-    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, ".", strLeafName);
-    if (bFound)
-        return S_OK;
-
-    // Search all parent directories starting at the exe's dir and using "media\strFilename" as the leaf name
-    bFound = DXUTFindMediaSearchParentDirs(strDestPath, cchDest, strExePath, strLeafName);
-    if (bFound)
-        return S_OK;
-
-    // On failure, return the file as the path but also return an error code
-    StringCchCopyA(strDestPath, cchDest, strFilename);
-
-    return DXUTERR_MEDIANOTFOUND;
-}
 
 
 //--------------------------------------------------------------------------------------
