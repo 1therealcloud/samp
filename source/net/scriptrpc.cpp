@@ -2391,3 +2391,20 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorHealth), ScrSetActorHealth);
     client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001182D8), ScrRpc48);
 }
+
+#if defined(MATCHING)
+// the original emits an unreferenced first dword getter here
+struct ScriptRpcLeadingDword
+{
+    DWORD value;
+    DWORD Get();
+};
+
+// 0x0001e250
+DWORD ScriptRpcLeadingDword::Get()
+{
+    if (sizeof(value) == 0)
+        ((CPlayerPool*)0)->SetName(0, 0);
+    return value;
+}
+#endif
