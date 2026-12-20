@@ -778,6 +778,10 @@ public:
     // Tests any vertex inside, not full triangle/box intersection.
     // 0x000b9950
     bool TriangleHasVertexInBounds(const ModelCollisionTriangle* triangle, const ModelCollisionBounds* bounds);
+    // 0x000b99c0
+    void MinVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
+    // 0x000b9a00
+    void MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
 };
 typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
 struct CModelCollisionNode
@@ -832,11 +836,6 @@ struct CModelCollisionSphereArray
     // 0x000ba0a0
     DWORD Insert(void* value);
 };
-// Does not use incoming ECX.
-// 0x000b99c0
-void __stdcall ModelCollisionMinVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
-// 0x000b9a00
-void __stdcall ModelCollisionMaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
 #pragma pack(pop)
 
 STATIC_ASSERT(sizeof(ModelCollisionVertex) == 6);

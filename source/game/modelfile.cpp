@@ -1393,7 +1393,7 @@ bool CModelCollisionFile::TriangleHasVertexInBounds(const ModelCollisionTriangle
 }
 
 // 0x000b99c0
-void __stdcall ModelCollisionMinVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value)
+void CModelCollisionFile::MinVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value)
 {
     if (value->values[0] < target->values[0])
         target->values[0] = value->values[0];
@@ -1404,7 +1404,7 @@ void __stdcall ModelCollisionMinVertex(ModelCollisionVertex* target, const Model
 }
 
 // 0x000b9a00
-void __stdcall ModelCollisionMaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value)
+void CModelCollisionFile::MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value)
 {
     if (value->values[0] > target->values[0])
         target->values[0] = value->values[0];
@@ -1585,45 +1585,41 @@ void CModelCollisionNode::CountLeaves(DWORD* count)
 // 0x000ba320
 void CModelCollisionNode::WriteLeaves(CModelCollisionFile* file)
 {
-    CModelCollisionNode* node = this;
-    while (node->left)
+    if (left)
     {
-        node->left->WriteLeaves(file);
-        node = node->right;
+        left->WriteLeaves(file);
+        right->WriteLeaves(file);
     }
-    if (node->triangles.empty())
-        return;
-    BYTE* state = file->nativeState;
-    ModelCollisionFaceGroup* groups = *(ModelCollisionFaceGroup**)(state + 0x98);
-    DWORD group = *(DWORD*)(state + 0x9c);
-    groups[group].first = (WORD) * (DWORD*)(state + 0x8c);
-    groups[group].last = (WORD)(groups[group].first + node->triangles.size() - 1);
-    ModelCollisionVertex* vertices = *(ModelCollisionVertex**)(state + 0x90);
-    ModelCollisionVertex minimum = vertices[node->triangles[0].vertices[0]];
-    ModelCollisionVertex maximum = vertices[node->triangles[0].vertices[0]];
-    for (DWORD i = 0; i < node->triangles.size(); ++i)
+    else if (triangles.size() > 0)
     {
-        ModelCollisionTriangle* output = *(ModelCollisionTriangle**)(state + 0x88);
-        memcpy(output + *(DWORD*)(state + 0x8c) + i, &node->triangles[i], 8);
-        vertices = *(ModelCollisionVertex**)(state + 0x90);
-        ModelCollisionTriangle* triangle = &node->triangles[i];
-        ModelCollisionMinVertex(&minimum, vertices + triangle->vertices[0]);
-        ModelCollisionMinVertex(&minimum, vertices + triangle->vertices[1]);
-        ModelCollisionMinVertex(&minimum, vertices + triangle->vertices[2]);
-        ModelCollisionMaxVertex(&maximum, vertices + triangle->vertices[0]);
-        ModelCollisionMaxVertex(&maximum, vertices + triangle->vertices[1]);
-        ModelCollisionMaxVertex(&maximum, vertices + triangle->vertices[2]);
+        ModelCollisionFaceGroup** groups = (ModelCollisionFaceGroup**)(file->nativeState + 0x98);
+        DWORD* groupCount = (DWORD*)(file->nativeState + 0x9c);
+        DWORD* triangleCount = (DWORD*)(file->nativeState + 0x8c);
+        (*groups)[*groupCount].first = (WORD)*triangleCount;
+        (*groups)[*groupCount].last = (WORD)(*triangleCount + triangles.size() - 1);
+        ModelCollisionVertex* vertices = *(ModelCollisionVertex**)(file->nativeState + 0x90);
+        ModelCollisionVertex minimum = vertices[triangles[0].vertices[0]];
+        ModelCollisionVertex maximum = vertices[triangles[0].vertices[0]];
+        for (DWORD i = 0; i < triangles.size(); i++)
+        {
+            (*(ModelCollisionTriangle**)(file->nativeState + 0x88))[*triangleCount + i] = triangles[i];
+            vertices = *(ModelCollisionVertex**)(file->nativeState + 0x90);
+            file->MinVertex(&minimum, &vertices[triangles[i].vertices[0]]);
+            file->MinVertex(&minimum, &vertices[triangles[i].vertices[1]]);
+            file->MinVertex(&minimum, &vertices[triangles[i].vertices[2]]);
+            file->MaxVertex(&maximum, &vertices[triangles[i].vertices[0]]);
+            file->MaxVertex(&maximum, &vertices[triangles[i].vertices[1]]);
+            file->MaxVertex(&maximum, &vertices[triangles[i].vertices[2]]);
+        }
+        (*groups)[*groupCount].bounds.minimum[0] = minimum.values[0] * g_modelCollisionVertexInvScale;
+        (*groups)[*groupCount].bounds.minimum[1] = minimum.values[1] * g_modelCollisionVertexInvScale;
+        (*groups)[*groupCount].bounds.minimum[2] = minimum.values[2] * g_modelCollisionVertexInvScale;
+        (*groups)[*groupCount].bounds.maximum[0] = maximum.values[0] * g_modelCollisionVertexInvScale;
+        (*groups)[*groupCount].bounds.maximum[1] = maximum.values[1] * g_modelCollisionVertexInvScale;
+        (*groups)[*groupCount].bounds.maximum[2] = maximum.values[2] * g_modelCollisionVertexInvScale;
+        ++*groupCount;
+        *triangleCount += triangles.size();
     }
-    for (int axis = 0; axis < 3; ++axis)
-    {
-        (*(ModelCollisionFaceGroup**)(state + 0x98))[*(DWORD*)(state + 0x9c)].bounds.minimum[axis] = minimum.values[axis] * g_modelCollisionVertexInvScale;
-    }
-    for (int axis = 0; axis < 3; ++axis)
-    {
-        (*(ModelCollisionFaceGroup**)(state + 0x98))[*(DWORD*)(state + 0x9c)].bounds.maximum[axis] = maximum.values[axis] * g_modelCollisionVertexInvScale;
-    }
-    ++*(DWORD*)(state + 0x9c);
-    *(DWORD*)(state + 0x8c) += node->triangles.size();
 }
 
 // 0x000babf0
@@ -1770,73 +1766,76 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
 void GameParseStreamData(const void* data, DWORD length, void* destination)
 {
     CModelFileStream* reader = new CModelFileStream((BYTE*)data, length);
-    DWORD count = 0;
-    reader->Read(&count, 4);
+    DWORD selected = 0;
+    DWORD count = reader->ReadDword();
     if (count == 0 || count > 128)
     {
         delete reader;
         return;
     }
-    DWORD selected = 0;
-    for (DWORD i = 0; i < count; i++)
+    for (DWORD i = count; i != 0; i--)
     {
-        if (reader->ended)
+        if (reader->HasEnded())
             break;
         BYTE position[12];
-        DWORD type = 0, size = 0;
         reader->Read(position, 12);
-        reader->Read(&type, 4);
-        reader->Read(&size, 4);
-        if ((type == 0 && (size == 76 || size == 80)) || (type == 10 && size == 40))
+        DWORD type = reader->ReadDword();
+        DWORD size = reader->ReadDword();
+        if (type == 0)
+        {
+            if (size == 80 || size == 76)
+                ++selected;
+        }
+        else if (type == 10 && size == 40)
             ++selected;
         reader->Skip(size);
     }
     if (!selected)
-        return; // Native leaks the reader on this path; preserve it.
+        return; // native leaks the reader on this path
     BYTE* result = (BYTE*)calloc(1, selected * 64 + 4);
     *(DWORD*)result = selected;
-    reader->position = 0;
-    reader->ended = false;
-    DWORD ignoredCount = 0;
-    reader->Read(&ignoredCount, 4);
     DWORD written = 0;
+    reader->Reset();
+    reader->ReadDword();
     BYTE* record = result + 4;
     do
     {
-        if (reader->ended)
+        if (reader->HasEnded())
             break;
         BYTE position[12];
-        DWORD type = 0, size = 0;
         reader->Read(position, 12);
-        reader->Read(&type, 4);
-        reader->Read(&size, 4);
-        if (type == 0 && (size == 76 || size == 80))
+        DWORD type = reader->ReadDword();
+        DWORD size = reader->ReadDword();
+        if (type == 0 && (size == 80 || size == 76))
         {
-            BYTE effect[56] = {0};
+            BYTE effect[56];
+            memset(effect, 0, sizeof(effect));
             memcpy(effect, position, 12);
-            reader->Read(effect + 16, 4); // Color.
-            reader->Read(effect + 20, 4);
-            reader->Read(effect + 24, 4);
-            reader->Read(effect + 28, 4);
-            reader->Read(effect + 32, 4);
-            reader->Read(effect + 38, 1);
-            reader->Read(effect + 39, 1);
-            reader->Read(effect + 40, 1);
-            reader->Read(effect + 41, 1);
-            BYTE low = 0, high = 0, discard = 0;
-            reader->Read(&low, 1);
-            char first[65] = {0}, second[65] = {0};
+            *(DWORD*)(effect + 12) = type;
+            *(DWORD*)(effect + 16) = reader->ReadDword(); // color
+            *(float*)(effect + 20) = reader->ReadFloat();
+            *(float*)(effect + 24) = reader->ReadFloat();
+            *(float*)(effect + 28) = reader->ReadFloat();
+            *(float*)(effect + 32) = reader->ReadFloat();
+            effect[38] = reader->ReadByte();
+            effect[39] = reader->ReadByte();
+            effect[40] = reader->ReadByte();
+            effect[41] = reader->ReadByte();
+            BYTE low = reader->ReadByte();
+            char first[65], second[65];
+            memset(first, 0, sizeof(first));
+            memset(second, 0, sizeof(second));
             reader->Read(first, 24);
             reader->Read(second, 24);
-            reader->Read(effect + 42, 1);
-            reader->Read(&high, 1);
-            *(WORD*)(effect + 36) = low | ((WORD)high << 8);
+            effect[42] = reader->ReadByte();
+            BYTE high = reader->ReadByte();
+            *(WORD*)(effect + 36) = (high << 8) + low;
             if (size == 80)
             {
-                reader->Read(effect + 43, 1);
-                reader->Read(effect + 44, 1);
-                reader->Read(effect + 45, 1);
-                reader->Read(&discard, 1);
+                effect[43] = reader->ReadByte();
+                effect[44] = reader->ReadByte();
+                effect[45] = reader->ReadByte();
+                reader->ReadByte();
             }
             else
             {
@@ -1844,7 +1843,7 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
                 effect[44] = 0;
                 effect[45] = 100;
             }
-            reader->Read(&discard, 1);
+            reader->ReadByte();
             if (strlen(first))
                 *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
             if (strlen(second))
@@ -1855,15 +1854,14 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
         }
         else if (type == 10 && size == 40)
         {
-            BYTE effect[53] = {0};
+            BYTE effect[53];
+            memset(effect, 0, sizeof(effect));
             memcpy(effect, position, 12);
             *(DWORD*)(effect + 12) = 10;
             reader->Read(effect + 16, 12);
             reader->Read(effect + 28, 12);
             reader->Read(effect + 40, 12);
-            DWORD value = 0;
-            reader->Read(&value, 4);
-            effect[52] = (BYTE)value;
+            effect[52] = (BYTE)reader->ReadDword();
             memcpy(record, effect, 53);
             record += 64;
             ++written;
@@ -1872,12 +1870,12 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
             reader->Skip(size);
     }
     while (written != selected);
-    if (!written)
-        free(result);
-    else
+    if (written > 0)
     {
         *(DWORD*)result = written;
         *(void**)((BYTE*)destination + 0x78) = result;
     }
+    else
+        free(result);
     delete reader;
 }
