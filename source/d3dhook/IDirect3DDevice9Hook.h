@@ -11,7 +11,7 @@ class IDirect3DDevice9Hook : public IDirect3DDevice9
 {
 public:
     // 0x000c5e60
-    IDirect3DDevice9Hook();
+    IDirect3DDevice9Hook() {}
     // 0x00073f60
     HRESULT __stdcall QueryInterface(REFIID riid, void** ppvObj);
     // 0x00073f70

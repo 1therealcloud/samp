@@ -53,93 +53,92 @@ DWORD g_clientQuitStarted;
 // 0x000c5e70
 void ClientInitializeDeviceAndGui()
 {
-    if (g_clientDeviceInitialized)
+    if (!g_clientDeviceInitialized)
     {
-        if (!g_clientNetworkInitialized && g_clientSettings.online)
+        ClientInitializePaths();
+        sprintf(g_clientConfigFilename, "%s\\sa-mp.cfg", g_clientDataDirectory);
+        sprintf(g_clientChatFilename, "%s\\chatlog.txt", g_clientDataDirectory);
+        g_pConfig = new CConfig(g_clientConfigFilename);
+        timeBeginPeriod(1);
+        GameMarkStartupStage();
+        ClientInstallWindowProcedure();
+        g_clientSavedGameDevice = *(IDirect3DDevice9**)0xc97c28;
+        g_gameD3DDevice = g_pGame->GetDevice();
+        *(IDirect3DDevice9**)0xc97c28 = new IDirect3DDevice9Hook;
+        g_gameD3DDevice->ShowCursor(FALSE);
+        g_deviceFonts = new CFonts(g_gameD3DDevice);
+        g_pChat = new CChat(g_gameD3DDevice, g_deviceFonts, g_clientChatFilename);
+        g_pInput = new CInput(g_gameD3DDevice);
+        g_fontOriginalText = (char*)calloc(1, 100001);
+        g_fontStrippedText = (char*)calloc(1, 100001);
+        if (g_pConfig->GetIntValue("timestamp"))
         {
-            g_pNetGame = new CNetGame(g_clientSettings.host, atol(g_clientSettings.port), g_clientSettings.nickname, g_clientSettings.password);
-            g_clientNetworkInitialized = 1;
+            g_pChat->m_bTimestamps = true;
+            g_pChat->m_bRedraw = TRUE;
         }
-        return;
+        if (g_pConfig->GetIntValue("pagesize"))
+            g_pChat->SetPageSize(g_pConfig->GetIntValue("pagesize"));
+        ClientInitializeDialogResources();
+        if (g_clientSettings.online)
+        {
+            g_deviceDeathWindow = (BYTE*)new CDeathWindow(g_gameD3DDevice);
+            g_deviceSpawnScreen = new CSpawnScreen(g_gameD3DDevice);
+            g_devicePlayerTags = new CPlayerTags(g_gameD3DDevice);
+            g_deviceScoreboard = new CScoreboard(g_gameD3DDevice);
+            g_renderDialog = new CDialog(g_gameD3DDevice);
+            g_renderPanel = new CRenderPanel(g_gameD3DDevice);
+            g_renderDownloadWindow = new CDownloadWindow(g_gameD3DDevice);
+            g_renderNetStats = new CNetStats(g_gameD3DDevice);
+            g_renderServerNetStats = new CSrvNetStats(g_gameD3DDevice);
+            g_renderHelp = new CHelpDialog(g_gameD3DDevice);
+            g_renderChatBubble = new CChatBubble;
+        }
+        g_deviceLabel = new CLabel(g_gameD3DDevice);
+        g_deviceObjectEdit = (BYTE*)new CObjectEdit(g_gameD3DDevice);
+        g_renderObjectSelection = new CObjectSelection;
+        g_renderTextDrawSelection = new CTextDrawSelection;
+        g_devicePlateManager = (BYTE*)new CLicensePlate(g_gameD3DDevice);
+        g_deviceMaterialText = new CObjectMaterialText(g_gameD3DDevice);
+        g_modelPreview = new CModelPreview;
+        ClientInitializeGui();
+        Commands::Setup();
+        ClientInstallRenderStateHook();
+        g_pGame->SetMaxStats();
+        g_pGame->LetTimeGo(0);
+        if (g_clientSettings.debug)
+        {
+            CCamera* camera = g_pGame->m_pCamera;
+            camera->Detach();
+            camera->Restore();
+            g_pGame->EnableHUD(TRUE);
+            g_pGame->EnableClock(false);
+            if (strlen(g_clientSettings.debugScript))
+                DebugScript::Initialize(g_clientSettings.debugScript);
+        }
+        int limit = g_pConfig->GetIntValue("fpslimit");
+        if (!limit)
+        {
+            g_pConfig->WriteIntValue("fpslimit", 48, FALSE);
+            limit = 48;
+        }
+        if (limit >= 20 && limit <= 90)
+            g_pGame->SetFrameLimiter(limit);
+        if (!g_pConfig->DoesExist("multicore"))
+            g_pConfig->WriteIntValue("multicore", 1, FALSE);
+        if (!g_pConfig->GetIntValue("multicore"))
+            SetProcessAffinityMask(GetCurrentProcess(), 1);
+        g_renderAudioStream = new CAudioStream;
+        if (g_renderAudioStream)
+            g_renderAudioStream->initialized = 0;
+        g_renderAudioStream->Reset();
+        g_pGame->m_bHeadMove = g_pConfig->GetIntValue("disableheadmove") == 0;
+        g_clientDeviceInitialized = 1;
     }
-    ClientInitializePaths();
-    sprintf(g_clientConfigFilename, "%s\\sa-mp.cfg", g_clientDataDirectory);
-    sprintf(g_clientChatFilename, "%s\\chatlog.txt", g_clientDataDirectory);
-    g_pConfig = new CConfig(g_clientConfigFilename);
-    timeBeginPeriod(1);
-    GameMarkStartupStage();
-    ClientInstallWindowProcedure();
-    g_clientSavedGameDevice = GameGetCurrentD3DDevice();
-    g_gameD3DDevice = g_pGame->GetDevice();
-    *(IDirect3DDevice9**)0xc97c28 = new IDirect3DDevice9Hook;
-    g_gameD3DDevice->ShowCursor(FALSE);
-    g_deviceFonts = new CFonts(g_gameD3DDevice);
-    g_pChat = new CChat(g_gameD3DDevice, g_deviceFonts, g_clientChatFilename);
-    g_pInput = new CInput(g_gameD3DDevice);
-    g_fontOriginalText = (char*)calloc(1, 100001);
-    g_fontStrippedText = (char*)calloc(1, 100001);
-    if (g_pConfig->GetIntValue("timestamp"))
+    else if (!g_clientNetworkInitialized && g_clientSettings.online)
     {
-        g_pChat->m_bTimestamps = true;
-        g_pChat->m_bRedraw = TRUE;
+        g_pNetGame = new CNetGame(g_clientSettings.host, atol(g_clientSettings.port), g_clientSettings.nickname, g_clientSettings.password);
+        g_clientNetworkInitialized = 1;
     }
-    if (g_pConfig->GetIntValue("pagesize"))
-        g_pChat->SetPageSize(g_pConfig->GetIntValue("pagesize"));
-    ClientInitializeDialogResources();
-    if (g_clientSettings.online)
-    {
-        g_deviceDeathWindow = (BYTE*)new CDeathWindow(g_gameD3DDevice);
-        g_deviceSpawnScreen = new CSpawnScreen(g_gameD3DDevice);
-        g_devicePlayerTags = new CPlayerTags(g_gameD3DDevice);
-        g_deviceScoreboard = new CScoreboard(g_gameD3DDevice);
-        g_renderDialog = new CDialog(g_gameD3DDevice);
-        g_renderPanel = new CRenderPanel(g_gameD3DDevice);
-        g_renderDownloadWindow = new CDownloadWindow(g_gameD3DDevice);
-        g_renderNetStats = new CNetStats(g_gameD3DDevice);
-        g_renderServerNetStats = new CSrvNetStats(g_gameD3DDevice);
-        g_renderHelp = new CHelpDialog(g_gameD3DDevice);
-        g_renderChatBubble = new CChatBubble;
-    }
-    g_deviceLabel = new CLabel(g_gameD3DDevice);
-    g_deviceObjectEdit = (BYTE*)new CObjectEdit(g_gameD3DDevice);
-    g_renderObjectSelection = new CObjectSelection;
-    g_renderTextDrawSelection = new CTextDrawSelection;
-    g_devicePlateManager = (BYTE*)new CLicensePlate(g_gameD3DDevice);
-    g_deviceMaterialText = new CObjectMaterialText(g_gameD3DDevice);
-    g_modelPreview = new CModelPreview;
-    ClientInitializeGui();
-    Commands::Setup();
-    ClientInstallRenderStateHook();
-    g_pGame->SetMaxStats();
-    g_pGame->LetTimeGo(0);
-    if (g_clientSettings.debug)
-    {
-        CCamera* camera = g_pGame->m_pCamera;
-        camera->Detach();
-        camera->Restore();
-        g_pGame->EnableHUD(TRUE);
-        g_pGame->EnableClock(false);
-        if (strlen(g_clientSettings.debugScript))
-            DebugScript::Initialize(g_clientSettings.debugScript);
-    }
-    int limit = g_pConfig->GetIntValue("fpslimit");
-    if (!limit)
-    {
-        g_pConfig->WriteIntValue("fpslimit", 48, FALSE);
-        limit = 48;
-    }
-    if (limit >= 20 && limit <= 90)
-        g_pGame->SetFrameLimiter(limit);
-    if (!g_pConfig->DoesExist("multicore"))
-        g_pConfig->WriteIntValue("multicore", 1, FALSE);
-    if (!g_pConfig->GetIntValue("multicore"))
-        SetProcessAffinityMask(GetCurrentProcess(), 1);
-    g_renderAudioStream = new CAudioStream;
-    if (g_renderAudioStream)
-        g_renderAudioStream->initialized = 0;
-    g_renderAudioStream->Reset();
-    g_pGame->m_bHeadMove = g_pConfig->GetIntValue("disableheadmove") == 0;
-    g_clientDeviceInitialized = 1;
 }
 
 // 0x000c6630

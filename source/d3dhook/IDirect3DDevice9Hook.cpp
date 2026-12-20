@@ -89,9 +89,6 @@ GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // G
 // 0x0011bbd4
 int g_renderMapClickRpc = 119;
 
-// 0x000c5e60
-IDirect3DDevice9Hook::IDirect3DDevice9Hook() {}
-
 // 0x00073cb0
 void ClientDrawPlayerTags()
 {
