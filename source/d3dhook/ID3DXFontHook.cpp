@@ -228,13 +228,6 @@ HRESULT STDMETHODCALLTYPE CFontWrapper::PreloadTextA(const char* text, INT count
     return font->PreloadTextA(text, count);
 }
 
-// inline
-void InitializeFontDrawBuffers()
-{
-    g_fontOriginalText = (char*)calloc(1, 100001);
-    g_fontStrippedText = (char*)calloc(1, 100001);
-}
-
 // 0x00073840
 HRESULT STDMETHODCALLTYPE CFontWrapper::PreloadTextW(const wchar_t* text, INT count)
 {
