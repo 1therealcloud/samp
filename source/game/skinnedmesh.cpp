@@ -101,6 +101,9 @@ HRESULT __stdcall CSkinHierarchyAllocator::DestroyMeshContainer(D3DXMESHCONTAINE
     return S_OK;
 }
 
+// 0x000b9340
+CSkinHierarchyAllocator::CSkinHierarchyAllocator() {}
+
 #if defined(MATCHING)
 extern "C" void fn_75d0f219b4();
 #pragma comment(linker, "/alternatename:_fn_75d0f219b4=??2@YAPAXI@Z")
@@ -936,9 +939,6 @@ void CSkinnedMesh::DumpBones()
             g_pChat->AddDebugMessage(g_skinBoneNameFormat, i, name);
         }
 }
-
-// 0x000b9340
-CSkinHierarchyAllocator::CSkinHierarchyAllocator() {}
 
 // 0x000b9350
 int CSkinnedMesh::Load(const char* filename)
