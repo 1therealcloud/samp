@@ -930,6 +930,43 @@ void* __cdecl GameCreateCollisionModel()
     return collision;
 }
 
+#if defined(MATCHING)
+// 0x000b63c0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        mov eax, dword ptr [ebp + 8]
+        mov eax, dword ptr [eax + 4]
+        cmp eax, dword ptr [ebp + 0xc]
+        jbe Lb63d2
+        xor eax, eax
+        pop ebp
+        ret
+    Lb63d2:
+        sub eax, 0x18
+        mov dword ptr [ebp + 0xc], eax
+        add dword ptr [ebp + 8], 0x20
+        push 0
+        push dword ptr [ebp + 0x10]
+        push dword ptr [ebp + 0xc]
+        push dword ptr [ebp + 8]
+        mov edx, 0x537ce0
+        call edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+        mov eax, 1
+        pop ebp
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000b63c0
 BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
 {
@@ -955,6 +992,7 @@ BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* col
     // clang-format on
     return TRUE;
 }
+#endif
 
 // 0x000a78b0
 DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
