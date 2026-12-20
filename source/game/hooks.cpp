@@ -3086,6 +3086,86 @@ __declspec(naked) void GameHook_000a56b0()
     // clang-format on
 }
 
+#if defined(MATCHING)
+// 0x000a4fa0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
+{
+    // clang-format off
+    __asm {
+        mov eax, dword ptr [g_pNetGame]
+        test eax, eax
+        je La5084
+        mov ecx, dword ptr [g_pGame]
+        test ecx, ecx
+        je La5084
+        call CGame::GetPlayerPed
+        test eax, eax
+        je La5084
+        mov ecx, dword ptr [g_pGame]
+        call CGame::GetPlayerPed
+        mov ecx, eax
+        call CPed::IsInVehicle
+        test eax, eax
+        je La5084
+        mov ecx, dword ptr [g_pGame]
+        call CGame::GetPlayerPed
+        mov ecx, eax
+        call CPed::IsPassenger
+        test eax, eax
+        jne La5084
+        mov ecx, dword ptr [g_pGame]
+        call CGame::GetPlayerPed
+        mov ecx, eax
+        call CPed::GetVehicle
+        cmp eax, dword ptr [esp + 4]
+        jne La5084
+        mov eax, dword ptr [esp + 8]
+        push eax
+        call GameResolveDamagePlayer
+        add esp, 4
+        cmp ax, 0xffff
+        mov word ptr [g_hookDamagePlayerId], ax
+        je La5084
+        mov ecx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [ecx + 0x3de]
+        mov edx, dword ptr [edx + 8]
+        test edx, edx
+        mov dword ptr [g_hookDamagePlayerPool], edx
+        je La5084
+        push ebx
+        push esi
+        mov esi, dword ptr [ecx + 0x3d5]
+        mov bl, byte ptr [esi + 0x22]
+        test bl, bl
+        je La5063
+        mov edx, dword ptr [edx + 0x1e]
+        mov bl, byte ptr [edx + 0x130]
+        cmp bl, 0xff
+        jne La5068
+    La5063:
+        pop esi
+        xor eax, eax
+        pop ebx
+        ret
+    La5068:
+        push eax
+        mov eax, dword ptr [ecx + 0x3de]
+        mov ecx, dword ptr [eax + 8]
+        call CPlayerPool::GetPlayer
+        cmp byte ptr [eax + 0x19], bl
+        jne La5063
+        pop esi
+        mov eax, 1
+        pop ebx
+        ret
+    La5084:
+        xor eax, eax
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000a4fa0
 BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
 {
@@ -3110,6 +3190,7 @@ BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
     }
     return FALSE;
 }
+#endif
 
 // 0x000a5090
 __declspec(naked) void GameHook_000a5090()
