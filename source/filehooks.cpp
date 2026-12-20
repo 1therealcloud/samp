@@ -165,11 +165,11 @@ HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURIT
 // 0x000620f0
 BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD read, LPOVERLAPPED overlapped)
 {
+    HANDLE event = 0;
     int slot;
     if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
     {
         DWORD size = g_archiveOpenRecords[slot].size;
-        HANDLE event = 0;
         if (overlapped)
         {
             g_archiveOpenRecords[slot].position = overlapped->Offset;
@@ -185,19 +185,27 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
             SetLastError(ERROR_HANDLE_EOF);
             return TRUE;
         }
-        DWORD end = g_archiveOpenRecords[slot].position + requested, count = requested;
-        bool eof = end >= size;
-        if (eof)
-            count = requested - (end - size);
-        memcpy(buffer, g_archiveOpenRecords[slot].current, count);
-        g_archiveOpenRecords[slot].current += count;
-        g_archiveOpenRecords[slot].position += count;
+        DWORD end = g_archiveOpenRecords[slot].position + requested;
+        if (end >= size)
+        {
+            DWORD count = requested - (end - size);
+            memcpy(buffer, g_archiveOpenRecords[slot].current, count);
+            g_archiveOpenRecords[slot].current += count;
+            g_archiveOpenRecords[slot].position += count;
+            if (read)
+                *read = count;
+            if (event)
+                SetEvent(event);
+            SetLastError(ERROR_HANDLE_EOF);
+            return TRUE;
+        }
+        memcpy(buffer, g_archiveOpenRecords[slot].current, requested);
+        g_archiveOpenRecords[slot].current += requested;
+        g_archiveOpenRecords[slot].position += requested;
         if (read)
-            *read = count;
+            *read = requested;
         if (event)
             SetEvent(event);
-        if (eof)
-            SetLastError(ERROR_HANDLE_EOF);
         return TRUE;
     }
     typedef BOOL(WINAPI * Original)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED);
