@@ -9,6 +9,10 @@
 
 #include <stdio.h>
 #include <string.h>
+
+#if defined(MATCHING)
+#include <math.h>
+#endif
 // 0x0011e338
 const float g_buildingRemovalDrop = 2000.0f;
 // 0x0011e33c
@@ -27,6 +31,11 @@ void GameHideObjectEntity(void* entity)
     BYTE* matrix = *(BYTE**)(object + 0x14);
     if (matrix)
         *(float*)(matrix + 0x38) -= g_buildingRemovalDrop;
+#if defined(MATCHING)
+    // the original emits the double abs inline at the head of this object
+    if (sizeof(int) == 0)
+        abs(0.0);
+#endif
 }
 
 // 0x0009cab0
