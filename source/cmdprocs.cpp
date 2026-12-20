@@ -121,17 +121,15 @@ void Commands::DrawChatTimestamps(char*)
     CChat* chat = g_pChat;
     if (chat)
     {
-        if (chat->m_bTimestamps)
+        if (chat->GetTimestamps())
         {
-            chat->m_bTimestamps = false;
-            chat->m_bRedraw = TRUE;
+            chat->SetTimestamps(0);
             if (g_pConfig)
                 g_pConfig->WriteIntValue("timestamp", 0, FALSE);
         }
         else
         {
-            chat->m_bTimestamps = true;
-            chat->m_bRedraw = TRUE;
+            chat->SetTimestamps(1);
             if (g_pConfig)
                 g_pConfig->WriteIntValue("timestamp", 1, FALSE);
         }
@@ -210,14 +208,14 @@ void Commands::ToggleHeadMoves(char*)
     {
         if (g_pGame->m_bHeadMove)
         {
-            g_pGame->m_bHeadMove = FALSE;
+            g_pGame->SetHeadMovement(FALSE);
             if (g_pConfig)
                 g_pConfig->WriteIntValue("disableheadmove", 1, FALSE);
             g_pChat->AddInfoMessage("-> Head movements disabled");
         }
         else
         {
-            g_pGame->m_bHeadMove = TRUE;
+            g_pGame->SetHeadMovement(TRUE);
             if (g_pConfig)
                 g_pConfig->WriteIntValue("disableheadmove", 0, FALSE);
             g_pChat->AddInfoMessage("-> Head movements enabled");

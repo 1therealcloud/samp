@@ -22,9 +22,16 @@ public:
     LONG GetChatWindowBottom();
     // Stores the raw timestamp byte and always requests redraw.
     // 0x00067f20
-    void SetTimestamps(BYTE enabled);
+    void SetTimestamps(BYTE enabled)
+    {
+        *(BYTE*)&m_bTimestamps = enabled;
+        m_bRedraw = TRUE;
+    }
     // 0x00067f40
-    BYTE GetTimestamps();
+    BYTE GetTimestamps()
+    {
+        return m_bTimestamps;
+    }
     enum EntryType
     {
         ENTRY_TYPE_NONE = 0,

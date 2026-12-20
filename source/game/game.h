@@ -142,6 +142,11 @@ public:
     // 0x000a19e0
     BOOL UsingGamepad();
 
+    // 0x00067f10
+    void SetHeadMovement(BOOL enabled)
+    {
+        m_bHeadMove = enabled;
+    }
     // 0x000a0170
     CObject* NewObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE firstHour, BYTE lastHour);
     CAudio* m_pAudio;

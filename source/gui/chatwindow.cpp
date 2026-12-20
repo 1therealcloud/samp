@@ -583,19 +583,6 @@ CChat::CChat(IDirect3DDevice9* device, CFonts* fonts, const char* path)
     OnResetDevice();
 }
 
-// 0x00067f20
-void CChat::SetTimestamps(BYTE enabled)
-{
-    *((BYTE*)this + offsetof(CChat, m_bTimestamps)) = enabled;
-    m_bRedraw = TRUE;
-}
-
-// 0x00067f40
-BYTE CChat::GetTimestamps()
-{
-    return *((BYTE*)this + offsetof(CChat, m_bTimestamps));
-}
-
 // 0x00068e00
 LONG CChat::GetChatWindowBottom()
 {
