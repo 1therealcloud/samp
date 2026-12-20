@@ -31,17 +31,6 @@ STATIC_ASSERT(sizeof(CustomModelDownload) == 0x11e);
 STATIC_ASSERT(sizeof(CustomModelWorker) == 0x230);
 STATIC_ASSERT(offsetof(CustomModelWorker, download) == 0x112);
 STATIC_ASSERT(offsetof(CustomModelWorker, failed) == 0x10d);
-struct NativeModelArrayPrefix
-{
-    DWORD* slots;
-    DWORD count;
-    // 0x000bbc60
-    NativeModelArrayPrefix* Initialize000bbc60();
-    // 0x000bbc70
-    NativeModelArrayPrefix* Initialize000bbc70();
-};
-STATIC_ASSERT(sizeof(NativeModelArrayPrefix) == 8);
-STATIC_ASSERT(offsetof(NativeModelArrayPrefix, count) == 4);
 struct CustomModelRecord;
 // Native allocation extent0x206D; fields remain opaque except observed accesses.
 class CCustomModels

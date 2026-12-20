@@ -340,24 +340,6 @@ DWORD CDffFile::ReadFrames()
     return 1;
 }
 
-// Original owning type/name unconfirmed; preserve this distinct native entry.
-// 0x000bbc60
-NativeModelArrayPrefix* NativeModelArrayPrefix::Initialize000bbc60()
-{
-    slots = 0;
-    count = 0;
-    return this;
-}
-
-// Original owning type/name unconfirmed; preserve this distinct native entry.
-// 0x000bbc70
-NativeModelArrayPrefix* NativeModelArrayPrefix::Initialize000bbc70()
-{
-    slots = 0;
-    count = 0;
-    return this;
-}
-
 // 0x000bbc80
 bool CDffFile::IsModified()
 {

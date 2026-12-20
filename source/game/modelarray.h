@@ -9,7 +9,7 @@
 template <class T>
 struct CModelArray
 {
-    // inline
+    // 0x000bbc60 (material), 0x000bbc70 (mesh)
     CModelArray()
     {
         items = 0;
