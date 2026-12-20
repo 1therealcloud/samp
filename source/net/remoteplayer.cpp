@@ -135,6 +135,268 @@ void CRemotePlayer::UpdateUnoccupied(const void* data)
     }
 }
 
+#if defined(MATCHING)
+// 0x00015950
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x4c
+        push ebx
+        mov ebx, dword ptr [esp + 0x54]
+        mov ax, word ptr [ebx]
+        test ax, ax
+        push ebp
+        push esi
+        push edi
+        je L15c51
+        cmp ax, 0xffff
+        je L15c51
+        cmp ax, 0x7d0
+        mov edx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [edx + 0x3de]
+        mov edx, dword ptr [edx + 0xc]
+        jae L1599d
+        movzx eax, ax
+        mov esi, dword ptr [edx + eax*4 + 0x3074]
+        test esi, esi
+        je L1599d
+        mov ebp, dword ptr [edx + eax*4 + 0x1134]
+        jmp L1599f
+    L1599d:
+        xor ebp, ebp
+    L1599f:
+        mov esi, dword ptr [ecx + 8]
+        test esi, esi
+        je L15c51
+        test ebp, ebp
+        je L15c51
+        mov ecx, ebp
+        call CVehicle::IsTrailer
+        test eax, eax
+        jne L159cc
+        mov ecx, esi
+        call CVehicle::IsTowtruck
+        test eax, eax
+        je L15c51
+    L159cc:
+        mov ecx, esi
+        call CVehicle::GetTrailer
+        cmp eax, ebp
+        je L159e6
+        push ebp
+        mov ecx, esi
+        call CVehicle::SetTrailer
+        mov ecx, esi
+        call CVehicle::AttachTrailer
+    L159e6:
+        lea eax, [esp + 0x1c]
+        push eax
+        mov ecx, ebp
+        call CEntity::GetMatrix
+        lea ecx, [esp + 0x1c]
+        push ecx
+        lea edx, [ebx + 0xe]
+        push edx
+        call GameQuaternionToMatrixComponents
+        mov eax, dword ptr [esp + 0x54]
+        mov ecx, dword ptr [ebx + 2]
+        push eax
+        push ecx
+        call FloatOffset
+        fcomp dword ptr [g_textDrawHalf]
+        add esp, 0x10
+        fnstsw ax
+        test ah, 0x41
+        jp L15a5e
+        mov edx, dword ptr [esp + 0x50]
+        mov eax, dword ptr [ebx + 6]
+        push edx
+        push eax
+        call FloatOffset
+        fcomp dword ptr [g_textDrawHalf]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        jp L15a5e
+        mov ecx, dword ptr [esp + 0x54]
+        mov edx, dword ptr [ebx + 0xa]
+        push ecx
+        push edx
+        call FloatOffset
+        fcomp dword ptr [g_textDrawHalf]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        jnp L15c51
+    L15a5e:
+        mov eax, dword ptr [esp + 0x4c]
+        mov ecx, dword ptr [ebx + 2]
+        push eax
+        push ecx
+        call FloatOffset
+        fcomp dword ptr [g_remoteVehicleAxisTeleportDistance]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        je L15be1
+        mov edx, dword ptr [esp + 0x50]
+        mov eax, dword ptr [ebx + 6]
+        push edx
+        push eax
+        call FloatOffset
+        fcomp dword ptr [g_remoteVehicleAxisTeleportDistance]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        je L15be1
+        mov ecx, dword ptr [esp + 0x54]
+        mov edx, dword ptr [ebx + 0xa]
+        push ecx
+        push edx
+        call FloatOffset
+        fcomp dword ptr [g_frameScaleMultiplier]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        je L15be1
+        sub esp, 0x40
+        mov edi, esp
+        mov ecx, 0x10
+        lea esi, [esp + 0x5c]
+        rep movsd
+        mov ecx, ebp
+        call CEntity::SetMatrix
+        lea eax, [ebx + 0x2a]
+        mov edx, dword ptr [eax]
+        sub esp, 0xc
+        mov ecx, esp
+        mov dword ptr [ecx], edx
+        mov edx, dword ptr [eax + 4]
+        mov eax, dword ptr [eax + 8]
+        mov dword ptr [ecx + 4], edx
+        mov dword ptr [ecx + 8], eax
+        mov ecx, ebp
+        call CEntity::SetTurnSpeed
+        lea ecx, [esp + 0x10]
+        push ecx
+        mov ecx, ebp
+        mov dword ptr [esp + 0x14], 0
+        mov dword ptr [esp + 0x18], 0
+        mov dword ptr [esp + 0x1c], 0
+        call CEntity::GetSpeed
+        mov edx, dword ptr [esp + 0x4c]
+        mov eax, dword ptr [ebx + 2]
+        push edx
+        push eax
+        call FloatOffset
+        fcomp dword ptr [g_pedDrunkSpeedThreshold]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        jne L15b51
+        fld dword ptr [ebx + 2]
+        fsub dword ptr [esp + 0x4c]
+        fmul dword ptr [g_remoteTrailerCorrection]
+        fadd dword ptr [esp + 0x10]
+        fstp dword ptr [esp + 0x10]
+    L15b51:
+        mov ecx, dword ptr [esp + 0x50]
+        mov edx, dword ptr [ebx + 6]
+        push ecx
+        push edx
+        call FloatOffset
+        fcomp dword ptr [g_pedDrunkSpeedThreshold]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        jne L15b84
+        fld dword ptr [ebx + 6]
+        fsub dword ptr [esp + 0x50]
+        fmul dword ptr [g_remoteTrailerCorrection]
+        fadd dword ptr [esp + 0x14]
+        fstp dword ptr [esp + 0x14]
+    L15b84:
+        mov eax, dword ptr [esp + 0x54]
+        mov ecx, dword ptr [ebx + 0xa]
+        push eax
+        push ecx
+        call FloatOffset
+        fcomp dword ptr [g_pedDrunkSpeedThreshold]
+        add esp, 8
+        fnstsw ax
+        test ah, 0x41
+        jne L15bb7
+        fld dword ptr [ebx + 0xa]
+        fsub dword ptr [esp + 0x54]
+        fmul dword ptr [g_remoteTrailerCorrection]
+        fadd dword ptr [esp + 0x18]
+        fstp dword ptr [esp + 0x18]
+    L15bb7:
+        mov eax, dword ptr [esp + 0x10]
+        mov ecx, dword ptr [esp + 0x14]
+        sub esp, 0xc
+        mov edx, esp
+        mov dword ptr [edx], eax
+        mov eax, dword ptr [esp + 0x24]
+        mov dword ptr [edx + 4], ecx
+        mov ecx, ebp
+        mov dword ptr [edx + 8], eax
+        call CEntity::SetSpeed
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0x4c
+        ret 4
+    L15be1:
+        mov ecx, dword ptr [ebx + 2]
+        mov edx, dword ptr [ebx + 6]
+        mov eax, dword ptr [ebx + 0xa]
+        mov dword ptr [esp + 0x4c], ecx
+        sub esp, 0x40
+        mov edi, esp
+        mov dword ptr [esp + 0x90], edx
+        mov dword ptr [esp + 0x94], eax
+        mov ecx, 0x10
+        lea esi, [esp + 0x5c]
+        rep movsd
+        mov ecx, ebp
+        call CEntity::SetMatrix
+        lea ecx, [ebx + 0x1e]
+        mov eax, dword ptr [ecx]
+        sub esp, 0xc
+        mov edx, esp
+        mov dword ptr [edx], eax
+        mov eax, dword ptr [ecx + 4]
+        mov ecx, dword ptr [ecx + 8]
+        mov dword ptr [edx + 4], eax
+        mov dword ptr [edx + 8], ecx
+        mov ecx, ebp
+        call CEntity::SetSpeed
+        add ebx, 0x2a
+        mov eax, dword ptr [ebx]
+        mov ecx, dword ptr [ebx + 4]
+        sub esp, 0xc
+        mov edx, esp
+        mov dword ptr [edx], eax
+        mov eax, dword ptr [ebx + 8]
+        mov dword ptr [edx + 4], ecx
+        mov ecx, ebp
+        mov dword ptr [edx + 8], eax
+        call CEntity::SetTurnSpeed
+    L15c51:
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0x4c
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x00015950
 void CRemotePlayer::UpdateTrailer(const void* data)
 {
@@ -184,6 +446,7 @@ void CRemotePlayer::UpdateTrailer(const void* data)
         trailer->SetSpeed(speed);
     }
 }
+#endif
 
 // 0x00016010
 void CRemotePlayer::UpdateBullet(const void* data)
