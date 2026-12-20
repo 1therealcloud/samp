@@ -587,6 +587,72 @@ void CNetGame::Packet_TrailerSync(Packet* packet)
         remote->UpdateTrailer(&data);
 }
 
+// 0x0000a1e0
+void CNetGame::ResetPools()
+{
+    ResetVehiclePool();
+    ResetActorPool();
+    ResetTextDrawPool();
+    ResetGangZonePool();
+    ResetLabelPool();
+    ResetMapIcons();
+    ResetPickupPool();
+    ResetObjectPool();
+    ResetMenuPool();
+}
+
+// 0x0000a230
+void CNetGame::ShutdownForRestart()
+{
+    for (WORD id = 0; id < 1004; ++id)
+    {
+        CRemotePlayer* remote = pools->players->GetPlayer(id);
+        if (remote)
+        {
+            remote->SetTeam(0xff);
+            remote->ResetData();
+        }
+    }
+    pools->players->GetLocalPlayer()->ResetData();
+    pools->players->GetLocalPlayer()->ToggleSpectating(FALSE);
+    AimStuff::ResetLocalSkills();
+    SetGameState(StateRestarting);
+    pools->players->Deactivate();
+    pools->players->Process();
+    ResetVehiclePool();
+    ResetActorPool();
+    ResetTextDrawPool();
+    ResetGangZonePool();
+    ResetLabelPool();
+    ResetMapIcons();
+    ResetPickupPool();
+    ResetObjectPool();
+    ResetMenuPool();
+    settings->disableEnterExits = 0;
+    *(DWORD*)&settings->nameTagDrawDistance = 0x42700000;
+    settings->worldHour = 12;
+    settings->worldMinute = 0;
+    settings->weather = 1;
+    settings->holdWorldTime = 1;
+    settings->nameTagLineOfSight = 1;
+    settings->useCJWalk = 0;
+    *(DWORD*)&settings->gravity = 0x3c03126f;
+    settings->unknown01 = 0;
+    g_pGame->SetCheckpointEnabled(0);
+    g_pGame->SetRacingCheckpointEnabled(0);
+    g_pGame->GetPlayerPed()->LinkToInterior(0, TRUE);
+    g_pGame->ResetMoney();
+    g_pGame->GetPlayerPed()->Kill();
+    g_pGame->GetPlayerPed()->SetArmour(0.0f);
+    g_pGame->EnableZoneDisplaying(0);
+    settings->zoneNames = 0;
+    PlayerColors::Initialize();
+    g_pGame->SetWorldGravity(settings->gravity);
+    g_pGame->SetWantedLevel(0);
+    g_pGame->EnableClock(false);
+    g_pChat->AddInfoMessage(g_netRestartingMessage);
+}
+
 // 0x0000a420
 void CNetGame::Packet_OnfootSync(Packet* packet)
 {
@@ -893,72 +959,6 @@ void CNetGame::ResetActorPool()
         delete old;
     CActorPool* created = new CActorPool;
     pools->actors = created;
-}
-
-// 0x0000a1e0
-void CNetGame::ResetPools()
-{
-    ResetVehiclePool();
-    ResetActorPool();
-    ResetTextDrawPool();
-    ResetGangZonePool();
-    ResetLabelPool();
-    ResetMapIcons();
-    ResetPickupPool();
-    ResetObjectPool();
-    ResetMenuPool();
-}
-
-// 0x0000a230
-void CNetGame::ShutdownForRestart()
-{
-    for (WORD id = 0; id < 1004; ++id)
-    {
-        CRemotePlayer* remote = pools->players->GetPlayer(id);
-        if (remote)
-        {
-            remote->SetTeam(0xff);
-            remote->ResetData();
-        }
-    }
-    pools->players->GetLocalPlayer()->ResetData();
-    pools->players->GetLocalPlayer()->ToggleSpectating(FALSE);
-    AimStuff::ResetLocalSkills();
-    SetGameState(StateRestarting);
-    pools->players->Deactivate();
-    pools->players->Process();
-    ResetVehiclePool();
-    ResetActorPool();
-    ResetTextDrawPool();
-    ResetGangZonePool();
-    ResetLabelPool();
-    ResetMapIcons();
-    ResetPickupPool();
-    ResetObjectPool();
-    ResetMenuPool();
-    settings->disableEnterExits = 0;
-    *(DWORD*)&settings->nameTagDrawDistance = 0x42700000;
-    settings->worldHour = 12;
-    settings->worldMinute = 0;
-    settings->weather = 1;
-    settings->holdWorldTime = 1;
-    settings->nameTagLineOfSight = 1;
-    settings->useCJWalk = 0;
-    *(DWORD*)&settings->gravity = 0x3c03126f;
-    settings->unknown01 = 0;
-    g_pGame->SetCheckpointEnabled(0);
-    g_pGame->SetRacingCheckpointEnabled(0);
-    g_pGame->GetPlayerPed()->LinkToInterior(0, TRUE);
-    g_pGame->ResetMoney();
-    g_pGame->GetPlayerPed()->Kill();
-    g_pGame->GetPlayerPed()->SetArmour(0.0f);
-    g_pGame->EnableZoneDisplaying(0);
-    settings->zoneNames = 0;
-    PlayerColors::Initialize();
-    g_pGame->SetWorldGravity(settings->gravity);
-    g_pGame->SetWantedLevel(0);
-    g_pGame->EnableClock(false);
-    g_pChat->AddInfoMessage(g_netRestartingMessage);
 }
 
 // 0x0000a9d0
