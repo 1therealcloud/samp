@@ -59,14 +59,6 @@ DWORD g_clientQuitRequested;
 // 0x002ac9c4
 DWORD g_clientQuitStarted;
 
-// 0x000c5120
-inline CTextDrawSelection::CTextDrawSelection()
-{
-    enabled = 0;
-    unknown08 = 0xffff;
-    unknown04 = 0xffffffff;
-}
-
 // 0x000c5150
 void __cdecl ClientStartupThread(void* argument)
 {

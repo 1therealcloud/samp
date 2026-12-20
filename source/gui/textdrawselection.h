@@ -10,7 +10,12 @@ class CTextDrawSelection
 {
 public:
     // 0x000c5120
-    CTextDrawSelection();
+    CTextDrawSelection()
+    {
+        enabled = 0;
+        unknown08 = 0xffff;
+        unknown04 = 0xffffffff;
+    }
     // 0x0000e420
     DWORD IsEnabled()
     {

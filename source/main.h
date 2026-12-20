@@ -49,6 +49,7 @@
 #include "gui/netstats.h"
 #include "gui/svrnetstats.h"
 #include "gui/helpdialog.h"
+#include "gui/textdrawselection.h"
 #include "archive/ArchiveFS.h"
 #include "game/scripting.h"
 #include "d3dhook/IDirect3DDevice9Hook.h"
