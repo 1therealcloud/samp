@@ -42,8 +42,20 @@ struct CModelFileStream
     }
 
     // 0x000bb040
-#if defined(MATCHING) && defined(MODELFILE_STREAM_SETBUFFER_ASM)
+#if defined(MATCHING)
+    // out of line in its own object, callers write the fields themselves
     void SetBuffer(BYTE* buffer, DWORD size);
+#define MODELFILE_STREAM_SET_BUFFER(target, buffer, size) \
+    { \
+        CModelFileStream& setTarget = (target); \
+        BYTE* setBuffer = (buffer); \
+        DWORD setSize = (size); \
+        setTarget.data = setBuffer; \
+        setTarget.length = setSize; \
+        setTarget.position = 0; \
+        setTarget.ended = 0; \
+        setTarget.owned = 0; \
+    }
 #else
     void SetBuffer(BYTE* buffer, DWORD size)
     {
@@ -209,7 +221,11 @@ struct CModelFileChunk
     // 0x000bb0e0
     void SetBuffer(BYTE* buffer, DWORD size)
     {
+#if defined(MATCHING)
+        MODELFILE_STREAM_SET_BUFFER(stream, buffer, size);
+#else
         stream.SetBuffer(buffer, size);
+#endif
     }
     // 0x000bb100
     void UpdateLength()

@@ -77,7 +77,11 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
     chunk->length = input->ReadDword();
     chunk->build = input->ReadWord();
     chunk->version = input->ReadWord();
+#if defined(MATCHING)
+    MODELFILE_STREAM_SET_BUFFER(chunk->stream, input->data + input->position, chunk->length);
+#else
     chunk->stream.SetBuffer(input->data + input->position, chunk->length);
+#endif
     input->Skip(chunk->length);
     return chunk;
 }

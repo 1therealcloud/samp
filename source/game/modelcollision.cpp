@@ -1,7 +1,3 @@
-#if defined(MATCHING)
-// this object keeps the stream buffer setter copy the linker uses
-#define MODELFILE_STREAM_SETBUFFER_ASM
-#endif
 #include "game/modelfile.h"
 
 #include "game/custommodels.h"
@@ -382,24 +378,3 @@ DWORD CModelCollisionFile::BuildFaceGroups()
     root.WriteLeaves(this);
     return count;
 }
-
-#if defined(MATCHING)
-// its register use differs from the c version in the header
-// 0x000bb040
-// clang-format off
-__declspec(naked) inline void CModelFileStream::SetBuffer(BYTE*, DWORD)
-{
-    __asm {
-        mov eax, [esp + 4]
-        xor edx, edx
-        mov [ecx], eax
-        mov eax, [esp + 8]
-        mov [ecx + 8], eax
-        mov [ecx + 4], edx
-        mov [ecx + 0xc], dl
-        mov [ecx + 0xd], dl
-        ret 8
-    }
-}
-// clang-format on
-#endif
