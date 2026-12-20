@@ -139,109 +139,6 @@ void ClientInitializeDialogResources()
     g_deviceDialogResources->OnResetDevice();
 }
 
-// 0x000c6af0
-void ClientRefreshGuiFonts()
-{
-    if (g_guiScoreboardDialog)
-        g_guiScoreboardDialog->InitFont();
-    if (g_renderFirstDialog)
-        g_renderFirstDialog->InitFont();
-    if (g_renderSecondDialog)
-        g_renderSecondDialog->InitFont();
-    if (g_guiServerDialog)
-        g_guiServerDialog->InitFont();
-    if (g_guiPanelDialog)
-        g_guiPanelDialog->InitFont();
-    if (g_guiDownloadDialog)
-        g_guiDownloadDialog->InitFont();
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->ResetFonts();
-}
-
-// 0x000c6b60
-void CALLBACK ClientGuiDialogEvent(UINT event, int id, CDXUTControl* control, void* context)
-{
-    switch (id)
-    {
-        case 19:
-            if (event == 0x601)
-            {
-                if (g_renderDialog && !g_pInput->IsActive())
-                    g_renderDialog->Close(1);
-                return;
-            }
-            break;
-        case 20:
-            if (event == 0x101)
-            {
-                if (g_renderDialog)
-                    g_renderDialog->Close(1);
-                return;
-            }
-            break;
-        case 21:
-            if (event == 0x101)
-            {
-                if (g_renderDialog)
-                    g_renderDialog->Close(0);
-                return;
-            }
-            break;
-    }
-    if (event == 0x701 && g_renderDialog)
-        g_renderDialog->Close(1);
-}
-
-// 0x000c6bf0
-void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, void* context)
-{
-    switch (id)
-    {
-        case 1:
-            if (event == 0x601 && g_pInput && !g_pInput->IsActive())
-                g_pInput->ProcessInput();
-            break;
-    }
-}
-
-// 0x000c6c30
-void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
-{
-    if (g_guiScoreboardDialog && event == 0x701 && g_deviceScoreboard)
-        g_deviceScoreboard->SendNotification();
-}
-
-// 0x000c6c60
-void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
-{
-    // Native resolves these pointers even for events that do not dispatch a command.
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* players = *(BYTE**)(pools + 8);
-    CLocalPlayer* local = *(CLocalPlayer**)(players + 0x1e);
-    switch (id)
-    {
-        case 4:
-            if (event == 0x101)
-                local->RequestSpawn();
-            break;
-        case 5:
-            if (event == 0x101)
-                local->NextClass();
-            break;
-        case 6:
-            if (event == 0x101)
-                local->PrevClass();
-            break;
-    }
-}
-
-// Both empty callbacks are confirmed native RET 16 bodies.
-// 0x000c6cc0
-void CALLBACK ClientGuiPanelEvent(UINT event, int id, CDXUTControl* control, void* context) {}
-
-// 0x000c6cd0
-void CALLBACK ClientGuiDownloadEvent(UINT event, int id, CDXUTControl* control, void* context) {}
-
 // 0x000c6ce0
 void ClientInitializeGui()
 {
@@ -355,3 +252,106 @@ void ClientInitializeGui()
             g_gameD3DDevice->SetCursorProperties(0, 0, g_deviceCursorSurface);
     }
 }
+
+// 0x000c6af0
+void ClientRefreshGuiFonts()
+{
+    if (g_guiScoreboardDialog)
+        g_guiScoreboardDialog->InitFont();
+    if (g_renderFirstDialog)
+        g_renderFirstDialog->InitFont();
+    if (g_renderSecondDialog)
+        g_renderSecondDialog->InitFont();
+    if (g_guiServerDialog)
+        g_guiServerDialog->InitFont();
+    if (g_guiPanelDialog)
+        g_guiPanelDialog->InitFont();
+    if (g_guiDownloadDialog)
+        g_guiDownloadDialog->InitFont();
+    if (g_renderDownloadWindow)
+        g_renderDownloadWindow->ResetFonts();
+}
+
+// 0x000c6b60
+void CALLBACK ClientGuiDialogEvent(UINT event, int id, CDXUTControl* control, void* context)
+{
+    switch (id)
+    {
+        case 19:
+            if (event == 0x601)
+            {
+                if (g_renderDialog && !g_pInput->IsActive())
+                    g_renderDialog->Close(1);
+                return;
+            }
+            break;
+        case 20:
+            if (event == 0x101)
+            {
+                if (g_renderDialog)
+                    g_renderDialog->Close(1);
+                return;
+            }
+            break;
+        case 21:
+            if (event == 0x101)
+            {
+                if (g_renderDialog)
+                    g_renderDialog->Close(0);
+                return;
+            }
+            break;
+    }
+    if (event == 0x701 && g_renderDialog)
+        g_renderDialog->Close(1);
+}
+
+// 0x000c6bf0
+void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, void* context)
+{
+    switch (id)
+    {
+        case 1:
+            if (event == 0x601 && g_pInput && !g_pInput->IsActive())
+                g_pInput->ProcessInput();
+            break;
+    }
+}
+
+// 0x000c6c30
+void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
+{
+    if (g_guiScoreboardDialog && event == 0x701 && g_deviceScoreboard)
+        g_deviceScoreboard->SendNotification();
+}
+
+// 0x000c6c60
+void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
+{
+    // Native resolves these pointers even for events that do not dispatch a command.
+    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
+    BYTE* players = *(BYTE**)(pools + 8);
+    CLocalPlayer* local = *(CLocalPlayer**)(players + 0x1e);
+    switch (id)
+    {
+        case 4:
+            if (event == 0x101)
+                local->RequestSpawn();
+            break;
+        case 5:
+            if (event == 0x101)
+                local->NextClass();
+            break;
+        case 6:
+            if (event == 0x101)
+                local->PrevClass();
+            break;
+    }
+}
+
+// Both empty callbacks are confirmed native RET 16 bodies.
+// 0x000c6cc0
+void CALLBACK ClientGuiPanelEvent(UINT event, int id, CDXUTControl* control, void* context) {}
+
+// 0x000c6cd0
+void CALLBACK ClientGuiDownloadEvent(UINT event, int id, CDXUTControl* control, void* context) {}
