@@ -129,6 +129,8 @@ public:
     void ScrollToBottom();
     // 0x00066e30
     void Scroll(int);
+    // 0x00066e80
+    void OnDestroyDevice();
     // 0x00066e90
     void FilterOutInvalidChars(char*);
     // 0x00066ec0

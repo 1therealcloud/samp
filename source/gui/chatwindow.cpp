@@ -124,6 +124,12 @@ void CChat::Scroll(int delta)
     }
 }
 
+// 0x00066e80
+void CChat::OnDestroyDevice()
+{
+    OnLostDevice();
+}
+
 // 0x00066e90
 void CChat::FilterOutInvalidChars(char* text)
 {
