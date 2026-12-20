@@ -325,20 +325,6 @@ const Scripting::OpcodeInfo g_gameCurrentInteriorCommand = {0x77e, "v"};
 #define CALL_GTA_CLEAR_MOUSE_DELTA() __asm { mov edx, 0x541bd0 } __asm { call edx }
 #define CALL_GTA_UPDATE_MOUSE() __asm { mov edx, 0x541dd0 } __asm { call edx }
 
-// inlined body of CGame::SetTimeScale
-inline void GameApplyTimeScale(float scale)
-{
-    *(float*)0xb7cb5c = scale;
-    *(float*)0xb7cb58 = scale;
-    g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
-}
-
-// 0x00067f10
-void CGame::SetHeadMovement(BOOL enabled)
-{
-    m_bHeadMove = enabled;
-}
-
 // 0x0009fdc0
 CGame::CGame()
 {
@@ -1686,7 +1672,9 @@ void CGame::ProcessFrameLimiter()
     {
         LONG frames = (LONG)(g_frameSampleCount * 4u - 4u);
         g_frameScale = frames > 16 ? g_frameScaleNumerator / frames : g_frameScaleMultiplier;
-        GameApplyTimeScale(g_frameScale);
+        *(float*)0xb7cb5c = g_frameScale;
+        *(float*)0xb7cb58 = g_frameScale;
+        g_gamePatchValue1546f0 = g_frameScale * g_frameScaleMultiplier;
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }

@@ -74,8 +74,6 @@ public:
         m_nInputEnableWaitFrames = 0;
     }
     // Stores the raw BOOL DWORD without normalization.
-    // 0x00067f10
-    void SetHeadMovement(BOOL enabled);
     // Raw DWORD setters; no marker creation/deletion or bool normalization.
     // 0x000080f0
     void SetCheckpointEnabled(DWORD enabled)
