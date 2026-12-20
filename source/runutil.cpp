@@ -252,15 +252,3 @@ void Util_Base64Encode(char* cpInput, char* cpOutput)
 }
 
 // legacy
-
-// 0x000b55e0
-bool Util_IsDecimal(const char* text)
-{
-    while (*text)
-    {
-        if (*text < '0' || *text > '9')
-            return false;
-        ++text;
-    }
-    return true;
-}

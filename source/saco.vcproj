@@ -3629,6 +3629,9 @@
 				RelativePath="game\aimstuff.h">
 			</File>
 			<File
+				RelativePath="game\animation.cpp">
+			</File>
+			<File
 				RelativePath="game\building_removal.cpp">
 				<FileConfiguration
 					Name="Release|Win32">
@@ -3962,13 +3965,7 @@
 				RelativePath="game\util.h">
 			</File>
 			<File
-				RelativePath="game\animation.cpp">
-			</File>
-			<File
 				RelativePath="game\animation.h">
-			</File>
-			<File
-				RelativePath="game\quaternion.cpp">
 			</File>
 			<File
 				RelativePath="game\quaternion.h">

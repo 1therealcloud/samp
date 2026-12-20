@@ -37,30 +37,6 @@ const Scripting::OpcodeInfo g_vehicleLockedCommand = {0x519, "ii"};
 // 0x0011f68c
 const Scripting::OpcodeInfo g_vehicleWreckedCommand = {0x119, "i"};
 
-// Raw GTA driver interface, no complete ped/vtable allocation is inferred.
-// 0x000b3eb0
-void __stdcall GameRemoveDriverByState598(void* vehicle)
-{
-    if (!vehicle)
-        return;
-    void* driver;
-    if (!*(void**)((BYTE*)vehicle + 0x460))
-        return;
-    DWORD state = *(DWORD*)(*(BYTE**)((BYTE*)vehicle + 0x460) + 0x598);
-    if (!state || state == 1)
-        return;
-    driver = *(void**)((BYTE*)vehicle + 0x460);
-    // clang-format off
-    __asm {
-        mov ecx,driver
-        mov ebx,dword ptr [ecx]
-        push 1
-        call dword ptr [ebx]
-    }
-    // clang-format on
-    *(void**)((BYTE*)vehicle + 0x460) = 0;
-}
-
 // 0x000b6bd0
 void CVehicle::ChangeInterior(int interior)
 {

@@ -38,22 +38,6 @@ char* GameGetAnimationName(short index)
     return g_animationNames[index - 1];
 }
 
-// 0x000b4080
-DWORD __stdcall GameAnimationKey(const char* name)
-{
-    DWORD result = 0;
-    // clang-format off
-    __asm {
-        push name
-        mov edx, 0x53cf30
-        call edx
-        mov result, eax
-        pop edx
-    }
-    // clang-format on
-    return result;
-}
-
 // 0x0009c980
 void GameInitializeAnimationKeys()
 {
@@ -79,34 +63,4 @@ WORD GameFindAnimationByKey(DWORD key)
         if (g_animationKeys[i] == key)
             return (WORD)(i + 1);
     return 0xffff;
-}
-
-// 0x000b4030
-DWORD __stdcall GameGetAnimationGroupKey(int group, int animation)
-{
-    void* entry = 0;
-    DWORD result = 0;
-    // GTA SA virtual address: lookup returns an opaque association descriptor
-    // clang-format off
-    __asm {
-        push animation
-        push group
-        mov edx, 0x4d3a60
-        call edx
-        mov entry, eax
-        pop edx
-        pop edx
-    }
-    // clang-format on
-    if (entry)
-    {
-        // clang-format off
-        __asm {
-            mov edx, [eax+0x10]
-            mov eax, [edx]
-            mov result, eax
-        }
-        // clang-format on
-    }
-    return result;
 }

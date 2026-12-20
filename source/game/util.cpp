@@ -20,6 +20,29 @@
 
 #include <static_assert.h>
 
+extern "C" void __cdecl _CIasin();
+
+// 0x001181a8
+const float g_quaternionMatrixTwo = 2.0f;
+// 0x00117b9c
+const float g_quaternionMatrixOne = 1.0f;
+// 0x0011f588
+const float g_quaternionOppositeThreshold = 0.0001f;
+// 0x0011d7c8
+const float g_quaternionEulerNegativeTwo = -2.0f;
+
+// Selected static CRT helper, not a recovered SA-MP implementation.
+// 0x000fd048
+extern "C" double __cdecl _copysign(double magnitude, double sign);
+
+
+// 0x002abe40
+#define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
+// 0x002abe44
+#define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
+// 0x002abe48
+#define g_debugRasterAlternate (*(void**)(g_entityCollisionScratch + 0x1030))
+
 STATIC_ASSERT(sizeof(CVector) == sizeof(D3DXVECTOR3));
 STATIC_ASSERT(offsetof(CVector, x) == offsetof(D3DXVECTOR3, x));
 STATIC_ASSERT(offsetof(CVector, y) == offsetof(D3DXVECTOR3, y));
@@ -76,6 +99,10 @@ BYTE g_entityCollisionScratch[0x1044];
 DWORD g_playerDefaultColors[1000] = {
 #include "game/player_color_values.inc"
 };
+
+#define SCENE_SOURCE_RASTER (*(void**)(g_entityCollisionScratch + 0x1028))
+#define SCENE_COLOR_RASTER (*(void**)(g_entityCollisionScratch + 0x1030))
+#define SCENE_DEPTH_RASTER (*(void**)(g_entityCollisionScratch + 0x1034))
 
 // 0x000a6f50
 void __stdcall PlayerColors::Set(DWORD index, DWORD color)
@@ -392,9 +419,6 @@ __declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
 
 // Shared scratch views only; no independent global storage is introduced.
 // RVAs 2ABE40, 2ABE48 and 2ABE4C.
-#define SCENE_SOURCE_RASTER (*(void**)(g_entityCollisionScratch + 0x1028))
-#define SCENE_COLOR_RASTER (*(void**)(g_entityCollisionScratch + 0x1030))
-#define SCENE_DEPTH_RASTER (*(void**)(g_entityCollisionScratch + 0x1034))
 
 // Native ignores all failures and reloads the published image between calls.
 // GTA SA virtual addresses: image create/allocate/from-raster/BMP write/destroy.
@@ -696,6 +720,40 @@ bool GamePoolHasObjectModel(int model)
 }
 #endif
 
+// GTA SA virtual address: 0x00403EC0; ECX is the opaque GTA entity.
+// Native forwards the complete argument word; backend reads its low model WORD.
+// 0x000b3990
+void GameChangeBackendEntityModel(void* entity, DWORD model)
+{
+    // clang-format off
+    __asm {
+        push model
+        mov ecx,entity
+        mov edx,0x403ec0
+        call edx
+    }
+    // clang-format on
+}
+
+// 0x000b39b0
+BOOL __stdcall GameHasModelInfo(int model)
+{
+    return GameGetModelInfo(model) != 0;
+}
+
+// 0x000b39d0
+BOOL __stdcall GameIsPedModel(int model)
+{
+    if (model >= 0 && model <= 30000)
+    {
+        void* info = GameGetModelInfo(model);
+        // GTA SA virtual vtable address, not a samp.dll RVA.
+        if (info && *(DWORD*)info == 0x85bdc0)
+            return TRUE;
+    }
+    return FALSE;
+}
+
 // GTA SA virtual addresses: scan A9C068 inclusive through AAE948 exclusive.
 // Exactly 19000 DWORD slots; do not use the relocated/custom SA-MP bank here.
 // 0x000b3a00
@@ -712,25 +770,213 @@ int GameCountEmptyBackendModelSlots()
 
 #pragma warning(pop)
 
-// Backend consumes three stack DWORDs (RET12); semantic types are unknown.
-// GTA SA virtual address: 0x0059C790.
-// 0x000b4770
-#pragma warning(push)
-#pragma warning(disable : 4035)
-DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
+// 0x000b3a00
+DWORD __stdcall GameCountUnusedModelSlots()
 {
-    // stdcall backend, result is left in eax
+    DWORD count = 0;
+    // GTA SA virtual addresses: native model slots1000..19999.
+    for (DWORD address = 0xa9c068; address != 0xaae948; address += 4)
+        if (!*(DWORD*)address)
+            ++count;
+    return count;
+}
+
+// 0x000b3a20
+int __stdcall GameGetWeaponModel(int weapon)
+{
+    switch (weapon)
+    {
+        case 1:
+            return 331;
+        case 2:
+            return 333;
+        case 3:
+            return 334;
+        case 4:
+            return 335;
+        case 5:
+            return 336;
+        case 6:
+            return 337;
+        case 7:
+            return 338;
+        case 8:
+            return 339;
+        case 9:
+            return 341;
+        case 10:
+            return 321;
+        case 11:
+            return 322;
+        case 12:
+            return 323;
+        case 13:
+            return 324;
+        case 14:
+            return 325;
+        case 15:
+            return 326;
+        case 16:
+            return 342;
+        case 17:
+            return 343;
+        case 18:
+            return 344;
+        case 22:
+            return 346;
+        case 23:
+            return 347;
+        case 24:
+            return 348;
+        case 25:
+            return 349;
+        case 26:
+            return 350;
+        case 27:
+            return 351;
+        case 28:
+            return 352;
+        case 29:
+            return 353;
+        case 30:
+            return 355;
+        case 31:
+            return 356;
+        case 32:
+            return 372;
+        case 33:
+            return 357;
+        case 34:
+            return 358;
+        case 35:
+            return 359;
+        case 36:
+            return 360;
+        case 37:
+            return 361;
+        case 38:
+            return 362;
+        case 39:
+            return 363;
+        case 40:
+            return 364;
+        case 41:
+            return 365;
+        case 42:
+            return 366;
+        case 43:
+            return 367;
+        case 44:
+            return 368;
+        case 45:
+            return 369;
+        case 46:
+            return 371;
+        default:
+            return -1;
+    }
+}
+
+// 0x000b3c50
+void* GameGetTaskChild(void* task)
+{
+    void* result = 0;
+    if (task)
+    {
+        DWORD table = *(DWORD*)task;
+        if (table >= 0x800000 && table <= 0x900000)
+        {
+            // clang-format off
+            // GTA SA virtual interface: preserve caller registers across the call.
+            __asm {
+                pushad
+                mov edx,task
+                mov ebx,[edx]
+                mov edx,[ebx+8]
+                mov ecx,task
+                call edx
+                mov result,eax
+                popad
+            }
+            // clang-format on
+            return result;
+        }
+    }
+    return 0;
+}
+
+// 0x000b3ca0
+DWORD GameGetTaskType(void* task)
+{
+    DWORD result = 0;
+    if (task)
+    {
+        DWORD table = *(DWORD*)task;
+        if (table >= 0x800000 && table <= 0x900000)
+        {
+            // clang-format off
+            __asm {
+                pushad
+                mov edx,task
+                mov ebx,[edx]
+                mov edx,[ebx+0x10]
+                mov ecx,task
+                call edx
+                mov result,eax
+                popad
+            }
+            // clang-format on
+            return result;
+        }
+    }
+    return 0;
+}
+
+// 0x000b3cf0
+const char* GameGetTaskName(void* task)
+{
+    (void)task;
+    return g_taskNoneName;
+}
+
+// 0x000b3dc0
+BOOL __stdcall GameIsBackendOnScreen(void* backend)
+{
+    // GTA SA virtual address: thiscall backend, raw EAX normalized to BOOL.
+    int result = 0;
     // clang-format off
     __asm {
-        push third
-        push second
-        push first
-        mov edx, 0x59c790
+        mov ecx,backend
+        mov edx,534540h
         call edx
+        mov result,eax
     }
     // clang-format on
+    return result != 0;
 }
-#pragma warning(pop)
+
+// 0x000b3df0
+int __cdecl GameCameraSphereQuery(const void* sphere)
+{
+    int result = 0;
+    DWORD target;
+    void* camera = *(void**)0xc1703c;
+    if (!camera)
+        return 0;
+    target = g_gameVersion == 1 ? 0x7ee2d0 : 0x7ee310;
+    // clang-format off
+    __asm {
+        push sphere
+        push camera
+        mov edx, target
+        call edx
+        pop edx
+        pop edx
+        mov result, eax
+    }
+    // clang-format on
+    return result;
+}
 
 // 0x000b3e40
 DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius)
@@ -759,6 +1005,37 @@ DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius)
     return result;
 }
 
+// Raw GTA driver interface, no complete ped/vtable allocation is inferred.
+// 0x000b3eb0
+void __stdcall GameRemoveDriverByState598(void* vehicle)
+{
+    if (!vehicle)
+        return;
+    void* driver;
+    if (!*(void**)((BYTE*)vehicle + 0x460))
+        return;
+    DWORD state = *(DWORD*)(*(BYTE**)((BYTE*)vehicle + 0x460) + 0x598);
+    if (!state || state == 1)
+        return;
+    driver = *(void**)((BYTE*)vehicle + 0x460);
+    // clang-format off
+    __asm {
+        mov ecx,driver
+        mov ebx,dword ptr [ecx]
+        push 1
+        call dword ptr [ebx]
+    }
+    // clang-format on
+    *(void**)((BYTE*)vehicle + 0x460) = 0;
+}
+
+// 0x000b3f00
+void GameInitializePlayerPedTables()
+{
+    memset(g_gamePlayerPeds, 0, sizeof(g_gamePlayerPeds));
+    memset(g_gamePlayerControllerState, 0, sizeof(g_gamePlayerControllerState));
+}
+
 // 0x000b3f20
 void __stdcall GameAssignPlayerPed(BYTE player, void* ped)
 {
@@ -773,6 +1050,102 @@ BYTE __stdcall GameFindPlayerPedIndex(void* ped)
         if (g_gamePlayerPeds[player] == ped)
             return player;
     return 0;
+}
+
+// 0x000b3f90
+void __stdcall GameSetPlayerControllerWords(BYTE player, DWORD first, DWORD second, DWORD third, DWORD fourth)
+{
+    if (player < 210)
+    {
+        *(DWORD*)&g_gamePlayerControllerState[player][0] = first;
+        *(DWORD*)&g_gamePlayerControllerState[player][4] = second;
+        *(DWORD*)&g_gamePlayerControllerState[player][8] = third;
+        *(DWORD*)&g_gamePlayerControllerState[player][12] = fourth;
+    }
+}
+
+// 0x000b3fd0
+BYTE* __stdcall GameGetPlayerControlFlags(BYTE player)
+{
+    return player < 210 ? g_gamePlayerControllerState[player] : 0;
+}
+
+// 0x000b3ff0
+BYTE __stdcall GameFindPlayerIndexByClump(void* clump)
+{
+    BYTE player = 0;
+    do
+    {
+        void* ped = g_gamePlayerPeds[player];
+        if (ped)
+        {
+            void* object = *(void**)((BYTE*)ped + 0x18);
+            if (object && object == clump)
+                return player;
+        }
+        ++player;
+    }
+    while (player != 210);
+    return 0;
+}
+
+// 0x000b4030
+DWORD __stdcall GameGetAnimationGroupKey(int group, int animation)
+{
+    void* entry = 0;
+    DWORD result = 0;
+    // GTA SA virtual address: lookup returns an opaque association descriptor
+    // clang-format off
+    __asm {
+        push animation
+        push group
+        mov edx, 0x4d3a60
+        call edx
+        mov entry, eax
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    if (entry)
+    {
+        // clang-format off
+        __asm {
+            mov edx, [eax+0x10]
+            mov eax, [edx]
+            mov result, eax
+        }
+        // clang-format on
+    }
+    return result;
+}
+
+// 0x000b4080
+DWORD __stdcall GameAnimationKey(const char* name)
+{
+    DWORD result = 0;
+    // clang-format off
+    __asm {
+        push name
+        mov edx, 0x53cf30
+        call edx
+        mov result, eax
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// Native byte index is unchecked, unlike the existing bounded flags getter.
+// 0x000b40b0
+DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player)
+{
+    return g_gamePlayerFlags[player];
+}
+
+// 0x000b40c0
+void __stdcall GameSetPlayerFlag(BYTE player, DWORD value)
+{
+    g_gamePlayerFlags[player] = value;
 }
 
 // 0x000b40e0
@@ -796,10 +1169,176 @@ void __stdcall GameReplaceBackendVtable85BBF0(void* entity)
         *(DWORD*)entity = 0x85bd30;
 }
 
+// These helpers receive an existing backend model-info pointer, not a model ID.
+// 0x000b4150
+void __stdcall GameSetModelDrawDistance(void* info, float distance)
+{
+    *(float*)((BYTE*)info + 0x18) = distance;
+}
+
+// 0x000b4160
+float __stdcall GameGetModelDrawDistance(const void* info)
+{
+    return *(const float*)((const BYTE*)info + 0x18);
+}
+
+// 0x000b4170
+BOOL __stdcall GameModelQueryB4170(int model)
+{
+    void* info = GameGetModelInfo(model);
+    return info && (*(DWORD*)info + 0x14u) != 0;
+}
+
+// 0x000b41a0
+DWORD __stdcall GameGetModelData1c(int model)
+{
+    void* info = GameGetModelInfo(model);
+    DWORD result = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x1c]
+        mov result, edx
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b41d0
+void __stdcall GamePublishPedClump(int model, void* clump)
+{
+    void* info = GameGetModelInfo(model);
+    // clang-format off
+    __asm {
+        mov ecx, info
+        mov edx, clump
+        mov [ecx+0x1c], edx
+        push clump
+        mov edx, [ecx]
+        call dword ptr [edx+0x40]
+    }
+    // clang-format on
+}
+
+// Native writes +1C before invoking the backend virtual slot. Its meaning
+// remains unresolved; preserve the unchecked model lookup and callee-pop call.
+// 0x000b4200
+void __stdcall GameSetModelRenderObjectCall3c(int model, void* object)
+{
+    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    // clang-format off
+    __asm {
+        mov ecx,info
+        mov edx,object
+        mov dword ptr [ecx+0x1c],edx
+        push object
+        mov edx,dword ptr [ecx]
+        call dword ptr [edx+0x3c]
+    }
+    // clang-format on
+}
+
+// Backend consumes three stack DWORDs (RET12); semantic types are unknown.
+// GTA SA virtual address: 0x0059C790.
+// 0x000b4770
+#pragma warning(push)
+#pragma warning(disable : 4035)
+DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
+{
+    // stdcall backend, result is left in eax
+    // clang-format off
+    __asm {
+        push third
+        push second
+        push first
+        mov edx, 0x59c790
+        call edx
+    }
+    // clang-format on
+}
+#pragma warning(pop)
+
+// GTA SA virtual address: 0x004C4BC0; ECX=model info, initPairedModel=0.
+// 0x000b4230
+void __stdcall GameSetModelCollision(int model, void* collision)
+{
+    void* info = GameGetModelInfo(model);
+    // clang-format off
+    __asm {
+        mov ecx,info
+        push 0
+        push collision
+        mov edx,0x4c4bc0
+        call edx
+    }
+    // clang-format on
+}
+
+// 0x000b4260
+void __stdcall GameSetModelTxd(int model, int index)
+{
+    void* info = GameGetModelInfo(model);
+    // clang-format off
+    __asm {
+        mov edx, info
+        mov eax, index
+        mov word ptr [edx+0xa], ax
+    }
+    // clang-format on
+}
+
 // 0x000b42c0
 void GameWriteGlobal9689E0(DWORD value)
 {
     *(DWORD*)0x9689e0 = value;
+}
+
+// No null check is present in either of the following native entries.
+// 0x000b42d0
+void* __stdcall GameGetModelCollision(int model)
+{
+    void* info = GameGetModelInfo(model);
+    DWORD result = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x14]
+        mov result, edx
+    }
+    // clang-format on
+    return (void*)result;
+}
+
+// 0x000b4300
+WORD __stdcall GameGetModelReferenceCount(int model)
+{
+    const void* info = GameGetModelInfo(model);
+    DWORD result = 0;
+    // Native reads the backend WORD without a null guard and returns raw AX.
+    // clang-format off
+    __asm {
+        mov edx,info
+        mov bx,word ptr [edx+8]
+        mov word ptr result,bx
+    }
+    // clang-format on
+    return (WORD)result;
+}
+
+// 0x000b4330
+void __stdcall GameSetModelField8(int model, WORD value)
+{
+    void* info = GameGetModelInfo(model);
+    if (info)
+    {
+        // clang-format off
+        __asm {
+            mov edx, info
+            mov bx, value
+            mov word ptr [edx+8], bx
+        }
+        // clang-format on
+    }
 }
 
 // 0x000b4360
@@ -982,9 +1521,6 @@ bool GameIsVectorWithinUnitBounds(const CVector* vector)
         return true;
     return false;
 }
-// CRT helper consumes and returns ST0, not a C stack argument.
-// 0x000fce60
-extern "C" void __cdecl _CIasin();
 // Strict bounds, ordered comparisons. Native returns AL, not a WORD or BOOL.
 // 0x000b46e0
 BYTE __cdecl GameIsCameraPointValid(const CVector* point)
@@ -1072,9 +1608,6 @@ float GameVectorLengthSquared4820(const CVector* vector)
     return D3DXVec3LengthSq((const D3DXVECTOR3*)vector);
 }
 
-// VC7 cannot express a free-function __thiscall pointer. These thin native
-// adapters set ECX and keep the backend callee-pop and raw AL return intact.
-
 // 0x000b4850
 void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delta)
 {
@@ -1082,6 +1615,186 @@ void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delt
     out->y = ((matrix->at.y * delta->z + matrix->up.y * delta->y) + matrix->right.y * delta->x) + matrix->position.y;
     out->z = ((matrix->at.z * delta->z + matrix->up.z * delta->y) + matrix->right.z * delta->x) + matrix->position.z;
 }
+
+// Native register/spill boundaries and unordered comparisons are observable.
+// Square-root terms are clamped with the original x87 status tests, then signs
+// are copied from the three antisymmetric differences by the selected CRT.
+// 0x000b48b0
+void GameMatrixComponentsToQuaternion(float m00, float m01, float m02, float m10, float m11, float m12, float m20, float m21, float m22, float* w, float* x, float* y, float* z)
+{
+    float term = m00 + m11 + m22 + 1.0f;
+    if (term < 0.0f)
+        term = 0.0f;
+    float qw = (float)(sqrt(term) * 0.5f);
+    term = m00 + 1.0f - m11 - m22;
+    if (term < 0.0f)
+        term = 0.0f;
+    float qx = (float)(sqrt(term) * 0.5f);
+    term = 1.0f - m00 + m11 - m22;
+    if (term < 0.0f)
+        term = 0.0f;
+    float qy = (float)(sqrt(term) * 0.5f);
+    term = 1.0f - m00 - m11 + m22;
+    if (term < 0.0f)
+        term = 0.0f;
+    float qz = (float)(sqrt(term) * 0.5f);
+    if (qw < 0.0f)
+        qw = 0.0f;
+    if (qx < 0.0f)
+        qx = 0.0f;
+    if (qy < 0.0f)
+        qy = 0.0f;
+    if (qz < 0.0f)
+        qz = 0.0f;
+    float sx = (float)_copysign(qx, (double)(m21 - m12));
+    float sy = (float)_copysign(qy, (double)(m02 - m20));
+    float sz = (float)_copysign(qz, (double)(m10 - m01));
+    *w = qw;
+    *x = sx;
+    *y = sy;
+    *z = sz;
+}
+
+#if defined(MATCHING)
+// 0x000b4a50
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
+                                      float* m22)
+{
+    // clang-format off
+    __asm {
+        fld dword ptr [esp + 4]
+        mov eax, dword ptr [esp + 0x14]
+        fmul dword ptr [esp + 4]
+        mov ecx, dword ptr [esp + 0x24]
+        fld dword ptr [esp + 8]
+        mov edx, dword ptr [esp + 0x34]
+        fmul dword ptr [esp + 8]
+        fld dword ptr [esp + 0xc]
+        fmul dword ptr [esp + 0xc]
+        fld dword ptr [esp + 0x10]
+        fmul dword ptr [esp + 0x10]
+        _emit 0xd9
+        _emit 0xc2 // fld st(2)
+        _emit 0xd8
+        _emit 0xe2 // fsub st(2)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xd8
+        _emit 0xc4 // fadd st(4)
+        fstp dword ptr [eax]
+        _emit 0xd9
+        _emit 0xc1 // fld st(1)
+        mov eax, dword ptr [esp + 0x20]
+        _emit 0xd8
+        _emit 0xe3 // fsub st(3)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xd8
+        _emit 0xc4 // fadd st(4)
+        fstp dword ptr [ecx]
+        _emit 0xd9
+        _emit 0xc9 // fxch st(1)
+        mov ecx, dword ptr [esp + 0x18]
+        _emit 0xd8
+        _emit 0xc2 // fadd st(2)
+        _emit 0xd8
+        _emit 0xe9 // fsubr st(1)
+        _emit 0xd8
+        _emit 0xc3 // fadd st(3)
+        fstp dword ptr [edx]
+        mov edx, dword ptr [esp + 0x2c]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        fld dword ptr [esp + 8]
+        fmul dword ptr [esp + 0xc]
+        fld dword ptr [esp + 4]
+        fmul dword ptr [esp + 0x10]
+        _emit 0xd9
+        _emit 0xc0 // fld st(0)
+        _emit 0xd8
+        _emit 0xc2 // fadd st(2)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [eax]
+        _emit 0xd9
+        _emit 0xc9 // fxch st(1)
+        mov eax, dword ptr [esp + 0x1c]
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [ecx]
+        mov ecx, dword ptr [esp + 0x30]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        fld dword ptr [esp + 8]
+        fmul dword ptr [esp + 0x10]
+        fld dword ptr [esp + 4]
+        fmul dword ptr [esp + 0xc]
+        _emit 0xd9
+        _emit 0xc1 // fld st(1)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [edx]
+        _emit 0xd8
+        _emit 0xc1 // fadd st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [eax]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        fld dword ptr [esp + 0xc]
+        fmul dword ptr [esp + 0x10]
+        fld dword ptr [esp + 4]
+        fmul dword ptr [esp + 8]
+        _emit 0xd9
+        _emit 0xc0 // fld st(0)
+        _emit 0xd8
+        _emit 0xc2 // fadd st(2)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [ecx]
+        _emit 0xd9
+        _emit 0xc9 // fxch st(1)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        mov edx, dword ptr [esp + 0x28]
+        fstp dword ptr [edx]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        ret
+    }
+    // clang-format on
+}
+#else
+// 0x000b4a50
+void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
+                                      float* m22)
+{
+    float ww = w * w, xx = x * x, yy = y * y, zz = z * z;
+    *m00 = ((xx - yy) - zz) + ww;
+    *m11 = ((yy - xx) - zz) + ww;
+    *m22 = (zz - (xx + yy)) + ww;
+    float xy = x * y, wz = w * z;
+    *m10 = 2.0f * (wz + xy);
+    *m01 = 2.0f * (xy - wz);
+    float xz = x * z, wy = w * y;
+    *m20 = 2.0f * (xz - wy);
+    *m02 = 2.0f * (wy + xz);
+    float yz = y * z, wx = w * x;
+    *m21 = 2.0f * (wx + yz);
+    *m12 = 2.0f * (yz - wx);
+}
+#endif
 
 // x squared plus y squared then z squared; cdecl.
 // 0x000b4b20
@@ -1095,6 +1808,154 @@ float GameLengthSquared3D(float x, float y, float z)
 float GameVectorDotProduct(const CVector* first, const CVector* second)
 {
     return D3DXVec3Dot((const D3DXVECTOR3*)first, (const D3DXVECTOR3*)second);
+}
+
+// Inputs are snapshotted before output. Preserve the original near-opposite
+// fallback (-from.z,from.y,from.x), float spills, and final x,y,z,w store order.
+// There is no additional zero-length guard.
+// 0x000b4b60
+__declspec(naked) void GameQuaternionFromVectors(GameQuaternion* out, const CVector* from, const CVector* to)
+{
+    // clang-format off
+    __asm {
+        sub esp,0x18
+        mov eax,dword ptr [esp + 0x20]
+        mov ecx,dword ptr [eax]
+        mov edx,dword ptr [eax + 0x4]
+        mov eax,dword ptr [eax + 0x8]
+        mov dword ptr [esp + 0x20],eax
+        mov eax,dword ptr [esp + 0x24]
+        mov dword ptr [esp + 0x4],ecx
+        mov ecx,dword ptr [eax]
+        mov dword ptr [esp],edx
+        mov edx,dword ptr [eax + 0x4]
+        mov eax,dword ptr [eax + 0x8]
+        mov dword ptr [esp + 0x24],eax
+        fld float ptr [esp + 0x24]
+        mov dword ptr [esp + 0x8],edx
+        fmul float ptr [esp]
+        mov dword ptr [esp + 0xc],ecx
+        fld float ptr [esp + 0x8]
+        fmul float ptr [esp + 0x20]
+        fsubp st(1),st(0)
+        fld float ptr [esp + 0xc]
+        fmul float ptr [esp + 0x20]
+        fld float ptr [esp + 0x24]
+        fmul float ptr [esp + 0x4]
+        fsubp st(1),st(0)
+        fstp float ptr [esp + 0x10]
+        fld float ptr [esp + 0x8]
+        fmul float ptr [esp + 0x4]
+        fld float ptr [esp + 0xc]
+        fmul float ptr [esp]
+        fsubp st(1),st(0)
+        fstp float ptr [esp + 0x14]
+        fld float ptr [esp + 0x24]
+        fmul float ptr [esp + 0x24]
+        fld float ptr [esp + 0x8]
+        fmul float ptr [esp + 0x8]
+        faddp st(1),st(0)
+        fld float ptr [esp + 0xc]
+        fmul float ptr [esp + 0xc]
+        faddp st(1),st(0)
+        fld float ptr [esp + 0x20]
+        fmul float ptr [esp + 0x20]
+        fld float ptr [esp]
+        fmul float ptr [esp]
+        faddp st(1),st(0)
+        fld float ptr [esp + 0x4]
+        fmul float ptr [esp + 0x4]
+        faddp st(1),st(0)
+        fmulp st(1),st(0)
+        fsqrt
+        fld float ptr [esp + 0x24]
+        fmul float ptr [esp + 0x20]
+        fld float ptr [esp + 0x8]
+        fmul float ptr [esp]
+        faddp st(1),st(0)
+        fld float ptr [esp + 0xc]
+        fmul float ptr [esp + 0x4]
+        faddp st(1),st(0)
+        faddp st(1),st(0)
+        fst float ptr [esp + 0x24]
+        fcomp float ptr g_quaternionOppositeThreshold
+        fnstsw ax
+        test ah,0x5
+        jp q_vectors_normalize
+        mov ecx,dword ptr [esp]
+        fstp st(0)
+        fld float ptr [esp + 0x20]
+        mov edx,dword ptr [esp + 0x4]
+        fchs
+        mov dword ptr [esp + 0x10],ecx
+        mov dword ptr [esp + 0x14],edx
+        mov dword ptr [esp + 0x24],0x0
+q_vectors_normalize:
+        fld float ptr [esp + 0x24]
+        mov eax,dword ptr [esp + 0x1c]
+        fmul float ptr [esp + 0x24]
+        fld float ptr [esp + 0x14]
+        fmul float ptr [esp + 0x14]
+        faddp st(1),st(0)
+        fld float ptr [esp + 0x10]
+        fmul float ptr [esp + 0x10]
+        faddp st(1),st(0)
+        fld st(1)
+        fmul st(0),st(2)
+        faddp st(1),st(0)
+        fsqrt
+        fld float ptr g_quaternionMatrixOne
+        fdiv st(0),st(1)
+        fstp float ptr [esp + 0x20]
+        fstp st(0)
+        fld float ptr [esp + 0x20]
+        fmul st(0),st(1)
+        fstp float ptr [eax + 0x4]
+        fstp st(0)
+        fld float ptr [esp + 0x20]
+        fmul float ptr [esp + 0x10]
+        fstp float ptr [eax + 0x8]
+        fld float ptr [esp + 0x20]
+        fmul float ptr [esp + 0x14]
+        fstp float ptr [eax + 0xc]
+        fld float ptr [esp + 0x20]
+        fmul float ptr [esp + 0x24]
+        fstp float ptr [eax]
+        add esp,0x18
+        ret
+    }
+    // clang-format on
+}
+
+// x squared plus y squared plus z squared then w squared.
+// 0x000b4cc0
+__declspec(naked) float GameQuaternionLengthSquared(const GameQuaternion* quaternion)
+{
+    // clang-format off
+    __asm {
+        mov eax, dword ptr [esp + 4]
+        fld dword ptr [eax + 0xc]
+        fld dword ptr [eax + 8]
+        fld dword ptr [eax + 4]
+        fld dword ptr [eax]
+        fld st(1)
+        fmul st(0),st(2)
+        fld st(3)
+        fmul st(0),st(4)
+        faddp st(1),st
+        fld st(4)
+        fmul st(0),st(5)
+        faddp st(1),st
+        fld st(1)
+        fmul st(0),st(2)
+        faddp st(1),st
+        fstp st(4)
+        fstp st(0)
+        fstp st(0)
+        fstp st(0)
+        ret
+    }
+    // clang-format on
 }
 
 // Three sequential component stores; native input/output alias behavior.
@@ -1120,6 +1981,354 @@ void GameRwQuaternionFromMatrix(void* quaternion, const CMatrix* matrix)
         call eax
         pop edx
         pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b4d50
+void GameQuaternionFromMatrix(const CMatrix* matrix, GameQuaternion* out)
+{
+    D3DXQUATERNION quaternion;
+    D3DXQUATERNION* result = &quaternion;
+    // GTA SA virtual addresses: USA 7EB5C0; all other version values use EU 7EB600
+    DWORD target = g_gameVersion == 1 ? 0x7eb5c0 : 0x7eb600;
+    // clang-format off
+    __asm {
+        push matrix
+        push result
+        mov eax, target
+        call eax
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    out->w = quaternion.w;
+    out->x = quaternion.x;
+    out->y = quaternion.y;
+    out->z = quaternion.z;
+}
+
+// Separate identical native adapter; original distinct name is unresolved.
+// 0x000b4da0
+void GameQuaternionFromMatrixComponents4DA0(const CMatrix* matrix, GameQuaternion* out)
+{
+    GameMatrixComponentsToQuaternion(matrix->right.x, matrix->right.y, matrix->right.z, matrix->up.x, matrix->up.y, matrix->up.z, matrix->at.x, matrix->at.y, matrix->at.z, &out->w,
+                                     &out->x, &out->y, &out->z);
+}
+
+// Inputs are passed by value before the conversion publishes w,x,y,z.
+// 0x000b4df0
+void GameQuaternionFromMatrixComponents(const CMatrix* matrix, GameQuaternion* out)
+{
+    GameMatrixComponentsToQuaternion(matrix->right.x, matrix->right.y, matrix->right.z, matrix->up.x, matrix->up.y, matrix->up.z, matrix->at.x, matrix->at.y, matrix->at.z, &out->w,
+                                     &out->x, &out->y, &out->z);
+}
+
+// The original keeps sx, sz, xz and xy in x87 registers but spills other
+// products to float. VC7 C++ reschedules/spills these differently; explicit x87
+// preserves the native rounding boundaries and caller precision control.
+// Flags, padding and translation are untouched; zero input is not special-cased.
+// 0x000b4e40
+__declspec(naked) void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matrix)
+{
+    // clang-format off
+    __asm {
+        // Raw cdecl frame; x,y,z are retained while scale is computed.
+        sub esp,0x30
+        mov eax,dword ptr [esp + 0x34]
+        fld float ptr [eax + 0x4]
+        mov ecx,dword ptr [eax]
+        fld float ptr [eax + 0x8]
+        mov dword ptr [esp + 0x34],ecx
+        fld float ptr [eax + 0xc]
+        fld float ptr [eax + 0xc]
+        fld float ptr [eax + 0x8]
+        fld float ptr [eax + 0x4]
+        fld st(0)
+        fmul st(0),st(1)
+        fld st(2)
+        fmul st(0),st(3)
+        faddp st(1),st(0)
+        fld st(3)
+        fmul st(0),st(4)
+        faddp st(1),st(0)
+        fld float ptr [esp + 0x34]
+        fmul float ptr [esp + 0x34]
+        // scale = float(2 / (((x*x+y*y)+z*z)+w*w)).
+        faddp st(1),st(0)
+        fdivr float ptr g_quaternionMatrixTwo
+        fstp float ptr [esp + 0x34]
+        fstp st(0)
+        fstp st(0)
+        fstp st(0)
+        // sx and sz remain extended; only sy is rounded to float here.
+        fld float ptr [esp + 0x34]
+        fmul st(0),st(3)
+        fld float ptr [esp + 0x34]
+        fmul st(0),st(3)
+        fstp float ptr [esp + 0x1c]
+        fld float ptr [esp + 0x34]
+        fmul st(0),st(2)
+        fld float ptr [eax]
+        mov eax,dword ptr [esp + 0x38]
+        fld st(0)
+        // wx,wy,wz,xx,yy,zz,yz have native float-store boundaries.
+        fmul st(0),st(3)
+        fstp float ptr [esp]
+        fld float ptr [esp + 0x1c]
+        fmul st(0),st(1)
+        fstp float ptr [esp + 0x4]
+        fmul st(0),st(1)
+        fstp float ptr [esp + 0x8]
+        fld st(1)
+        fmul st(0),st(5)
+        fstp float ptr [esp + 0xc]
+        fld float ptr [esp + 0x1c]
+        fmul st(0),st(4)
+        fstp float ptr [esp + 0x10]
+        fld st(0)
+        fmul st(0),st(3)
+        fstp float ptr [esp + 0x14]
+        fmul st(0),st(3)
+        fstp float ptr [esp + 0x24]
+        fmul st(0),st(1)
+        fstp st(2)
+        fstp st(0)
+        fld float ptr [esp + 0x1c]
+        fmul st(0),st(2)
+        fld float ptr [esp + 0x14]
+        fadd float ptr [esp + 0x10]
+        fsubr float ptr g_quaternionMatrixOne
+        // Publish nine basis components in native order; xz and xy stay extended.
+        fstp float ptr [eax]
+        fld float ptr [esp + 0x8]
+        fadd st(0),st(1)
+        fstp float ptr [eax + 0x4]
+        fld st(1)
+        fsub float ptr [esp + 0x4]
+        fstp float ptr [eax + 0x8]
+        fsub float ptr [esp + 0x8]
+        fstp float ptr [eax + 0x10]
+        fld float ptr [esp + 0x14]
+        fadd float ptr [esp + 0xc]
+        fsubr float ptr g_quaternionMatrixOne
+        fstp float ptr [eax + 0x14]
+        fld float ptr [esp]
+        fadd float ptr [esp + 0x24]
+        fstp float ptr [eax + 0x18]
+        fld float ptr [esp + 0x4]
+        fadd st(0),st(1)
+        fstp float ptr [eax + 0x20]
+        fstp st(0)
+        fstp st(0)
+        fld float ptr [esp + 0x24]
+        fsub float ptr [esp]
+        fstp float ptr [eax + 0x24]
+        fld float ptr [esp + 0x10]
+        fadd float ptr [esp + 0xc]
+        fsubr float ptr g_quaternionMatrixOne
+        fstp float ptr [eax + 0x28]
+        add esp,0x30
+        ret
+    }
+    // clang-format on
+}
+
+// Separate identical native adapter, no implicit normalization.
+// 0x000b4f60
+void GameQuaternionToMatrixComponents4F60(const GameQuaternion* quaternion, CMatrix* matrix)
+{
+    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
+                                     &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
+}
+
+// Native forwarding entry shares the cdecl argument frame with the body.
+// 0x000b4fb0
+__declspec(naked) void GameQuaternionToMatrix(const GameQuaternion* quaternion, CMatrix* matrix)
+{
+    // clang-format off
+    __asm { jmp GameQuaternionToMatrixBody }
+    // clang-format on
+}
+
+// Snapshot both inputs in D3DX x,y,z,w order before publishing the result.
+// 0x000b4fc0
+void GameQuaternionSlerp(GameQuaternion* out, const GameQuaternion* from, const GameQuaternion* to, float amount)
+{
+    D3DXQUATERNION first, second, result;
+    first.w = from->w;
+    first.x = from->x;
+    first.y = from->y;
+    first.z = from->z;
+    second.w = to->w;
+    second.x = to->x;
+    second.y = to->y;
+    second.z = to->z;
+    D3DXQuaternionSlerp(&result, &first, &second, amount);
+    out->w = result.w;
+    out->x = result.x;
+    out->y = result.y;
+    out->z = result.z;
+}
+
+// The four input components are passed by value, without normalization.
+// Keep products in x87 registers until the native output stores. Output order
+// is 00,11,22,10,01,20,02,21,12; output pointers may alias.
+// 0x000b5040
+void GameQuaternionNormalize(GameQuaternion* quaternion)
+{
+    D3DXQUATERNION input, output;
+    input.w = quaternion->w;
+    input.x = quaternion->x;
+    input.y = quaternion->y;
+    input.z = quaternion->z;
+    D3DXQuaternionNormalize(&output, &input);
+    quaternion->w = output.w;
+    quaternion->x = output.x;
+    quaternion->y = output.y;
+    quaternion->z = output.z;
+}
+
+// Euler inputs are radians. Native FSIN/FCOS and mixed float/x87 intermediates
+// implement the half-angle rotation; all inputs are consumed before output stores.
+// 0x000b50a0
+__declspec(naked) void GameQuaternionFromEuler(const CVector* angles, GameQuaternion* quaternion)
+{
+    // clang-format off
+    __asm {
+        sub esp,0x10
+        mov eax,dword ptr [esp + 0x14]
+        fld float ptr [eax + 0x8]
+        fmul float ptr g_textDrawHalf
+        fld st(0)
+        fcos
+        fld float ptr [eax + 0x4]
+        fmul float ptr g_textDrawHalf
+        fld st(0)
+        fcos
+        fstp float ptr [esp + 0x4]
+        fld float ptr [eax]
+        mov eax,dword ptr [esp + 0x18]
+        fmul float ptr g_textDrawHalf
+        fld st(0)
+        fcos
+        fstp float ptr [esp]
+        fxch st(3)
+        fsin
+        fstp float ptr [esp + 0x14]
+        fsin
+        fstp float ptr [esp + 0x8]
+        fxch st(1)
+        fsin
+        fxch st(1)
+        fld float ptr [esp + 0x8]
+        fmul st(0),st(2)
+        fstp float ptr [esp + 0xc]
+        fld float ptr [esp]
+        fmul float ptr [esp + 0x4]
+        fmul st(0),st(1)
+        fld float ptr [esp + 0xc]
+        fmul float ptr [esp + 0x14]
+        faddp st(1),st(0)
+        fstp float ptr [eax]
+        fld float ptr [esp + 0x4]
+        fmul st(0),st(2)
+        fmul st(0),st(1)
+        fld float ptr [esp + 0x8]
+        fmul float ptr [esp + 0x14]
+        fmul float ptr [esp]
+        fsubp st(1),st(0)
+        fstp float ptr [eax + 0x4]
+        fxch st(1)
+        fmul float ptr [esp + 0x14]
+        fmul float ptr [esp + 0x4]
+        fld float ptr [esp + 0x8]
+        fmul float ptr [esp]
+        fmul st(0),st(2)
+        faddp st(1),st(0)
+        fstp float ptr [eax + 0x8]
+        fld float ptr [esp + 0x14]
+        fmul float ptr [esp]
+        fmul float ptr [esp + 0x4]
+        fld float ptr [esp + 0xc]
+        fmul st(0),st(2)
+        fsubp st(1),st(0)
+        fstp float ptr [eax + 0xc]
+        fstp st(0)
+        add esp,0x10
+        ret
+    }
+    // clang-format on
+}
+
+// Native FPATAN and CRT asin return radians, without clamping or normalization.
+// Inputs are re-read after each output store; overlapping buffers follow that order.
+// 0x000b5160
+__declspec(naked) void GameQuaternionToEuler(const GameQuaternion* quaternion, CVector* angles)
+{
+    // clang-format off
+    __asm {
+        sub esp,0xc
+        push esi
+        mov esi,dword ptr [esp + 0x14]
+        fld float ptr [esi]
+        push edi
+        fld st(0)
+        mov edi,dword ptr [esp + 0x1c]
+        fmul st(0),st(1)
+        fstp float ptr [esp + 0x10]
+        fstp st(0)
+        fld float ptr [esi + 0x4]
+        fld st(0)
+        fmul st(0),st(1)
+        fstp float ptr [esp + 0x8]
+        fstp st(0)
+        fld float ptr [esi + 0x8]
+        fld st(0)
+        fmul st(0),st(1)
+        fstp float ptr [esp + 0x18]
+        fstp st(0)
+        fld float ptr [esi + 0xc]
+        fld st(0)
+        fmul st(0),st(1)
+        fstp float ptr [esp + 0xc]
+        fstp st(0)
+        fld float ptr [esi + 0x8]
+        fmul float ptr [esi + 0x4]
+        fld float ptr [esi + 0xc]
+        fmul float ptr [esi]
+        faddp st(1),st(0)
+        fadd st(0),st(0)
+        fld float ptr [esp + 0x8]
+        fsub float ptr [esp + 0x18]
+        fsub float ptr [esp + 0xc]
+        fadd float ptr [esp + 0x10]
+        fpatan
+        fstp float ptr [edi]
+        fld float ptr [esi + 0xc]
+        fmul float ptr [esi + 0x4]
+        fld float ptr [esi + 0x8]
+        fmul float ptr [esi]
+        fsubp st(1),st(0)
+        fmul float ptr g_quaternionEulerNegativeTwo
+        call _CIasin
+        fstp float ptr [edi + 0x4]
+        fld float ptr [esi + 0xc]
+        fmul float ptr [esi + 0x8]
+        fld float ptr [esi + 0x4]
+        fmul float ptr [esi]
+        faddp st(1),st(0)
+        fadd st(0),st(0)
+        fld float ptr [esp + 0x18]
+        fadd float ptr [esp + 0x8]
+        fsubr float ptr [esp + 0xc]
+        fadd float ptr [esp + 0x10]
+        fpatan
+        fstp float ptr [edi + 0x8]
+        pop edi
+        pop esi
+        add esp,0xc
+        ret
     }
     // clang-format on
 }
@@ -1252,6 +2461,9 @@ void GameRotateRwMatrixOnAxis(CMatrix* matrix, int axis, float angle)
     // clang-format on
 }
 
+// CRT helper consumes and returns ST0, not a C stack argument.
+// 0x000fce60
+extern "C" void __cdecl _CIasin();
 // GTA SA virtual addresses: USA 7EB7C0; all other version values use 7EB800.
 // 0x000b5320
 void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int combine)
@@ -1384,6 +2596,9 @@ void __cdecl GameScaleRwMatrix(CMatrix* matrix, const CVector* scale)
     // clang-format on
 }
 
+// VC7 cannot express a free-function __thiscall pointer. These thin native
+// adapters set ECX and keep the backend callee-pop and raw AL return intact.
+
 // 0x000b54b0
 float GameHeadingToRadians(float heading)
 {
@@ -1429,6 +2644,125 @@ __declspec(naked) float GameApproximateSqrt(float value)
         ret
     }
     // clang-format on
+}
+
+// 0x000b55e0
+bool Util_IsDecimal(const char* text)
+{
+    while (*text)
+    {
+        if (*text < '0' || *text > '9')
+            return false;
+        ++text;
+    }
+    return true;
+}
+
+// 0x000b5610
+void GameDebugBindRasterResult()
+{
+    void* volatile& result = g_debugRasterResult;
+    // clang-format off
+    __asm {
+        mov eax, 0xc402d8
+        mov ebx, [eax]
+        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
+        push dword ptr [g_entityCollisionScratch + 0x1028]
+        mov edx, 0x7f37c0
+        call edx
+        pop edx
+        mov dword ptr [g_entityCollisionScratch + 0x102c], eax
+    }
+    // clang-format on
+    if (!result)
+        g_pChat->AddDebugMessage(g_debugRasterMissingText);
+    // Native live result reloads: raw GTA globals, including publication of NULL.
+    *(void**)0xb4e690 = result;
+    *(void**)0xb4e68c = result;
+    *(void**)0xb4e47c = result;
+    *(void**)0xb4e3ec = result;
+    *(DWORD*)0x8a7780 = 0x40000000;
+}
+
+// 0x000b5690
+void GameDebugWriteRasterImage(void* raster, const char* filename)
+{
+    // clang-format off
+    __asm {
+        push dword ptr [g_gamePlayerTableUnknown2A9D98]
+        push g_rwImageHeight
+        push dword ptr [g_gamePlayerTableUnknown2A9D98 + 4]
+        mov edx, 0x8026e0
+        call edx
+        mov g_rwImageScratch, eax
+        pop edx
+        pop edx
+        pop edx
+        push g_rwImageScratch
+        mov edx, 0x8027a0
+        call edx
+        pop edx
+        push raster
+        push g_rwImageScratch
+        mov edx, 0x804250
+        call edx
+        pop edx
+        pop edx
+        push filename
+        push g_rwImageScratch
+        mov edx, 0x7ce990
+        call edx
+        pop edx
+        pop edx
+        push g_rwImageScratch
+        mov edx, 0x802740
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b5700
+void GameDebugDumpRasterImages()
+{
+    // clang-format off
+    __asm {
+        mov eax, 0xc402d8
+        mov ebx, [eax]
+        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
+        mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
+        mov eax, [esi + 0x14]
+        mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+        mov eax, [esi + 0x10]
+        mov g_rwImageHeight, eax
+        mov eax, [esi + 0xc]
+        mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+    }
+    // clang-format on
+    if (g_debugRasterSource)
+    {
+        GameDebugWriteRasterImage(g_debugRasterSource, g_debugRasterFirstFilename);
+        g_pChat->AddDebugMessage(g_debugRasterDimensionsFormat, g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
+    }
+    if (g_debugRasterAlternate)
+    {
+        // clang-format off
+        __asm {
+            mov esi, dword ptr [g_entityCollisionScratch + 0x1030]
+            mov eax, [esi + 0x14]
+            mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+            mov eax, [esi + 0x10]
+            mov g_rwImageHeight, eax
+            mov eax, [esi + 0xc]
+            mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+        }
+        // clang-format on
+        if (g_debugRasterAlternate)
+        {
+            GameDebugWriteRasterImage(g_debugRasterAlternate, g_debugRasterSecondFilename);
+            g_pChat->AddDebugMessage(g_debugRasterDimensionsFormat, g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
+        }
+    }
 }
 
 // Allocate only when both raster slots are null. A partial success is retained.
@@ -1599,6 +2933,59 @@ unsigned long FontParseWideColorTag(const wchar_t* text)
     return 0xffffffff;
 }
 
+// 0x000b5c00
+void ChatStripColorTags(char* text)
+{
+    while (*text)
+    {
+        if (ChatParseColorTag(text) != 0xffffffff)
+            strcpy(text, text + 8);
+        else
+            ++text;
+    }
+    *text = 0;
+}
+
+// 0x000b5c40
+int ChatPrepareMessage(char* text, int maximumLength)
+{
+    char buffer[2049];
+    memset(buffer, 0, sizeof(buffer));
+    if (text && strlen(text) < 400 && strstr(text, "~k~"))
+    {
+        strcpy(buffer, text);
+        // clang-format off
+        // GTA SA's key-token expansion routine, outside samp.dll.
+        // Native GTA bridge preserves the target's register/stack convention.
+        __asm lea edx, buffer
+        __asm push edx
+        __asm mov edx, 0x69e160
+        __asm call edx
+        __asm pop edx
+            // clang-format on
+            if ((int)strlen(buffer) <= maximumLength)
+        {
+            strcpy(text, buffer);
+            return (int)strlen(buffer);
+        }
+    }
+    return 0;
+}
+
+// GTA SA virtual address: 0x00745C70; no additional validation is native.
+// 0x000b5d10
+void GameSetVideoMode(DWORD mode)
+{
+    // clang-format off
+    __asm {
+        mov eax, 0x745c70
+        push mode
+        call eax
+        pop edx
+    }
+    // clang-format on
+}
+
 // 0x000b5d20
 int GameGetVehicleSubtype(void* vehicle)
 {
@@ -1670,6 +3057,64 @@ void __stdcall GameRwRenderObject(void* object)
         GameRwRenderClump(object);
 }
 
+// 0x000b5ea0
+__declspec(naked) float __cdecl GameGetModelCollisionRadius(int model)
+{
+    // clang-format off
+    __asm {
+        sub esp,0x8
+        push esi
+        mov esi,dword ptr [esp + 0x10]
+        push esi
+        call GameGetModelInfo
+        test eax,eax
+        jz branch_100b5ed7
+        push esi
+        call GameGetModelInfo
+        mov dword ptr [esp + 0x8],eax
+        mov dword ptr [esp + 0x4],0x0
+        mov eax,dword ptr [esp + 0x8]
+        mov edx,dword ptr [eax + 0x14]
+        mov dword ptr [esp + 0x4],edx
+        mov eax,dword ptr [esp + 0x4]
+        test eax,eax
+        jnz branch_100b5ee2
+    branch_100b5ed7:
+        fld float ptr g_objectScaleLowerBound
+        pop esi
+        add esp,0x8
+        ret
+    branch_100b5ee2:
+        fld float ptr [eax + 0x24]
+        pop esi
+        add esp,0x8
+        ret
+    }
+    // clang-format on
+}
+
+// Native exposes only AL; no meaning is assigned to individual flag bits.
+// 0x000b5fe0
+BYTE __stdcall GameGetModelFlagsByte(int model)
+{
+    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    BYTE flags = 0;
+    if (info)
+        flags = info[0x12];
+    return flags;
+}
+
+// Native exposes AX; this reads the full overlapping two-byte field.
+// 0x000b6000
+WORD __stdcall GameGetModelFlagsWord(int model)
+{
+    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    WORD flags = 0;
+    if (info)
+        flags = *(WORD*)(info + 0x12);
+    return flags;
+}
+
 // GTA SA virtual address: 0x0073FB10.
 // 0x000b6020
 __declspec(naked) bool __stdcall GameWeaponFireInstantHit(void* weapon, void* shooter, const CVector* origin, const CVector* muzzle, void* victim, const CVector* target,
@@ -1715,6 +3160,282 @@ __declspec(naked) bool __stdcall GameWeaponFireSniper(void* weapon, void* shoote
     }
     // clang-format on
 }
+
+// 0x000b6070
+__declspec(naked) bool __stdcall GameEntityCollisionQueryDirect(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
+{
+    // clang-format off
+    __asm {
+        mov eax,dword ptr [esp + 0xc]
+        mov ecx,dword ptr [esp + 0x8]
+        mov edx,dword ptr [esp + 0x4]
+        push eax
+        push ecx
+        push edx
+        call dword ptr g_entityCollisionBackend
+        add esp,0xc
+        ret 0xc
+    }
+    // clang-format on
+}
+
+// 0x000b6090
+__declspec(naked) bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
+{
+    // clang-format off
+    __asm {
+        mov eax,g_entityCollisionContextSlot
+        mov ecx,dword ptr [eax]
+        mov edx,dword ptr [esp + 0xc]
+        mov dword ptr g_entityCollisionSavedContext,ecx
+        mov ecx,dword ptr [esp + 0x4]
+        mov dword ptr [eax],offset g_entityCollisionScratch
+        mov eax,dword ptr [esp + 0x8]
+        push edx
+        push eax
+        push ecx
+        call dword ptr g_entityCollisionBackend
+        mov edx,dword ptr g_entityCollisionSavedContext
+        mov g_entityCollisionResult,al
+        mov eax,g_entityCollisionContextSlot
+        mov dword ptr [eax],edx
+        mov al,g_entityCollisionResult
+        add esp,0xc
+        ret 0xc
+    }
+    // clang-format on
+}
+
+// GTA SA virtual address: 0x00411E70; exactly two cdecl arguments.
+// 0x000b60e0
+BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollisionSphere* second)
+{
+    BOOL result = 0;
+    // clang-format off
+    __asm {
+        push second
+        push first
+        mov edx, 0x411e70
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+#if defined(MATCHING)
+#ifndef STUB_real_3f000000
+#define STUB_real_3f000000
+static const DWORD real_3f000000 = 0x3f000000;
+#endif
+#ifndef STUB_real_3f800000
+#define STUB_real_3f800000
+static const DWORD real_3f800000 = 0x3f800000;
+#endif
+#ifndef STUB_real_3fc00000
+#define STUB_real_3fc00000
+static const DWORD real_3fc00000 = 0x3fc00000;
+#endif
+// 0x000b6110
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* end, void* backend, const CVector* centre, float scale, BYTE cameraCheck)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        sub esp, 0x4c
+        mov eax, dword ptr [ebp + 0x10]
+        test eax, eax
+        push esi
+        push edi
+        je Lb6252
+        mov ecx, dword ptr [eax + 0x14]
+        test ecx, ecx
+        je Lb6252
+        movsx eax, word ptr [eax + 0x22]
+        xor edx, edx
+        mov dword ptr [ebp - 0x4c], edx
+        mov dword ptr [ebp - 0x48], edx
+        mov dword ptr [ebp - 0x44], edx
+        mov dword ptr [ebp - 0x40], edx
+        mov dword ptr [ebp - 0x3c], edx
+        mov dword ptr [ebp - 0x38], edx
+        lea ecx, [ebp - 0x4c]
+        mov dword ptr [ebp - 0x34], edx
+        push eax
+        mov dword ptr [ebp - 8], ecx
+        mov dword ptr [ebp - 0x30], edx
+        call GameGetModelInfo
+        mov dword ptr [ebp - 4], eax
+        mov dword ptr [ebp + 0x10], 0
+        mov eax, dword ptr [ebp - 4]
+        mov edx, dword ptr [eax + 0x14]
+        mov dword ptr [ebp + 0x10], edx
+        mov edi, dword ptr [ebp + 0x10]
+        test edi, edi
+        je Lb6252
+        mov al, byte ptr [ebp + 0x1c]
+        test al, al
+        mov esi, dword ptr [ebp + 0x14]
+        je Lb61ab
+        mov ecx, dword ptr [esi + 4]
+        mov eax, dword ptr [esi]
+        mov edx, dword ptr [esi + 8]
+        mov dword ptr [ebp - 0x14], ecx
+        mov dword ptr [ebp - 0x18], eax
+        mov eax, dword ptr [edi + 0x24]
+        lea ecx, [ebp - 0x18]
+        push ecx
+        mov dword ptr [ebp - 0x10], edx
+        mov dword ptr [ebp - 0xc], eax
+        call GameCameraSphereQuery
+        add esp, 4
+        test eax, eax
+        je Lb6252
+    Lb61ab:
+        mov eax, dword ptr [ebp + 8]
+        fld dword ptr [eax]
+        mov dword ptr [ebp - 0x2c], 0
+        fsub dword ptr [esi]
+        mov dword ptr [ebp - 0x28], 0
+        mov dword ptr [ebp - 0x24], 0
+        lea edx, [ebp - 0x2c]
+        fstp dword ptr [ebp - 0x4c]
+        mov dword ptr [ebp + 0x1c], edx
+        fld dword ptr [eax + 4]
+        fsub dword ptr [esi + 4]
+        fstp dword ptr [ebp - 0x48]
+        fld dword ptr [eax + 8]
+        mov eax, dword ptr [ebp + 0xc]
+        fsub dword ptr [esi + 8]
+        fstp dword ptr [ebp - 0x44]
+        fld dword ptr [eax]
+        fsub dword ptr [esi]
+        fstp dword ptr [ebp - 0x3c]
+        fld dword ptr [eax + 4]
+        fsub dword ptr [esi + 4]
+        fstp dword ptr [ebp - 0x38]
+        fld dword ptr [eax + 8]
+        fsub dword ptr [esi + 8]
+        fstp dword ptr [ebp - 0x34]
+        fld dword ptr [edi + 0x24]
+        fcom dword ptr [real_3f000000]
+        fnstsw ax
+        test ah, 5
+        jp Lb6218
+        fstp st(0)
+        fld dword ptr [real_3f000000]
+        jmp Lb6225
+    Lb6218:
+        fcom dword ptr [real_3f800000]
+        fnstsw ax
+        test ah, 5
+        jp Lb622b
+    Lb6225:
+        fmul dword ptr [real_3fc00000]
+    Lb622b:
+        fmul dword ptr [ebp + 0x18]
+        fstp dword ptr [ebp - 0x20]
+        push dword ptr [ebp + 0x1c]
+        push dword ptr [ebp - 8]
+        mov edx, 0x417470
+        call edx
+        pop edx
+        pop edx
+        mov byte ptr [g_gameLineSphereResult], al
+        mov al, byte ptr [g_gameLineSphereResult]
+        pop edi
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret 0x18
+    Lb6252:
+        pop edi
+        xor al, al
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret 0x18
+    }
+    // clang-format on
+}
+#else
+// 0x000b6110
+BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* end, void* backend, const CVector* centre, float scale, BYTE cameraCheck)
+{
+    struct Sphere
+    {
+        CVector centre;
+        float radius;
+    };
+    struct ColSphere
+    {
+        CVector centre;
+        float radius;
+        BYTE surface, piece, lighting, light;
+    };
+    if (!backend || !*(void**)((BYTE*)backend + 0x14))
+        return false;
+    float line[8];
+    float* pLine = line;
+    memset(line, 0, sizeof(line));
+    void* modelInfo = GameGetModelInfo(*(short*)((BYTE*)backend + 0x22));
+    BYTE* collision = 0;
+    // clang-format off
+    __asm
+    {
+        mov eax, modelInfo
+        mov edx, [eax+0x14]
+        mov collision, edx
+    }
+    // clang-format on
+    if (!collision)
+        return false;
+    ColSphere sphere;
+    Sphere cameraSphere;
+    if (cameraCheck)
+    {
+        cameraSphere.centre.x = centre->x;
+        cameraSphere.centre.y = centre->y;
+        cameraSphere.centre.z = centre->z;
+        cameraSphere.radius = *(float*)(collision + 0x24);
+        if (!GameCameraSphereQuery(&cameraSphere))
+            return false;
+    }
+    line[0] = origin->x - centre->x;
+    sphere.centre.x = 0;
+    sphere.centre.y = 0;
+    sphere.centre.z = 0;
+    ColSphere* pSphere = &sphere;
+    line[1] = origin->y - centre->y;
+    line[2] = origin->z - centre->z;
+    line[4] = end->x - centre->x;
+    line[5] = end->y - centre->y;
+    line[6] = end->z - centre->z;
+    float radius = *(float*)(collision + 0x24);
+    if (radius < 0.5f)
+        radius = 0.5f;
+    if (radius < 1.0f)
+        radius *= 1.5f;
+    sphere.radius = radius * scale;
+    // clang-format off
+    __asm
+    {
+        push pSphere
+        push pLine
+        mov edx, 0x417470
+        call edx
+        pop edx
+        pop edx
+        mov g_gameLineSphereResult, al
+    }
+    // clang-format on
+    return g_gameLineSphereResult;
+}
+#endif
 
 // Raw GTA backend, sequential position publication and live matrix reloads.
 // 0x000b6260
@@ -2035,6 +3756,68 @@ BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
         }
     }
     return FALSE;
+}
+
+// Half cross-product and half(1+dot), then normalization; no opposite fallback.
+// 0x000b6530
+__declspec(naked) void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, const CVector* to)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0xc
+        mov ecx, dword ptr [esp + 0x18]
+        mov eax, dword ptr [esp + 0x14]
+        fld dword ptr [ecx + 8]
+        fmul dword ptr [eax + 4]
+        fld dword ptr [ecx + 4]
+        fmul dword ptr [eax + 8]
+        fsubp st(1),st
+        fld dword ptr [ecx]
+        fmul dword ptr [eax + 8]
+        fld dword ptr [ecx + 8]
+        fmul dword ptr [eax]
+        fsubp st(1),st
+        fld dword ptr [ecx + 4]
+        fmul dword ptr [eax]
+        fld dword ptr [ecx]
+        fmul dword ptr [eax + 4]
+        fsubp st(1),st
+        fstp dword ptr [esp + 8]
+        fld dword ptr [eax]
+        fmul dword ptr [ecx]
+        fld dword ptr [ecx + 8]
+        fmul dword ptr [eax + 8]
+        faddp st(1),st
+        fld dword ptr [ecx + 4]
+        fmul dword ptr [eax + 4]
+        mov eax, dword ptr [esp + 0x10]
+        push eax
+        faddp st(1),st
+        fstp dword ptr [esp + 0x18]
+        fxch st(1)
+        fmul g_textDrawHalf
+        fstp dword ptr [eax + 4]
+        fmul g_textDrawHalf
+        fstp dword ptr [eax + 8]
+        fld dword ptr [esp + 0xc]
+        fmul g_textDrawHalf
+        fstp dword ptr [eax + 0xc]
+        fld dword ptr [esp + 0x18]
+        fadd g_quaternionMatrixOne
+        fmul g_textDrawHalf
+        fstp dword ptr [eax]
+        call GameQuaternionNormalize
+        add esp, 0x10
+        ret
+    }
+    // clang-format on
+}
+
+// 0x000b65c0
+void GameQuaternionToMatrixComponents(const GameQuaternion* quaternion, CMatrix* matrix)
+{
+    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
+                                     &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
 }
 
 // 0x000c5110
