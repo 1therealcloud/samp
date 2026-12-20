@@ -226,6 +226,11 @@ def main():
             o = f'{rs + where[k]:#08x}' if k in where else 'none'
             print(f'first piece off its address: {ps[k][0]:#08x} (original {o}) {ps[k][4]} {ps[k][3][:70]}')
             break
+    for k in range(len(ps)):
+        if k not in home and k in where:
+            print(f'first matched piece off its address: {ps[k][0]:#08x} (original {rs + where[k]:#08x}) '
+                  f'{ps[k][4]} {ps[k][3][:70]}')
+            break
     if a.v:
         miss = sorted(((len(p[1]), p[4], p[3]) for k, p in enumerate(ps) if k not in where), reverse=True)
         for n, tok, sym in miss[:40]:

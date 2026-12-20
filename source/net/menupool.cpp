@@ -27,6 +27,21 @@ CMenuPool::CMenuPool()
     currentMenu = 128;
 }
 
+// 0x00007eb0
+CMenuPool::~CMenuPool()
+{
+    if (currentMenu != 128)
+        menus[currentMenu]->Hide();
+    for (BYTE i = 0; i < 128; ++i)
+        if (menus[i])
+        {
+            delete menus[i];
+            menus[i] = 0;
+        }
+}
+
+STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE == 8);
+
 // 0x00007b90
 CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
 {
@@ -78,19 +93,6 @@ void CMenuPool::Hide(BYTE id)
     currentMenu = 128;
 }
 
-// 0x00007eb0
-CMenuPool::~CMenuPool()
-{
-    if (currentMenu != 128)
-        menus[currentMenu]->Hide();
-    for (BYTE i = 0; i < 128; ++i)
-        if (menus[i])
-        {
-            delete menus[i];
-            menus[i] = 0;
-        }
-}
-
 // 0x00007d50
 char* CMenuPool::GetTextPointer(const char* suffix)
 {
@@ -116,7 +118,6 @@ char* CMenuPool::GetTextPointer(const char* suffix)
     return 0;
 }
 
-STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE == 8);
 // 0x00007ef0
 void CMenuPool::Process()
 {
