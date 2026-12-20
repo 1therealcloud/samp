@@ -43,9 +43,6 @@ extern float g_aimLocalSkills[11];
 extern float g_aimPlayerSkills[210][11];
 namespace AimStuff
 {
-// 0x00002d20
-void __stdcall GetCameraExtZoomAndAspectRatio(float* zoom, float* aspect);
-
 // 0x0009c240
 void __stdcall UpdateCamera();
 // 0x0009c260
@@ -56,6 +53,13 @@ void __stdcall SetPlayerCamera(BYTE player, float zoom, float aspect);
 float __stdcall GetAspectRatio();
 // 0x0009c2b0
 float __stdcall GetCameraExtZoom();
+// 0x00002d20
+inline void __stdcall GetCameraExtZoomAndAspectRatio(float* zoom, float* aspect)
+{
+    *zoom = GetCameraExtZoom();
+    *aspect = GetAspectRatio();
+}
+
 // 0x0009c2d0
 void __stdcall ApplyPlayerCamera(BYTE player);
 // 0x0009c310

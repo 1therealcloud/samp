@@ -246,13 +246,6 @@ void __stdcall AimStuff::ApplyPlayerSkills(int player)
     g_aimInternalStats[79] = g_aimPlayerSkills[player][10];
 }
 
-// 0x00002d20
-void __stdcall AimStuff::GetCameraExtZoomAndAspectRatio(float* zoom, float* aspect)
-{
-    *zoom = GetCameraExtZoom();
-    *aspect = GetAspectRatio();
-}
-
 // 0x0009c4f0
 void GameAimLookAtPartial(CameraAim* aim, float x, float y, float z)
 {

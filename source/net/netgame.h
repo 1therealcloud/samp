@@ -110,6 +110,11 @@ public:
     // 0x0000e3f0
     void SetLanMode(DWORD value);
 
+    // 0x00002e40 (out-of-line copy, called from the naked hooks)
+    CObjectPool* GetObjectPool()
+    {
+        return pools->objects;
+    }
     // 0x00002e50
     CActorPool* GetActorPool()
     {
@@ -229,11 +234,6 @@ public:
     CMenuPool* GetMenuPool()
     {
         return pools->menus;
-    }
-    // 0x00002e40 (out-of-line copy, called from the naked hooks)
-    CObjectPool* GetObjectPool()
-    {
-        return pools->objects;
     }
     // Native coordinator allocation extent. Both strings have an extra byte;
     // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.

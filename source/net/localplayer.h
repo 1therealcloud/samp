@@ -216,12 +216,21 @@ public:
     }
     // Raw DWORD flag used while the local ped is removed for RC driving.
     // 0x0009e940
-    DWORD GetRCModeState();
+    DWORD GetRCModeState()
+    {
+        return m_state.rcMode;
+    }
     // Returns the raw DWORD, without bool normalization.
     // 0x00008170
-    DWORD GetActiveState();
+    DWORD GetActiveState()
+    {
+        return m_state.active;
+    }
     // 0x0000e2a0
-    CEntity* GetSurfingEntity();
+    CEntity* GetSurfingEntity()
+    {
+        return m_state.surfingEntity;
+    }
     // Clears only the entity and mode, retaining lock and offset state.
     // 0x00017760
     void ClearSurfingEntityAndMode()
@@ -235,17 +244,28 @@ public:
         m_state.team = team;
     }
     // 0x000a21d0
-    BYTE GetTeam();
+    BYTE GetTeam()
+    {
+        return m_state.team;
+    }
     // 0x00004230
     BYTE GetAimTargetOffset(WORD* id, CVector* offset);
 
+    // 0x00002da0
+    CPed* GetPed()
+    {
+        return m_state.ped;
+    }
     // 0x00002db0
     DWORD GetSpawnPermission()
     {
         return m_state.spawnPermission;
     }
     // 0x000135c0
-    DWORD IsSpectating();
+    DWORD IsSpectating()
+    {
+        return m_state.spectating;
+    }
 
     union
     {
@@ -309,7 +329,11 @@ public:
     // 0x00006c10
     bool ProcessUnoccupiedSync(WORD id, CVehicle* vehicle);
     // 0x0000e2b0
-    void ClearSurfingState();
+    void ClearSurfingState()
+    {
+        m_state.surfingMode = 0;
+        SetSurfingEntity(0, 0);
+    }
     // 0x00003fb0
     void PrepareForClassSelection_Outcome(BOOL outcome);
     // Copies the raw50-byte spawn record forward and marks it available.
@@ -358,11 +382,6 @@ public:
     // May transform data->offset in place for an unclassified backend target.
     // 0x000069d0
     void SendBullet(PedBulletData* data);
-    // 0x00002da0
-    CPed* GetPed()
-    {
-        return m_state.ped;
-    }
     // Damage amount is a native float; take/give apply scaling before serialization.
     // 0x00005920
     void EnterVehicle(WORD vehicle, BOOL passenger);
