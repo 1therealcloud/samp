@@ -187,6 +187,7 @@ public:
     HRESULT DrawRect( RECT* pRect, D3DCOLOR color );
     HRESULT DrawPolyLine( POINT* apPoints, UINT nNumPoints, D3DCOLOR color );
     HRESULT DrawSprite( CDXUTElement* pElement, RECT* prcDest );
+    HRESULT CalcTextRect( LPCSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount = -1 );
     HRESULT CalcTextRect( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount = -1 );
     HRESULT DrawTextW( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow = false, int nCount = -1 );
     // 0x0008cae0
@@ -710,8 +711,8 @@ public:
     CDXUTListBox( CDXUTDialog *pDialog = NULL );
     virtual ~CDXUTListBox();
 
-    virtual HRESULT OnInit();
-    virtual bool    CanHaveFocus();
+    virtual HRESULT OnInit() { return m_pDialog->InitControl( &m_ScrollBar ); }
+    virtual bool    CanHaveFocus() { return (m_bVisible && m_bEnabled); }
     virtual bool    HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam );
     virtual bool    HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam );
 
