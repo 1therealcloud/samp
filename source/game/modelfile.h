@@ -123,6 +123,11 @@ struct CModelFileStream
     {
         return Write(&value, 4);
     }
+    // 0x000b95a0
+    DWORD GetPosition()
+    {
+        return position;
+    }
     // 0x000bc460
     DWORD WriteWord(WORD value)
     {
@@ -690,6 +695,10 @@ public:
     // 0x000b9a00
     void MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
 };
+typedef CModelArray<ModelCollisionBox*> CModelCollisionBoxArray;
+typedef CModelArray<ModelCollisionSphere*> CModelCollisionSphereArray;
+STATIC_ASSERT(sizeof(CModelCollisionBoxArray) == 8);
+STATIC_ASSERT(sizeof(CModelCollisionSphereArray) == 8);
 typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
 struct CModelCollisionNode
 {
@@ -715,34 +724,15 @@ struct CModelCollisionNode
     // 0x000babf0
     void Split(CModelCollisionFile* file);
 };
+#if defined(MATCHING)
+// the original deletes a node here, which puts ??_GCModelCollisionNode at the head
+inline void ModelDeleteCollisionNode(CModelCollisionNode* node)
+{
+    delete node;
+}
+#endif
 // Native tail adapters establish boxes at78 and spheres at80. Original template
 // identifiers and owning lifecycle remain unestablished; both arrays hold pointers.
-struct CModelCollisionBoxArray
-{
-    void** items;
-    DWORD count;
-    // 0x000b9a40
-    void* Get(DWORD index);
-    // 0x000b9a60
-    DWORD GetCount();
-    // 0x000b9b70
-    bool Resize(DWORD size);
-    // 0x000ba040
-    DWORD Insert(void* value);
-};
-struct CModelCollisionSphereArray
-{
-    void** items;
-    DWORD count;
-    // 0x000b9a70
-    void* Get(DWORD index);
-    // 0x000b9a90
-    DWORD GetCount();
-    // 0x000b9be0
-    bool Resize(DWORD size);
-    // 0x000ba0a0
-    DWORD Insert(void* value);
-};
 #pragma pack(pop)
 
 STATIC_ASSERT(sizeof(ModelCollisionVertex) == 6);
@@ -755,8 +745,6 @@ STATIC_ASSERT(sizeof(ModelCollisionTriangleVector) == 16);
 STATIC_ASSERT(sizeof(CModelCollisionNode) == 0x34);
 STATIC_ASSERT(offsetof(CModelCollisionNode, left) == 0x1c);
 STATIC_ASSERT(offsetof(CModelCollisionNode, triangles) == 0x24);
-STATIC_ASSERT(sizeof(CModelCollisionBoxArray) == 8);
-STATIC_ASSERT(sizeof(CModelCollisionSphereArray) == 8);
 // 0x0011f8d8
 extern const float g_modelCollisionVertexScale;
 // 0x0011f8dc

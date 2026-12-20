@@ -140,94 +140,6 @@ void CModelCollisionFile::MaxVertex(ModelCollisionVertex* target, const ModelCol
         target->values[2] = value->values[2];
 }
 
-// 0x000b9a40
-void* CModelCollisionBoxArray::Get(DWORD index)
-{
-    if (index >= count)
-        return 0;
-    return items[index];
-}
-
-// 0x000b9a60
-DWORD CModelCollisionBoxArray::GetCount()
-{
-    return count;
-}
-
-// 0x000b9a70
-void* CModelCollisionSphereArray::Get(DWORD index)
-{
-    if (index >= count)
-        return 0;
-    return items[index];
-}
-
-// 0x000b9a90
-DWORD CModelCollisionSphereArray::GetCount()
-{
-    return count;
-}
-
-// 0x000b9b70
-bool CModelCollisionBoxArray::Resize(DWORD size)
-{
-    if (!size)
-    {
-        if (items)
-        {
-            free(items);
-            items = 0;
-        }
-        count = 0;
-        return true;
-    }
-    void** resized = (void**)realloc(items, size * 4);
-    if (!resized)
-        return false;
-    items = resized;
-    DWORD i = count;
-    if (i < size)
-    {
-        do
-        {
-            items[i] = 0;
-        }
-        while (++i != size);
-    }
-    count = size;
-    return true;
-}
-
-// 0x000b9be0
-bool CModelCollisionSphereArray::Resize(DWORD size)
-{
-    if (!size)
-    {
-        if (items)
-        {
-            free(items);
-            items = 0;
-        }
-        count = 0;
-        return true;
-    }
-    void** resized = (void**)realloc(items, size * 4);
-    if (!resized)
-        return false;
-    items = resized;
-    DWORD i = count;
-    if (i < size)
-    {
-        do
-        {
-            items[i] = 0;
-        }
-        while (++i != size);
-    }
-    count = size;
-    return true;
-}
-
 // 0x000b9d10
 void CModelCollisionNode::CountLeaves(DWORD* count)
 {
@@ -248,53 +160,53 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     strncpy((char*)nativeState + 8, modelName, 20);
     SetInitialHeaderSize();
     output.Write(nativeState, 0x78);
-    CModelArray<void*>* spheres = (CModelArray<void*>*)(nativeState + 0x80);
-    CModelArray<void*>* boxes = (CModelArray<void*>*)(nativeState + 0x78);
+    CModelCollisionSphereArray* spheres = (CModelCollisionSphereArray*)(nativeState + 0x80);
+    CModelCollisionBoxArray* boxes = (CModelCollisionBoxArray*)(nativeState + 0x78);
     DWORD total = spheres->GetCount();
     if (total)
     {
-        DWORD offset = output.position - 4;
+        DWORD offset = output.GetPosition() - 4;
         *(WORD*)(nativeState + 0x48) = (WORD)total;
         for (DWORD i = 0; i != total; ++i)
             if (spheres->Get(i))
                 output.Write(spheres->Get(i), 20);
-        *(DWORD*)(nativeState + 4) += output.position - offset - 4;
+        *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x54) = offset;
     }
     total = boxes->GetCount();
     if (total)
     {
-        DWORD offset = output.position - 4;
+        DWORD offset = output.GetPosition() - 4;
         *(WORD*)(nativeState + 0x4a) = (WORD)total;
         for (DWORD i = 0; i != total; ++i)
             if (boxes->Get(i))
                 output.Write(boxes->Get(i), 28);
-        *(DWORD*)(nativeState + 4) += output.position - offset - 4;
+        *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x58) = offset;
     }
     if (*(DWORD*)(nativeState + 0x9c))
     {
-        DWORD offset = output.position;
+        DWORD offset = output.GetPosition();
         *(DWORD*)(nativeState + 0x50) |= 8;
         output.Write(*(void**)(nativeState + 0x98), *(DWORD*)(nativeState + 0x9c) * 28);
-        *(DWORD*)(nativeState + 4) += output.position - offset;
+        *(DWORD*)(nativeState + 4) += output.GetPosition() - offset;
         output.WriteDword(*(DWORD*)(nativeState + 0x9c));
         *(DWORD*)(nativeState + 4) += 4;
     }
     if (*(DWORD*)(nativeState + 0x8c))
     {
-        DWORD offset = output.position - 4;
+        DWORD offset = output.GetPosition() - 4;
         DWORD count = *(DWORD*)(nativeState + 0x8c);
         *(WORD*)(nativeState + 0x4c) = (WORD)count;
         output.Write(*(void**)(nativeState + 0x88), count * 8);
-        *(DWORD*)(nativeState + 4) += output.position - offset - 4;
+        *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x64) = offset;
     }
     if (*(DWORD*)(nativeState + 0x94))
     {
-        DWORD offset = output.position - 4;
+        DWORD offset = output.GetPosition() - 4;
         output.Write(*(void**)(nativeState + 0x90), *(DWORD*)(nativeState + 0x94) * 6);
-        *(DWORD*)(nativeState + 4) += output.position - offset - 4;
+        *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x60) = offset;
     }
     output.position = 0;
@@ -302,66 +214,6 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     output.Write(nativeState, 0x78);
     output.SaveFile(filename);
     return 1;
-}
-
-// 0x000ba040
-DWORD CModelCollisionBoxArray::Insert(void* value)
-{
-    DWORD previous = count, index = 0;
-    if (previous)
-    {
-        void** entries = items;
-        void** slot = entries;
-        do
-        {
-            if (!*slot)
-            {
-                if ((LONG)index >= 0)
-                {
-                    entries[index] = value;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
-        }
-        while (index != previous);
-    }
-    if (!Resize(previous + 1))
-        return 0xffffffff;
-    items[previous] = value;
-    return previous;
-}
-
-// 0x000ba0a0
-DWORD CModelCollisionSphereArray::Insert(void* value)
-{
-    DWORD previous = count, index = 0;
-    if (previous)
-    {
-        void** entries = items;
-        void** slot = entries;
-        do
-        {
-            if (!*slot)
-            {
-                if ((LONG)index >= 0)
-                {
-                    entries[index] = value;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
-        }
-        while (index != previous);
-    }
-    if (!Resize(previous + 1))
-        return 0xffffffff;
-    items[previous] = value;
-    return previous;
 }
 
 // 0x000ba190
