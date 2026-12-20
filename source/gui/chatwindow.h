@@ -19,7 +19,10 @@ class CChat
 {
 public:
     // 0x00068e00
-    LONG GetChatWindowBottom();
+    LONG GetChatWindowBottom()
+    {
+        return m_nWindowBottom;
+    }
     // Stores the raw timestamp byte and always requests redraw.
     // 0x00067f20
     void SetTimestamps(BYTE enabled)

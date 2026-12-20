@@ -58,10 +58,16 @@ public:
     }
     // GTA SA VA: 0x00859524; returns the raw HUD vertical scale in ST0.
     // 0x000b26d0
-    float GetHudVertScale();
+    float GetHudVertScale()
+    {
+        return *(const float*)0x859524;
+    }
     // GTA SA VA: 0x00859520; returns the raw HUD horizontal scale in ST0.
     // 0x000b26e0
-    float GetHudHorizScale();
+    float GetHudHorizScale()
+    {
+        return *(const float*)0x859520;
+    }
     // 0x00060d20
     int GetCursorMode()
     {

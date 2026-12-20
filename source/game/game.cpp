@@ -1853,18 +1853,6 @@ void CGame::SetRacingCheckpoint(BYTE type, const CVector* position, const CVecto
     CreateRacingCheckpoint();
 }
 
-// 0x000b26d0
-float CGame::GetHudVertScale()
-{
-    return *(const float*)0x859524;
-}
-
-// 0x000b26e0
-float CGame::GetHudHorizScale()
-{
-    return *(const float*)0x859520;
-}
-
 // Eight bytes are read by the native getter; the wrapper also permits8 chars
 // plus the terminating NUL. Longer native-helper overflow adjacency is unproven.
 

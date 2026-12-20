@@ -230,8 +230,8 @@ void CTextDraw::SetText(const char* text)
 void CTextDraw::Native0B2C90()
 {
     // GTA SA virtual address: 640x448 scale 0x00859520
-    float scaleX = g_pGame->GetScreenWidth() * *(float*)0x859520;
-    float scaleY = g_pGame->GetScreenHeight() * *(float*)0x859524;
+    float scaleX = g_pGame->GetScreenWidth() * g_pGame->GetHudHorizScale();
+    float scaleY = g_pGame->GetScreenHeight() * g_pGame->GetHudVertScale();
     TextDrawRect rect;
     float x = data.format.x;
     float y = data.format.y;
@@ -267,8 +267,8 @@ void CTextDraw::Native0B2DA0()
     // GTA SA virtual address: 640x448 scale 0x00859520
     int screenW = g_pGame->GetScreenWidth();
     int screenH = g_pGame->GetScreenHeight();
-    float hudY = *(float*)0x859524;
-    float hudX = *(float*)0x859520;
+    float hudY = g_pGame->GetHudVertScale();
+    float hudX = g_pGame->GetHudHorizScale();
     Font_SetScale(screenW * data.format.letterWidth * hudX, screenH * data.format.letterHeight * hudY * g_textDrawHalf);
     if (data.hovered)
         Font_SetColor(data.hoverColor);

@@ -71,11 +71,11 @@ void CInput::Open()
                 width = 800;
             m_pEditbox->SetEnabled(true);
             m_pEditbox->SetVisible(true);
-            m_pEditbox->SetLocation(40, g_pChat->m_nWindowBottom);
+            m_pEditbox->SetLocation(40, g_pChat->GetChatWindowBottom());
             m_pEditbox->SetSize(width, 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f));
             m_pGameUi->RequestFocus(m_pEditbox);
             m_pEditbox->OnFocusIn();
-            int bottom = g_pChat->m_nWindowBottom;
+            int bottom = g_pChat->GetChatWindowBottom();
             m_pGameUi->SetSize(width + 100, bottom + 50);
         }
         m_bEnabled = TRUE;

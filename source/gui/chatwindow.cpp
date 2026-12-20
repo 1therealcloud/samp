@@ -583,8 +583,3 @@ CChat::CChat(IDirect3DDevice9* device, CFonts* fonts, const char* path)
     OnResetDevice();
 }
 
-// 0x00068e00
-LONG CChat::GetChatWindowBottom()
-{
-    return m_nWindowBottom;
-}
