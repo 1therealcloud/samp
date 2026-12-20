@@ -699,6 +699,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         dialog->EnableCaption(true);
         dialog->SetCaptionHeight(titleSize.cy + 4);
     }
+    {
     SIZE size = {0, 0};
     switch (type)
     {
@@ -861,6 +862,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
     }
     Recalc();
     active = TRUE;
+    }
 }
 
 // 0x000700d0
