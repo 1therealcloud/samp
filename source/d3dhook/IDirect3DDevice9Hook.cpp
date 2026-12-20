@@ -553,6 +553,118 @@ HRESULT __stdcall IDirect3DDevice9Hook::GetTexture(DWORD Stage, IDirect3DBaseTex
     return g_gameD3DDevice->GetTexture(Stage, ppTexture);
 }
 
+#if defined(MATCHING)
+// 0x000745e0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTexture9* pTexture)
+{
+    // clang-format off
+    __asm {
+        mov eax, dword ptr [g_deviceMaterialOverrideEnabled]
+        test eax, eax
+        push esi
+        push edi
+        mov edi, dword ptr [esp + 0x14]
+        je L74623
+        mov ecx, dword ptr [g_deviceMaterialOverrides]
+        test ecx, ecx
+        je L74623
+        xor eax, eax
+        mov dword ptr [g_deviceMaterialIndex], eax
+    L74600:
+        cmp dword ptr [ecx + eax*4 + 0x110b], edi
+        jne L74618
+        mov edx, dword ptr [ecx + eax*4 + 0x114b]
+        test edx, edx
+        jne L746a4
+    L74618:
+        inc eax
+        cmp eax, 0x10
+        mov dword ptr [g_deviceMaterialIndex], eax
+        jne L74600
+    L74623:
+        call GameGetVehiclePlateTexture
+        test eax, eax
+        je L746fd
+        cmp eax, edi
+        jne L746fd
+        mov eax, dword ptr [g_pNetGame]
+        test eax, eax
+        je L746fd
+        mov edx, dword ptr [eax + 0x3de]
+        mov esi, dword ptr [edx + 0xc]
+        test esi, esi
+        je L746fd
+        mov eax, dword ptr [g_hookSavedEsi]
+        push eax
+        mov ecx, esi
+        call CVehiclePool::Find
+        mov ecx, esi
+        push eax
+        call CVehiclePool::Get
+        mov esi, eax
+        test esi, esi
+        je L746c5
+        mov eax, dword ptr [esi + 0x8f]
+        test eax, eax
+        je L746c5
+        push 2
+        push 9
+        call ClientSetRenderState
+        mov eax, dword ptr [g_gameD3DDevice]
+        mov edx, dword ptr [esi + 0x8f]
+        mov ecx, dword ptr [eax]
+        add esp, 8
+        pop edi
+        pop esi
+        mov dword ptr [esp + 0xc], edx
+        mov dword ptr [esp + 4], eax
+        jmp dword ptr [ecx + 0x104]
+    L746a4:
+        mov eax, dword ptr [ecx + eax*4 + 0x114b]
+        mov ecx, dword ptr [esp + 0x10]
+        mov edx, dword ptr [g_gameD3DDevice]
+        mov esi, dword ptr [edx]
+        push eax
+        push ecx
+        push edx
+        call dword ptr [esi + 0x104]
+        pop edi
+        pop esi
+        ret 0xc
+    L746c5:
+        mov eax, dword ptr [g_devicePlateManager]
+        mov ecx, dword ptr [eax + 0x20]
+        test ecx, ecx
+        je L746fd
+        push 2
+        push 9
+        call ClientSetRenderState
+        mov eax, dword ptr [g_gameD3DDevice]
+        mov edx, dword ptr [g_devicePlateManager]
+        mov ecx, dword ptr [eax]
+        mov edx, dword ptr [edx + 0x20]
+        add esp, 8
+        pop edi
+        pop esi
+        mov dword ptr [esp + 0xc], edx
+        mov dword ptr [esp + 4], eax
+        jmp dword ptr [ecx + 0x104]
+    L746fd:
+        mov edx, dword ptr [esp + 0x10]
+        mov eax, dword ptr [g_gameD3DDevice]
+        mov ecx, dword ptr [eax]
+        push edi
+        push edx
+        push eax
+        call dword ptr [ecx + 0x104]
+        pop edi
+        pop esi
+        ret 0xc
+    }
+    // clang-format on
+}
+#else
 // 0x000745e0
 HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTexture9* pTexture)
 {
@@ -587,6 +699,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
     }
     return g_gameD3DDevice->SetTexture(Stage, pTexture);
 }
+#endif
 
 // 0x00074720
 HRESULT __stdcall IDirect3DDevice9Hook::GetTextureStageState(DWORD Stage, D3DTEXTURESTAGESTATETYPE Type, DWORD* pValue)
