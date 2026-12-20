@@ -328,69 +328,27 @@ void GameDebugWriteEntityPlacement(void* entity, FILE* file)
     BYTE* backend = (BYTE*)entity;
     float heading;
     CVector position;
-    void* matrix = *(void**)(backend + 0x14);
-    if (matrix)
+    if (*(BYTE**)(backend + 0x14))
     {
-        // clang-format off
-        __asm {
-            mov ecx,matrix
-            fld dword ptr [ecx+0x10]
-            fchs
-            fld dword ptr [ecx+0x14]
-            fpatan
-            fmul g_entityRadiansToDegrees
-            fst heading
-            fcomp g_objectScaleLowerBound
-            fld heading
-            fnstsw ax
-            test ah,5
-            jp nonnegative_heading
-            fadd g_anglePeriod
-            fstp heading
-            jmp heading_done
-        nonnegative_heading:
-            fcomp g_anglePeriod
-            fnstsw ax
-            test ah,1
-            jne heading_done
-            fld heading
-            fsub g_anglePeriod
-            fstp heading
-        heading_done:
-        }
-        // clang-format on
-        matrix = *(void**)(backend + 0x14);
-        memcpy(&position, (BYTE*)matrix + 0x30, 12);
+        heading = (float)atan2(-*(float*)(*(BYTE**)(backend + 0x14) + 0x10), *(float*)(*(BYTE**)(backend + 0x14) + 0x14)) * 57.295776f;
+        if (heading < 0.0f)
+            heading += 360.0f;
+        else if (heading >= 360.0f)
+            heading -= 360.0f;
+        position.x = *(float*)(*(BYTE**)(backend + 0x14) + 0x30);
+        position.y = *(float*)(*(BYTE**)(backend + 0x14) + 0x34);
+        position.z = *(float*)(*(BYTE**)(backend + 0x14) + 0x38);
     }
     else
     {
-        // clang-format off
-        __asm {
-            mov eax,backend
-            fld dword ptr [eax+0x10]
-            fmul g_entityRadiansToDegrees
-            fstp heading
-        }
-        // clang-format on
-        memcpy(&position, backend + 4, 12);
+        heading = *(float*)(backend + 0x10) * 57.295776f;
+        position.x = *(float*)(backend + 4);
+        position.y = *(float*)(backend + 8);
+        position.z = *(float*)(backend + 0xc);
     }
-    void* info = GameGetModelInfo(*(short*)(backend + 0x22));
-    float distance;
-    BYTE withinDistance;
-    // clang-format off
-    // Native compares ST0 before the stored float distance is reloaded for output.
-    __asm {
-        push info
-        call GameGetModelDrawDistance
-        fst distance
-        fcomp g_debugPlacementMaxDrawDistance
-        fnstsw ax
-        test ah,0x41
-        setnp withinDistance
-    }
-    // clang-format on
-    if (withinDistance && position.z < g_debugPlacementMaxZ) fprintf(file, g_debugEntityPlacementFormat, (DWORD)(int)*(short*)(backend + 0x22), (double)position.x,
-                                                                     (double)position.y, (double)position.z, (double)heading, (double)distance);
+    float distance = GameGetModelDrawDistance(GameGetModelInfo(*(short*)(backend + 0x22)));
+    if (distance <= g_debugPlacementMaxDrawDistance && position.z < g_debugPlacementMaxZ)
+        fprintf(file, g_debugEntityPlacementFormat, (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
 }
 
 // 0x0009d100
