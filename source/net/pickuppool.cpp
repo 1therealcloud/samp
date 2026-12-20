@@ -149,3 +149,13 @@ void CPickupPool::Process()
         }
     }
 }
+
+#if defined(MATCHING)
+// the original emits the gta actor getter here, unreferenced
+void* CPed::GetGtaActorOutOfLine()
+{
+    if (sizeof(m_pGamePed) == 0)
+        ((RakNet::BitStream*)0)->Write((WORD)0);
+    return m_pGamePed;
+}
+#endif

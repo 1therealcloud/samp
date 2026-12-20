@@ -219,6 +219,9 @@ public:
     {
         return m_pGamePed;
     }
+#if defined(MATCHING)
+    void* GetGtaActorOutOfLine();
+#endif
     void* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
     BYTE m_nPlayerNumber;
