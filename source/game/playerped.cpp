@@ -2848,77 +2848,74 @@ void CPed::ProcessAccessories()
     bool bonesUpdated = false;
     for (int i = 0; i < 10; i++)
     {
-        if (m_accessoryOccupied[i] != 1)
+        if (i < 0 || i >= 10 || m_accessoryOccupied[i] != 1)
             continue;
         CEntity* object = (CEntity*)m_accessoryObjects[i];
         if (!object || !object->m_pGameEntity)
             continue;
-        // The native ECX is this ped, not the accessory wrapper.
-        if (!DoesExist())
+        if (DoesExist())
         {
-            CVector zero = {0, 0, 0};
-            ((CEntity*)m_accessoryObjects[i])->Teleport(zero.x, zero.y, zero.z);
-            continue;
-        }
-        if (!bonesUpdated)
-        {
-            void* ped = m_pGamePed;
-            if (ped)
+            if (!bonesUpdated)
             {
-                // clang-format off
-                // GTA SA virtual address: update ped bone matrices, thiscall.
-                __asm {
-                    mov ecx,ped
-                    mov eax,532b20h
-                    call eax
+                void* ped = m_pGamePed;
+                if (ped)
+                {
+                    // clang-format off
+                    // GTA SA virtual address: update ped bone matrices, thiscall.
+                    __asm {
+                        mov ecx,ped
+                        mov eax,532b20h
+                        call eax
+                    }
+                    // clang-format on
                 }
-                // clang-format on
+                bonesUpdated = true;
             }
-            bonesUpdated = true;
-        }
-        void* backend = ((CEntity*)m_accessoryObjects[i])->m_pGameEntity;
-        DWORD* vtable = *(DWORD**)backend;
-        // clang-format off
-        // Cache the original backend and vtable across all following calls.
-        __asm {
-            mov ecx,backend
-            mov eax,vtable
-            call dword ptr [eax+0ch]
-        }
-        // clang-format on
-        CMatrix matrix;
-        GetBoneMatrix(&matrix, m_accessoryInfo[i].bone);
-        CVector position;
-        GameTransformPoint(&position, &matrix, &m_accessoryInfo[i].offset);
-        memcpy(&matrix.position, &position, sizeof(position));
-        for (int axis = 0; axis < 3; axis++)
-        {
-            float* rotation = (float*)&m_accessoryInfo[i].rotation + axis;
-            BYTE rotate;
+            DWORD* vtable = *(DWORD**)((CEntity*)m_accessoryObjects[i])->m_pGameEntity;
+            void* backend = ((CEntity*)m_accessoryObjects[i])->m_pGameEntity;
             // clang-format off
-            // Skip ordered +/-zero; unordered values take the rotate branch.
             __asm {
-                fld g_objectScaleLowerBound
-                mov edx,rotation
-                fld dword ptr [edx]
-                fucompp
-                fnstsw ax
-                test ah,44h
-                setp rotate
+                mov eax,vtable
+                mov ecx,backend
+                call dword ptr [eax+0ch]
             }
             // clang-format on
-            if (rotate) GameRotateRwMatrixOnAxis(&matrix, axis, *rotation);
+            CMatrix matrix;
+            int bone = m_accessoryInfo[i].bone;
+            void* gamePed = m_pGamePed;
+            int id;
+            // clang-format off
+            __asm {
+                mov edi, gamePed
+                mov eax, bone
+                mov edx, [edi+eax*4+0x488]
+                mov eax, [edx+0x14]
+                mov id, eax
+            }
+            // clang-format on
+            GetBoneMatrixById(&matrix, id);
+            CVector position;
+            GameTransformPoint(&position, &matrix, &m_accessoryInfo[i].offset);
+            memcpy(&matrix.position, &position, sizeof(position));
+            if (m_accessoryInfo[i].rotation.x != g_objectScaleLowerBound)
+                GameRotateRwMatrixOnAxis(&matrix, 0, m_accessoryInfo[i].rotation.x);
+            if (m_accessoryInfo[i].rotation.y != g_objectScaleLowerBound)
+                GameRotateRwMatrixOnAxis(&matrix, 1, m_accessoryInfo[i].rotation.y);
+            if (m_accessoryInfo[i].rotation.z != g_objectScaleLowerBound)
+                GameRotateRwMatrixOnAxis(&matrix, 2, m_accessoryInfo[i].rotation.z);
+            GameScaleRwMatrix(&matrix, &m_accessoryInfo[i].scale);
+            ((CEntity*)m_accessoryObjects[i])->SetMatrix(matrix);
+            ((CEntity*)m_accessoryObjects[i])->UpdateRwFrame();
+            // clang-format off
+            __asm {
+                mov eax,vtable
+                mov ecx,backend
+                call dword ptr [eax+8]
+            }
+            // clang-format on
         }
-        GameScaleRwMatrix(&matrix, &m_accessoryInfo[i].scale);
-        ((CEntity*)m_accessoryObjects[i])->SetMatrix(matrix);
-        ((CEntity*)m_accessoryObjects[i])->UpdateRwFrame();
-        // clang-format off
-        __asm {
-            mov ecx,backend
-            mov eax,vtable
-            call dword ptr [eax+8]
-        }
-        // clang-format on
+        else
+            ((CEntity*)m_accessoryObjects[i])->Teleport(0.0f, 0.0f, 0.0f);
     }
 }
 
