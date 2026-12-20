@@ -1213,10 +1213,10 @@ void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, con
             return;
         }
         WriteDownload(0, output, unpackedLength);
-        DWORD unpacked = *(DWORD*)(nativeState + 0x2065) + unpackedLength, packed = *(DWORD*)(nativeState + 0x2069) + compressed;
+        DWORD packed = compressed;
         compressed = 0;
-        *(DWORD*)(nativeState + 0x2065) = unpacked;
-        *(DWORD*)(nativeState + 0x2069) = packed;
+        *(DWORD*)(nativeState + 0x2065) += unpackedLength;
+        *(DWORD*)(nativeState + 0x2069) += packed;
     }
     else if (stage != 1)
         AbortDownload(0, 5002, 0);
