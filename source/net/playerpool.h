@@ -18,13 +18,41 @@ struct CVector;
 class CPlayerPool
 {
 public:
-    // 0x0000e340
-    void SetScore(WORD id, int value);
-    // 0x0000e380
-    void SetPing(WORD id, DWORD value);
-
+    // Raw player-info DWORD +4; broader flag semantics not established.
+    // 0x0000e300
+    DWORD GetPlayerInfoFlag(WORD player)
+    {
+        if (player <= 1004 && players[player])
+            return players[player]->GetNpcFlag();
+        return 0;
+    }
     // 0x0000e330
-    void SetLocalId(WORD id);
+    void SetLocalId(WORD id)
+    {
+        localId = id;
+    }
+    // 0x0000e340
+    void SetScore(WORD id, int value)
+    {
+        if (id == localId)
+        {
+            localScore = value;
+            return;
+        }
+        if (id <= 1004 && players[id])
+            players[id]->SetScore(value);
+    }
+    // 0x0000e380
+    void SetPing(WORD id, DWORD value)
+    {
+        if (id == localId)
+        {
+            localPing = value;
+            return;
+        }
+        if (id <= 1004 && players[id])
+            players[id]->SetPing(value);
+    }
 
     // 0x00002dd0
     int GetLargestId()
@@ -97,7 +125,7 @@ public:
     void SetName(WORD player, const char* text)
     {
         if (player <= 1004 && players[player])
-            players[player]->name.assign(text, strlen(text));
+            players[player]->SetName(text);
     }
     // 0x00013e80
     CPlayerPool();
@@ -177,9 +205,6 @@ public:
     WORD Find(void* ped);
     // 0x00001a80 (out-of-line copy, called from the naked hooks)
     CLocalPlayer* GetLocalPlayer() { return local; }
-    // Raw player-info DWORD +4; broader flag semantics not established.
-    // 0x0000e300
-    DWORD GetPlayerInfoFlag(WORD player);
 };
 #pragma pack(pop)
 STATIC_ASSERT(offsetof(CPlayerPool, localName) == 2);

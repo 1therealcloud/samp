@@ -495,9 +495,6 @@
 				RelativePath="net\playerpool.h">
 			</File>
 			<File
-				RelativePath="net\playerinfo.cpp">
-			</File>
-			<File
 				RelativePath="net\playerinfo.h">
 			</File>
 			<File

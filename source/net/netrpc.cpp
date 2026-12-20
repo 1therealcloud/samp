@@ -307,7 +307,7 @@ void ScrInitGame(RPCParameters* parameters)
     stream.Read((char*)models, 212);
     g_pGame->SetRequiredVehicleModels(models);
     stream.Read(((CNetGame*)g_pNetGame)->settings->vehicleDamageFilter);
-    players->localId = player;
+    players->SetLocalId(player);
     g_pGame->EnableStuntBonus(stunt);
     if (holdTime)
         ((CNetGame*)g_pNetGame)->lanMode = 1;
@@ -812,14 +812,8 @@ void UpdateScoresPingsIps(RPCParameters* parameters)
             stream.Read(ping);
             if (id < 1004)
             {
-                if (id == pool->GetLocalId())
-                    pool->localScore = score;
-                else if (id <= 1004 && pool->players[id])
-                    pool->players[id]->score = score;
-                if (id == pool->GetLocalId())
-                    pool->localPing = ping;
-                else if (id <= 1004 && pool->players[id])
-                    pool->players[id]->ping = ping;
+                pool->SetScore(id, score);
+                pool->SetPing(id, ping);
             }
         }
         if (g_deviceScoreboard)

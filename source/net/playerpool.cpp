@@ -384,21 +384,6 @@ int CPlayerPool::GetCount(BOOL includeFlagged)
     return count;
 }
 
-// 0x0000e300
-DWORD CPlayerPool::GetPlayerInfoFlag(WORD player)
-{
-    BYTE* entry;
-    if (player > 1004)
-        goto noEntry;
-    entry = *(BYTE**)((BYTE*)this + 0x26 + player * 4);
-    if (!entry)
-    {
-    noEntry:
-        return 0;
-    }
-    return *(DWORD*)(entry + 4);
-}
-
 // 0x000137c0
 WORD CPlayerPool::Find(void* ped)
 {
@@ -484,41 +469,5 @@ CObject* CPlayerPool::FindAccessory(void* backend)
         }
     }
     return 0;
-}
-
-// 0x0000e330
-void CPlayerPool::SetLocalId(WORD id)
-{
-    localId = id;
-}
-
-// 0x0000e340
-void CPlayerPool::SetScore(WORD id, int value)
-{
-    if (id == localId)
-    {
-        localScore = value;
-        return;
-    }
-    if (id > 1004)
-        return;
-    CPlayerInfo* info = *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)id * 4);
-    if (info)
-        info->score = value;
-}
-
-// 0x0000e380
-void CPlayerPool::SetPing(WORD id, DWORD value)
-{
-    if (id == localId)
-    {
-        localPing = value;
-        return;
-    }
-    if (id > 1004)
-        return;
-    CPlayerInfo* info = *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)id * 4);
-    if (info)
-        info->ping = value;
 }
 
