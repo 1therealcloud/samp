@@ -12,9 +12,6 @@
 class CFontWrapper : public ID3DXFont
 {
 public:
-    // Initializes only the COM vptr; wrapped font pointer is untouched.
-    // 0x0006b310
-    CFontWrapper() {}
     ID3DXFont* font;
     // 0x00073770
     virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** output);
