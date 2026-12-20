@@ -132,11 +132,17 @@ struct CModelFileStream
     {
         return position;
     }
+#if defined(MATCHING)
+    // out of line at the end of modelstream in the original
+    DWORD WriteDwordOutOfLine(DWORD value);
+    DWORD WriteWord(WORD value);
+#else
     // 0x000bc460
     DWORD WriteWord(WORD value)
     {
         return Write(&value, 2);
     }
+#endif
     // 0x000bc470
     DWORD ReadDword()
     {
@@ -144,6 +150,9 @@ struct CModelFileStream
         Read(&value, 4);
         return value;
     }
+#if defined(MATCHING)
+    DWORD ReadDwordOutOfLine();
+#endif
     // 0x000b36a0
     BYTE ReadByte()
     {

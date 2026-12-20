@@ -176,3 +176,25 @@ DWORD CModelFileStream::LoadFile(const char* filename)
     ended = 0;
     return length;
 }
+
+#if defined(MATCHING)
+// 0x000bc450
+DWORD CModelFileStream::WriteDwordOutOfLine(DWORD value)
+{
+    return Write(&value, 4);
+}
+
+// 0x000bc460
+DWORD CModelFileStream::WriteWord(WORD value)
+{
+    return Write(&value, 2);
+}
+
+// 0x000bc470
+DWORD CModelFileStream::ReadDwordOutOfLine()
+{
+    DWORD value = 0;
+    Read(&value, 4);
+    return value;
+}
+#endif
