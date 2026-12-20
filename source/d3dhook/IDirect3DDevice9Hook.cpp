@@ -112,6 +112,11 @@ void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector*
     D3DXMATRIX worldView = *(const D3DXMATRIX*)&g_deviceWorldMatrix * *(const D3DXMATRIX*)&g_deviceViewMatrix;
     D3DXMATRIX m;
     D3DXMatrixInverse(&m, 0, &worldView);
+#if defined(MATCHING)
+    // the original emits the matrix assignment at the head of this object
+    if (sizeof(int) == 0)
+        D3DXMATRIX copy((const D3DMATRIX&)worldView);
+#endif
     end->x = v.x * m._11 + v.y * m._21 + v.z * m._31;
     end->y = v.x * m._12 + v.y * m._22 + v.z * m._32;
     end->z = v.x * m._13 + v.y * m._23 + v.z * m._33;
