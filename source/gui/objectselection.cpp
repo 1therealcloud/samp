@@ -45,7 +45,7 @@ void CObjectSelection::DrawLabels()
     if (!g_pNetGame)
         return;
     CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
-    if (!pool->GetSlotState(objectId))
+    if (!pool->IsActive(objectId))
         return;
     CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
@@ -87,7 +87,7 @@ void CObjectSelection::Enable(BOOL on)
     if (on)
     {
         g_pGame->SetCursorMode(0, TRUE);
-        g_pGame->m_nInputEnableWaitFrames = 0;
+        g_pGame->ResetInputEnableWait();
         g_pGame->ProcessInputEnabling();
     }
     enabled = on;

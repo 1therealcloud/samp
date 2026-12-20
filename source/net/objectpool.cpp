@@ -24,6 +24,7 @@ const char g_objectPoolRayOriginText[8] = "Sphere1";
 // 0x00118134
 const char g_objectPoolRayEndText[8] = "Sphere2";
 
+#if !defined(MATCHING)
 // 0x00012670
 int CObjectPool::GetLargestId()
 {
@@ -37,6 +38,7 @@ DWORD CObjectPool::IsActive(WORD id)
         return 0;
     return *(DWORD*)((BYTE*)this + 4 + id * 4);
 }
+#endif
 
 // 0x000126a0
 void CObjectPool::UpdateLargestId()
@@ -46,6 +48,11 @@ void CObjectPool::UpdateLargestId()
         if (active[i])
             largest = i;
     largestId = largest;
+#if defined(MATCHING)
+    // the original emits both inline getters at the head of this object
+    if (sizeof(int) == 0)
+        IsActive((WORD)GetLargestId());
+#endif
 }
 
 // 0x00012700
