@@ -4541,22 +4541,6 @@ __declspec(naked) void GameHook_000a4cc0()
     // clang-format on
 }
 
-// 0x000c54c0
-void ClientInstallRenderStateHook()
-{
-    DWORD hook = (DWORD)ClientRenderStateHook;
-    // clang-format off
-    __asm {
-        mov ebx, 0xc97b24
-        mov eax, [ebx]
-        mov edx, [eax+0x20]
-        mov g_clientPreviousRenderState, edx
-        mov edx, hook
-        mov [eax+0x20], edx
-    }
-    // clang-format on
-}
-
 // 0x000c5450
 __declspec(naked) void ClientRenderStateHook()
 {

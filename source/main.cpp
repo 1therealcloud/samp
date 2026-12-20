@@ -11,6 +11,7 @@
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
+#include "gui/textdrawselection.h"
 
 #include <RakClientInterface.h>
 
@@ -50,6 +51,30 @@ DWORD g_clientQuitRequested;
 // 0x002ac9c4
 DWORD g_clientQuitStarted;
 
+// 0x000c5120
+inline CTextDrawSelection::CTextDrawSelection()
+{
+    enabled = 0;
+    unknown08 = 0xffff;
+    unknown04 = 0xffffffff;
+}
+
+// 0x000c54c0
+inline void ClientInstallRenderStateHook()
+{
+    DWORD hook = (DWORD)ClientRenderStateHook;
+    // clang-format off
+    __asm {
+        mov ebx, 0xc97b24
+        mov eax, [ebx]
+        mov edx, [eax+0x20]
+        mov g_clientPreviousRenderState, edx
+        mov edx, hook
+        mov [eax+0x20], edx
+    }
+    // clang-format on
+}
+
 // 0x000c5e70
 void ClientInitializeDeviceAndGui()
 {
@@ -73,8 +98,9 @@ void ClientInitializeDeviceAndGui()
         g_fontStrippedText = (char*)calloc(1, 100001);
         if (g_pConfig->GetIntValue("timestamp"))
         {
-            g_pChat->m_bTimestamps = true;
-            g_pChat->m_bRedraw = TRUE;
+            CChat* chat = g_pChat;
+            chat->m_bTimestamps = true;
+            chat->m_bRedraw = TRUE;
         }
         if (g_pConfig->GetIntValue("pagesize"))
             g_pChat->SetPageSize(g_pConfig->GetIntValue("pagesize"));
@@ -128,8 +154,6 @@ void ClientInitializeDeviceAndGui()
         if (!g_pConfig->GetIntValue("multicore"))
             SetProcessAffinityMask(GetCurrentProcess(), 1);
         g_renderAudioStream = new CAudioStream;
-        if (g_renderAudioStream)
-            g_renderAudioStream->initialized = 0;
         g_renderAudioStream->Reset();
         g_pGame->m_bHeadMove = g_pConfig->GetIntValue("disableheadmove") == 0;
         g_clientDeviceInitialized = 1;

@@ -8,14 +8,6 @@
 // 0x001182f8
 int g_textDrawClickRpc = 83;
 
-// 0x000c5120
-CTextDrawSelection::CTextDrawSelection()
-{
-    enabled = 0;
-    unknown08 = 0xffff;
-    unknown04 = 0xffffffff;
-}
-
 // 0x00071010
 BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM, LPARAM)
 {
