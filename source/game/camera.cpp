@@ -151,12 +151,3 @@ void CCamera::Detach()
     m_pAttachedTo = 0;
     Scripting::ProcessCommand(&g_cameraRestore);
 }
-
-// Provisional SAMP-API attribution: this entry also fits CAudio initialization.
-// No native references establish its class/lifecycle role; keep it unverified.
-// 0x0009fdb0
-CCamera::~CCamera()
-{
-    m_pAttachedTo = 0;
-    *(BYTE*)&m_pMatrix = 0;
-}
