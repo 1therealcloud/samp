@@ -116,11 +116,6 @@ struct DXUT_SCREEN_VERTEX
 DWORD DXUT_SCREEN_VERTEX::FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 
 
-// 0x0006e240
-DXUTListBoxItem* CDXUTListBox::GetSelectedItem(int previous)
-{
-    return GetItem(GetSelectedIndex(previous));
-}
 
 
 //--------------------------------------------------------------------------------------

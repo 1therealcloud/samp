@@ -732,7 +732,7 @@ public:
 
     DXUTListBoxItem *GetItem( int nIndex );
     int GetSelectedIndex( int nPreviousSelected = -1 );
-    DXUTListBoxItem *GetSelectedItem( int nPreviousSelected = -1 );
+    DXUTListBoxItem *GetSelectedItem( int nPreviousSelected = -1 ) { return GetItem( GetSelectedIndex( nPreviousSelected ) ); }
     void SelectItem( int nNewIndex );
 
     // 0x0006a170
