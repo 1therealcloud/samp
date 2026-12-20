@@ -467,13 +467,35 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
 }
 #endif
 
-// 0x000b8bc0
-CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice)
+// 0x000b8ad0
+HRESULT __stdcall CSkinHierarchyAllocator::CreateFrame(LPCSTR name, D3DXFRAME** out)
 {
-    device = inputDevice;
-    center = D3DXVECTOR3(0, 0, 0);
+    SkinFrame* frame = (SkinFrame*)::operator new(sizeof(SkinFrame));
+    memset(frame, 0, sizeof(SkinFrame));
+    *out = 0;
+    if (name)
+    {
+        size_t length = strlen(name) + 1;
+        frame->Name = (char*)::operator new[](length);
+        memcpy(frame->Name, name, length);
+    }
+    else
+        frame->Name = 0;
+    frame->pFrameFirstChild = 0;
+    frame->pFrameSibling = 0;
+    frame->pMeshContainer = 0;
+    D3DXMatrixIdentity(&frame->combined);
+    D3DXMatrixIdentity(&frame->TransformationMatrix);
+    *out = frame;
+    return S_OK;
+}
+
+// 0x000b8bc0
+CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice) : device(inputDevice)
+{
     root = 0;
     boneMatrices = 0;
+    center = D3DXVECTOR3(0, 0, 0);
     radius = 0;
     currentAnimation = 0xffffffff;
     animationCapacity = 0;
@@ -915,50 +937,8 @@ void CSkinnedMesh::DumpBones()
         }
 }
 
-// 0x000b92e0
-void CSkinnedMesh::UpdateFrameMatrices(SkinFrame* frame, const D3DXMATRIX* parent)
-{
-    for (;;)
-    {
-        if (parent)
-            D3DXMatrixMultiply(&frame->combined, &frame->TransformationMatrix, parent);
-        else
-            memcpy(&frame->combined, &frame->TransformationMatrix, 64);
-        if (frame->pFrameSibling)
-            UpdateFrameMatrices((SkinFrame*)frame->pFrameSibling, parent);
-        SkinFrame* child = (SkinFrame*)frame->pFrameFirstChild;
-        if (!child)
-            break;
-        parent = &frame->combined;
-        frame = child;
-    }
-}
-
 // 0x000b9340
 CSkinHierarchyAllocator::CSkinHierarchyAllocator() {}
-
-// 0x000b8ad0
-HRESULT __stdcall CSkinHierarchyAllocator::CreateFrame(LPCSTR name, D3DXFRAME** out)
-{
-    SkinFrame* frame = (SkinFrame*)::operator new(sizeof(SkinFrame));
-    memset(frame, 0, sizeof(SkinFrame));
-    *out = 0;
-    if (name)
-    {
-        size_t length = strlen(name) + 1;
-        frame->Name = (char*)::operator new[](length);
-        memcpy(frame->Name, name, length);
-    }
-    else
-        frame->Name = 0;
-    frame->pFrameFirstChild = 0;
-    frame->pFrameSibling = 0;
-    frame->pMeshContainer = 0;
-    D3DXMatrixIdentity(&frame->combined);
-    D3DXMatrixIdentity(&frame->TransformationMatrix);
-    *out = frame;
-    return S_OK;
-}
 
 // 0x000b9350
 int CSkinnedMesh::Load(const char* filename)
@@ -996,6 +976,25 @@ void CSkinnedMesh::UpdateSkin(DWORD)
     container->pSkinInfo->UpdateSkinnedMesh(boneMatrices, 0, source, destination);
     container->workingMesh->UnlockVertexBuffer();
     container->MeshData.pMesh->UnlockVertexBuffer();
+}
+
+// 0x000b92e0
+void CSkinnedMesh::UpdateFrameMatrices(SkinFrame* frame, const D3DXMATRIX* parent)
+{
+    for (;;)
+    {
+        if (parent)
+            D3DXMatrixMultiply(&frame->combined, &frame->TransformationMatrix, parent);
+        else
+            memcpy(&frame->combined, &frame->TransformationMatrix, 64);
+        if (frame->pFrameSibling)
+            UpdateFrameMatrices((SkinFrame*)frame->pFrameSibling, parent);
+        SkinFrame* child = (SkinFrame*)frame->pFrameFirstChild;
+        if (!child)
+            break;
+        parent = &frame->combined;
+        frame = child;
+    }
 }
 
 // 0x000b9510
