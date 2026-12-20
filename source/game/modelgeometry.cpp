@@ -13,16 +13,28 @@
 extern const float g_textDrawHalf;
 extern "C" __int64 __cdecl _ftol2();
 
+#if !defined(MATCHING)
 // 0x000bc4b0
 void CModelGeometry::SetError(DWORD value)
 {
     if (!error)
         error = value;
 }
+#endif
 
 // 0x000bc510
 DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)
 {
+#if defined(MATCHING)
+    if (sizeof(int) == 0)
+    {
+        SetError(0);
+        SetDetail(0);
+        GetVertexCount();
+        HasVertexColors();
+        GetVertexColors();
+    }
+#endif
     modified = 1;
     flags = (WORD)((flags & 0xffdf) | 8);
     if (colors)
@@ -86,18 +98,10 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
 {
     if (vertexCount <= 0)
         return false;
-    BYTE boneCount = 0;
-    input->Read(&boneCount, 1);
-    skin.boneCount = boneCount;
-    BYTE usedBoneCount = 0;
-    input->Read(&usedBoneCount, 1);
-    skin.usedBoneCount = usedBoneCount;
-    BYTE maxWeights = 0;
-    input->Read(&maxWeights, 1);
-    skin.maxWeights = maxWeights;
-    BYTE unknown3 = 0;
-    input->Read(&unknown3, 1);
-    skin.unknown3 = unknown3;
+    skin.boneCount = input->ReadByte();
+    skin.usedBoneCount = input->ReadByte();
+    skin.maxWeights = input->ReadByte();
+    skin.unknown3 = input->ReadByte();
     if (skin.boneCount >= 64 || skin.usedBoneCount > skin.boneCount)
         return false;
     skin.usedBones = calloc(skin.usedBoneCount, 1);
@@ -108,15 +112,9 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
     input->Read(skin.weights, (DWORD)vertexCount * 16);
     skin.matrices = calloc(skin.boneCount, 64);
     input->Read(skin.matrices, (DWORD)skin.boneCount * 64);
-    DWORD word = 0;
-    input->Read(&word, 4);
-    skin.unknown14 = word;
-    word = 0;
-    input->Read(&word, 4);
-    skin.unknown18 = word;
-    word = 0;
-    input->Read(&word, 4);
-    skin.unknown1c = word;
+    skin.unknown14 = input->ReadDword();
+    skin.unknown18 = input->ReadDword();
+    skin.unknown1c = input->ReadDword();
     if (skin.unknown14 > 0 || skin.unknown18 > 0 || skin.unknown1c > 0)
         return false;
     return true;
@@ -127,8 +125,24 @@ CModelFileChunk* CModelGeometry::BuildStructure()
 {
     CModelFileChunk* chunk = new CModelFileChunk;
     chunk->type = 1;
+#if defined(MATCHING)
+    {
+        // inlined here, the stream keeps an out of line copy
+        WORD value = flags;
+        chunk->stream.Write(&value, 2);
+    }
+#else
     chunk->stream.WriteWord(flags);
+#endif
+#if defined(MATCHING)
+    {
+        // inlined here, the stream keeps an out of line copy
+        WORD value = textureSets;
+        chunk->stream.Write(&value, 2);
+    }
+#else
     chunk->stream.WriteWord(textureSets);
+#endif
     chunk->stream.WriteDword((DWORD)triangleCount);
     chunk->stream.WriteDword((DWORD)vertexCount);
     chunk->stream.WriteDword((DWORD)morphCount);

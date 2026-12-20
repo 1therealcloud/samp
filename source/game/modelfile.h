@@ -483,7 +483,15 @@ struct CModelGeometry
         return detail;
     }
     // 0x000bc4b0
+#if defined(MATCHING)
+    void SetError(DWORD value)
+    {
+        if (!error)
+            error = value;
+    }
+#else
     void SetError(DWORD value);
+#endif
     // 0x000bc4d0
     void SetDetail(DWORD value)
     {
