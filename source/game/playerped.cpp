@@ -303,14 +303,6 @@ void* g_pedFiringData;
 // 0x0011c6d4
 const char g_pedBoneIdFormat[3] = "%d";
 
-// 0x000715d0
-PedAccessoryState* CPed::GetAccessoryInfo(int index)
-{
-    if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
-        return 0;
-    return &m_accessoryInfo[index];
-}
-
 // 0x000ab670
 PedBulletData* CPed::GetBulletData()
 {

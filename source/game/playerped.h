@@ -370,7 +370,12 @@ public:
         return m_accessoryObjects[index];
     }
     // 0x000715d0
-    PedAccessoryState* GetAccessoryInfo(int index);
+    PedAccessoryState* GetAccessoryInfo(int index)
+    {
+        if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
+            return 0;
+        return &m_accessoryInfo[index];
+    }
     // 0x000ae680
     void GetBoneMatrixById(CMatrix* out, int bone);
     // Accesses the backend bone table without bounds/null checks before forwarding.
