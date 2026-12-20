@@ -384,45 +384,6 @@ BOOL ClientHandleKeyRelease(unsigned int key)
                 return FALSE;
             }
             break;
-        case VK_ESCAPE:
-            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
-            {
-                g_pInput->Close();
-                return FALSE;
-            }
-            break;
-        case VK_PRIOR:
-            if (g_pNetGame && g_pChat && !g_pInput->IsActive())
-            {
-                g_pChat->PageUp();
-                return FALSE;
-            }
-            break;
-        case VK_NEXT:
-            if (g_pNetGame && g_pChat && !g_pInput->IsActive())
-            {
-                g_pChat->PageDown();
-                return FALSE;
-            }
-            break;
-        case VK_UP:
-            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
-            {
-                g_pInput->RecallUp();
-                return FALSE;
-            }
-            break;
-        case VK_DOWN:
-            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
-                g_pInput->RecallDown();
-            break;
-        case VK_SUBTRACT:
-            if (g_clientSettings.debug)
-            {
-                Commands::SavePositionOnly("");
-                return FALSE;
-            }
-            break;
         case VK_F6:
             if (!g_pInput->m_bEnabled)
                 g_pInput->Open();
@@ -439,6 +400,45 @@ BOOL ClientHandleKeyRelease(unsigned int key)
         case VK_F9:
             *(DWORD*)g_deviceDeathWindow = *(DWORD*)g_deviceDeathWindow == 0;
             return FALSE;
+        case VK_PRIOR:
+            if (g_pNetGame && g_pChat && !g_pInput->IsActive())
+            {
+                g_pChat->PageUp();
+                return FALSE;
+            }
+            break;
+        case VK_NEXT:
+            if (g_pNetGame && g_pChat && !g_pInput->IsActive())
+            {
+                g_pChat->PageDown();
+                return FALSE;
+            }
+            break;
+        case VK_SUBTRACT:
+            if (g_clientSettings.debug)
+            {
+                Commands::SavePositionOnly("");
+                return FALSE;
+            }
+            break;
+        case VK_ESCAPE:
+            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
+            {
+                g_pInput->Close();
+                return FALSE;
+            }
+            break;
+        case VK_UP:
+            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
+            {
+                g_pInput->RecallUp();
+                return FALSE;
+            }
+            break;
+        case VK_DOWN:
+            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
+                g_pInput->RecallDown();
+            break;
     }
     return FALSE;
 }
