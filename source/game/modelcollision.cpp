@@ -161,6 +161,7 @@ void CModelCollisionNode::CountLeaves(DWORD* count)
 DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
 {
     CModelFileStream output;
+    DWORD i;
     strncpy((char*)nativeState + 8, modelName, 20);
     SetInitialHeaderSize();
     output.Write(nativeState, 0x78);
@@ -171,8 +172,8 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     {
         DWORD offset = output.GetPosition() - 4;
         *(WORD*)(nativeState + 0x48) = (WORD)total;
-        for (DWORD i = 0; i != total; ++i)
-            if (spheres->Get(i))
+        for (i = 0; i != total; ++i)
+            if (i < *(DWORD*)(nativeState + 0x80 + 4) && (*(DWORD**)(nativeState + 0x80))[i])
                 output.Write(spheres->Get(i), 20);
         *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x54) = offset;
@@ -182,8 +183,8 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     {
         DWORD offset = output.GetPosition() - 4;
         *(WORD*)(nativeState + 0x4a) = (WORD)total;
-        for (DWORD i = 0; i != total; ++i)
-            if (boxes->Get(i))
+        for (i = 0; i != total; ++i)
+            if (i < *(DWORD*)(nativeState + 0x78 + 4) && (*(DWORD**)(nativeState + 0x78))[i])
                 output.Write(boxes->Get(i), 28);
         *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x58) = offset;
@@ -200,16 +201,18 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     if (*(DWORD*)(nativeState + 0x8c))
     {
         DWORD offset = output.GetPosition() - 4;
-        DWORD count = *(DWORD*)(nativeState + 0x8c);
-        *(WORD*)(nativeState + 0x4c) = (WORD)count;
-        output.Write(*(void**)(nativeState + 0x88), count * 8);
+        CModelArray<DWORD>* faces = (CModelArray<DWORD>*)(nativeState + 0x88);
+        DWORD faceCount = faces->count;
+        output.Write(faces->items, faceCount * 8);
+        *(WORD*)(nativeState + 0x4c) = (WORD)faceCount;
         *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x64) = offset;
     }
     if (*(DWORD*)(nativeState + 0x94))
     {
         DWORD offset = output.GetPosition() - 4;
-        output.Write(*(void**)(nativeState + 0x90), *(DWORD*)(nativeState + 0x94) * 6);
+        CModelArray<DWORD>* vertices = (CModelArray<DWORD>*)(nativeState + 0x90);
+        output.Write(vertices->items, vertices->count * 6);
         *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
         *(DWORD*)(nativeState + 0x60) = offset;
     }
@@ -286,6 +289,26 @@ void CModelCollisionNode::WriteLeaves(CModelCollisionFile* file)
     }
 }
 
+#if defined(MATCHING)
+// the original emits a second copy of the triangle vector destructor body
+struct ModelCollisionTriangleStorage : ModelCollisionTriangleVector
+{
+    void Free();
+};
+
+// 0x000ba720
+void ModelCollisionTriangleStorage::Free()
+{
+    if (sizeof(int) == 0)
+        ((ModelCollisionTriangleVector*)0)->begin();
+    if (_Myfirst)
+        ::operator delete(_Myfirst);
+    _Myfirst = 0;
+    _Mylast = 0;
+    _Myend = 0;
+}
+#endif
+
 // 0x000ba750
 CModelCollisionNode::~CModelCollisionNode()
 {
@@ -357,30 +380,10 @@ DWORD CModelCollisionFile::BuildFaceGroups()
     *(DWORD*)(nativeState + 0x9c) = 0;
     *(DWORD*)(nativeState + 0x8c) = 0;
     root.WriteLeaves(this);
-#if defined(MATCHING)
-    if (sizeof(int) == 0)
-        ((CModelFileStream*)0)->SetBuffer(0, 0);
-#endif
     return count;
 }
 
 #if defined(MATCHING)
-// the original emits a second copy of the triangle vector destructor body
-struct ModelCollisionTriangleStorage : ModelCollisionTriangleVector
-{
-    void Free();
-};
-
-// 0x000ba720
-void ModelCollisionTriangleStorage::Free()
-{
-    if (_Myfirst)
-        ::operator delete(_Myfirst);
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-
 // its register use differs from the c version in the header
 // 0x000bb040
 // clang-format off
