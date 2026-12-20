@@ -90,7 +90,11 @@ void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, DWORD color)
 // 0x00069810
 SIZE CDeathWindow::GetWeaponSpriteRectSize()
 {
-    RECT rect = {0, 0, 100, 100};
+    RECT rect;
+    rect.top = 0;
+    rect.bottom = 100;
+    rect.left = 0;
+    rect.right = 100;
     if (weaponBackgroundFont)
         weaponBackgroundFont->DrawTextA(0, g_deathWeaponBackgroundGlyph, -1, &rect, 0x504, 0xff000000);
     SIZE size;
