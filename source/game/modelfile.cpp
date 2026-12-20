@@ -681,22 +681,34 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
             input->Read(nested, 12);
             remaining -= 12;
             if (nested[0] == 0x253f2fc)
-                input->Skip(nested[1]);
-            else if (nested[0] == 0x253f2f6)
-                input->Skip(nested[1]);
-            else if (nested[0] == 0x120)
-                input->Skip(nested[1]);
-            else if (nested[0] == 0x135)
-                input->Skip(nested[1]);
-            else
             {
-                if (!error)
-                    error = 0xabe2;
-                detail = nested[0];
-                free(record);
-                return false;
+                input->Skip(nested[1]);
+                remaining -= nested[1];
+                continue;
             }
-            remaining -= nested[1];
+            if (nested[0] == 0x253f2f6)
+            {
+                input->Skip(nested[1]);
+                remaining -= nested[1];
+                continue;
+            }
+            if (nested[0] == 0x120)
+            {
+                input->Skip(nested[1]);
+                remaining -= nested[1];
+                continue;
+            }
+            if (nested[0] == 0x135)
+            {
+                input->Skip(nested[1]);
+                remaining -= nested[1];
+                continue;
+            }
+            if (!error)
+                error = 0xabe2;
+            detail = nested[0];
+            free(record);
+            return false;
         }
         materials.Insert(record);
         return true;
@@ -1785,7 +1797,6 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
     DWORD written = 0;
     reader->Reset();
     reader->ReadDword();
-    BYTE* record = result + 4;
     do
     {
         if (reader->HasEnded())
@@ -1836,8 +1847,7 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
                 *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
             if (strlen(second))
                 *(void**)(effect + 52) = GameLoadDictionaryTexture("particle", second);
-            memcpy(record, effect, 56);
-            record += 64;
+            memcpy(result + 4 + written * 64, effect, 56);
             ++written;
         }
         else if (type == 10 && size == 40)
@@ -1850,8 +1860,7 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
             reader->Read(effect + 28, 12);
             reader->Read(effect + 40, 12);
             effect[52] = (BYTE)reader->ReadDword();
-            memcpy(record, effect, 53);
-            record += 64;
+            memcpy(result + 4 + written * 64, effect, 53);
             ++written;
         }
         else
