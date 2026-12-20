@@ -191,11 +191,7 @@ struct CModelFileChunk
     // 0x000bb0e0
     void SetBuffer(BYTE* buffer, DWORD size)
     {
-        stream.data = buffer;
-        stream.length = size;
-        stream.position = 0;
-        stream.ended = 0;
-        stream.owned = 0;
+        stream.SetBuffer(buffer, size);
     }
     // 0x000bb100
     void UpdateLength()
@@ -525,15 +521,7 @@ struct CDffFile
         detail = value;
     }
     // 0x000bb940
-    DWORD AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child)
-    {
-        if (!parent || !child)
-            return 0;
-        parent->stream.Write(child, 12);
-        parent->stream.Write(child->stream.data, child->stream.length);
-        parent->length += child->stream.length + 12;
-        return 1;
-    }
+    DWORD AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child);
     // 0x000bb990
     DWORD AppendCollisionFile(const char* filename);
     DWORD error, detail;

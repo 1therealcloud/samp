@@ -33,7 +33,7 @@ CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)
     chunk->length = input->ReadDword();
     chunk->build = input->ReadWord();
     chunk->version = input->ReadWord();
-    chunk->stream.SetBuffer(input->data + input->position, chunk->length);
+    chunk->SetBuffer(input->data + input->position, chunk->length);
     input->Skip(chunk->length);
     return chunk;
 }
@@ -110,8 +110,7 @@ DWORD CDffFile::ReadChildren(CModelFileChunk* parent)
                 if (!StoreFrames(chunk))
                 {
                     delete chunk;
-                    if (!error)
-                        error = 0xabf0;
+                    SetError(0xabf0);
                     return 0;
                 }
                 break;
@@ -119,8 +118,7 @@ DWORD CDffFile::ReadChildren(CModelFileChunk* parent)
                 if (!StoreGeometryList(chunk))
                 {
                     delete chunk;
-                    if (!error)
-                        error = 0xabef;
+                    SetError(0xabef);
                     return 0;
                 }
                 break;
@@ -132,8 +130,7 @@ DWORD CDffFile::ReadChildren(CModelFileChunk* parent)
                 if (!StoreAtomic(chunk))
                 {
                     delete chunk;
-                    if (!error)
-                        error = 0xabf1;
+                    SetError(0xabf1);
                     return 0;
                 }
                 break;
@@ -230,13 +227,13 @@ DWORD CDffFile::SaveFile(const char* filename)
     output.WriteDword(0);
     output.WriteDword(0);
     output.Write(frames, 12);
-    output.Write(frames->stream.data, frames->stream.length);
+    output.Write(frames->stream.GetBuffer(), frames->stream.GetLength());
     output.Write(geometryList, 12);
-    output.Write(geometryList->stream.data, geometryList->stream.length);
+    output.Write(geometryList->stream.GetBuffer(), geometryList->stream.GetLength());
     output.Write(atomic, 12);
-    output.Write(atomic->stream.data, atomic->stream.length);
+    output.Write(atomic->stream.GetBuffer(), atomic->stream.GetLength());
     output.Write(extension, 12);
-    output.Write(extension->stream.data, extension->stream.length);
+    output.Write(extension->stream.GetBuffer(), extension->stream.GetLength());
     return output.SaveFile(filename);
 }
 
@@ -255,6 +252,17 @@ DWORD CDffFile::SaveCompressedFile(const char* filename)
     return output.SaveFile(filename);
 }
 
+// 0x000bb940
+DWORD CDffFile::AppendChunk(CModelFileChunk* parent, const CModelFileChunk* child)
+{
+    if (!parent || !child)
+        return 0;
+    parent->stream.Write(child, 12);
+    parent->stream.Write(child->stream.data, child->stream.length);
+    parent->length += child->stream.length + 12;
+    return 1;
+}
+
 // 0x000bb990
 DWORD CDffFile::AppendCollisionFile(const char* filename)
 {
@@ -263,7 +271,7 @@ DWORD CDffFile::AppendCollisionFile(const char* filename)
         return (DWORD)-1;
     if (!chunk.stream.LoadFile(filename))
         return (DWORD)-2;
-    chunk.length = chunk.stream.length;
+    chunk.UpdateLength();
     chunk.type = 0x253f2ff;
     return AppendChunk(extension, &chunk);
 }
@@ -304,17 +312,15 @@ DWORD CDffFile::ReadFrames()
     frames->stream.Read(header, 12);
     if (header[0] != 1)
     {
-        if (!error)
-            error = 0xabe7;
-        detail = 1;
+        SetError(0xabe7);
+        SetDetail(1);
         return 0;
     }
     DWORD count = frames->stream.ReadDword();
     if (count >= 256)
     {
-        if (!error)
-            error = 0xabec;
-        detail = count;
+        SetError(0xabec);
+        SetDetail(count);
         return 0;
     }
     frameData = calloc(count, 56);
@@ -325,8 +331,7 @@ DWORD CDffFile::ReadFrames()
         if (chunk->type == 3 && chunk->length > 0 && !VerifyFrameExtension(chunk))
         {
             delete chunk;
-            if (!error)
-                error = 0xabee;
+            SetError(0xabee);
             return 0;
         }
         delete chunk;
@@ -431,16 +436,14 @@ DWORD CDffFile::ReadGeometries()
     geometryList->stream.Read(header, 12);
     if (header[0] != 1 || header[1] != 4)
     {
-        if (!error)
-            error = 0xabe7;
+        SetError(0xabe7);
         return 0;
     }
     DWORD count = 0;
     geometryList->stream.Read(&count, 4);
     if (count != 1)
     {
-        if (!error)
-            error = 0xabe6;
+        SetError(0xabe6);
         return 0;
     }
     CModelFileChunk* chunk = ReadChunk(&geometryList->stream);
@@ -458,9 +461,8 @@ DWORD CDffFile::ReadGeometries()
                 }
                 else
                 {
-                    if (!error)
-                        error = geometry->error;
-                    detail = geometry->detail;
+                    SetError(geometry->GetError());
+                    SetDetail(geometry->GetDetail());
                     delete geometry;
                     return 0;
                 }
