@@ -1094,18 +1094,19 @@ void __stdcall GameRemoveDriverByState598(void* vehicle)
 {
     if (!vehicle)
         return;
-    void* driver = *(void**)((BYTE*)vehicle + 0x460);
-    if (!driver)
+    void* driver;
+    if (!*(void**)((BYTE*)vehicle + 0x460))
         return;
-    DWORD state = *(DWORD*)((BYTE*)driver + 0x598);
+    DWORD state = *(DWORD*)(*(BYTE**)((BYTE*)vehicle + 0x460) + 0x598);
     if (!state || state == 1)
         return;
+    driver = *(void**)((BYTE*)vehicle + 0x460);
     // clang-format off
     __asm {
         mov ecx,driver
-        mov eax,dword ptr [ecx]
+        mov ebx,dword ptr [ecx]
         push 1
-        call dword ptr [eax]
+        call dword ptr [ebx]
     }
     // clang-format on
     *(void**)((BYTE*)vehicle + 0x460) = 0;
