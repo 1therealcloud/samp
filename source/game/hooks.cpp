@@ -548,6 +548,18 @@ __declspec(naked) void GameHook_000a2200()
     // clang-format on
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000a2210
+__declspec(naked) void GameHook_000a2210()
+{
+    // clang-format off
+    __asm { add esp,0x190
+        ret }
+    // clang-format on
+}
+#endif
+
 // The comparison and repeated division retain x87 precision until the final
 // float store. A rounded float ratio changes the native 16:10 boundary.
 // 0x000a2220
@@ -2823,36 +2835,11 @@ __declspec(naked) void GameHook_000a4280()
     // clang-format on
 }
 
-// clang-format off
 // 0x000a42c0
-__declspec(naked) void GameHook_000a42c0() { __asm { mov g_hookSavedEsi,esi
-        ret } }
-// clang-format on
-// 0x000a4850
-__declspec(naked) void GameHook_000a4850()
+__declspec(naked) void GameHook_000a42c0()
 {
     // clang-format off
-    __asm { mov eax,[esp]
-        mov g_hookRenderReturn,eax
-        pushad
-        push 3
-        push 0x4096aa
-        call UnFuck
-        mov eax,0x90909090
-        mov ecx,0x4096aa
-        mov word ptr [ecx],ax
-        add esp,8
-        mov byte ptr [ecx+2],al
-        popad
-        mov eax,0x533d30
-        call eax
-        pushad
-        mov ax,word ptr g_hookRenderRestore
-        mov edx,0x4096aa
-        mov word ptr [edx],ax
-        mov cl,byte ptr g_hookRenderRestore[2]
-        mov byte ptr [edx+2],cl
-        popad
+    __asm { mov g_hookSavedEsi,esi
         ret }
     // clang-format on
 }
@@ -3256,6 +3243,35 @@ __declspec(naked) void GameHook_000a47d0()
         mov eax,0x538097
         jmp eax
     }
+    // clang-format on
+}
+
+// 0x000a4850
+__declspec(naked) void GameHook_000a4850()
+{
+    // clang-format off
+    __asm { mov eax,[esp]
+        mov g_hookRenderReturn,eax
+        pushad
+        push 3
+        push 0x4096aa
+        call UnFuck
+        mov eax,0x90909090
+        mov ecx,0x4096aa
+        mov word ptr [ecx],ax
+        add esp,8
+        mov byte ptr [ecx+2],al
+        popad
+        mov eax,0x533d30
+        call eax
+        pushad
+        mov ax,word ptr g_hookRenderRestore
+        mov edx,0x4096aa
+        mov word ptr [edx],ax
+        mov cl,byte ptr g_hookRenderRestore[2]
+        mov byte ptr [edx+2],cl
+        popad
+        ret }
     // clang-format on
 }
 
