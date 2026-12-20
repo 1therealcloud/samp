@@ -225,7 +225,8 @@ DWORD CDffFile::SaveFile(const char* filename)
     structure->length = 12;
     output.Write(structure, 12);
     structure->stream.Reset();
-    output.WriteDword(structure->stream.ReadDword());
+    DWORD version = structure->stream.ReadDword();
+    output.WriteDword(version);
     output.WriteDword(0);
     output.WriteDword(0);
     output.Write(frames, 12);
@@ -308,8 +309,7 @@ DWORD CDffFile::ReadFrames()
         detail = 1;
         return 0;
     }
-    DWORD count = 0;
-    frames->stream.Read(&count, 4);
+    DWORD count = frames->stream.ReadDword();
     if (count >= 256)
     {
         if (!error)
