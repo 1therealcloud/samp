@@ -361,7 +361,7 @@ BOOL CVehicle::HasPlayerPed()
 }
 
 // 0x000b7080
-void CVehicle::EnableSiren(BYTE enabled)
+void CVehicle::EnableSiren(int enabled)
 {
     BYTE* vehicle = (BYTE*)m_pGameVehicle;
     vehicle[0x42d] = (BYTE)((vehicle[0x42d] & 0x7f) | (enabled << 7));

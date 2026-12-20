@@ -139,7 +139,7 @@ public:
     // 0x000b6f60
     BOOL HasPlayerPed();
     // 0x000b7080
-    void EnableSiren(BYTE enabled);
+    void EnableSiren(int enabled);
     // 0x000b70a0
     BOOL SirenEnabled();
     // 0x000b70c0
