@@ -2,6 +2,7 @@
 
 #include "game/custommodels.h"
 
+#include <LzmaLib.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -106,7 +107,7 @@ int CModelFileStream::Compress()
     if (compressed)
         return -1;
     scratch = (BYTE*)malloc(size);
-    int result = ModelLzmaEncode(scratch, &scratchLength, data, size, properties, &propertySize, 1, 0x10000, 3, 0, 2, 32, 1);
+    int result = LzmaCompress(scratch, (size_t*)&scratchLength, data, size, properties, (size_t*)&propertySize, 1, 0x10000, 3, 0, 2, 32, 1);
     if (!result)
     {
         if (owned)
@@ -130,7 +131,7 @@ int CModelFileStream::Decompress(DWORD outputLength)
     if (!compressed)
         return -1;
     scratch = (BYTE*)malloc(outputLength);
-    int result = CustomModelLzmaDecode(scratch, &outputLength, data, &length, g_modelLzmaProperties, 5);
+    int result = LzmaUncompress(scratch, (size_t*)&outputLength, data, (size_t*)&length, g_modelLzmaProperties, 5);
     if (!result)
     {
         if (owned)

@@ -789,10 +789,6 @@ extern const char g_customDffVerifyError[];
 extern const char g_customDffParseError[];
 // 0x00155470
 extern const BYTE g_modelLzmaProperties[5];
-// Uses the selected LZMA backend and allocator; preserves the native stdcall adapter.
-// 0x000c5040
-int __stdcall ModelLzmaEncode(BYTE* destination, DWORD* destinationLength, const BYTE* source, DWORD sourceLength, BYTE* properties, DWORD* propertySize, int level,
-                              DWORD dictionary, int lc, int lp, int pb, int fastBytes, int threads);
 // Does not use incoming ECX.
 // 0x000bb5a0
 DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filename);

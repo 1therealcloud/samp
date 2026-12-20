@@ -2471,26 +2471,3 @@ DWORD CTxdFile::LoadFile(const char* filename)
     }
     return 1;
 }
-
-// 0x000c5040
-int __stdcall ModelLzmaEncode(BYTE* destination, DWORD* destinationLength, const BYTE* source, DWORD sourceLength, BYTE* properties, DWORD* propertySize, int level,
-                              DWORD dictionary, int lc, int lp, int pb, int fastBytes, int threads)
-{
-    CLzmaEncProps options;
-    LzmaEncProps_Init(&options);
-    options.level = level;
-    options.dictSize = dictionary;
-    options.lc = lc;
-    options.lp = lp;
-    options.pb = pb;
-    options.fb = fastBytes;
-    options.numThreads = threads;
-    return LzmaEncode(destination, (SizeT*)destinationLength, source, sourceLength, &options, properties, (SizeT*)propertySize, 0, 0, &g_Alloc, &g_Alloc);
-}
-
-// 0x000c50d0
-int __stdcall CustomModelLzmaDecode(BYTE* destination, DWORD* destinationLength, const BYTE* source, DWORD* sourceLength, const BYTE* properties, DWORD propertySize)
-{
-    ELzmaStatus status;
-    return LzmaDecode(destination, (SizeT*)destinationLength, source, (SizeT*)sourceLength, properties, propertySize, LZMA_FINISH_ANY, &status, &g_Alloc);
-}

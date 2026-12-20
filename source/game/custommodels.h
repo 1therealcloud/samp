@@ -248,9 +248,6 @@ extern const char g_customDownloadWriteMode[];
 extern const char g_customFillDownloadError[];
 // 0x00118e1c
 extern const char g_customDownloadReadMode[];
-// Selected LZMA allocator g_Alloc supplies native allocator-table role155478.
-// 0x000c50d0
-int __stdcall CustomModelLzmaDecode(BYTE* destination, DWORD* destinationLength, const BYTE* source, DWORD* sourceLength, const BYTE* properties, DWORD propertySize);
 // 0x00117e1c
 extern const char g_customDownloadSizeError[];
 // 0x00117de8

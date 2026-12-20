@@ -4197,6 +4197,47 @@
 						ForcedIncludeFiles="$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="..\third-party\lzma\C\LzmaLib.c">
+				<FileConfiguration
+					Name="Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalOptions="/Ob1"
+						Optimization="2"
+						InlineFunctionExpansion="1"
+						PreprocessorDefinitions="_7ZIP_ST"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PreprocessorDefinitions="_7ZIP_ST"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PreprocessorDefinitions="_7ZIP_ST"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalOptions="/Ob1"
+						Optimization="2"
+						InlineFunctionExpansion="1"
+						PreprocessorDefinitions="_7ZIP_ST"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="startup"

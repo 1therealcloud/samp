@@ -15,6 +15,7 @@
 #include <Alloc.h>
 #include <BitStream.h>
 #include <LzmaDec.h>
+#include <LzmaLib.h>
 #include <RakClientInterface.h>
 #if defined(DL_BUILD)
 #define CURL_STATICLIB
@@ -648,7 +649,7 @@ __declspec(naked) void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD u
         push eax
         lea ecx, [esp + 0x2c]
         push ecx
-        call CustomModelLzmaDecode
+        call LzmaUncompress
         test eax, eax
         je Ld14c
         cmp eax, 6
@@ -716,7 +717,7 @@ __declspec(naked) void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD u
         compressed += length;
         if (stage == 2)
         {
-            int result = CustomModelLzmaDecode(output, &outputLength, nativeState + 0x338, &compressed, properties, 5);
+            int result = LzmaUncompress(output, (size_t*)&outputLength, nativeState + 0x338, (size_t*)&compressed, properties, 5);
             if (result != 0 && result != 6)
             {
                 AbortDownload(0, 5001, 0);
@@ -749,7 +750,7 @@ void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, con
     compressed += length;
     if (stage == 2)
     {
-        int result = CustomModelLzmaDecode(output, &outputLength, nativeState + 0x338, &compressed, properties, 5);
+        int result = LzmaUncompress(output, (size_t*)&outputLength, nativeState + 0x338, (size_t*)&compressed, properties, 5);
         if (result != 0 && result != 6)
         {
             AbortDownload(0, 5001, 0);
