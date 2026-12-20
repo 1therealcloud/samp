@@ -1787,7 +1787,9 @@ BOOL CCustomModels::LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD t
         if (!GameFileExists(txd))
             return FALSE;
     }
-    return GameRegisterCustomPed(base, model, name, dff, txd) != 0;
+    if (!GameRegisterCustomPed(base, model, name, dff, txd))
+        return FALSE;
+    return TRUE;
 }
 
 // 0x0000c2e0
@@ -1809,7 +1811,9 @@ BOOL CCustomModels::LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWOR
         if (!GameFileExists(txd))
             return FALSE;
     }
-    return GameRegisterCustomObject(base, model, name, dff, txd) != 0;
+    if (!GameRegisterCustomObject(base, model, name, dff, txd))
+        return FALSE;
+    return TRUE;
 }
 
 // 0x000b19c0
