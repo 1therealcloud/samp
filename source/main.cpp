@@ -146,9 +146,12 @@ void ClientInitializeDeviceAndGui()
 void ClientProcessFrame()
 {
     ClientInitializeDeviceAndGui();
+    BOOL fog = TRUE;
+    if (g_hookDisableFog)
+        fog = FALSE;
     if (g_gameD3DDevice)
     {
-        g_gameD3DDevice->SetRenderState(D3DRS_FOGENABLE, g_hookDisableFog == 0);
+        g_gameD3DDevice->SetRenderState(D3DRS_FOGENABLE, fog);
         g_gameD3DDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
         g_gameD3DDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
     }
@@ -232,7 +235,11 @@ __declspec(naked) void ClientGameLoop()
         cmp g_clientIntegrityFailures,10
         jbe finish
         mov g_clientIntegrityFailed,1
-        jmp finish
+        popad
+        pop edi
+        pop esi
+        pop ebx
+        ret
     }
     // clang-format on
 }
