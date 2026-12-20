@@ -1288,13 +1288,36 @@ void GameCreateSceneRasters()
 {
     if (SCENE_COLOR_RASTER || SCENE_DEPTH_RASTER)
         return;
-    SCENE_SOURCE_RASTER = *(void**)0xc402d8;
-    BYTE* source = (BYTE*)SCENE_SOURCE_RASTER;
-    g_gamePlayerTableUnknown2A9D98[0] = *(int*)(source + 0x14);
-    g_rwImageHeight = *(int*)(source + 0x10);
-    g_gamePlayerTableUnknown2A9D98[1] = *(int*)(source + 0xc);
-    SCENE_COLOR_RASTER = ((void*(__cdecl*)(int, int, int, int))0x7fb230)(2048, 1024, g_gamePlayerTableUnknown2A9D98[0], 5);
-    SCENE_DEPTH_RASTER = ((void*(__cdecl*)(int, int, int, int))0x7fb230)(2048, 1024, g_gamePlayerTableUnknown2A9D98[0], 1);
+    // clang-format off
+    __asm {
+        mov eax, 0xc402d8
+        mov ebx, [eax]
+        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
+        mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
+        mov eax, [esi + 0x14]
+        mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+        mov eax, [esi + 0x10]
+        mov g_rwImageHeight, eax
+        mov eax, [esi + 0xc]
+        mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+        push 5
+        push dword ptr [g_gamePlayerTableUnknown2A9D98]
+        push 0x400
+        push 0x800
+        mov edx, 0x7fb230
+        call edx
+        mov dword ptr [g_entityCollisionScratch + 0x1030], eax
+        add esp, 0x10
+        push 1
+        push dword ptr [g_gamePlayerTableUnknown2A9D98]
+        push 0x400
+        push 0x800
+        mov edx, 0x7fb230
+        call edx
+        mov dword ptr [g_entityCollisionScratch + 0x1034], eax
+        add esp, 0x10
+    }
+    // clang-format on
 }
 
 // 0x000b5860
