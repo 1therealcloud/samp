@@ -1,5 +1,11 @@
 #include "archivesha1.h"
 
+// 0x000635c0
+ArchiveNameSha1::ArchiveNameSha1()
+{
+    Reset();
+}
+
 // 0x00063550
 ArchiveNameSha1::~ArchiveNameSha1() {}
 
@@ -16,18 +22,6 @@ void ArchiveNameSha1::Reset()
     state[4] = 0xc3d2e1f0;
     computed = false;
     corrupted = false;
-}
-
-// 0x000635a0
-DWORD ArchiveNameSha1::CircularShift(int bits, DWORD word)
-{
-    return ((word << bits) & 0xffffffff) | ((word & 0xffffffff) >> (32 - bits));
-}
-
-// 0x000635c0
-ArchiveNameSha1::ArchiveNameSha1()
-{
-    Reset();
 }
 
 // 0x000635f0
@@ -48,8 +42,7 @@ void ArchiveNameSha1::ProcessBlock()
     }
     for (t = 16; t < 80; t++)
     {
-        temp = W[t - 3] ^ W[t - 8] ^ W[t - 14] ^ W[t - 16];
-        W[t] = (temp << 1) | (temp >> 31);
+        W[t] = CircularShift(1, W[t - 3] ^ W[t - 8] ^ W[t - 14] ^ W[t - 16]);
     }
 
     A = state[0];
@@ -60,44 +53,44 @@ void ArchiveNameSha1::ProcessBlock()
 
     for (t = 0; t < 20; t++)
     {
-        temp = ((A << 5) | (A >> 27)) + ((B & C) | ((~B) & D)) + E + W[t] + K[0];
+        temp = CircularShift(5, A) + ((B & C) | ((~B) & D)) + E + W[t] + K[0];
         temp &= 0xffffffff;
         E = D;
         D = C;
-        C = ((B << 30) | (B >> 2));
+        C = CircularShift(30, B);
         B = A;
         A = temp;
     }
 
     for (t = 20; t < 40; t++)
     {
-        temp = ((A << 5) | (A >> 27)) + (B ^ C ^ D) + E + W[t] + K[1];
+        temp = CircularShift(5, A) + (B ^ C ^ D) + E + W[t] + K[1];
         temp &= 0xffffffff;
         E = D;
         D = C;
-        C = ((B << 30) | (B >> 2));
+        C = CircularShift(30, B);
         B = A;
         A = temp;
     }
 
     for (t = 40; t < 60; t++)
     {
-        temp = ((A << 5) | (A >> 27)) + ((B & C) | (B & D) | (C & D)) + E + W[t] + K[2];
+        temp = CircularShift(5, A) + ((B & C) | (B & D) | (C & D)) + E + W[t] + K[2];
         temp &= 0xffffffff;
         E = D;
         D = C;
-        C = ((B << 30) | (B >> 2));
+        C = CircularShift(30, B);
         B = A;
         A = temp;
     }
 
     for (t = 60; t < 80; t++)
     {
-        temp = ((A << 5) | (A >> 27)) + (B ^ C ^ D) + E + W[t] + K[3];
+        temp = CircularShift(5, A) + (B ^ C ^ D) + E + W[t] + K[3];
         temp &= 0xffffffff;
         E = D;
         D = C;
-        C = ((B << 30) | (B >> 2));
+        C = CircularShift(30, B);
         B = A;
         A = temp;
     }
@@ -237,4 +230,10 @@ ArchiveNameSha1& ArchiveNameSha1::operator<<(BYTE value)
 {
     Input(&value, 1);
     return *this;
+}
+
+// 0x000635a0
+inline DWORD ArchiveNameSha1::CircularShift(int bits, DWORD word)
+{
+    return ((word << bits) & 0xffffffff) | ((word & 0xffffffff) >> (32 - bits));
 }
