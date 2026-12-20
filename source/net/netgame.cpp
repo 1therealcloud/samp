@@ -873,7 +873,7 @@ void CNetGame::ResetPools()
 }
 
 // 0x00009570
-void CNetGame::Destroy()
+CNetGame::~CNetGame()
 {
     rakClient->Disconnect(0, 0);
     UnRegisterRPCs(rakClient);

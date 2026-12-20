@@ -268,7 +268,7 @@ public:
     // 0x0000b290
     void Process();
     // 0x00009570
-    void Destroy();
+    ~CNetGame();
     // 0x00001170
     CPlayerPool* GetPlayerPool()
     {
