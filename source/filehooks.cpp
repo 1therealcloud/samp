@@ -135,13 +135,13 @@ char* ArchiveFileNameOnly(char* path)
 // 0x000624d0
 char* ArchiveLowercaseName(char* name)
 {
-    char* cursor = name;
-    while (*cursor)
+    char* start = name;
+    while (*name)
     {
-        *cursor = (char)tolower(*cursor);
-        ++cursor;
+        *name = (char)tolower(*name);
+        ++name;
     }
-    return name;
+    return start;
 }
 
 // 0x000625d0
@@ -290,10 +290,8 @@ DWORD ArchiveHashLowercaseName(const char* name)
     const char* end = name + strlen(name);
     while (name < end)
     {
-        int value = *name;
-        if (value >= 'A' && value <= 'Z')
-            value |= 0x20;
-        hash += (DWORD)value;
+        char c = *name;
+        hash += (c > 'Z' || c < 'A') ? c : (c | 0x20);
         hash *= 0x401;
         hash ^= (DWORD)((LONG)hash >> 6);
         ++name;
