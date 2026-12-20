@@ -70,6 +70,15 @@ const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 // 0x0016c4b8
 char g_audioStreamUrl[257];
 
+#if defined(MATCHING)
+// the original emits an unreferenced this getter here
+// 0x00065ef0
+CAudioStream* CAudioStream::Self()
+{
+    return this;
+}
+#endif
+
 // 0x00065f00
 BOOL CAudioStream::Reset()
 {
