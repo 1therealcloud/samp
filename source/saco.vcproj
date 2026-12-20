@@ -2853,12 +2853,6 @@
 				RelativePath="exceptions.h">
 			</File>
 			<File
-				RelativePath="game\scripting.cpp">
-			</File>
-			<File
-				RelativePath="game\scripting.h">
-			</File>
-			<File
 				RelativePath="filesystem.cpp">
 				<FileConfiguration
 					Name="Release|Win32">
@@ -3891,6 +3885,15 @@
 			</File>
 			<File
 				RelativePath="game\playerped.h">
+			</File>
+			<File
+				RelativePath="game\rwstuff.cpp">
+			</File>
+			<File
+				RelativePath="game\scripting.cpp">
+			</File>
+			<File
+				RelativePath="game\scripting.h">
 			</File>
 			<File
 				RelativePath="game\task.cpp">

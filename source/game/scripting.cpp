@@ -18,32 +18,12 @@ BOOL g_scriptLocalDebug;
 
 // 0x00155390
 FARPROC g_scriptProcessOneCommand = (FARPROC)0x469eb0;
-// 0x00163a70
-int g_gameExceptionCount;
 
 // 0x000b2150
 void Scripting::Initialize()
 {
     g_scriptThread = (CRunningScript*)operator new(224);
     memset(g_scriptThread, 0, 224);
-}
-
-// 0x00060470
-int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, const char* warning)
-{
-    if (g_pChat)
-    {
-        if (!strcmp(warning, "opcode"))
-            g_pChat->AddDebugMessage("Warning(opcode 0x%X): Exception 0x%X at 0x%X", g_scriptLastOpcode, code, pointers->ContextRecord->Eip);
-        else
-            g_pChat->AddDebugMessage("Warning(%s): Exception 0x%X at 0x%X", warning, code, pointers->ContextRecord->Eip);
-    }
-    if (g_gameExceptionCount < 10)
-    {
-        ++g_gameExceptionCount;
-        return EXCEPTION_EXECUTE_HANDLER;
-    }
-    return EXCEPTION_CONTINUE_SEARCH;
 }
 
 // 0x000b1ed0

@@ -3,6 +3,7 @@
 
 #include "game/game.h"
 #include "game/scripting.h"
+#include "gui/chatwindow.h"
 
 #include <tlhelp32.h>
 // Native crash reports use the ANSI 548-byte Toolhelp record.
@@ -186,4 +187,25 @@ LONG WINAPI ClientExceptionFilter(EXCEPTION_POINTERS* exception)
     ShowWindow((*(HWND*)0x00c97c1c), SW_MINIMIZE);
     DialogBoxParamA(g_clientModule, MAKEINTRESOURCEA(101), (*(HWND*)0x00c97c1c), ClientExceptionDialog, 0);
     return EXCEPTION_EXECUTE_HANDLER;
+}
+
+// 0x00163a70
+int g_gameExceptionCount;
+
+// 0x00060470
+int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, const char* warning)
+{
+    if (g_pChat)
+    {
+        if (!strcmp(warning, "opcode"))
+            g_pChat->AddDebugMessage("Warning(opcode 0x%X): Exception 0x%X at 0x%X", g_scriptLastOpcode, code, pointers->ContextRecord->Eip);
+        else
+            g_pChat->AddDebugMessage("Warning(%s): Exception 0x%X at 0x%X", warning, code, pointers->ContextRecord->Eip);
+    }
+    if (g_gameExceptionCount < 10)
+    {
+        ++g_gameExceptionCount;
+        return EXCEPTION_EXECUTE_HANDLER;
+    }
+    return EXCEPTION_CONTINUE_SEARCH;
 }
