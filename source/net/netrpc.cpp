@@ -975,81 +975,99 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
     if (!((CNetGame*)g_pNetGame)->GetVehiclePool())
         return;
     WORD id;
-    BYTE params[16];
+    struct
+    {
+        BYTE engine;
+        BYTE lights;
+        BYTE alarm;
+        BYTE doors;
+        BYTE bonnet;
+        BYTE boot;
+        BYTE objective;
+        BYTE siren;
+        BYTE doorDriver;
+        BYTE doorPassenger;
+        BYTE doorBackLeft;
+        BYTE doorBackRight;
+        BYTE windowDriver;
+        BYTE windowPassenger;
+        BYTE windowBackLeft;
+        BYTE windowBackRight;
+    } params;
     stream.Read(id);
-    stream.Read((char*)params, 16);
+    stream.Read((char*)&params, 16);
     CVehicle* vehicle = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(id);
     if (vehicle)
     {
-        if (params[0] == 0)
+        if (params.engine == 0)
             vehicle->SetField50(0);
-        else if (params[0] == 1)
+        else if (params.engine == 1)
             vehicle->SetField50(1);
-        if (params[1] == 0)
+        if (params.lights == 0)
             vehicle->SetField54(0);
-        else if (params[1] == 1)
+        else if (params.lights == 1)
             vehicle->SetField54(1);
-        if (params[3] == 0)
+        if (params.doors == 0)
             vehicle->Lock(0);
-        else if (params[3] == 1)
+        else if (params.doors == 1)
             vehicle->Lock(1);
-        if (params[6] == 0)
+        if (params.objective == 0)
             ((BYTE*)vehicle)[0x64] = 0;
-        else if (params[6] == 1)
+        else if (params.objective == 1)
             ((BYTE*)vehicle)[0x64] = 1;
-        if (params[5] == 0)
+        if (params.boot == 0)
             vehicle->CallBackend6a6ae0(1, 0x11, 0);
-        else if (params[5] == 1)
+        else if (params.boot == 1)
             vehicle->CallBackend6a6ae0(1, 0x11, 0x3f800000);
-        if (params[4] == 0)
+        if (params.bonnet == 0)
             vehicle->CallBackend6a6ae0(0, 0x10, 0);
-        else if (params[4] == 1)
+        else if (params.bonnet == 1)
             vehicle->CallBackend6a6ae0(0, 0x10, 0x3f800000);
-        if (params[2] == 0)
+        if (params.alarm == 0)
         {
             vehicle->EnableSiren(0);
             vehicle->SetBackendWord45c(0);
         }
-        else if (params[2] == 1)
+        else if (params.alarm == 1)
         {
             vehicle->EnableSiren(1);
             vehicle->SetBackendWord45c(20000);
         }
-        if (params[7] == 0)
+        if (params.siren == 0)
             vehicle->EnableSiren(0);
-        else if (params[7] == 1)
+        else if (params.siren == 1)
             vehicle->EnableSiren(1);
-        if (params[8] == 0)
+        if (params.doorDriver == 0)
             vehicle->CallBackend6a6ae0(2, 10, 0);
-        else if (params[8] == 1)
+        else if (params.doorDriver == 1)
             vehicle->CallBackend6a6ae0(2, 10, 0x3f800000);
-        if (params[9] == 0)
+        if (params.doorPassenger == 0)
             vehicle->CallBackend6a6ae0(3, 8, 0);
-        else if (params[9] == 1)
+        else if (params.doorPassenger == 1)
             vehicle->CallBackend6a6ae0(3, 8, 0x3f800000);
-        if (params[10] == 0)
+        if (params.doorBackLeft == 0)
             vehicle->CallBackend6a6ae0(4, 11, 0);
-        else if (params[10] == 1)
+        else if (params.doorBackLeft == 1)
             vehicle->CallBackend6a6ae0(4, 11, 0x3f800000);
-        if (params[11] == 0)
+        if (params.doorBackRight == 0)
             vehicle->CallBackend6a6ae0(5, 9, 0);
-        else if (params[11] == 1)
+        else if (params.doorBackRight == 1)
             vehicle->CallBackend6a6ae0(5, 9, 0x3f800000);
-        if (params[12] == 0)
+        if (params.windowDriver == 0)
             vehicle->SetWindowOpenFlag(10);
-        else if (params[12] == 1)
+        else if (params.windowDriver == 1)
             vehicle->ClearWindowOpenFlag(10);
-        if (params[13] == 0)
+        if (params.windowPassenger == 0)
             vehicle->SetWindowOpenFlag(8);
-        else if (params[13] == 1)
+        else if (params.windowPassenger == 1)
             vehicle->ClearWindowOpenFlag(8);
-        if (params[14] == 0)
+        if (params.windowBackLeft == 0)
             vehicle->SetWindowOpenFlag(11);
-        else if (params[14] == 1)
+        else if (params.windowBackLeft == 1)
             vehicle->ClearWindowOpenFlag(11);
-        if (params[15] == 0)
+        if (params.windowBackRight == 0)
             vehicle->SetWindowOpenFlag(9);
-        else if (params[15] == 1)
+        else if (params.windowBackRight == 1)
             vehicle->ClearWindowOpenFlag(9);
     }
 }
