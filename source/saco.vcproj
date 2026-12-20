@@ -4039,6 +4039,12 @@
 				RelativePath="game\modelstream.cpp">
 			</File>
 			<File
+				RelativePath="game\modelgeometry.cpp">
+			</File>
+			<File
+				RelativePath="game\modeltxd.cpp">
+			</File>
+			<File
 				RelativePath="game\animation_names.inc">
 			</File>
 			<File
