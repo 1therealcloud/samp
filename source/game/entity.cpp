@@ -9,6 +9,10 @@
 
 #include <math.h>
 #include <string.h>
+
+#if defined(MATCHING)
+#include "net/localplayer.h"
+#endif
 // 0x001181b8
 extern const float g_entityRadiansToDegrees = 57.2957763671875f;
 // 0x0011c660
@@ -37,6 +41,14 @@ const char g_entityDetachExceptionLabel[5] = "s113";
 // 0x0009e950
 void CEntity::GetMatrix(CMatrix* matrix)
 {
+#if defined(MATCHING)
+    // the original emits these inlines at the head of this object
+    if (sizeof(int) == 0)
+    {
+        cos(0.0f);
+        ((CLocalPlayer*)0)->GetRCModeState();
+    }
+#endif
     if (!m_pEntity || !m_pEntity->matrix)
         return;
     matrix->right.x = m_pEntity->matrix->right.x;
