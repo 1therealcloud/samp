@@ -3082,6 +3082,21 @@
 				RelativePath="gui\objectselection.h">
 			</File>
 			<File
+				RelativePath="gui\legacyplayertags.cpp">
+				<FileConfiguration
+					Name="Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						InlineFunctionExpansion="2"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						InlineFunctionExpansion="2"/>
+				</FileConfiguration>
+			</File>
+			<File
 				RelativePath="gui\playertags.cpp">
 				<FileConfiguration
 					Name="Release|Win32">
