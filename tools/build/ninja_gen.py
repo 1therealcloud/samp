@@ -89,6 +89,7 @@ def main():
 
     proj = ROOT / 'source' / 'saco.vcproj'
     data = proj.read_bytes()
+    cvs = os.environ.get('SAMP_CVS')  # e.g. C:\sampcvs\main, with ttmath in it
     tc = os.environ.get('SAMP_TOOLCHAIN')
     if tc:
         # headers and libs from a local copy: cl 7.1 is very slow at file lookups under Program Files
@@ -124,6 +125,9 @@ def main():
         t = dict(base)
         t.update({k: v for k, v in over.items() if k not in ('PreprocessorDefinitions', 'ForcedIncludeFiles', 'AdditionalIncludeDirectories')})
         t['_includes'] = merge_list(base.get('AdditionalIncludeDirectories'), over.get('AdditionalIncludeDirectories'))
+        if cvs:
+            # ttmath's assert __FILE__ strings end up in samp.dll: read it through the original tree path
+            t['_includes'] = [cvs + '\\ttmath' if i.rstrip('\\') == '..\\third-party\\ttmath\\ttmath' else i for i in t['_includes']]
         defs = merge_list(base.get('PreprocessorDefinitions'), over.get('PreprocessorDefinitions'))
         t['_defines'] = defs + ['_WINDLL']  # ConfigurationType=2 (dll)
         t['_forced'] = merge_list(base.get('ForcedIncludeFiles'), over.get('ForcedIncludeFiles'))

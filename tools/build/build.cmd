@@ -5,6 +5,7 @@ call "C:\Program Files (x86)\Microsoft Visual Studio .NET 2003\Common7\Tools\vsv
 set "PATH=C:\Users\cloud\AppData\Local\Programs\Python\Python315;%PATH%"
 set "NINJA=K:\sa-mp\work\ninja\ninja.exe"
 set "HERE=%~dp0"
+set "SAMP_CVS=C:\sampcvs\main"
 set "SAMP_TOOLCHAIN=K:\sa-mp\work\toolchain"
 set "INCLUDE=%SAMP_TOOLCHAIN%\inc\atl;%SAMP_TOOLCHAIN%\inc\vc;%SAMP_TOOLCHAIN%\inc\psdk"
 set "LIB=%SAMP_TOOLCHAIN%\lib\atl;%SAMP_TOOLCHAIN%\lib\vc;%SAMP_TOOLCHAIN%\lib\psdk"
