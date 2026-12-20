@@ -150,7 +150,7 @@ HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURIT
     if (index != 0xffffffff)
     {
         HANDLE handle = ArchiveCreateRecord(index);
-        char fileName[MAX_PATH];
+        char fileName[264];
         DWORD digest[5];
         strcpy(fileName, ArchiveFileNameOnly((char*)name));
         ArchiveLowercaseName(fileName);
