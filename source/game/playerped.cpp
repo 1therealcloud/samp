@@ -1084,6 +1084,65 @@ void CPed::StopUrinating()
     }
 }
 
+#if defined(MATCHING)
+// 0x000ac100
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CPed::ExitVehicle()
+{
+    // clang-format off
+    __asm {
+        push esi
+        mov esi, ecx
+        mov eax, dword ptr [esi + 0x2a4]
+        test eax, eax
+        je Lac188
+        mov eax, dword ptr [esi + 0x44]
+        push eax
+        call GamePoolPedGetAt
+        test eax, eax
+        je Lac188
+        mov eax, dword ptr [esi + 0x2a4]
+        mov ecx, dword ptr [eax + 0x46c]
+        test ch, 1
+        je Lac188
+        test eax, eax
+        je Lac188
+        mov eax, dword ptr [eax + 0x58c]
+        push eax
+        call GamePoolVehicleGetIndex
+        test eax, eax
+        je Lac188
+        mov eax, dword ptr [esi + 0x2a4]
+        test eax, eax
+        je Lac155
+        mov eax, dword ptr [eax + 0x58c]
+        push eax
+        call GamePoolVehicleGetIndex
+    Lac155:
+        push eax
+        call GamePoolVehicleGetAt
+        test eax, eax
+        je Lac188
+        mov ax, word ptr [eax + 0x22]
+        cmp ax, 0x23a
+        je Lac188
+        cmp ax, 0x21a
+        je Lac188
+        mov ecx, esi
+        call CPed::GetVehicleRef
+        mov ecx, dword ptr [esi + 0x44]
+        push eax
+        push ecx
+        push offset g_pedExitVehicleCommand
+        call Scripting::ProcessCommand
+        add esp, 0xc
+    Lac188:
+        pop esi
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000ac100
 void CPed::ExitVehicle()
 {
@@ -1101,6 +1160,7 @@ void CPed::ExitVehicle()
         return;
     Scripting::ProcessCommand(&g_pedExitVehicleCommand, m_nHandle, GetVehicleRef());
 }
+#endif
 
 // 0x000afb50
 void CPed::SetModelIndex(int model)
@@ -2170,6 +2230,66 @@ PedAccessoryState* CPed::GetAccessoryInfo(int index)
     return &m_accessoryInfo[index];
 }
 
+#if defined(MATCHING)
+// 0x000ae680
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CPed::GetBoneMatrixById(CMatrix* out, int bone)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        sub esp, 0x18
+        mov eax, dword ptr [ecx + 0x2a4]
+        test eax, eax
+        push esi
+        push edi
+        je Lae703
+        cmp dword ptr [eax], 0x863c40
+        je Lae703
+        mov eax, dword ptr [eax + 0x18]
+        test eax, eax
+        je Lae703
+        mov dword ptr [ebp - 0x10], eax
+        cmp dword ptr [g_gameVersion], 1
+        mov dword ptr [ebp - 0xc], 0
+        mov dword ptr [ebp - 8], 0x734a40
+        mov dword ptr [ebp - 4], 0x7c51a0
+        je Lae6c9
+        mov dword ptr [ebp - 4], 0x7c51e0
+    Lae6c9:
+        push dword ptr [ebp - 0x10]
+        mov edx, dword ptr [ebp - 8]
+        call edx
+        pop edx
+        mov dword ptr [ebp - 0xc], eax
+        push dword ptr [ebp + 0xc]
+        push dword ptr [ebp - 0xc]
+        mov edx, dword ptr [ebp - 4]
+        call edx
+        pop edx
+        pop edx
+        mov dword ptr [ebp - 0x14], eax
+        mov eax, dword ptr [ebp - 0xc]
+        mov edx, dword ptr [eax + 8]
+        mov dword ptr [ebp - 0x18], edx
+        mov eax, dword ptr [ebp - 0x14]
+        mov esi, dword ptr [ebp - 0x18]
+        mov edi, dword ptr [ebp + 8]
+        shl eax, 6
+        add esi, eax
+        mov ecx, 0x10
+        rep movsd
+    Lae703:
+        pop edi
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret 8
+    }
+    // clang-format on
+}
+#else
 // 0x000ae680
 void CPed::GetBoneMatrixById(CMatrix* out, int bone)
 {
@@ -2216,6 +2336,7 @@ void CPed::GetBoneMatrixById(CMatrix* out, int bone)
     }
     // clang-format on
 }
+#endif
 
 // 0x000ae810
 void CPed::GetBoneMatrix(CMatrix* out, int bone)
@@ -3303,6 +3424,69 @@ CMatrix* CPed::GetBoneMatrices()
     return result;
 }
 
+#if defined(MATCHING)
+// 0x000ae710
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        sub esp, 0x18
+        mov eax, dword ptr [ecx + 0x2a4]
+        test eax, eax
+        push esi
+        push edi
+        je Lae7a0
+        cmp dword ptr [eax], 0x863c40
+        je Lae7a0
+        mov eax, dword ptr [eax + 0x18]
+        test eax, eax
+        je Lae7a0
+        mov dword ptr [ebp - 0x14], eax
+        cmp dword ptr [g_gameVersion], 1
+        mov dword ptr [ebp - 0x10], 0
+        mov dword ptr [ebp - 0xc], 0x734a40
+        mov dword ptr [ebp - 8], 0x7c51a0
+        je Lae759
+        mov dword ptr [ebp - 8], 0x7c51e0
+    Lae759:
+        push dword ptr [ebp - 0x14]
+        mov edx, dword ptr [ebp - 0xc]
+        call edx
+        pop edx
+        mov dword ptr [ebp - 0x10], eax
+        push dword ptr [ebp + 0xc]
+        push dword ptr [ebp - 0x10]
+        mov edx, dword ptr [ebp - 8]
+        call edx
+        pop edx
+        pop edx
+        mov dword ptr [ebp - 0x18], eax
+        mov eax, dword ptr [ebp - 0x10]
+        mov edx, dword ptr [eax + 8]
+        mov dword ptr [ebp - 4], edx
+        mov eax, dword ptr [ebp - 0x18]
+        mov edi, dword ptr [ebp - 4]
+        mov esi, dword ptr [ebp + 8]
+        shl eax, 6
+        add edi, eax
+        mov ecx, 0x10
+        mov dword ptr [ebp - 4], edi
+        rep movsd
+        mov eax, dword ptr [ebp - 4]
+        and dword ptr [eax + 0xc], 0xfffdfffc
+    Lae7a0:
+        pop edi
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret 8
+    }
+    // clang-format on
+}
+#else
 // 0x000ae710
 void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
 {
@@ -3343,6 +3527,7 @@ void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
     // clear native rw matrix flags
     *(DWORD*)(destination + 0xc) &= 0xfffdfffc;
 }
+#endif
 
 // 0x000ae850
 void CPed::SetBoneMatrix(const CMatrix* matrix, int bone)
@@ -3818,6 +4003,165 @@ void* CPed::GetCameraAimHit(CVector* position)
     return entity;
 }
 
+#if defined(MATCHING)
+// 0x000af670
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL CPed::FireWeapon()
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x20
+        push esi
+        mov esi, ecx
+        xor eax, eax
+        mov al, byte ptr [esi + 0x2b0]
+        test al, al
+        push edi
+        je Laf70e
+        mov ecx, dword ptr [g_aimInternalCameraMode]
+        mov dl, byte ptr [ecx]
+        push eax
+        mov byte ptr [esp + 0xf], dl
+        call AimStuff::GetPlayerCameraMode
+        mov ecx, dword ptr [g_aimInternalCameraMode]
+        mov byte ptr [ecx], al
+        mov edx, dword ptr [g_hookCameraModeWord]
+        mov di, word ptr [edx]
+        xor eax, eax
+        mov al, byte ptr [esi + 0x2b0]
+        push eax
+        call AimStuff::GetPlayerCameraMode
+        mov edx, dword ptr [g_hookCameraModeWord]
+        movzx cx, al
+        mov word ptr [edx], cx
+        mov eax, dword ptr [g_hookCameraModeWord]
+        cmp word ptr [eax], 4
+        jne Laf6d5
+        mov word ptr [eax], 0
+    Laf6d5:
+        call AimStuff::UpdateCamera
+        xor eax, eax
+        mov al, byte ptr [esi + 0x2b0]
+        push eax
+        call AimStuff::ApplyPlayerCamera
+        call AimStuff::UpdateAim
+        movzx ecx, byte ptr [esi + 0x2b0]
+        push ecx
+        call AimStuff::ApplyPlayerAim
+        call AimStuff::UpdateLocalSkills
+        movzx edx, byte ptr [esi + 0x2b0]
+        push edx
+        call AimStuff::ApplyPlayerSkills
+        jmp Laf712
+    Laf70e:
+        mov edi, dword ptr [esp + 0xc]
+    Laf712:
+        mov dword ptr [g_pedFiringContext], esi
+        mov eax, dword ptr [esi + 0x329]
+        test eax, eax
+        je Laf72a
+        lea eax, [esi + 0x2fd]
+        jmp Laf72c
+    Laf72a:
+        xor eax, eax
+    Laf72c:
+        mov dword ptr [g_pedFiringData], eax
+        mov eax, dword ptr [esi + 0x2a4]
+        test eax, eax
+        mov dword ptr [esp + 0x1c], 0
+        mov dword ptr [esp + 0x20], 0
+        mov dword ptr [esp + 0x24], 0
+        mov dword ptr [esp + 0x10], 0
+        mov dword ptr [esp + 0x14], 0
+        mov dword ptr [esp + 0x18], 0
+        je Laf7c7
+        mov eax, dword ptr [esi + 0x44]
+        push eax
+        call GamePoolPedGetAt
+        test eax, eax
+        je Laf7c7
+        mov edx, dword ptr [esi + 0x44]
+        lea ecx, [esp + 0xc]
+        push ecx
+        push edx
+        push offset g_pedGetCurrentWeaponCommand
+        call Scripting::ProcessCommand
+        mov al, byte ptr [esp + 0x18]
+        add esp, 0xc
+        cmp al, 0x22
+        jne Laf7c7
+        mov ecx, dword ptr [esi + 0x2a4]
+        test ecx, ecx
+        je Laf7bc
+        mov eax, ecx
+        movzx edx, byte ptr [eax + 0x718]
+        imul edx, edx, 0x1c
+        lea eax, [edx + eax + 0x5a0]
+        push ecx
+        push eax
+        call GameWeaponFireSniper
+        jmp Laf816
+    Laf7bc:
+        xor eax, eax
+        push ecx
+        push eax
+        call GameWeaponFireSniper
+        jmp Laf816
+    Laf7c7:
+        lea eax, [esp + 0x10]
+        push eax
+        lea ecx, [esp + 0x20]
+        push ecx
+        push 0
+        mov ecx, esi
+        call CPed::GetWeaponAimOffsets
+        mov ecx, dword ptr [esi + 0x2a4]
+        test ecx, ecx
+        je Laf7f9
+        mov eax, ecx
+        movzx edx, byte ptr [eax + 0x718]
+        imul edx, edx, 0x1c
+        lea eax, [edx + eax + 0x5a0]
+        jmp Laf7fb
+    Laf7f9:
+        xor eax, eax
+    Laf7fb:
+        push 1
+        push 0
+        push 0
+        push 0
+        push 0
+        lea edx, [esp + 0x24]
+        push edx
+        lea edx, [esp + 0x34]
+        push edx
+        push ecx
+        push eax
+        call GameWeaponFireInstantHit
+    Laf816:
+        mov dword ptr [g_pedFiringContext], 0
+        mov dword ptr [g_pedFiringData], 0
+        mov al, byte ptr [esi + 0x2b0]
+        test al, al
+        je Laf857
+        mov eax, dword ptr [g_aimInternalCameraMode]
+        mov cl, byte ptr [esp + 0xb]
+        mov byte ptr [eax], cl
+        mov edx, dword ptr [g_hookCameraModeWord]
+        mov word ptr [edx], di
+        call AimStuff::ApplyLocalCamera
+        call AimStuff::ApplyLocalAim
+        call AimStuff::ApplyLocalSkills
+    Laf857:
+        pop edi
+        mov eax, 1
+        pop esi
+        add esp, 0x20
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000af670
 BOOL CPed::FireWeapon()
 {
@@ -3867,6 +4211,7 @@ BOOL CPed::FireWeapon()
     }
     return TRUE;
 }
+#endif
 
 // 0x000aeb90
 void CPed::DrawBoneIds()
@@ -3920,6 +4265,95 @@ void CPed::DrawMappedBoneIds()
     g_deviceLabel->End();
 }
 
+#if defined(MATCHING)
+// 0x000aecf0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CPed::DrawAnimationFrameIds()
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        sub esp, 0x168
+        mov eax, dword ptr [g_deviceLabel]
+        push esi
+        xor esi, esi
+        test eax, eax
+        mov dword ptr [ebp - 0x18], ecx
+        je Laede2
+        lea eax, [ebp - 0x68]
+        push eax
+        call CEntity::GetMatrix
+        mov ecx, dword ptr [g_deviceLabel]
+        call CLabel::Begin
+    Laed20:
+        mov ecx, dword ptr [ebp - 0x18]
+        mov eax, dword ptr [ecx + 0x2a4]
+        test eax, eax
+        je Laedcd
+        cmp dword ptr [eax], 0x863c40
+        je Laedcd
+        mov eax, dword ptr [eax + 0x18]
+        test eax, eax
+        je Laedcd
+        mov dword ptr [ebp - 8], eax
+        mov dword ptr [ebp - 4], 0
+        mov dword ptr [ebp - 0x1c], 0x734a40
+        push dword ptr [ebp - 8]
+        mov edx, dword ptr [ebp - 0x1c]
+        call edx
+        pop edx
+        mov dword ptr [ebp - 4], eax
+        mov edx, dword ptr [ebp - 4]
+        mov eax, dword ptr [edx + 0x20]
+        mov ecx, dword ptr [eax + 0x24]
+        imul ecx, esi
+        lea eax, [ecx + eax + 0x4c]
+        test eax, eax
+        je Laedcd
+        add eax, 0x10
+        push eax
+        lea edx, [ebp - 0x68]
+        push edx
+        lea eax, [ebp - 0x14]
+        push eax
+        call GameTransformPoint
+        mov ecx, dword ptr [ebp - 0x14]
+        mov edx, dword ptr [ebp - 0x10]
+        mov eax, dword ptr [ebp - 0xc]
+        push esi
+        mov dword ptr [ebp - 0x28], ecx
+        lea ecx, [ebp - 0x168]
+        push offset g_pedBoneIdFormat
+        push ecx
+        mov dword ptr [ebp - 0x24], edx
+        mov dword ptr [ebp - 0x20], eax
+        call sprintf
+        mov ecx, dword ptr [g_deviceLabel]
+        add esp, 0x18
+        push 0
+        push 1
+        push -1
+        lea edx, [ebp - 0x168]
+        push edx
+        lea eax, [ebp - 0x28]
+        push eax
+        call CLabel::Draw
+    Laedcd:
+        inc esi
+        cmp esi, 0x1e
+        jne Laed20
+        mov ecx, dword ptr [g_deviceLabel]
+        call CLabel::End
+    Laede2:
+        pop esi
+        mov esp, ebp
+        pop ebp
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000aecf0
 void CPed::DrawAnimationFrameIds()
 {
@@ -3959,6 +4393,7 @@ void CPed::DrawAnimationFrameIds()
     }
     g_deviceLabel->End();
 }
+#endif
 
 // 0x000aedf0
 void CPed::UpdateAndDrawBoneIds()
