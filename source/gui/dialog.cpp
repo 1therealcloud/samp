@@ -537,10 +537,10 @@ void CDialog::Close(char response)
     if (!active)
         return;
     WORD dialogId = (WORD)id;
+    int selection = -1;
     char reply[129];
     memset(reply, 0, sizeof(reply));
     BYTE length = 0;
-    int selection = -1;
     if (type == 2 || type == 4 || type == 5)
     {
         selection = list->GetSelectedIndex(-1);
