@@ -420,7 +420,7 @@ void CObjectEdit::SendEditEndNotification(int status)
     if (status == 2 && (LONG)(GetTickCount() - lastTick) < 250)
         return;
     lastTick = GetTickCount();
-    float rz = rotation.z, ry = rotation.y, rx = rotation.x;
+    float rx = rotation.x, ry = rotation.y, rz = rotation.z;
     CMatrix matrix;
     object->GetMatrix(&matrix);
     RakNet::BitStream stream;
@@ -428,22 +428,38 @@ void CObjectEdit::SendEditEndNotification(int status)
         stream.Write1();
     else
         stream.Write0();
-    DWORD value = objectId;
-    stream.WriteBits((const BYTE*)&value, 16, true);
-    value = status;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = *(DWORD*)&matrix.position.x;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = *(DWORD*)&matrix.position.y;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = *(DWORD*)&matrix.position.z;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = *(DWORD*)&rx;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = *(DWORD*)&ry;
-    stream.WriteBits((const BYTE*)&value, 32, true);
-    value = *(DWORD*)&rz;
-    stream.WriteBits((const BYTE*)&value, 32, true);
+    {
+        WORD value = objectId;
+        stream.WriteBits((const BYTE*)&value, 16, true);
+    }
+    {
+        int value = status;
+        stream.WriteBits((const BYTE*)&value, 32, true);
+    }
+    {
+        float value = matrix.position.x;
+        stream.WriteBits((const BYTE*)&value, 32, true);
+    }
+    {
+        float value = matrix.position.y;
+        stream.WriteBits((const BYTE*)&value, 32, true);
+    }
+    {
+        float value = matrix.position.z;
+        stream.WriteBits((const BYTE*)&value, 32, true);
+    }
+    {
+        float value = rx;
+        stream.WriteBits((const BYTE*)&value, 32, true);
+    }
+    {
+        float value = ry;
+        stream.WriteBits((const BYTE*)&value, 32, true);
+    }
+    {
+        float value = rz;
+        stream.WriteBits((const BYTE*)&value, 32, true);
+    }
     (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_objectEditRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
