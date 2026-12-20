@@ -2298,9 +2298,9 @@ BOOL GameNotifyEnterVehicle()
         g_hookEventVehicleId = g_hookEventVehiclePool->Find((void*)g_hookControlVehicle);
         if (g_hookEventVehicleId == 0xffff)
             return FALSE;
-        if (g_hookEventVehicleId >= 2000 || !g_hookEventVehiclePool->m_bNotEmpty[g_hookEventVehicleId])
+        if (!g_hookEventVehiclePool->DoesExist(g_hookEventVehicleId))
             return FALSE;
-        CVehicle* vehicle = g_hookEventVehiclePool->m_pObjects[g_hookEventVehicleId];
+        CVehicle* vehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
         g_hookEnterVehicle = vehicle;
         if (vehicle->m_dwLocked || *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22) == 0x23a)
             return FALSE;
