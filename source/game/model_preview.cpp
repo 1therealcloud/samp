@@ -39,6 +39,19 @@ CModelPreview::CModelPreview()
     Reset();
 }
 
+#if defined(MATCHING)
+#include "gui/deathwindow.h"
+
+// the original emits this here, unreferenced
+// 0x0006c720
+BOOL CDeathWindow::AreAuxiliaryFontsInitialized()
+{
+    if (sizeof(int) == 0)
+        ((CModelPreview*)0)->Reset();
+    return auxiliaryFontsInitialized;
+}
+#endif
+
 // 0x0006b880
 bool CModelPreview::Reset()
 {
@@ -583,3 +596,4 @@ void CModelPreview::Draw()
         GameDrawTextDrawTexture(texture, &rect, &color);
     }
 }
+

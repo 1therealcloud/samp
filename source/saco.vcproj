@@ -3046,6 +3046,24 @@
 				RelativePath="game\model_preview.h">
 			</File>
 			<File
+				RelativePath="gui\playertags.cpp">
+				<FileConfiguration
+					Name="Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						InlineFunctionExpansion="2"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						InlineFunctionExpansion="2"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="gui\playertags.h">
+			</File>
+			<File
 				RelativePath="render\licenseplate.cpp">
 				<FileConfiguration
 					Name="Release|Win32">
@@ -3095,24 +3113,6 @@
 						Name="VCCLCompilerTool"
 						InlineFunctionExpansion="2"/>
 				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="gui\playertags.cpp">
-				<FileConfiguration
-					Name="Release|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						InlineFunctionExpansion="2"/>
-				</FileConfiguration>
-				<FileConfiguration
-					Name="Release DL|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						InlineFunctionExpansion="2"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="gui\playertags.h">
 			</File>
 			<File
 				RelativePath="gui\scoreboard.cpp">
