@@ -1456,7 +1456,10 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
                 }
             }
         }
-        g_pGame->EnableHUD(g_pChat->m_nMode != 0);
+        if (g_pChat->m_nMode)
+            g_pGame->EnableHUD(TRUE);
+        else
+            g_pGame->EnableHUD(FALSE);
         if (g_pGame && g_pGame->GetPlayerPed() && (int)g_pGame->GetPlayerPed()->GetDrunkLevel() > 5000)
             g_pGame->EnableHUD(FALSE);
         if (g_renderChatBubble)
@@ -1501,8 +1504,8 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             BYTE* marker = (BYTE*)(0xba873d + i * 40);
             if (*(WORD*)marker == 0x1203)
             {
-                memcpy(&x, marker - 0x1d, 4);
-                memcpy(&y, marker - 0x19, 4);
+                x = *(float*)(marker - 0x1d);
+                y = *(float*)(marker - 0x19);
             }
         }
         RakNet::BitStream stream;
