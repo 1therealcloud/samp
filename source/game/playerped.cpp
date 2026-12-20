@@ -442,14 +442,6 @@ void CPed::SetFlags(DWORD flags)
         *(DWORD*)((BYTE*)m_pGamePed + 0x46c) = flags;
 }
 
-// 0x000ab8b0
-DWORD CPed::GetVehicleRef()
-{
-    if (!m_pGamePed)
-        return 0;
-    return GamePoolVehicleGetIndex(*(void**)((BYTE*)m_pGamePed + 0x58c));
-}
-
 // 0x000ab970
 float CPed::GetHealth()
 {
@@ -1097,15 +1089,11 @@ void CPed::ExitVehicle()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!(*(DWORD*)(ped + 0x46c) & 0x100))
+    if (!(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100))
         return;
-    if (!GamePoolVehicleGetIndex(*(void**)(ped + 0x58c)))
+    if (!GetVehicleRef())
         return;
-    DWORD reference = 0;
-    if (m_pGamePed)
-        reference = GamePoolVehicleGetIndex(*(void**)((BYTE*)m_pGamePed + 0x58c));
-    BYTE* vehicle = (BYTE*)GamePoolVehicleGetAt(reference);
+    BYTE* vehicle = (BYTE*)GamePoolVehicleGetAt(GetVehicleRef());
     if (!vehicle)
         return;
     WORD model = *(WORD*)(vehicle + 0x22);
