@@ -533,6 +533,776 @@ inline void CRemotePlayer::SetState(BYTE state)
     }
 }
 
+#if defined(MATCHING)
+extern "C" const float real_00000000;
+#pragma comment(linker, "/alternatename:_real_00000000=__real@00000000")
+// 0x00016310
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CRemotePlayer::Process()
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x90
+        push ebx
+        push ebp
+        push esi
+        mov ebp, ecx
+        mov eax, dword ptr [ebp + 4]
+        push edi
+        xor edi, edi
+        cmp eax, edi
+        je L16c3c
+        mov cl, byte ptr [ebp + 0x1a]
+        test cl, cl
+        je L16c1f
+        call dword ptr [GetTickCount]
+        mov ecx, dword ptr [ebp + 0x1c5]
+        mov esi, eax
+        mov al, byte ptr [ebp + 0x1a]
+        sub esi, ecx
+        cmp al, 0x11
+        mov dword ptr [esp + 0x1c], esi
+        mov ebx, 2
+        jne L164ea
+        cmp byte ptr [ebp + 0x1c4], 0x10
+        jne L164ea
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::IsInVehicle
+        test eax, eax
+        jne L164ea
+        mov ecx, ebp
+        call CRemotePlayer::HasSurfingTarget
+        test eax, eax
+        jne L16398
+        lea eax, [ebp + 0x62]
+        push eax
+        lea ecx, [ebp + 0x42]
+        push ecx
+        mov ecx, ebp
+        call CRemotePlayer::SetOnfootTarget
+        mov ecx, ebp
+        call CRemotePlayer::UpdateOnfootSpeedAndPosition
+        jmp L163a7
+    L16398:
+        lea edx, [ebp + 0x62]
+        push edx
+        lea eax, [ebp + 0x42]
+        push eax
+        mov ecx, ebp
+        call CRemotePlayer::SetOnfootTarget
+    L163a7:
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::DoesExist
+        test eax, eax
+        je L16410
+        mov ecx, dword ptr [ebp + 4]
+        mov bl, byte ptr [ebp + 0x60]
+        call CPed::GetCurrentWeapon
+        mov cl, bl
+        and cl, 0x3f
+        cmp al, cl
+        je L1640b
+        mov ecx, dword ptr [ebp + 4]
+        push edi
+        and ebx, 0x3f
+        push ebx
+        call CPed::SetArmedWeapon
+        mov ecx, dword ptr [ebp + 4]
+        mov bl, byte ptr [ebp + 0x60]
+        call CPed::GetCurrentWeapon
+        mov dl, bl
+        and dl, 0x3f
+        cmp al, dl
+        je L1640b
+        mov ecx, dword ptr [ebp + 4]
+        push 0x270f
+        and ebx, 0x3f
+        push ebx
+        call CPed::GiveWeapon
+        mov ecx, dword ptr [ebp + 4]
+        xor eax, eax
+        mov al, byte ptr [ebp + 0x60]
+        push edi
+        and eax, 0x3f
+        push eax
+        call CPed::SetArmedWeapon
+    L1640b:
+        mov ebx, 2
+    L16410:
+        mov al, byte ptr [ebp + 0x40]
+        test al, al
+        mov ecx, dword ptr [ebp + 4]
+        jns L1643f
+        call CPed::GetCurrentWeapon
+        cmp al, 0x22
+        je L1643b
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::GetCurrentWeapon
+        cmp al, 0x23
+        je L1643b
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::GetCurrentWeapon
+        cmp al, 0x24
+        jne L16452
+    L1643b:
+        push 0xc
+        jmp L1644a
+    L1643f:
+        call CPed::GetState
+        cmp al, 0xc
+        jne L16452
+        push 1
+    L1644a:
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::SetState
+    L16452:
+        mov eax, dword ptr [ebp + 0x7c]
+        cmp dword ptr [ebp + 0x1c0], eax
+        je L164ae
+        cmp eax, edi
+        je L1646a
+        mov ecx, dword ptr [ebp + 4]
+        push eax
+        call CPed::ApplyPackedAnimation
+    L1646a:
+        cmp dword ptr [ebp + 0x7c], edi
+        jne L1649f
+        cmp dword ptr [ebp + 0x1c0], 0x1804067c
+        jne L1649f
+        mov ecx, dword ptr [ebp + 4]
+        push -1
+        push edi
+        push edi
+        push edi
+        push edi
+        push 0x40800000
+        push offset g_remoteVendingLibrary
+        push offset g_remoteVendingAnimation
+        call CPed::ApplyAnimation
+        mov dword ptr [ebp + 0x7c], 0xffffffff
+    L1649f:
+        mov eax, dword ptr [ebp + 0x7c]
+        mov dword ptr [ebp + 0x1c0], eax
+        mov dword ptr [ebp + 0x1cd], edi
+    L164ae:
+        cmp dword ptr [ebp + 0x1cd], edi
+        jne L164e2
+        cmp eax, edi
+        jne L164e2
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::HasTaskType401
+        test eax, eax
+        je L164e2
+        mov ecx, dword ptr [ebp + 4]
+        push edi
+        push edi
+        push edi
+        push edi
+        push edi
+        push 0x40800000
+        push offset g_remoteCarryLibrary
+        push offset g_remoteCarryAnimation
+        call CPed::ApplyAnimation
+    L164e2:
+        mov dword ptr [ebp + 8], edi
+        jmp L16815
+    L164ea:
+        cmp byte ptr [ebp + 0x1a], 0x13
+        jne L166d2
+        cmp byte ptr [ebp + 0x1c4], 0x11
+        jne L166d2
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::IsInVehicle
+        test eax, eax
+        je L166d2
+        mov ecx, dword ptr [ebp + 8]
+        cmp ecx, edi
+        je L16c3c
+        call CVehicle::DoesExist
+        test eax, eax
+        je L16c3c
+        lea esi, [ebp + 0x88]
+        push esi
+        call GameQuaternionNormalize
+        lea ecx, [esp + 0x24]
+        push ecx
+        push esi
+        call GameQuaternionToMatrixComponents
+        lea esi, [ebp + 0x98]
+        mov edx, esi
+        mov eax, dword ptr [edx]
+        mov ecx, dword ptr [edx + 4]
+        mov edx, dword ptr [edx + 8]
+        mov dword ptr [esp + 0x60], ecx
+        mov ecx, dword ptr [ebp + 8]
+        add esp, 0xc
+        mov dword ptr [esp + 0x50], eax
+        mov dword ptr [esp + 0x58], edx
+        call CEntity::GetModelIndex
+        cmp eax, 0x21a
+        je L165a9
+        mov ecx, dword ptr [ebp + 8]
+        call CEntity::GetModelIndex
+        cmp eax, 0x219
+        je L165a9
+        mov ecx, dword ptr [ebp + 8]
+        call CEntity::GetModelIndex
+        cmp eax, 0x1c1
+        je L165a9
+        lea eax, [ebp + 0xa4]
+        push eax
+        push esi
+        lea ecx, [esp + 0x28]
+        push ecx
+        mov ecx, ebp
+        call CRemotePlayer::SetIncarTarget
+        mov ecx, ebp
+        call CRemotePlayer::UpdateIncarSpeedAndPosition
+        jmp L165c3
+    L165a9:
+        mov eax, dword ptr [ebp + 0xbb]
+        push eax
+        lea edx, [ebp + 0xa4]
+        push edx
+        lea eax, [esp + 0x28]
+        push eax
+        mov ecx, ebp
+        call CRemotePlayer::UpdateTrain
+    L165c3:
+        mov ecx, dword ptr [ebp + 8]
+        call CEntity::GetModelIndex
+        cmp eax, 0x208
+        jne L165e1
+        mov ecx, dword ptr [ebp + 0xbb]
+        push ecx
+        mov ecx, dword ptr [ebp + 8]
+        call CVehicle::SetHydraThrusters
+    L165e1:
+        mov ecx, dword ptr [ebp + 8]
+        call CVehicle::GetSubtype
+        cmp eax, 2
+        je L165fb
+        mov ecx, dword ptr [ebp + 8]
+        call CVehicle::GetSubtype
+        cmp eax, 6
+        jne L1660a
+    L165fb:
+        mov eax, dword ptr [ebp + 0xbb]
+        mov ecx, dword ptr [ebp + 8]
+        push eax
+        call CVehicle::SetBackendFloat64c
+    L1660a:
+        movzx edx, byte ptr [ebp + 0xb7]
+        mov ecx, dword ptr [ebp + 8]
+        push edx
+        call CVehicle::EnableSiren
+        movzx eax, byte ptr [ebp + 0xb8]
+        mov ecx, dword ptr [ebp + 8]
+        push eax
+        call CVehicle::SetLandingGearState
+        mov ecx, dword ptr [ebp + 0xb0]
+        push ecx
+        mov ecx, dword ptr [ebp + 8]
+        call CVehicle::SetHealth
+        mov ax, word ptr [ebp + 0xb9]
+        cmp ax, di
+        je L1664b
+        cmp ax, 0x7d0
+        jb L16668
+    L1664b:
+        mov ecx, dword ptr [ebp + 8]
+        call CVehicle::GetTrailer
+        test eax, eax
+        je L16668
+        mov ecx, dword ptr [ebp + 8]
+        call CVehicle::DetachTrailer
+        mov ecx, dword ptr [ebp + 8]
+        push edi
+        call CVehicle::SetTrailer
+    L16668:
+        mov ecx, dword ptr [ebp + 4]
+        mov bl, byte ptr [ebp + 0xb6]
+        call CPed::GetCurrentWeapon
+        mov dl, bl
+        and dl, 0x3f
+        cmp al, dl
+        je L166c9
+        mov ecx, dword ptr [ebp + 4]
+        push edi
+        and ebx, 0x3f
+        push ebx
+        call CPed::SetArmedWeapon
+        mov ecx, dword ptr [ebp + 4]
+        mov bl, byte ptr [ebp + 0xb6]
+        call CPed::GetCurrentWeapon
+        mov cl, bl
+        and cl, 0x3f
+        cmp al, cl
+        je L166c9
+        mov ecx, dword ptr [ebp + 4]
+        push 0x270f
+        and ebx, 0x3f
+        push ebx
+        call CPed::GiveWeapon
+        mov ecx, dword ptr [ebp + 4]
+        xor edx, edx
+        mov dl, byte ptr [ebp + 0xb6]
+        push edi
+        and edx, 0x3f
+        push edx
+        call CPed::SetArmedWeapon
+    L166c9:
+        mov esi, dword ptr [esp + 0x1c]
+        jmp L16810
+    L166d2:
+        cmp byte ptr [ebp + 0x1a], 0x12
+        jne L1681c
+        cmp byte ptr [ebp + 0x1c4], 0x12
+        jne L1681c
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::IsInVehicle
+        test eax, eax
+        je L1681c
+        mov ecx, dword ptr [ebp + 8]
+        cmp ecx, edi
+        je L16c3c
+        call CVehicle::DoesExist
+        test eax, eax
+        je L16c3c
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::DoesExist
+        test eax, eax
+        je L16775
+        mov ecx, dword ptr [ebp + 4]
+        mov bl, byte ptr [ebp + 0x27]
+        call CPed::GetCurrentWeapon
+        mov cl, bl
+        and cl, 0x3f
+        cmp al, cl
+        je L16775
+        mov ecx, dword ptr [ebp + 4]
+        push edi
+        and ebx, 0x3f
+        push ebx
+        call CPed::SetArmedWeapon
+        mov ecx, dword ptr [ebp + 4]
+        mov bl, byte ptr [ebp + 0x27]
+        call CPed::GetCurrentWeapon
+        mov dl, bl
+        and dl, 0x3f
+        cmp al, dl
+        je L16775
+        mov ecx, dword ptr [ebp + 4]
+        push 0x270f
+        and ebx, 0x3f
+        push ebx
+        call CPed::GiveWeapon
+        mov ecx, dword ptr [ebp + 4]
+        xor eax, eax
+        mov al, byte ptr [ebp + 0x27]
+        push edi
+        and eax, 0x3f
+        push eax
+        call CPed::SetArmedWeapon
+    L16775:
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::GetState
+        cmp al, 0x32
+        jne L167dd
+        mov al, byte ptr [ebp + 0x26]
+        mov bl, 0x40
+        _emit 0x84
+        _emit 0xc3 // test bl, al
+        je L167ba
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::HasTaskType1022
+        test eax, eax
+        jne L167b5
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::DoesExist
+        test eax, eax
+        je L167b5
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::EnablePassengerDrivebyMode
+        test eax, eax
+        je L167b5
+        mov dword ptr [ebp + 0x20], 1
+    L167b5:
+        test byte ptr [ebp + 0x26], bl
+        jne L167dd
+    L167ba:
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::HasTaskType1022
+        test eax, eax
+        je L167dd
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::DoesExist
+        test eax, eax
+        je L167dd
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::StopTaskType1022
+        mov dword ptr [ebp + 0x20], edi
+    L167dd:
+        mov al, byte ptr [ebp + 0x26]
+        mov bl, 0x80
+        _emit 0x84
+        _emit 0xc3 // test bl, al
+        je L167fb
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::HasDanceState
+        test eax, eax
+        jne L167f6
+        push 1
+        jmp L16808
+    L167f6:
+        test byte ptr [ebp + 0x26], bl
+        jne L16810
+    L167fb:
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::HasDanceState
+        test eax, eax
+        je L16810
+        push edi
+    L16808:
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::SetDancePoseState
+    L16810:
+        mov ebx, 2
+    L16815:
+        mov byte ptr [ebp + 0x1c4], 0
+    L1681c:
+        cmp byte ptr [ebp + 0x1a], 0x11
+        jne L169d7
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::IsInVehicle
+        test eax, eax
+        jne L169d7
+        mov ecx, ebp
+        call CRemotePlayer::UpdateOnfootRotation
+        mov ecx, ebp
+        call CRemotePlayer::ProcessHead
+        mov ecx, ebp
+        call CRemotePlayer::ProcessSpecialAction
+        xor ecx, ecx
+        mov cx, word ptr [ebp + 0x3e]
+        xor edx, edx
+        mov dx, word ptr [ebp + 0x3c]
+        xor eax, eax
+        mov ax, word ptr [ebp + 0x40]
+        mov dword ptr [ebp + 0x20], edi
+        push ecx
+        mov ecx, dword ptr [ebp + 4]
+        push edx
+        push eax
+        call CPed::SetKeys
+        mov ecx, ebp
+        call CRemotePlayer::HasSurfingTarget
+        test eax, eax
+        je L1688a
+        cmp word ptr [ebp + 0x7a], 0x7d0
+        jae L168ad
+        mov ecx, dword ptr [ebp + 4]
+        push edi
+        call CEntity::SetCollisionProcessed
+        push edi
+        jmp L168a5
+    L1688a:
+        cmp byte ptr [ebp + 0x18], 3
+        mov ecx, dword ptr [ebp + 4]
+        jne L1689c
+        push edi
+        call CEntity::SetCollisionProcessed
+        push edi
+        jmp L168a5
+    L1689c:
+        push 1
+        call CEntity::SetCollisionProcessed
+        push 1
+    L168a5:
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::SetCollisionFlag
+    L168ad:
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0x62]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16911
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0x66]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16911
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0x6a]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16911
+        mov edx, dword ptr [ebp + 0x62]
+        mov eax, dword ptr [ebp + 0x66]
+        sub esp, 0xc
+        mov ecx, esp
+        mov dword ptr [ecx], edx
+        mov edx, dword ptr [ebp + 0x6a]
+        mov dword ptr [ecx + 4], eax
+        mov dword ptr [ecx + 8], edx
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::SetSpeed
+        cmp dword ptr [ebp + 0x1d1], ebx
+        je L16927
+        cmp esi, 0xbb8
+        jmp L1691f
+    L16911:
+        cmp dword ptr [ebp + 0x1d1], ebx
+        je L16927
+        cmp esi, 0x5dc
+    L1691f:
+        jl L16927
+        mov dword ptr [ebp + 0x1d1], ebx
+    L16927:
+        call dword ptr [GetTickCount]
+        sub eax, dword ptr [ebp + 0x1c5]
+        cmp eax, 0xbb8
+        jbe L16beb
+        xor eax, eax
+        mov word ptr [ebp + 0x3c], ax
+        mov word ptr [ebp + 0x3e], ax
+        sub esp, 0xc
+        mov dword ptr [esp + 0x1c], 0
+        mov ecx, dword ptr [esp + 0x1c]
+        mov eax, esp
+        mov dword ptr [eax], ecx
+        mov dword ptr [esp + 0x20], 0
+        mov edx, dword ptr [esp + 0x20]
+        mov dword ptr [esp + 0x24], 0
+        mov ecx, dword ptr [esp + 0x24]
+        mov dword ptr [eax + 4], edx
+        mov dword ptr [eax + 8], ecx
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::SetSpeed
+        mov ecx, dword ptr [ebp + 4]
+        lea edx, [esp + 0x60]
+        push edx
+        call CEntity::GetMatrix
+        mov ecx, dword ptr [ebp + 0x46]
+        mov eax, dword ptr [ebp + 0x42]
+        mov edx, dword ptr [ebp + 0x4a]
+        mov dword ptr [esp + 0x94], ecx
+        sub esp, 0x40
+        mov edi, esp
+        mov dword ptr [esp + 0xd0], eax
+        mov dword ptr [esp + 0xd8], edx
+        mov ecx, 0x10
+        lea esi, [esp + 0xa0]
+        rep movsd
+        mov ecx, dword ptr [ebp + 4]
+        call CEntity::SetMatrix
+        mov esi, dword ptr [esp + 0x1c]
+        xor edi, edi
+        mov ebx, 2
+        jmp L16beb
+    L169d7:
+        cmp byte ptr [ebp + 0x1a], 0x13
+        jne L16b5a
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::IsInVehicle
+        test eax, eax
+        je L16b5a
+        mov ecx, dword ptr [ebp + 8]
+        cmp ecx, edi
+        je L16a29
+        call CEntity::GetModelIndex
+        cmp eax, 0x21a
+        je L16a29
+        mov ecx, dword ptr [ebp + 8]
+        call CEntity::GetModelIndex
+        cmp eax, 0x219
+        je L16a29
+        mov ecx, dword ptr [ebp + 8]
+        call CEntity::GetModelIndex
+        cmp eax, 0x1c1
+        je L16a29
+        mov ecx, ebp
+        call CRemotePlayer::UpdateIncarRotation
+    L16a29:
+        mov ecx, dword ptr [ebp + 4]
+        mov dword ptr [ebp + 0x20], edi
+        call CPed::DestroyParachute
+        mov ecx, dword ptr [ebp + 8]
+        cmp ecx, edi
+        je L16a4c
+        call CVehicle::IsRC
+        test eax, eax
+        je L16a4c
+        mov ecx, dword ptr [ebp + 4]
+        mov eax, dword ptr [ecx]
+        call dword ptr [eax + 8]
+    L16a4c:
+        cmp dword ptr [ebp + 0x1c], edi
+        je L16abb
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0xa4]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16abb
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0xa8]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16abb
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0xac]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16abb
+        mov ecx, dword ptr [ebp + 8]
+        cmp ecx, edi
+        je L16abb
+        mov eax, dword ptr [ebp + 0xa4]
+        sub esp, 0xc
+        mov edx, esp
+        mov dword ptr [edx], eax
+        mov eax, dword ptr [ebp + 0xa8]
+        mov dword ptr [edx + 4], eax
+        mov eax, dword ptr [ebp + 0xac]
+        mov dword ptr [edx + 8], eax
+        call CEntity::SetSpeed
+    L16abb:
+        xor ecx, ecx
+        mov cx, word ptr [ebp + 0x84]
+        xor edx, edx
+        mov dx, word ptr [ebp + 0x82]
+        xor eax, eax
+        mov ax, word ptr [ebp + 0x86]
+        push ecx
+        mov ecx, dword ptr [ebp + 4]
+        push edx
+        push eax
+        call CPed::SetKeys
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::ProcessVehicleHorn
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0xa4]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16b38
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0xa8]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16b38
+        fld dword ptr [real_00000000]
+        fld dword ptr [ebp + 0xac]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L16b38
+        cmp dword ptr [ebp + 0x1d1], ebx
+        je L16b4e
+        cmp esi, 0xbb8
+        jmp L16b46
+    L16b38:
+        cmp dword ptr [ebp + 0x1d1], ebx
+        je L16b4e
+        cmp esi, 0x5dc
+    L16b46:
+        jle L16b4e
+        mov dword ptr [ebp + 0x1d1], ebx
+    L16b4e:
+        mov ecx, ebp
+        call CRemotePlayer::ProcessHead
+        jmp L16beb
+    L16b5a:
+        cmp byte ptr [ebp + 0x1a], 0x12
+        jne L16ba4
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::IsInVehicle
+        test eax, eax
+        je L16ba4
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::DestroyParachute
+        xor ecx, ecx
+        mov cx, word ptr [ebp + 0x2e]
+        push edi
+        push edi
+        push ecx
+        mov ecx, dword ptr [ebp + 4]
+        call CPed::SetKeys
+        cmp dword ptr [ebp + 0x1d1], ebx
+        je L16b9b
+        cmp esi, 0xbb8
+        jl L16b9b
+        mov dword ptr [ebp + 0x1d1], ebx
+    L16b9b:
+        mov ecx, ebp
+        call CRemotePlayer::ProcessHead
+        jmp L16beb
+    L16ba4:
+        sub esp, 0xc
+        mov dword ptr [esp + 0x1c], 0
+        mov eax, dword ptr [esp + 0x1c]
+        mov edx, esp
+        mov dword ptr [edx], eax
+        mov dword ptr [esp + 0x20], 0
+        mov ecx, dword ptr [esp + 0x20]
+        mov dword ptr [edx + 4], ecx
+        mov ecx, dword ptr [ebp + 4]
+        mov dword ptr [esp + 0x24], 0
+        mov eax, dword ptr [esp + 0x24]
+        mov dword ptr [edx + 8], eax
+        call CEntity::SetSpeed
+        mov ecx, dword ptr [ebp + 4]
+        push edi
+        push edi
+        push edi
+        call CPed::SetKeys
+        mov dword ptr [ebp + 0x20], edi
+    L16beb:
+        cmp byte ptr [ebp + 0x1a], 0x20
+        je L16bfe
+        mov ecx, dword ptr [ebp + 4]
+        push 0x447a0000
+        call CPed::SetHealth
+    L16bfe:
+        cmp dword ptr [ebp + 0x1d1], ebx
+        jne L16c3c
+        cmp esi, 0x5dc
+        jge L16c3c
+        mov dword ptr [ebp + 0x1d1], edi
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0x90
+        ret
+    L16c1f:
+        cmp eax, edi
+        je L16c3c
+        mov ecx, ebp
+        call CRemotePlayer::ResetData
+        mov ecx, dword ptr [ebp + 4]
+        push ecx
+        mov ecx, dword ptr [g_pGame]
+        call CGame::RemovePed
+        mov dword ptr [ebp + 4], edi
+    L16c3c:
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0x90
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x00016310
 void CRemotePlayer::Process()
 {
@@ -758,6 +1528,7 @@ void CRemotePlayer::Process()
         m_state.ped = 0;
     }
 }
+#endif
 
 // 0x00014240
 void CRemotePlayer::ProcessHead()
