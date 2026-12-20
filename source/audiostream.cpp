@@ -444,8 +444,7 @@ void CAudioStream::DrawInfo()
     if (!strlen(g_audioStreamTitle) || !strlen(g_audioStreamStation))
         return;
     _snprintf(text, 256, g_audioStreamInfoFormat, g_audioStreamTitle, g_audioStreamStation);
-    // GTA SA virtual addresses: screen height0x00c17048, width0x00c17044.
-    DWORD height = *(DWORD*)0xc17048, width = (DWORD)(*(int*)0x00c17044);
+    DWORD height = g_pGame->GetScreenHeight(), width = g_pGame->GetScreenWidth();
     RECT rect;
     rect.left = 15;
     rect.top = (LONG)(height - 20);
