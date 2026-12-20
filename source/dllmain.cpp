@@ -6,11 +6,13 @@
 #include <process.h>
 #include <string.h>
 
+#if !defined(MATCHING)
 // standard CRT integration adapter
 extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 {
     return ClientDllMainForward(module, reason, reserved);
 }
+#endif
 
 // 0x002ac9c8
 HMODULE g_clientModule;

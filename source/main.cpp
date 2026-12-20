@@ -259,8 +259,14 @@ void ClientGameLoop()
     // clang-format off
     __asm pushad
     // clang-format on
+#if defined(MATCHING)
+    // the original reads the pool field directly here
+    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->pools->textDraws)
+        ((CNetGame*)g_pNetGame)->pools->textDraws->Draw();
+#else
     if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->GetTextDrawPool())
         ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Draw();
+#endif
     if (g_clientQuitRequested)
     {
         if (GetTickCount() - g_clientQuitStarted > 1000)
@@ -778,7 +784,12 @@ BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 }
 
 // 0x000c6930
+#if defined(MATCHING)
+// the original's entry point is this forward itself
+extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
+#else
 BOOL WINAPI ClientDllMainForward(HINSTANCE module, DWORD reason, LPVOID reserved)
+#endif
 {
     return ClientDllMain(module, reason, reserved);
 }
