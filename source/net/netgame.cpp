@@ -175,7 +175,7 @@ void CNetGame::Process()
         }
         else
         {
-            if (g_renderDownloadWindow && *(DWORD*)(g_renderDownloadWindow->nativeState + 0x30))
+            if (g_renderDownloadWindow && g_renderDownloadWindow->IsShown())
                 g_renderDownloadWindow->Hide();
             ProcessPools();
         }

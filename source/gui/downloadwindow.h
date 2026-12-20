@@ -35,6 +35,11 @@ struct DownloadRecordStorage
 class CDownloadWindow : public DownloadRecordStorage
 {
 public:
+    // 0x00008220
+    DWORD IsShown()
+    {
+        return *(DWORD*)(nativeState + 0x30);
+    }
     // Initializes only the pointer/count prefix; does not free previous storage.
     // 0x0006a410
     CDownloadWindow* InitializeRecordStorage();
