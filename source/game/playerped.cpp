@@ -1268,7 +1268,7 @@ __declspec(naked) void* CPed::GetCurrentWeaponInfo()
 }
 
 // 0x000ad5c0
-DWORD CPed::GetModelTable28()
+inline DWORD CPed::GetModelTable28()
 {
     if (!m_pGamePed)
         return 0xffffffff;
@@ -1276,7 +1276,7 @@ DWORD CPed::GetModelTable28()
 }
 
 // 0x000ad5e0
-DWORD CPed::GetModelTable24()
+inline DWORD CPed::GetModelTable24()
 {
     if (!m_pGamePed)
         return 0xffffffff;
@@ -1291,9 +1291,9 @@ const char* CPed::GetAnimationForDance(int move)
         int style = *(int*)unknown2d6;
         if (style >= 0 && style <= 2)
         {
-            if ((!m_pGamePed || GameReadPedModelTable28(*(short*)((BYTE*)m_pGamePed + 0x22)) != 5) && GetModelTable28() != 22)
-                return g_pedDanceMoveTables[1][move];
-            return g_pedDanceMoveTables[0][move];
+            if (GetModelTable28() == 5 || GetModelTable28() == 22)
+                return g_pedDanceMoveTables[0][move];
+            return g_pedDanceMoveTables[1][move];
         }
         if (style == 3)
             return g_pedDanceMoveTables[2][move];
@@ -2680,7 +2680,7 @@ void CPed::GiveStuff(int type)
 // Raw quaternion DWORDs from the native animation-frame tables.
 
 // 0x000ae7b0
-void* CPed::GetBoneQuaternion(int bone)
+inline void* CPed::GetBoneQuaternion(int bone)
 {
     // GTA SA virtual address: excluded vtable 0x00863c40.
     if (!m_pGamePed)
@@ -2757,17 +2757,18 @@ void CPed::ApplyDancePose()
         if (rotation)
             *rotation = g_pedDancePose[i].rotation;
     }
-    float factor = 0.0f;
+    float factor;
     void* root = GetBoneQuaternion(0);
-    if (root)
+    if (!root)
+        factor = 0.0f;
+    else
     {
         CVector axis = {0, 0, 0};
-        float angle = 0.0f;
-        GameQueryRwQuaternionAngle(root, &axis, &angle);
+        factor = 0.0f;
+        GameQueryRwQuaternionAngle(root, &axis, &factor);
         factor = 1.0f - axis.z;
     }
-    // Keep repeated backend/model lookups: each native helper may change state.
-    if ((m_pGamePed && GameReadPedModelTable28(*(short*)((BYTE*)m_pGamePed + 0x22)) == 5) || (m_pGamePed && GameReadPedModelTable28(*(short*)((BYTE*)m_pGamePed + 0x22)) == 22))
+    if (GetModelTable28() == 5 || GetModelTable28() == 22)
     {
         void* quaternion = GetBoneQuaternion(9);
         if (quaternion)
@@ -2782,7 +2783,7 @@ void CPed::ApplyDancePose()
             GameRotateRwQuaternion(quaternion, 0, -12.5f, 1);
         }
     }
-    else if (m_pGamePed && GameReadPedModelTable24(*(short*)((BYTE*)m_pGamePed + 0x22)) == 124)
+    else if (GetModelTable24() == 124)
     {
         void* quaternion = GetBoneQuaternion(9);
         if (quaternion)
@@ -3625,7 +3626,7 @@ void CPed::GetAimOffsetMatrix(CMatrix* matrix)
         mov id, eax
     }
     // clang-format on
-    GetBoneMatrix(matrix, id);
+    GetBoneMatrixById(matrix, id);
     CameraAim* aim = AimStuff::GetInternalAim();
     // Native float constants at RVAs 0011b31c and 0011f384.
     matrix->position.x = aim->front.x * 0.04f + matrix->position.x;
