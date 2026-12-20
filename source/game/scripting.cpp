@@ -19,13 +19,6 @@ BOOL g_scriptLocalDebug;
 // 0x00155390
 FARPROC g_scriptProcessOneCommand = (FARPROC)0x469eb0;
 
-// 0x000b2150
-void Scripting::Initialize()
-{
-    g_scriptThread = (CRunningScript*)operator new(224);
-    memset(g_scriptThread, 0, 224);
-}
-
 // 0x000b1ed0
 __declspec(naked) DWORD Scripting::ExecBuffer()
 {
@@ -135,4 +128,11 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "opcode")) {}
 
     return result;
+}
+
+// 0x000b2150
+void Scripting::Initialize()
+{
+    g_scriptThread = (CRunningScript*)operator new(224);
+    memset(g_scriptThread, 0, 224);
 }
