@@ -19,20 +19,25 @@ struct DownloadRecord
 };
 STATIC_ASSERT(sizeof(DownloadRecord) == 18);
 // The record storage is the first subobject of the window.
+template <class T>
 struct DownloadRecordStorage
 {
     BYTE nativeState[0x260];
 
-    DownloadRecordStorage()
-    {
-        *(DWORD*)nativeState = 0;
-        *(DWORD*)(nativeState + 4) = 0;
-    }
+    // 0x0006a410
+    inline DownloadRecordStorage();
+    // 0x0006aa00
     ~DownloadRecordStorage();
+    // first two dwords are a pointer array
+    // 0x0006a420
+    T* GetRecord(DWORD index);
+    // 0x0006a440
+    int GetFilesCount();
+    // 0x0006a450
     __declspec(noinline) bool ResizeRecords(DWORD count);
 };
 
-class CDownloadWindow : public DownloadRecordStorage
+class CDownloadWindow : public DownloadRecordStorage<DownloadRecord>
 {
 public:
     // 0x00008220
@@ -40,15 +45,6 @@ public:
     {
         return *(DWORD*)(nativeState + 0x30);
     }
-    // Initializes only the pointer/count prefix; does not free previous storage.
-    // 0x0006a410
-    CDownloadWindow* InitializeRecordStorage();
-    // First two window DWORDs are a specialized pointer-array view.
-    // 0x0006a420
-    DownloadRecord* GetRecord(DWORD index);
-    // 0x0006a440
-    int GetFilesCount();
-    // 0x0006a450
     // 0x0006a4c0
     void TrimRecords();
     // 0x0006a610

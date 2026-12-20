@@ -35,26 +35,27 @@ const char g_downloadCaptionFormat[38] = "Updating models.. [%d/%d] (%.2f KB/s)"
 // 0x0011b918
 const float g_downloadKilobytesPerByte = 0.0009765625f;
 
+#if defined(MATCHING)
+// 0x0006a190
+int __stdcall DownloadWindowStub0006a190(int, int, int)
+{
+    return 0;
+}
+#endif
+
 // 0x0006a1a0
 void CDownloadWindow::ResetFonts()
 {
     DWORD* state = (DWORD*)nativeState;
-    DWORD height = state[6];
-    BYTE* dialog = (BYTE*)state[10];
-    DWORD width = state[5];
-    *(DWORD*)(dialog + 0x11e) = width;
-    *(DWORD*)(dialog + 0x122) = height;
+    ((CDXUTDialog*)state[10])->SetSize((int)state[5], (int)state[6]);
     RECT client;
     GetClientRect((*(HWND*)0x00c97c1c), &client);
     DWORD left = (DWORD)(client.right / 2) - (DWORD)((LONG)state[5] / 2);
     DWORD top = (DWORD)(*(const volatile LONG*)&client.bottom / 2) - (DWORD)((LONG)state[6] / 2);
     state[3] = left;
     state[4] = top;
-    dialog = (BYTE*)state[10];
-    *(DWORD*)(dialog + 0x116) = left;
-    *(DWORD*)(dialog + 0x11a) = top;
-    DWORD captionHeight = *(DWORD*)((BYTE*)state[10] + 0x126);
-    state[9] = state[6] - captionHeight;
+    ((CDXUTDialog*)state[10])->SetLocation((int)left, (int)top);
+    state[9] = state[6] - ((CDXUTDialog*)state[10])->GetCaptionHeight();
     SIZE measured = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
     CDXUTControl* list = (CDXUTControl*)state[11];
     list->SetLocation(2, (LONG)((DWORD)measured.cy + 2));
@@ -80,12 +81,12 @@ void CDownloadWindow::Show(DWORD mode)
     DWORD* state = (DWORD*)nativeState;
     state[0x94] = mode;
     SIZE measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
-    strcpy((char*)state[10] + 0x16, g_downloadWindowTitle);
-    ((BYTE*)state[10])[0x14] = 1;
-    *(DWORD*)((BYTE*)state[10] + 0x126) = (DWORD)measured.cy + 4;
-    ((BYTE*)state[10])[1] = 0;
-    ((BYTE*)state[10])[2] = 0;
-    ((BYTE*)state[10])[0x13] = 1;
+    ((CDXUTDialog*)state[10])->SetCaptionText(g_downloadWindowTitle);
+    ((CDXUTDialog*)state[10])->EnableCaption(true);
+    ((CDXUTDialog*)state[10])->SetCaptionHeight(measured.cy + 4);
+    ((CDXUTDialog*)state[10])->EnableKeyboardInput(false);
+    ((CDXUTDialog*)state[10])->EnableMouseInput(false);
+    ((CDXUTDialog*)state[10])->SetVisible(true);
     if (state[11])
     {
         ((CDXUTControl*)state[11])->SetVisible(true);
@@ -106,7 +107,7 @@ void CDownloadWindow::Draw()
         dialog->OnRender(10.0f);
     RECT rect;
     GetRect(&rect);
-    rect.top = (LONG)((DWORD)rect.top + *(DWORD*)((BYTE*)state[10] + 0x126) + 3);
+    rect.top = (LONG)((DWORD)rect.top + ((CDXUTDialog*)state[10])->GetCaptionHeight() + 3);
     rect.left = (LONG)((DWORD)rect.left + 16);
     int column = 0;
     if ((LONG)state[13] > 0)
@@ -125,23 +126,34 @@ void CDownloadWindow::Draw()
     }
 }
 
+// 0x0006a410
+template <class T>
+inline DownloadRecordStorage<T>::DownloadRecordStorage()
+{
+    *(DWORD*)nativeState = 0;
+    *(DWORD*)(nativeState + 4) = 0;
+}
+
 // 0x0006a420
-DownloadRecord* CDownloadWindow::GetRecord(DWORD index)
+template <class T>
+T* DownloadRecordStorage<T>::GetRecord(DWORD index)
 {
     DWORD* state = (DWORD*)nativeState;
     if (index >= state[1])
         return 0;
-    return ((DownloadRecord**)state[0])[index];
+    return ((T**)state[0])[index];
 }
 
 // 0x0006a440
-int CDownloadWindow::GetFilesCount()
+template <class T>
+int DownloadRecordStorage<T>::GetFilesCount()
 {
     return *(int*)(nativeState + 4);
 }
 
 // 0x0006a450
-bool DownloadRecordStorage::ResizeRecords(DWORD count)
+template <class T>
+bool DownloadRecordStorage<T>::ResizeRecords(DWORD count)
 {
     DWORD* state = (DWORD*)nativeState;
     if (!count)
@@ -206,15 +218,12 @@ void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
     ((CDXUTControl*)state[11])->SetLocation(2, 2);
     ((CDXUTControl*)state[11])->SetSize((LONG)(state[5] - 4), (LONG)(state[6] - 35));
     ((CDXUTControl*)state[11])->OnInit();
-    ((CDXUTControl*)state[11])->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
+    ((CDXUTListBox*)state[11])->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
     ((CDXUTControl*)state[11])->SetEnabled(false);
     ((CDXUTControl*)state[11])->SetVisible(false);
-    created = (CDXUTListBox*)state[11];
-    created->m_nColumnCount = 2;
-    created = (CDXUTListBox*)state[11];
-    created->m_nColumnWidth[0] = state[0x8f];
-    created = (CDXUTListBox*)state[11];
-    created->m_nColumnWidth[1] = state[0x90];
+    ((CDXUTListBox*)state[11])->SetColumnCount(2);
+    ((CDXUTListBox*)state[11])->SetColumnWidth(0, (int)state[0x8f]);
+    ((CDXUTListBox*)state[11])->SetColumnWidth(1, (int)state[0x90]);
 }
 
 // 0x0006a610
@@ -379,7 +388,8 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
 }
 
 // 0x0006aa00
-DownloadRecordStorage::~DownloadRecordStorage()
+template <class T>
+DownloadRecordStorage<T>::~DownloadRecordStorage()
 {
     ResizeRecords(0);
 }
@@ -420,10 +430,5 @@ void CDownloadWindow::Hide()
     state[0x94] = 0xffffffff;
 }
 
-// 0x0006a410
-CDownloadWindow* CDownloadWindow::InitializeRecordStorage()
-{
-    *(DWORD*)nativeState = 0;
-    *(DWORD*)(nativeState + 4) = 0;
-    return this;
-}
+// emits the unreferenced members too
+template struct DownloadRecordStorage<DownloadRecord>;
