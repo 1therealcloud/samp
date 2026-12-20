@@ -1216,22 +1216,22 @@ void ScrServerJoin(RPCParameters* parameters)
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     char name[256];
-    memset(name, 0, sizeof(name));
     WORD player;
     DWORD color;
     BYTE length = 0;
     BYTE npc = 0;
     DWORD npcFlag = 0;
+    memset(name, 0, sizeof(name));
     stream.Read(player);
     stream.Read(color);
     stream.Read(npc);
     stream.Read(length);
     stream.Read(name, length);
     name[length] = 0;
-    if (npc)
-        npcFlag = 1;
     if (strlen(name) <= 24)
     {
+        if (npc)
+            npcFlag = 1;
         pool->Create(player, name, npcFlag);
         if (color && pool->IsConnected(player))
             pool->GetPlayer(player)->SetColor(color);
