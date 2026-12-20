@@ -1755,7 +1755,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
     if (m_state.cameraTargets[0] != 0xffff)
     {
         sprintf(text, g_localCameraTargetObjectText, m_state.cameraTargets[0]);
-        CEntity* entity = ((CNetGame*)g_pNetGame)->GetObjectPool()->Get(m_state.cameraTargets[0]);
+        CEntity* entity = ((CNetGame*)g_pNetGame)->GetObjectPool()->GetAt(m_state.cameraTargets[0]);
         if (entity)
         {
             CMatrix matrix;
