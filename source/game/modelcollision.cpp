@@ -1,3 +1,7 @@
+#if defined(MATCHING)
+// this object keeps the stream buffer setter copy the linker uses
+#define MODELFILE_STREAM_SETBUFFER_ASM
+#endif
 #include "game/modelfile.h"
 
 #include "game/custommodels.h"
@@ -325,7 +329,7 @@ void CModelCollisionNode::Split(CModelCollisionFile* file)
             right->triangles.push_back(triangles[i]);
     }
     // frees the storage too, leaving an empty vector
-    triangles.~ModelCollisionTriangleVector();
+    triangles.ModelCollisionTriangleVector::~ModelCollisionTriangleVector();
     if (left->triangles.size() > 80)
         left->Split(file);
     if (right->triangles.size() > 80)
@@ -353,5 +357,46 @@ DWORD CModelCollisionFile::BuildFaceGroups()
     *(DWORD*)(nativeState + 0x9c) = 0;
     *(DWORD*)(nativeState + 0x8c) = 0;
     root.WriteLeaves(this);
+#if defined(MATCHING)
+    if (sizeof(int) == 0)
+        ((CModelFileStream*)0)->SetBuffer(0, 0);
+#endif
     return count;
 }
+
+#if defined(MATCHING)
+// the original emits a second copy of the triangle vector destructor body
+struct ModelCollisionTriangleStorage : ModelCollisionTriangleVector
+{
+    void Free();
+};
+
+// 0x000ba720
+void ModelCollisionTriangleStorage::Free()
+{
+    if (_Myfirst)
+        ::operator delete(_Myfirst);
+    _Myfirst = 0;
+    _Mylast = 0;
+    _Myend = 0;
+}
+
+// its register use differs from the c version in the header
+// 0x000bb040
+// clang-format off
+__declspec(naked) inline void CModelFileStream::SetBuffer(BYTE*, DWORD)
+{
+    __asm {
+        mov eax, [esp + 4]
+        xor edx, edx
+        mov [ecx], eax
+        mov eax, [esp + 8]
+        mov [ecx + 8], eax
+        mov [ecx + 4], edx
+        mov [ecx + 0xc], dl
+        mov [ecx + 0xd], dl
+        ret 8
+    }
+}
+// clang-format on
+#endif

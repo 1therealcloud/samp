@@ -42,6 +42,9 @@ struct CModelFileStream
     }
 
     // 0x000bb040
+#if defined(MATCHING) && defined(MODELFILE_STREAM_SETBUFFER_ASM)
+    void SetBuffer(BYTE* buffer, DWORD size);
+#else
     void SetBuffer(BYTE* buffer, DWORD size)
     {
         data = buffer;
@@ -50,6 +53,7 @@ struct CModelFileStream
         ended = 0;
         owned = 0;
     }
+#endif
     // 0x000bb060
     DWORD WriteByte(BYTE value)
     {
