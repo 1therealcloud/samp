@@ -62,6 +62,12 @@ void CMenu::SetColumnTitle(BYTE column, const char* text)
     strcpy(columnTitles[column], text);
 }
 
+// 0x000a7260
+void CMenu::Hide()
+{
+    Scripting::ProcessCommand(&g_menuHideCommand, handle);
+}
+
 // 0x000a7280
 char* CMenu::GetItem(BYTE column, BYTE row)
 {
@@ -78,12 +84,6 @@ char* CMenu::GetTitle()
 char* CMenu::GetColumnTitle(BYTE column)
 {
     return columnTitles[column];
-}
-
-// 0x000a7260
-void CMenu::Hide()
-{
-    Scripting::ProcessCommand(&g_menuHideCommand, handle);
 }
 
 // 0x000a72d0
