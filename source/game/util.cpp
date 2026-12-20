@@ -418,13 +418,6 @@ DWORD GameCountNonzeroPoolBytesC8800C()
 // Shared scratch views only; no independent global storage is introduced.
 // RVAs 2ABE40, 2ABE48 and 2ABE4C.
 
-// Native ignores all failures and reloads the published image between calls.
-// GTA SA virtual addresses: image create/allocate/from-raster/BMP write/destroy.
-void GameWriteRasterBmp(void* raster, const char* filename)
-{
-    GameDebugWriteRasterImage(raster, filename);
-}
-
 #if defined(MATCHING)
 // 0x000b3930
 // asm stub: compiler output of the c version below does not match yet
@@ -2689,7 +2682,7 @@ int FontIsWideHexDigit(unsigned short value)
 // 0x000b59c0
 unsigned long ChatParseColorTag(char* text)
 {
-    if (text[0] && text[0] == '{' && text[1] && ChatIsHexDigit(text[1]) && text[2] && ChatIsHexDigit(text[2]) && text[3] && ChatIsHexDigit(text[3]) && text[4] &&
+    if (text[0] && text[0] == '{' && text[1] && ((text[1] >= '0' && text[1] <= '9') || (text[1] >= 'A' && text[1] <= 'F') || (text[1] >= 'a' && text[1] <= 'f')) && text[2] && ChatIsHexDigit(text[2]) && text[3] && ChatIsHexDigit(text[3]) && text[4] &&
         ChatIsHexDigit(text[4]) && text[5] && ChatIsHexDigit(text[5]) && text[6] && ChatIsHexDigit(text[6]) && text[7] && text[7] == '}')
     {
         char digits[17];
