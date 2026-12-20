@@ -678,25 +678,6 @@ __declspec(naked) void CPlayerTags::DrawHealthBar(const CVector* position, float
         pop esi
         add esp, 0x74
         ret 0x10
-        push esi
-        mov esi, ecx
-        mov eax, dword ptr [esi + 4]
-        test eax, eax
-        je L6d0a7
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 8]
-        mov dword ptr [esi + 4], 0
-    L6d0a7:
-        mov esi, dword ptr [esi + 8]
-        test esi, esi
-        je L6d0b4
-        mov edx, dword ptr [esi]
-        push esi
-        call dword ptr [edx + 0x30]
-    L6d0b4:
-        pop esi
-        ret
     }
     // clang-format on
 }
