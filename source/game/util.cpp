@@ -1147,26 +1147,6 @@ void* __stdcall GameGetModelCollision(int model)
     return (void*)result;
 }
 
-// Backend consumes three stack DWORDs (RET12); semantic types are unknown.
-// GTA SA virtual address: 0x0059C790.
-// 0x000b4770
-#pragma warning(push)
-#pragma warning(disable : 4035)
-DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
-{
-    // stdcall backend, result is left in eax
-    // clang-format off
-    __asm {
-        push third
-        push second
-        push first
-        mov edx, 0x59c790
-        call edx
-    }
-    // clang-format on
-}
-#pragma warning(pop)
-
 // 0x000b4300
 WORD __stdcall GameGetModelReferenceCount(int model)
 {
@@ -1403,6 +1383,26 @@ CVector* GameVectorCrossProduct(CVector* out, const CVector* left, const CVector
     }
     // clang-format on
 }
+
+// Backend consumes three stack DWORDs (RET12); semantic types are unknown.
+// GTA SA virtual address: 0x0059C790.
+// 0x000b4770
+#pragma warning(push)
+#pragma warning(disable : 4035)
+DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
+{
+    // stdcall backend, result is left in eax
+    // clang-format off
+    __asm {
+        push third
+        push second
+        push first
+        mov edx, 0x59c790
+        call edx
+    }
+    // clang-format on
+}
+#pragma warning(pop)
 
 // 0x000b4790
 CVector* GameTransformVectorByTranspose(CVector* out, const CVector* vector, const CMatrix* matrix)
