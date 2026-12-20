@@ -8,6 +8,8 @@
 
 #include <static_assert.h>
 
+#include "game/modelarray.h"
+
 #pragma pack(push, 1)
 struct CModelFileStream
 {
@@ -203,17 +205,26 @@ struct CModelFileChunk
     {
         // The stream member performs the native owned-buffer cleanup.
     }
-    // 0x0000b8a0
-    DWORD GetType()
-    {
-        return type;
-    }
-    // 0x0000b8b0
-    DWORD GetLength()
-    {
-        return length;
-    }
+    DWORD GetType();
+    DWORD GetLength();
 };
+#if defined(MATCHING)
+// the original deletes a chunk here, which puts ??_GCModelFileChunk before the getters
+inline void ModelDeleteChunk(CModelFileChunk* chunk)
+{
+    delete chunk;
+}
+#endif
+// 0x0000b8a0
+inline DWORD CModelFileChunk::GetType()
+{
+    return type;
+}
+// 0x0000b8b0
+inline DWORD CModelFileChunk::GetLength()
+{
+    return length;
+}
 // d3d9 texture native header as read from a txd
 struct CModelTextureNative
 {
@@ -280,108 +291,6 @@ struct CTxdFile
     DWORD LoadFile(const char* filename);
 };
 struct CModelGeometry;
-// One pointer-array template behind the model arrays: each instantiation has
-// its own Resize/Insert copy in the original (the names are ours).
-template <class T>
-struct CModelArray
-{
-    // inline
-    CModelArray()
-    {
-        items = 0;
-        count = 0;
-    }
-    // inline
-    T Get(DWORD index)
-    {
-        if (index >= count)
-            return 0;
-        return items[index];
-    }
-    // inline
-    DWORD GetCount()
-    {
-        return count;
-    }
-    // 0x0000cf80 (geometry), 0x0000cfa0 (material), 0x0000cfb0 (mesh)
-    void Clear()
-    {
-        Resize(0);
-    }
-    // 0x0000d610 (geometry), 0x0000d5f0 (material), 0x0000d600 (mesh)
-    ~CModelArray()
-    {
-        Resize(0);
-    }
-
-    T* items;
-    DWORD count;
-    // 0x0000c630 (geometry), 0x0000c550 (material), 0x0000c5c0 (mesh)
-    bool Resize(DWORD size);
-    // 0x000bbe20 (geometry), 0x000bcdb0 (material), 0x000bce10 (mesh)
-    DWORD Insert(T value);
-};
-
-template <class T>
-bool CModelArray<T>::Resize(DWORD size)
-{
-    if (!size)
-    {
-        if (items)
-        {
-            free(items);
-            items = 0;
-        }
-        count = 0;
-        return true;
-    }
-    T* replacement = (T*)realloc(items, size * 4);
-    if (!replacement)
-        return false;
-    items = replacement;
-    DWORD i = count;
-    if (i < size)
-    {
-        do
-        {
-            items[i] = 0;
-        }
-        while (++i != size);
-    }
-    count = size;
-    return true;
-}
-
-template <class T>
-DWORD CModelArray<T>::Insert(T value)
-{
-    DWORD previous = count, index = 0;
-    if (previous)
-    {
-        T* entries = items;
-        T* slot = entries;
-        do
-        {
-            if (!*slot)
-            {
-                if ((LONG)index >= 0)
-                {
-                    entries[index] = value;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
-        }
-        while (index != previous);
-    }
-    if (!Resize(previous + 1))
-        return 0xffffffff;
-    items[previous] = value;
-    return previous;
-}
-
 typedef CModelArray<CModelGeometry*> CModelGeometryArray;
 typedef CModelArray<void*> CModelMaterialArray;
 typedef CModelArray<BYTE*> CModelMeshArray;
@@ -503,16 +412,19 @@ struct CModelGeometry
             free(skin.unknown28);
             skin.unknown28 = 0;
         }
-        DWORD materialCount = materials.count;
+        DWORD materialCount = materials.GetCount();
         for (DWORD j = 0; j != materialCount; ++j)
-            if (j < materials.count && materials.items[j])
-                free(materials.items[j]);
-        DWORD meshCount = meshes.count;
+        {
+            void* entry = materials.Get(j);
+            if (entry)
+                free(entry);
+        }
+        DWORD meshCount = meshes.GetCount();
         for (DWORD k = 0; k != meshCount; ++k)
         {
-            if (k < meshes.count && meshes.items[k])
+            BYTE* mesh = meshes.Get(k);
+            if (mesh)
             {
-                BYTE* mesh = meshes.items[k];
                 void*& indices = *(void**)(mesh + 8);
                 if (indices)
                 {
@@ -681,11 +593,13 @@ struct CDffFile
             ::operator delete(frameData);
             frameData = 0;
         }
-        int count = (int)geometries.count;
+        int count = (int)geometries.GetCount();
         for (DWORD i = 0; (int)i < count; ++i)
-            if (i < geometries.count && geometries.items[i])
-                delete geometries.items[i];
-        // Native explicit clear precedes the geometry-array member destructor.
+        {
+            CModelGeometry* geometry = geometries.Get(i);
+            if (geometry)
+                delete geometry;
+        }
         geometries.Resize(0);
     }
     // Native dereferences every indexed geometry without a null check.

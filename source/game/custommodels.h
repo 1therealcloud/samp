@@ -6,6 +6,8 @@
 
 #include <static_assert.h>
 
+#include "game/modelarray.h"
+
 #pragma pack(push, 1)
 struct CustomModelDownload
 {
@@ -29,27 +31,10 @@ STATIC_ASSERT(sizeof(CustomModelDownload) == 0x11e);
 STATIC_ASSERT(sizeof(CustomModelWorker) == 0x230);
 STATIC_ASSERT(offsetof(CustomModelWorker, download) == 0x112);
 STATIC_ASSERT(offsetof(CustomModelWorker, failed) == 0x10d);
-// Shared observed memory prefix for nine otherwise unidentified native entries.
-// This view does not assign their original classes/template types to CCustomModels.
-// Element values stay raw DWORDs; their pointer/value semantics are unconfirmed.
 struct NativeModelArrayPrefix
 {
     DWORD* slots;
     DWORD count;
-    // 0x0000c440
-    DWORD Read0000c440(DWORD index);
-    // 0x0000c460
-    DWORD Count0000c460();
-    // 0x0000c470
-    DWORD Read0000c470(DWORD index);
-    // 0x0000c490
-    DWORD Count0000c490();
-    // 0x0000c4a0
-    NativeModelArrayPrefix* Initialize0000c4a0();
-    // 0x0000c4b0
-    DWORD Read0000c4b0(DWORD index);
-    // 0x0000c4d0
-    DWORD Count0000c4d0();
     // 0x000bbc60
     NativeModelArrayPrefix* Initialize000bbc60();
     // 0x000bbc70
@@ -57,60 +42,52 @@ struct NativeModelArrayPrefix
 };
 STATIC_ASSERT(sizeof(NativeModelArrayPrefix) == 8);
 STATIC_ASSERT(offsetof(NativeModelArrayPrefix, count) == 4);
+struct CustomModelRecord;
 // Native allocation extent0x206D; fields remain opaque except observed accesses.
 class CCustomModels
 {
 public:
-    // Record-array prefix initializer; does not free storage or reset download state.
-    // 0x0000c400
-    CCustomModels* InitializeRecordStorage();
     // Reloads the live record count after each entry; null entries are unchecked.
     // 0x0000cd50
     void ProcessDelayedReleases();
     // First matching type-2 record, skipping null records; raw DFF hash at +46.
     // 0x0000cdb0
     DWORD GetObjectDffHash(int model);
-    // 0x0000cf90
-    void ClearRecordStorage();
     // 0x0000beb0
     DWORD CountEnabledActiveWorkers();
     // 0x0000bf40
     DWORD CountEnabledPausedWorkers();
 
-    // 0x0000c410
-    void* GetRecord(DWORD index);
     // 0x00008200
     DWORD GetActiveVirtualWorld()
     {
-        return *(DWORD*)(nativeState + 0x217);
+        return *(DWORD*)(nativeState + 0x20f);
     }
     // Unchanged worlds retain both completion/stop flags.
     // 0x00017820
     void SetActiveVirtualWorld(DWORD world)
     {
-        if (*(DWORD*)(nativeState + 0x217) != world)
+        if (*(DWORD*)(nativeState + 0x20f) != world)
         {
-            *(DWORD*)(nativeState + 0x217) = world;
-            nativeState[0x221] = 0;
-            nativeState[0x220] = 0;
+            *(DWORD*)(nativeState + 0x20f) = world;
+            nativeState[0x219] = 0;
+            nativeState[0x218] = 0;
         }
     }
     // 0x00008210
     BYTE GetStopFlag()
     {
-        return nativeState[0x221];
+        return nativeState[0x219];
     }
     // 0x0000e400
     void RequestStop()
     {
-        nativeState[0x221] = 1;
+        nativeState[0x219] = 1;
         StopWorkers();
     }
 
-    // 0x0000c430
-    DWORD GetCount();
-
-    BYTE nativeState[0x206d];
+    CModelArray<CustomModelRecord*> records;
+    BYTE nativeState[0x2065];
     // 0x0000d070
     void ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, const void* data, DWORD length);
     // 0x0000da80
@@ -168,22 +145,11 @@ public:
     // Clears transfer/worker storage only; neither frees nor clears the record array.
     // 0x0000b990
     void ClearTransferStorage();
-    // 0x0000c4e0
-    bool ResizeRecords(DWORD count);
-    // 0x0000c6a0
-    void TrimRecords();
-    // Clears a slot and trims; does not free the record itself.
-    // 0x0000cfc0
-    bool EraseRecord(DWORD index);
-    // 0x0000cff0
-    bool SetRecord(DWORD index, void* record);
     // Allocates before validation; invalid base IDs deliberately leak that allocation.
     // 0x0000d550
     DWORD AddRecord(DWORD index, const void* record);
     // 0x0000d5a0
     DWORD DeleteRecord(DWORD index);
-    // 0x0000d5e0
-    void ClearRecords();
     // Signals six workers; does not join threads or free their storage.
     // 0x0000bd10
     void StopWorkers();
