@@ -862,32 +862,34 @@ void CGame::DisplayGameText(const char* text, int time, int style)
     }
 }
 
+// inlined counterpart of CGame::IsModelAvailable
+inline BOOL GameIsModelLoaded(int model)
+{
+    if (model <= 20000 && model >= 0)
+        return Scripting::ProcessCommand(&g_gameModelAvailableCommand, model);
+    return TRUE;
+}
+
 // 0x000a1010
 DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD* index)
 {
-    int selected = model;
-    if (!GameModelQueryB4170(selected))
-        selected = 18631;
-    else if (selected > 20000 || selected < 0)
-        goto createPickup;
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, selected))
+    DWORD handle;
+    if (!GameModelQueryB4170(model))
+        model = 18631;
+    if (!GameIsModelLoaded(model))
     {
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, selected);
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
         Scripting::ProcessCommand(&g_gameLoadModelsCommand);
-        while (selected <= 20000 && !Scripting::ProcessCommand(&g_gameModelAvailableCommand, selected))
+        while (!GameIsModelLoaded(model))
             ::Sleep(1);
     }
-createPickup:
-    // The native output aliases the original model argument, not the selected fallback.
-    Scripting::ProcessCommand(&g_gameCreatePickupCommand, selected, type, (double)x, (double)y, (double)z, &model);
-    // The native handle conversion goes through a byte offset into the pickup pool.
-    const int pickupEntrySize = 32;
-    int pickupOffset = (model & 0xffff) * pickupEntrySize;
+    Scripting::ProcessCommand(&g_gameCreatePickupCommand, model, type, (double)x, (double)y, (double)z, &handle);
+    int pickupOffset = (handle & 0xffff) * 32;
     if (pickupOffset)
-        pickupOffset /= pickupEntrySize;
+        pickupOffset /= 32;
     if (index)
         *index = pickupOffset;
-    return (DWORD)model;
+    return handle;
 }
 
 // 0x000a1260
@@ -1258,16 +1260,17 @@ BOOL GameInitializeVersionPatches()
     else if (*version == 0xc8)
         g_gameVersion = 2;
     DWORD oldProtect;
-    BYTE* skip = 0;
     if (g_gameVersion == 1)
-        skip = (BYTE*)0x747483;
-    else if (g_gameVersion == 2)
-        skip = (BYTE*)0x7474d3;
-    if (skip)
     {
-        VirtualProtect(skip, 6, PAGE_EXECUTE_READWRITE, &oldProtect);
+        VirtualProtect((void*)0x747483, 6, PAGE_EXECUTE_READWRITE, &oldProtect);
         *(BYTE*)0xc8d4c0 = 5;
-        memset(skip, 0x90, 6);
+        memset((void*)0x747483, 0x90, 6);
+    }
+    else if (g_gameVersion == 2)
+    {
+        VirtualProtect((void*)0x7474d3, 6, PAGE_EXECUTE_READWRITE, &oldProtect);
+        *(BYTE*)0xc8d4c0 = 5;
+        memset((void*)0x7474d3, 0x90, 6);
     }
     VirtualProtect((void*)0x866cd8, 10, PAGE_EXECUTE_READWRITE, &oldProtect);
     VirtualProtect((void*)0x866ccc, 10, PAGE_EXECUTE_READWRITE, &oldProtect);
@@ -1276,7 +1279,7 @@ BOOL GameInitializeVersionPatches()
     VirtualProtect((void*)0x745b87, 0x44, PAGE_EXECUTE_READWRITE, &oldProtect);
     memset((void*)0x745b87, 0x90, 0x44);
     VirtualProtect((void*)0x7459e1, 2, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(WORD*)0x7459e1 = 0x9090;
+    memset((void*)0x7459e1, 0x90, 2);
     GameWaitUnprotect((BYTE*)0x561872, 0x1e, 0x85);
     *(BYTE*)0x561872 = 0x33;
     *(BYTE*)0x561873 = 0xc0;
@@ -1853,6 +1856,14 @@ void CGame::Sleep(int elapsed, int limit)
     }
 }
 
+// inlined body of CGame::SetTimeScale
+inline void GameApplyTimeScale(float scale)
+{
+    *(float*)0xb7cb5c = scale;
+    *(float*)0xb7cb58 = scale;
+    g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
+}
+
 // 0x000a1a30
 void CGame::ProcessFrameLimiter()
 {
@@ -1871,11 +1882,8 @@ void CGame::ProcessFrameLimiter()
     if ((LONG)(now - g_frameSampleTick) > 250)
     {
         LONG frames = (LONG)(g_frameSampleCount * 4u - 4u);
-        float scale = frames > 16 ? g_frameScaleNumerator / frames : g_frameScaleMultiplier;
-        g_frameScale = scale;
-        *(float*)0xb7cb5c = scale;
-        *(float*)0xb7cb58 = scale;
-        g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
+        g_frameScale = frames > 16 ? g_frameScaleNumerator / frames : g_frameScaleMultiplier;
+        GameApplyTimeScale(g_frameScale);
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }
@@ -1939,16 +1947,16 @@ void CGame::EnableHUD(BOOL enabled)
 // 0x000a10f0
 DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
 {
-    int selected = model;
-    if (selected <= 20000 && selected >= 0 && !Scripting::ProcessCommand(&g_gameModelAvailableCommand, selected))
+    DWORD handle;
+    if (!GameIsModelLoaded(model))
     {
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, selected);
+        Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
         Scripting::ProcessCommand(&g_gameLoadModelsCommand);
-        while (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, selected))
+        while (!GameIsModelLoaded(model))
             ::Sleep(5);
     }
-    Scripting::ProcessCommand(&g_gameCreateWeaponPickupCommand, selected, 4, ammo, (double)x, (double)y, (double)z, &model);
-    return (DWORD)model;
+    Scripting::ProcessCommand(&g_gameCreateWeaponPickupCommand, model, 4, ammo, (double)x, (double)y, (double)z, &handle);
+    return handle;
 }
 
 // 0x000b3df0
@@ -2228,13 +2236,11 @@ BOOL CGame::UsingGamepad()
 // 0x0009ff00
 inline BYTE CGame::FindFreePlayerSlot()
 {
-    BYTE player = 2;
-    do
+    for (BYTE player = 2; player != 210; player++)
     {
         if (g_gameUsedPlayerSlots[player] != 1)
             return player;
     }
-    while (++player != 210);
     return 0;
 }
 
