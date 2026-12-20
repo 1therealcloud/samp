@@ -3933,7 +3933,7 @@ void CDXUTListBox::RemoveItem(int index)
 {
     if (index < 0 || index >= m_Items.GetSize())
         return;
-    delete m_Items[index];
+    delete m_Items.GetAt(index);
     m_Items.Remove(index);
     m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
     if (m_nSelected >= m_Items.GetSize())
@@ -3947,8 +3947,8 @@ void CDXUTListBox::SetSubItemText(int row, int column, const char* value)
 {
     if (row < 0 || row >= m_Items.GetSize() || column < 0 || column >= m_nColumnCount)
         return;
-    memset(m_Items[row]->strSubItems[column], 0, 128);
-    strncpy(m_Items[row]->strSubItems[column], value, 128);
+    memset(m_Items.GetAt(row)->strSubItems[column], 0, 128);
+    strncpy(m_Items.GetAt(row)->strSubItems[column], value, 128);
 }
 
 
@@ -3961,7 +3961,7 @@ int CDXUTListBox::GetSelectedIndex(int previous)
     {
         int count = m_Items.GetSize();
         for (int i = previous + 1; i < count; ++i)
-            if (m_Items[i]->bSelected)
+            if (m_Items.GetAt(i)->bSelected)
                 return i;
         return -1;
     }
