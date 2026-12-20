@@ -12,6 +12,11 @@ class CRenderPanel
 {
 public:
     BYTE nativeState[0x28];
+    // 0x00060d80
+    BOOL IsShown()
+    {
+        return *(BOOL*)(nativeState + 0x24);
+    }
     // 0x00071100
     CRenderPanel(IDirect3DDevice9* device);
     // 0x00071140

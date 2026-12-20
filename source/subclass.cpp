@@ -33,7 +33,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
 {
     if (g_clientIntegrityFailures > 10)
         return 0;
-    if (message == WM_ACTIVATEAPP && wparam == 1 && g_pGame && g_gameD3DDevice && !g_pGame->IsMenuVisible() && !g_pGame->m_nCursorMode)
+    if (message == WM_ACTIVATEAPP && wparam == 1 && g_pGame && g_gameD3DDevice && !g_pGame->IsMenuVisible() && !g_pGame->GetCursorMode())
         g_gameD3DDevice->ShowCursor(FALSE);
     if (g_pInput)
         g_pInput->MsgProc(message, wparam, lparam);
@@ -54,13 +54,13 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
         {
             if (*(DWORD*)g_deviceScoreboard)
                 g_deviceScoreboard->Close(true);
-            else if (!*(DWORD*)(g_renderPanel->nativeState + 0x24))
+            else if (!g_renderPanel->IsShown())
                 g_deviceScoreboard->Enable();
         }
         if (*(DWORD*)g_deviceScoreboard && !g_pGame->IsMenuVisible())
             g_guiScoreboardDialog->MsgProc(window, message, wparam, lparam);
     }
-    if (g_renderSecondDialog && *((BYTE*)g_renderSecondDialog + 0x13) && !g_pGame->IsMenuVisible())
+    if (g_renderSecondDialog && g_renderSecondDialog->GetVisible() && !g_pGame->IsMenuVisible())
         g_renderSecondDialog->MsgProc(window, message, wparam, lparam);
     if (g_renderDialog && g_guiServerDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28) && !*(DWORD*)g_deviceScoreboard && !g_pInput->m_bEnabled &&
         !g_pGame->IsMenuVisible() && g_guiServerDialog->MsgProc(window, message, wparam, lparam))
@@ -99,7 +99,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             return 0;
         }
     }
-    if (g_renderPanel && g_guiPanelDialog && *(DWORD*)(g_renderPanel->nativeState + 0x24) && !*(DWORD*)g_deviceScoreboard && !g_pInput->m_bEnabled && !g_pGame->IsMenuVisible() &&
+    if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !*(DWORD*)g_deviceScoreboard && !g_pInput->m_bEnabled && !g_pGame->IsMenuVisible() &&
         g_guiPanelDialog->MsgProc(window, message, wparam, lparam))
         return 0;
     // Native snapshots these five pointers before its message switch.
@@ -119,9 +119,9 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
                     return 0;
                 if (g_renderDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28))
                     return 0;
-                if (g_renderPanel && *(DWORD*)(g_renderPanel->nativeState + 0x24))
+                if (g_renderPanel && g_renderPanel->IsShown())
                     return 0;
-                if (g_renderSecondDialog && *((BYTE*)g_renderSecondDialog + 0x13))
+                if (g_renderSecondDialog && g_renderSecondDialog->GetVisible())
                     return 0;
                 if (edit && *(DWORD*)(edit + 0x80))
                     return 0;
@@ -147,7 +147,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
                 scoreboard->Close(true);
             if (g_pInput && g_pInput->m_bEnabled)
                 g_pInput->Close();
-            if (g_renderSecondDialog && *((BYTE*)g_renderSecondDialog + 0x13))
+            if (g_renderSecondDialog && g_renderSecondDialog->GetVisible())
                 g_pGame->SetCursorMode(0, TRUE);
             g_pGame->ProcessInputEnabling();
             break;
@@ -201,7 +201,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             }
             break;
         case WM_MOUSEWHEEL:
-            if (input->m_bEnabled && g_pChat->m_nMode)
+            if (input->m_bEnabled && g_pChat->GetMode())
             {
                 g_pChat->Scroll((short)HIWORD(wparam) / 120);
                 return 0;
@@ -310,7 +310,7 @@ BOOL ClientHandleKeyRelease(unsigned int key)
             g_renderScreenshotRequested = 1;
             return FALSE;
         case VK_F9:
-            *(DWORD*)g_deviceDeathWindow = *(DWORD*)g_deviceDeathWindow == 0;
+            ((CDeathWindow*)g_deviceDeathWindow)->ToggleEnabled();
             return FALSE;
         case VK_PRIOR:
             if (g_pNetGame && g_pChat && !g_pInput->IsActive())

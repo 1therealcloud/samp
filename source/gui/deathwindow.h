@@ -39,6 +39,11 @@ public:
             ID3DXFont *auxiliaryFont, *auxiliaryBackgroundFont;
         };
     };
+    // 0x00060d70
+    void ToggleEnabled()
+    {
+        enabled = !enabled;
+    }
     // 0x00069660
     void PushBack();
     // 0x00069680
