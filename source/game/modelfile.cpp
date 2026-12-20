@@ -442,19 +442,21 @@ DWORD CDffFile::LoadCollisionFile(const char* filename)
 // 0x000bbaa0
 DWORD CDffFile::VerifyFrameExtension(CModelFileChunk* chunk)
 {
-    while (!chunk->stream.ended)
+    while (!chunk->stream.HasEnded())
     {
         DWORD header[3];
         chunk->stream.Read(header, 12);
-        if (header[0] == 0x253f2fe && header[1] >= 24)
-            return 0;
-        DWORD next = chunk->stream.position + header[1];
-        if (next < chunk->stream.length)
-            chunk->stream.position = next;
-        else
+        switch (header[0])
         {
-            chunk->stream.position = chunk->stream.length;
-            chunk->stream.ended = 1;
+        case 0x11e:
+            chunk->stream.Skip(header[1]);
+            break;
+        case 0x253f2fe:
+            if (header[1] >= 24)
+                return 0;
+        default:
+            chunk->stream.Skip(header[1]);
+            break;
         }
     }
     return 1;
@@ -592,7 +594,7 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
 bool CModelGeometry::ReadMaterial(CModelFileStream* input)
 {
     CModelMaterialRecord* record = (CModelMaterialRecord*)calloc(1, 0xa4);
-    DWORD header[3];
+    DWORD header[3], texture[3], structure[3], string[3], extension[3], nested[3];
     input->Read(header, 12);
     if (header[0] == 1 && header[1] == 28)
     {
@@ -613,11 +615,9 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
         }
         for (DWORD i = 0; i != record->values[3]; ++i)
         {
-            DWORD texture[3];
             input->Read(texture, 12);
             if (texture[0] == 6)
             {
-                DWORD structure[3];
                 input->Read(structure, 12);
                 if (structure[0] != 1 || structure[1] != 4)
                 {
@@ -628,7 +628,6 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                     return false;
                 }
                 record->textures[i].flags = input->ReadDword();
-                DWORD string[3];
                 input->Read(string, 12);
                 if (string[0] != 2 || string[1] > 32)
                 {
@@ -649,7 +648,6 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                     return false;
                 }
                 input->Read(record->textures[i].mask, string[1]);
-                DWORD extension[3];
                 input->Read(extension, 12);
                 if (extension[0] == 3)
                 {
@@ -666,7 +664,6 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                 }
             }
         }
-        DWORD extension[3];
         input->Read(extension, 12);
         if (extension[0] != 3)
         {
@@ -679,7 +676,6 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
         DWORD remaining = extension[1];
         while (remaining)
         {
-            DWORD nested[3];
             input->Read(nested, 12);
             remaining -= 12;
             if (nested[0] == 0x253f2fc)
@@ -717,7 +713,7 @@ bool CModelGeometry::ReadMaterials(CModelFileStream* input)
     material = ReadChunk(input);
     if (material->type == 8)
     {
-        DWORD header[3];
+        DWORD header[3], child[3];
         material->stream.Read(header, 12);
         if (header[0] == 1)
         {
@@ -733,7 +729,6 @@ bool CModelGeometry::ReadMaterials(CModelFileStream* input)
             }
             for (int i = 0; i < materialCount; ++i)
             {
-                DWORD child[3];
                 material->stream.Read(child, 12);
                 if (child[0] == 7 && !ReadMaterial(&material->stream))
                 {
@@ -1625,35 +1620,31 @@ void CModelCollisionNode::WriteLeaves(CModelCollisionFile* file)
 // 0x000babf0
 void CModelCollisionNode::Split(CModelCollisionFile* file)
 {
-    CModelCollisionNode* first = new CModelCollisionNode;
-    left = first;
-    CModelCollisionNode* second = new CModelCollisionNode;
-    right = second;
-    memcpy(&left->bounds, &bounds, 24);
-    memcpy(&right->bounds, &bounds, 24);
-    float delta[3];
-    delta[0] = bounds.maximum[0] - bounds.minimum[0];
-    delta[1] = bounds.maximum[1] - bounds.minimum[1];
-    delta[2] = bounds.maximum[2] - bounds.minimum[2];
-    int axis = (delta[0] > delta[1] && delta[0] > delta[2]) ? 0 : delta[1] > delta[2] ? 1 : 2;
-    float *distance = delta + axis, *origin = bounds.minimum + axis;
-    float *firstMaximum = left->bounds.maximum + axis, *secondMinimum = right->bounds.minimum + axis;
-    // clang-format off
-    // Native retains the half extent on x87 across both separate additions/stores.
-    __asm {
-        mov eax,distance
-        fld dword ptr [eax]
-        fmul dword ptr g_textDrawHalf
-        fld st(0)
-        mov edx,origin
-        fadd dword ptr [edx]
-        mov eax,firstMaximum
-        fstp dword ptr [eax]
-        fadd dword ptr [edx]
-        mov eax,secondMinimum
-        fstp dword ptr [eax]
+    left = new CModelCollisionNode;
+    right = new CModelCollisionNode;
+    memcpy(left->bounds.minimum, bounds.minimum, 12);
+    memcpy(left->bounds.maximum, bounds.maximum, 12);
+    memcpy(right->bounds.minimum, bounds.minimum, 12);
+    memcpy(right->bounds.maximum, bounds.maximum, 12);
+    float size[3];
+    size[0] = bounds.maximum[0] - bounds.minimum[0];
+    size[1] = bounds.maximum[1] - bounds.minimum[1];
+    size[2] = bounds.maximum[2] - bounds.minimum[2];
+    if (size[0] > size[1] && size[0] > size[2])
+    {
+        left->bounds.maximum[0] = bounds.minimum[0] + size[0] * 0.5f;
+        right->bounds.minimum[0] = bounds.minimum[0] + size[0] * 0.5f;
     }
-    // clang-format on
+    else if (size[1] > size[2])
+    {
+        left->bounds.maximum[1] = bounds.minimum[1] + size[1] * 0.5f;
+        right->bounds.minimum[1] = bounds.minimum[1] + size[1] * 0.5f;
+    }
+    else
+    {
+        left->bounds.maximum[2] = bounds.minimum[2] + size[2] * 0.5f;
+        right->bounds.minimum[2] = bounds.minimum[2] + size[2] * 0.5f;
+    }
     for (DWORD i = 0; i < triangles.size(); ++i)
     {
         if (file->TriangleHasVertexInBounds(&triangles[i], &left->bounds))
@@ -1661,9 +1652,8 @@ void CModelCollisionNode::Split(CModelCollisionFile* file)
         else
             right->triangles.push_back(triangles[i]);
     }
-    // Native releases capacity as well as elements, with delete before pointer clear.
+    // frees the storage too, leaving an empty vector
     triangles.~ModelCollisionTriangleVector();
-    new (&triangles) ModelCollisionTriangleVector;
     if (left->triangles.size() > 80)
         left->Split(file);
     if (right->triangles.size() > 80)
@@ -1701,31 +1691,27 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     strncpy((char*)nativeState + 8, modelName, 20);
     SetInitialHeaderSize();
     output.Write(nativeState, 0x78);
-    DWORD total = *(DWORD*)(nativeState + 0x84);
+    CModelArray<void*>* spheres = (CModelArray<void*>*)(nativeState + 0x80);
+    CModelArray<void*>* boxes = (CModelArray<void*>*)(nativeState + 0x78);
+    DWORD total = spheres->GetCount();
     if (total)
     {
         DWORD offset = output.position - 4;
         *(WORD*)(nativeState + 0x48) = (WORD)total;
         for (DWORD i = 0; i != total; ++i)
-            if (i < *(DWORD*)(nativeState + 0x84) && (*(void***)(nativeState + 0x80))[i])
-            {
-                void* entry = i < *(DWORD*)(nativeState + 0x84) ? (*(void***)(nativeState + 0x80))[i] : 0;
-                output.Write(entry, 20);
-            }
+            if (spheres->Get(i))
+                output.Write(spheres->Get(i), 20);
         *(DWORD*)(nativeState + 4) += output.position - offset - 4;
         *(DWORD*)(nativeState + 0x54) = offset;
     }
-    total = *(DWORD*)(nativeState + 0x7c);
+    total = boxes->GetCount();
     if (total)
     {
         DWORD offset = output.position - 4;
         *(WORD*)(nativeState + 0x4a) = (WORD)total;
         for (DWORD i = 0; i != total; ++i)
-            if (i < *(DWORD*)(nativeState + 0x7c) && (*(void***)(nativeState + 0x78))[i])
-            {
-                void* entry = i < *(DWORD*)(nativeState + 0x7c) ? (*(void***)(nativeState + 0x78))[i] : 0;
-                output.Write(entry, 28);
-            }
+            if (boxes->Get(i))
+                output.Write(boxes->Get(i), 28);
         *(DWORD*)(nativeState + 4) += output.position - offset - 4;
         *(DWORD*)(nativeState + 0x58) = offset;
     }
