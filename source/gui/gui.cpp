@@ -242,14 +242,6 @@ void CALLBACK ClientGuiPanelEvent(UINT event, int id, CDXUTControl* control, voi
 // 0x000c6cd0
 void CALLBACK ClientGuiDownloadEvent(UINT event, int id, CDXUTControl* control, void* context) {}
 
-// 0x0009e2d0
-void GameDebugDraw()
-{
-    DWORD stage = g_gameDebugStage;
-    if (stage && stage == 10)
-        GameDrawDebugEntities();
-}
-
 // 0x000c6ce0
 void ClientInitializeGui()
 {

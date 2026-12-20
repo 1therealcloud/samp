@@ -346,3 +346,11 @@ void GameDrawDebugEntities()
         g_debugVehicleSelectionActive = 0;
     }
 }
+
+// 0x0009e2d0
+void GameDebugDraw()
+{
+    DWORD stage = g_gameDebugStage;
+    if (stage && stage == 10)
+        GameDrawDebugEntities();
+}
