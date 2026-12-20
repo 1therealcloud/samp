@@ -14,17 +14,6 @@ CTextDrawPool::CTextDrawPool()
     GameInitializeTextDrawTextures();
 }
 
-// 0x0001e2b0
-void CTextDrawPool::Delete(WORD id)
-{
-    CTextDraw* draw = draws[id];
-    if (!draw)
-        return;
-    delete draw;
-    draws[id] = 0;
-    active[id] = 0;
-}
-
 // 0x0001e390
 CTextDrawPool::~CTextDrawPool()
 {
@@ -53,6 +42,17 @@ CTextDraw* CTextDrawPool::Create(WORD id, const TextDrawTransmit* info, const ch
         return draw;
     }
     return 0;
+}
+
+// 0x0001e2b0
+void CTextDrawPool::Delete(WORD id)
+{
+    CTextDraw* draw = draws[id];
+    if (!draw)
+        return;
+    delete draw;
+    draws[id] = 0;
+    active[id] = 0;
 }
 
 // 0x0001e2f0
