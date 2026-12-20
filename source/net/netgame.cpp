@@ -113,7 +113,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     serverPort = port;
     rakClient = RakNetworkFactory::GetRakClientInterface();
     InitializePools();
-    pools->players->localName.assign(nickname);
+    pools->players->SetLocalPlayerName(nickname);
 #if defined(MATCHING)
     // the original also emits std::locale::id's constructor here, its user is unknown
     if (0)
@@ -510,7 +510,7 @@ void CNetGame::Packet_UnoccupiedSync(Packet* packet)
     UnoccupiedSyncData data;
     memset(&data, 0, sizeof(UnoccupiedSyncData));
     stream.Read(packetId);
-    stream.ReadBits((BYTE*)&player, 16, true);
+    stream.Read(player);
     stream.Read((char*)&data, sizeof(UnoccupiedSyncData));
     CRemotePlayer* remote = GetPlayerPool()->GetPlayer(player);
     if (remote)
@@ -546,7 +546,7 @@ void CNetGame::Packet_AimSync(Packet* packet)
     WORD player;
     LocalAimSyncData data;
     stream.Read(packetId);
-    stream.ReadBits((BYTE*)&player, 16, true);
+    stream.Read(player);
     stream.Read((char*)&data, 31);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
     if (remote)
@@ -563,7 +563,7 @@ void CNetGame::Packet_PassengerSync(Packet* packet)
     WORD player;
     LocalPassengerSyncData data;
     stream.Read(packetId);
-    stream.ReadBits((BYTE*)&player, 16, true);
+    stream.Read(player);
     stream.Read((char*)&data, 24);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
     if (remote)
@@ -580,11 +580,141 @@ void CNetGame::Packet_TrailerSync(Packet* packet)
     LocalTrailerSyncData data;
     WORD player;
     stream.Read(packetId);
-    stream.ReadBits((BYTE*)&player, 16, true);
+    stream.Read(player);
     stream.Read((char*)&data, 54);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
     if (remote)
         remote->UpdateTrailer(&data);
+}
+
+// 0x0000a420
+void CNetGame::Packet_OnfootSync(Packet* packet)
+{
+    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    BYTE packetId = 0;
+    bool animation = false, surfing = false;
+    if (gameState != StateConnected)
+        return;
+    LocalOnfootSyncData data;
+    memset(&data, 0, sizeof(LocalOnfootSyncData));
+    long timestamp = 0;
+    WORD player;
+    bool present;
+    BYTE health;
+    if (packet->data[0] == 40)
+    {
+        stream.Read(packetId);
+        stream.Read(timestamp);
+    }
+    stream.Read(packetId);
+    stream.Read(player);
+    stream.Read(present);
+    if (present)
+        stream.Read(data.leftRight);
+    stream.Read(present);
+    if (present)
+        stream.Read(data.upDown);
+    stream.Read(data.keys);
+    stream.Read((char*)&data.position, 12);
+    stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
+    stream.Read(health);
+    BYTE armour = health & 15, pedHealth = health >> 4;
+    if (armour == 15)
+        data.armour = 100;
+    else if (armour == 0)
+        data.armour = 0;
+    else
+        data.armour = armour * 7;
+    if (pedHealth == 15)
+        data.health = 100;
+    else if (pedHealth == 0)
+        data.health = 0;
+    else
+        data.health = pedHealth * 7;
+    BYTE weapon = 0;
+    stream.Read(weapon);
+    data.weapon = weapon;
+    stream.ReadBits((BYTE*)&data.specialAction, 8, true);
+    stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
+    stream.Read(surfing);
+    if (surfing)
+    {
+        stream.Read(data.surfingVehicle);
+        stream.Read((char*)&data.surfingOffset, 12);
+    }
+    else
+        data.surfingVehicle = 0xffff;
+    stream.Read(animation);
+    if (animation)
+        stream.Read(data.animation);
+    else
+        data.animation = 0;
+    CRemotePlayer* remote = pools->players->GetPlayer(player);
+    if (remote)
+        remote->UpdateOnfoot(&data, timestamp);
+}
+
+// 0x0000a6f0
+void CNetGame::Packet_IncarSync(Packet* packet)
+{
+    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    BYTE weapon = 0;
+    BYTE packetId = 0;
+    if (gameState != StateConnected)
+        return;
+    LocalIncarSyncData data;
+    memset(&data, 0, sizeof(LocalIncarSyncData));
+    long timestamp = 0;
+    WORD player, vehicleHealth;
+    BYTE health;
+    bool present;
+    if (packet->data[0] == 40)
+    {
+        stream.Read(packetId);
+        stream.Read(timestamp);
+    }
+    stream.Read(packetId);
+    stream.Read(player);
+    stream.Read(data.vehicle);
+    stream.Read(data.leftRight);
+    stream.Read(data.upDown);
+    stream.Read(data.keys);
+    stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
+    stream.Read((char*)&data.position, 12);
+    stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
+    stream.Read(vehicleHealth);
+    data.health = (float)vehicleHealth;
+    stream.Read(health);
+    BYTE armour = health & 15, pedHealth = health >> 4;
+    if (armour == 15)
+        data.armour = 100;
+    else if (armour == 0)
+        data.armour = 0;
+    else
+        data.armour = armour * 7;
+    if (pedHealth == 15)
+        data.pedHealth = 100;
+    else if (pedHealth == 0)
+        data.pedHealth = 0;
+    else
+        data.pedHealth = pedHealth * 7;
+    stream.Read(weapon);
+    data.weapon = weapon;
+    stream.Read(present);
+    if (present)
+        data.siren = 1;
+    stream.Read(present);
+    if (present)
+        data.landingGear = 1;
+    stream.Read(present);
+    if (present)
+        stream.Read(data.modelData);
+    stream.Read(present);
+    if (present)
+        stream.Read(data.trailer);
+    CRemotePlayer* remote = pools->players->GetPlayer(player);
+    if (remote)
+        remote->UpdateIncar(&data, timestamp);
 }
 
 // 0x00009c00
@@ -594,22 +724,22 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
-    DWORD count = 0, i = 0;
+    int count = 0, i = 0;
     WORD player;
     bool active;
     short x, y, z;
     CPlayerPool* players = GetPlayerPool();
     stream.Read(packetId);
-    stream.ReadBits((BYTE*)&count, 32, true);
+    stream.Read(count);
     for (; i != count; i++)
     {
-        stream.ReadBits((BYTE*)&player, 16, true);
+        stream.Read(player);
         stream.Read(active);
         if (active)
         {
-            stream.ReadBits((BYTE*)&x, 16, true);
-            stream.ReadBits((BYTE*)&y, 16, true);
-            stream.ReadBits((BYTE*)&z, 16, true);
+            stream.Read(x);
+            stream.Read(y);
+            stream.Read(z);
         }
         if (players->IsConnected(player))
         {
@@ -831,136 +961,6 @@ void CNetGame::ShutdownForRestart()
     g_pChat->AddInfoMessage(g_netRestartingMessage);
 }
 
-// 0x0000a420
-void CNetGame::Packet_OnfootSync(Packet* packet)
-{
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
-    BYTE packetId = 0;
-    bool animation = false, surfing = false;
-    if (gameState != StateConnected)
-        return;
-    LocalOnfootSyncData data;
-    memset(&data, 0, sizeof(LocalOnfootSyncData));
-    DWORD timestamp = 0;
-    WORD player;
-    bool present;
-    BYTE health;
-    if (packet->data[0] == 40)
-    {
-        stream.Read(packetId);
-        stream.ReadBits((BYTE*)&timestamp, 32, true);
-    }
-    stream.Read(packetId);
-    stream.ReadBits((BYTE*)&player, 16, true);
-    stream.Read(present);
-    if (present)
-        stream.ReadBits((BYTE*)&data.leftRight, 16, true);
-    stream.Read(present);
-    if (present)
-        stream.ReadBits((BYTE*)&data.upDown, 16, true);
-    stream.ReadBits((BYTE*)&data.keys, 16, true);
-    stream.Read((char*)&data.position, 12);
-    stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
-    stream.Read(health);
-    BYTE armour = health & 15, pedHealth = health >> 4;
-    if (armour == 15)
-        data.armour = 100;
-    else if (armour == 0)
-        data.armour = 0;
-    else
-        data.armour = armour * 7;
-    if (pedHealth == 15)
-        data.health = 100;
-    else if (pedHealth == 0)
-        data.health = 0;
-    else
-        data.health = pedHealth * 7;
-    BYTE weapon = 0;
-    stream.Read(weapon);
-    data.weapon = weapon;
-    stream.ReadBits((BYTE*)&data.specialAction, 8, true);
-    stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
-    stream.Read(surfing);
-    if (surfing)
-    {
-        stream.ReadBits((BYTE*)&data.surfingVehicle, 16, true);
-        stream.Read((char*)&data.surfingOffset, 12);
-    }
-    else
-        data.surfingVehicle = 0xffff;
-    stream.Read(animation);
-    if (animation)
-        stream.ReadBits((BYTE*)&data.animation, 32, true);
-    else
-        data.animation = 0;
-    CRemotePlayer* remote = pools->players->GetPlayer(player);
-    if (remote)
-        remote->UpdateOnfoot(&data, timestamp);
-}
-
-// 0x0000a6f0
-void CNetGame::Packet_IncarSync(Packet* packet)
-{
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
-    BYTE weapon = 0;
-    BYTE packetId = 0;
-    if (gameState != StateConnected)
-        return;
-    LocalIncarSyncData data;
-    memset(&data, 0, sizeof(LocalIncarSyncData));
-    DWORD timestamp = 0;
-    WORD player, vehicleHealth;
-    BYTE health;
-    bool present;
-    if (packet->data[0] == 40)
-    {
-        stream.Read(packetId);
-        stream.ReadBits((BYTE*)&timestamp, 32, true);
-    }
-    stream.Read(packetId);
-    stream.ReadBits((BYTE*)&player, 16, true);
-    stream.ReadBits((BYTE*)&data.vehicle, 16, true);
-    stream.ReadBits((BYTE*)&data.leftRight, 16, true);
-    stream.ReadBits((BYTE*)&data.upDown, 16, true);
-    stream.ReadBits((BYTE*)&data.keys, 16, true);
-    stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
-    stream.Read((char*)&data.position, 12);
-    stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
-    stream.ReadBits((BYTE*)&vehicleHealth, 16, true);
-    data.health = (float)vehicleHealth;
-    stream.Read(health);
-    BYTE armour = health & 15, pedHealth = health >> 4;
-    if (armour == 15)
-        data.armour = 100;
-    else if (armour == 0)
-        data.armour = 0;
-    else
-        data.armour = armour * 7;
-    if (pedHealth == 15)
-        data.pedHealth = 100;
-    else if (pedHealth == 0)
-        data.pedHealth = 0;
-    else
-        data.pedHealth = pedHealth * 7;
-    stream.Read(weapon);
-    data.weapon = weapon;
-    stream.Read(present);
-    if (present)
-        data.siren = 1;
-    stream.Read(present);
-    if (present)
-        data.landingGear = 1;
-    stream.Read(present);
-    if (present)
-        stream.ReadBits((BYTE*)&data.modelData, 32, true);
-    stream.Read(present);
-    if (present)
-        stream.ReadBits((BYTE*)&data.trailer, 16, true);
-    CRemotePlayer* remote = pools->players->GetPlayer(player);
-    if (remote)
-        remote->UpdateIncar(&data, timestamp);
-}
-
 // 0x0000a9d0
 void CNetGame::Packet_ConnectionLost(Packet* packet)
 {
@@ -988,12 +988,15 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     char serial[101];
     memset(serial, 0, sizeof(serial));
     BYTE packetId = 0;
-    DWORD address = 0, port = 0, player = 0, challenge = 0;
+    unsigned int address = 0;
+    unsigned short port = 0;
+    WORD player = 0;
+    unsigned int challenge = 0;
     input.Read(packetId);
-    input.ReadBits((BYTE*)&address, 32, true);
-    input.ReadBits((BYTE*)&port, 16, true);
-    input.ReadBits((BYTE*)&player, 16, true);
-    input.ReadBits((BYTE*)&challenge, 32, true);
+    input.Read(address);
+    input.Read(port);
+    input.Read(player);
+    input.Read(challenge);
 #if defined(DL_BUILD)
     challenge ^= 4062; // 0xfde
 #else                  // DL_BUILD

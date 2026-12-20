@@ -67,9 +67,11 @@ public:
     {
         return localName.c_str();
     }
-    // Native adjusts this by2 to the embedded VC7 string; external B580 anchor does not.
     // 0x0000b5e0
-    void SetLocalPlayerName(const char* text);
+    void SetLocalPlayerName(const char* text)
+    {
+        localName = text;
+    }
     // Raw slot write, including adjacent ID1004; no ownership/connected-state change.
     // 0x00013630
     void SetAt(WORD player, CPlayerInfo* info);

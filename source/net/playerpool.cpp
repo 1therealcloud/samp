@@ -22,12 +22,6 @@ DWORD g_cachedActivePlayerCount = 0;
 // 0x00156ac4
 DWORD g_activePlayerCountCountdown = 0;
 
-// 0x0000b5e0
-void CPlayerPool::SetLocalPlayerName(const char* text)
-{
-    localName.assign(text, strlen(text));
-}
-
 // 0x00013630
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
 {
