@@ -241,6 +241,51 @@ __declspec(naked) DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
     // clang-format on
 }
 
+// 0x000c66b0
+void ClientGameLoop()
+{
+    // clang-format off
+    __asm pushad
+    ClientProcessFrame();
+    __asm popad
+    if (!g_clientSkipGameFrame)
+    {
+        __asm mov edx, 0x53e230
+        __asm call edx
+    }
+    // clang-format on
+    if (g_clientSkipGameFrame)
+        g_clientSkipGameFrame = 0;
+    // clang-format off
+    __asm pushad
+    // clang-format on
+    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->GetTextDrawPool())
+        ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Draw();
+    if (g_clientQuitRequested)
+    {
+        if (GetTickCount() - g_clientQuitStarted > 1000)
+        {
+            if (g_pNetGame)
+            {
+                delete (CNetGame*)g_pNetGame;
+                g_pNetGame = 0;
+            }
+            ExitProcess(0);
+        }
+        // clang-format off
+        __asm popad
+        // clang-format on
+        return;
+    }
+    if (g_pGame)
+        g_pGame->ProcessInputEnabling();
+    if (g_clientIntegrityFailures > 10)
+        g_clientIntegrityFailed = 1;
+    // clang-format off
+    __asm popad
+    // clang-format on
+}
+
 // 0x000c5550
 void ClientRequestQuit()
 {
@@ -690,51 +735,6 @@ void ClientProcessFrame()
         g_renderAudioStream->ControlGameRadio();
     if (g_pGame)
         g_pGame->m_pAudio->Process();
-}
-
-// 0x000c66b0
-void ClientGameLoop()
-{
-    // clang-format off
-    __asm pushad
-    ClientProcessFrame();
-    __asm popad
-    if (!g_clientSkipGameFrame)
-    {
-        __asm mov edx, 0x53e230
-        __asm call edx
-    }
-    // clang-format on
-    if (g_clientSkipGameFrame)
-        g_clientSkipGameFrame = 0;
-    // clang-format off
-    __asm pushad
-    // clang-format on
-    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->GetTextDrawPool())
-        ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Draw();
-    if (g_clientQuitRequested)
-    {
-        if (GetTickCount() - g_clientQuitStarted > 1000)
-        {
-            if (g_pNetGame)
-            {
-                delete (CNetGame*)g_pNetGame;
-                g_pNetGame = 0;
-            }
-            ExitProcess(0);
-        }
-        // clang-format off
-        __asm popad
-        // clang-format on
-        return;
-    }
-    if (g_pGame)
-        g_pGame->ProcessInputEnabling();
-    if (g_clientIntegrityFailures > 10)
-        g_clientIntegrityFailed = 1;
-    // clang-format off
-    __asm popad
-    // clang-format on
 }
 
 // 0x000c6780
