@@ -25,7 +25,7 @@ import capstone  # noqa: E402
 import funcdiff as fd  # noqa: E402
 import link_order as lo  # noqa: E402
 
-DEFAULT = lo.ROOT / 'build' / 'binaries' / 'Release DL' / 'samp.dll'
+DEFAULT = lo.ROOT / 'build' / 'ninja' / 'bin' / 'samp.dll'
 PAD = (0xcc, 0x90, 0x00)
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 
