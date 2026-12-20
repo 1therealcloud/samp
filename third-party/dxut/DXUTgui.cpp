@@ -7464,49 +7464,14 @@ const wchar_t* InputMaskWideText(const wchar_t* text)
     return g_inputMaskedText;
 }
 
-// Accesses the linked DXUT's actual IMM state; no duplicate context or flags.
-class InputImeAccess : public CDXUTIMEEditBox
-{
-public:
-    static void ResetDefaultContext(HWND window)
-    {
-        _ImmDisableTextFrameService((DWORD)-1);
-        s_hImcDef = _ImmGetContext(window);
-        _ImmReleaseContext(window, s_hImcDef);
-    }
-};
-// 0x00085460
-void InputResetIme()
-{
-    InputImeAccess::ResetDefaultContext(GameHWND());
-}
-// 0x00085940
-void InputEnableIme(bool enable)
-{
-    CDXUTIMEEditBox::EnableImeSystem(enable);
-}
-
 // 0x0017f698
 DWORD g_inputImeActivityTick;
-class InputImeActivityAccess : public CDXUTIMEEditBox
-{
-public:
-    static bool CandidateWindowVisible()
-    {
-        return s_CandList.bShowWindow;
-    }
-
-    static bool ReadingWindowVisible()
-    {
-        return s_bShowReadingWindow;
-    }
-};
 // 0x00085e60
 bool ChatImeActive()
 {
-    if (InputImeActivityAccess::CandidateWindowVisible())
+    if (CDXUTIMEEditBox::s_CandList.bShowWindow)
         return true;
-    if (InputImeActivityAccess::ReadingWindowVisible())
+    if (CDXUTIMEEditBox::s_bShowReadingWindow)
         return true;
     const DWORD now = GetTickCount();
     if ((LONG)(now - g_inputImeActivityTick) < 300)
@@ -7543,7 +7508,7 @@ HRESULT CDXUTDialogResourceManager::OnCreateDevice(IDirect3DDevice9* device)
     result = D3DXCreateSprite(device, &m_pSprite);
     if (FAILED(result))
         return result;
-    InputResetIme();
+    CDXUTIMEEditBox::StaticOnCreateDevice();
     return S_OK;
 }
 // 0x00086a00

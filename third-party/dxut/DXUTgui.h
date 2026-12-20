@@ -1100,6 +1100,8 @@ protected:
 
 class CDXUTIMEEditBox : public CDXUTEditBox
 {
+    friend bool ChatImeActive();
+
 protected:
     // Empty implementation of the IMM32 API
     // 0x00084250
@@ -1415,10 +1417,6 @@ inline bool InputImeRecent(DWORD now, DWORD start)
     return (LONG)(now - start) < 300;
 }
 
-// 0x00085940
-void InputEnableIme(bool);
-// 0x00085460
-void InputResetIme();
 
 #include <stddef.h>
 

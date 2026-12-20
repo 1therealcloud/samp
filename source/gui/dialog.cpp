@@ -601,8 +601,8 @@ void CDialog::ResetDialogControls(CDXUTDialog* parent)
     dialog->AddIMEEditBox(19, g_pedEmptyDanceAnimation, 10, 175, 570, 40, true, &input);
     if (g_pConfig->GetIntValue("ime"))
     {
-        InputEnableIme(true);
-        InputResetIme();
+        CDXUTIMEEditBox::EnableImeSystem(true);
+        CDXUTIMEEditBox::StaticOnCreateDevice();
     }
     input->GetElement(0)->TextureColor.Init(0xf0050505, 0xc8808080, 0);
     input->SetTextColor(0xffffffff);

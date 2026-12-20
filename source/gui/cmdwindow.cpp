@@ -163,8 +163,8 @@ void CInput::ResetDialogControls(CDXUTDialog* dialog)
         dialog->AddIMEEditBox(1, "", 10, 175, 570, 40, true, (CDXUTIMEEditBox**)&m_pEditbox);
         if (g_pConfig->GetIntValue("ime"))
         {
-            InputEnableIme(true);
-            InputResetIme();
+            CDXUTIMEEditBox::EnableImeSystem(true);
+            CDXUTIMEEditBox::StaticOnCreateDevice();
         }
         m_pEditbox->m_Elements[0]->TextureColor.Init(0xf0050505, 0xc8808080, 0);
         m_pEditbox->SetTextColor(0xffffffff);
