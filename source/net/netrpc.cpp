@@ -359,7 +359,7 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     }
     CPed* ped = remote->GetPed();
     if (ped)
-        for (int i = 0; i < 11; ++i)
+        for (int i = 0; i != 11; ++i)
             ped->SetWeaponSkill(i, skills[i]);
     if (team != 0xff)
         remote->m_state.team = team;
