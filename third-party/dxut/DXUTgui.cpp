@@ -59,11 +59,6 @@
 #define IMEID_CHS_VER53 ( LANG_CHS | MAKEIMEVERSION( 5, 3 ) )   // MSPY3    // WinXP
 #define LCID_INVARIANT MAKELCID(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), SORT_DEFAULT)
 
-// 0x0006a130
-void CDXUTDialog::SetCaptionText(const char* text)
-{
-    strcpy(m_wszCaption, text);
-}
 
 // GTA's main window. The IME code reads it through an inline function, not
 // DXUTGetHWND() (which the original keeps as a separate function): the
@@ -186,18 +181,8 @@ CDXUTDialog::~CDXUTDialog()
 }
 
 
-// 0x0006a170
-void CDXUTListBox::SetColumnCount(int value)
-{
-    m_nColumnCount = value;
-}
 
 
-// 0x0006a180
-void CDXUTListBox::SetColumnWidth(int column, int value)
-{
-    m_nColumnWidth[column] = value;
-}
 
 
 // 0x0006e240
@@ -207,11 +192,6 @@ DXUTListBoxItem* CDXUTListBox::GetSelectedItem(int previous)
 }
 
 
-// 0x0006e260
-CDXUTScrollBar* CDXUTListBox::GetScrollBar()
-{
-    return &m_ScrollBar;
-}
 
 
 //--------------------------------------------------------------------------------------
@@ -251,18 +231,8 @@ CDXUTDialogResourceManager::~CDXUTDialogResourceManager()
 
 //--------------------------------------------------------------------------------------
 
-// 0x0006ee80
-int CDXUTListBox::GetColumnCount()
-{
-    return m_nColumnCount;
-}
 
 
-// 0x0006ee90
-int CDXUTListBox::GetColumnWidth(int column)
-{
-    return m_nColumnWidth[column];
-}
 
     
 //--------------------------------------------------------------------------------------

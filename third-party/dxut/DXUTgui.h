@@ -213,7 +213,7 @@ public:
         m_wszCaption[255] = 0;
     }
     // 0x0006a130
-    void SetCaptionText(const char* text);
+    void SetCaptionText(const char* text) { strcpy(m_wszCaption, text); }
     void GetLocation( POINT &Pt ) const { Pt.x = m_x; Pt.y = m_y; }
     // 0x00002cc0
     void SetLocation( int x, int y ) { m_x = x; m_y = y; }
@@ -735,15 +735,15 @@ public:
     void SelectItem( int nNewIndex );
 
     // 0x0006a170
-    void SetColumnCount( int nCount );
+    void SetColumnCount( int nCount ) { m_nColumnCount = nCount; }
     // 0x0006ee80
-    int GetColumnCount();
+    int GetColumnCount() { return m_nColumnCount; }
     // 0x0006a180
-    void SetColumnWidth( int nColumn, int nWidth );
+    void SetColumnWidth( int nColumn, int nWidth ) { m_nColumnWidth[nColumn] = nWidth; }
     // 0x0006ee90
-    int GetColumnWidth( int nColumn );
+    int GetColumnWidth( int nColumn ) { return m_nColumnWidth[nColumn]; }
     // 0x0006e260
-    CDXUTScrollBar* GetScrollBar();
+    CDXUTScrollBar* GetScrollBar() { return &m_ScrollBar; }
 
     enum STYLE { MULTISELECTION = 1 };
 
