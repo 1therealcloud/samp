@@ -208,12 +208,6 @@ struct LocalPlayerState
 class CLocalPlayer
 {
 public:
-    // Requests next class selection; does not spawn or change active state.
-    // 0x00017770
-    void ReturnToClassSelection()
-    {
-        m_state.wantsAnotherClass = 1;
-    }
     // Raw DWORD flag used while the local ped is removed for RC driving.
     // 0x0009e940
     DWORD GetRCModeState()
@@ -237,6 +231,12 @@ public:
     {
         m_state.surfingEntity = 0;
         m_state.surfingMode = 0;
+    }
+    // Requests next class selection; does not spawn or change active state.
+    // 0x00017770
+    void ReturnToClassSelection()
+    {
+        m_state.wantsAnotherClass = 1;
     }
     // 0x00017780
     void SetTeam(BYTE team)

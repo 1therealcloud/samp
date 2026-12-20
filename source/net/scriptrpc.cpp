@@ -340,7 +340,7 @@ void ScrForceClassSelection(RPCParameters* parameters)
     (void)parameters;
     CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    local->m_state.wantsAnotherClass = 1;
+    local->ReturnToClassSelection();
 }
 
 // 0x00017c00
@@ -846,12 +846,12 @@ void ScrSetPlayerTeam(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(team);
     if (id == pool->GetLocalId())
-        pool->GetLocalPlayer()->m_state.team = team;
+        pool->GetLocalPlayer()->SetTeam(team);
     else if (id <= 1004)
     {
         CPlayerInfo* info = pool->players[id];
         if (info && info->remote)
-            info->remote->m_state.team = team;
+            info->remote->SetTeam(team);
     }
 }
 
@@ -1422,7 +1422,7 @@ void ScrCreateObject(RPCParameters* parameters)
     if (materials > 0)
         ObjectReadMaterials(materials, object, &stream);
     if (object && noCameraCollision)
-        ((BYTE*)object)[0x53] = 1;
+        ((CObject*)object)->DisableCameraCollision();
 }
 
 // 0x0001b1d0
@@ -1535,8 +1535,7 @@ void ScrDestroyObject(RPCParameters* parameters)
     {
         if (local && local->m_state.surfingEntity == object)
         {
-            local->m_state.surfingEntity = 0;
-            local->m_state.surfingMode = 0;
+            local->ClearSurfingEntityAndMode();
         }
         pool->Delete(id);
     }
@@ -1573,7 +1572,7 @@ void ScrShowPlayerNametagForPlayer(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(show);
     if (((CNetGame*)g_pNetGame)->GetPlayerPool()->IsConnected(id))
-        ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer(id)->m_state.showNameTag = show != 0;
+        ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer(id)->ShowNameTag(show);
 }
 
 // 0x0001ba30
@@ -1598,7 +1597,7 @@ void ScrMoveObject(RPCParameters* parameters)
     stream.Read(rotationY);
     stream.Read(rotationZ);
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
-    if (edit && edit->editing && edit->objectId == id)
+    if (edit && edit->editing && edit->GetObjectId() == id)
         return;
     CObject* object = (CObject*)((CNetGame*)g_pNetGame)->GetObjectPool()->Get(id);
     if (object)
@@ -1628,7 +1627,7 @@ void ScrStopObjectCameraCollision(RPCParameters* parameters)
     stream.Read(id);
     CEntity* object = ((CNetGame*)g_pNetGame)->GetObjectPool()->Get(id);
     if (object)
-        ((BYTE*)object)[0x53] = 1;
+        ((CObject*)object)->DisableCameraCollision();
 }
 
 // 0x0001bd60
@@ -2192,13 +2191,8 @@ void ScrRpc48(RPCParameters* parameters)
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     DWORD value = 0;
     stream.Read(value);
-    BYTE* models = (BYTE*)g_customModels;
-    if (models && *(DWORD*)(models + 0x217) != value)
-    {
-        *(DWORD*)(models + 0x217) = value;
-        models[0x221] = 0;
-        models[0x220] = 0;
-    }
+    if (g_customModels)
+        g_customModels->SetActiveVirtualWorld(value);
 }
 
 // 0x0001d830
