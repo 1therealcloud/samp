@@ -21,6 +21,21 @@
 #define DXUT_MAX_EDITBOXLENGTH 0xFFFF
 
 //--------------------------------------------------------------------------------------
+// 0x0009ba00
+bool CUniBuffer::SetText(const char* text)
+{
+    if (lstrlenA(text) > 1024)
+        return false;
+    // The frame (0x1004) implies one element more than the converted length;
+    // the exact declared size is not known.
+    wchar_t converted[2048 + 1];
+    InputBufferAnsiToWide(text, converted, 2048);
+    SetText(converted); // Native ignores wide SetText's result.
+    return true;
+}
+
+
+//--------------------------------------------------------------------------------------
 // 0x0009ba60
 void CUniBuffer::Initialize()
 {
@@ -205,36 +220,6 @@ void CUniBuffer::Clear()
     *m_pwszBuffer = L'\0';
     m_bAnalyseRequired = true;
 }
-
-
-//--------------------------------------------------------------------------------------
-// Inserts the char at specified index.
-// If nIndex == -1, insert to the end.
-//--------------------------------------------------------------------------------------
-// 0x0009b520
-bool CUniBuffer::InsertChar(int index, char value)
-{
-    DWORD wide = 0;
-    if (m_pendingLeadByte)
-    {
-        char bytes[3];
-        bytes[0] = (char)m_pendingLeadByte;
-        bytes[1] = value;
-        bytes[2] = 0;
-        MultiByteToWideChar(CP_ACP, 0, bytes, 2, (LPWSTR)&wide, 1);
-        InsertChar(index, (WCHAR)wide);
-        m_pendingLeadByte = 0;
-        return true;
-    }
-    if (IsDBCSLeadByteEx(CP_ACP, (BYTE)value))
-    {
-        m_pendingLeadByte = (BYTE)value;
-        return false;
-    }
-    MultiByteToWideChar(CP_ACP, 0, &value, 1, (LPWSTR)&wide, 1);
-    InsertChar(index, (WCHAR)wide);
-    return true;
-}
 // 0x0009bbf0
 bool CUniBuffer::OverwriteAnsiChar(int index, char value)
 {
@@ -302,6 +287,36 @@ bool CUniBuffer::InsertChar( int nIndex, WCHAR wChar )
 
 
 //--------------------------------------------------------------------------------------
+// Inserts the char at specified index.
+// If nIndex == -1, insert to the end.
+//--------------------------------------------------------------------------------------
+// 0x0009b520
+bool CUniBuffer::InsertChar(int index, char value)
+{
+    DWORD wide = 0;
+    if (m_pendingLeadByte)
+    {
+        char bytes[3];
+        bytes[0] = (char)m_pendingLeadByte;
+        bytes[1] = value;
+        bytes[2] = 0;
+        MultiByteToWideChar(CP_ACP, 0, bytes, 2, (LPWSTR)&wide, 1);
+        InsertChar(index, (WCHAR)wide);
+        m_pendingLeadByte = 0;
+        return true;
+    }
+    if (IsDBCSLeadByteEx(CP_ACP, (BYTE)value))
+    {
+        m_pendingLeadByte = (BYTE)value;
+        return false;
+    }
+    MultiByteToWideChar(CP_ACP, 0, &value, 1, (LPWSTR)&wide, 1);
+    InsertChar(index, (WCHAR)wide);
+    return true;
+}
+
+
+//--------------------------------------------------------------------------------------
 // Removes the char at specified index.
 // If nIndex == -1, remove the last char.
 //--------------------------------------------------------------------------------------
@@ -350,20 +365,15 @@ bool CUniBuffer::InsertString( int nIndex, const WCHAR *pStr, int nCount )
     return true;
 }
 
-
-//--------------------------------------------------------------------------------------
-// 0x0009ba00
-bool CUniBuffer::SetText(const char* text)
+// 0x0009b700
+void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
 {
-    if (lstrlenA(text) > 1024)
-        return false;
-    // The frame (0x1004) implies one element more than the converted length;
-    // the exact declared size is not known.
-    wchar_t converted[2048 + 1];
-    InputBufferAnsiToWide(text, converted, 2048);
-    SetText(converted); // Native ignores wide SetText's result.
-    return true;
+    memset(output, 0, capacity * sizeof(wchar_t));
+    int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), 0, 0);
+    if (length < capacity)
+        MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), output, length);
 }
+
 
 // 0x0009b9a0
 bool CUniBuffer::SetText( LPCWSTR wszText )
@@ -437,7 +447,7 @@ HRESULT CUniBuffer::XtoCP( int nX, int *pCP, int *pnTrail )
 
     return hr;
 }
-
+    
 
 //--------------------------------------------------------------------------------------
 // 0x0009b840
@@ -469,7 +479,6 @@ void CUniBuffer::GetPriorItemPos( int nCP, int *pPrior )
     // We have reached index 0.  0 is always a break point, so simply return it.
     *pPrior = 0;
 }
-    
 
 //--------------------------------------------------------------------------------------
 // 0x0009b8d0
@@ -509,14 +518,5 @@ void CUniBuffer::GetNextItemPos( int nCP, int *pPrior )
     }
     // We have reached the end. It's always a word stop, so simply return it.
     *pPrior = *_ScriptString_pcOutChars( m_Analysis ) - 1;
-}
-
-// 0x0009b700
-void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
-{
-    memset(output, 0, capacity * sizeof(wchar_t));
-    int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), 0, 0);
-    if (length < capacity)
-        MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), output, length);
 }
 

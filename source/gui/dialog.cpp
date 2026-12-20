@@ -76,6 +76,37 @@ bool CDialog::IsInputHidden()
     return false;
 }
 
+// 0x0006ef40
+void CDialog::Recalc()
+{
+    if (width < buttonWidth * 2 + 30)
+        width = buttonWidth * 2 + 30;
+    dialog->SetSize(width, height);
+    RECT client;
+    GetClientRect((*(HWND*)0x00c97c1c), &client);
+    x = client.right / 2 - width / 2;
+    y = client.bottom / 2 - height / 2;
+    dialog->SetLocation(x, y);
+    int contentHeight = height - dialog->GetCaptionHeight();
+    CDXUTControl* button;
+    if (dialog->GetControl(21, 0)->GetVisible())
+    {
+        button = dialog->GetControl(20, 0);
+        button->SetLocation(width / 2 - buttonWidth - 10, contentHeight - buttonHeight - 5);
+        button = dialog->GetControl(21, 0);
+        button->SetLocation(width / 2 + 10, contentHeight - buttonHeight - 5);
+    }
+    else
+    {
+        button = dialog->GetControl(20, 0);
+        button->SetLocation(width / 2 - buttonWidth / 2, contentHeight - buttonHeight - 5);
+    }
+    int editHeight = 14 - (int)(dialog->GetFont(0)->nHeight * g_dialogNegativeLineScale);
+    input->SetSize(width - 10, editHeight);
+    int editFontOffset = (int)(dialog->GetFont(0)->nHeight * g_dialogLineScale);
+    input->SetLocation(5, contentHeight - editFontOffset - buttonHeight - 24);
+}
+
 // 0x0006f0f0
 RECT* CDialog::GetRect(RECT* rect)
 {
@@ -148,37 +179,6 @@ void CDialog::Hide()
     g_pGame->SetCursorMode(0, FALSE);
     dialog->SetVisible(false);
     active = FALSE;
-}
-
-// 0x0006ef40
-void CDialog::Recalc()
-{
-    if (width < buttonWidth * 2 + 30)
-        width = buttonWidth * 2 + 30;
-    dialog->SetSize(width, height);
-    RECT client;
-    GetClientRect((*(HWND*)0x00c97c1c), &client);
-    x = client.right / 2 - width / 2;
-    y = client.bottom / 2 - height / 2;
-    dialog->SetLocation(x, y);
-    int contentHeight = height - dialog->GetCaptionHeight();
-    CDXUTControl* button;
-    if (dialog->GetControl(21, 0)->GetVisible())
-    {
-        button = dialog->GetControl(20, 0);
-        button->SetLocation(width / 2 - buttonWidth - 10, contentHeight - buttonHeight - 5);
-        button = dialog->GetControl(21, 0);
-        button->SetLocation(width / 2 + 10, contentHeight - buttonHeight - 5);
-    }
-    else
-    {
-        button = dialog->GetControl(20, 0);
-        button->SetLocation(width / 2 - buttonWidth / 2, contentHeight - buttonHeight - 5);
-    }
-    int editHeight = 14 - (int)(dialog->GetFont(0)->nHeight * g_dialogNegativeLineScale);
-    input->SetSize(width - 10, editHeight);
-    int editFontOffset = (int)(dialog->GetFont(0)->nHeight * g_dialogLineScale);
-    input->SetLocation(5, contentHeight - editFontOffset - buttonHeight - 24);
 }
 
 // 0x0006f2d0
