@@ -1950,22 +1950,15 @@ extern "C"
 // 0x000ad9f0
 void CPed::ProcessDrunk()
 {
+    float delta = 0.0f;
     int level = (int)m_drunkLevel;
-    DWORD deltaBits = 0;
-    if (level > 2000)
+    if (level > 2000 && !m_nPlayerNumber)
     {
-        if (m_nPlayerNumber)
-            return;
-        int shake;
-        // clang-format off
-        __asm { fild level
-            fmul dword ptr [g_pedDrunkShakeScale]
-            call _ftol2
-            mov shake,eax
-        }
-        // clang-format on
-        if (shake > 250) shake = 250;
-        else if (shake < 5) shake = 0;
+        int shake = (int)((float)level * g_pedDrunkShakeScale);
+        if (shake > 250)
+            shake = 250;
+        else if (shake < 5)
+            shake = 0;
         Scripting::ProcessCommand(&g_pedDrunkShakeCommand, 0, shake);
         if ((int)m_drunkLevel > 2000)
         {
@@ -1973,62 +1966,26 @@ void CPed::ProcessDrunk()
             if (ped && (*(DWORD*)(ped + 0x46c) & 0x100) && !IsPassenger())
             {
                 BYTE* vehicle = *(BYTE**)(ped + 0x58c);
-                if (vehicle)
+                if (vehicle && (!g_pedDrunkVehicleTick || GetTickCount() - g_pedDrunkVehicleTick > 200))
                 {
-                    DWORD previous = g_pedDrunkVehicleTick;
-                    DWORD(WINAPI* volatile tick)() = ::GetTickCount;
-                    BOOL process = TRUE;
-                    if (previous)
+                    int outcome = rand() % 40;
+                    if (outcome >= 20)
                     {
-                        DWORD now = tick();
-                        process = now - g_pedDrunkVehicleTick > 200u;
+                        if (outcome > 30)
+                            delta = (int)m_drunkLevel < 5000 ? 0.012f : 0.015f;
+                        else
+                            delta = (int)m_drunkLevel < 5000 ? -0.012f : -0.015f;
                     }
-                    if (process)
-                    {
-                        int outcome = rand() % 40;
-                        if (outcome >= 20)
-                        {
-                            if (outcome > 30)
-                                deltaBits = (int)m_drunkLevel < 5000 ? 0x3c449ba6 : 0x3c75c28f;
-                            else
-                                deltaBits = (int)m_drunkLevel < 5000 ? 0xbc449ba6 : 0xbc75c28f;
-                        }
-                        // clang-format off
-                        __asm { mov edx,vehicle
-                            push 0
-                            push dword ptr [edx+0x44]
-                            call FloatOffset
-                            fcomp dword ptr [g_pedDrunkSpeedThreshold]
-                            add esp,8
-                            fnstsw ax
-                            test ah,0x41
-                            jz drunk_apply_delta
-                            mov edx,vehicle
-                            push 0
-                            push dword ptr [edx+0x48]
-                            call FloatOffset
-                            fcomp dword ptr [g_pedDrunkSpeedThreshold]
-                            add esp,8
-                            fnstsw ax
-                            test ah,0x41
-                            jnz drunk_delta_done
-                        drunk_apply_delta:
-                            mov edx,vehicle
-                            fld dword ptr deltaBits
-                            fadd dword ptr [edx+0x58]
-                            fstp dword ptr [edx+0x58]
-                        drunk_delta_done:
-                        }
-                        // clang-format on
-                        g_pedDrunkVehicleTick = tick();
-                    }
+                    if (FloatOffset(*(float*)(vehicle + 0x44), 0) > g_pedDrunkSpeedThreshold || FloatOffset(*(float*)(vehicle + 0x48), 0) > g_pedDrunkSpeedThreshold)
+                        *(float*)(vehicle + 0x58) += delta;
+                    g_pedDrunkVehicleTick = GetTickCount();
                 }
             }
         }
         --m_drunkLevel;
         return;
     }
-    if (!m_nPlayerNumber)
+    if ((int)m_drunkLevel <= 2000 && !m_nPlayerNumber)
     {
         if (level > 0)
             m_drunkLevel = (DWORD)(level - 1);
