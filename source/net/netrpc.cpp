@@ -302,7 +302,9 @@ void ScrCreateActor(RPCParameters* parameters)
         if (GameIsPedModel(info.model))
         {
             pool->Create(&info);
-            (void)pool->Get(info.id);
+#if defined(MATCHING)
+            CActor* volatile actor = pool->Get(info.id);
+#endif
         }
     }
 }
