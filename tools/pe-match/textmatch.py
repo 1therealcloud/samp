@@ -203,6 +203,29 @@ def main():
     print(f'our .text reproduced:   {sum(v[0] for v in per.values())}/{ob} bytes in {len(where)}/{len(ps)} pieces')
     for g, (m, t) in sorted(per.items(), key=lambda x: -x[1][1]):
         print(f'  {g:16s} {m:8d}/{t:<8d} {100 * m / t:5.1f}%')
+
+    # placement: what a byte-identical image needs, beyond the code existing somewhere
+    home = [k for k in where if rs + where[k] == ps[k][0]]
+    hb = sum(len(ps[k][1]) for k in home)
+    print(f'at the original address: {hb}/{total} bytes ({100 * hb / total:.1f}%) in {len(home)} pieces')
+    # within each object: pieces at the offset most of that object has (shifts from earlier objects ignored)
+    deltas = collections.defaultdict(collections.Counter)
+    for k in where:
+        deltas[ps[k][4]][rs + where[k] - ps[k][0]] += len(ps[k][1])
+    lay = sum(len(ps[k][1]) for k in where if rs + where[k] - ps[k][0] == deltas[ps[k][4]].most_common(1)[0][0])
+    whole = [t for t, d in deltas.items() if len(d) == 1 and all(k in where for k in range(len(ps)) if ps[k][4] == t)]
+    print(f'laid out like the original within their object: {lay}/{total} bytes ({100 * lay / total:.1f}%); '
+          f'{len(whole)}/{len(deltas)} objects entirely')
+    # raw bytes: the share of .text already identical, relocated addresses included
+    os_, oe = text_range(ours)
+    mine = ours.data[ours.off(os_):ours.off(os_) + oe - os_]
+    same = sum(1 for x, y in zip(mine, text) if x == y) if os_ == rs else 0
+    print(f'identical raw .text bytes: {same}/{len(text)} ({100 * same / len(text):.1f}%)')
+    for k in range(len(ps)):
+        if k not in home:
+            o = f'{rs + where[k]:#08x}' if k in where else 'none'
+            print(f'first piece off its address: {ps[k][0]:#08x} (original {o}) {ps[k][4]} {ps[k][3][:70]}')
+            break
     if a.v:
         miss = sorted(((len(p[1]), p[4], p[3]) for k, p in enumerate(ps) if k not in where), reverse=True)
         for n, tok, sym in miss[:40]:
