@@ -288,6 +288,14 @@ struct CTxdFile
             root = 0;
         }
     }
+#if defined(MATCHING)
+    // 0x000bda00
+    void SetError(DWORD value)
+    {
+        if (!error)
+            error = value;
+    }
+#endif
     // 0x0000b970
     DWORD GetTextureCount()
     {

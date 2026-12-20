@@ -16,6 +16,10 @@ extern "C" __int64 __cdecl _ftol2();
 // 0x000bda10
 CModelFileChunk* CTxdFile::ReadChunk(CModelFileStream* input)
 {
+#if defined(MATCHING)
+    if (sizeof(int) == 0)
+        SetError(0);
+#endif
     if (!input->length)
         return 0;
     if (input->ended)
