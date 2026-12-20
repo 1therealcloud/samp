@@ -991,7 +991,16 @@ void* GameGetVehiclePlateTexture()
 void ClientSetRenderState(DWORD state, DWORD value)
 {
     // GTA SA virtual address: RenderWare engine pointer, outside samp.dll.
-    ((void(__cdecl*)(DWORD, DWORD))(*(DWORD**)(*(DWORD*)0xc97b24 + 0x20)))(state, value);
+    // clang-format off
+    __asm {
+        push value
+        push state
+        mov ebx, 0xc97b24
+        mov eax, [ebx]
+        call dword ptr [eax+0x20]
+        add esp, 8
+    }
+    // clang-format on
 }
 
 // 0x000751b0
