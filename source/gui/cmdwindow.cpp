@@ -198,7 +198,7 @@ void CInput::ResetDialogControls(CDXUTDialog* dialog)
             CDXUTIMEEditBox::EnableImeSystem(true);
             CDXUTIMEEditBox::StaticOnCreateDevice();
         }
-        m_pEditbox->m_Elements[0]->TextureColor.Init(0xf0050505, 0xc8808080, 0);
+        m_pEditbox->GetElement(0)->TextureColor.Init(0xf0050505, 0xc8808080, 0);
         m_pEditbox->SetTextColor(0xffffffff);
         m_pEditbox->SetCaretColor(0xff969696);
         m_pEditbox->SetSelectedBackColor(0xffb92228);
