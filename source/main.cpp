@@ -160,7 +160,7 @@ void ClientInitializeDeviceAndGui()
     }
     else if (!g_clientNetworkInitialized && g_clientSettings.online)
     {
-        g_pNetGame = new CNetGame(g_clientSettings.host, atol(g_clientSettings.port), g_clientSettings.nickname, g_clientSettings.password);
+        g_pNetGame = new CNetGame(g_clientSettings.host, atoi(g_clientSettings.port), g_clientSettings.nickname, g_clientSettings.password);
         g_clientNetworkInitialized = 1;
     }
 }

@@ -79,7 +79,7 @@ HRESULT CDXUTMesh::Create( LPDIRECT3DDEVICE9 pd3dDevice, LPCSTR strFilename )
     }
 
     // Set strPath to the path of the mesh file
-    CHAR *pLastBSlash = strrchr( strPath, '\\' );
+    CHAR *pLastBSlash = strchr( strPath, '\\' );
     if( pLastBSlash )
         *(pLastBSlash + 1) = '\0';
     else

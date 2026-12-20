@@ -355,7 +355,7 @@ void CTextDraw::LoadTexture()
         if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
             return;
     }
-    else if (g_customModels && strlen(dictionary) < 10 && !_strnicmp(dictionary, "mdl", 3))
+    else if (g_customModels && strlen(dictionary) < 10 && !strncmp(dictionary, "mdl", 3))
     {
         int model = atoi(dictionary + 3);
         if (!g_customModels->IsObjectEntry(model))

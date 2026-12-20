@@ -1061,7 +1061,7 @@ void CRemotePlayer::UpdateOnfootRotation()
         angle += 360.0f;
     else if (angle >= 360.0f)
         angle -= 360.0f;
-    m_state.ped->SetRotation(angle);
+    m_state.ped->ForceRotation(angle);
 }
 
 // 0x000151c0
