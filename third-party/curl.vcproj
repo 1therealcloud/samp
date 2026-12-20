@@ -58,7 +58,7 @@
 			OutputDirectory="$(SolutionDir)build\libraries\$(ConfigurationName)"
 			IntermediateDirectory="$(SolutionDir)build\intermediate\$(ConfigurationName)\$(ProjectName)"
 			ConfigurationType="4"
-			CharacterSet="2">
+			CharacterSet="0">
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
