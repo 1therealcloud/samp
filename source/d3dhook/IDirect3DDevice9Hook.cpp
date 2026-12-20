@@ -26,6 +26,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifdef GetSystemMetrics
+#undef GetSystemMetrics
+#endif
+
 // 0x0017e988
 CMatrix g_nametagVehicleMatrix;
 // 0x0017eb08
