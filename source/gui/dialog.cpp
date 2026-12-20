@@ -37,13 +37,6 @@ const float g_dialogEditPadding = 14.0f;
 // 0x0011c348
 int g_dialogResponseRpcId = 62;
 
-// 0x0006eeb0
-inline void CDXUTEditBox::SetPasswordMode(bool enabled)
-{
-    m_nativeFlag126 = enabled;
-    m_Buffer.m_nativeMaskText = enabled;
-}
-
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)
 {
@@ -89,16 +82,16 @@ void CDialog::Recalc()
     dialog->SetLocation(x, y);
     int contentHeight = height - dialog->GetCaptionHeight();
     CDXUTControl* button;
-    if (dialog->GetControl(21, 0)->GetVisible())
+    if (dialog->GetButton(21)->GetVisible())
     {
-        button = dialog->GetControl(20, 0);
+        button = dialog->GetButton(20);
         button->SetLocation(width / 2 - buttonWidth - 10, contentHeight - buttonHeight - 5);
-        button = dialog->GetControl(21, 0);
+        button = dialog->GetButton(21);
         button->SetLocation(width / 2 + 10, contentHeight - buttonHeight - 5);
     }
     else
     {
-        button = dialog->GetControl(20, 0);
+        button = dialog->GetButton(20);
         button->SetLocation(width / 2 - buttonWidth / 2, contentHeight - buttonHeight - 5);
     }
     int editHeight = 14 - (int)(dialog->GetFont(0)->nHeight * g_dialogNegativeLineScale);
@@ -755,7 +748,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 width = 800;
             if (width < buttonWidth * 2 + 30)
                 width = buttonWidth * 2 + 30;
-            int listHeight = size.cy + list->m_nBorder * 2;
+            int listHeight = size.cy + list->GetBorder() * 2;
             if (listHeight < 200)
                 listHeight = 200;
             else if (listHeight > 400)
@@ -777,15 +770,15 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             if (width < 400)
             {
                 width = 400;
-                int columns = list->m_nColumnCount;
+                int columns = list->GetColumnCount();
                 if (columns > 0)
                 {
                     int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (; i != list->m_nColumnCount; i++)
+                    for (; i != list->GetColumnCount(); i++)
                     {
                         int a = columnWidths[i] + extra;
-                        int b = list->m_nColumnWidth[i] + extra;
+                        int b = list->GetColumnWidth(i) + extra;
                         columnWidths[i] = a;
                         list->m_nColumnWidth[i] = b;
                     }
@@ -793,7 +786,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             }
             if (width < buttonWidth * 2 + 30)
                 width = buttonWidth * 2 + 30;
-            int listHeight = size.cy + list->m_nBorder * 2;
+            int listHeight = size.cy + list->GetBorder() * 2;
             if (listHeight < 200)
                 listHeight = 200;
             else if (listHeight > 400)
@@ -815,15 +808,15 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             if (width < 400)
             {
                 width = 400;
-                int columns = list->m_nColumnCount;
+                int columns = list->GetColumnCount();
                 if (columns > 0)
                 {
                     int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (; i != list->m_nColumnCount; i++)
+                    for (; i != list->GetColumnCount(); i++)
                     {
                         int a = columnWidths[i] + extra;
-                        int b = list->m_nColumnWidth[i] + extra;
+                        int b = list->GetColumnWidth(i) + extra;
                         columnWidths[i] = a;
                         list->m_nColumnWidth[i] = b;
                     }
@@ -831,7 +824,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             }
             if (width < buttonWidth * 2 + 30)
                 width = buttonWidth * 2 + 30;
-            int listHeight = size.cy + list->m_nBorder * 2;
+            int listHeight = size.cy + list->GetBorder() * 2;
             if (listHeight < 200)
                 listHeight = 200;
             else if (listHeight > 400)
@@ -850,15 +843,15 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
     }
     if (strlen(secondButton))
     {
-        ((CDXUTStatic*)dialog->GetControl(20, 0))->SetText(firstButton);
-        ((CDXUTStatic*)dialog->GetControl(21, 0))->SetText(secondButton);
-        dialog->GetControl(21, 0)->SetVisible(true);
+        ((CDXUTStatic*)dialog->GetButton(20))->SetText(firstButton);
+        ((CDXUTStatic*)dialog->GetButton(21))->SetText(secondButton);
+        dialog->GetButton(21)->SetVisible(true);
     }
     else
     {
-        ((CDXUTStatic*)dialog->GetControl(20, 0))->SetText(firstButton);
-        ((CDXUTStatic*)dialog->GetControl(21, 0))->SetText(g_pedEmptyDanceAnimation);
-        dialog->GetControl(21, 0)->SetVisible(false);
+        ((CDXUTStatic*)dialog->GetButton(20))->SetText(firstButton);
+        ((CDXUTStatic*)dialog->GetButton(21))->SetText(g_pedEmptyDanceAnimation);
+        dialog->GetButton(21)->SetVisible(false);
     }
     dialog->SetVisible(true);
     if (type == 1 || type == 3)

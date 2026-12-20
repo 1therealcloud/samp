@@ -724,6 +724,8 @@ public:
     void SetStyle( DWORD dwStyle ) { m_dwStyle = dwStyle; }
     void SetScrollBarWidth( int nWidth ) { m_nSBWidth = nWidth; UpdateRects(); }
     void SetBorder( int nBorder, int nMargin ) { m_nBorder = nBorder; m_nMargin = nMargin; }
+    // 0x0006ee70
+    int GetBorder() { return m_nBorder; }
     HRESULT AddItem( const CHAR *strText, void *pData, DWORD dwColor );
     HRESULT InsertItem( int nIndex, const CHAR *strText, void *pData, DWORD dwColor );
     void SetSubItemText( int nIndex, int nColumn, const CHAR *strText );
@@ -911,6 +913,8 @@ public:
     const WCHAR& operator[]( int n ) const { return m_pwszBuffer[n]; }
     // 0x0009b470
     WCHAR& operator[]( int n );
+    // 0x0006eea0
+    void SetMaskText( bool bMask ) { m_nativeMaskText = bMask; }
     DXUTFontNode* GetFontNode() { return m_pFontNode; }
     void SetFontNode( DXUTFontNode *pFontNode ) { m_pFontNode = pFontNode; }
     // 0x0009b480
@@ -1034,7 +1038,7 @@ public:
     const char* GetText();
     // Updates both native mask flags, without invalidating cached analysis.
     // 0x0006eeb0
-    void SetPasswordMode(bool enabled);
+    void SetPasswordMode(bool enabled) { m_nativeFlag126 = enabled; m_Buffer.SetMaskText(enabled); }
     int GetTextLength() { return m_Buffer.GetTextSize(); }  // Returns text length in chars excluding NULL.
     // 0x00088950
     HRESULT GetTextCopy( LPWSTR strDest, UINT bufferCount );
