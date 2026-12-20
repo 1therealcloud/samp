@@ -4027,6 +4027,9 @@
 				RelativePath="game\skinnedmesh.h">
 			</File>
 			<File
+				RelativePath="game\modelcollision.cpp">
+			</File>
+			<File
 				RelativePath="game\modelfile.cpp">
 			</File>
 			<File
