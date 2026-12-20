@@ -247,6 +247,306 @@ BOOL CDialog::PopulateList(const char* value, SIZE* size)
     return TRUE;
 }
 
+#if defined(MATCHING)
+// 0x0006f730
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        and esp, 0xfffffff8
+        sub esp, 0x1b4
+        push ebx
+        push esi
+        mov esi, ecx
+        mov ecx, dword ptr [esi + 0x20]
+        push edi
+        call CDXUTListBox::RemoveAllItems
+        mov ecx, dword ptr [esi + 0x20]
+        mov edx, dword ptr [ebp + 8]
+        xor eax, eax
+        mov dword ptr [ecx + 0x4d], eax
+        mov ecx, 0x40
+        lea edi, [esp + 0xb8]
+        mov dword ptr [esp + 0x10], eax
+        mov dword ptr [esp + 0x1c], eax
+        mov dword ptr [esp + 0x2c], eax
+        mov dword ptr [esp + 0x20], eax
+        mov dword ptr [esp + 0x24], eax
+        mov dword ptr [esp + 0x28], eax
+        rep stosd
+        mov al, byte ptr [ebp + 0x10]
+        test al, al
+        mov dword ptr [esp + 0x14], edx
+        push 0x100
+        je L6f7a0
+        lea eax, [esp + 0xbc]
+        push eax
+        push edx
+        mov ecx, esi
+        call CDialog::CopyLine
+        mov dword ptr [esp + 0x14], eax
+        jmp L6f7b0
+    L6f7a0:
+        lea ecx, [esp + 0xbc]
+        push ecx
+        push edx
+        mov ecx, esi
+        call CDialog::CopyLine
+    L6f7b0:
+        lea eax, [esp + 0xb8]
+        lea edx, [eax + 1]
+        _emit 0x8d
+        _emit 0x9b
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea ebx, [ebx]
+    L6f7c0:
+        mov cl, byte ptr [eax]
+        inc eax
+        test cl, cl
+        jne L6f7c0
+        sub eax, edx
+        mov dword ptr [esp + 0x18], eax
+        je L6fa3a
+        lea edx, [esp + 0xb8]
+        lea ebx, [esi + 0x89]
+        jmp L6f7f0
+    L6f7e2:
+        mov edx, dword ptr [esp + 0x18]
+        jmp L6f7f0
+        _emit 0x8d
+        _emit 0xa4
+        _emit 0x24
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea esp, [esp]
+        nop
+    L6f7f0:
+        mov eax, dword ptr [esp + 0x10]
+        cmp eax, 4
+        jge L6f882
+        xor eax, eax
+        mov ecx, 0x20
+        lea edi, [esp + 0x30]
+        rep stosd
+        stosb
+        push 0x80
+        lea eax, [esp + 0x34]
+        push eax
+        push edx
+        mov ecx, esi
+        call CDialog::CopyColumn
+        mov dword ptr [esp + 0x18], eax
+        xor eax, eax
+        mov ecx, 0x20
+        mov edi, ebx
+        rep stosd
+        stosb
+        mov al, byte ptr [ebp + 0x10]
+        test al, al
+        je L6f865
+        push 0x80
+        lea ecx, [esp + 0x34]
+        push ecx
+        push ebx
+        call strncpy
+        add esp, 0xc
+        lea edx, [esp + 0x30]
+        push edx
+        mov ecx, esi
+        call CDialog::GetTextWidth
+        mov ecx, dword ptr [esp + 0x10]
+        mov edx, dword ptr [esp + ecx*4 + 0x20]
+        cmp eax, edx
+        lea ecx, [esp + ecx*4 + 0x20]
+        jle L6f865
+        mov dword ptr [ecx], eax
+    L6f865:
+        mov edx, dword ptr [esp + 0x10]
+        mov eax, dword ptr [esp + 0x18]
+        inc edx
+        add ebx, 0x81
+        test eax, eax
+        mov dword ptr [esp + 0x10], edx
+        jne L6f7e2
+        mov eax, edx
+    L6f882:
+        mov edx, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [esi + 0x20]
+        mov dword ptr [esi + 0x85], eax
+        dec eax
+        test edx, edx
+        mov dword ptr [ecx + 0x4d], eax
+        mov dword ptr [esp + 0x10], 0
+        je L6f9d7
+        jmp L6f8b0
+    L6f8a5:
+        mov edx, dword ptr [esp + 0x14]
+        _emit 0x8d
+        _emit 0xa4
+        _emit 0x24
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea esp, [esp]
+    L6f8b0:
+        cmp byte ptr [edx], 0
+        je L6f9d7
+        xor eax, eax
+        mov ecx, 0x40
+        lea edi, [esp + 0xb8]
+        rep stosd
+        push 0x100
+        lea eax, [esp + 0xbc]
+        push eax
+        push edx
+        mov ecx, esi
+        call CDialog::CopyLine
+        mov edi, eax
+        lea eax, [esp + 0xb8]
+        mov dword ptr [esp + 0x14], edi
+        mov byte ptr [esp + 0xf], 0
+        lea edx, [eax + 1]
+    L6f8f3:
+        mov cl, byte ptr [eax]
+        inc eax
+        test cl, cl
+        jne L6f8f3
+        sub eax, edx
+        mov dword ptr [esp + 0x18], eax
+        je L6f9c1
+        xor ebx, ebx
+        lea edx, [esp + 0xb8]
+        jmp L6f920
+    L6f911:
+        mov edx, dword ptr [esp + 0x18]
+        jmp L6f920
+        _emit 0x8d
+        _emit 0xa4
+        _emit 0x24
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea esp, [esp]
+        mov edi, edi
+    L6f920:
+        cmp ebx, dword ptr [esi + 0x85]
+        jg L6f9b1
+        xor eax, eax
+        mov ecx, 0x20
+        lea edi, [esp + 0x30]
+        rep stosd
+        push 0x80
+        lea ecx, [esp + 0x34]
+        push ecx
+        push edx
+        mov ecx, esi
+        stosb
+        call CDialog::CopyColumn
+        lea edx, [esp + 0x30]
+        mov edi, eax
+        push edx
+        mov ecx, esi
+        mov dword ptr [esp + 0x1c], edi
+        call CDialog::GetTextWidth
+        cmp eax, dword ptr [esp + ebx*4 + 0x20]
+        jle L6f968
+        mov dword ptr [esp + ebx*4 + 0x20], eax
+    L6f968:
+        test ebx, ebx
+        jne L6f992
+        mov eax, dword ptr [esp + 0x10]
+        push -1
+        push eax
+        lea ecx, [esp + 0x38]
+        push ecx
+        mov ecx, dword ptr [esi + 0x20]
+        call CDXUTListBox::AddItem
+        mov ecx, esi
+        mov byte ptr [esp + 0xf], 1
+        call CDialog::GetFontHeight
+        add dword ptr [esp + 0x1c], eax
+        jmp L6f9a8
+    L6f992:
+        mov ecx, dword ptr [esp + 0x10]
+        lea edx, [esp + 0x30]
+        push edx
+        lea eax, [ebx - 1]
+        push eax
+        push ecx
+        mov ecx, dword ptr [esi + 0x20]
+        call CDXUTListBox::SetSubItemText
+    L6f9a8:
+        inc ebx
+        test edi, edi
+        jne L6f911
+    L6f9b1:
+        mov al, byte ptr [esp + 0xf]
+        test al, al
+        mov edi, dword ptr [esp + 0x14]
+        je L6f9c1
+        inc dword ptr [esp + 0x10]
+    L6f9c1:
+        test edi, edi
+        je L6f9d7
+        cmp byte ptr [edi], 0xa
+        jne L6f9cf
+        inc edi
+        mov dword ptr [esp + 0x14], edi
+    L6f9cf:
+        test edi, edi
+        jne L6f8a5
+    L6f9d7:
+        mov edx, dword ptr [esi + 0x20]
+        mov edi, dword ptr [esp + 0x20]
+        lea eax, [edi + 0x14]
+        mov dword ptr [edx + 0x51], eax
+        mov edx, dword ptr [esp + 0x24]
+        mov dword ptr [esi + 0x28d], eax
+        mov ecx, dword ptr [esi + 0x20]
+        lea eax, [edx + 0x14]
+        mov dword ptr [ecx + 0x55], eax
+        mov ecx, dword ptr [esp + 0x28]
+        mov dword ptr [esi + 0x291], eax
+        mov ebx, dword ptr [esi + 0x20]
+        lea eax, [ecx + 0x14]
+        add ecx, edx
+        mov edx, dword ptr [esp + 0x2c]
+        mov dword ptr [ebx + 0x59], eax
+        mov dword ptr [esi + 0x295], eax
+        mov eax, dword ptr [ebp + 0xc]
+        add ecx, edi
+        test eax, eax
+        lea ecx, [ecx + edx + 0x50]
+        je L6fa2c
+        mov dword ptr [eax], ecx
+        mov ecx, dword ptr [esp + 0x1c]
+        mov dword ptr [eax + 4], ecx
+    L6fa2c:
+        mov eax, 1
+        pop edi
+        pop esi
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret 0xc
+    L6fa3a:
+        pop edi
+        pop esi
+        or eax, 0xffffffff
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret 0xc
+    }
+    // clang-format on
+}
+#else
 // 0x0006f730
 int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
 {
@@ -344,6 +644,7 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
     }
     return -1;
 }
+#endif
 
 // 0x0006fa50
 void CDialog::Show(int requestId, int style, const char* caption, const char* value, const char* firstButton, const char* secondButton, BOOL remote)

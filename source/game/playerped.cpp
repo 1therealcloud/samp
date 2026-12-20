@@ -3269,6 +3269,79 @@ void CPed::CheckParachuteWeapon()
     m_parachuteObject = 0;
 }
 
+#if defined(MATCHING)
+// 0x000ad640
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL CPed::HasTaskType401()
+{
+    // clang-format off
+    __asm {
+        mov eax, dword ptr [ecx + 0x2a4]
+        test eax, eax
+        je Lad659
+        cmp dword ptr [eax], 0x863c40
+        je Lad659
+        mov ecx, dword ptr [eax + 0x18]
+        test ecx, ecx
+        jne Lad65c
+    Lad659:
+        xor eax, eax
+        ret
+    Lad65c:
+        mov eax, dword ptr [eax + 0x47c]
+        push esi
+        mov esi, dword ptr [eax + 0x10]
+        test esi, esi
+        jne Lad66e
+    Lad66a:
+        xor eax, eax
+        pop esi
+        ret
+    Lad66e:
+        push esi
+        call GameGetTaskType
+        add esp, 4
+        cmp eax, 0x191
+        je Lad6c5
+        push esi
+        call GameGetTaskChild
+        mov esi, eax
+        add esp, 4
+        test esi, esi
+        je Lad66a
+        _emit 0x8d
+        _emit 0x49
+        _emit 0x00 // lea ecx, [ecx]
+    Lad690:
+        push esi
+        call GameGetTaskType
+        add esp, 4
+        cmp eax, 0x191
+        je Lad6b1
+        push esi
+        call GameGetTaskChild
+        mov esi, eax
+        add esp, 4
+        test esi, esi
+        jne Lad690
+        pop esi
+        ret
+    Lad6b1:
+        test esi, esi
+        je Lad66a
+        push esi
+        call GameGetTaskType
+        add esp, 4
+        cmp eax, 0x191
+        jne Lad66a
+    Lad6c5:
+        mov eax, 1
+        pop esi
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000ad640
 BOOL CPed::HasTaskType401()
 {
@@ -3295,6 +3368,7 @@ BOOL CPed::HasTaskType401()
     }
     return FALSE;
 }
+#endif
 
 // 0x000adcb0
 DWORD CPed::GetBackendByte72D()

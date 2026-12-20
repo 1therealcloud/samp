@@ -369,6 +369,143 @@ char* ArchiveFileExtension(char* path)
     return path;
 }
 
+#if defined(MATCHING)
+// 0x00061e50
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
+{
+    // clang-format off
+    __asm {
+        mov ecx, dword ptr [g_pArchive]
+        mov eax, dword ptr [ecx]
+        sub esp, 0x470
+        push 0xa848b69a
+        call dword ptr [eax + 0x1c]
+        cmp eax, -1
+        je L61f86
+        mov ecx, dword ptr [g_pArchive]
+        mov edx, dword ptr [ecx]
+        push ebx
+        push esi
+        push eax
+        call dword ptr [edx + 0x14]
+        mov bl, byte ptr [eax]
+        mov esi, dword ptr [esp + 0x47c]
+        inc eax
+        xor cl, cl
+        _emit 0x8d
+        _emit 0xa4
+        _emit 0x24
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea esp, [esp]
+    L61e90:
+        cmp cl, bl
+        jae L61f84
+        movzx ecx, cl
+        mov edx, dword ptr [eax + ecx*8]
+        cmp edx, esi
+        lea ecx, [eax + ecx*8]
+        je L61eb1
+        jge L61eac
+        mov cl, byte ptr [ecx + 5]
+        jmp L61e90
+    L61eac:
+        mov cl, byte ptr [ecx + 4]
+        jmp L61e90
+    L61eb1:
+        mov cl, byte ptr [ecx + 6]
+        cmp cl, bl
+        jae L61f84
+        movzx edx, cl
+        movzx ecx, bl
+        lea edx, [ecx + edx*2]
+        push edi
+        lea edi, [eax + edx*8]
+        lea eax, [esp + 0x24]
+        push eax
+        call MD5Init
+        mov esi, dword ptr [esp + 0x488]
+        add esp, 4
+        push 0
+        lea ecx, [esp + 0x10]
+        push ecx
+        push 0x400
+        lea edx, [esp + 0x88]
+        push edx
+        push esi
+        call Arch_ReadFile
+        test eax, eax
+        je L61f3c
+        jmp L61f00
+        _emit 0x8d
+        _emit 0x49
+        _emit 0x00 // lea ecx, [ecx]
+    L61f00:
+        mov eax, dword ptr [esp + 0xc]
+        test eax, eax
+        je L61f3c
+        push eax
+        lea eax, [esp + 0x80]
+        push eax
+        lea ecx, [esp + 0x2c]
+        push ecx
+        call MD5Update
+        add esp, 0xc
+        push 0
+        lea edx, [esp + 0x10]
+        push edx
+        push 0x400
+        lea eax, [esp + 0x88]
+        push eax
+        push esi
+        call Arch_ReadFile
+        test eax, eax
+        jne L61f00
+    L61f3c:
+        lea ecx, [esp + 0x24]
+        push ecx
+        lea edx, [esp + 0x18]
+        push edx
+        call MD5Final
+        add esp, 8
+        push 0
+        lea eax, [esp + 0x14]
+        push eax
+        push 0
+        push esi
+        mov dword ptr [esp + 0x20], 0
+        call Arch_SetFilePointer
+        xor cl, cl
+        jmp L61f70
+        _emit 0x8d
+        _emit 0xa4
+        _emit 0x24
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea esp, [esp]
+    L61f70:
+        movzx eax, cl
+        mov dl, byte ptr [esp + eax + 0x14]
+        cmp dl, byte ptr [eax + edi]
+        jne L61f83
+        inc cl
+        cmp cl, 0x10
+        jb L61f70
+    L61f83:
+        pop edi
+    L61f84:
+        pop esi
+        pop ebx
+    L61f86:
+        add esp, 0x470
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x00061e50
 void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
 {
@@ -409,6 +546,7 @@ void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
             node = record[4];
     }
 }
+#endif
 
 // 0x000626b0
 HANDLE WINAPI Arch_CreateFileAWithValidation(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile)

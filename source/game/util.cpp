@@ -1234,6 +1234,58 @@ void* GamePoolObjectGetArray()
 // Native scans exactly 3100 records of 412 bytes, independent of pool metadata.
 // Preserve the signed model-word comparison and the 863C40 vtable exclusion.
 // GTA SA virtual address: object-pool pointer B7449C.
+#if defined(MATCHING)
+// 0x000b3930
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) bool GamePoolHasObjectModel(int model)
+{
+    // clang-format off
+    __asm {
+        push ecx
+        push esi
+        mov eax, 0xb7449c
+        mov edx, dword ptr [eax]
+        mov eax, dword ptr [edx]
+        mov dword ptr [esp + 4], eax
+        mov eax, dword ptr [esp + 4]
+        mov esi, dword ptr [esp + 0xc]
+        xor edx, edx
+        _emit 0x8d
+        _emit 0xa4
+        _emit 0x24
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea esp, [esp]
+    Lb3950:
+        test eax, eax
+        je Lb396a
+        mov ecx, dword ptr [eax]
+        test ecx, ecx
+        je Lb396a
+        cmp ecx, 0x863c40
+        je Lb396a
+        movsx ecx, word ptr [eax + 0x22]
+        cmp ecx, esi
+        je Lb397d
+    Lb396a:
+        inc edx
+        add eax, 0x19c
+        cmp edx, 0xc1c
+        jne Lb3950
+        xor al, al
+        pop esi
+        pop ecx
+        ret
+    Lb397d:
+        mov al, 1
+        pop esi
+        pop ecx
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000b3930
 bool GamePoolHasObjectModel(int model)
 {
@@ -1253,6 +1305,7 @@ bool GamePoolHasObjectModel(int model)
     }
     return false;
 }
+#endif
 
 // GTA SA virtual addresses: scan A9C068 inclusive through AAE948 exclusive.
 // Exactly 19000 DWORD slots; do not use the relocated/custom SA-MP bank here.

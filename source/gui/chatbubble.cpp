@@ -16,6 +16,148 @@ const float g_chatBubbleDistanceBase = 0.065f;
 // 0x0011bcc8
 const float g_chatBubbleHeightLift = 0.2f;
 
+#if defined(MATCHING)
+// 0x000171a0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) int FormatChatBubbleText(char* text, int width, int tolerance)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x20c
+        push ebx
+        mov ebx, dword ptr [esp + 0x214]
+        push ebp
+        push esi
+        mov eax, ebx
+        push edi
+        lea edx, [eax + 1]
+    L171b6:
+        mov cl, byte ptr [eax]
+        inc eax
+        test cl, cl
+        jne L171b6
+        mov ebp, dword ptr [esp + 0x224]
+        sub eax, edx
+        mov dword ptr [esp + 0x10], eax
+        xor edx, edx
+        xor eax, eax
+        mov ecx, 0x80
+        lea edi, [esp + 0x18]
+        rep stosd
+        stosb
+        mov eax, ebx
+        mov dword ptr [esp + 0x14], 1
+        lea esi, [eax + 1]
+    L171e7:
+        mov cl, byte ptr [eax]
+        inc eax
+        test cl, cl
+        jne L171e7
+        sub eax, esi
+        cmp eax, 0x200
+        jbe L17205
+        pop edi
+        pop esi
+        pop ebp
+        or eax, 0xffffffff
+        pop ebx
+        add esp, 0x20c
+        ret
+    L17205:
+        mov ecx, dword ptr [esp + 0x224]
+        cmp dword ptr [esp + 0x10], ecx
+        jle L172ce
+    L17216:
+        lea esi, [ebx + ecx]
+        cmp byte ptr [esi + edx], 0x20
+        mov eax, ecx
+        je L1722f
+    L17221:
+        test eax, eax
+        je L1722f
+        dec eax
+        lea esi, [edx + eax]
+        cmp byte ptr [esi + ebx], 0x20
+        jne L17221
+    L1722f:
+        mov edi, dword ptr [esp + 0x228]
+        mov esi, ebp
+        sub esi, edx
+        sub esi, eax
+        cmp esi, edi
+        jle L172a6
+        lea edx, [ebx + ebp]
+        lea esi, [esp + 0x18]
+        mov eax, edx
+        sub esi, edx
+        jmp L17250
+        _emit 0x8d
+        _emit 0x49
+        _emit 0x00 // lea ecx, [ecx]
+    L17250:
+        mov cl, byte ptr [eax]
+        mov byte ptr [esi + eax], cl
+        inc eax
+        test cl, cl
+        jne L17250
+        lea eax, [esp + 0x18]
+        mov byte ptr [ebx + ebp + 1], cl
+        mov byte ptr [edx], 0xa
+        mov ecx, eax
+    L17267:
+        mov dl, byte ptr [eax]
+        inc eax
+        test dl, dl
+        jne L17267
+        mov edi, ebx
+        sub eax, ecx
+        mov esi, ecx
+        dec edi
+    L17275:
+        mov cl, byte ptr [edi + 1]
+        inc edi
+        test cl, cl
+        jne L17275
+        mov ecx, eax
+        shr ecx, 2
+        rep movsd
+        mov ecx, eax
+        mov eax, dword ptr [esp + 0x224]
+        and ecx, 3
+        rep movsb
+        mov ecx, dword ptr [esp + 0x10]
+        sub ecx, eax
+        lea edx, [ebp + 1]
+        mov dword ptr [esp + 0x10], ecx
+        lea ebp, [edx + eax]
+        mov ecx, eax
+        jmp L172b9
+    L172a6:
+        mov esi, dword ptr [esp + 0x10]
+        add edx, eax
+        sub esi, eax
+        mov byte ptr [edx + ebx], 0xa
+        mov dword ptr [esp + 0x10], esi
+        lea ebp, [edx + ecx]
+    L172b9:
+        mov esi, dword ptr [esp + 0x14]
+        mov eax, dword ptr [esp + 0x10]
+        inc esi
+        cmp eax, ecx
+        mov dword ptr [esp + 0x14], esi
+        jg L17216
+    L172ce:
+        mov eax, dword ptr [esp + 0x14]
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0x20c
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000171a0
 int FormatChatBubbleText(char* text, int width, int tolerance)
 {
@@ -51,6 +193,7 @@ int FormatChatBubbleText(char* text, int width, int tolerance)
     }
     return rows;
 }
+#endif
 
 // 0x00066860
 CChatBubble::CChatBubble()

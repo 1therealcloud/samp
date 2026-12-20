@@ -487,6 +487,190 @@ void CLocalPlayer::SendUnoccupiedData(WORD id, BYTE seat)
     vehicle->m_dwLocalUnoccupiedSync = 1;
 }
 
+#if defined(MATCHING)
+#ifndef STUB_real_42b40000
+#define STUB_real_42b40000
+static const DWORD real_42b40000 = 0x42b40000;
+#endif
+// 0x00006c10
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0xc
+        push ebx
+        push ebp
+        push esi
+        push edi
+        mov dword ptr [esp + 0x14], ecx
+        call dword ptr [GetTickCount]
+        mov edi, dword ptr [esp + 0x24]
+        mov eax, dword ptr [g_pNetGame]
+        mov esi, dword ptr [edi + 0x4c]
+        mov ecx, dword ptr [eax + 0x3de]
+        mov ebp, dword ptr [ecx + 8]
+        xor ebx, ebx
+        cmp esi, ebx
+        je L6dce
+        mov edx, dword ptr [esp + 0x14]
+        cmp dword ptr [edx], ebx
+        je L6dce
+        mov ecx, edi
+        call CVehicle::IsTrainPart
+        test eax, eax
+        jne L6dce
+        mov eax, dword ptr [esi + 0x460]
+        cmp eax, ebx
+        je L6c74
+        mov ecx, dword ptr [eax + 0x46c]
+        test ch, 1
+        jne L6dc5
+    L6c74:
+        mov ecx, edi
+        call CEntity::GetDistanceToLocalPlayer
+        fcomp dword ptr [real_42b40000]
+        fnstsw ax
+        test ah, 0x41
+        je L6dc5
+        mov ecx, edi
+        call CEntity::IsStationary
+        test eax, eax
+        jne L6dc5
+        mov ecx, edi
+        call CVehicle::GetTractor
+        test eax, eax
+        jne L6dc5
+        lea edx, [esi + 0x464]
+    L6cb0:
+        mov ecx, dword ptr [edx]
+        cmp ecx, ebx
+        je L6cbe
+        cmp dword ptr [ecx + 0x598], ebx
+        je L6d00
+    L6cbe:
+        inc eax
+        add edx, 4
+        cmp eax, 7
+        jle L6cb0
+        movzx eax, word ptr [ebp]
+        mov dword ptr [esp + 0x18], ebx
+        mov ebx, dword ptr [ebp + 0x22]
+        cmp ebx, eax
+        mov dword ptr [esp + 0x10], 0x47c35000
+        jge L6ce0
+        mov ebx, eax
+    L6ce0:
+        xor esi, esi
+        test ebx, ebx
+        jl L6d8e
+        _emit 0x8d
+        _emit 0x9b
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea ebx, [ebx]
+    L6cf0:
+        movzx ecx, word ptr [ebp]
+        cmp esi, ecx
+        jne L6d2d
+        mov edx, dword ptr [esp + 0x14]
+        mov edi, dword ptr [edx]
+        jmp L6d49
+    L6d00:
+        mov edx, dword ptr [esp + 0x14]
+        mov esi, dword ptr [edx]
+        cmp ecx, dword ptr [esi + 0x2a4]
+        jne L6dce
+        inc al
+        mov ecx, edx
+        push eax
+        mov eax, dword ptr [esp + 0x24]
+        push eax
+        call CLocalPlayer::SendUnoccupiedData
+        pop edi
+        pop esi
+        pop ebp
+        mov al, 1
+        pop ebx
+        add esp, 0xc
+        ret 8
+    L6d2d:
+        cmp si, 0x3ec
+        ja L6d85
+        movzx eax, si
+        mov eax, dword ptr [ebp + eax*4 + 0x26]
+        test eax, eax
+        je L6d85
+        mov eax, dword ptr [eax + 8]
+        test eax, eax
+        je L6d85
+        mov edi, dword ptr [eax + 4]
+    L6d49:
+        test edi, edi
+        je L6d85
+        mov ecx, edi
+        call CEntity::DoesExist
+        test eax, eax
+        je L6d85
+        mov ecx, dword ptr [esp + 0x24]
+        push ecx
+        mov ecx, edi
+        call CPed::GetDistanceToEntity
+        test esi, esi
+        je L6d7d
+        fcom dword ptr [esp + 0x10]
+        fnstsw ax
+        test ah, 5
+        jp L6d83
+        fstp dword ptr [esp + 0x10]
+        mov dword ptr [esp + 0x18], esi
+        jmp L6d85
+    L6d7d:
+        fstp dword ptr [esp + 0x10]
+        jmp L6d85
+    L6d83:
+        fstp st(0)
+    L6d85:
+        inc esi
+        cmp esi, ebx
+        jle L6cf0
+    L6d8e:
+        movzx edx, word ptr [ebp]
+        cmp dword ptr [esp + 0x18], edx
+        jne L6dce
+        fld dword ptr [esp + 0x10]
+        fcomp dword ptr [real_42b40000]
+        fnstsw ax
+        test ah, 0x41
+        jp L6dce
+        mov eax, dword ptr [esp + 0x20]
+        mov ecx, dword ptr [esp + 0x14]
+        push 0
+        push eax
+        call CLocalPlayer::SendUnoccupiedData
+        pop edi
+        pop esi
+        pop ebp
+        mov al, 1
+        pop ebx
+        add esp, 0xc
+        ret 8
+    L6dc5:
+        mov dword ptr [edi + 0x7f], ebx
+        mov dword ptr [edi + 0x83], ebx
+    L6dce:
+        pop edi
+        pop esi
+        pop ebp
+        xor al, al
+        pop ebx
+        add esp, 0xc
+        ret 8
+    }
+    // clang-format on
+}
+#else
 // 0x00006c10
 bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
 {
@@ -555,6 +739,7 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
     }
     return false;
 }
+#endif
 
 // 0x0000e2b0
 void CLocalPlayer::ClearSurfingState()
@@ -881,6 +1066,255 @@ DWORD CLocalPlayer::GetColorAsARGB()
 // The selected RakNet dependency uses SA-MP's shifted reliability enumeration.
 STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED == 10);
 
+#if defined(MATCHING)
+// 0x00003650
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CLocalPlayer::ProcessSurfing()
+{
+    // clang-format off
+    __asm {
+        sub esp, 0xc
+        push ebx
+        push ebp
+        push esi
+        mov esi, ecx
+        mov ecx, dword ptr [esi]
+        push edi
+        call CPed::GetFloor
+        mov edi, eax
+        test edi, edi
+        mov eax, dword ptr [g_pNetGame]
+        mov eax, dword ptr [eax + 0x3de]
+        mov ecx, dword ptr [eax + 0xc]
+        mov edx, dword ptr [eax + 0x14]
+        mov ebx, 0xffff
+        mov ebp, ebx
+        mov dword ptr [esp + 0x18], 0
+        mov dword ptr [esp + 0x10], ecx
+        mov dword ptr [esp + 0x14], edx
+        je L3750
+        push edi
+        call CVehiclePool::Find
+        mov ebx, eax
+        test bx, bx
+        je L3717
+        cmp bx, bp
+        je L3717
+        cmp bx, 0x7d0
+        jae L3750
+        mov ecx, dword ptr [esp + 0x10]
+        movzx eax, bx
+        mov edx, dword ptr [ecx + eax*4 + 0x3074]
+        test edx, edx
+        je L3750
+        mov edx, ecx
+        mov edi, dword ptr [edx + eax*4 + 0x1134]
+        test edi, edi
+        je L3750
+        mov ecx, edi
+        call CVehicle::HasDriver
+        test eax, eax
+        jne L36f9
+        mov ecx, edi
+        call CEntity::GetModelIndex
+        cmp eax, 0x239
+        je L36f9
+        mov ecx, edi
+        call CEntity::GetModelIndex
+        cmp eax, 0x23a
+        jne L3750
+    L36f9:
+        mov ecx, edi
+        call CEntity::GetDistanceToLocalPlayer
+        fcomp dword ptr [g_objectStreamingVehicleMargin]
+        fnstsw ax
+        test ah, 5
+        jp L3750
+        mov dword ptr [esp + 0x18], 1
+        jmp L3750
+    L3717:
+        mov ecx, dword ptr [esp + 0x14]
+        push edi
+        call CObjectPool::GetId
+        mov ebp, eax
+        test bp, bp
+        je L3750
+        _emit 0x66
+        _emit 0x81
+        _emit 0xfd
+        _emit 0xff
+        _emit 0xff // cmp bp, 0xffff
+        je L3750
+        mov ecx, dword ptr [esp + 0x14]
+        push ebp
+        call CObjectPool::Get
+        test eax, eax
+        je L3750
+        mov ecx, eax
+        call CObject::IsMoving
+        test eax, eax
+        je L3750
+        mov dword ptr [esp + 0x18], 2
+    L3750:
+        mov ecx, dword ptr [esi]
+        call CPed::HasTaskType208
+        test eax, eax
+        jne L394f
+        mov ecx, dword ptr [esi]
+        call CPed::HasTaskType704
+        test eax, eax
+        jne L394f
+        mov ecx, dword ptr [esi]
+        call CPed::GetVehicleTransitionTaskState
+        test eax, eax
+        jne L394f
+        mov eax, dword ptr [esp + 0x18]
+        xor edi, edi
+        cmp eax, edi
+        jne L3867
+        mov eax, dword ptr [esi + 0x2e6]
+        cmp eax, edi
+        jne L37af
+        mov dword ptr [esi + 0x2fa], edi
+        mov dword ptr [esi + 0x2de], edi
+        mov dword ptr [esi + 0x2e2], edi
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0xc
+        ret
+    L37af:
+        mov ebx, dword ptr [GetTickCount]
+        mov ebp, 1
+        cmp eax, ebp
+        jne L3800
+        call ebx
+        sub eax, dword ptr [esi + 0x2da]
+        cmp eax, 0x7d0
+        jb L3800
+        mov dword ptr [esi + 0x2e6], edi
+        mov dword ptr [esi + 0x2ea], edi
+        mov dword ptr [esi + 0x2ee], edi
+        mov dword ptr [esi + 0x2f2], edi
+        mov word ptr [esi + 0x2d8], 0xffff
+        mov dword ptr [esi + 0x2de], edi
+        mov dword ptr [esi + 0x2e2], edi
+        mov dword ptr [esi + 0x2fa], edi
+    L3800:
+        cmp dword ptr [esi + 0x2e6], ebp
+        jne L393d
+        call ebx
+        sub eax, dword ptr [esi + 0x2da]
+        cmp eax, 0x7d0
+        jae L393d
+        xor eax, eax
+        mov ax, word ptr [esi + 0x2d8]
+        cmp ax, 0x7d0
+        jae L383a
+        mov ecx, dword ptr [esp + 0x10]
+        push eax
+        call CVehiclePool::Get
+        jmp L3849
+    L383a:
+        mov ecx, dword ptr [esp + 0x14]
+        add eax, 0xfffff830
+        push eax
+        call CObjectPool::Get
+    L3849:
+        cmp eax, edi
+        je L3859
+        mov dword ptr [esi + 0x2de], eax
+        mov dword ptr [esi + 0x2e2], ebp
+    L3859:
+        pop edi
+        mov dword ptr [esi + 0x2fa], ebp
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0xc
+        ret
+    L3867:
+        cmp eax, 1
+        jne L38b7
+        mov word ptr [esi + 0x2d8], bx
+        call dword ptr [GetTickCount]
+        mov ecx, dword ptr [esp + 0x10]
+        mov dword ptr [esi + 0x2da], eax
+        xor eax, eax
+        mov ax, word ptr [esi + 0x2d8]
+        push eax
+        call CVehiclePool::Get
+        mov ebx, eax
+        cmp dword ptr [esi + 0x2e6], edi
+        jne L38af
+        mov ecx, esi
+        mov dword ptr [esi + 0x2de], ebx
+        mov dword ptr [esi + 0x2e2], edi
+        call CLocalPlayer::ApplySurfingPhysics
+    L38af:
+        mov dword ptr [esi + 0x2de], ebx
+        jmp L391a
+    L38b7:
+        cmp eax, 2
+        jne L392b
+        add ebp, 0x7d0
+        mov word ptr [esi + 0x2d8], bp
+        call dword ptr [GetTickCount]
+        xor ecx, ecx
+        mov cx, word ptr [esi + 0x2d8]
+        sub cx, 0x7d0
+        mov dword ptr [esi + 0x2da], eax
+        push ecx
+        mov ecx, dword ptr [esp + 0x18]
+        call CObjectPool::Get
+        mov edi, eax
+        test edi, edi
+        je L392b
+        mov eax, dword ptr [esi + 0x2e6]
+        test eax, eax
+        jne L3914
+        mov ecx, esi
+        mov dword ptr [esi + 0x2de], edi
+        mov dword ptr [esi + 0x2e2], 0
+        call CLocalPlayer::ApplySurfingPhysics
+    L3914:
+        mov dword ptr [esi + 0x2de], edi
+    L391a:
+        mov eax, 1
+        mov dword ptr [esi + 0x2e6], eax
+        mov dword ptr [esi + 0x2e2], eax
+    L392b:
+        pop edi
+        mov dword ptr [esi + 0x2fa], 2
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0xc
+        ret
+    L393d:
+        pop edi
+        mov dword ptr [esi + 0x2fa], 0xffffffff
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0xc
+        ret
+    L394f:
+        xor eax, eax
+        pop edi
+        mov dword ptr [esi + 0x2fa], eax
+        mov dword ptr [esi + 0x2de], eax
+        mov dword ptr [esi + 0x2e2], eax
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0xc
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x00003650
 void CLocalPlayer::ProcessSurfing()
 {
@@ -996,6 +1430,7 @@ void CLocalPlayer::ProcessSurfing()
     }
     m_state.rawSurfState2fa = 0xffffffff;
 }
+#endif
 
 // 0x00003a70
 void CLocalPlayer::SendSpawnRequest()

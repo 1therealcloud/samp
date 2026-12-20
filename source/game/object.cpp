@@ -896,6 +896,238 @@ BOOL CObject::IsMoving()
     return FALSE;
 }
 
+#if defined(MATCHING)
+// 0x000a8430
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
+{
+    // clang-format off
+    __asm {
+        mov eax, dword ptr [esp + 4]
+        mov cl, byte ptr [eax]
+        sub esp, 0x10
+        cmp cl, 1
+        jne La86b2
+        mov ecx, dword ptr [eax + 0x18]
+        push ebx
+        xor ebx, ebx
+        cmp ecx, ebx
+        je La86b1
+        mov edx, dword ptr [esp + 0x1c]
+        cmp edx, ebx
+        je La86b1
+        push esi
+        mov esi, dword ptr [ecx + 0x24]
+        cmp esi, 0x10
+        mov dword ptr [esp + 0x20], esi
+        jle La8475
+        mov dword ptr [esp + 0x20], 0x10
+        mov esi, dword ptr [esp + 0x20]
+    La8475:
+        push ebp
+        xor ecx, ecx
+        cmp esi, 4
+        push edi
+        mov dword ptr [esp + 0x10], ecx
+        mov ebp, 0x3f800000
+        jl La862a
+        mov edi, 0xfffffdb1
+        sub edi, edx
+        mov dword ptr [esp + 0x18], edi
+        mov edi, 0xfffffdb5
+        sub edi, edx
+        add esi, -4
+        mov dword ptr [esp + 0x1c], edi
+        mov edi, 0xfffffda9
+        sub edi, edx
+        shr esi, 2
+        inc esi
+        mov dword ptr [esp + 0x14], esi
+        shl esi, 2
+        lea ecx, [edx + 0x257]
+        mov dword ptr [esp + 0x24], edi
+        mov dword ptr [esp + 0x10], esi
+        jmp La84d0
+    La84c6:
+        mov edi, dword ptr [esp + 0x24]
+        _emit 0x8d
+        _emit 0x9b
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea ebx, [ebx]
+    La84d0:
+        lea esi, [edi + ecx]
+        mov edi, dword ptr [eax + 0x18]
+        mov edi, dword ptr [edi + 0x20]
+        mov esi, dword ptr [esi + edi]
+        cmp esi, ebx
+        je La851d
+        mov edi, dword ptr [ecx - 0x40]
+        cmp edi, ebx
+        je La84f3
+        mov dword ptr [esi], edi
+        mov dword ptr [edx + 0x1cb], 1
+    La84f3:
+        cmp dword ptr [ecx], ebx
+        je La851d
+        mov edi, dword ptr [eax + 0x18]
+        or dword ptr [edi + 8], 0x40
+        mov edi, dword ptr [eax + 0x18]
+        and dword ptr [edi + 8], 0xfffffff7
+        mov dword ptr [esi + 0xc], ebp
+        mov dword ptr [esi + 0x10], ebx
+        mov dword ptr [esi + 0x14], ebp
+        mov edi, dword ptr [ecx]
+        mov dword ptr [esi + 4], edi
+        mov dword ptr [edx + 0x1cf], 1
+    La851d:
+        mov esi, dword ptr [eax + 0x18]
+        mov edi, dword ptr [esi + 0x20]
+        mov esi, dword ptr [esp + 0x24]
+        add esi, ecx
+        mov esi, dword ptr [edi + esi + 4]
+        cmp esi, ebx
+        je La8570
+        mov edi, dword ptr [ecx - 0x3c]
+        cmp edi, ebx
+        je La8544
+        mov dword ptr [esi], edi
+        mov dword ptr [edx + 0x1cb], 1
+    La8544:
+        cmp dword ptr [ecx + 4], ebx
+        je La8570
+        mov edi, dword ptr [eax + 0x18]
+        or dword ptr [edi + 8], 0x40
+        mov edi, dword ptr [eax + 0x18]
+        and dword ptr [edi + 8], 0xfffffff7
+        mov dword ptr [esi + 0xc], ebp
+        mov dword ptr [esi + 0x10], ebx
+        mov dword ptr [esi + 0x14], ebp
+        mov edi, dword ptr [ecx + 4]
+        mov dword ptr [esi + 4], edi
+        mov dword ptr [edx + 0x1cf], 1
+    La8570:
+        mov esi, dword ptr [eax + 0x18]
+        mov esi, dword ptr [esi + 0x20]
+        add esi, dword ptr [esp + 0x18]
+        mov esi, dword ptr [esi + ecx]
+        cmp esi, ebx
+        je La85c0
+        mov edi, dword ptr [ecx - 0x38]
+        cmp edi, ebx
+        je La8594
+        mov dword ptr [esi], edi
+        mov dword ptr [edx + 0x1cb], 1
+    La8594:
+        cmp dword ptr [ecx + 8], ebx
+        je La85c0
+        mov edi, dword ptr [eax + 0x18]
+        or dword ptr [edi + 8], 0x40
+        mov edi, dword ptr [eax + 0x18]
+        and dword ptr [edi + 8], 0xfffffff7
+        mov dword ptr [esi + 0xc], ebp
+        mov dword ptr [esi + 0x10], ebx
+        mov dword ptr [esi + 0x14], ebp
+        mov edi, dword ptr [ecx + 8]
+        mov dword ptr [esi + 4], edi
+        mov dword ptr [edx + 0x1cf], 1
+    La85c0:
+        mov esi, dword ptr [eax + 0x18]
+        mov esi, dword ptr [esi + 0x20]
+        add esi, dword ptr [esp + 0x1c]
+        mov esi, dword ptr [esi + ecx]
+        cmp esi, ebx
+        je La8610
+        mov edi, dword ptr [ecx - 0x34]
+        cmp edi, ebx
+        je La85e4
+        mov dword ptr [esi], edi
+        mov dword ptr [edx + 0x1cb], 1
+    La85e4:
+        cmp dword ptr [ecx + 0xc], ebx
+        je La8610
+        mov edi, dword ptr [eax + 0x18]
+        or dword ptr [edi + 8], 0x40
+        mov edi, dword ptr [eax + 0x18]
+        and dword ptr [edi + 8], 0xfffffff7
+        mov dword ptr [esi + 0xc], ebp
+        mov dword ptr [esi + 0x10], ebx
+        mov dword ptr [esi + 0x14], ebp
+        mov edi, dword ptr [ecx + 0xc]
+        mov dword ptr [esi + 4], edi
+        mov dword ptr [edx + 0x1cf], 1
+    La8610:
+        mov esi, dword ptr [esp + 0x14]
+        add ecx, 0x10
+        dec esi
+        mov dword ptr [esp + 0x14], esi
+        jne La84c6
+        mov esi, dword ptr [esp + 0x28]
+        mov ecx, dword ptr [esp + 0x10]
+    La862a:
+        cmp ecx, esi
+        _emit 0x0f
+        _emit 0x8d
+        _emit 0x7c
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // jge La86ae
+        lea edi, [edx + ecx*4 + 0x257]
+        mov ecx, 0xfffffda9
+        sub ecx, edx
+        mov dword ptr [esp + 0x24], ecx
+        sub esi, dword ptr [esp + 0x10]
+        mov dword ptr [esp + 0x28], esi
+        _emit 0x8d
+        _emit 0x64
+        _emit 0x24
+        _emit 0x00 // lea esp, [esp]
+    La8650:
+        mov ecx, dword ptr [eax + 0x18]
+        mov ecx, dword ptr [ecx + 0x20]
+        mov esi, dword ptr [esp + 0x24]
+        add ecx, edi
+        mov ecx, dword ptr [ecx + esi]
+        cmp ecx, ebx
+        je La86a0
+        mov esi, dword ptr [edi - 0x40]
+        cmp esi, ebx
+        je La8676
+        mov dword ptr [ecx], esi
+        mov dword ptr [edx + 0x1cb], 1
+    La8676:
+        cmp dword ptr [edi], ebx
+        je La86a0
+        mov esi, dword ptr [eax + 0x18]
+        or dword ptr [esi + 8], 0x40
+        mov esi, dword ptr [eax + 0x18]
+        and dword ptr [esi + 8], 0xfffffff7
+        mov dword ptr [ecx + 0xc], ebp
+        mov dword ptr [ecx + 0x10], ebx
+        mov dword ptr [ecx + 0x14], ebp
+        mov esi, dword ptr [edi]
+        mov dword ptr [ecx + 4], esi
+        mov dword ptr [edx + 0x1cf], 1
+    La86a0:
+        mov ecx, dword ptr [esp + 0x28]
+        add edi, 4
+        dec ecx
+        mov dword ptr [esp + 0x28], ecx
+        jne La8650
+    La86ae:
+        pop edi
+        pop ebp
+        pop esi
+    La86b1:
+        pop ebx
+    La86b2:
+        add esp, 0x10
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000a8430
 void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
 {
@@ -936,6 +1168,7 @@ void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
     }
     return atomic;
 }
+#endif
 
 // 0x000a86c0
 void* __cdecl ObjectSaveMaterials(void* atomic, void* object)

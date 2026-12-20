@@ -392,6 +392,266 @@ void CSkinnedMesh::UpdateSkin(DWORD)
     container->MeshData.pMesh->UnlockVertexBuffer();
 }
 
+#if defined(MATCHING)
+// 0x000b8d60
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) int CSkinnedMesh::Render(const CMatrix* matrix)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x14c
+        push ebx
+        push ebp
+        mov ebp, ecx
+        mov eax, dword ptr [ebp + 4]
+        test eax, eax
+        mov ebx, dword ptr [ebp + 8]
+        mov dword ptr [esp + 8], ebp
+        jne Lb8d88
+        pop ebp
+        mov eax, 1
+        pop ebx
+        add esp, 0x14c
+        ret 4
+    Lb8d88:
+        test ebx, ebx
+        jne Lb8d9c
+        pop ebp
+        mov eax, 2
+        pop ebx
+        add esp, 0x14c
+        ret 4
+    Lb8d9c:
+        push esi
+        push edi
+        lea eax, [esp + 0x18]
+        push eax
+        push 0x1e
+        mov dword ptr [esp + 0x20], 0
+        call GameRwInvokeEngineSlot24
+        push 1
+        push 6
+        call ClientSetRenderState
+        push 1
+        push 8
+        call ClientSetRenderState
+        push 2
+        push 7
+        call ClientSetRenderState
+        push 0
+        push 0x14
+        call ClientSetRenderState
+        mov esi, dword ptr [esp + 0x188]
+        fld dword ptr [esi + 0x10]
+        add esp, 0x28
+        fchs
+        fld dword ptr [esi + 0x14]
+        fpatan
+        fmul dword ptr [g_entityRadiansToDegrees]
+        fcom dword ptr [g_objectScaleLowerBound]
+        fnstsw ax
+        test ah, 5
+        jp Lb8e05
+        fadd dword ptr [g_anglePeriod]
+        jmp Lb8e18
+    Lb8e05:
+        fcom dword ptr [g_anglePeriod]
+        fnstsw ax
+        test ah, 1
+        jne Lb8e18
+        fsub dword ptr [g_anglePeriod]
+    Lb8e18:
+        fmul dword ptr [g_objectDegreesToRadians]
+        push ecx
+        lea ecx, [esp + 0xa0]
+        mov dword ptr [esp + 0xd8], 0
+        fstp dword ptr [esp]
+        push ecx
+        mov dword ptr [esp + 0xd8], 0
+        mov dword ptr [esp + 0xd4], 0
+        mov dword ptr [esp + 0xd0], 0
+        mov dword ptr [esp + 0xc8], 0
+        mov dword ptr [esp + 0xc4], 0
+        mov dword ptr [esp + 0xc0], 0
+        mov dword ptr [esp + 0xbc], 0
+        mov dword ptr [esp + 0xb4], 0
+        mov dword ptr [esp + 0xb0], 0
+        mov dword ptr [esp + 0xac], 0
+        mov dword ptr [esp + 0xa8], 0
+        mov dword ptr [esp + 0xe0], 0x3f800000
+        mov dword ptr [esp + 0xcc], 0x3f800000
+        mov dword ptr [esp + 0xb8], 0x3f800000
+        mov dword ptr [esp + 0xa4], 0x3f800000
+        call D3DXMatrixRotationZ
+        mov edx, dword ptr [esi + 0x38]
+        mov eax, dword ptr [esi + 0x34]
+        mov ecx, dword ptr [esi + 0x30]
+        push edx
+        push eax
+        push ecx
+        lea edx, [esp + 0x28]
+        push edx
+        mov dword ptr [esp + 0x64], 0
+        mov dword ptr [esp + 0x60], 0
+        mov dword ptr [esp + 0x5c], 0
+        mov dword ptr [esp + 0x58], 0
+        mov dword ptr [esp + 0x50], 0
+        mov dword ptr [esp + 0x4c], 0
+        mov dword ptr [esp + 0x48], 0
+        mov dword ptr [esp + 0x44], 0
+        mov dword ptr [esp + 0x3c], 0
+        mov dword ptr [esp + 0x38], 0
+        mov dword ptr [esp + 0x34], 0
+        mov dword ptr [esp + 0x30], 0
+        mov dword ptr [esp + 0x68], 0x3f800000
+        mov dword ptr [esp + 0x54], 0x3f800000
+        mov dword ptr [esp + 0x40], 0x3f800000
+        mov dword ptr [esp + 0x2c], 0x3f800000
+        call D3DXMatrixTranslation
+        lea eax, [esp + 0x1c]
+        push eax
+        lea ecx, [esp + 0xa0]
+        push ecx
+        lea edx, [esp + 0xe4]
+        push edx
+        mov dword ptr [esp + 0xa0], 0
+        mov dword ptr [esp + 0x9c], 0
+        mov dword ptr [esp + 0x98], 0
+        mov dword ptr [esp + 0x94], 0
+        mov dword ptr [esp + 0x8c], 0
+        mov dword ptr [esp + 0x88], 0
+        mov dword ptr [esp + 0x84], 0
+        mov dword ptr [esp + 0x80], 0
+        mov dword ptr [esp + 0x78], 0
+        mov dword ptr [esp + 0x74], 0
+        mov dword ptr [esp + 0x70], 0
+        mov dword ptr [esp + 0x6c], 0
+        mov dword ptr [esp + 0xa4], 0x3f800000
+        mov dword ptr [esp + 0x90], 0x3f800000
+        mov dword ptr [esp + 0x7c], 0x3f800000
+        mov dword ptr [esp + 0x68], 0x3f800000
+        call D3DXMatrixMultiply
+        mov eax, dword ptr [ebp + 4]
+        lea edx, [esp + 0x11c]
+        push edx
+        mov ecx, 0x10
+        lea esi, [esp + 0xe0]
+        lea edi, [esp + 0x60]
+        push 0x100
+        rep movsd
+        mov ecx, dword ptr [eax]
+        push eax
+        call dword ptr [ecx + 0xb4]
+        mov ebp, dword ptr [ebp + 4]
+        mov eax, dword ptr [ebp]
+        lea ecx, [esp + 0x5c]
+        push ecx
+        push 0x100
+        push ebp
+        call dword ptr [eax + 0xb0]
+        mov edi, 0x3f800000
+    Lb9074:
+        mov eax, dword ptr [ebx + 0x1c]
+        test eax, eax
+        je Lb9084
+        mov edx, dword ptr [ebx + 0x2c]
+        mov dword ptr [esp + 0x14], edx
+        jmp Lb908b
+    Lb9084:
+        mov eax, dword ptr [ebx + 8]
+        mov dword ptr [esp + 0x14], eax
+    Lb908b:
+        mov eax, dword ptr [ebx + 0x14]
+        xor ebp, ebp
+        test eax, eax
+        jbe Lb913c
+        xor esi, esi
+        _emit 0x8d
+        _emit 0x9b
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea ebx, [ebx]
+    Lb90a0:
+        mov ecx, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + ecx + 0x10], edi
+        mov edx, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + edx + 0x14], edi
+        mov eax, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + eax + 0x18], edi
+        mov ecx, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + ecx + 0x1c], edi
+        mov edx, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + edx], edi
+        mov eax, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + eax + 4], edi
+        mov ecx, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + ecx + 8], edi
+        mov edx, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + edx + 0xc], edi
+        mov eax, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + eax + 0x30], edi
+        mov ecx, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + ecx + 0x34], edi
+        mov edx, dword ptr [ebx + 0x28]
+        mov ecx, dword ptr [esp + 0x10]
+        mov dword ptr [esi + edx + 0x38], edi
+        mov eax, dword ptr [ebx + 0x28]
+        mov dword ptr [esi + eax + 0x3c], edi
+        mov eax, dword ptr [ecx + 4]
+        mov ecx, dword ptr [ebx + 0x28]
+        mov edx, dword ptr [eax]
+        add ecx, esi
+        push ecx
+        push eax
+        call dword ptr [edx + 0xc4]
+        mov edx, dword ptr [esp + 0x10]
+        mov eax, dword ptr [edx + 4]
+        mov edx, dword ptr [ebx + 0x24]
+        mov edx, dword ptr [edx + ebp*4]
+        mov ecx, dword ptr [eax]
+        push edx
+        push 0
+        push eax
+        call dword ptr [ecx + 0x104]
+        mov eax, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [eax]
+        push ebp
+        push eax
+        call dword ptr [ecx + 0xc]
+        mov eax, dword ptr [ebx + 0x14]
+        inc ebp
+        add esi, 0x44
+        cmp ebp, eax
+        jb Lb90a0
+    Lb913c:
+        mov ebx, dword ptr [ebx + 0x20]
+        test ebx, ebx
+        jne Lb9074
+        mov edx, dword ptr [esp + 0x10]
+        mov eax, dword ptr [edx + 4]
+        mov ecx, dword ptr [eax]
+        lea edx, [esp + 0x11c]
+        push edx
+        push 0x100
+        push eax
+        call dword ptr [ecx + 0xb0]
+        mov eax, dword ptr [esp + 0x18]
+        push eax
+        push 0x1e
+        call ClientSetRenderState
+        add esp, 8
+        pop edi
+        pop esi
+        pop ebp
+        xor eax, eax
+        pop ebx
+        add esp, 0x14c
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x000b8d60
 int CSkinnedMesh::Render(const CMatrix* matrix)
 {
@@ -471,3 +731,4 @@ int CSkinnedMesh::Render(const CMatrix* matrix)
     ClientSetRenderState(30, oldRenderState);
     return 0;
 }
+#endif

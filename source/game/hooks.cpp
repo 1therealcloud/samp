@@ -2374,6 +2374,162 @@ struct GameDamageResponsePrefix
     float damage;
     DWORD bodyPart, weapon;
 };
+#if defined(MATCHING)
+// 0x000a3910
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
+{
+    // clang-format off
+    __asm {
+        push edi
+        call GameFindLocalPed
+        mov edi, dword ptr [g_pNetGame]
+        xor dl, dl
+        test edi, edi
+        jne La3928
+        xor eax, eax
+        pop edi
+        ret 8
+    La3928:
+        push ebx
+        push ebp
+        mov ebp, dword ptr [esp + 0x14]
+        push esi
+        mov esi, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [esi]
+        cmp ecx, eax
+        je La394a
+        test ebp, ebp
+        je La394a
+        cmp dword ptr [ebp], 0x86c0a8
+        je La3a28
+    La394a:
+        cmp ebp, eax
+        je La395b
+        cmp ecx, eax
+        je La395d
+        pop esi
+        pop ebp
+        pop ebx
+        xor eax, eax
+        pop edi
+        ret 8
+    La395b:
+        mov dl, 1
+    La395d:
+        test dl, dl
+        mov eax, dword ptr [edi + 0x3de]
+        mov ebx, dword ptr [eax + 8]
+        je La39f2
+        mov edx, dword ptr [ebx + 0x1e]
+        mov eax, dword ptr [edx + 0x2de]
+        test eax, eax
+        je La398e
+        cmp dword ptr [eax + 0x40], ecx
+        je La3a28
+        cmp dword ptr [esi + 0xc], 0x36
+        je La3a28
+    La398e:
+        push ecx
+        call GameResolveDamagePlayer
+        mov ecx, dword ptr [esi + 0xc]
+        mov edx, dword ptr [esi + 4]
+        add esp, 4
+        mov edi, eax
+        mov eax, dword ptr [esi + 8]
+        push eax
+        push ecx
+        mov ecx, dword ptr [ebx + 0x1e]
+        push edx
+        push edi
+        call CLocalPlayer::SendTakeDamage
+    La39ae:
+        mov eax, dword ptr [g_pNetGame]
+        mov edx, dword ptr [eax + 0x3d5]
+        mov cl, byte ptr [edx + 0x22]
+        test cl, cl
+        je La39e9
+        mov ecx, dword ptr [ebx + 0x1e]
+        mov bl, byte ptr [ecx + 0x130]
+        cmp bl, 0xff
+        je La39e9
+        _emit 0x66
+        _emit 0x81
+        _emit 0xff
+        _emit 0xff
+        _emit 0xff // cmp di, 0xffff
+        je La39e9
+        mov edx, dword ptr [eax + 0x3de]
+        mov ecx, dword ptr [edx + 8]
+        push edi
+        call CPlayerPool::GetPlayer
+        cmp byte ptr [eax + 0x19], bl
+        je La3a28
+    La39e9:
+        pop esi
+        pop ebp
+        pop ebx
+        xor eax, eax
+        pop edi
+        ret 8
+    La39f2:
+        push ebp
+        call GameResolveDamagePlayer
+        add esp, 4
+        mov edi, eax
+        _emit 0x66
+        _emit 0x81
+        _emit 0xff
+        _emit 0xff
+        _emit 0xff // cmp di, 0xffff
+        je La3a34
+        mov eax, dword ptr [esi + 8]
+        mov ecx, dword ptr [esi + 0xc]
+        mov edx, dword ptr [esi + 4]
+        push eax
+        push ecx
+        mov ecx, dword ptr [ebx + 0x1e]
+        push edx
+        push edi
+        call CLocalPlayer::SendGiveDamage
+        push edi
+        mov ecx, ebx
+        call CPlayerPool::GetPlayer
+        mov ecx, dword ptr [eax + 0x1c]
+        test ecx, ecx
+        je La39ae
+    La3a28:
+        pop esi
+        pop ebp
+        pop ebx
+        mov eax, 1
+        pop edi
+        ret 8
+    La3a34:
+        push ebp
+        call GameResolveDamageActor
+        add esp, 4
+        cmp ax, 0xffff
+        je La39ae
+        mov ecx, dword ptr [esi + 8]
+        mov edx, dword ptr [esi + 0xc]
+        push ecx
+        mov ecx, dword ptr [esi + 4]
+        push edx
+        push ecx
+        mov ecx, dword ptr [ebx + 0x1e]
+        push eax
+        call CLocalPlayer::SendActorDamage
+        pop esi
+        pop ebp
+        pop ebx
+        mov eax, 1
+        pop edi
+        ret 8
+    }
+    // clang-format on
+}
+#else
 // 0x000a3910
 BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
 {
@@ -2433,6 +2589,7 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
     }
     return FALSE;
 }
+#endif
 
 // Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a3c60

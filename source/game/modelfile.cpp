@@ -592,6 +592,414 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
     return chunk;
 }
 
+#if defined(MATCHING)
+// 0x000bd180
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) bool CModelGeometry::ReadMaterial(CModelFileStream* input)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x50
+        push ebp
+        push esi
+        push edi
+        mov ebp, ecx
+        push 0xa4
+        push 1
+        mov dword ptr [esp + 0x18], ebp
+        call calloc
+        mov esi, dword ptr [esp + 0x68]
+        add esp, 8
+        mov edi, eax
+        push 0xc
+        lea eax, [esp + 0x3c]
+        push eax
+        mov ecx, esi
+        mov dword ptr [esp + 0x14], edi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x38], 1
+        jne Lbd5b6
+        cmp dword ptr [esp + 0x3c], 0x1c
+        jne Lbd5b6
+        push ebx
+        push 4
+        lea ecx, [esp + 0x68]
+        push ecx
+        xor ebx, ebx
+        mov ecx, esi
+        mov dword ptr [esp + 0x6c], ebx
+        call CModelFileStream::Read
+        mov edx, dword ptr [esp + 0x64]
+        push 4
+        lea eax, [esp + 0x68]
+        push eax
+        mov ecx, esi
+        mov dword ptr [edi], edx
+        mov dword ptr [esp + 0x6c], ebx
+        call CModelFileStream::Read
+        mov ecx, dword ptr [esp + 0x64]
+        push 4
+        lea edx, [esp + 0x68]
+        mov dword ptr [edi + 4], ecx
+        push edx
+        mov ecx, esi
+        mov dword ptr [esp + 0x6c], ebx
+        call CModelFileStream::Read
+        mov eax, dword ptr [esp + 0x64]
+        push 4
+        lea ecx, [esp + 0x68]
+        push ecx
+        mov ecx, esi
+        mov dword ptr [edi + 8], eax
+        mov dword ptr [esp + 0x6c], ebx
+        call CModelFileStream::Read
+        mov edx, dword ptr [esp + 0x64]
+        push 4
+        lea eax, [esp + 0x68]
+        push eax
+        mov ecx, esi
+        mov dword ptr [edi + 0xc], edx
+        mov dword ptr [esp + 0x6c], ebx
+        call CModelFileStream::Read
+        mov ecx, dword ptr [esp + 0x64]
+        push 4
+        lea edx, [esp + 0x68]
+        mov dword ptr [edi + 0x10], ecx
+        push edx
+        mov ecx, esi
+        mov dword ptr [esp + 0x6c], ebx
+        call CModelFileStream::Read
+        mov eax, dword ptr [esp + 0x64]
+        push 4
+        lea ecx, [esp + 0x68]
+        push ecx
+        mov ecx, esi
+        mov dword ptr [edi + 0x14], eax
+        mov dword ptr [esp + 0x6c], ebx
+        call CModelFileStream::Read
+        mov eax, dword ptr [edi + 0xc]
+        mov edx, dword ptr [esp + 0x64]
+        mov ebx, 2
+        cmp eax, ebx
+        mov dword ptr [edi + 0x18], edx
+        jbe Lbd2af
+        mov eax, dword ptr [ebp + 2]
+        test eax, eax
+        jne Lbd294
+        mov dword ptr [ebp + 2], 0xabe8
+    Lbd294:
+        mov eax, dword ptr [edi + 0xc]
+        mov dword ptr [ebp + 6], eax
+    Lbd29a:
+        push edi
+        call free
+        add esp, 4
+        pop ebx
+        pop edi
+        pop esi
+        xor al, al
+        pop ebp
+        add esp, 0x50
+        ret 4
+    Lbd2af:
+        xor ebp, ebp
+        test eax, eax
+        je Lbd3bd
+        add edi, 0x20
+        _emit 0x8d
+        _emit 0x64
+        _emit 0x24
+        _emit 0x00 // lea esp, [esp]
+    Lbd2c0:
+        push 0xc
+        lea ecx, [esp + 0x58]
+        push ecx
+        mov ecx, esi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x54], 6
+        jne Lbd3a8
+        push 0xc
+        lea edx, [esp + 0x4c]
+        push edx
+        mov ecx, esi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x48], 1
+        jne Lbd4b6
+        cmp dword ptr [esp + 0x4c], 4
+        jne Lbd4b6
+        push 4
+        lea eax, [esp + 0x68]
+        push eax
+        mov ecx, esi
+        mov dword ptr [esp + 0x6c], 0
+        call CModelFileStream::Read
+        mov ecx, dword ptr [esp + 0x64]
+        push 0xc
+        lea edx, [esp + 0x28]
+        mov dword ptr [edi - 4], ecx
+        push edx
+        mov ecx, esi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x24], ebx
+        jne Lbd484
+        mov eax, dword ptr [esp + 0x28]
+        cmp eax, 0x20
+        ja Lbd484
+        push eax
+        push edi
+        mov ecx, esi
+        call CModelFileStream::Read
+        push 0xc
+        lea eax, [esp + 0x28]
+        push eax
+        mov ecx, esi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x24], ebx
+        jne Lbd452
+        mov eax, dword ptr [esp + 0x28]
+        cmp eax, 0x20
+        ja Lbd452
+        push eax
+        lea ecx, [edi + 0x20]
+        push ecx
+        mov ecx, esi
+        call CModelFileStream::Read
+        push 0xc
+        lea edx, [esp + 0x1c]
+        push edx
+        mov ecx, esi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x18], 3
+        jne Lbd3a0
+        mov eax, dword ptr [esp + 0x1c]
+        test eax, eax
+        je Lbd3a8
+        push eax
+        mov ecx, esi
+        call CModelFileStream::Skip
+        jmp Lbd3a8
+    Lbd3a0:
+        mov eax, dword ptr [esp + 0x1c]
+        test eax, eax
+        jne Lbd420
+    Lbd3a8:
+        mov eax, dword ptr [esp + 0x10]
+        mov ecx, dword ptr [eax + 0xc]
+        inc ebp
+        add edi, 0x44
+        cmp ebp, ecx
+        jne Lbd2c0
+        mov edi, eax
+    Lbd3bd:
+        push 0xc
+        lea edx, [esp + 0x1c]
+        push edx
+        mov ecx, esi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x18], 3
+        jne Lbd598
+        mov eax, dword ptr [esp + 0x1c]
+        test eax, eax
+        mov edi, eax
+        je Lbd54d
+    Lbd3e4:
+        push 0xc
+        lea eax, [esp + 0x34]
+        push eax
+        mov ecx, esi
+        call CModelFileStream::Read
+        mov eax, dword ptr [esp + 0x30]
+        sub edi, 0xc
+        cmp eax, 0x253f2fc
+        jne Lbd4e8
+        mov eax, dword ptr [esi + 4]
+        mov edx, dword ptr [esp + 0x34]
+        mov ecx, dword ptr [esi + 8]
+        add eax, edx
+        cmp eax, ecx
+        jae Lbd53c
+        mov dword ptr [esi + 4], eax
+        jmp Lbd543
+    Lbd420:
+        mov eax, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [eax + 2]
+        test ecx, ecx
+        jne Lbd432
+        mov dword ptr [eax + 2], 0xabe7
+    Lbd432:
+        mov ecx, dword ptr [esp + 0x10]
+        push ecx
+        mov dword ptr [eax + 6], 7
+        call free
+        add esp, 4
+        pop ebx
+        pop edi
+        pop esi
+        xor al, al
+        pop ebp
+        add esp, 0x50
+        ret 4
+    Lbd452:
+        mov eax, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [eax + 2]
+        test ecx, ecx
+        jne Lbd464
+        mov dword ptr [eax + 2], 0xabe7
+    Lbd464:
+        mov edx, dword ptr [esp + 0x10]
+        push edx
+        mov dword ptr [eax + 6], 6
+        call free
+        add esp, 4
+        pop ebx
+        pop edi
+        pop esi
+        xor al, al
+        pop ebp
+        add esp, 0x50
+        ret 4
+    Lbd484:
+        mov eax, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [eax + 2]
+        test ecx, ecx
+        jne Lbd496
+        mov dword ptr [eax + 2], 0xabe7
+    Lbd496:
+        mov dword ptr [eax + 6], 5
+        mov eax, dword ptr [esp + 0x10]
+        push eax
+        call free
+        add esp, 4
+        pop ebx
+        pop edi
+        pop esi
+        xor al, al
+        pop ebp
+        add esp, 0x50
+        ret 4
+    Lbd4b6:
+        mov eax, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [eax + 2]
+        test ecx, ecx
+        jne Lbd4c8
+        mov dword ptr [eax + 2], 0xabe7
+    Lbd4c8:
+        mov ecx, dword ptr [esp + 0x10]
+        push ecx
+        mov dword ptr [eax + 6], 4
+        call free
+        add esp, 4
+        pop ebx
+        pop edi
+        pop esi
+        xor al, al
+        pop ebp
+        add esp, 0x50
+        ret 4
+    Lbd4e8:
+        cmp eax, 0x253f2f6
+        jne Lbd504
+        mov eax, dword ptr [esi + 4]
+        mov edx, dword ptr [esp + 0x34]
+        mov ecx, dword ptr [esi + 8]
+        add eax, edx
+        cmp eax, ecx
+        jae Lbd53c
+        mov dword ptr [esi + 4], eax
+        jmp Lbd543
+    Lbd504:
+        cmp eax, 0x120
+        jne Lbd520
+        mov eax, dword ptr [esi + 4]
+        mov edx, dword ptr [esp + 0x34]
+        mov ecx, dword ptr [esi + 8]
+        add eax, edx
+        cmp eax, ecx
+        jae Lbd53c
+        mov dword ptr [esi + 4], eax
+        jmp Lbd543
+    Lbd520:
+        cmp eax, 0x135
+        jne Lbd56a
+        mov eax, dword ptr [esi + 4]
+        mov edx, dword ptr [esp + 0x34]
+        mov ecx, dword ptr [esi + 8]
+        add eax, edx
+        cmp eax, ecx
+        jae Lbd53c
+        mov dword ptr [esi + 4], eax
+        jmp Lbd543
+    Lbd53c:
+        mov byte ptr [esi + 0xc], 1
+        mov dword ptr [esi + 4], ecx
+    Lbd543:
+        sub edi, edx
+        test edi, edi
+        jne Lbd3e4
+    Lbd54d:
+        mov edx, dword ptr [esp + 0x10]
+        mov ecx, dword ptr [esp + 0x14]
+        push edx
+        add ecx, 0x58
+        call CModelArray<void *>::Insert
+        pop ebx
+        pop edi
+        pop esi
+        mov al, 1
+        pop ebp
+        add esp, 0x50
+        ret 4
+    Lbd56a:
+        mov ecx, dword ptr [esp + 0x14]
+        mov edx, dword ptr [ecx + 2]
+        test edx, edx
+        jne Lbd57c
+        mov dword ptr [ecx + 2], 0xabe2
+    Lbd57c:
+        mov dword ptr [ecx + 6], eax
+        mov ecx, dword ptr [esp + 0x10]
+        push ecx
+        call free
+        add esp, 4
+        pop ebx
+        pop edi
+        pop esi
+        xor al, al
+        pop ebp
+        add esp, 0x50
+        ret 4
+    Lbd598:
+        mov eax, dword ptr [esp + 0x14]
+        mov ecx, dword ptr [eax + 2]
+        test ecx, ecx
+        jne Lbd5aa
+        mov dword ptr [eax + 2], 0xabe7
+    Lbd5aa:
+        mov dword ptr [eax + 6], 8
+        jmp Lbd29a
+    Lbd5b6:
+        mov eax, dword ptr [ebp + 2]
+        test eax, eax
+        jne Lbd5c4
+        mov dword ptr [ebp + 2], 0xabe7
+    Lbd5c4:
+        test edi, edi
+        mov dword ptr [ebp + 6], 9
+        je Lbd5d8
+        push edi
+        call free
+        add esp, 4
+    Lbd5d8:
+        pop edi
+        pop esi
+        xor al, al
+        pop ebp
+        add esp, 0x50
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x000bd180
 bool CModelGeometry::ReadMaterial(CModelFileStream* input)
 {
@@ -720,7 +1128,123 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
         free(record);
     return false;
 }
+#endif
 
+#if defined(MATCHING)
+// 0x000bd5f0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) bool CModelGeometry::ReadMaterials(CModelFileStream* input)
+{
+    // clang-format off
+    __asm {
+        mov eax, dword ptr [esp + 4]
+        sub esp, 0x18
+        push esi
+        push eax
+        mov esi, ecx
+        call CModelGeometry::ReadChunk
+        mov dword ptr [esi + 0x4c], eax
+        cmp dword ptr [eax], 8
+        jne Lbd6da
+        push edi
+        push 0xc
+        lea ecx, [esp + 0xc]
+        push ecx
+        lea ecx, [eax + 0xc]
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 8], 1
+        jne Lbd6b3
+        mov ecx, dword ptr [esi + 0x4c]
+        push 4
+        lea edx, [esp + 0x28]
+        xor edi, edi
+        push edx
+        add ecx, 0xc
+        mov dword ptr [esp + 0x2c], edi
+        call CModelFileStream::Read
+        mov eax, dword ptr [esp + 0x24]
+        mov edx, dword ptr [esp + 0xc]
+        mov dword ptr [esi + 0x54], eax
+        mov eax, dword ptr [esi + 0x4c]
+        mov ecx, dword ptr [eax + 0x10]
+        add eax, 0xc
+        lea edx, [ecx + edx - 4]
+        mov ecx, dword ptr [eax + 8]
+        cmp edx, ecx
+        jae Lbd663
+        mov dword ptr [eax + 4], edx
+        jmp Lbd66a
+    Lbd663:
+        mov dword ptr [eax + 4], ecx
+        mov byte ptr [eax + 0xc], 1
+    Lbd66a:
+        mov eax, dword ptr [esi + 0x54]
+        cmp eax, edi
+        jle Lbd6d5
+        cmp eax, 0x100
+        jge Lbd6d5
+        cmp eax, edi
+        jle Lbd6b3
+        _emit 0x8d
+        _emit 0x64
+        _emit 0x24
+        _emit 0x00 // lea esp, [esp]
+    Lbd680:
+        mov ecx, dword ptr [esi + 0x4c]
+        push 0xc
+        lea eax, [esp + 0x18]
+        push eax
+        add ecx, 0xc
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x14], 7
+        jne Lbd6ab
+        mov ecx, dword ptr [esi + 0x4c]
+        add ecx, 0xc
+        push ecx
+        mov ecx, esi
+        call CModelGeometry::ReadMaterial
+        test al, al
+        je Lbd6bd
+    Lbd6ab:
+        mov eax, dword ptr [esi + 0x54]
+        inc edi
+        cmp edi, eax
+        jl Lbd680
+    Lbd6b3:
+        pop edi
+        mov al, 1
+        pop esi
+        add esp, 0x18
+        ret 4
+    Lbd6bd:
+        mov eax, dword ptr [esi + 2]
+        test eax, eax
+    Lbd6c2:
+        jne Lbd6cb
+        mov dword ptr [esi + 2], 0xabe9
+    Lbd6cb:
+        pop edi
+        xor al, al
+        pop esi
+        add esp, 0x18
+        ret 4
+    Lbd6d5:
+        cmp dword ptr [esi + 2], edi
+        jmp Lbd6c2
+    Lbd6da:
+        mov eax, dword ptr [esi + 2]
+        test eax, eax
+        jne Lbd6e8
+        mov dword ptr [esi + 2], 0xabf3
+    Lbd6e8:
+        xor al, al
+        pop esi
+        add esp, 0x18
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x000bd5f0
 bool CModelGeometry::ReadMaterials(CModelFileStream* input)
 {
@@ -758,6 +1282,7 @@ bool CModelGeometry::ReadMaterials(CModelFileStream* input)
         error = 0xabf3;
     return false;
 }
+#endif
 
 // 0x000bc760
 bool CModelGeometry::ReadSkin(CModelFileStream* input)

@@ -22,6 +22,120 @@ int g_vehiclePoolDestroyRpc = 136;
 // 0x001184c4
 const char g_vehiclePoolQueueFullMessage[] = "All vehicle waiting slots are consumed!";
 
+#if defined(MATCHING)
+// 0x0001e9f0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x38
+        push ebx
+        mov ebx, dword ptr [esp + 0x44]
+        mov eax, dword ptr [ebx]
+        mov edx, dword ptr [ebx + 4]
+        mov dword ptr [esp + 0x28], eax
+        mov eax, dword ptr [ebx + 8]
+        mov dword ptr [esp + 0x2c], edx
+        mov edx, dword ptr [esp + 0x4c]
+        mov dword ptr [esp + 0x30], eax
+        mov eax, dword ptr [esp + 0x48]
+        mov dword ptr [esp + 0x34], edx
+        mov edx, dword ptr [eax]
+        mov dword ptr [esp + 0x14], edx
+        mov edx, dword ptr [eax + 4]
+        mov eax, dword ptr [eax + 8]
+        mov dword ptr [esp + 0x18], edx
+        mov edx, dword ptr [esp + 0x4c]
+        mov dword ptr [esp + 0x20], edx
+        mov edx, dword ptr [ecx]
+        push edi
+        mov dword ptr [esp + 0x20], eax
+        mov eax, 0xffff
+        xor edi, edi
+        test edx, edx
+        mov dword ptr [esp + 8], ecx
+        mov dword ptr [esp + 0x50], 0x47c35000
+        mov dword ptr [esp + 0x48], eax
+        jl L1eb12
+        push ebp
+        push esi
+        lea ebp, [ecx + 0x1134]
+        mov edi, edi
+    L1ea60:
+        mov eax, dword ptr [ebp + 0x1f40]
+        test eax, eax
+        je L1eaf9
+        mov esi, dword ptr [ebp]
+        test esi, esi
+        je L1eaf9
+        mov ecx, esi
+        call CEntity::DoesExist
+        test eax, eax
+        je L1eaf9
+        mov ecx, esi
+        call CEntity::GetDistanceToCamera
+        fcomp dword ptr [esp + 0x4c]
+        fnstsw ax
+        test ah, 5
+        jp L1eaf9
+        mov ecx, esi
+        call CVehicle::HasPlayerPed
+        test eax, eax
+        jne L1eaf9
+        lea eax, [esp + 0x14]
+        push eax
+        mov ecx, esi
+        call CEntity::GetBoundCentre
+        mov edx, dword ptr [esi + 0x40]
+        push 1
+        push 0x3f800000
+        lea ecx, [esp + 0x1c]
+        push ecx
+        push edx
+        lea eax, [esp + 0x30]
+        push eax
+        lea ecx, [esp + 0x48]
+        push ecx
+        call GameTestEntityLineSphere
+        test al, al
+        je L1eaf9
+        mov edx, dword ptr [ebx + 8]
+        mov eax, dword ptr [ebx + 4]
+        mov ecx, dword ptr [ebx]
+        push edx
+        push eax
+        push ecx
+        mov ecx, esi
+        call CEntity::GetDistanceToPoint
+        fcom dword ptr [esp + 0x58]
+        fnstsw ax
+        test ah, 5
+        jp L1eaf7
+        fstp dword ptr [esp + 0x58]
+        mov dword ptr [esp + 0x50], edi
+        jmp L1eaf9
+    L1eaf7:
+        fstp st(0)
+    L1eaf9:
+        mov edx, dword ptr [esp + 0x10]
+        mov eax, dword ptr [edx]
+        inc edi
+        add ebp, 4
+        cmp edi, eax
+        jle L1ea60
+        mov ax, word ptr [esp + 0x50]
+        pop esi
+        pop ebp
+    L1eb12:
+        pop edi
+        pop ebx
+        add esp, 0x38
+        ret 0x10
+    }
+    // clang-format on
+}
+#else
 // 0x0001e9f0
 WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
 {
@@ -81,6 +195,233 @@ WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, con
     }
     return selected;
 }
+#endif
+#if defined(MATCHING)
+// 0x0001ee80
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CVehiclePool::Process()
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x10
+        push ebx
+        push ebp
+        push edi
+        mov edi, ecx
+        call dword ptr [GetTickCount]
+        mov dword ptr [esp + 0x10], eax
+        mov eax, dword ptr [g_pNetGame]
+        mov ecx, dword ptr [eax + 0x3de]
+        mov edx, dword ptr [ecx + 8]
+        mov eax, dword ptr [edx + 0x1e]
+        xor ebx, ebx
+        mov dword ptr [esp + 0x18], eax
+        mov eax, dword ptr [edi]
+        xor ebp, ebp
+        cmp eax, ebx
+        mov dword ptr [esp + 0xc], ebx
+        jl L1f0ba
+        push esi
+        _emit 0x8d
+        _emit 0x9b
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00
+        _emit 0x00 // lea ebx, [ebx]
+    L1eec0:
+        cmp bp, 0x7d0
+        jae L1f0ab
+        cmp dword ptr [edi + ebx*4 + 0x3074], 1
+        jne L1f0ab
+        mov eax, dword ptr [edi + ebx*4 + 0xbd14]
+        test eax, eax
+        mov esi, dword ptr [edi + ebx*4 + 0x1134]
+        je L1f0ab
+        mov eax, dword ptr [edi + ebx*4 + 0xdc54]
+        test eax, eax
+        je L1ef1a
+        mov ecx, dword ptr [esp + 0x14]
+        sub ecx, dword ptr [edi + ebx*4 + 0xfb94]
+        cmp ecx, 0x3a98
+        jle L1ef1a
+        push ebp
+        mov ecx, edi
+        call CVehiclePool::Delete
+        jmp L1f0ab
+    L1ef1a:
+        mov ecx, esi
+        call CVehicle::DriverIsPlayerPed
+        test eax, eax
+        mov ecx, esi
+        je L1ef2b
+        push 0
+        jmp L1ef2d
+    L1ef2b:
+        push 1
+    L1ef2d:
+        call CVehicle::SetInvulnerable
+        mov ecx, esi
+        call CVehicle::GetHealth
+        fld dword ptr [g_objectScaleLowerBound]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L1ef7c
+        push ebp
+        mov ecx, edi
+        call CVehiclePool::SendDestroyNotification
+        mov eax, dword ptr [edi + ebx*4 + 0xdc54]
+        test eax, eax
+        jne L1f0ab
+        mov dword ptr [edi + ebx*4 + 0xdc54], 1
+        call dword ptr [GetTickCount]
+        mov dword ptr [edi + ebx*4 + 0xfb94], eax
+        jmp L1f0ab
+    L1ef7c:
+        mov ecx, esi
+        call CEntity::GetDistanceToLocalPlayer
+        fstp dword ptr [esp + 0x18]
+        mov ecx, esi
+        call CVehicle::GetSubtype
+        cmp eax, 4
+        je L1efbc
+        fld dword ptr [esp + 0x18]
+        fcomp dword ptr [g_vehicleMarkerDistance]
+        fnstsw ax
+        test ah, 5
+        jp L1efbc
+        mov ecx, esi
+        call CVehicle::IsSunk
+        test eax, eax
+        je L1efbc
+        push ebp
+        mov ecx, edi
+        call CVehiclePool::SendDestroyNotification
+        jmp L1f0ab
+    L1efbc:
+        mov ecx, esi
+        call CVehicle::IsTrainPart
+        test eax, eax
+        jne L1f014
+        mov ecx, esi
+        call CVehicle::IsTrailer
+        test eax, eax
+        je L1efdd
+        mov ecx, esi
+        call CVehicle::GetTractor
+        test eax, eax
+        jne L1f014
+    L1efdd:
+        cmp dword ptr [esp + 0x10], 3
+        jge L1f014
+        mov edx, dword ptr [esp + 0x14]
+        sub edx, dword ptr [edi + ebx*4 + 0x9dd4]
+        cmp edx, 0x64
+        jle L1f014
+        mov ecx, dword ptr [esp + 0x1c]
+        push esi
+        push ebp
+        call CLocalPlayer::ProcessUnoccupiedSync
+        test al, al
+        je L1f014
+        call dword ptr [GetTickCount]
+        mov dword ptr [edi + ebx*4 + 0x9dd4], eax
+        inc dword ptr [esp + 0x10]
+    L1f014:
+        mov eax, dword ptr [g_pNetGame]
+        mov ecx, dword ptr [eax + 0x3d5]
+        mov al, byte ptr [ecx + 0x2b]
+        test al, al
+        mov ecx, esi
+        jne L1f0c1
+        call CVehicle::GetField50
+        cmp eax, -1
+        mov ecx, esi
+        jne L1f046
+        call CVehicle::HasDriver
+        test eax, eax
+        mov ecx, esi
+        jne L1f060
+        push eax
+        jmp L1f062
+    L1f046:
+        call CVehicle::GetField50
+        test eax, eax
+        mov ecx, esi
+        jne L1f054
+        push eax
+        jmp L1f062
+    L1f054:
+        call CVehicle::GetField50
+        cmp eax, 1
+        jne L1f067
+        mov ecx, esi
+    L1f060:
+        push 1
+    L1f062:
+        call CVehicle::EnableEngine
+    L1f067:
+        mov ecx, esi
+        call CVehicle::GetField54
+        test eax, eax
+        mov ecx, esi
+        jne L1f077
+        push eax
+        jmp L1f085
+    L1f077:
+        call CVehicle::GetField54
+        cmp eax, 1
+        jne L1f08a
+    L1f081:
+        push 1
+    L1f083:
+        mov ecx, esi
+    L1f085:
+        call CVehicle::EnableLights
+    L1f08a:
+        mov eax, dword ptr [esi + 0x4c]
+        cmp eax, dword ptr [edi + ebx*4 + 0x4fb4]
+        je L1f09d
+        mov dword ptr [edi + ebx*4 + 0x4fb4], eax
+    L1f09d:
+        mov ecx, esi
+        call CVehicle::UpdateColor
+        mov ecx, esi
+        call CVehicle::ProcessMarkers
+    L1f0ab:
+        mov eax, dword ptr [edi]
+        inc ebp
+        movzx ebx, bp
+        cmp ebx, eax
+        jle L1eec0
+        pop esi
+    L1f0ba:
+        pop edi
+        pop ebp
+        pop ebx
+        add esp, 0x10
+        ret
+    L1f0c1:
+        call CVehicle::GetField50
+        test eax, eax
+        mov ecx, esi
+        jg L1f0d0
+        push 0
+        jmp L1f0d2
+    L1f0d0:
+        push 1
+    L1f0d2:
+        call CVehicle::EnableEngine
+        mov ecx, esi
+        call CVehicle::GetField54
+        test eax, eax
+        jg L1f081
+        push 0
+        jmp L1f083
+    }
+    // clang-format on
+}
+#else
 // 0x0001ee80
 void CVehiclePool::Process()
 {
@@ -172,6 +513,7 @@ void CVehiclePool::Process()
     }
     while ((int)id <= m_nLargestId);
 }
+#endif
 // 0x0001eb40
 BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
 {
