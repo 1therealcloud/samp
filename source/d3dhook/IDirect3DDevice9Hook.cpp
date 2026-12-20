@@ -421,12 +421,18 @@ HRESULT __stdcall IDirect3DDevice9Hook::Clear(DWORD Count, CONST D3DRECT* pRects
 // 0x00074310
 HRESULT __stdcall IDirect3DDevice9Hook::SetTransform(D3DTRANSFORMSTATETYPE State, CONST D3DMATRIX* mat)
 {
-    if (State == D3DTS_VIEW)
+    switch (State)
+    {
+    case D3DTS_VIEW:
         memcpy(&g_deviceViewMatrix, mat, 64);
-    else if (State == D3DTS_PROJECTION)
+        break;
+    case D3DTS_PROJECTION:
         memcpy(&g_deviceProjectionMatrix, mat, 64);
-    else if (State == D3DTS_WORLD)
+        break;
+    case D3DTS_WORLD:
         memcpy(&g_deviceWorldMatrix, mat, 64);
+        break;
+    }
     return g_gameD3DDevice->SetTransform(State, mat);
 }
 
