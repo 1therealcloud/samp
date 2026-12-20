@@ -22,9 +22,11 @@ public:
     // 0x0000e300
     DWORD GetPlayerInfoFlag(WORD player)
     {
-        if (player <= 1004 && players[player])
-            return players[player]->GetNpcFlag();
-        return 0;
+        if (player > 1004)
+            return 0;
+        if (!players[player])
+            return 0;
+        return players[player]->GetNpcFlag();
     }
     // 0x0000e330
     void SetLocalId(WORD id)
