@@ -56,7 +56,12 @@ struct CModelFileStream
         return Write(&value, 1);
     }
     // 0x000bb070
-    WORD ReadWord();
+    WORD ReadWord()
+    {
+        WORD value = 0;
+        Read(&value, 2);
+        return value;
+    }
     // 0x000bb090
     BYTE* GetBuffer()
     {

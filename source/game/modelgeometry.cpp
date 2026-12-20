@@ -61,18 +61,10 @@ CModelFileChunk* CModelGeometry::ReadChunk(CModelFileStream* input)
     if (input->ended)
         return 0;
     CModelFileChunk* chunk = new CModelFileChunk;
-    DWORD word = 0;
-    input->Read(&word, 4);
-    chunk->type = word;
-    word = 0;
-    input->Read(&word, 4);
-    chunk->length = word;
-    word = 0;
-    input->Read(&word, 2);
-    chunk->build = (WORD)word;
-    word = 0;
-    input->Read(&word, 2);
-    chunk->version = (WORD)word;
+    chunk->type = input->ReadDword();
+    chunk->length = input->ReadDword();
+    chunk->build = input->ReadWord();
+    chunk->version = input->ReadWord();
     chunk->stream.SetBuffer(input->data + input->position, chunk->length);
     input->Skip(chunk->length);
     return chunk;
