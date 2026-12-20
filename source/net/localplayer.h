@@ -261,6 +261,10 @@ public:
     {
         return m_state.spawnPermission;
     }
+    // 0x000135b0
+    ~CLocalPlayer()
+    {
+    }
     // 0x000135c0
     DWORD IsSpectating()
     {

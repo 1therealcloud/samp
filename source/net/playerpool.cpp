@@ -39,6 +39,16 @@ void CPlayerPool::UpdateLargestId()
     largestId = largest;
 }
 
+// 0x00013fd0
+CPlayerPool::~CPlayerPool()
+{
+    if (local)
+        delete local;
+    local = 0;
+    for (WORD id = 0; id < 1004; id++)
+        Delete(id, 0);
+}
+
 // 0x000136c0
 BOOL CPlayerPool::Process()
 {
@@ -439,16 +449,6 @@ BOOL CPlayerPool::Delete(WORD id, BYTE reason)
     players[id] = 0;
     UpdateLargestId();
     return TRUE;
-}
-
-// 0x00013fd0
-CPlayerPool::~CPlayerPool()
-{
-    if (local)
-        delete local;
-    local = 0;
-    for (WORD id = 0; id < 1004; id++)
-        Delete(id, 0);
 }
 
 // 0x00014100
