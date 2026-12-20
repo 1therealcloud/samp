@@ -985,7 +985,7 @@ void CVehicle::RemovePassengers()
 // 0x000b7b00
 BOOL CVehicle::AddComponent(WORD component)
 {
-    DWORD result = (DWORD)this;
+    DWORD result;
     if (!m_pGameVehicle || !GamePoolVehicleGetAt(m_nHandle) || !m_pGameVehicle || GameGetVehicleSubtype(m_pGameVehicle) != 1)
         return FALSE;
     unsigned int model = component;
@@ -1001,10 +1001,12 @@ BOOL CVehicle::AddComponent(WORD component)
             Sleep(1);
         }
     }
-    if (!Scripting::ProcessCommand(&g_vehicleComponentLoadedCommand, model))
-        return FALSE;
-    Scripting::ProcessCommand(&g_vehicleAddComponentCommand, m_nHandle, model, &result);
-    return TRUE;
+    if (Scripting::ProcessCommand(&g_vehicleComponentLoadedCommand, model))
+    {
+        Scripting::ProcessCommand(&g_vehicleAddComponentCommand, m_nHandle, model, &result);
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // Raw wrapper views do not establish the full allocation extent.
