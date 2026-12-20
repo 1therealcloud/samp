@@ -327,15 +327,17 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
             if (*cursor == '\n')
                 ++cursor;
         }
-        list->m_nColumnWidth[0] = widths[0] + 20;
-        columnWidths[0] = widths[0] + 20;
-        list->m_nColumnWidth[1] = widths[1] + 20;
-        columnWidths[1] = widths[1] + 20;
-        list->m_nColumnWidth[2] = widths[2] + 20;
-        columnWidths[2] = widths[2] + 20;
+        for (int i = 0; i < 3; ++i)
+        {
+            list->m_nColumnWidth[i] = widths[i] + 20;
+            columnWidths[i] = widths[i] + 20;
+        }
+        int width = 0;
+        for (int i = 0; i < 4; ++i)
+            width += widths[i] + 20;
         if (size)
         {
-            size->cx = widths[0] + widths[1] + widths[2] + widths[3] + 80;
+            size->cx = width;
             size->cy = totalHeight;
         }
         return 1;
