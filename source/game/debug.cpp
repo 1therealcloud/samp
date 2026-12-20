@@ -95,6 +95,58 @@ void* g_rwImageScratch;
 // 0x000fce60
 extern "C" void __cdecl _CIasin();
 
+// 0x0009ce60
+void GameDebugWriteEntityPlacement(void* entity, FILE* file)
+{
+    if (!entity)
+        return;
+    BYTE* backend = (BYTE*)entity;
+    float heading;
+    CVector position;
+    if (*(BYTE**)(backend + 0x14))
+    {
+        heading = (float)atan2(-*(float*)(*(BYTE**)(backend + 0x14) + 0x10), *(float*)(*(BYTE**)(backend + 0x14) + 0x14)) * 57.295776f;
+        if (heading < 0.0f)
+            heading += 360.0f;
+        else if (heading >= 360.0f)
+            heading -= 360.0f;
+        position.x = *(float*)(*(BYTE**)(backend + 0x14) + 0x30);
+        position.y = *(float*)(*(BYTE**)(backend + 0x14) + 0x34);
+        position.z = *(float*)(*(BYTE**)(backend + 0x14) + 0x38);
+    }
+    else
+    {
+        heading = *(float*)(backend + 0x10) * 57.295776f;
+        position.x = *(float*)(backend + 4);
+        position.y = *(float*)(backend + 8);
+        position.z = *(float*)(backend + 0xc);
+    }
+    float distance = GameGetModelDrawDistance(GameGetModelInfo(*(short*)(backend + 0x22)));
+    if (distance <= g_debugPlacementMaxDrawDistance && position.z < g_debugPlacementMaxZ)
+        fprintf(file, g_debugEntityPlacementFormat, (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
+}
+
+// 0x0009cf80
+void GameDebugExportWorldPlacements()
+{
+    FILE* file = fopen(g_debugAllBuildingsFilename, (const char*)&g_renderMapClickRpc);
+    if (!file)
+        return;
+    BYTE* cursor = (BYTE*)GamePoolBuildingGetArray();
+    for (int count = 20000; count; --count, cursor += 56)
+        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
+            GameDebugWriteEntityPlacement(cursor, file);
+    cursor = (BYTE*)GamePoolDummyGetArray();
+    for (int count = 16000; count; --count, cursor += 56)
+        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
+            GameDebugWriteEntityPlacement(cursor, file);
+    cursor = (BYTE*)GamePoolObjectGetArray();
+    for (int count = 3100; count; --count, cursor += 412)
+        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
+            GameDebugWriteEntityPlacement(cursor, file);
+    fclose(file);
+}
+
 // Native scalar x,y,z,w inputs; double output order and x87 spill boundaries matter.
 // 0x0009d040
 __declspec(naked) void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double* roll, double* pitch, double* yaw)
@@ -160,304 +212,6 @@ __declspec(naked) void GameQuaternionDoubleToEuler(double x, double y, double z,
         ret
     }
     // clang-format on
-}
-
-// 0x000b3cf0
-const char* GameGetTaskName(void* task)
-{
-    (void)task;
-    return g_taskNoneName;
-}
-
-// 0x000b3ca0
-DWORD GameGetTaskType(void* task)
-{
-    DWORD result = 0;
-    if (task)
-    {
-        DWORD table = *(DWORD*)task;
-        if (table >= 0x800000 && table <= 0x900000)
-        {
-            // clang-format off
-            __asm {
-                pushad
-                mov edx,task
-                mov ebx,[edx]
-                mov edx,[ebx+0x10]
-                mov ecx,task
-                call edx
-                mov result,eax
-                popad
-            }
-            // clang-format on
-            return result;
-        }
-    }
-    return 0;
-}
-
-// 0x000b3c50
-void* GameGetTaskChild(void* task)
-{
-    void* result = 0;
-    if (task)
-    {
-        DWORD table = *(DWORD*)task;
-        if (table >= 0x800000 && table <= 0x900000)
-        {
-            // clang-format off
-            // GTA SA virtual interface: preserve caller registers across the call.
-            __asm {
-                pushad
-                mov edx,task
-                mov ebx,[edx]
-                mov edx,[ebx+8]
-                mov ecx,task
-                call edx
-                mov result,eax
-                popad
-            }
-            // clang-format on
-            return result;
-        }
-    }
-    return 0;
-}
-
-// 0x0009dee0
-void GameSetDebugState(DWORD first, DWORD second, DWORD stage)
-{
-    g_gameDebugStage = stage;
-    g_debugSelectionFlagA = first;
-    g_debugSelectionFlagB = second;
-}
-
-// 0x0009df00
-void GameClearDebugState()
-{
-    g_gameDebugStage = 0;
-}
-
-// 0x0009df10
-void GameRebuildDebugVehicle()
-{
-    if (g_debugSelectedVehicle)
-        delete g_debugSelectedVehicle;
-    g_debugSelectedVehicle = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, 5, 5, 500, 0, FALSE);
-}
-
-// 0x0009df50
-void GameDrawDebugEntities()
-{
-    if (!g_debugVehicleSelectionActive)
-    {
-        g_debugVehicleKeys = KeyStuff::GetInternalKeys();
-        g_debugVehicleCamera = g_pGame->m_pCamera;
-        g_debugVehicleCamera->SetPosition(-4.0f, -4.0f, 502.0f, 0.0f, 0.0f, 0.0f);
-        g_debugVehicleCamera->LookAtPoint(5.0f, 5.0f, 500.0f, 1);
-        g_pGame->GetPlayerPed()->SetControllable(FALSE);
-        g_pGame->DisplayGameText(g_debugVehicleSelectText, 4000, 6);
-        GameRebuildDebugVehicle();
-        g_debugVehicleSelectionActive = 1;
-    }
-    g_pGame->EnableHUD(FALSE);
-    CVehicle* preview = g_debugSelectedVehicle;
-    if (preview && preview->m_pGameEntity)
-    {
-        CVector turn = {0, 0, 0.03f}, speed = {0, 0, 0};
-        preview->SetTurnSpeed(turn);
-        g_debugSelectedVehicle->SetSpeed(speed);
-        CMatrix matrix;
-        g_debugSelectedVehicle->GetMatrix(&matrix);
-        matrix.position.x = 5.0f;
-        matrix.position.y = 5.0f;
-        matrix.position.z = 500.0f;
-        g_debugSelectedVehicle->SetMatrix(matrix);
-        preview = g_debugSelectedVehicle;
-    }
-    WORD* keys = (WORD*)g_debugVehicleKeys;
-    if (keys[0x1c / 2] && !keys[0x4c / 2])
-    {
-        --g_debugSelectedVehicleModel;
-        if (g_debugSelectedVehicleModel == 538)
-            g_debugSelectedVehicleModel = 536;
-        else if (g_debugSelectedVehicleModel == 399)
-            g_debugSelectedVehicleModel = 611;
-        GameRebuildDebugVehicle();
-        return;
-    }
-    if (keys[0x20 / 2] && !keys[0x50 / 2])
-    {
-        ++g_debugSelectedVehicleModel;
-        if (g_debugSelectedVehicleModel == 537)
-            g_debugSelectedVehicleModel = 539;
-        else if (g_debugSelectedVehicleModel == 612)
-            g_debugSelectedVehicleModel = 400;
-        GameRebuildDebugVehicle();
-        return;
-    }
-    if (keys[0x1e / 2] && !keys[0x4e / 2])
-    {
-        if (preview)
-            delete preview;
-        g_debugSelectedVehicle = 0;
-        g_debugVehicleCamera->Restore();
-        g_gameDebugStage = 0;
-        g_debugSelectionFlagA = 0;
-        g_debugSelectionFlagB = 0;
-        CPed* ped = g_pGame->GetPlayerPed();
-        if (ped)
-        {
-            CMatrix matrix;
-            ped->GetMatrix(&matrix);
-            // Native still formats this unused temporary model label.
-            char type[9] = {0};
-            sprintf(type, g_debugVehicleTypeFormat, g_debugSelectedVehicleModel);
-            CVehicle* created = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, matrix.position.x - 5.0f, matrix.position.y - 5.0f, matrix.position.z + 1.0f, 0, FALSE);
-            if (created)
-                ped->PutIntoVehicle(created->m_nHandle, 0);
-        }
-        g_debugVehicleCamera->Detach();
-        g_debugVehicleCamera->Restore();
-        g_pGame->GetPlayerPed()->SetControllable(TRUE);
-        g_pGame->EnableHUD(TRUE);
-        g_debugVehicleSelectionActive = 0;
-    }
-}
-
-// 0x000b3a00
-DWORD __stdcall GameCountUnusedModelSlots()
-{
-    DWORD count = 0;
-    // GTA SA virtual addresses: native model slots1000..19999.
-    for (DWORD address = 0xa9c068; address != 0xaae948; address += 4)
-        if (!*(DWORD*)address)
-            ++count;
-    return count;
-}
-
-// 0x0009d3a0
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
-{
-    g_nativeDebugFlag18DC20 = value;
-}
-
-// Ignores GTA result and returns raw collision-position Z, even on failure.
-#if defined(MATCHING)
-// 0x0009dc80
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) float GameDebugGroundHeight(const CVector* position)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x40
-        mov eax, dword ptr [esp + 0x44]
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [eax + 4]
-        push 0
-        push 0
-        push 1
-        push 1
-        push 1
-        push 0
-        push 0
-        mov dword ptr [esp + 0x1c], ecx
-        push 1
-        lea ecx, [esp + 0x64]
-        push ecx
-        mov dword ptr [esp + 0x28], edx
-        lea edx, [esp + 0x30]
-        push edx
-        lea ecx, [esp + 0x28]
-        push ecx
-        push eax
-        mov dword ptr [esp + 0x38], 0xc2c80000
-        call GameProcessLineOfSightRaw
-        fld dword ptr [esp + 0x44]
-        add esp, 0x70
-        ret
-    }
-    // clang-format on
-}
-#else
-// 0x0009dc80
-float GameDebugGroundHeight(const CVector* position)
-{
-    CVector end;
-    memcpy(&end, position, 8);
-    end.z = -100.0f;
-    BYTE collision[52];
-    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
-    return *(float*)(collision + 8);
-}
-#endif
-
-// 0x0009dda0
-void GameDebugOpenHeightmap()
-{
-    g_debugHeightmapFile = fopen(g_debugHeightmapFilename, g_customDownloadWriteMode);
-    g_debugHeightmapFlagCopy = g_debugSelectionFlagA;
-    g_debugHeightmapStage = 1;
-}
-
-// 0x0009dcd0
-void GameDebugWriteHeightmap()
-{
-    float firstX = g_debugHeightmapStartX;
-    if (!g_debugHeightmapFile)
-        return;
-    CVector start;
-    start.y = g_debugHeightmapStartY;
-    start.z = 530.0f;
-    for (int row = 0; row < 200; ++row)
-    {
-        start.x = firstX;
-        for (int column = 0; column < 200; ++column)
-        {
-            CVector end;
-            end.x = start.x;
-            end.y = start.y;
-            end.z = -100.0f;
-            BYTE collision[52];
-            void* entity;
-            GameProcessLineOfSightRaw(&start, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
-            float height = *(float*)(collision + 8);
-            fwrite(&height, 1, 4, g_debugHeightmapFile);
-            start.x += 1.0f;
-        }
-        start.y -= 1.0f;
-    }
-}
-
-// 0x0009ce60
-void GameDebugWriteEntityPlacement(void* entity, FILE* file)
-{
-    if (!entity)
-        return;
-    BYTE* backend = (BYTE*)entity;
-    float heading;
-    CVector position;
-    if (*(BYTE**)(backend + 0x14))
-    {
-        heading = (float)atan2(-*(float*)(*(BYTE**)(backend + 0x14) + 0x10), *(float*)(*(BYTE**)(backend + 0x14) + 0x14)) * 57.295776f;
-        if (heading < 0.0f)
-            heading += 360.0f;
-        else if (heading >= 360.0f)
-            heading -= 360.0f;
-        position.x = *(float*)(*(BYTE**)(backend + 0x14) + 0x30);
-        position.y = *(float*)(*(BYTE**)(backend + 0x14) + 0x34);
-        position.z = *(float*)(*(BYTE**)(backend + 0x14) + 0x38);
-    }
-    else
-    {
-        heading = *(float*)(backend + 0x10) * 57.295776f;
-        position.x = *(float*)(backend + 4);
-        position.y = *(float*)(backend + 8);
-        position.z = *(float*)(backend + 0xc);
-    }
-    float distance = GameGetModelDrawDistance(GameGetModelInfo(*(short*)(backend + 0x22)));
-    if (distance <= g_debugPlacementMaxDrawDistance && position.z < g_debugPlacementMaxZ)
-        fprintf(file, g_debugEntityPlacementFormat, (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
 }
 
 #if defined(MATCHING)
@@ -598,6 +352,12 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 }
 #endif
 
+// 0x0009d3a0
+void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
+{
+    g_nativeDebugFlag18DC20 = value;
+}
+
 // 0x0009dba0
 void GameDebugSelectHeightmapBlock(int index)
 {
@@ -618,6 +378,93 @@ void GameDebugMoveToHeightmapBlock()
     ped->Teleport(g_debugHeightmapStartX + g_vehicleTrainSpeedMaximum, g_debugHeightmapStartY - g_vehicleTrainSpeedMaximum, 540.0f);
 }
 
+#if defined(MATCHING)
+// 0x0009dc80
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) float GameDebugGroundHeight(const CVector* position)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x40
+        mov eax, dword ptr [esp + 0x44]
+        mov ecx, dword ptr [eax]
+        mov edx, dword ptr [eax + 4]
+        push 0
+        push 0
+        push 1
+        push 1
+        push 1
+        push 0
+        push 0
+        mov dword ptr [esp + 0x1c], ecx
+        push 1
+        lea ecx, [esp + 0x64]
+        push ecx
+        mov dword ptr [esp + 0x28], edx
+        lea edx, [esp + 0x30]
+        push edx
+        lea ecx, [esp + 0x28]
+        push ecx
+        push eax
+        mov dword ptr [esp + 0x38], 0xc2c80000
+        call GameProcessLineOfSightRaw
+        fld dword ptr [esp + 0x44]
+        add esp, 0x70
+        ret
+    }
+    // clang-format on
+}
+#else
+// 0x0009dc80
+float GameDebugGroundHeight(const CVector* position)
+{
+    CVector end;
+    memcpy(&end, position, 8);
+    end.z = -100.0f;
+    BYTE collision[52];
+    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
+    return *(float*)(collision + 8);
+}
+#endif
+
+// 0x0009dcd0
+void GameDebugWriteHeightmap()
+{
+    float firstX = g_debugHeightmapStartX;
+    if (!g_debugHeightmapFile)
+        return;
+    CVector start;
+    start.y = g_debugHeightmapStartY;
+    start.z = 530.0f;
+    for (int row = 0; row < 200; ++row)
+    {
+        start.x = firstX;
+        for (int column = 0; column < 200; ++column)
+        {
+            CVector end;
+            end.x = start.x;
+            end.y = start.y;
+            end.z = -100.0f;
+            BYTE collision[52];
+            void* entity;
+            GameProcessLineOfSightRaw(&start, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
+            float height = *(float*)(collision + 8);
+            fwrite(&height, 1, 4, g_debugHeightmapFile);
+            start.x += 1.0f;
+        }
+        start.y -= 1.0f;
+    }
+}
+
+// 0x0009dda0
+void GameDebugOpenHeightmap()
+{
+    g_debugHeightmapFile = fopen(g_debugHeightmapFilename, g_customDownloadWriteMode);
+    g_debugHeightmapFlagCopy = g_debugSelectionFlagA;
+    g_debugHeightmapStage = 1;
+}
+
+// Ignores GTA result and returns raw collision-position Z, even on failure.
 // 0x0009ddd0
 void GameDebugProcessHeightmap()
 {
@@ -659,31 +506,184 @@ void GameDebugProcessHeightmap()
     --g_debugHeightmapWaitFrames;
 }
 
+// 0x0009dee0
+void GameSetDebugState(DWORD first, DWORD second, DWORD stage)
+{
+    g_gameDebugStage = stage;
+    g_debugSelectionFlagA = first;
+    g_debugSelectionFlagB = second;
+}
+
+// 0x0009df00
+void GameClearDebugState()
+{
+    g_gameDebugStage = 0;
+}
+
+// 0x0009df10
+void GameRebuildDebugVehicle()
+{
+    if (g_debugSelectedVehicle)
+        delete g_debugSelectedVehicle;
+    g_debugSelectedVehicle = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, 5, 5, 500, 0, FALSE);
+}
+
+// 0x0009df50
+void GameDrawDebugEntities()
+{
+    if (!g_debugVehicleSelectionActive)
+    {
+        g_debugVehicleKeys = KeyStuff::GetInternalKeys();
+        g_debugVehicleCamera = g_pGame->m_pCamera;
+        g_debugVehicleCamera->SetPosition(-4.0f, -4.0f, 502.0f, 0.0f, 0.0f, 0.0f);
+        g_debugVehicleCamera->LookAtPoint(5.0f, 5.0f, 500.0f, 1);
+        g_pGame->GetPlayerPed()->SetControllable(FALSE);
+        g_pGame->DisplayGameText(g_debugVehicleSelectText, 4000, 6);
+        GameRebuildDebugVehicle();
+        g_debugVehicleSelectionActive = 1;
+    }
+    g_pGame->EnableHUD(FALSE);
+    CVehicle* preview = g_debugSelectedVehicle;
+    if (preview && preview->m_pGameEntity)
+    {
+        CVector turn = {0, 0, 0.03f}, speed = {0, 0, 0};
+        preview->SetTurnSpeed(turn);
+        g_debugSelectedVehicle->SetSpeed(speed);
+        CMatrix matrix;
+        g_debugSelectedVehicle->GetMatrix(&matrix);
+        matrix.position.x = 5.0f;
+        matrix.position.y = 5.0f;
+        matrix.position.z = 500.0f;
+        g_debugSelectedVehicle->SetMatrix(matrix);
+        preview = g_debugSelectedVehicle;
+    }
+    WORD* keys = (WORD*)g_debugVehicleKeys;
+    if (keys[0x1c / 2] && !keys[0x4c / 2])
+    {
+        --g_debugSelectedVehicleModel;
+        if (g_debugSelectedVehicleModel == 538)
+            g_debugSelectedVehicleModel = 536;
+        else if (g_debugSelectedVehicleModel == 399)
+            g_debugSelectedVehicleModel = 611;
+        GameRebuildDebugVehicle();
+        return;
+    }
+    if (keys[0x20 / 2] && !keys[0x50 / 2])
+    {
+        ++g_debugSelectedVehicleModel;
+        if (g_debugSelectedVehicleModel == 537)
+            g_debugSelectedVehicleModel = 539;
+        else if (g_debugSelectedVehicleModel == 612)
+            g_debugSelectedVehicleModel = 400;
+        GameRebuildDebugVehicle();
+        return;
+    }
+    if (keys[0x1e / 2] && !keys[0x4e / 2])
+    {
+        if (preview)
+            delete preview;
+        g_debugSelectedVehicle = 0;
+        g_debugVehicleCamera->Restore();
+        g_gameDebugStage = 0;
+        g_debugSelectionFlagA = 0;
+        g_debugSelectionFlagB = 0;
+        CPed* ped = g_pGame->GetPlayerPed();
+        if (ped)
+        {
+            CMatrix matrix;
+            ped->GetMatrix(&matrix);
+            // Native still formats this unused temporary model label.
+            char type[9] = {0};
+            sprintf(type, g_debugVehicleTypeFormat, g_debugSelectedVehicleModel);
+            CVehicle* created = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, matrix.position.x - 5.0f, matrix.position.y - 5.0f, matrix.position.z + 1.0f, 0, FALSE);
+            if (created)
+                ped->PutIntoVehicle(created->m_nHandle, 0);
+        }
+        g_debugVehicleCamera->Detach();
+        g_debugVehicleCamera->Restore();
+        g_pGame->GetPlayerPed()->SetControllable(TRUE);
+        g_pGame->EnableHUD(TRUE);
+        g_debugVehicleSelectionActive = 0;
+    }
+}
+
+// 0x000b3a00
+DWORD __stdcall GameCountUnusedModelSlots()
+{
+    DWORD count = 0;
+    // GTA SA virtual addresses: native model slots1000..19999.
+    for (DWORD address = 0xa9c068; address != 0xaae948; address += 4)
+        if (!*(DWORD*)address)
+            ++count;
+    return count;
+}
+
+// 0x000b3c50
+void* GameGetTaskChild(void* task)
+{
+    void* result = 0;
+    if (task)
+    {
+        DWORD table = *(DWORD*)task;
+        if (table >= 0x800000 && table <= 0x900000)
+        {
+            // clang-format off
+            // GTA SA virtual interface: preserve caller registers across the call.
+            __asm {
+                pushad
+                mov edx,task
+                mov ebx,[edx]
+                mov edx,[ebx+8]
+                mov ecx,task
+                call edx
+                mov result,eax
+                popad
+            }
+            // clang-format on
+            return result;
+        }
+    }
+    return 0;
+}
+
+// 0x000b3ca0
+DWORD GameGetTaskType(void* task)
+{
+    DWORD result = 0;
+    if (task)
+    {
+        DWORD table = *(DWORD*)task;
+        if (table >= 0x800000 && table <= 0x900000)
+        {
+            // clang-format off
+            __asm {
+                pushad
+                mov edx,task
+                mov ebx,[edx]
+                mov edx,[ebx+0x10]
+                mov ecx,task
+                call edx
+                mov result,eax
+                popad
+            }
+            // clang-format on
+            return result;
+        }
+    }
+    return 0;
+}
+
 // 0x002abe40
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 // 0x002abe44
 #define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
 // 0x002abe48
 #define g_debugRasterAlternate (*(void**)(g_entityCollisionScratch + 0x1030))
-// 0x0009cf80
-void GameDebugExportWorldPlacements()
+// 0x000b3cf0
+const char* GameGetTaskName(void* task)
 {
-    FILE* file = fopen(g_debugAllBuildingsFilename, (const char*)&g_renderMapClickRpc);
-    if (!file)
-        return;
-    BYTE* cursor = (BYTE*)GamePoolBuildingGetArray();
-    for (int count = 20000; count; --count, cursor += 56)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameDebugWriteEntityPlacement(cursor, file);
-    cursor = (BYTE*)GamePoolDummyGetArray();
-    for (int count = 16000; count; --count, cursor += 56)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameDebugWriteEntityPlacement(cursor, file);
-    cursor = (BYTE*)GamePoolObjectGetArray();
-    for (int count = 3100; count; --count, cursor += 412)
-        if (*(DWORD*)cursor && *(DWORD*)cursor != 0x863c40)
-            GameDebugWriteEntityPlacement(cursor, file);
-    fclose(file);
+    (void)task;
+    return g_taskNoneName;
 }
 
 // 0x000b5610

@@ -22,27 +22,6 @@ extern CGame* g_pGame;
 // 0x002aca14
 extern CInput* g_pInput;
 
-// 0x00068e00
-LONG CChat::GetChatWindowBottom()
-{
-    return m_nWindowBottom;
-}
-
-// 0x00067f20
-void CChat::SetTimestamps(BYTE enabled)
-{
-    *((BYTE*)this + offsetof(CChat, m_bTimestamps)) = enabled;
-    m_bRedraw = TRUE;
-}
-
-// 0x00067f40
-BYTE CChat::GetTimestamps()
-{
-    return *((BYTE*)this + offsetof(CChat, m_bTimestamps));
-}
-
-// These declarations do not call back into the original DLL.
-
 // 0x00066b90
 void CChat::RecalcFontSize()
 {
@@ -85,6 +64,8 @@ void CChat::UpdateScrollbar()
         m_pScrollbar->SetTrackPos(100 - m_nPageSize);
     }
 }
+
+// These declarations do not call back into the original DLL.
 
 // 0x00066d10
 void CChat::SetPageSize(int size)
@@ -169,362 +150,6 @@ void CChat::PushBack()
     memcpy(copy.destination, copy.source, sizeof(m_entry));
 }
 
-// 0x00067240
-void CChat::Log(int type, const char* text, const char* prefix)
-{
-    time_t now = time(0);
-    char stamp[65];
-    if (m_bDoesLogExist)
-    {
-        FILE* file = fopen(m_szLogPath, "a");
-        if (file)
-        {
-            strftime(stamp, 64, "[%H:%M:%S]", localtime(&now));
-            switch (type)
-            {
-                case ENTRY_TYPE_CHAT:
-                    fprintf(file, "%s <%s> %s\r\n", stamp, prefix, text);
-                    break;
-                case ENTRY_TYPE_INFO:
-                case ENTRY_TYPE_DEBUG:
-                    fprintf(file, "%s %s\r\n", stamp, text);
-                    break;
-            }
-            fclose(file);
-        }
-    }
-}
-
-// 0x00067310
-void CChat::ResetDialogControls(CDXUTDialog* dialog)
-{
-    m_pGameUi = dialog;
-    if (dialog)
-    {
-        m_pScrollbar = new CDXUTScrollBar(dialog);
-        dialog->AddControl(m_pScrollbar);
-        m_pScrollbar->SetVisible(true);
-        m_pScrollbar->SetEnabled(true);
-        UpdateScrollbar();
-    }
-}
-
-// 0x00067650
-void CChat::AddEntry(int type, const char* text, const char* prefix, D3DCOLOR color, D3DCOLOR prefixColor)
-{
-    int split = 0;
-    PushBack();
-    if (prefix && strlen(prefix) > 24)
-        return;
-    ChatEntry& entry = m_entry[99];
-    entry.type = type;
-    entry.textColor = color;
-    entry.prefixColor = prefixColor;
-    entry.timestamp = time(0);
-    if (prefix)
-    {
-        strcpy(entry.prefix, prefix);
-        strcat(entry.prefix, ":");
-    }
-    else
-        entry.prefix[0] = 0;
-    Log(type, text, prefix);
-    if (entry.type == ENTRY_TYPE_CHAT && strlen(text) > MAX_LINE_LENGTH)
-    {
-        split = MAX_LINE_LENGTH;
-        while (text[split] != ' ' && split)
-            --split;
-        if (MAX_LINE_LENGTH - split > 12)
-        {
-            strncpy(entry.text, text, MAX_LINE_LENGTH);
-            entry.text[MAX_LINE_LENGTH] = 0;
-            PushBack();
-            entry.type = type;
-            entry.textColor = color;
-            entry.prefixColor = prefixColor;
-            entry.prefix[0] = 0;
-            strcpy(entry.text, text + MAX_LINE_LENGTH);
-        }
-        else
-        {
-            strncpy(entry.text, text, split);
-            entry.text[split] = 0;
-            PushBack();
-            entry.type = type;
-            entry.textColor = color;
-            entry.prefixColor = prefixColor;
-            entry.prefix[0] = 0;
-            strcpy(entry.text, text + split + 1);
-        }
-    }
-    else
-    {
-        strncpy(entry.text, text, MAX_MESSAGE_LENGTH);
-        entry.text[MAX_MESSAGE_LENGTH] = 0;
-    }
-    m_bRedraw = TRUE;
-}
-
-// 0x00067a90
-void CChat::AddChatMessage(const char* prefix, D3DCOLOR prefixColor, char* text)
-{
-    FilterOutInvalidChars(text);
-    AddEntry(ENTRY_TYPE_CHAT, text, prefix, m_textColor, prefixColor);
-}
-
-// 0x00067be0
-void CChat::AddMessage(D3DCOLOR color, char* text)
-{
-    if (strlen(text) <= MAX_MESSAGE_LENGTH)
-    {
-        ChatPrepareMessage(text, 255);
-        FilterOutInvalidChars(text);
-        AddEntry(ENTRY_TYPE_INFO, text, 0, (color >> 8) | 0xff000000, 0);
-    }
-}
-
-// 0x00067ae0
-void CChat::AddInfoMessage(const char* format, ...)
-{
-    char text[512];
-    memset(text, 0, sizeof(text));
-    va_list args;
-    va_start(args, format);
-    vsprintf(text, format, args);
-    va_end(args);
-    FilterOutInvalidChars(text);
-    AddEntry(ENTRY_TYPE_INFO, text, 0, m_infoColor, 0);
-}
-
-// 0x00067b60
-void CChat::AddDebugMessage(const char* format, ...)
-{
-    char text[512];
-    memset(text, 0, sizeof(text));
-    va_list args;
-    va_start(args, format);
-    vsprintf(text, format, args);
-    va_end(args);
-    FilterOutInvalidChars(text);
-    AddEntry(ENTRY_TYPE_DEBUG, text, 0, m_debugColor, 0);
-}
-
-// 0x00067df0
-CChat::CChat(IDirect3DDevice9* device, CFonts* fonts, const char* path)
-{
-    m_pDevice = device;
-    m_pFontRenderer = fonts;
-    m_nMode = DISPLAY_MODE_NORMAL;
-    D3DXCreateSprite(device, &m_pTextSprite);
-    D3DXCreateSprite(device, &m_pSprite);
-    struct ClearRange
-    {
-        void* destination;
-        size_t length;
-    } clear = {m_entry, sizeof(m_entry)};
-    memset(clear.destination, 0, clear.length);
-    m_textColor = 0xffffffff;
-    m_infoColor = 0xff88aa62;
-    m_debugColor = 0xffa9c4e4;
-    m_nPageSize = 10;
-    m_bTimestamps = false;
-    if (path && strlen(path))
-    {
-        memset(m_szLogPath, 0, sizeof(m_szLogPath));
-        strncpy(m_szLogPath, path, 260);
-        FILE* file = fopen(m_szLogPath, "w");
-        if (file)
-        {
-            m_bDoesLogExist = TRUE;
-            fclose(file);
-        }
-    }
-    m_pSurface = 0;
-    m_pTexture = 0;
-    m_pRenderToSurface = 0;
-    m_lastSurfaceUpdate = GetTickCount();
-    m_nScrollbarPos = 1;
-    m_pScrollbar = 0;
-    m_pGameUi = 0;
-    m_pEditbox = 0;
-    OnResetDevice();
-}
-
-// 0x00067870
-void CChat::Draw()
-{
-    if (m_pScrollbar)
-    {
-        if (m_nMode == 0 || (m_pScrollbar->GetTrackPos() == 100 - m_nPageSize && !g_pInput->m_bEnabled))
-            m_pScrollbar->SetVisible(false);
-        else
-            m_pScrollbar->SetVisible(true);
-        if (m_nMode)
-        {
-            if (m_bRenderToSurface && m_bSurfaceValid)
-            {
-                m_pSprite->Begin(D3DXSPRITE_ALPHABLEND);
-                m_pSprite->Draw(m_pTexture, 0, 0, 0, 0xffffffff);
-                m_pSprite->End();
-                return;
-            }
-            m_pTextSprite->Begin(D3DXSPRITE_ALPHABLEND);
-            Render();
-            m_pTextSprite->End();
-        }
-    }
-}
-
-// 0x00067940
-void CChat::RenderToSurface()
-{
-    if (m_bRenderToSurface && m_pDevice && m_pRenderToSurface && m_pTexture && m_pSurface && m_pFontRenderer->m_pFont)
-    {
-        if (g_pGame->IsMenuVisible())
-        {
-            m_bSurfaceValid = FALSE;
-            m_bRedraw = TRUE;
-            return;
-        }
-        if (m_nMode && (m_bRedraw || m_nScrollbarPos != m_pScrollbar->GetTrackPos()))
-        {
-            m_pRenderToSurface->BeginScene(m_pSurface, 0);
-            m_pDevice->Clear(0, 0, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 0.0f, 0);
-            m_pTextSprite->Begin(D3DXSPRITE_ALPHABLEND);
-            m_pDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_BLENDFACTOR);
-            Render();
-            m_pTextSprite->End();
-            m_pRenderToSurface->EndScene(0);
-            m_bRedraw = FALSE;
-            m_bSurfaceValid = TRUE;
-            m_lastSurfaceUpdate = GetTickCount();
-            m_nScrollbarPos = m_pScrollbar->GetTrackPos();
-        }
-    }
-}
-
-// 0x00067c40
-void CChat::OnResetDevice()
-{
-    m_bRenderToSurface = TRUE;
-    if (m_pSurface)
-    {
-        m_pSurface->Release();
-        m_pSurface = 0;
-    }
-    if (m_pTexture)
-    {
-        m_pTexture->Release();
-        m_pTexture = 0;
-    }
-    if (m_pRenderToSurface)
-    {
-        m_pRenderToSurface->Release();
-        m_pRenderToSurface = 0;
-    }
-    m_pDevice->GetDisplayMode(0, &m_displayMode);
-    if (g_pConfig->GetIntValue("directmode"))
-    {
-        AddDebugMessage("ChatWindow: Using direct drawing mode.");
-        RecalcFontSize();
-        m_bRenderToSurface = FALSE;
-        return;
-    }
-    HRESULT result;
-    if (m_displayMode.Width <= 1024)
-        result = D3DXCreateTexture(m_pDevice, 1024, 512, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &m_pTexture);
-    else
-        result = D3DXCreateTexture(m_pDevice, 2048, 1024, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &m_pTexture);
-    if (FAILED(result))
-    {
-        AddDebugMessage("ChatWindow: Can't create a render surface texture. Will use direct mode.");
-        m_bRenderToSurface = FALSE;
-        return;
-    }
-    m_pTexture->GetSurfaceLevel(0, &m_pSurface);
-    D3DSURFACE_DESC desc;
-    m_pSurface->GetDesc(&desc);
-    result = D3DXCreateRenderToSurface(m_pDevice, desc.Width, desc.Height, desc.Format, TRUE, D3DFMT_D16, &m_pRenderToSurface);
-    if (FAILED(result))
-    {
-        AddDebugMessage("ChatWindow: Can't create a render to surface. Will use direct mode.");
-        RecalcFontSize();
-        m_bRenderToSurface = FALSE;
-        return;
-    }
-    RecalcFontSize();
-    m_bSurfaceValid = FALSE;
-    m_bRedraw = TRUE;
-}
-
-// 0x000673b0
-void CChat::Render()
-{
-    RECT rect, measure;
-    // Keep the two native cursor slots in order for the VC++ 2003 stack layout.
-    struct Cursor
-    {
-        int line;
-        int length;
-    } cursor;
-    cursor.line = 0;
-    char stamp[65];
-    memset(stamp, 0, 64);
-    rect.top = 10;
-    rect.left = 45;
-    rect.bottom = 110;
-    rect.right = 550;
-    if (m_pScrollbar->GetTrackPos() < 1)
-        m_pScrollbar->SetTrackPos(1);
-    int pos = m_pScrollbar->GetTrackPos();
-    if (pos < 1)
-        pos = 1;
-    while (cursor.line != m_nPageSize)
-    {
-        ChatEntry& entry = m_entry[pos];
-        if (m_bTimestamps)
-        {
-            tm* timeInfo = localtime(&entry.timestamp);
-            memset(stamp, 0, 64);
-            if (timeInfo)
-                strftime(stamp, 64, "[%H:%M:%S]", timeInfo);
-        }
-        switch (entry.type)
-        {
-            case ENTRY_TYPE_CHAT:
-                if (m_bTimestamps && (cursor.length = strlen(stamp)) && entry.prefix[0])
-                {
-                    RenderEntry(stamp, rect, entry.textColor);
-                    rect.left = m_nTimestampWidth + 50;
-                }
-                cursor.length = strlen(entry.prefix);
-                if (cursor.length)
-                {
-                    m_pFontRenderer->m_pFont->DrawTextA(0, entry.prefix, -1, &measure, DT_CALCRECT, 0xff000000);
-                    RenderEntry(entry.prefix, rect, entry.prefixColor);
-                    rect.left += measure.right - measure.left + 5;
-                }
-                RenderEntry(entry.text, rect, entry.textColor);
-                break;
-            case ENTRY_TYPE_INFO:
-            case ENTRY_TYPE_DEBUG:
-                if (m_bTimestamps && (cursor.length = strlen(stamp)))
-                {
-                    RenderEntry(stamp, rect, entry.textColor);
-                    rect.left = m_nTimestampWidth + 50;
-                }
-                RenderEntry(entry.text, rect, entry.textColor);
-                break;
-        }
-        rect.top += m_nCharHeight + 1;
-        rect.bottom = rect.top + m_nCharHeight + 1;
-        rect.left = 45;
-        ++pos;
-        ++cursor.line;
-    }
-    m_nWindowBottom = rect.bottom;
-}
-
 // 0x00066ee0
 void CChat::RenderEntry(const char* text, RECT rect, D3DCOLOR color)
 {
@@ -600,6 +225,381 @@ void CChat::RenderEntry(const char* text, RECT rect, D3DCOLOR color)
         }
     }
     font->DrawTextA(m_pTextSprite, text, length, (RECT*)&rect, 0x120, color | 0xff000000);
+}
+
+// 0x00067240
+void CChat::Log(int type, const char* text, const char* prefix)
+{
+    time_t now = time(0);
+    char stamp[65];
+    if (m_bDoesLogExist)
+    {
+        FILE* file = fopen(m_szLogPath, "a");
+        if (file)
+        {
+            strftime(stamp, 64, "[%H:%M:%S]", localtime(&now));
+            switch (type)
+            {
+                case ENTRY_TYPE_CHAT:
+                    fprintf(file, "%s <%s> %s\r\n", stamp, prefix, text);
+                    break;
+                case ENTRY_TYPE_INFO:
+                case ENTRY_TYPE_DEBUG:
+                    fprintf(file, "%s %s\r\n", stamp, text);
+                    break;
+            }
+            fclose(file);
+        }
+    }
+}
+
+// 0x00067310
+void CChat::ResetDialogControls(CDXUTDialog* dialog)
+{
+    m_pGameUi = dialog;
+    if (dialog)
+    {
+        m_pScrollbar = new CDXUTScrollBar(dialog);
+        dialog->AddControl(m_pScrollbar);
+        m_pScrollbar->SetVisible(true);
+        m_pScrollbar->SetEnabled(true);
+        UpdateScrollbar();
+    }
+}
+
+// 0x000673b0
+void CChat::Render()
+{
+    RECT rect, measure;
+    // Keep the two native cursor slots in order for the VC++ 2003 stack layout.
+    struct Cursor
+    {
+        int line;
+        int length;
+    } cursor;
+    cursor.line = 0;
+    char stamp[65];
+    memset(stamp, 0, 64);
+    rect.top = 10;
+    rect.left = 45;
+    rect.bottom = 110;
+    rect.right = 550;
+    if (m_pScrollbar->GetTrackPos() < 1)
+        m_pScrollbar->SetTrackPos(1);
+    int pos = m_pScrollbar->GetTrackPos();
+    if (pos < 1)
+        pos = 1;
+    while (cursor.line != m_nPageSize)
+    {
+        ChatEntry& entry = m_entry[pos];
+        if (m_bTimestamps)
+        {
+            tm* timeInfo = localtime(&entry.timestamp);
+            memset(stamp, 0, 64);
+            if (timeInfo)
+                strftime(stamp, 64, "[%H:%M:%S]", timeInfo);
+        }
+        switch (entry.type)
+        {
+            case ENTRY_TYPE_CHAT:
+                if (m_bTimestamps && (cursor.length = strlen(stamp)) && entry.prefix[0])
+                {
+                    RenderEntry(stamp, rect, entry.textColor);
+                    rect.left = m_nTimestampWidth + 50;
+                }
+                cursor.length = strlen(entry.prefix);
+                if (cursor.length)
+                {
+                    m_pFontRenderer->m_pFont->DrawTextA(0, entry.prefix, -1, &measure, DT_CALCRECT, 0xff000000);
+                    RenderEntry(entry.prefix, rect, entry.prefixColor);
+                    rect.left += measure.right - measure.left + 5;
+                }
+                RenderEntry(entry.text, rect, entry.textColor);
+                break;
+            case ENTRY_TYPE_INFO:
+            case ENTRY_TYPE_DEBUG:
+                if (m_bTimestamps && (cursor.length = strlen(stamp)))
+                {
+                    RenderEntry(stamp, rect, entry.textColor);
+                    rect.left = m_nTimestampWidth + 50;
+                }
+                RenderEntry(entry.text, rect, entry.textColor);
+                break;
+        }
+        rect.top += m_nCharHeight + 1;
+        rect.bottom = rect.top + m_nCharHeight + 1;
+        rect.left = 45;
+        ++pos;
+        ++cursor.line;
+    }
+    m_nWindowBottom = rect.bottom;
+}
+
+// 0x00067650
+void CChat::AddEntry(int type, const char* text, const char* prefix, D3DCOLOR color, D3DCOLOR prefixColor)
+{
+    int split = 0;
+    PushBack();
+    if (prefix && strlen(prefix) > 24)
+        return;
+    ChatEntry& entry = m_entry[99];
+    entry.type = type;
+    entry.textColor = color;
+    entry.prefixColor = prefixColor;
+    entry.timestamp = time(0);
+    if (prefix)
+    {
+        strcpy(entry.prefix, prefix);
+        strcat(entry.prefix, ":");
+    }
+    else
+        entry.prefix[0] = 0;
+    Log(type, text, prefix);
+    if (entry.type == ENTRY_TYPE_CHAT && strlen(text) > MAX_LINE_LENGTH)
+    {
+        split = MAX_LINE_LENGTH;
+        while (text[split] != ' ' && split)
+            --split;
+        if (MAX_LINE_LENGTH - split > 12)
+        {
+            strncpy(entry.text, text, MAX_LINE_LENGTH);
+            entry.text[MAX_LINE_LENGTH] = 0;
+            PushBack();
+            entry.type = type;
+            entry.textColor = color;
+            entry.prefixColor = prefixColor;
+            entry.prefix[0] = 0;
+            strcpy(entry.text, text + MAX_LINE_LENGTH);
+        }
+        else
+        {
+            strncpy(entry.text, text, split);
+            entry.text[split] = 0;
+            PushBack();
+            entry.type = type;
+            entry.textColor = color;
+            entry.prefixColor = prefixColor;
+            entry.prefix[0] = 0;
+            strcpy(entry.text, text + split + 1);
+        }
+    }
+    else
+    {
+        strncpy(entry.text, text, MAX_MESSAGE_LENGTH);
+        entry.text[MAX_MESSAGE_LENGTH] = 0;
+    }
+    m_bRedraw = TRUE;
+}
+
+// 0x00067870
+void CChat::Draw()
+{
+    if (m_pScrollbar)
+    {
+        if (m_nMode == 0 || (m_pScrollbar->GetTrackPos() == 100 - m_nPageSize && !g_pInput->m_bEnabled))
+            m_pScrollbar->SetVisible(false);
+        else
+            m_pScrollbar->SetVisible(true);
+        if (m_nMode)
+        {
+            if (m_bRenderToSurface && m_bSurfaceValid)
+            {
+                m_pSprite->Begin(D3DXSPRITE_ALPHABLEND);
+                m_pSprite->Draw(m_pTexture, 0, 0, 0, 0xffffffff);
+                m_pSprite->End();
+                return;
+            }
+            m_pTextSprite->Begin(D3DXSPRITE_ALPHABLEND);
+            Render();
+            m_pTextSprite->End();
+        }
+    }
+}
+
+// 0x00067940
+void CChat::RenderToSurface()
+{
+    if (m_bRenderToSurface && m_pDevice && m_pRenderToSurface && m_pTexture && m_pSurface && m_pFontRenderer->m_pFont)
+    {
+        if (g_pGame->IsMenuVisible())
+        {
+            m_bSurfaceValid = FALSE;
+            m_bRedraw = TRUE;
+            return;
+        }
+        if (m_nMode && (m_bRedraw || m_nScrollbarPos != m_pScrollbar->GetTrackPos()))
+        {
+            m_pRenderToSurface->BeginScene(m_pSurface, 0);
+            m_pDevice->Clear(0, 0, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 0.0f, 0);
+            m_pTextSprite->Begin(D3DXSPRITE_ALPHABLEND);
+            m_pDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_BLENDFACTOR);
+            Render();
+            m_pTextSprite->End();
+            m_pRenderToSurface->EndScene(0);
+            m_bRedraw = FALSE;
+            m_bSurfaceValid = TRUE;
+            m_lastSurfaceUpdate = GetTickCount();
+            m_nScrollbarPos = m_pScrollbar->GetTrackPos();
+        }
+    }
+}
+
+// 0x00067a90
+void CChat::AddChatMessage(const char* prefix, D3DCOLOR prefixColor, char* text)
+{
+    FilterOutInvalidChars(text);
+    AddEntry(ENTRY_TYPE_CHAT, text, prefix, m_textColor, prefixColor);
+}
+
+// 0x00067ae0
+void CChat::AddInfoMessage(const char* format, ...)
+{
+    char text[512];
+    memset(text, 0, sizeof(text));
+    va_list args;
+    va_start(args, format);
+    vsprintf(text, format, args);
+    va_end(args);
+    FilterOutInvalidChars(text);
+    AddEntry(ENTRY_TYPE_INFO, text, 0, m_infoColor, 0);
+}
+
+// 0x00067b60
+void CChat::AddDebugMessage(const char* format, ...)
+{
+    char text[512];
+    memset(text, 0, sizeof(text));
+    va_list args;
+    va_start(args, format);
+    vsprintf(text, format, args);
+    va_end(args);
+    FilterOutInvalidChars(text);
+    AddEntry(ENTRY_TYPE_DEBUG, text, 0, m_debugColor, 0);
+}
+
+// 0x00067be0
+void CChat::AddMessage(D3DCOLOR color, char* text)
+{
+    if (strlen(text) <= MAX_MESSAGE_LENGTH)
+    {
+        ChatPrepareMessage(text, 255);
+        FilterOutInvalidChars(text);
+        AddEntry(ENTRY_TYPE_INFO, text, 0, (color >> 8) | 0xff000000, 0);
+    }
+}
+
+// 0x00067c40
+void CChat::OnResetDevice()
+{
+    m_bRenderToSurface = TRUE;
+    if (m_pSurface)
+    {
+        m_pSurface->Release();
+        m_pSurface = 0;
+    }
+    if (m_pTexture)
+    {
+        m_pTexture->Release();
+        m_pTexture = 0;
+    }
+    if (m_pRenderToSurface)
+    {
+        m_pRenderToSurface->Release();
+        m_pRenderToSurface = 0;
+    }
+    m_pDevice->GetDisplayMode(0, &m_displayMode);
+    if (g_pConfig->GetIntValue("directmode"))
+    {
+        AddDebugMessage("ChatWindow: Using direct drawing mode.");
+        RecalcFontSize();
+        m_bRenderToSurface = FALSE;
+        return;
+    }
+    HRESULT result;
+    if (m_displayMode.Width <= 1024)
+        result = D3DXCreateTexture(m_pDevice, 1024, 512, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &m_pTexture);
+    else
+        result = D3DXCreateTexture(m_pDevice, 2048, 1024, 1, D3DUSAGE_RENDERTARGET, D3DFMT_A8R8G8B8, D3DPOOL_DEFAULT, &m_pTexture);
+    if (FAILED(result))
+    {
+        AddDebugMessage("ChatWindow: Can't create a render surface texture. Will use direct mode.");
+        m_bRenderToSurface = FALSE;
+        return;
+    }
+    m_pTexture->GetSurfaceLevel(0, &m_pSurface);
+    D3DSURFACE_DESC desc;
+    m_pSurface->GetDesc(&desc);
+    result = D3DXCreateRenderToSurface(m_pDevice, desc.Width, desc.Height, desc.Format, TRUE, D3DFMT_D16, &m_pRenderToSurface);
+    if (FAILED(result))
+    {
+        AddDebugMessage("ChatWindow: Can't create a render to surface. Will use direct mode.");
+        RecalcFontSize();
+        m_bRenderToSurface = FALSE;
+        return;
+    }
+    RecalcFontSize();
+    m_bSurfaceValid = FALSE;
+    m_bRedraw = TRUE;
+}
+
+// 0x00067df0
+CChat::CChat(IDirect3DDevice9* device, CFonts* fonts, const char* path)
+{
+    m_pDevice = device;
+    m_pFontRenderer = fonts;
+    m_nMode = DISPLAY_MODE_NORMAL;
+    D3DXCreateSprite(device, &m_pTextSprite);
+    D3DXCreateSprite(device, &m_pSprite);
+    struct ClearRange
+    {
+        void* destination;
+        size_t length;
+    } clear = {m_entry, sizeof(m_entry)};
+    memset(clear.destination, 0, clear.length);
+    m_textColor = 0xffffffff;
+    m_infoColor = 0xff88aa62;
+    m_debugColor = 0xffa9c4e4;
+    m_nPageSize = 10;
+    m_bTimestamps = false;
+    if (path && strlen(path))
+    {
+        memset(m_szLogPath, 0, sizeof(m_szLogPath));
+        strncpy(m_szLogPath, path, 260);
+        FILE* file = fopen(m_szLogPath, "w");
+        if (file)
+        {
+            m_bDoesLogExist = TRUE;
+            fclose(file);
+        }
+    }
+    m_pSurface = 0;
+    m_pTexture = 0;
+    m_pRenderToSurface = 0;
+    m_lastSurfaceUpdate = GetTickCount();
+    m_nScrollbarPos = 1;
+    m_pScrollbar = 0;
+    m_pGameUi = 0;
+    m_pEditbox = 0;
+    OnResetDevice();
+}
+
+// 0x00067f20
+void CChat::SetTimestamps(BYTE enabled)
+{
+    *((BYTE*)this + offsetof(CChat, m_bTimestamps)) = enabled;
+    m_bRedraw = TRUE;
+}
+
+// 0x00067f40
+BYTE CChat::GetTimestamps()
+{
+    return *((BYTE*)this + offsetof(CChat, m_bTimestamps));
+}
+
+// 0x00068e00
+LONG CChat::GetChatWindowBottom()
+{
+    return m_nWindowBottom;
 }
 
 // 0x000b5c00

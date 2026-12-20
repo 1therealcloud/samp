@@ -33,40 +33,15 @@ DWORD g_commandObjectLighting = 1;
 // 0x0011bde4
 const Scripting::OpcodeInfo g_commandGetInterior = {0x77e, "v"};
 
-// 0x00068b50
-void Commands::Setup()
+// 0x00067f50
+void Commands::Default(char* params)
 {
-    g_pInput->SetDefaultCommand(Default);
-    g_pInput->AddCommand("quit", Quit);
-    g_pInput->AddCommand("q", Quit);
-    g_pInput->AddCommand("save", SavePosition);
-    g_pInput->AddCommand("rs", SavePositionOnly);
-    g_pInput->AddCommand("rcon", SendRconCommand);
-    g_pInput->AddCommand("mem", PrintMemory);
-    g_pInput->AddCommand("fpslimit", SetFrameLimiter);
-    g_pInput->AddCommand("pagesize", SetChatPageSize);
-    g_pInput->AddCommand("fontsize", SetChatFontSize);
-    g_pInput->AddCommand("nametagstatus", DrawNameTagStatus);
-    g_pInput->AddCommand("timestamp", DrawChatTimestamps);
-    g_pInput->AddCommand("headmove", ToggleHeadMoves);
-    g_pInput->AddCommand("hudscalefix", ToggleHudScaleFix);
-    g_pInput->AddCommand("testdw", TestDeathWindow);
-    if (g_clientSettings.debug)
+    if (g_pNetGame)
     {
-        g_pInput->AddCommand("vsel", DebugEnableVehicleSelection);
-        g_pInput->AddCommand("v", DebugCreateVehicle);
-        g_pInput->AddCommand("vehicle", DebugCreateVehicle);
-        g_pInput->AddCommand("player_skin", DebugSetPlayerSkin);
-        g_pInput->AddCommand("set_weather", DebugSetWorldWeather);
-        g_pInput->AddCommand("set_time", DebugSetWorldTime);
+        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
+        BYTE* players = *(BYTE**)(pools + 8);
+        (*(CLocalPlayer**)(players + 0x1e))->Chat(params);
     }
-    g_pInput->AddCommand("interior", PrintCurrentInterior);
-    g_pInput->AddCommand("togobjlight", ToggleObjectsLight);
-    g_pInput->AddCommand("cmpstat", CmpStat);
-    g_pInput->AddCommand("dl", ToggleDebugLabels);
-    g_pInput->AddCommand("ctd", ToggleCameraTargetLabels);
-    g_pInput->AddCommand("audiomsg", ToggleAudioStreamMessages);
-    g_pInput->AddCommand("logurls", ToggleURLMessages);
 }
 
 // 0x00067f70
@@ -82,186 +57,6 @@ void Commands::TestDeathWindow(char*)
     ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(0, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
     ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(0, "Pooper", 0xffffffff, 0xffffffff, 255);
     ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
-}
-
-// 0x00068740
-void Commands::DebugSetPlayerSkin(char* params)
-{
-    if (!g_clientSettings.debug)
-        return;
-    if (!strlen(params))
-    {
-        g_pChat->AddDebugMessage("Usage: player_skin (skin number).");
-        return;
-    }
-    int model = atoi(params);
-    if (!g_pGame->IsStarted())
-        return;
-    CPed* ped = g_pGame->GetPlayerPed();
-    if (ped)
-        ped->SetModelIndex(model);
-}
-
-// 0x000687b0
-void Commands::DebugCreateVehicle(char* params)
-{
-    if (!g_clientSettings.debug)
-        return;
-
-    if (!strlen(params))
-    {
-        g_pChat->AddDebugMessage("Usage: /v (vehicle id).");
-        return;
-    }
-    int model = atoi(params);
-
-    if (g_pGame->IsStarted())
-    {
-        g_pGame->RequestModel(model, 2);
-        g_pGame->LoadRequestedModels();
-
-        CPed* ped = g_pGame->GetPlayerPed();
-        if (ped)
-        {
-            CMatrix matrix;
-            ped->GetMatrix(&matrix);
-            char blank[9] = "";
-            sprintf(blank, g_debugVehicleTypeFormat, model);
-            CVehicle* vehicle = g_pGame->CreateVehicle(model, matrix.position.x - 5.0f, matrix.position.y - 5.0f,
-                                                       matrix.position.z + 1.0f, 0, FALSE);
-            vehicle->Add();
-            return;
-        }
-        else
-        {
-            g_pChat->AddDebugMessage("I couldn't find the player actor.");
-            return;
-        }
-    }
-    else
-    {
-        g_pChat->AddDebugMessage("game not loaded.");
-    }
-}
-
-// 0x000688f0
-void Commands::DebugEnableVehicleSelection(char*)
-{
-    if (g_clientSettings.debug)
-        GameSetDebugState(0, 0, 10);
-}
-
-// 0x00068a70
-void Commands::SendRconCommand(char* params)
-{
-    if (!params || !g_pNetGame)
-        return;
-    RakNet::BitStream stream;
-    BYTE packet = 201;
-    stream.Write(packet);
-    DWORD length = (DWORD)strlen(params);
-    stream.Write(length);
-    stream.Write(params, (int)length);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
-}
-
-// 0x00068440
-void Commands::SavePosition(char* params)
-{
-    CPed* ped = g_pGame->GetPlayerPed();
-    FILE* file;
-    DWORD vehicleId;
-    float angle;
-    char path[260];
-
-    sprintf(path, "%s\\savedpositions.txt", ClientGetDataDirectory());
-    file = fopen(path, "a");
-    if (!file)
-    {
-        g_pChat->AddDebugMessage("I can't open the savepositions.txt file for append.");
-        return;
-    }
-
-    if (ped->IsInVehicle())
-    {
-        BYTE* vehicle = (BYTE*)ped->GetVehicle();
-
-        vehicleId = GamePoolVehicleGetIndex(vehicle);
-        Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleId, &angle);
-
-        BYTE* matrix = *(BYTE**)(vehicle + 0x14);
-        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34),
-                *(float*)(matrix + 0x38), angle, vehicle[0x434], vehicle[0x435], params);
-
-        fclose(file);
-
-        g_pChat->AddInfoMessage("-> InCar position saved");
-
-        return;
-    }
-
-    BYTE* actor = (BYTE*)ped->m_pGamePed;
-    Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
-
-    BYTE* matrix = *(BYTE**)(actor + 0x14);
-    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38),
-            angle, params);
-
-    fclose(file);
-
-    g_pChat->AddInfoMessage("-> OnFoot position saved");
-}
-
-// 0x000685c0
-void Commands::SavePositionOnly(char* params)
-{
-    CPed* ped = g_pGame->GetPlayerPed();
-    float angle;
-    if (ped->IsInVehicle())
-    {
-        FILE* file = fopen("rawvehicles.txt", "a");
-        if (!file)
-        {
-            g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
-            return;
-        }
-        BYTE* vehicle = (BYTE*)ped->GetVehicle();
-        DWORD vehicleIndex = GamePoolVehicleGetIndex(vehicle);
-        Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleIndex, &angle);
-        BYTE* matrix = *(BYTE**)(vehicle + 0x14);
-        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle,
-                (unsigned)vehicle[0x434], (unsigned)vehicle[0x435], params);
-        fclose(file);
-        g_pChat->AddDebugMessage("-> InCar pos saved");
-    }
-    else
-    {
-        BYTE* backend = (BYTE*)ped->m_pGamePed;
-        Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
-        char path[260];
-        sprintf(path, "%s\\rawpositions.txt", ClientGetDataDirectory());
-        FILE* file = fopen(path, "a");
-        if (!file)
-        {
-            g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
-            return;
-        }
-        BYTE* matrix = *(BYTE**)(backend + 0x14);
-        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle, params);
-        fclose(file);
-        g_pChat->AddDebugMessage("-> OnFoot pos saved");
-    }
-}
-
-// 0x00067f50
-void Commands::Default(char* params)
-{
-    if (g_pNetGame)
-    {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        BYTE* players = *(BYTE**)(pools + 8);
-        (*(CLocalPlayer**)(players + 0x1e))->Chat(params);
-    }
 }
 
 // 0x00068050
@@ -451,6 +246,161 @@ void Commands::DebugSetWorldWeather(char* params)
     g_pGame->SetWorldWeather(atoi(params));
 }
 
+// 0x00068440
+void Commands::SavePosition(char* params)
+{
+    CPed* ped = g_pGame->GetPlayerPed();
+    FILE* file;
+    DWORD vehicleId;
+    float angle;
+    char path[260];
+
+    sprintf(path, "%s\\savedpositions.txt", ClientGetDataDirectory());
+    file = fopen(path, "a");
+    if (!file)
+    {
+        g_pChat->AddDebugMessage("I can't open the savepositions.txt file for append.");
+        return;
+    }
+
+    if (ped->IsInVehicle())
+    {
+        BYTE* vehicle = (BYTE*)ped->GetVehicle();
+
+        vehicleId = GamePoolVehicleGetIndex(vehicle);
+        Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleId, &angle);
+
+        BYTE* matrix = *(BYTE**)(vehicle + 0x14);
+        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34),
+                *(float*)(matrix + 0x38), angle, vehicle[0x434], vehicle[0x435], params);
+
+        fclose(file);
+
+        g_pChat->AddInfoMessage("-> InCar position saved");
+
+        return;
+    }
+
+    BYTE* actor = (BYTE*)ped->m_pGamePed;
+    Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
+
+    BYTE* matrix = *(BYTE**)(actor + 0x14);
+    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38),
+            angle, params);
+
+    fclose(file);
+
+    g_pChat->AddInfoMessage("-> OnFoot position saved");
+}
+
+// 0x000685c0
+void Commands::SavePositionOnly(char* params)
+{
+    CPed* ped = g_pGame->GetPlayerPed();
+    float angle;
+    if (ped->IsInVehicle())
+    {
+        FILE* file = fopen("rawvehicles.txt", "a");
+        if (!file)
+        {
+            g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
+            return;
+        }
+        BYTE* vehicle = (BYTE*)ped->GetVehicle();
+        DWORD vehicleIndex = GamePoolVehicleGetIndex(vehicle);
+        Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleIndex, &angle);
+        BYTE* matrix = *(BYTE**)(vehicle + 0x14);
+        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle,
+                (unsigned)vehicle[0x434], (unsigned)vehicle[0x435], params);
+        fclose(file);
+        g_pChat->AddDebugMessage("-> InCar pos saved");
+    }
+    else
+    {
+        BYTE* backend = (BYTE*)ped->m_pGamePed;
+        Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
+        char path[260];
+        sprintf(path, "%s\\rawpositions.txt", ClientGetDataDirectory());
+        FILE* file = fopen(path, "a");
+        if (!file)
+        {
+            g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
+            return;
+        }
+        BYTE* matrix = *(BYTE**)(backend + 0x14);
+        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle, params);
+        fclose(file);
+        g_pChat->AddDebugMessage("-> OnFoot pos saved");
+    }
+}
+
+// 0x00068740
+void Commands::DebugSetPlayerSkin(char* params)
+{
+    if (!g_clientSettings.debug)
+        return;
+    if (!strlen(params))
+    {
+        g_pChat->AddDebugMessage("Usage: player_skin (skin number).");
+        return;
+    }
+    int model = atoi(params);
+    if (!g_pGame->IsStarted())
+        return;
+    CPed* ped = g_pGame->GetPlayerPed();
+    if (ped)
+        ped->SetModelIndex(model);
+}
+
+// 0x000687b0
+void Commands::DebugCreateVehicle(char* params)
+{
+    if (!g_clientSettings.debug)
+        return;
+
+    if (!strlen(params))
+    {
+        g_pChat->AddDebugMessage("Usage: /v (vehicle id).");
+        return;
+    }
+    int model = atoi(params);
+
+    if (g_pGame->IsStarted())
+    {
+        g_pGame->RequestModel(model, 2);
+        g_pGame->LoadRequestedModels();
+
+        CPed* ped = g_pGame->GetPlayerPed();
+        if (ped)
+        {
+            CMatrix matrix;
+            ped->GetMatrix(&matrix);
+            char blank[9] = "";
+            sprintf(blank, g_debugVehicleTypeFormat, model);
+            CVehicle* vehicle = g_pGame->CreateVehicle(model, matrix.position.x - 5.0f, matrix.position.y - 5.0f,
+                                                       matrix.position.z + 1.0f, 0, FALSE);
+            vehicle->Add();
+            return;
+        }
+        else
+        {
+            g_pChat->AddDebugMessage("I couldn't find the player actor.");
+            return;
+        }
+    }
+    else
+    {
+        g_pChat->AddDebugMessage("game not loaded.");
+    }
+}
+
+// 0x000688f0
+void Commands::DebugEnableVehicleSelection(char*)
+{
+    if (g_clientSettings.debug)
+        GameSetDebugState(0, 0, 10);
+}
+
 // 0x00068960
 void Commands::DebugSetWorldTime(char* params)
 {
@@ -487,4 +437,54 @@ void Commands::ToggleObjectsLight(char*)
 void Commands::ToggleDebugLabels(char*)
 {
     g_renderShowVehicleInfo = g_renderShowVehicleInfo == 0;
+}
+
+// 0x00068a70
+void Commands::SendRconCommand(char* params)
+{
+    if (!params || !g_pNetGame)
+        return;
+    RakNet::BitStream stream;
+    BYTE packet = 201;
+    stream.Write(packet);
+    DWORD length = (DWORD)strlen(params);
+    stream.Write(length);
+    stream.Write(params, (int)length);
+    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
+}
+
+// 0x00068b50
+void Commands::Setup()
+{
+    g_pInput->SetDefaultCommand(Default);
+    g_pInput->AddCommand("quit", Quit);
+    g_pInput->AddCommand("q", Quit);
+    g_pInput->AddCommand("save", SavePosition);
+    g_pInput->AddCommand("rs", SavePositionOnly);
+    g_pInput->AddCommand("rcon", SendRconCommand);
+    g_pInput->AddCommand("mem", PrintMemory);
+    g_pInput->AddCommand("fpslimit", SetFrameLimiter);
+    g_pInput->AddCommand("pagesize", SetChatPageSize);
+    g_pInput->AddCommand("fontsize", SetChatFontSize);
+    g_pInput->AddCommand("nametagstatus", DrawNameTagStatus);
+    g_pInput->AddCommand("timestamp", DrawChatTimestamps);
+    g_pInput->AddCommand("headmove", ToggleHeadMoves);
+    g_pInput->AddCommand("hudscalefix", ToggleHudScaleFix);
+    g_pInput->AddCommand("testdw", TestDeathWindow);
+    if (g_clientSettings.debug)
+    {
+        g_pInput->AddCommand("vsel", DebugEnableVehicleSelection);
+        g_pInput->AddCommand("v", DebugCreateVehicle);
+        g_pInput->AddCommand("vehicle", DebugCreateVehicle);
+        g_pInput->AddCommand("player_skin", DebugSetPlayerSkin);
+        g_pInput->AddCommand("set_weather", DebugSetWorldWeather);
+        g_pInput->AddCommand("set_time", DebugSetWorldTime);
+    }
+    g_pInput->AddCommand("interior", PrintCurrentInterior);
+    g_pInput->AddCommand("togobjlight", ToggleObjectsLight);
+    g_pInput->AddCommand("cmpstat", CmpStat);
+    g_pInput->AddCommand("dl", ToggleDebugLabels);
+    g_pInput->AddCommand("ctd", ToggleCameraTargetLabels);
+    g_pInput->AddCommand("audiomsg", ToggleAudioStreamMessages);
+    g_pInput->AddCommand("logurls", ToggleURLMessages);
 }

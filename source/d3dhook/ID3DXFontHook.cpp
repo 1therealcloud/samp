@@ -68,6 +68,88 @@ CFontColorSprite::CFontColorSprite() {}
 
 STATIC_ASSERT(sizeof(CFontColorSprite) == 4);
 
+// 0x00073440
+void FontAnsiToWide(const char* text, wchar_t* output, int capacity)
+{
+    memset(output, 0, capacity * sizeof(wchar_t));
+    int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), 0, 0);
+    if (length < capacity)
+        MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), output, length);
+}
+
+// 0x000734b0
+void FontNextAnsiGlyphColor()
+{
+    char ch = g_fontOriginalText[g_fontGlyphCursor];
+    while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
+        ch = g_fontOriginalText[++g_fontGlyphCursor];
+    unsigned long color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
+    while (color != 0xffffffff)
+    {
+        g_fontGlyphColor = color | 0xff000000;
+        g_fontGlyphCursor += 8;
+        ch = g_fontOriginalText[g_fontGlyphCursor];
+        while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
+            ch = g_fontOriginalText[++g_fontGlyphCursor];
+        color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
+    }
+    if (g_fontOriginalText[g_fontGlyphCursor])
+    {
+        int length = mblen(g_fontOriginalText + g_fontGlyphCursor, MB_CUR_MAX);
+        if (length < 0)
+            ++g_fontGlyphCursor;
+        else
+            g_fontGlyphCursor += length;
+    }
+}
+
+// 0x00073580
+void FontNextGlyphColor()
+{
+    wchar_t ch = g_fontWideText[g_fontGlyphCursor];
+    while (ch && (ch == L' ' || ch == L'\t' || ch == L'\n' || ch == L'\r'))
+        ch = g_fontWideText[++g_fontGlyphCursor];
+    unsigned long color = FontParseWideColorTag(g_fontWideText + g_fontGlyphCursor);
+    while (color != 0xffffffff)
+    {
+        g_fontGlyphColor = color | 0xff000000;
+        g_fontGlyphCursor += 8;
+        ch = g_fontWideText[g_fontGlyphCursor];
+        while (ch && (ch == L' ' || ch == L'\t' || ch == L'\n' || ch == L'\r'))
+            ch = g_fontWideText[++g_fontGlyphCursor];
+        color = FontParseWideColorTag(g_fontWideText + g_fontGlyphCursor);
+    }
+    // Native code checks the ANSI buffer with the same index used for UTF-16.
+    if (g_fontOriginalText[g_fontGlyphCursor])
+        ++g_fontGlyphCursor;
+}
+
+// 0x00073660
+HRESULT STDMETHODCALLTYPE CFontColorSprite::Draw(IDirect3DTexture9* texture, const RECT* rect, const D3DXVECTOR3* center, const D3DXVECTOR3* position, D3DCOLOR color)
+{
+    FontNextGlyphColor();
+    return g_fontRealSprite->Draw(texture, rect, center, position, g_fontGlyphColor);
+}
+
+// 0x00073680
+INT STDMETHODCALLTYPE CFontWrapper::DrawTextA(ID3DXSprite* sprite, const char* text, INT count, RECT* rect, DWORD format, D3DCOLOR color)
+{
+    if (sprite)
+    {
+        g_fontRealSprite = sprite;
+        g_fontGlyphColor = color;
+        g_fontGlyphCursor = 0;
+        if (strlen(text) > 100000)
+            return 0;
+        strcpy(g_fontOriginalText, text);
+        strcpy(g_fontStrippedText, text);
+        FontAnsiToWide(g_fontOriginalText, g_fontWideText, 20000);
+        ChatStripColorTags(g_fontStrippedText);
+        return font->DrawTextA(&g_fontColorSprite, g_fontStrippedText, (INT)strlen(g_fontStrippedText), rect, format, color);
+    }
+    return font->DrawTextA(0, text, count, rect, format, color);
+}
+
 // 0x00073770
 HRESULT STDMETHODCALLTYPE CFontWrapper::QueryInterface(REFIID iid, void** output)
 {
@@ -146,29 +228,17 @@ HRESULT STDMETHODCALLTYPE CFontWrapper::PreloadTextA(const char* text, INT count
     return font->PreloadTextA(text, count);
 }
 
+// inline
+void InitializeFontDrawBuffers()
+{
+    g_fontOriginalText = (char*)calloc(1, 100001);
+    g_fontStrippedText = (char*)calloc(1, 100001);
+}
+
 // 0x00073840
 HRESULT STDMETHODCALLTYPE CFontWrapper::PreloadTextW(const wchar_t* text, INT count)
 {
     return font->PreloadTextW(text, count);
-}
-
-// 0x00073680
-INT STDMETHODCALLTYPE CFontWrapper::DrawTextA(ID3DXSprite* sprite, const char* text, INT count, RECT* rect, DWORD format, D3DCOLOR color)
-{
-    if (sprite)
-    {
-        g_fontRealSprite = sprite;
-        g_fontGlyphColor = color;
-        g_fontGlyphCursor = 0;
-        if (strlen(text) > 100000)
-            return 0;
-        strcpy(g_fontOriginalText, text);
-        strcpy(g_fontStrippedText, text);
-        FontAnsiToWide(g_fontOriginalText, g_fontWideText, 20000);
-        ChatStripColorTags(g_fontStrippedText);
-        return font->DrawTextA(&g_fontColorSprite, g_fontStrippedText, (INT)strlen(g_fontStrippedText), rect, format, color);
-    }
-    return font->DrawTextA(0, text, count, rect, format, color);
 }
 
 // 0x00073850
@@ -187,69 +257,6 @@ HRESULT STDMETHODCALLTYPE CFontWrapper::OnLostDevice()
 HRESULT STDMETHODCALLTYPE CFontWrapper::OnResetDevice()
 {
     return font->OnResetDevice();
-}
-
-// inline
-void InitializeFontDrawBuffers()
-{
-    g_fontOriginalText = (char*)calloc(1, 100001);
-    g_fontStrippedText = (char*)calloc(1, 100001);
-}
-
-// 0x00073440
-void FontAnsiToWide(const char* text, wchar_t* output, int capacity)
-{
-    memset(output, 0, capacity * sizeof(wchar_t));
-    int length = MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), 0, 0);
-    if (length < capacity)
-        MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), output, length);
-}
-
-// 0x000734b0
-void FontNextAnsiGlyphColor()
-{
-    char ch = g_fontOriginalText[g_fontGlyphCursor];
-    while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
-        ch = g_fontOriginalText[++g_fontGlyphCursor];
-    unsigned long color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
-    while (color != 0xffffffff)
-    {
-        g_fontGlyphColor = color | 0xff000000;
-        g_fontGlyphCursor += 8;
-        ch = g_fontOriginalText[g_fontGlyphCursor];
-        while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
-            ch = g_fontOriginalText[++g_fontGlyphCursor];
-        color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
-    }
-    if (g_fontOriginalText[g_fontGlyphCursor])
-    {
-        int length = mblen(g_fontOriginalText + g_fontGlyphCursor, MB_CUR_MAX);
-        if (length < 0)
-            ++g_fontGlyphCursor;
-        else
-            g_fontGlyphCursor += length;
-    }
-}
-
-// 0x00073580
-void FontNextGlyphColor()
-{
-    wchar_t ch = g_fontWideText[g_fontGlyphCursor];
-    while (ch && (ch == L' ' || ch == L'\t' || ch == L'\n' || ch == L'\r'))
-        ch = g_fontWideText[++g_fontGlyphCursor];
-    unsigned long color = FontParseWideColorTag(g_fontWideText + g_fontGlyphCursor);
-    while (color != 0xffffffff)
-    {
-        g_fontGlyphColor = color | 0xff000000;
-        g_fontGlyphCursor += 8;
-        ch = g_fontWideText[g_fontGlyphCursor];
-        while (ch && (ch == L' ' || ch == L'\t' || ch == L'\n' || ch == L'\r'))
-            ch = g_fontWideText[++g_fontGlyphCursor];
-        color = FontParseWideColorTag(g_fontWideText + g_fontGlyphCursor);
-    }
-    // Native code checks the ANSI buffer with the same index used for UTF-16.
-    if (g_fontOriginalText[g_fontGlyphCursor])
-        ++g_fontGlyphCursor;
 }
 
 // 0x00073880
@@ -304,13 +311,6 @@ HRESULT STDMETHODCALLTYPE CFontColorSprite::SetWorldViewLH(const D3DXMATRIX* wor
 HRESULT STDMETHODCALLTYPE CFontColorSprite::Begin(DWORD flags)
 {
     return g_fontRealSprite->Begin(flags);
-}
-
-// 0x00073660
-HRESULT STDMETHODCALLTYPE CFontColorSprite::Draw(IDirect3DTexture9* texture, const RECT* rect, const D3DXVECTOR3* center, const D3DXVECTOR3* position, D3DCOLOR color)
-{
-    FontNextGlyphColor();
-    return g_fontRealSprite->Draw(texture, rect, center, position, g_fontGlyphColor);
 }
 
 // 0x00073910

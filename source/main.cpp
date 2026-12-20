@@ -75,6 +75,15 @@ inline void ClientInstallRenderStateHook()
     // clang-format on
 }
 
+// 0x000c5550
+void ClientRequestQuit()
+{
+    if (g_pNetGame && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Disconnect(500, 0);
+    g_clientQuitRequested = 1;
+    g_clientQuitStarted = GetTickCount();
+}
+
 // 0x000c5e70
 void ClientInitializeDeviceAndGui()
 {
@@ -231,15 +240,6 @@ void ClientGameLoop()
     // clang-format on
 }
 
-// 0x000c5550
-void ClientRequestQuit()
-{
-    if (g_pNetGame && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Disconnect(500, 0);
-    g_clientQuitRequested = 1;
-    g_clientQuitStarted = GetTickCount();
-}
-
 // 0x000c6780
 BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 {
@@ -311,6 +311,12 @@ int FontGetDeathWindowHeight()
     return adjusted < base ? base : adjusted;
 }
 
+// 0x000c69e0
+int FontGetDialogHeight()
+{
+    return g_pConfig->GetIntValue("fontsize") * 2 + 20;
+}
+
 // 0x000c6a00
 int FontGetWeight()
 {
@@ -326,10 +332,4 @@ const char* FontGetFace()
     if (g_pConfig && g_pConfig->GetStringValue("fontface"))
         return g_pConfig->GetStringValue("fontface");
     return "Arial";
-}
-
-// 0x000c69e0
-int FontGetDialogHeight()
-{
-    return g_pConfig->GetIntValue("fontsize") * 2 + 20;
 }

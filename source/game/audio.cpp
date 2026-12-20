@@ -1,6 +1,16 @@
 #include "game/audio.h"
 
 #include "game/scripting.h"
+// 0x000a1ff0
+void CAudio::Process()
+{
+    if (m_bSoundLoaded && m_bSoundLoaded == 1 && Scripting::ProcessCommand(&g_audioIsLoaded, 1))
+    {
+        Scripting::ProcessCommand(&g_audioStart, 1);
+        m_bSoundLoaded = 2;
+    }
+}
+
 // 0x000a2030
 int CAudio::GetRadioStation()
 {
@@ -77,12 +87,6 @@ void CAudio::SetOutdoorAmbienceTrack(int track)
     // clang-format on
 }
 
-// 0x000a21c0
-bool CAudio::IsOutdoorAmbienceTrackDisabled()
-{
-    return m_bOutdoorAmbienceTrackDisabled;
-}
-
 // 0x000a20e0
 void CAudio::Play(int sound, float x, float y, float z)
 {
@@ -111,12 +115,8 @@ void CAudio::Play(int sound, float x, float y, float z)
     }
 }
 
-// 0x000a1ff0
-void CAudio::Process()
+// 0x000a21c0
+bool CAudio::IsOutdoorAmbienceTrackDisabled()
 {
-    if (m_bSoundLoaded && m_bSoundLoaded == 1 && Scripting::ProcessCommand(&g_audioIsLoaded, 1))
-    {
-        Scripting::ProcessCommand(&g_audioStart, 1);
-        m_bSoundLoaded = 2;
-    }
+    return m_bOutdoorAmbienceTrackDisabled;
 }

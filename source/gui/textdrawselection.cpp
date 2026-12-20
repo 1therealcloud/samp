@@ -8,41 +8,6 @@
 // 0x001182f8
 int g_textDrawClickRpc = 83;
 
-// 0x00071010
-BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM, LPARAM)
-{
-    if (enabled && message == WM_LBUTTONUP)
-    {
-        if (unknown08 != 0xffff)
-            SendNotification();
-        return TRUE;
-    }
-    return FALSE;
-}
-
-// 0x00070fc0
-void CTextDrawSelection::Disable()
-{
-    enabled = 0;
-    g_pGame->SetCursorMode(0, FALSE);
-    if (g_pInput->m_bEnabled)
-    {
-        g_pInput->Close();
-        g_pInput->Open();
-    }
-    unknown08 = 0xffff;
-    SendNotification();
-    ResetTextDraws();
-}
-
-// 0x00070ee0
-void CTextDrawSelection::Enable(DWORD color)
-{
-    enabled = 1;
-    unknown04 = ((color & 0xff) << 24) | ((color & 0xff00) << 8) | ((color & 0xff0000) >> 8) | ((color & 0xff000000) >> 24);
-    unknown08 = 0xffff;
-}
-
 // 0x00070d50
 void CTextDrawSelection::ResetTextDraws()
 {
@@ -99,10 +64,45 @@ void CTextDrawSelection::Process()
     UpdateHovered();
 }
 
+// 0x00070ee0
+void CTextDrawSelection::Enable(DWORD color)
+{
+    enabled = 1;
+    unknown04 = ((color & 0xff) << 24) | ((color & 0xff00) << 8) | ((color & 0xff0000) >> 8) | ((color & 0xff000000) >> 24);
+    unknown08 = 0xffff;
+}
+
 // 0x00070f20
 void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
     stream.Write(unknown08);
     (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_textDrawClickRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+// 0x00070fc0
+void CTextDrawSelection::Disable()
+{
+    enabled = 0;
+    g_pGame->SetCursorMode(0, FALSE);
+    if (g_pInput->m_bEnabled)
+    {
+        g_pInput->Close();
+        g_pInput->Open();
+    }
+    unknown08 = 0xffff;
+    SendNotification();
+    ResetTextDraws();
+}
+
+// 0x00071010
+BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM, LPARAM)
+{
+    if (enabled && message == WM_LBUTTONUP)
+    {
+        if (unknown08 != 0xffff)
+            SendNotification();
+        return TRUE;
+    }
+    return FALSE;
 }

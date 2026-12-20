@@ -10,12 +10,6 @@
 
 #include <new>
 #include <string.h>
-// 0x0006d420
-CLicensePlate::~CLicensePlate()
-{
-    OnLostDevice();
-}
-
 // 0x0006d1f0
 void CLicensePlate::OnLostDevice()
 {
@@ -54,17 +48,6 @@ void CLicensePlate::OnResetDevice()
     }
 }
 
-// 0x0006d3f0
-CLicensePlate::CLicensePlate(IDirect3DDevice9* value)
-{
-    defaultTexture = 0;
-    surface = 0;
-    texture = 0;
-    renderer = 0;
-    device = value;
-    OnResetDevice();
-}
-
 // 0x0006d2c0
 IDirect3DTexture9* CLicensePlate::Create(const char* text)
 {
@@ -88,4 +71,21 @@ IDirect3DTexture9* CLicensePlate::Create(const char* text)
     D3DXLoadSurfaceFromSurface(copy, 0, 0, surface, 0, 0, 3, 0);
     copy->Release();
     return created;
+}
+
+// 0x0006d3f0
+CLicensePlate::CLicensePlate(IDirect3DDevice9* value)
+{
+    defaultTexture = 0;
+    surface = 0;
+    texture = 0;
+    renderer = 0;
+    device = value;
+    OnResetDevice();
+}
+
+// 0x0006d420
+CLicensePlate::~CLicensePlate()
+{
+    OnLostDevice();
 }

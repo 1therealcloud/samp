@@ -74,6 +74,22 @@ void CInput::Open()
     }
 }
 
+// 0x00068fc0
+void CInput::Close()
+{
+    if (m_bEnabled)
+    {
+        if (m_pEditbox)
+        {
+            m_pEditbox->OnFocusOut();
+            m_pEditbox->SetEnabled(false);
+            m_pEditbox->SetVisible(false);
+        }
+        g_pGame->SetCursorMode(0, TRUE);
+        m_bEnabled = FALSE;
+    }
+}
+
 // 0x00069010
 void CInput::AddRecall(const char* text)
 {
@@ -154,6 +170,14 @@ BOOL CInput::MsgProc(int message, int wparam, int lparam)
     return FALSE;
 }
 
+// 0x00069250
+bool CInput::IsActive()
+{
+    if (m_pEditbox)
+        return ChatImeActive();
+    return false;
+}
+
 // 0x00069280
 void CInput::ResetDialogControls(CDXUTDialog* dialog)
 {
@@ -176,19 +200,19 @@ void CInput::ResetDialogControls(CDXUTDialog* dialog)
     }
 }
 
-// 0x00068fc0
-void CInput::Close()
+// Native 0x1011c310 contains the 32-bit numeric RPC identifier 50.
+
+// The input length excludes the trailing NUL.
+// 0x00069340
+void CInput::Send(const char* text)
 {
-    if (m_bEnabled)
+    if (g_pNetGame)
     {
-        if (m_pEditbox)
-        {
-            m_pEditbox->OnFocusOut();
-            m_pEditbox->SetEnabled(false);
-            m_pEditbox->SetVisible(false);
-        }
-        g_pGame->SetCursorMode(0, TRUE);
-        m_bEnabled = FALSE;
+        RakNet::BitStream stream;
+        int length = (int)strlen(text);
+        stream.Write(length);
+        stream.Write(text, length);
+        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 
@@ -273,28 +297,4 @@ void CInput::ProcessInput()
             g_pChat->ScrollToBottom();
         Close();
     }
-}
-
-// Native 0x1011c310 contains the 32-bit numeric RPC identifier 50.
-
-// The input length excludes the trailing NUL.
-// 0x00069340
-void CInput::Send(const char* text)
-{
-    if (g_pNetGame)
-    {
-        RakNet::BitStream stream;
-        int length = (int)strlen(text);
-        stream.Write(length);
-        stream.Write(text, length);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
-    }
-}
-
-// 0x00069250
-bool CInput::IsActive()
-{
-    if (m_pEditbox)
-        return ChatImeActive();
-    return false;
 }

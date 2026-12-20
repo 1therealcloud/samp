@@ -48,6 +48,70 @@ void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
     memcpy(second, &temporary, 45);
 }
 
+// 0x0006e360
+void CScoreboard::Recalc()
+{
+    RECT rect;
+    GetClientRect((*(HWND*)0x00c97c1c), &rect);
+    *(float*)(nativeState + 0x10) = 1.0f;
+    *(float*)(nativeState + 8) = (float)rect.right * 0.5f - *(float*)(nativeState + 0x14) * 0.5f;
+    *(float*)(nativeState + 12) = (float)rect.bottom * 0.5f - *(float*)(nativeState + 0x18) * 0.5f;
+}
+
+// 0x0006e3c0
+void CScoreboard::GetRect(RECT* rect)
+{
+    int left = (int)*(float*)(nativeState + 8);
+    rect->left = left;
+    rect->right = left + (int)*(float*)(nativeState + 0x14);
+    int top = (int)*(float*)(nativeState + 12);
+    rect->top = top;
+    rect->bottom = top + (int)*(float*)(nativeState + 0x18);
+}
+
+// 0x0006e410
+void CScoreboard::Close(bool restoreCursor)
+{
+    if (*(DWORD*)nativeState && *(CDXUTDialog**)(nativeState + 0x34))
+    {
+        (*(CDXUTDialog**)(nativeState + 0x34))->SetVisible(false);
+        (*(CDXUTListBox**)(nativeState + 0x38))->SetEnabled(false);
+        (*(CDXUTListBox**)(nativeState + 0x38))->SetVisible(false);
+        if (restoreCursor)
+            g_pGame->SetCursorMode(0, FALSE);
+        *(DWORD*)nativeState = 0;
+    }
+}
+
+// 0x0006e460
+CScoreboard::CScoreboard(IDirect3DDevice9* device)
+{
+    DWORD* state = (DWORD*)nativeState;
+    state[12] = (DWORD)device;
+    state[13] = 0;
+    state[14] = 0;
+    state[15] = 0;
+    state[16] = 0;
+    state[1] = 0;
+    if (!g_pGame || (*(int*)0x00c17044) <= 800)
+    {
+        state[5] = 0x44200000;
+        state[6] = 0x43f00000;
+    }
+    else
+    {
+        state[5] = 0x44480000;
+        state[6] = 0x44160000;
+    }
+    state[7] = 0x42700000;
+    state[8] = 0;
+    state[9] = 0x3dae147b;
+    state[10] = 0x3e880000;
+    state[11] = 0x3ee00000;
+    Recalc();
+    state[0] = 0;
+}
+
 // 0x0006e4e0
 void CScoreboard::ResetDialogControls(CDXUTDialog* parent)
 {
@@ -233,70 +297,6 @@ void CScoreboard::Draw()
     rect.left += advance;
     rect.right += advance;
     g_deviceFonts->DrawLittleText(0, g_scoreboardPingTitle, rect, 0x120, 0xff95b0d0, TRUE);
-}
-
-// 0x0006e460
-CScoreboard::CScoreboard(IDirect3DDevice9* device)
-{
-    DWORD* state = (DWORD*)nativeState;
-    state[12] = (DWORD)device;
-    state[13] = 0;
-    state[14] = 0;
-    state[15] = 0;
-    state[16] = 0;
-    state[1] = 0;
-    if (!g_pGame || (*(int*)0x00c17044) <= 800)
-    {
-        state[5] = 0x44200000;
-        state[6] = 0x43f00000;
-    }
-    else
-    {
-        state[5] = 0x44480000;
-        state[6] = 0x44160000;
-    }
-    state[7] = 0x42700000;
-    state[8] = 0;
-    state[9] = 0x3dae147b;
-    state[10] = 0x3e880000;
-    state[11] = 0x3ee00000;
-    Recalc();
-    state[0] = 0;
-}
-
-// 0x0006e360
-void CScoreboard::Recalc()
-{
-    RECT rect;
-    GetClientRect((*(HWND*)0x00c97c1c), &rect);
-    *(float*)(nativeState + 0x10) = 1.0f;
-    *(float*)(nativeState + 8) = (float)rect.right * 0.5f - *(float*)(nativeState + 0x14) * 0.5f;
-    *(float*)(nativeState + 12) = (float)rect.bottom * 0.5f - *(float*)(nativeState + 0x18) * 0.5f;
-}
-
-// 0x0006e3c0
-void CScoreboard::GetRect(RECT* rect)
-{
-    int left = (int)*(float*)(nativeState + 8);
-    rect->left = left;
-    rect->right = left + (int)*(float*)(nativeState + 0x14);
-    int top = (int)*(float*)(nativeState + 12);
-    rect->top = top;
-    rect->bottom = top + (int)*(float*)(nativeState + 0x18);
-}
-
-// 0x0006e410
-void CScoreboard::Close(bool restoreCursor)
-{
-    if (*(DWORD*)nativeState && *(CDXUTDialog**)(nativeState + 0x34))
-    {
-        (*(CDXUTDialog**)(nativeState + 0x34))->SetVisible(false);
-        (*(CDXUTListBox**)(nativeState + 0x38))->SetEnabled(false);
-        (*(CDXUTListBox**)(nativeState + 0x38))->SetVisible(false);
-        if (restoreCursor)
-            g_pGame->SetCursorMode(0, FALSE);
-        *(DWORD*)nativeState = 0;
-    }
 }
 
 // 0x0006ee10

@@ -22,29 +22,82 @@ const char g_skinBoneNameFormat[] = "Bone(%u) name: %s";
 // 0x0011f8b8
 const char g_skinBoneCountFormat[] = "Num bones: %u";
 
-// 0x000b9340
-CSkinHierarchyAllocator::CSkinHierarchyAllocator() {}
-
-// 0x000b8ad0
-HRESULT __stdcall CSkinHierarchyAllocator::CreateFrame(LPCSTR name, D3DXFRAME** out)
+// 0x000b86b0
+HRESULT __stdcall CSkinHierarchyAllocator::DestroyFrame(D3DXFRAME* frame)
 {
-    SkinFrame* frame = (SkinFrame*)::operator new(sizeof(SkinFrame));
-    memset(frame, 0, sizeof(SkinFrame));
-    *out = 0;
-    if (name)
+    if (frame->Name)
     {
-        size_t length = strlen(name) + 1;
-        frame->Name = (char*)::operator new[](length);
-        memcpy(frame->Name, name, length);
-    }
-    else
+        ::operator delete[](frame->Name);
         frame->Name = 0;
-    frame->pFrameFirstChild = 0;
-    frame->pFrameSibling = 0;
-    frame->pMeshContainer = 0;
-    D3DXMatrixIdentity(&frame->combined);
-    D3DXMatrixIdentity(&frame->TransformationMatrix);
-    *out = frame;
+    }
+    ::operator delete(frame);
+    return S_OK;
+}
+
+// 0x000b86e0
+HRESULT __stdcall CSkinHierarchyAllocator::DestroyMeshContainer(D3DXMESHCONTAINER* base)
+{
+    SkinMeshContainer* container = (SkinMeshContainer*)base;
+    if (container->Name)
+    {
+        ::operator delete[](container->Name);
+        container->Name = 0;
+    }
+    if (container->materialStorage)
+    {
+        ::operator delete[](container->materialStorage);
+        container->materialStorage = 0;
+    }
+    if (container->textures)
+    {
+        for (DWORD i = 0; i < container->NumMaterials; ++i)
+            if (container->textures[i])
+            {
+                container->textures[i]->Release();
+                container->textures[i] = 0;
+            }
+    }
+    if (container->textures)
+    {
+        ::operator delete[](container->textures);
+        container->textures = 0;
+    }
+    if (container->pAdjacency)
+    {
+        ::operator delete[](container->pAdjacency);
+        container->pAdjacency = 0;
+    }
+    if (container->boneOffsets)
+    {
+        ::operator delete[](container->boneOffsets);
+        container->boneOffsets = 0;
+    }
+    if (container->boneFrames)
+    {
+        ::operator delete[](container->boneFrames);
+        container->boneFrames = 0;
+    }
+    if (container->unknown38)
+    {
+        ::operator delete[](container->unknown38);
+        container->unknown38 = 0;
+    }
+    if (container->workingMesh)
+    {
+        container->workingMesh->Release();
+        container->workingMesh = 0;
+    }
+    if (container->MeshData.pMesh)
+    {
+        container->MeshData.pMesh->Release();
+        container->MeshData.pMesh = 0;
+    }
+    if (container->pSkinInfo)
+    {
+        container->pSkinInfo->Release();
+        container->pSkinInfo = 0;
+    }
+    ::operator delete(container);
     return S_OK;
 }
 
@@ -414,85 +467,6 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
 }
 #endif
 
-// 0x000b86b0
-HRESULT __stdcall CSkinHierarchyAllocator::DestroyFrame(D3DXFRAME* frame)
-{
-    if (frame->Name)
-    {
-        ::operator delete[](frame->Name);
-        frame->Name = 0;
-    }
-    ::operator delete(frame);
-    return S_OK;
-}
-
-// 0x000b86e0
-HRESULT __stdcall CSkinHierarchyAllocator::DestroyMeshContainer(D3DXMESHCONTAINER* base)
-{
-    SkinMeshContainer* container = (SkinMeshContainer*)base;
-    if (container->Name)
-    {
-        ::operator delete[](container->Name);
-        container->Name = 0;
-    }
-    if (container->materialStorage)
-    {
-        ::operator delete[](container->materialStorage);
-        container->materialStorage = 0;
-    }
-    if (container->textures)
-    {
-        for (DWORD i = 0; i < container->NumMaterials; ++i)
-            if (container->textures[i])
-            {
-                container->textures[i]->Release();
-                container->textures[i] = 0;
-            }
-    }
-    if (container->textures)
-    {
-        ::operator delete[](container->textures);
-        container->textures = 0;
-    }
-    if (container->pAdjacency)
-    {
-        ::operator delete[](container->pAdjacency);
-        container->pAdjacency = 0;
-    }
-    if (container->boneOffsets)
-    {
-        ::operator delete[](container->boneOffsets);
-        container->boneOffsets = 0;
-    }
-    if (container->boneFrames)
-    {
-        ::operator delete[](container->boneFrames);
-        container->boneFrames = 0;
-    }
-    if (container->unknown38)
-    {
-        ::operator delete[](container->unknown38);
-        container->unknown38 = 0;
-    }
-    if (container->workingMesh)
-    {
-        container->workingMesh->Release();
-        container->workingMesh = 0;
-    }
-    if (container->MeshData.pMesh)
-    {
-        container->MeshData.pMesh->Release();
-        container->MeshData.pMesh = 0;
-    }
-    if (container->pSkinInfo)
-    {
-        container->pSkinInfo->Release();
-        container->pSkinInfo = 0;
-    }
-    ::operator delete(container);
-    return S_OK;
-}
-
 // 0x000b8bc0
 CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice)
 {
@@ -506,28 +480,6 @@ CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice)
     maximumBones = 0;
     controller = 0;
     mesh = 0;
-}
-
-// 0x000b9510
-CSkinnedMesh::~CSkinnedMesh()
-{
-    if (controller)
-    {
-        controller->Release();
-        controller = 0;
-    }
-    if (root)
-    {
-        CSkinHierarchyAllocator allocator;
-        D3DXFrameDestroy(root, &allocator);
-        root = 0;
-    }
-    if (boneMatrices)
-    {
-        ::operator delete[](boneMatrices);
-        boneMatrices = 0;
-    }
-    device = 0;
 }
 
 // 0x000b8c30
@@ -576,107 +528,6 @@ void CSkinnedMesh::SetAnimation(DWORD index)
     controller->SetTrackAnimationSet(0, set);
     if (set)
         set->Release();
-}
-
-// 0x000b9190
-void CSkinnedMesh::DrawFrame(SkinFrame* frame)
-{
-    for (;;)
-    {
-        for (SkinMeshContainer* container = (SkinMeshContainer*)frame->pMeshContainer; container; container = (SkinMeshContainer*)container->pNextMeshContainer)
-        {
-            ID3DXMesh* draw = container->pSkinInfo ? container->workingMesh : container->MeshData.pMesh;
-            for (DWORD i = 0; i < container->NumMaterials; ++i)
-            {
-                device->SetMaterial(container->materialStorage + i);
-                device->SetTexture(0, container->textures[i]);
-                draw->DrawSubset(i);
-            }
-        }
-        if (frame->pFrameSibling)
-            DrawFrame((SkinFrame*)frame->pFrameSibling);
-        SkinFrame* child = (SkinFrame*)frame->pFrameFirstChild;
-        if (!child)
-            break;
-        frame = child;
-    }
-}
-
-// 0x000b9250
-void CSkinnedMesh::NativeNoOp3Words(DWORD, DWORD, DWORD) {}
-
-// 0x000b9260
-void CSkinnedMesh::DumpBones()
-{
-    if (!root || !mesh || !mesh->pSkinInfo)
-        return;
-    SkinMeshContainer* container = mesh;
-    DWORD count = container->pSkinInfo->GetNumBones();
-    if (g_pChat)
-        g_pChat->AddDebugMessage(g_skinBoneCountFormat, count);
-    for (DWORD i = 0; i < count; ++i)
-        if (g_pChat)
-        {
-            const char* name = container->pSkinInfo->GetBoneName(i);
-            g_pChat->AddDebugMessage(g_skinBoneNameFormat, i, name);
-        }
-}
-
-// 0x000b92e0
-void CSkinnedMesh::UpdateFrameMatrices(SkinFrame* frame, const D3DXMATRIX* parent)
-{
-    for (;;)
-    {
-        if (parent)
-            D3DXMatrixMultiply(&frame->combined, &frame->TransformationMatrix, parent);
-        else
-            memcpy(&frame->combined, &frame->TransformationMatrix, 64);
-        if (frame->pFrameSibling)
-            UpdateFrameMatrices((SkinFrame*)frame->pFrameSibling, parent);
-        SkinFrame* child = (SkinFrame*)frame->pFrameFirstChild;
-        if (!child)
-            break;
-        parent = &frame->combined;
-        frame = child;
-    }
-}
-
-// 0x000b9350
-int CSkinnedMesh::Load(const char* filename)
-{
-    CSkinHierarchyAllocator allocator;
-    if (FAILED(D3DXLoadMeshHierarchyFromXA(filename, 0x220, device, &allocator, 0, (D3DXFRAME**)&root, &controller)))
-        return 1;
-    if (controller)
-        animationCapacity = controller->GetMaxNumAnimationSets();
-    if (root)
-    {
-        SetupBonePointers(root, 0);
-        boneMatrices = new D3DXMATRIX[maximumBones];
-        memset(boneMatrices, 0, maximumBones * 64);
-        D3DXFrameCalculateBoundingSphere(root, &center, &radius);
-    }
-    return 0;
-}
-
-// 0x000b9450
-void CSkinnedMesh::UpdateSkin(DWORD)
-{
-    if (!root)
-        return;
-    UpdateFrameMatrices(root, 0);
-    SkinMeshContainer* container = mesh;
-    if (!container || !container->pSkinInfo)
-        return;
-    DWORD count = container->pSkinInfo->GetNumBones();
-    for (DWORD i = 0; i < count; ++i)
-        D3DXMatrixMultiply(boneMatrices + i, container->boneOffsets + i, container->boneFrames[i]);
-    void *source, *destination;
-    container->MeshData.pMesh->LockVertexBuffer(0x10, &source);
-    container->workingMesh->LockVertexBuffer(0, &destination);
-    container->pSkinInfo->UpdateSkinnedMesh(boneMatrices, 0, source, destination);
-    container->workingMesh->UnlockVertexBuffer();
-    container->MeshData.pMesh->UnlockVertexBuffer();
 }
 
 #if defined(MATCHING)
@@ -1019,3 +870,152 @@ int CSkinnedMesh::Render(const CMatrix* matrix)
     return 0;
 }
 #endif
+
+// 0x000b9190
+void CSkinnedMesh::DrawFrame(SkinFrame* frame)
+{
+    for (;;)
+    {
+        for (SkinMeshContainer* container = (SkinMeshContainer*)frame->pMeshContainer; container; container = (SkinMeshContainer*)container->pNextMeshContainer)
+        {
+            ID3DXMesh* draw = container->pSkinInfo ? container->workingMesh : container->MeshData.pMesh;
+            for (DWORD i = 0; i < container->NumMaterials; ++i)
+            {
+                device->SetMaterial(container->materialStorage + i);
+                device->SetTexture(0, container->textures[i]);
+                draw->DrawSubset(i);
+            }
+        }
+        if (frame->pFrameSibling)
+            DrawFrame((SkinFrame*)frame->pFrameSibling);
+        SkinFrame* child = (SkinFrame*)frame->pFrameFirstChild;
+        if (!child)
+            break;
+        frame = child;
+    }
+}
+
+// 0x000b9250
+void CSkinnedMesh::NativeNoOp3Words(DWORD, DWORD, DWORD) {}
+
+// 0x000b9260
+void CSkinnedMesh::DumpBones()
+{
+    if (!root || !mesh || !mesh->pSkinInfo)
+        return;
+    SkinMeshContainer* container = mesh;
+    DWORD count = container->pSkinInfo->GetNumBones();
+    if (g_pChat)
+        g_pChat->AddDebugMessage(g_skinBoneCountFormat, count);
+    for (DWORD i = 0; i < count; ++i)
+        if (g_pChat)
+        {
+            const char* name = container->pSkinInfo->GetBoneName(i);
+            g_pChat->AddDebugMessage(g_skinBoneNameFormat, i, name);
+        }
+}
+
+// 0x000b92e0
+void CSkinnedMesh::UpdateFrameMatrices(SkinFrame* frame, const D3DXMATRIX* parent)
+{
+    for (;;)
+    {
+        if (parent)
+            D3DXMatrixMultiply(&frame->combined, &frame->TransformationMatrix, parent);
+        else
+            memcpy(&frame->combined, &frame->TransformationMatrix, 64);
+        if (frame->pFrameSibling)
+            UpdateFrameMatrices((SkinFrame*)frame->pFrameSibling, parent);
+        SkinFrame* child = (SkinFrame*)frame->pFrameFirstChild;
+        if (!child)
+            break;
+        parent = &frame->combined;
+        frame = child;
+    }
+}
+
+// 0x000b9340
+CSkinHierarchyAllocator::CSkinHierarchyAllocator() {}
+
+// 0x000b8ad0
+HRESULT __stdcall CSkinHierarchyAllocator::CreateFrame(LPCSTR name, D3DXFRAME** out)
+{
+    SkinFrame* frame = (SkinFrame*)::operator new(sizeof(SkinFrame));
+    memset(frame, 0, sizeof(SkinFrame));
+    *out = 0;
+    if (name)
+    {
+        size_t length = strlen(name) + 1;
+        frame->Name = (char*)::operator new[](length);
+        memcpy(frame->Name, name, length);
+    }
+    else
+        frame->Name = 0;
+    frame->pFrameFirstChild = 0;
+    frame->pFrameSibling = 0;
+    frame->pMeshContainer = 0;
+    D3DXMatrixIdentity(&frame->combined);
+    D3DXMatrixIdentity(&frame->TransformationMatrix);
+    *out = frame;
+    return S_OK;
+}
+
+// 0x000b9350
+int CSkinnedMesh::Load(const char* filename)
+{
+    CSkinHierarchyAllocator allocator;
+    if (FAILED(D3DXLoadMeshHierarchyFromXA(filename, 0x220, device, &allocator, 0, (D3DXFRAME**)&root, &controller)))
+        return 1;
+    if (controller)
+        animationCapacity = controller->GetMaxNumAnimationSets();
+    if (root)
+    {
+        SetupBonePointers(root, 0);
+        boneMatrices = new D3DXMATRIX[maximumBones];
+        memset(boneMatrices, 0, maximumBones * 64);
+        D3DXFrameCalculateBoundingSphere(root, &center, &radius);
+    }
+    return 0;
+}
+
+// 0x000b9450
+void CSkinnedMesh::UpdateSkin(DWORD)
+{
+    if (!root)
+        return;
+    UpdateFrameMatrices(root, 0);
+    SkinMeshContainer* container = mesh;
+    if (!container || !container->pSkinInfo)
+        return;
+    DWORD count = container->pSkinInfo->GetNumBones();
+    for (DWORD i = 0; i < count; ++i)
+        D3DXMatrixMultiply(boneMatrices + i, container->boneOffsets + i, container->boneFrames[i]);
+    void *source, *destination;
+    container->MeshData.pMesh->LockVertexBuffer(0x10, &source);
+    container->workingMesh->LockVertexBuffer(0, &destination);
+    container->pSkinInfo->UpdateSkinnedMesh(boneMatrices, 0, source, destination);
+    container->workingMesh->UnlockVertexBuffer();
+    container->MeshData.pMesh->UnlockVertexBuffer();
+}
+
+// 0x000b9510
+CSkinnedMesh::~CSkinnedMesh()
+{
+    if (controller)
+    {
+        controller->Release();
+        controller = 0;
+    }
+    if (root)
+    {
+        CSkinHierarchyAllocator allocator;
+        D3DXFrameDestroy(root, &allocator);
+        root = 0;
+    }
+    if (boneMatrices)
+    {
+        ::operator delete[](boneMatrices);
+        boneMatrices = 0;
+    }
+    device = 0;
+}

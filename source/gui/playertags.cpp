@@ -68,27 +68,6 @@ __declspec(align(4)) BYTE g_legacyPlayerTagStorage[448] = {
     0x0d, 0x0d, 0x0d, 0x0d, 0x08, 0x08, 0x08, 0x08, 0x10, 0x10, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0f, 0x0f, 0x0f, 0x0f, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d,
     0x0d, 0x0d, 0x14, 0x0b, 0x0d, 0x0d, 0x0d, 0x0d, 0x06, 0x06, 0x06, 0x06, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x11, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0c, 0x0d, 0x0c};
 
-// 0x0006d090
-void CPlayerTags::OnLostDevice()
-{
-    if (state)
-    {
-        state->Release();
-        state = 0;
-    }
-    if (sprite)
-        sprite->OnLostDevice();
-}
-
-// 0x0006d0c0
-void CPlayerTags::OnResetDevice()
-{
-    if (sprite)
-        sprite->OnResetDevice();
-    if (!state)
-        device->CreateStateBlock(D3DSBT_ALL, &state);
-}
-
 // 0x0006c730
 CPlayerTags::CPlayerTags(IDirect3DDevice9* value)
 {
@@ -134,27 +113,272 @@ void CPlayerTags::EndLabel()
         sprite->End();
 }
 
-// 0x0006d0f0
-void CPlayerTags::BeginHealthBar()
+#if defined(MATCHING)
+extern "C" __int64 __cdecl _ftol2();
+#ifndef STUB_real_3e4ccccd
+#define STUB_real_3e4ccccd
+static const DWORD real_3e4ccccd = 0x3e4ccccd;
+#endif
+// 0x0006c7e0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
 {
-    if (!state)
-        OnResetDevice();
-    if (state)
-        state->Capture();
-    if (sprite)
-        sprite->Begin(1);
-    device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-    device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-    device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-    device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
-    device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
-    device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-    device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-    device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
-    device->SetVertexShader(0);
-    device->SetPixelShader(0);
-    device->SetRenderState(D3DRS_ZENABLE, FALSE);
+    // clang-format off
+    __asm {
+        sub esp, 0x9c
+        mov eax, dword ptr [esp + 0xa0]
+        fld dword ptr [esp + 0xac]
+        mov edx, dword ptr [eax]
+        fmul dword ptr [g_playerTagDistanceHeight]
+        mov dword ptr [esp + 0x20], edx
+        mov edx, dword ptr [eax + 4]
+        mov eax, dword ptr [eax + 8]
+        push ebx
+        mov dword ptr [esp + 0x2c], eax
+        mov eax, dword ptr [ecx]
+        push ebp
+        fadd dword ptr [esp + 0x30]
+        push esi
+        mov dword ptr [esp + 0x30], edx
+        fadd dword ptr [real_3e4ccccd]
+        push edi
+        lea edx, [esp + 0x94]
+        push edx
+        fstp dword ptr [esp + 0x3c]
+        mov dword ptr [esp + 0x40], ecx
+        mov ecx, dword ptr [eax]
+        push eax
+        call dword ptr [ecx + 0xc0]
+        lea eax, [esp + 0x54]
+        push eax
+        push offset g_deviceViewMatrix
+        push offset g_deviceProjectionMatrix
+        lea ecx, [esp + 0xa0]
+        push ecx
+        lea edx, [esp + 0x40]
+        push edx
+        lea eax, [esp + 0x5c]
+        push eax
+        mov dword ptr [esp + 0xa4], 0
+        mov dword ptr [esp + 0xa0], 0
+        mov dword ptr [esp + 0x9c], 0
+        mov dword ptr [esp + 0x98], 0
+        mov dword ptr [esp + 0x90], 0
+        mov dword ptr [esp + 0x8c], 0
+        mov dword ptr [esp + 0x88], 0
+        mov dword ptr [esp + 0x84], 0
+        mov dword ptr [esp + 0x7c], 0
+        mov dword ptr [esp + 0x78], 0
+        mov dword ptr [esp + 0x74], 0
+        mov dword ptr [esp + 0x70], 0
+        mov dword ptr [esp + 0xa8], 0x3f800000
+        mov dword ptr [esp + 0x94], 0x3f800000
+        mov dword ptr [esp + 0x80], 0x3f800000
+        mov dword ptr [esp + 0x6c], 0x3f800000
+        call D3DXVec3Project
+        fld dword ptr [esp + 0x50]
+        fcomp dword ptr [g_quaternionMatrixOne]
+        fnstsw ax
+        test ah, 0x41
+        je L6cac6
+        fld dword ptr [esp + 0x48]
+        call _ftol2
+        fld dword ptr [esp + 0x4c]
+        mov esi, eax
+        mov edi, eax
+        mov dword ptr [esp + 0x10], edi
+        call _ftol2
+        mov ecx, dword ptr [esp + 0xb4]
+        push 0
+        push ecx
+        mov ecx, dword ptr [g_deviceFonts]
+        lea edx, [esp + 0x48]
+        mov ebp, eax
+        push edx
+        mov dword ptr [esp + 0x20], ebp
+        mov dword ptr [esp + 0x24], esi
+        mov dword ptr [esp + 0x28], eax
+        mov ebx, eax
+        call CFonts::GetLittleTextScreenSize
+        mov eax, dword ptr [esp + 0x40]
+        mov ecx, dword ptr [esp + 0xb8]
+        cdq
+        sub eax, edx
+        mov edx, dword ptr [esp + 0x44]
+        push 1
+        push ecx
+        mov ecx, dword ptr [esp + 0x44]
+        sar eax, 1
+        sub edi, eax
+        add esi, eax
+        push 0x100
+        sub esp, 0x10
+        mov eax, 0x11
+        sub eax, edx
+        mov edx, esp
+        mov dword ptr [edx], edi
+        add ebp, eax
+        mov eax, dword ptr [esp + 0xd0]
+        mov dword ptr [edx + 4], ebp
+        mov dword ptr [edx + 8], esi
+        mov dword ptr [edx + 0xc], ebx
+        mov edx, dword ptr [ecx + 8]
+        mov ecx, dword ptr [g_deviceFonts]
+        push eax
+        push edx
+        call CFonts::DrawLittleText
+        mov al, byte ptr [esp + 0xc0]
+        test al, al
+        je L6cac6
+        mov ecx, dword ptr [g_deviceDeathWindow]
+        xor ebx, ebx
+        cmp ecx, ebx
+        je L6cac6
+        cmp dword ptr [ecx + 0x14b], ebx
+        jne L6c9dd
+        call CDeathWindow::CreateAuxiliaryFonts
+        mov ecx, dword ptr [g_deviceDeathWindow]
+    L6c9dd:
+        mov edi, dword ptr [ecx + 0x14f]
+        cmp edi, ebx
+        mov esi, dword ptr [ecx + 0x153]
+        je L6cac6
+        cmp esi, ebx
+        je L6cac6
+        mov eax, dword ptr [esi]
+        push ebx
+        push 0x505
+        lea ecx, [esp + 0x28]
+        push ecx
+        push 1
+        push offset g_playerTagStatusBack
+        push ebx
+        push esi
+        mov dword ptr [esp + 0x3c], ebx
+        mov dword ptr [esp + 0x40], ebx
+        mov dword ptr [esp + 0x44], ebx
+        mov dword ptr [esp + 0x48], ebx
+        call dword ptr [eax + 0x38]
+        mov ecx, dword ptr [esp + 0x24]
+        mov eax, dword ptr [esp + 0x2c]
+        sub eax, ecx
+        mov ecx, dword ptr [esp + 0x20]
+        cdq
+        sub eax, edx
+        mov edx, dword ptr [esp + 0x14]
+        sar eax, 1
+        lea eax, [edx + eax + 0x11]
+        mov dword ptr [esp + 0x14], eax
+        add eax, 2
+        mov dword ptr [esp + 0x1c], eax
+        mov eax, dword ptr [esp + 0x28]
+        sub eax, ecx
+        cdq
+        sub eax, edx
+        sar eax, 1
+        mov ecx, 0xffffffea
+        sub ecx, eax
+        mov eax, dword ptr [esp + 0x10]
+        add eax, ecx
+        mov dword ptr [esp + 0x10], eax
+        inc eax
+        mov dword ptr [esp + 0x18], eax
+        mov eax, dword ptr [esp + 0xc4]
+        mov ebp, 2
+        cmp eax, ebp
+        jne L6cac6
+        mov edx, dword ptr [esi]
+        push 0xff000000
+        push 0x105
+        lea eax, [esp + 0x18]
+        push eax
+        push 1
+        push offset g_playerTagStatusBack
+        push ebx
+        push esi
+        call dword ptr [edx + 0x38]
+        mov eax, dword ptr [esp + 0x14]
+        push 0xffe3e1e3
+        push 0x105
+        lea edx, [esp + 0x18]
+        push edx
+        sub eax, ebp
+        mov ebp, dword ptr [esp + 0x1c]
+        push 1
+        push offset g_playerTagStatusFront
+        dec ebp
+        push ebx
+        mov dword ptr [esp + 0x2c], eax
+        mov dword ptr [esp + 0x28], ebp
+        mov ecx, dword ptr [edi]
+        push edi
+        call dword ptr [ecx + 0x38]
+    L6cac6:
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        add esp, 0x9c
+        ret 0x18
+    }
+    // clang-format on
 }
+#else
+// 0x0006c7e0
+void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
+{
+    CVector point = *position;
+    point.z = (distance * g_playerTagDistanceHeight + point.z) + g_chatBubbleHeightLift;
+    D3DVIEWPORT9 viewport;
+    device->GetViewport(&viewport);
+    D3DXMATRIX identity;
+    D3DXMatrixIdentity(&identity);
+    D3DXVECTOR3 projected;
+    D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&g_deviceProjectionMatrix, (D3DXMATRIX*)&g_deviceViewMatrix, &identity);
+    if (projected.z > g_quaternionMatrixOne)
+        return;
+    int x = (int)projected.x;
+    int y = (int)projected.y;
+    RECT badge;
+    badge.left = x;
+    badge.top = y;
+    badge.right = x;
+    badge.bottom = y;
+    RECT rect = badge;
+    SIZE size = g_deviceFonts->GetLittleTextScreenSize(text, 0);
+    rect.left -= size.cx / 2;
+    rect.top += 17 - size.cy;
+    rect.right += size.cx / 2;
+    g_deviceFonts->DrawLittleText(sprite, text, rect, 0x100, color, TRUE);
+    if (!drawStatus)
+        return;
+    CDeathWindow* window = (CDeathWindow*)g_deviceDeathWindow;
+    if (!window)
+        return;
+    if (!*(DWORD*)(window->nativeState + 0x14b))
+    {
+        window->CreateAuxiliaryFonts();
+        window = (CDeathWindow*)g_deviceDeathWindow;
+    }
+    ID3DXFont* front = *(ID3DXFont**)(window->nativeState + 0x14f);
+    ID3DXFont* back = *(ID3DXFont**)(window->nativeState + 0x153);
+    if (!front || !back)
+        return;
+    RECT bounds = {0, 0, 0, 0};
+    back->DrawTextA(0, g_playerTagStatusBack, 1, &bounds, 0x505, 0);
+    badge.top += (bounds.bottom - bounds.top) / 2 + 17;
+    badge.bottom = badge.top + 2;
+    badge.left += -22 - (bounds.right - bounds.left) / 2;
+    badge.right = badge.left + 1;
+    if (status == 2)
+    {
+        back->DrawTextA(0, g_playerTagStatusBack, 1, &badge, 0x105, 0xff000000);
+        badge.top -= 2;
+        badge.left -= 1;
+        front->DrawTextA(0, g_playerTagStatusFront, 1, &badge, 0x105, 0xffe3e1e3);
+    }
+}
+#endif
 
 #if defined(MATCHING)
 extern "C" __int64 __cdecl _ftol2();
@@ -580,272 +804,48 @@ void CPlayerTags::DrawHealthBar(const CVector* position, float health, float arm
 }
 #endif
 
-#if defined(MATCHING)
-extern "C" __int64 __cdecl _ftol2();
-#ifndef STUB_real_3e4ccccd
-#define STUB_real_3e4ccccd
-static const DWORD real_3e4ccccd = 0x3e4ccccd;
-#endif
-// 0x0006c7e0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
+// 0x0006d090
+void CPlayerTags::OnLostDevice()
 {
-    // clang-format off
-    __asm {
-        sub esp, 0x9c
-        mov eax, dword ptr [esp + 0xa0]
-        fld dword ptr [esp + 0xac]
-        mov edx, dword ptr [eax]
-        fmul dword ptr [g_playerTagDistanceHeight]
-        mov dword ptr [esp + 0x20], edx
-        mov edx, dword ptr [eax + 4]
-        mov eax, dword ptr [eax + 8]
-        push ebx
-        mov dword ptr [esp + 0x2c], eax
-        mov eax, dword ptr [ecx]
-        push ebp
-        fadd dword ptr [esp + 0x30]
-        push esi
-        mov dword ptr [esp + 0x30], edx
-        fadd dword ptr [real_3e4ccccd]
-        push edi
-        lea edx, [esp + 0x94]
-        push edx
-        fstp dword ptr [esp + 0x3c]
-        mov dword ptr [esp + 0x40], ecx
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0xc0]
-        lea eax, [esp + 0x54]
-        push eax
-        push offset g_deviceViewMatrix
-        push offset g_deviceProjectionMatrix
-        lea ecx, [esp + 0xa0]
-        push ecx
-        lea edx, [esp + 0x40]
-        push edx
-        lea eax, [esp + 0x5c]
-        push eax
-        mov dword ptr [esp + 0xa4], 0
-        mov dword ptr [esp + 0xa0], 0
-        mov dword ptr [esp + 0x9c], 0
-        mov dword ptr [esp + 0x98], 0
-        mov dword ptr [esp + 0x90], 0
-        mov dword ptr [esp + 0x8c], 0
-        mov dword ptr [esp + 0x88], 0
-        mov dword ptr [esp + 0x84], 0
-        mov dword ptr [esp + 0x7c], 0
-        mov dword ptr [esp + 0x78], 0
-        mov dword ptr [esp + 0x74], 0
-        mov dword ptr [esp + 0x70], 0
-        mov dword ptr [esp + 0xa8], 0x3f800000
-        mov dword ptr [esp + 0x94], 0x3f800000
-        mov dword ptr [esp + 0x80], 0x3f800000
-        mov dword ptr [esp + 0x6c], 0x3f800000
-        call D3DXVec3Project
-        fld dword ptr [esp + 0x50]
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L6cac6
-        fld dword ptr [esp + 0x48]
-        call _ftol2
-        fld dword ptr [esp + 0x4c]
-        mov esi, eax
-        mov edi, eax
-        mov dword ptr [esp + 0x10], edi
-        call _ftol2
-        mov ecx, dword ptr [esp + 0xb4]
-        push 0
-        push ecx
-        mov ecx, dword ptr [g_deviceFonts]
-        lea edx, [esp + 0x48]
-        mov ebp, eax
-        push edx
-        mov dword ptr [esp + 0x20], ebp
-        mov dword ptr [esp + 0x24], esi
-        mov dword ptr [esp + 0x28], eax
-        mov ebx, eax
-        call CFonts::GetLittleTextScreenSize
-        mov eax, dword ptr [esp + 0x40]
-        mov ecx, dword ptr [esp + 0xb8]
-        cdq
-        sub eax, edx
-        mov edx, dword ptr [esp + 0x44]
-        push 1
-        push ecx
-        mov ecx, dword ptr [esp + 0x44]
-        sar eax, 1
-        sub edi, eax
-        add esi, eax
-        push 0x100
-        sub esp, 0x10
-        mov eax, 0x11
-        sub eax, edx
-        mov edx, esp
-        mov dword ptr [edx], edi
-        add ebp, eax
-        mov eax, dword ptr [esp + 0xd0]
-        mov dword ptr [edx + 4], ebp
-        mov dword ptr [edx + 8], esi
-        mov dword ptr [edx + 0xc], ebx
-        mov edx, dword ptr [ecx + 8]
-        mov ecx, dword ptr [g_deviceFonts]
-        push eax
-        push edx
-        call CFonts::DrawLittleText
-        mov al, byte ptr [esp + 0xc0]
-        test al, al
-        je L6cac6
-        mov ecx, dword ptr [g_deviceDeathWindow]
-        xor ebx, ebx
-        cmp ecx, ebx
-        je L6cac6
-        cmp dword ptr [ecx + 0x14b], ebx
-        jne L6c9dd
-        call CDeathWindow::CreateAuxiliaryFonts
-        mov ecx, dword ptr [g_deviceDeathWindow]
-    L6c9dd:
-        mov edi, dword ptr [ecx + 0x14f]
-        cmp edi, ebx
-        mov esi, dword ptr [ecx + 0x153]
-        je L6cac6
-        cmp esi, ebx
-        je L6cac6
-        mov eax, dword ptr [esi]
-        push ebx
-        push 0x505
-        lea ecx, [esp + 0x28]
-        push ecx
-        push 1
-        push offset g_playerTagStatusBack
-        push ebx
-        push esi
-        mov dword ptr [esp + 0x3c], ebx
-        mov dword ptr [esp + 0x40], ebx
-        mov dword ptr [esp + 0x44], ebx
-        mov dword ptr [esp + 0x48], ebx
-        call dword ptr [eax + 0x38]
-        mov ecx, dword ptr [esp + 0x24]
-        mov eax, dword ptr [esp + 0x2c]
-        sub eax, ecx
-        mov ecx, dword ptr [esp + 0x20]
-        cdq
-        sub eax, edx
-        mov edx, dword ptr [esp + 0x14]
-        sar eax, 1
-        lea eax, [edx + eax + 0x11]
-        mov dword ptr [esp + 0x14], eax
-        add eax, 2
-        mov dword ptr [esp + 0x1c], eax
-        mov eax, dword ptr [esp + 0x28]
-        sub eax, ecx
-        cdq
-        sub eax, edx
-        sar eax, 1
-        mov ecx, 0xffffffea
-        sub ecx, eax
-        mov eax, dword ptr [esp + 0x10]
-        add eax, ecx
-        mov dword ptr [esp + 0x10], eax
-        inc eax
-        mov dword ptr [esp + 0x18], eax
-        mov eax, dword ptr [esp + 0xc4]
-        mov ebp, 2
-        cmp eax, ebp
-        jne L6cac6
-        mov edx, dword ptr [esi]
-        push 0xff000000
-        push 0x105
-        lea eax, [esp + 0x18]
-        push eax
-        push 1
-        push offset g_playerTagStatusBack
-        push ebx
-        push esi
-        call dword ptr [edx + 0x38]
-        mov eax, dword ptr [esp + 0x14]
-        push 0xffe3e1e3
-        push 0x105
-        lea edx, [esp + 0x18]
-        push edx
-        sub eax, ebp
-        mov ebp, dword ptr [esp + 0x1c]
-        push 1
-        push offset g_playerTagStatusFront
-        dec ebp
-        push ebx
-        mov dword ptr [esp + 0x2c], eax
-        mov dword ptr [esp + 0x28], ebp
-        mov ecx, dword ptr [edi]
-        push edi
-        call dword ptr [ecx + 0x38]
-    L6cac6:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0x9c
-        ret 0x18
+    if (state)
+    {
+        state->Release();
+        state = 0;
     }
-    // clang-format on
+    if (sprite)
+        sprite->OnLostDevice();
 }
-#else
-// 0x0006c7e0
-void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
+
+// 0x0006d0c0
+void CPlayerTags::OnResetDevice()
 {
-    CVector point = *position;
-    point.z = (distance * g_playerTagDistanceHeight + point.z) + g_chatBubbleHeightLift;
-    D3DVIEWPORT9 viewport;
-    device->GetViewport(&viewport);
-    D3DXMATRIX identity;
-    D3DXMatrixIdentity(&identity);
-    D3DXVECTOR3 projected;
-    D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&g_deviceProjectionMatrix, (D3DXMATRIX*)&g_deviceViewMatrix, &identity);
-    if (projected.z > g_quaternionMatrixOne)
-        return;
-    int x = (int)projected.x;
-    int y = (int)projected.y;
-    RECT badge;
-    badge.left = x;
-    badge.top = y;
-    badge.right = x;
-    badge.bottom = y;
-    RECT rect = badge;
-    SIZE size = g_deviceFonts->GetLittleTextScreenSize(text, 0);
-    rect.left -= size.cx / 2;
-    rect.top += 17 - size.cy;
-    rect.right += size.cx / 2;
-    g_deviceFonts->DrawLittleText(sprite, text, rect, 0x100, color, TRUE);
-    if (!drawStatus)
-        return;
-    CDeathWindow* window = (CDeathWindow*)g_deviceDeathWindow;
-    if (!window)
-        return;
-    if (!*(DWORD*)(window->nativeState + 0x14b))
-    {
-        window->CreateAuxiliaryFonts();
-        window = (CDeathWindow*)g_deviceDeathWindow;
-    }
-    ID3DXFont* front = *(ID3DXFont**)(window->nativeState + 0x14f);
-    ID3DXFont* back = *(ID3DXFont**)(window->nativeState + 0x153);
-    if (!front || !back)
-        return;
-    RECT bounds = {0, 0, 0, 0};
-    back->DrawTextA(0, g_playerTagStatusBack, 1, &bounds, 0x505, 0);
-    badge.top += (bounds.bottom - bounds.top) / 2 + 17;
-    badge.bottom = badge.top + 2;
-    badge.left += -22 - (bounds.right - bounds.left) / 2;
-    badge.right = badge.left + 1;
-    if (status == 2)
-    {
-        back->DrawTextA(0, g_playerTagStatusBack, 1, &badge, 0x105, 0xff000000);
-        badge.top -= 2;
-        badge.left -= 1;
-        front->DrawTextA(0, g_playerTagStatusFront, 1, &badge, 0x105, 0xffe3e1e3);
-    }
+    if (sprite)
+        sprite->OnResetDevice();
+    if (!state)
+        device->CreateStateBlock(D3DSBT_ALL, &state);
 }
-#endif
+
+// 0x0006d0f0
+void CPlayerTags::BeginHealthBar()
+{
+    if (!state)
+        OnResetDevice();
+    if (state)
+        state->Capture();
+    if (sprite)
+        sprite->Begin(1);
+    device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+    device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    device->SetRenderState(D3DRS_ALPHATESTENABLE, FALSE);
+    device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG2);
+    device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+    device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+    device->SetVertexShader(0);
+    device->SetPixelShader(0);
+    device->SetRenderState(D3DRS_ZENABLE, FALSE);
+}
 
 struct LegacyHealthBarVertex
 {
@@ -891,96 +891,6 @@ CLegacyPlayerTags::~CLegacyPlayerTags()
         m_pOldStates->Release();
     if (m_pNewStates)
         m_pNewStates->Release();
-}
-
-// 0x0006df10
-void CLegacyPlayerTags::Begin()
-{
-    if ((!m_pOldStates) || (!m_pNewStates))
-    {
-        RestoreDeviceObjects();
-        if ((!m_pOldStates) || (!m_pNewStates))
-            return;
-    }
-    m_pOldStates->Capture();
-    m_pNewStates->Apply();
-}
-
-// 0x0006df50
-void CLegacyPlayerTags::End()
-{
-    if (!m_pOldStates)
-    {
-        RestoreDeviceObjects();
-        if (!m_pOldStates)
-            return;
-    }
-    m_pOldStates->Apply();
-}
-
-// 0x0006df80
-void CLegacyPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD dwColor, float fHealth)
-{
-    if ((!m_pVB) || (!m_pTexture))
-    {
-        RestoreDeviceObjects();
-        if ((!m_pVB) || (!m_pTexture))
-            return;
-    }
-
-    // Set the world transform.
-    m_pDevice->SetTransform(D3DTS_WORLD, pWorldTransform);
-
-    // --- begin: NameTag drawing... ---
-    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-    m_pDevice->SetRenderState(D3DRS_TEXTUREFACTOR, dwColor);
-    m_pDevice->SetStreamSource(0, m_pVB, 0, sizeof(NameTextVertex_s));
-    m_pDevice->SetTexture(0, m_pTexture);
-    m_pDevice->SetFVF((D3DFVF_XYZ | D3DFVF_TEX1));
-
-    int len = (int)strlen(pNameText);
-    if (len > 80)
-        len = 80;
-
-    NameTextVertex_s* vert_ptr = 0;
-    m_pVB->Lock(0, 0, (void**)&vert_ptr, D3DLOCK_DISCARD);
-
-    float fX = 0.0f;
-    for (int i = 0; i < len; i++)
-    {
-        fX += (float)g_legacyPlayerTagStorage[192 + (int)(signed char)pNameText[i]] * m_fScale;
-    }
-    fX = -(fX / 2);
-
-    for (int i = 0; i < len; i++)
-    {
-        InitQuad(pNameText[i], fX, 0.05f, vert_ptr);
-        fX += (float)g_legacyPlayerTagStorage[192 + (int)(signed char)pNameText[i]] * m_fScale;
-        vert_ptr += 6;
-    }
-
-    m_pVB->Unlock();
-
-    m_pDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, len * 2);
-    // --- end: NameTag drawing ---
-
-    // --- begin: HealthBar drawing... ---
-    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
-    m_pDevice->SetRenderState(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
-    m_pDevice->SetTexture(0, NULL);
-    m_pDevice->SetFVF((D3DFVF_XYZ | D3DFVF_DIFFUSE));
-
-    if (fHealth > 100.0f)
-        fHealth = 100.0f;
-    if (fHealth < 0.0f)
-        fHealth = 0.0f;
-
-    HealthBarBGVertices[0].x = HealthBarBGVertices[1].x = (0.0058f * fHealth) - 0.29f;
-
-    m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, HealthBarBDRVertices, sizeof(HealthBarVertices_s));
-    m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, HealthBarBGVertices, sizeof(HealthBarVertices_s));
-    m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, HealthBarVertices, sizeof(HealthBarVertices_s));
-    // --- end: HealthBar drawing ---
 }
 
 // 0x0006d950
@@ -1107,6 +1017,96 @@ void CLegacyPlayerTags::RestoreDeviceObjects()
         m_pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
         m_pDevice->EndStateBlock(&m_pNewStates);
     }
+}
+
+// 0x0006df10
+void CLegacyPlayerTags::Begin()
+{
+    if ((!m_pOldStates) || (!m_pNewStates))
+    {
+        RestoreDeviceObjects();
+        if ((!m_pOldStates) || (!m_pNewStates))
+            return;
+    }
+    m_pOldStates->Capture();
+    m_pNewStates->Apply();
+}
+
+// 0x0006df50
+void CLegacyPlayerTags::End()
+{
+    if (!m_pOldStates)
+    {
+        RestoreDeviceObjects();
+        if (!m_pOldStates)
+            return;
+    }
+    m_pOldStates->Apply();
+}
+
+// 0x0006df80
+void CLegacyPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD dwColor, float fHealth)
+{
+    if ((!m_pVB) || (!m_pTexture))
+    {
+        RestoreDeviceObjects();
+        if ((!m_pVB) || (!m_pTexture))
+            return;
+    }
+
+    // Set the world transform.
+    m_pDevice->SetTransform(D3DTS_WORLD, pWorldTransform);
+
+    // --- begin: NameTag drawing... ---
+    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+    m_pDevice->SetRenderState(D3DRS_TEXTUREFACTOR, dwColor);
+    m_pDevice->SetStreamSource(0, m_pVB, 0, sizeof(NameTextVertex_s));
+    m_pDevice->SetTexture(0, m_pTexture);
+    m_pDevice->SetFVF((D3DFVF_XYZ | D3DFVF_TEX1));
+
+    int len = (int)strlen(pNameText);
+    if (len > 80)
+        len = 80;
+
+    NameTextVertex_s* vert_ptr = 0;
+    m_pVB->Lock(0, 0, (void**)&vert_ptr, D3DLOCK_DISCARD);
+
+    float fX = 0.0f;
+    for (int i = 0; i < len; i++)
+    {
+        fX += (float)g_legacyPlayerTagStorage[192 + (int)(signed char)pNameText[i]] * m_fScale;
+    }
+    fX = -(fX / 2);
+
+    for (int i = 0; i < len; i++)
+    {
+        InitQuad(pNameText[i], fX, 0.05f, vert_ptr);
+        fX += (float)g_legacyPlayerTagStorage[192 + (int)(signed char)pNameText[i]] * m_fScale;
+        vert_ptr += 6;
+    }
+
+    m_pVB->Unlock();
+
+    m_pDevice->DrawPrimitive(D3DPT_TRIANGLELIST, 0, len * 2);
+    // --- end: NameTag drawing ---
+
+    // --- begin: HealthBar drawing... ---
+    m_pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+    m_pDevice->SetRenderState(D3DRS_TEXTUREFACTOR, 0xFFFFFFFF);
+    m_pDevice->SetTexture(0, NULL);
+    m_pDevice->SetFVF((D3DFVF_XYZ | D3DFVF_DIFFUSE));
+
+    if (fHealth > 100.0f)
+        fHealth = 100.0f;
+    if (fHealth < 0.0f)
+        fHealth = 0.0f;
+
+    HealthBarBGVertices[0].x = HealthBarBGVertices[1].x = (0.0058f * fHealth) - 0.29f;
+
+    m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, HealthBarBDRVertices, sizeof(HealthBarVertices_s));
+    m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, HealthBarBGVertices, sizeof(HealthBarVertices_s));
+    m_pDevice->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, HealthBarVertices, sizeof(HealthBarVertices_s));
+    // --- end: HealthBar drawing ---
 }
 
 #undef HealthBarBDRVertices

@@ -93,73 +93,6 @@ BOOL CAudioStream::Reset()
     return FALSE;
 }
 
-// 0x00066500
-void CAudioStream::ControlGameRadio()
-{
-    if (initialized && g_audioStreamRadioActive)
-    {
-        g_pGame->m_pAudio->StartRadio(-1);
-        g_pGame->m_pAudio->StopRadio();
-    }
-}
-
-// 0x00066530
-void CAudioStream::DrawInfo()
-{
-    if (!initialized || !g_audioStreamRadioActive)
-        return;
-    char text[257];
-    memset(text, 0, sizeof(text));
-    if (!strlen(g_audioStreamTitle) || !strlen(g_audioStreamStation))
-        return;
-    _snprintf(text, 256, g_audioStreamInfoFormat, g_audioStreamTitle, g_audioStreamStation);
-    // GTA SA virtual addresses: screen height0x00c17048, width0x00c17044.
-    DWORD height = *(DWORD*)0xc17048, width = (DWORD)(*(int*)0x00c17044);
-    RECT rect;
-    rect.left = 15;
-    rect.top = (LONG)(height - 20);
-    rect.bottom = (LONG)((DWORD)rect.top + 30);
-    rect.right = (LONG)width;
-    g_deviceFonts->DrawLittleText(0, text, rect, 0x100, 0x99ffffff, FALSE);
-}
-
-// 0x00066610
-void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
-{
-    // clang-format off
-    __asm {
-        mov eax,input
-        fld dword ptr [eax]
-        mov ecx,output
-        fchs
-        fstp dword ptr [ecx]
-        mov edx,dword ptr [eax+8]
-        mov dword ptr [ecx+4],edx
-        mov eax,dword ptr [eax+4]
-        mov dword ptr [ecx+8],eax
-    }
-    // clang-format on
-}
-
-// 0x00066630
-void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
-{
-    // clang-format off
-    __asm {
-        mov eax,input
-        mov edx,dword ptr [eax]
-        mov ecx,output
-        mov dword ptr [ecx],edx
-        fld dword ptr [eax+8]
-        fchs
-        fstp dword ptr [ecx+4]
-        fld dword ptr [eax+4]
-        fchs
-        fstp dword ptr [ecx+8]
-    }
-    // clang-format on
-}
-
 #if defined(MATCHING)
 // 0x00065fe0
 // asm stub: compiler output of the c version below does not match yet
@@ -395,36 +328,6 @@ void CALLBACK CAudioStream::MetadataSync(DWORD, DWORD, DWORD, void*)
     ReadMetadata();
 }
 
-// 0x000663e0
-BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius, bool spatial)
-{
-    if (!initialized)
-        return FALSE;
-    Stop(true);
-    if (g_audioStreamHandle)
-    {
-        BASS_ChannelStop(g_audioStreamHandle);
-        g_audioStreamHandle = 0;
-    }
-    if (g_pGame->m_pAudio->GetRadioVolume() <= g_objectScaleLowerBound)
-        return FALSE;
-    memset(g_audioStreamUrl, 0, 257);
-    strncpy(g_audioStreamUrl, url, 256);
-    memset(g_audioStreamTitle, 0, 257);
-    memset(g_audioStreamStation, 0, 257);
-    memset(g_audioStreamStationUrl, 0, 257);
-    memcpy(&g_audioStreamPosition.x, &x, 4);
-    memcpy(&g_audioStreamPosition.y, &y, 4);
-    memcpy(&g_audioStreamPosition.z, &z, 4);
-    memcpy(&g_audioStreamRadius, &radius, 4);
-    g_audioStreamSpatial = spatial;
-    if (!g_pConfig->GetIntValue(g_audioStreamMessageOffKey))
-        g_pChat->AddInfoMessage(g_audioStreamMessageFormat, g_audioStreamUrl);
-    g_audioStreamStopRequested = 0;
-    _beginthread(Worker, 0, 0);
-    return TRUE;
-}
-
 // 0x00066180
 void __cdecl CAudioStream::Worker(void*)
 {
@@ -489,6 +392,103 @@ void __cdecl CAudioStream::Worker(void*)
     BASS_ChannelStop(g_audioStreamHandle);
     g_audioStreamHandle = 0;
     g_audioStreamRadioActive = 0;
+}
+
+// 0x000663e0
+BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius, bool spatial)
+{
+    if (!initialized)
+        return FALSE;
+    Stop(true);
+    if (g_audioStreamHandle)
+    {
+        BASS_ChannelStop(g_audioStreamHandle);
+        g_audioStreamHandle = 0;
+    }
+    if (g_pGame->m_pAudio->GetRadioVolume() <= g_objectScaleLowerBound)
+        return FALSE;
+    memset(g_audioStreamUrl, 0, 257);
+    strncpy(g_audioStreamUrl, url, 256);
+    memset(g_audioStreamTitle, 0, 257);
+    memset(g_audioStreamStation, 0, 257);
+    memset(g_audioStreamStationUrl, 0, 257);
+    memcpy(&g_audioStreamPosition.x, &x, 4);
+    memcpy(&g_audioStreamPosition.y, &y, 4);
+    memcpy(&g_audioStreamPosition.z, &z, 4);
+    memcpy(&g_audioStreamRadius, &radius, 4);
+    g_audioStreamSpatial = spatial;
+    if (!g_pConfig->GetIntValue(g_audioStreamMessageOffKey))
+        g_pChat->AddInfoMessage(g_audioStreamMessageFormat, g_audioStreamUrl);
+    g_audioStreamStopRequested = 0;
+    _beginthread(Worker, 0, 0);
+    return TRUE;
+}
+
+// 0x00066500
+void CAudioStream::ControlGameRadio()
+{
+    if (initialized && g_audioStreamRadioActive)
+    {
+        g_pGame->m_pAudio->StartRadio(-1);
+        g_pGame->m_pAudio->StopRadio();
+    }
+}
+
+// 0x00066530
+void CAudioStream::DrawInfo()
+{
+    if (!initialized || !g_audioStreamRadioActive)
+        return;
+    char text[257];
+    memset(text, 0, sizeof(text));
+    if (!strlen(g_audioStreamTitle) || !strlen(g_audioStreamStation))
+        return;
+    _snprintf(text, 256, g_audioStreamInfoFormat, g_audioStreamTitle, g_audioStreamStation);
+    // GTA SA virtual addresses: screen height0x00c17048, width0x00c17044.
+    DWORD height = *(DWORD*)0xc17048, width = (DWORD)(*(int*)0x00c17044);
+    RECT rect;
+    rect.left = 15;
+    rect.top = (LONG)(height - 20);
+    rect.bottom = (LONG)((DWORD)rect.top + 30);
+    rect.right = (LONG)width;
+    g_deviceFonts->DrawLittleText(0, text, rect, 0x100, 0x99ffffff, FALSE);
+}
+
+// 0x00066610
+void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
+{
+    // clang-format off
+    __asm {
+        mov eax,input
+        fld dword ptr [eax]
+        mov ecx,output
+        fchs
+        fstp dword ptr [ecx]
+        mov edx,dword ptr [eax+8]
+        mov dword ptr [ecx+4],edx
+        mov eax,dword ptr [eax+4]
+        mov dword ptr [ecx+8],eax
+    }
+    // clang-format on
+}
+
+// 0x00066630
+void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
+{
+    // clang-format off
+    __asm {
+        mov eax,input
+        mov edx,dword ptr [eax]
+        mov ecx,output
+        mov dword ptr [ecx],edx
+        fld dword ptr [eax+8]
+        fchs
+        fstp dword ptr [ecx+4]
+        fld dword ptr [eax+4]
+        fchs
+        fstp dword ptr [ecx+8]
+    }
+    // clang-format on
 }
 
 #if defined(MATCHING)

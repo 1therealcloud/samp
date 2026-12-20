@@ -175,27 +175,49 @@ char* K_DecodeString(unsigned char* szInput)
     return st;
 }
 
-// 0x000c5d90
-DWORD __cdecl ClientIntegrityFrame(BYTE check)
+// 0x0009d8c0
+unsigned long CheckDuplicateD3D9Dlls() // legacy
 {
-    if (g_clientIntegrityFrameMarker == 69)
+    unsigned long matches = 0;
+    char moduleName[MAX_PATH + 1];
+    unsigned char d3d9[] = {0x8c, 0x66, 0x8c, 0x27, 0xc5, 0x8c, 0x8d, 0x8d, 0x0};
+    char* d3d9Name = K_DecodeString(d3d9);
+    unsigned char kernel[] = {0x6d, 0xac, 0x4e, 0xcd, 0xac, 0x8d, 0x66, 0x46, 0xc5, 0x8c, 0x8d, 0x8d, 0x0};
+    char* kernelName = K_DecodeString(kernel);
+    unsigned char snapshot[] = {0x68, 0x4e, 0xac, 0x2c, 0x8e, 0xac, 0x8a, 0xed, 0xed, 0x8d, 0xd, 0xac, 0x8d, 0xe, 0x66, 0x46, 0x6a, 0xcd, 0x2c, 0xe, 0x6e, 0xd, 0xed, 0x8e, 0x0};
+    unsigned char first[] = {0xa9, 0xed, 0x8c, 0xae, 0x8d, 0xac, 0x66, 0x46, 0xc8, 0x2d, 0x4e, 0x6e, 0x8e, 0x0};
+    unsigned char next[] = {0xa9, 0xed, 0x8c, 0xae, 0x8d, 0xac, 0x66, 0x46, 0xc9, 0xac, 0xf, 0x8e, 0x0};
+    HMODULE kernelModule = GetModuleHandleA(kernelName);
+    char* snapshotName = K_DecodeString(snapshot);
+    typedef HANDLE(WINAPI * SnapshotFunction)(DWORD, DWORD);
+    typedef BOOL(WINAPI * ModuleFunction)(HANDLE, LPMODULEENTRY32);
+    SnapshotFunction createSnapshot = (SnapshotFunction)GetProcAddress(kernelModule, snapshotName);
+    ModuleFunction firstModule = (ModuleFunction)GetProcAddress(kernelModule, K_DecodeString(first));
+    ModuleFunction nextModule = (ModuleFunction)GetProcAddress(kernelModule, K_DecodeString(next));
+    HANDLE handle = createSnapshot(8, GetCurrentProcessId());
+    if (handle == INVALID_HANDLE_VALUE)
+        return 0;
+    MODULEENTRY32 entry;
+    entry.dwSize = sizeof(MODULEENTRY32);
+    if (!firstModule(handle, &entry))
     {
-        g_clientIntegrityFrameFirst = g_integrityComparisons;
-        g_clientIntegrityFramePrevious = g_integrityComparisons;
-        g_clientIntegrityFrameMarker = 70;
-        return ++g_clientIntegrityFrameCounter;
+        CloseHandle(handle);
+        return 0;
     }
-    if (check)
+    do
     {
-        if (g_integrityComparisons <= g_clientIntegrityFrameFirst && GameIntegrityMismatch(0x3b, 1, 6, 12, 17, 2, 50) != 69)
-            exit(0);
-        if (g_clientIntegrityFramePrevious >= g_integrityComparisons && GameIntegrityMismatch(0x3c, 1, 6, 12, 17, 2, 50) != 69)
-            exit(0);
-        g_clientIntegrityFramePrevious = g_integrityComparisons;
+        // Native keeps this unbounded intermediate copy before its exact strcmp.
+        strcpy(moduleName, entry.szModule);
+        if (!strcmp(d3d9Name, moduleName))
+        {
+            g_clientD3D9BaseEncoded = (unsigned long)entry.modBaseAddr ^ 0xacacacac;
+            g_clientD3D9ImageSize = entry.modBaseSize;
+            ++matches;
+        }
     }
-    if (g_clientIntegrityFailures > 5 && GameIntegrityMismatch(0x41, 1, 6, 12, 17, 2, 50) != 69)
-        exit(0);
-    return ++g_clientIntegrityFrameCounter;
+    while (nextModule(handle, &entry));
+    CloseHandle(handle);
+    return matches;
 }
 
 // Native clock initialization, QPC delta and multimedia fallback; preserve ST0.
@@ -310,47 +332,25 @@ DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWO
     return 69;
 }
 
-// 0x0009d8c0
-unsigned long CheckDuplicateD3D9Dlls() // legacy
+// 0x000c5d90
+DWORD __cdecl ClientIntegrityFrame(BYTE check)
 {
-    unsigned long matches = 0;
-    char moduleName[MAX_PATH + 1];
-    unsigned char d3d9[] = {0x8c, 0x66, 0x8c, 0x27, 0xc5, 0x8c, 0x8d, 0x8d, 0x0};
-    char* d3d9Name = K_DecodeString(d3d9);
-    unsigned char kernel[] = {0x6d, 0xac, 0x4e, 0xcd, 0xac, 0x8d, 0x66, 0x46, 0xc5, 0x8c, 0x8d, 0x8d, 0x0};
-    char* kernelName = K_DecodeString(kernel);
-    unsigned char snapshot[] = {0x68, 0x4e, 0xac, 0x2c, 0x8e, 0xac, 0x8a, 0xed, 0xed, 0x8d, 0xd, 0xac, 0x8d, 0xe, 0x66, 0x46, 0x6a, 0xcd, 0x2c, 0xe, 0x6e, 0xd, 0xed, 0x8e, 0x0};
-    unsigned char first[] = {0xa9, 0xed, 0x8c, 0xae, 0x8d, 0xac, 0x66, 0x46, 0xc8, 0x2d, 0x4e, 0x6e, 0x8e, 0x0};
-    unsigned char next[] = {0xa9, 0xed, 0x8c, 0xae, 0x8d, 0xac, 0x66, 0x46, 0xc9, 0xac, 0xf, 0x8e, 0x0};
-    HMODULE kernelModule = GetModuleHandleA(kernelName);
-    char* snapshotName = K_DecodeString(snapshot);
-    typedef HANDLE(WINAPI * SnapshotFunction)(DWORD, DWORD);
-    typedef BOOL(WINAPI * ModuleFunction)(HANDLE, LPMODULEENTRY32);
-    SnapshotFunction createSnapshot = (SnapshotFunction)GetProcAddress(kernelModule, snapshotName);
-    ModuleFunction firstModule = (ModuleFunction)GetProcAddress(kernelModule, K_DecodeString(first));
-    ModuleFunction nextModule = (ModuleFunction)GetProcAddress(kernelModule, K_DecodeString(next));
-    HANDLE handle = createSnapshot(8, GetCurrentProcessId());
-    if (handle == INVALID_HANDLE_VALUE)
-        return 0;
-    MODULEENTRY32 entry;
-    entry.dwSize = sizeof(MODULEENTRY32);
-    if (!firstModule(handle, &entry))
+    if (g_clientIntegrityFrameMarker == 69)
     {
-        CloseHandle(handle);
-        return 0;
+        g_clientIntegrityFrameFirst = g_integrityComparisons;
+        g_clientIntegrityFramePrevious = g_integrityComparisons;
+        g_clientIntegrityFrameMarker = 70;
+        return ++g_clientIntegrityFrameCounter;
     }
-    do
+    if (check)
     {
-        // Native keeps this unbounded intermediate copy before its exact strcmp.
-        strcpy(moduleName, entry.szModule);
-        if (!strcmp(d3d9Name, moduleName))
-        {
-            g_clientD3D9BaseEncoded = (unsigned long)entry.modBaseAddr ^ 0xacacacac;
-            g_clientD3D9ImageSize = entry.modBaseSize;
-            ++matches;
-        }
+        if (g_integrityComparisons <= g_clientIntegrityFrameFirst && GameIntegrityMismatch(0x3b, 1, 6, 12, 17, 2, 50) != 69)
+            exit(0);
+        if (g_clientIntegrityFramePrevious >= g_integrityComparisons && GameIntegrityMismatch(0x3c, 1, 6, 12, 17, 2, 50) != 69)
+            exit(0);
+        g_clientIntegrityFramePrevious = g_integrityComparisons;
     }
-    while (nextModule(handle, &entry));
-    CloseHandle(handle);
-    return matches;
+    if (g_clientIntegrityFailures > 5 && GameIntegrityMismatch(0x41, 1, 6, 12, 17, 2, 50) != 69)
+        exit(0);
+    return ++g_clientIntegrityFrameCounter;
 }

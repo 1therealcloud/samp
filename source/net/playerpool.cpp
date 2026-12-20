@@ -29,6 +29,16 @@ void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
         *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)player * 4) = info;
 }
 
+// 0x00013650
+void CPlayerPool::UpdateLargestId()
+{
+    int largest = 0;
+    for (int id = 0; id < 1004; id++)
+        if (connected[id])
+            largest = id;
+    largestId = largest;
+}
+
 // 0x000136c0
 BOOL CPlayerPool::Process()
 {
@@ -56,6 +66,164 @@ BOOL CPlayerPool::Process()
         // Native local-player handler performs no cleanup and returns normally.
     }
     return TRUE;
+}
+
+// 0x000137c0
+WORD CPlayerPool::Find(void* ped)
+{
+    CPed* playerPed;
+
+    for (WORD player = 0; player <= largestId; player++)
+    {
+        if (TRUE == IsConnected(player))
+        {
+            playerPed = GetPlayer(player)->GetPed();
+
+            if (playerPed)
+            {
+                void* testActor = playerPed->m_pGamePed;
+                if (testActor && ped == testActor)
+                    return GetPlayer(player)->GetId();
+            }
+        }
+    }
+
+    return 0xffff;
+}
+
+// 0x00013840
+void CPlayerPool::Native013840()
+{
+    CLocalPlayer* local = this->local;
+    if (local && local->GetPed())
+    {
+        local->GetPed()->ProcessAnimationPose();
+        local = this->local;
+        local->GetPed()->ProcessAccessories();
+    }
+    // Native captures the highest ID once; the WORD counter wraps naturally.
+    int highest = largestId;
+    for (WORD player = 0; (int)player <= highest; ++player)
+    {
+        if (player >= 1004 || connected[player] != 1)
+            continue;
+        CPlayerInfo* entry = players[player];
+        CRemotePlayer* remote = entry ? entry->remote : 0;
+        // Preserve the native unchecked remote+4 read for inconsistent records.
+        if (remote->GetPed())
+        {
+            remote->GetPed()->ProcessAnimationPose();
+            remote->GetPed()->ProcessAccessories();
+        }
+    }
+}
+
+// 0x000138c0
+int CPlayerPool::GetCount(BOOL includeFlagged)
+{
+    int count = 0;
+    if (includeFlagged)
+    {
+        for (int id = 0; id < 1004; ++id)
+            if (IsConnected((WORD)id) == 1)
+                ++count;
+    }
+    else
+    {
+        for (int id = 0; id < 1004; ++id)
+            if (IsConnected((WORD)id) == 1 && !players[(WORD)id]->npc)
+                ++count;
+    }
+    return count;
+}
+
+// 0x000139f0
+void CPlayerPool::Deactivate()
+{
+    local->m_state.active = 0;
+    *(DWORD*)&this->local->m_state.selectedClass = 0;
+    for (WORD id = 0; id < 1004; ++id)
+        if (IsConnected(id) == 1)
+        {
+            CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
+            remote->m_state.playerState = 0;
+            remote->m_state.showNameTag = 1;
+        }
+}
+
+// 0x00013a40
+CObject* CPlayerPool::FindAccessory(void* backend)
+{
+    CPed* ped;
+    if (local)
+    {
+        ped = local->GetPed();
+        if (ped)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                CEntity* object = (CEntity*)ped->GetAccessory(i);
+                if (object && object->m_pGameEntity == backend)
+                    return (CObject*)ped->GetAccessory(i);
+            }
+        }
+    }
+    int largest = largestId;
+    for (WORD player = 0; player <= largest; player++)
+    {
+        if (TRUE == IsConnected(player))
+        {
+            ped = GetPlayer(player)->GetPed();
+            if (ped)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    CEntity* object = (CEntity*)ped->GetAccessory(i);
+                    if (object && object->m_pGameEntity == backend)
+                        return (CObject*)ped->GetAccessory(i);
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+// 0x00013b50
+void CPlayerPool::ForceCollision()
+{
+    int highest = largestId;
+    for (WORD id = 0; (int)id <= highest; id++)
+    {
+        if (id >= 1004 || connected[id] != 1)
+            continue;
+        CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
+        CPed* ped = remote->GetPed();
+        if (ped && !ped->IsInVehicle())
+        {
+            savedCollision[id] = ped->GetCollisionFlag();
+            ped->SetCollisionFlag(TRUE);
+        }
+    }
+}
+
+// 0x00013bd0
+void CPlayerPool::RestoreCollision()
+{
+    int highest = largestId;
+    for (WORD id = 0; (int)id <= highest; id++)
+    {
+        if (id >= 1004 || connected[id] != 1)
+            continue;
+        CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
+        CPed* ped = remote->GetPed();
+        if (ped && !ped->IsInVehicle())
+        {
+            if (savedCollision[id])
+                ped->SetCollisionFlag(TRUE);
+            else
+                ped->SetCollisionFlag(FALSE);
+        }
+    }
 }
 
 #if defined(MATCHING)
@@ -243,20 +411,6 @@ WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, cons
 }
 #endif
 
-// 0x000139f0
-void CPlayerPool::Deactivate()
-{
-    local->m_state.active = 0;
-    *(DWORD*)&this->local->m_state.selectedClass = 0;
-    for (WORD id = 0; id < 1004; ++id)
-        if (IsConnected(id) == 1)
-        {
-            CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-            remote->m_state.playerState = 0;
-            remote->m_state.showNameTag = 1;
-        }
-}
-
 // 0x00013e80
 CPlayerPool::CPlayerPool()
 {
@@ -271,25 +425,6 @@ CPlayerPool::CPlayerPool()
     localPing = 0;
     localId = 0;
     largestId = 0;
-}
-
-// 0x00014100
-BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
-{
-    CPlayerInfo* info = new CPlayerInfo(name, npc);
-    if (id > 1004)
-        return FALSE;
-    players[id] = info;
-    if (info)
-    {
-        info->remote->m_state.id = id;
-        if (npc)
-            GetPlayer(id)->m_state.rawFlag1c = 1;
-        connected[id] = 1;
-        UpdateLargestId();
-        return TRUE;
-    }
-    return FALSE;
 }
 
 // 0x00013f40
@@ -317,157 +452,22 @@ CPlayerPool::~CPlayerPool()
         Delete(id, 0);
 }
 
-// 0x00013650
-void CPlayerPool::UpdateLargestId()
+// 0x00014100
+BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
 {
-    int largest = 0;
-    for (int id = 0; id < 1004; id++)
-        if (connected[id])
-            largest = id;
-    largestId = largest;
-}
-
-// 0x00013b50
-void CPlayerPool::ForceCollision()
-{
-    int highest = largestId;
-    for (WORD id = 0; (int)id <= highest; id++)
+    CPlayerInfo* info = new CPlayerInfo(name, npc);
+    if (id > 1004)
+        return FALSE;
+    players[id] = info;
+    if (info)
     {
-        if (id >= 1004 || connected[id] != 1)
-            continue;
-        CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->GetPed();
-        if (ped && !ped->IsInVehicle())
-        {
-            savedCollision[id] = ped->GetCollisionFlag();
-            ped->SetCollisionFlag(TRUE);
-        }
+        info->remote->m_state.id = id;
+        if (npc)
+            GetPlayer(id)->m_state.rawFlag1c = 1;
+        connected[id] = 1;
+        UpdateLargestId();
+        return TRUE;
     }
-}
-
-// 0x00013bd0
-void CPlayerPool::RestoreCollision()
-{
-    int highest = largestId;
-    for (WORD id = 0; (int)id <= highest; id++)
-    {
-        if (id >= 1004 || connected[id] != 1)
-            continue;
-        CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->GetPed();
-        if (ped && !ped->IsInVehicle())
-        {
-            if (savedCollision[id])
-                ped->SetCollisionFlag(TRUE);
-            else
-                ped->SetCollisionFlag(FALSE);
-        }
-    }
-}
-
-// 0x000138c0
-int CPlayerPool::GetCount(BOOL includeFlagged)
-{
-    int count = 0;
-    if (includeFlagged)
-    {
-        for (int id = 0; id < 1004; ++id)
-            if (IsConnected((WORD)id) == 1)
-                ++count;
-    }
-    else
-    {
-        for (int id = 0; id < 1004; ++id)
-            if (IsConnected((WORD)id) == 1 && !players[(WORD)id]->npc)
-                ++count;
-    }
-    return count;
-}
-
-// 0x000137c0
-WORD CPlayerPool::Find(void* ped)
-{
-    CPed* playerPed;
-
-    for (WORD player = 0; player <= largestId; player++)
-    {
-        if (TRUE == IsConnected(player))
-        {
-            playerPed = GetPlayer(player)->GetPed();
-
-            if (playerPed)
-            {
-                void* testActor = playerPed->m_pGamePed;
-                if (testActor && ped == testActor)
-                    return GetPlayer(player)->GetId();
-            }
-        }
-    }
-
-    return 0xffff;
-}
-
-// 0x00013840
-void CPlayerPool::Native013840()
-{
-    CLocalPlayer* local = this->local;
-    if (local && local->GetPed())
-    {
-        local->GetPed()->ProcessAnimationPose();
-        local = this->local;
-        local->GetPed()->ProcessAccessories();
-    }
-    // Native captures the highest ID once; the WORD counter wraps naturally.
-    int highest = largestId;
-    for (WORD player = 0; (int)player <= highest; ++player)
-    {
-        if (player >= 1004 || connected[player] != 1)
-            continue;
-        CPlayerInfo* entry = players[player];
-        CRemotePlayer* remote = entry ? entry->remote : 0;
-        // Preserve the native unchecked remote+4 read for inconsistent records.
-        if (remote->GetPed())
-        {
-            remote->GetPed()->ProcessAnimationPose();
-            remote->GetPed()->ProcessAccessories();
-        }
-    }
-}
-
-// 0x00013a40
-CObject* CPlayerPool::FindAccessory(void* backend)
-{
-    CPed* ped;
-    if (local)
-    {
-        ped = local->GetPed();
-        if (ped)
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                CEntity* object = (CEntity*)ped->GetAccessory(i);
-                if (object && object->m_pGameEntity == backend)
-                    return (CObject*)ped->GetAccessory(i);
-            }
-        }
-    }
-    int largest = largestId;
-    for (WORD player = 0; player <= largest; player++)
-    {
-        if (TRUE == IsConnected(player))
-        {
-            ped = GetPlayer(player)->GetPed();
-            if (ped)
-            {
-                for (int i = 0; i < 10; i++)
-                {
-                    CEntity* object = (CEntity*)ped->GetAccessory(i);
-                    if (object && object->m_pGameEntity == backend)
-                        return (CObject*)ped->GetAccessory(i);
-                }
-            }
-        }
-    }
-    return 0;
+    return FALSE;
 }
 

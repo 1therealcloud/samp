@@ -24,6 +24,114 @@ const Scripting::OpcodeInfo g_actorConfigurationCommand = {0x446, "ii"};
 // 0x0011e2f8
 const Scripting::OpcodeInfo g_actorTaskFlagsCommand = {0x60b, "ii"};
 
+// 0x0009bd30
+CActor::CActor(int model, float x, float y, float z, float heading)
+{
+    actorBackend = 0;
+    m_nHandle = 0;
+    invulnerable = 0;
+    DWORD handle = 0;
+    if (!g_pGame->IsModelAvailable(model))
+    {
+        g_pGame->RequestModel(model, 2);
+        g_pGame->LoadRequestedModels();
+        if (!g_pGame->IsModelAvailable(model))
+        {
+            do
+            {
+                ::Sleep(1);
+            }
+            while (!g_pGame->IsModelAvailable(model));
+        }
+    }
+    Scripting::ProcessCommand(&g_actorCreateCommand, 5, model, (double)x, (double)y, (double)(z - 1.0f), &handle);
+    Scripting::ProcessCommand(&g_actorHeadingCommand, handle, (double)heading);
+    m_nHandle = handle;
+    actorBackend = (ActorBackendPrefix*)GamePoolPedGetAt(handle);
+    m_pGameEntity = actorBackend;
+    Scripting::ProcessCommand(&g_actorConfigurationCommand, m_nHandle, 0);
+    Scripting::ProcessCommand(&g_actorTaskFlagsCommand, m_nHandle, 0x10006);
+}
+
+// 0x0009be80
+void CActor::Destroy()
+{
+    void* saved = actorBackend;
+    // GTA SA virtual address: excluded backend vtable.
+    if (saved && GamePoolPedGetAt(m_nHandle) && *(DWORD*)actorBackend != 0x863c40)
+    {
+        // clang-format off
+        __asm {mov ecx,saved}
+        __asm {mov ebx,[ecx]}
+        __asm {push 1}
+        __asm {call dword ptr [ebx]} // clang-format on
+        actorBackend = 0;
+        m_pGameEntity = 0;
+        return;
+    }
+    m_nHandle = 0;
+    actorBackend = 0;
+    m_pGameEntity = 0;
+}
+
+// 0x0009bee0
+void CActor::PerformAnimation(const char* name, const char* library, float speed, DWORD loop, DWORD lockX, DWORD lockY, DWORD freeze, int time)
+{
+    int attempts = 0;
+    if (!actorBackend || !GamePoolPedGetAt(m_nHandle))
+        return;
+    if (_stricmp(library, g_pedBlockedAnimationLibrary) == 0)
+        return;
+    if (!g_pGame->IsAnimationLoaded(library))
+    {
+        g_pGame->RequestAnimation(library);
+        if (!g_pGame->IsAnimationLoaded(library))
+        {
+            do
+            {
+                ::Sleep(1);
+                if (++attempts == 15)
+                    return;
+            }
+            while (!g_pGame->IsAnimationLoaded(library));
+        }
+    }
+    Scripting::ProcessCommand(&g_actorAnimationCommand, m_nHandle, name, library, (double)speed, loop, lockX, lockY, freeze, time);
+}
+
+// 0x0009bfb0
+DWORD GameClearActorTasks()
+{
+    // GTA SA virtual address: task clearing backend, thiscall with argument1.
+    // clang-format off
+    __asm {
+        mov edx,g_actorTaskBackend
+        mov ecx,[edx+0x47c]
+        push 1
+        mov eax,0x601640
+        call eax
+    }
+    // clang-format on
+    return 1;
+}
+
+// 0x0009bfd0
+void CActor::ClearTasks()
+{
+    g_actorTaskBackend = actorBackend;
+    if (g_actorTaskBackend)
+        GameClearActorTasks();
+}
+
+// 0x0009bff0
+void CActor::SetRotation(float heading)
+{
+    if (!actorBackend || !GamePoolPedGetAt(m_nHandle))
+        return;
+    float radians = GameHeadingToRadians(heading);
+    actorBackend->heading = radians;
+}
+
 // 0x0009c030
 float CActor::GetHealth()
 {
@@ -90,7 +198,6 @@ void CActor::SetBackendByte530(BYTE value)
     if (actorBackend)
         actorBackend->state530 = value;
 }
-
 // 0x0009c160
 DWORD CActor::HasBackendFlag100()
 {
@@ -111,115 +218,8 @@ void CActor::SetInvulnerable(BYTE enabled)
         Scripting::ProcessCommand(&g_actorImmunityCommand, m_nHandle, 0, 0, 0, 1, 0);
 }
 
-// 0x0009be80
-void CActor::Destroy()
-{
-    void* saved = actorBackend;
-    // GTA SA virtual address: excluded backend vtable.
-    if (saved && GamePoolPedGetAt(m_nHandle) && *(DWORD*)actorBackend != 0x863c40)
-    {
-        // clang-format off
-        __asm {mov ecx,saved}
-        __asm {mov ebx,[ecx]}
-        __asm {push 1}
-        __asm {call dword ptr [ebx]} // clang-format on
-        actorBackend = 0;
-        m_pGameEntity = 0;
-        return;
-    }
-    m_nHandle = 0;
-    actorBackend = 0;
-    m_pGameEntity = 0;
-}
-
-// 0x0009bff0
-void CActor::SetRotation(float heading)
-{
-    if (!actorBackend || !GamePoolPedGetAt(m_nHandle))
-        return;
-    float radians = GameHeadingToRadians(heading);
-    actorBackend->heading = radians;
-}
-
 // 0x0009c1d0
 CActor::~CActor()
 {
     Destroy();
-}
-
-// 0x0009bee0
-void CActor::PerformAnimation(const char* name, const char* library, float speed, DWORD loop, DWORD lockX, DWORD lockY, DWORD freeze, int time)
-{
-    int attempts = 0;
-    if (!actorBackend || !GamePoolPedGetAt(m_nHandle))
-        return;
-    if (_stricmp(library, g_pedBlockedAnimationLibrary) == 0)
-        return;
-    if (!g_pGame->IsAnimationLoaded(library))
-    {
-        g_pGame->RequestAnimation(library);
-        if (!g_pGame->IsAnimationLoaded(library))
-        {
-            do
-            {
-                ::Sleep(1);
-                if (++attempts == 15)
-                    return;
-            }
-            while (!g_pGame->IsAnimationLoaded(library));
-        }
-    }
-    Scripting::ProcessCommand(&g_actorAnimationCommand, m_nHandle, name, library, (double)speed, loop, lockX, lockY, freeze, time);
-}
-// 0x0009bfb0
-DWORD GameClearActorTasks()
-{
-    // GTA SA virtual address: task clearing backend, thiscall with argument1.
-    // clang-format off
-    __asm {
-        mov edx,g_actorTaskBackend
-        mov ecx,[edx+0x47c]
-        push 1
-        mov eax,0x601640
-        call eax
-    }
-    // clang-format on
-    return 1;
-}
-
-// 0x0009bfd0
-void CActor::ClearTasks()
-{
-    g_actorTaskBackend = actorBackend;
-    if (g_actorTaskBackend)
-        GameClearActorTasks();
-}
-
-// 0x0009bd30
-CActor::CActor(int model, float x, float y, float z, float heading)
-{
-    actorBackend = 0;
-    m_nHandle = 0;
-    invulnerable = 0;
-    DWORD handle = 0;
-    if (!g_pGame->IsModelAvailable(model))
-    {
-        g_pGame->RequestModel(model, 2);
-        g_pGame->LoadRequestedModels();
-        if (!g_pGame->IsModelAvailable(model))
-        {
-            do
-            {
-                ::Sleep(1);
-            }
-            while (!g_pGame->IsModelAvailable(model));
-        }
-    }
-    Scripting::ProcessCommand(&g_actorCreateCommand, 5, model, (double)x, (double)y, (double)(z - 1.0f), &handle);
-    Scripting::ProcessCommand(&g_actorHeadingCommand, handle, (double)heading);
-    m_nHandle = handle;
-    actorBackend = (ActorBackendPrefix*)GamePoolPedGetAt(handle);
-    m_pGameEntity = actorBackend;
-    Scripting::ProcessCommand(&g_actorConfigurationCommand, m_nHandle, 0);
-    Scripting::ProcessCommand(&g_actorTaskFlagsCommand, m_nHandle, 0x10006);
 }

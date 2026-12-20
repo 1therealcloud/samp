@@ -24,15 +24,18 @@ const char g_objectPoolRayOriginText[8] = "Sphere1";
 // 0x00118134
 const char g_objectPoolRayEndText[8] = "Sphere2";
 
-// 0x00012700
-CObjectPool::CObjectPool()
+// 0x00012670
+int CObjectPool::GetLargestId()
 {
-    for (int i = 0; i < 2100; ++i)
-    {
-        active[i] = 0;
-        objects[i] = 0;
-    }
-    largestId = 0;
+    return largestId;
+}
+
+// 0x00012680
+DWORD CObjectPool::IsActive(WORD id)
+{
+    if (id > 2100)
+        return 0;
+    return *(DWORD*)((BYTE*)this + 4 + id * 4);
 }
 
 // 0x000126a0
@@ -43,6 +46,17 @@ void CObjectPool::UpdateLargestId()
         if (active[i])
             largest = i;
     largestId = largest;
+}
+
+// 0x00012700
+CObjectPool::CObjectPool()
+{
+    for (int i = 0; i < 2100; ++i)
+    {
+        active[i] = 0;
+        objects[i] = 0;
+    }
+    largestId = 0;
 }
 
 // 0x00012730
@@ -79,11 +93,29 @@ BOOL CObjectPool::Delete(WORD id)
     return TRUE;
 }
 
-// 0x00013060
-CObjectPool::~CObjectPool()
+// 0x000127d0
+BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation, float drawDistance)
 {
-    for (int i = 0; i < 2100; ++i)
-        Delete((WORD)i);
+    BYTE* state = (BYTE*)this;
+    if (*(CObject**)(state + 0x20d4 + id * 4))
+        Delete(id);
+    BYTE firstHour = 0, lastHour = 0;
+    if (model < 0 && g_customModels && g_customModels->IsObjectEntry(model))
+    {
+        firstHour = g_customModels->GetObjectFirstHour(model);
+        lastHour = g_customModels->GetObjectLastHour(model);
+        if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
+            model = 18631;
+    }
+    CObject* object = g_pGame->NewObject(model, position.x, position.y, position.z, rotation, drawDistance, firstHour, lastHour);
+    *(CObject**)(state + 0x20d4 + id * 4) = object;
+    if (object)
+    {
+        *(DWORD*)(state + 4 + id * 4) = 1;
+        UpdateLargestId();
+        return TRUE;
+    }
+    return FALSE;
 }
 
 // 0x000128d0
@@ -127,6 +159,20 @@ void CObjectPool::Process()
     g_objectPoolLastTick = now;
 }
 
+// 0x000129d0
+void CObjectPool::UpdateAttachedObjectRotations()
+{
+    DWORD i = 0;
+    if ((LONG)i > largestId)
+        return;
+    do
+    {
+        if (active[i])
+            (objects[i])->UpdateAttachedObjectRotation();
+    }
+    while ((LONG)++i <= largestId);
+}
+
 // 0x00012a10
 void CObjectPool::ConstructMaterials()
 {
@@ -163,31 +209,6 @@ void CObjectPool::ShutdownMaterials()
         }
         while ((LONG)++i <= largestId);
     }
-}
-
-// 0x000127d0
-BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation, float drawDistance)
-{
-    BYTE* state = (BYTE*)this;
-    if (*(CObject**)(state + 0x20d4 + id * 4))
-        Delete(id);
-    BYTE firstHour = 0, lastHour = 0;
-    if (model < 0 && g_customModels && g_customModels->IsObjectEntry(model))
-    {
-        firstHour = g_customModels->GetObjectFirstHour(model);
-        lastHour = g_customModels->GetObjectLastHour(model);
-        if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
-            model = 18631;
-    }
-    CObject* object = g_pGame->NewObject(model, position.x, position.y, position.z, rotation, drawDistance, firstHour, lastHour);
-    *(CObject**)(state + 0x20d4 + id * 4) = object;
-    if (object)
-    {
-        *(DWORD*)(state + 4 + id * 4) = 1;
-        UpdateLargestId();
-        return TRUE;
-    }
-    return FALSE;
 }
 
 // 0x00012a90
@@ -491,30 +512,9 @@ void DrawObjectPoolCollisionDebug()
     g_objectPoolRayDebugObject->Teleport(position->x, position->y, position->z);
 }
 
-// 0x00012670
-int CObjectPool::GetLargestId()
+// 0x00013060
+CObjectPool::~CObjectPool()
 {
-    return largestId;
-}
-
-// 0x00012680
-DWORD CObjectPool::IsActive(WORD id)
-{
-    if (id > 2100)
-        return 0;
-    return *(DWORD*)((BYTE*)this + 4 + id * 4);
-}
-
-// 0x000129d0
-void CObjectPool::UpdateAttachedObjectRotations()
-{
-    DWORD i = 0;
-    if ((LONG)i > largestId)
-        return;
-    do
-    {
-        if (active[i])
-            (objects[i])->UpdateAttachedObjectRotation();
-    }
-    while ((LONG)++i <= largestId);
+    for (int i = 0; i < 2100; ++i)
+        Delete((WORD)i);
 }

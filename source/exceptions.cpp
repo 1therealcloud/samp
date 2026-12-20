@@ -23,16 +23,25 @@ BYTE* g_clientCrashPedContext = (BYTE*)0xb7cd74; // GTA SA virtual address.
 // 0x0018f584
 WORD g_clientCrashLastRenderedObject;
 
-// 0x00060260
-void ClientSendCrashReport()
+// 0x0005fc20
+void ClientDumpNetworkState(char* text)
 {
-    CHttpClient http;
-    char url[256], encoded[16384];
-    ClientConstructCrashText(TRUE);
-    strcpy(encoded, "data=");
-    Util_Base64Encode(g_clientCrashText, encoded + 5);
-    sprintf(url, "team.sa-mp.com/report_037.php?addr=0x%X&gta=sa", g_clientExceptionContext->Eip);
-    http.ProcessURL(HTTP_POST, url, encoded, "www.sa-mp.com");
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    char line[16384];
+    text[0] = 0;
+    sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*g_clientCrashPedContext);
+    for (WORD index = 0; index != 1004; ++index)
+    {
+        if (pool->IsConnected(index))
+        {
+            BYTE* remote = (BYTE*)pool->players[index];
+            BYTE* player = remote ? *(BYTE**)(remote + 8) : 0;
+            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player[0x1a], (unsigned)*(WORD*)(player + 2));
+            strcat(text, line);
+            if (index > 0 && ((index + 1) % 4) == 0)
+                strcat(text, "\r\n");
+        }
+    }
 }
 
 // 0x0005fd50
@@ -56,27 +65,6 @@ void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords)
             sprintf(line, "+%04X: %02X %02X %02X %02X   %02X %02X %02X %02X   %02X %02X %02X %02X   %02X %02X %02X %02X\r\n", offset, p[0], p[1], p[2], p[3], p[4], p[5], p[6],
                     p[7], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15]);
             strcat(text, line);
-        }
-    }
-}
-
-// 0x0005fc20
-void ClientDumpNetworkState(char* text)
-{
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    char line[16384];
-    text[0] = 0;
-    sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*g_clientCrashPedContext);
-    for (WORD index = 0; index != 1004; ++index)
-    {
-        if (pool->IsConnected(index))
-        {
-            BYTE* remote = (BYTE*)pool->players[index];
-            BYTE* player = remote ? *(BYTE**)(remote + 8) : 0;
-            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player[0x1a], (unsigned)*(WORD*)(player + 2));
-            strcat(text, line);
-            if (index > 0 && ((index + 1) % 4) == 0)
-                strcat(text, "\r\n");
         }
     }
 }
@@ -142,6 +130,18 @@ void ClientConstructCrashText(BOOL includeModules)
         ClientDumpLoadedModules(text);
         strcat(g_clientCrashText, text);
     }
+}
+
+// 0x00060260
+void ClientSendCrashReport()
+{
+    CHttpClient http;
+    char url[256], encoded[16384];
+    ClientConstructCrashText(TRUE);
+    strcpy(encoded, "data=");
+    Util_Base64Encode(g_clientCrashText, encoded + 5);
+    sprintf(url, "team.sa-mp.com/report_037.php?addr=0x%X&gta=sa", g_clientExceptionContext->Eip);
+    http.ProcessURL(HTTP_POST, url, encoded, "www.sa-mp.com");
 }
 
 // 0x00060330

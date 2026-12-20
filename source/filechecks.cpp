@@ -34,24 +34,6 @@ const DWORD g_customCrcTable[256] = {
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d,
 };
 
-// 0x00062b00
-char* GetSHA1Result(unsigned int* digest, char* buffer)
-{
-    sprintf(buffer, "%08X%08X%08X%08X%08X", digest[4], digest[2], digest[3], digest[1], digest[0]);
-    return buffer;
-}
-
-// 0x00062a60
-void ArchiveComputeNameDigest(const void* data, DWORD length, DWORD* digest)
-{
-    ArchiveNameSha1 sha;
-    memset(digest, 0, 20);
-    if (IsBadReadPtr(data, length))
-        return;
-    sha.Input((const BYTE*)data, length);
-    sha.Result(digest);
-}
-
 // 0x000628a0
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length)
 {
@@ -102,4 +84,22 @@ void ArchiveComputeFileDigest(const char* filename, DWORD* digest)
         free(buffer);
         sha.Result(digest);
     }
+}
+
+// 0x00062a60
+void ArchiveComputeNameDigest(const void* data, DWORD length, DWORD* digest)
+{
+    ArchiveNameSha1 sha;
+    memset(digest, 0, 20);
+    if (IsBadReadPtr(data, length))
+        return;
+    sha.Input((const BYTE*)data, length);
+    sha.Result(digest);
+}
+
+// 0x00062b00
+char* GetSHA1Result(unsigned int* digest, char* buffer)
+{
+    sprintf(buffer, "%08X%08X%08X%08X%08X", digest[4], digest[2], digest[3], digest[1], digest[0]);
+    return buffer;
 }

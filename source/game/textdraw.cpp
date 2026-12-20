@@ -28,6 +28,39 @@ const char g_textDrawUnmatchedTilde[23] = "Error: unmatched tilde";
 // 0x0011f524
 const char g_textDrawLongKeyString[40] = "Error: can't use k-codes in long string";
 
+// Native clears usage flags first, then texture words, without releasing them.
+// 0x000b26f0
+BOOL GameInitializeTextDrawTextures()
+{
+    memset(g_textDrawTextureUsed, 0, sizeof(g_textDrawTextureUsed));
+    memset(g_textDrawTextures, 0, sizeof(g_textDrawTextures));
+    return TRUE;
+}
+
+// 0x000b2720
+int GameAllocateTextDrawTexture()
+{
+    for (int i = 0; i != 200; i++)
+        if (!g_textDrawTextureUsed[i])
+        {
+            g_textDrawTextureUsed[i] = 1;
+            return i;
+        }
+    return -1;
+}
+
+// 0x000b2750
+__declspec(noinline) void GameReleaseTextDrawTexture(int slot)
+{
+    if (slot >= 0 && slot < 200)
+    {
+        g_textDrawTextureUsed[slot] = 0;
+        if (g_textDrawTextures[slot])
+            GameDestroyTextDrawTexture(g_textDrawTextures[slot]);
+        g_textDrawTextures[slot] = 0;
+    }
+}
+
 // 0x000b2790
 BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE fromSamp)
 {
@@ -63,49 +96,6 @@ void* GameLoadDictionaryTexture(const char* dictionary, const char* name)
     return texture;
 }
 
-// 0x000b3080
-void CTextDraw::Draw()
-{
-    if (data.format.textureSlot != -1)
-        Native0B2C90();
-    else
-        Native0B2DA0();
-}
-
-// 0x000b32b0
-void CTextDraw::OnLostDevice()
-{
-    if (data.format.style == 5 && data.format.textureSlot != -1)
-    {
-        GameReleaseTextDrawTexture(data.format.textureSlot);
-        data.format.textureSlot = -1;
-    }
-}
-
-// 0x000b2720
-int GameAllocateTextDrawTexture()
-{
-    for (int i = 0; i != 200; i++)
-        if (!g_textDrawTextureUsed[i])
-        {
-            g_textDrawTextureUsed[i] = 1;
-            return i;
-        }
-    return -1;
-}
-
-// 0x000b2750
-__declspec(noinline) void GameReleaseTextDrawTexture(int slot)
-{
-    if (slot >= 0 && slot < 200)
-    {
-        g_textDrawTextureUsed[slot] = 0;
-        if (g_textDrawTextures[slot])
-            GameDestroyTextDrawTexture(g_textDrawTextures[slot]);
-        g_textDrawTextures[slot] = 0;
-    }
-}
-
 // 0x000b28a0
 void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
 {
@@ -122,6 +112,117 @@ void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
             call edx
         }
         // clang-format on
+    }
+}
+
+// 0x000b28d0
+void CTextDraw::LoadTexture()
+{
+    char dictionary[65];
+    char texture[65];
+    char selected[65];
+    memset(dictionary, 0, sizeof(dictionary));
+    memset(texture, 0, sizeof(texture));
+    memset(selected, 0, sizeof(selected));
+    const char* text = data.text;
+    const char* colon = strchr(text, ':');
+    if (!colon || strlen(text) >= 64 || strchr(text, '\\') || strchr(text, '/'))
+        return;
+    strncpy(dictionary, text, colon - text);
+    strcpy(texture, colon + 1);
+    if (data.format.textureSlot == -1)
+        return;
+    if (!strcmp(dictionary, "hud"))
+        strcpy(selected, "hud");
+    else if (!strcmp(dictionary, "samaps"))
+    {
+        strcpy(selected, "samaps");
+        if (!GameLoadTextureDictionary(selected, "samaps", 1))
+            return;
+    }
+    else if (!strcmp(dictionary, "vehicleprev"))
+    {
+        strcpy(selected, "vehicleprev");
+        if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
+            return;
+    }
+    else if (g_customModels && strlen(dictionary) < 10 && !strncmp(dictionary, "mdl", 3))
+    {
+        int model = atoi(dictionary + 3);
+        if (!g_customModels->IsObjectEntry(model))
+            return;
+        if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
+            return;
+        DWORD hash = g_customModels->GetObjectTextureHash(model);
+        if (!hash)
+            return;
+        sprintf(selected, "%X", hash);
+    }
+    else
+    {
+        strncpy(selected, dictionary, 10);
+        if (!GameLoadTextureDictionary(selected, dictionary, 0))
+            return;
+    }
+    void* loaded = GameLoadDictionaryTexture(selected, texture);
+    g_textDrawTextures[data.format.textureSlot] = loaded;
+}
+
+// 0x000b2b50
+CTextDraw::~CTextDraw()
+{
+    GameReleaseTextDrawTexture(data.format.textureSlot);
+}
+
+// 0x000b2b60
+void CTextDraw::SetText(const char* text)
+{
+    BYTE* state = (BYTE*)this;
+    // Clear precedes input length lookup, including aliased input.
+    memset(state, 0, 800);
+    if (strlen(text) >= 800)
+        return;
+    strncpy((char*)state, text, 800);
+    state[800] = 0;
+    data.hasKeyCodes = 0;
+    char* p = (char*)state;
+    bool inside = false, valid = true;
+    int length = 0;
+    for (; *p; ++p)
+    {
+        if (*p == '~')
+        {
+            if (!inside)
+            {
+                inside = true;
+                if (p[1] == 'k' || p[1] == 'K')
+                    data.hasKeyCodes = 1;
+            }
+            else
+            {
+                length = 0;
+                inside = false;
+                continue;
+            }
+        }
+        if (inside && ++length > 24)
+            valid = false;
+    }
+    if (!valid || inside)
+    {
+        memcpy(state, g_textDrawUnmatchedTilde, 23);
+        data.hasKeyCodes = 0;
+    }
+    if (data.hasKeyCodes && strlen((char*)state) > 255)
+    {
+        memcpy(state, g_textDrawLongKeyString, 40);
+        data.hasKeyCodes = 0;
+    }
+    if (data.format.style == 4 && data.format.textureSlot != -1)
+    {
+        GameReleaseTextDrawTexture(data.format.textureSlot);
+        data.format.textureSlot = GameAllocateTextDrawTexture();
+        LoadTexture();
     }
 }
 
@@ -225,13 +326,13 @@ void CTextDraw::Native0B2DA0()
     data.hasSelectableRect = 1;
 }
 
-// Native clears usage flags first, then texture words, without releasing them.
-// 0x000b26f0
-BOOL GameInitializeTextDrawTextures()
+// 0x000b3080
+void CTextDraw::Draw()
 {
-    memset(g_textDrawTextureUsed, 0, sizeof(g_textDrawTextureUsed));
-    memset(g_textDrawTextures, 0, sizeof(g_textDrawTextures));
-    return TRUE;
+    if (data.format.textureSlot != -1)
+        Native0B2C90();
+    else
+        Native0B2DA0();
 }
 
 // 0x000b30a0
@@ -287,115 +388,14 @@ void CTextDraw::Native0B30A0()
     }
 }
 
-// 0x000b2b50
-CTextDraw::~CTextDraw()
+// 0x000b32b0
+void CTextDraw::OnLostDevice()
 {
-    GameReleaseTextDrawTexture(data.format.textureSlot);
-}
-
-// 0x000b2b60
-void CTextDraw::SetText(const char* text)
-{
-    BYTE* state = (BYTE*)this;
-    // Clear precedes input length lookup, including aliased input.
-    memset(state, 0, 800);
-    if (strlen(text) >= 800)
-        return;
-    strncpy((char*)state, text, 800);
-    state[800] = 0;
-    data.hasKeyCodes = 0;
-    char* p = (char*)state;
-    bool inside = false, valid = true;
-    int length = 0;
-    for (; *p; ++p)
-    {
-        if (*p == '~')
-        {
-            if (!inside)
-            {
-                inside = true;
-                if (p[1] == 'k' || p[1] == 'K')
-                    data.hasKeyCodes = 1;
-            }
-            else
-            {
-                length = 0;
-                inside = false;
-                continue;
-            }
-        }
-        if (inside && ++length > 24)
-            valid = false;
-    }
-    if (!valid || inside)
-    {
-        memcpy(state, g_textDrawUnmatchedTilde, 23);
-        data.hasKeyCodes = 0;
-    }
-    if (data.hasKeyCodes && strlen((char*)state) > 255)
-    {
-        memcpy(state, g_textDrawLongKeyString, 40);
-        data.hasKeyCodes = 0;
-    }
-    if (data.format.style == 4 && data.format.textureSlot != -1)
+    if (data.format.style == 5 && data.format.textureSlot != -1)
     {
         GameReleaseTextDrawTexture(data.format.textureSlot);
-        data.format.textureSlot = GameAllocateTextDrawTexture();
-        LoadTexture();
+        data.format.textureSlot = -1;
     }
-}
-
-// 0x000b28d0
-void CTextDraw::LoadTexture()
-{
-    char dictionary[65];
-    char texture[65];
-    char selected[65];
-    memset(dictionary, 0, sizeof(dictionary));
-    memset(texture, 0, sizeof(texture));
-    memset(selected, 0, sizeof(selected));
-    const char* text = data.text;
-    const char* colon = strchr(text, ':');
-    if (!colon || strlen(text) >= 64 || strchr(text, '\\') || strchr(text, '/'))
-        return;
-    strncpy(dictionary, text, colon - text);
-    strcpy(texture, colon + 1);
-    if (data.format.textureSlot == -1)
-        return;
-    if (!strcmp(dictionary, "hud"))
-        strcpy(selected, "hud");
-    else if (!strcmp(dictionary, "samaps"))
-    {
-        strcpy(selected, "samaps");
-        if (!GameLoadTextureDictionary(selected, "samaps", 1))
-            return;
-    }
-    else if (!strcmp(dictionary, "vehicleprev"))
-    {
-        strcpy(selected, "vehicleprev");
-        if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
-            return;
-    }
-    else if (g_customModels && strlen(dictionary) < 10 && !strncmp(dictionary, "mdl", 3))
-    {
-        int model = atoi(dictionary + 3);
-        if (!g_customModels->IsObjectEntry(model))
-            return;
-        if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
-            return;
-        DWORD hash = g_customModels->GetObjectTextureHash(model);
-        if (!hash)
-            return;
-        sprintf(selected, "%X", hash);
-    }
-    else
-    {
-        strncpy(selected, dictionary, 10);
-        if (!GameLoadTextureDictionary(selected, dictionary, 0))
-            return;
-    }
-    void* loaded = GameLoadDictionaryTexture(selected, texture);
-    g_textDrawTextures[data.format.textureSlot] = loaded;
 }
 
 // 0x000b32e0
