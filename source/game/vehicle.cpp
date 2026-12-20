@@ -127,7 +127,6 @@ void CVehicle::Remove()
     }
 }
 
-// Preserve base construction, untouched early-return bytes and native global reloads.
 // 0x000b7f00
 CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD keepLoaded, BOOL siren)
 {
@@ -141,14 +140,8 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         {
             g_pGame->RequestModel(model, 2);
             g_pGame->LoadRequestedModels();
-            if (!g_pGame->IsModelAvailable(model))
-            {
-                do
-                {
-                    Sleep(0);
-                }
-                while (!g_pGame->IsModelAvailable(model));
-            }
+            while (!g_pGame->IsModelAvailable(model))
+                Sleep(0);
         }
         if (siren)
         {
@@ -183,33 +176,14 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         SetMatrix(matrix);
         m_dwKeepLoaded = keepLoaded;
     }
-    else if (model == 0x23a || model == 0x239)
+    else if (model == 0x21a || model == 0x219 || model == 0x1c1)
     {
-        if (g_vehicleTrainCursor)
-        {
-            m_pGameVehicle = *(void**)((BYTE*)g_vehicleTrainCursor + 0x5d4);
-            if (!m_pGameVehicle)
-            {
-                g_pChat->AddDebugMessage(g_vehicleBadCarriageWarning);
-            }
-            else
-            {
-                handle = GamePoolVehicleGetIndex(m_pGameVehicle);
-                m_nHandle = handle;
-                m_pGameEntity = m_pGameVehicle;
-                g_vehicleLastCreatedHandle = handle;
-                g_vehicleTrainCursor = m_pGameVehicle;
-                goto initialized;
-            }
-        }
-        m_pGameEntity = 0;
-        m_pGameVehicle = 0;
-        g_vehicleTrainCursor = 0;
-        return;
-    }
-    else
-    {
-        int trainType = model == 0x21a ? 5 : model == 0x219 ? 3 : 9;
+        if (model == 0x21a)
+            model = 5;
+        else if (model == 0x219)
+            model = 3;
+        else if (model == 0x1c1)
+            model = 9;
         DWORD direction = 0;
         if (rotation > g_angleUpperBound)
             direction = 1;
@@ -219,12 +193,8 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         g_pGame->RequestModel(0x239, 2);
         g_pGame->RequestModel(0x1c1, 2);
         g_pGame->LoadRequestedModels();
-        BOOL available = g_pGame->IsModelAvailable(0x21a);
-        while (!available)
-        {
+        while (!g_pGame->IsModelAvailable(0x21a))
             Sleep(0);
-            available = g_pGame->IsModelAvailable(0x21a);
-        }
         while (!g_pGame->IsModelAvailable(0x23a))
             Sleep(0);
         while (!g_pGame->IsModelAvailable(0x219))
@@ -233,7 +203,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
             Sleep(0);
         while (!g_pGame->IsModelAvailable(0x1c1))
             Sleep(0);
-        Scripting::ProcessCommand(&g_vehicleCreateTrainCommand, trainType, (double)x, (double)y, (double)z, direction, &handle);
+        Scripting::ProcessCommand(&g_vehicleCreateTrainCommand, model, (double)x, (double)y, (double)z, direction, &handle);
         m_pGameVehicle = GamePoolVehicleGetAt(handle);
         m_pGameEntity = m_pGameVehicle;
         m_nHandle = handle;
@@ -241,7 +211,30 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         g_vehicleTrainCursor = m_pGameVehicle;
         GameRemoveDriverByState598(m_pGameVehicle);
     }
-initialized:
+    else if (model == 0x23a || model == 0x239)
+    {
+        if (!g_vehicleTrainCursor)
+        {
+            m_pGameEntity = 0;
+            m_pGameVehicle = 0;
+            g_vehicleTrainCursor = 0;
+            return;
+        }
+        m_pGameVehicle = *(void**)((BYTE*)g_vehicleTrainCursor + 0x5d4);
+        if (!m_pGameVehicle)
+        {
+            g_pChat->AddDebugMessage(g_vehicleBadCarriageWarning);
+            m_pGameEntity = 0;
+            m_pGameVehicle = 0;
+            g_vehicleTrainCursor = 0;
+            return;
+        }
+        handle = GamePoolVehicleGetIndex(m_pGameVehicle);
+        m_nHandle = handle;
+        m_pGameEntity = m_pGameVehicle;
+        g_vehicleLastCreatedHandle = handle;
+        g_vehicleTrainCursor = m_pGameVehicle;
+    }
     m_dwInvulnerable = 0;
     m_byteObjective = 0;
     m_dwObjectiveMarker = 0;
@@ -986,7 +979,11 @@ void CVehicle::RemovePassengers()
 BOOL CVehicle::AddComponent(WORD component)
 {
     DWORD result;
-    if (!m_pGameVehicle || !GamePoolVehicleGetAt(m_nHandle) || !m_pGameVehicle || GameGetVehicleSubtype(m_pGameVehicle) != 1)
+    if (!m_pGameVehicle)
+        return FALSE;
+    if (!GamePoolVehicleGetAt(m_nHandle))
+        return FALSE;
+    if ((m_pGameVehicle ? GameGetVehicleSubtype(m_pGameVehicle) : 0) != 1)
         return FALSE;
     unsigned int model = component;
     if (!Scripting::ProcessCommand(&g_vehicleComponentLoadedCommand, model))
