@@ -153,7 +153,7 @@ void CNetStats::Draw()
     RECT rect;
     rect.top = 10;
     // GTA SA virtual address: screen width 0x00C17044
-    rect.right = *(int*)0xc17044 - 150;
+    rect.right = g_pGame->GetScreenWidth() - 150;
     rect.left = 10;
     rect.bottom = rect.top + probe.cy;
     char* text = g_netStatsDisplay;
