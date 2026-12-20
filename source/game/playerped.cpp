@@ -3891,17 +3891,30 @@ void CPed::DrawBoneIds()
 // 0x000aec20
 void CPed::DrawMappedBoneIds()
 {
+    int i = 1;
     if (!g_deviceLabel)
         return;
     g_deviceLabel->Begin();
     CMatrix matrix;
-    for (int bone = 1; bone <= 18; bone++)
+    for (; i <= 18; i++)
     {
-        GetBoneMatrix(&matrix, bone);
+        int bone = i;
+        void* ped = m_pGamePed;
+        int id;
+        // clang-format off
+        __asm {
+            mov edi, ped
+            mov eax, bone
+            mov edx, [edi+eax*4+0x488]
+            mov eax, [edx+0x14]
+            mov id, eax
+        }
+        // clang-format on
+        GetBoneMatrixById(&matrix, id);
         CVector position;
         memcpy(&position, &matrix.position, 12);
         char text[256];
-        sprintf(text, g_pedBoneIdFormat, bone);
+        sprintf(text, g_pedBoneIdFormat, i);
         g_deviceLabel->Draw(&position, text, 0xffffffff, 1, 0);
     }
     g_deviceLabel->End();
