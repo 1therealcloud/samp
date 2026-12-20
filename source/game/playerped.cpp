@@ -3465,24 +3465,40 @@ void CPed::ApplyPackedAnimation(DWORD packed)
     BYTE* ped = (BYTE*)m_pGamePed;
     if (!ped || *(DWORD*)ped == 0x863c40 || !*(void**)(ped + 0x18))
         return;
-    float speed = (float)((packed >> 16) & 0xff);
-    DWORD flags = packed >> 24;
-    DWORD direction = (flags >> 4) & 3;
-    int time = direction == 2 ? 1 : (direction == 1 ? -1 : 0);
+    int time = 0;
+    DWORD bits = packed >> 16;
+    float speed = (float)(bits & 0xff);
+    bits >>= 8;
+    BYTE loop = bits & 1;
+    bits >>= 1;
+    BYTE lockX = bits & 1;
+    bits >>= 1;
+    BYTE lockY = bits & 1;
+    bits >>= 1;
+    BYTE freeze = bits & 1;
+    bits >>= 1;
+    BYTE timeBits = bits & 3;
+    if (timeBits == 2)
+        time = 1;
+    else if (timeBits == 1)
+        time = -1;
+    else if (timeBits == 0)
+        time = 0;
     char* combined = GameGetAnimationName((short)packed);
-    char library[32] = {0}, name[32] = {0};
+    char library[32], name[32];
+    memset(library, 0, sizeof(library));
+    memset(name, 0, sizeof(name));
     if (combined)
     {
         char* separator = strchr(combined, ':');
         if (separator)
         {
-            // Retain native unbounded split/copy behavior; do not add truncation.
             strncpy(library, combined, separator - combined);
             strcpy(name, separator + 1);
-            ApplyAnimation(name, library, speed, flags & 1, (flags >> 1) & 1, (flags >> 2) & 1, (flags >> 3) & 1, time);
+            ApplyAnimation(name, library, speed, loop, lockX, lockY, freeze, time);
         }
     }
-    if (!memcmp(library, g_gameParachuteLibrary, 10))
+    if (!strcmp(library, "PARACHUTE"))
         ProcessParachuteEvent(name);
 }
 
