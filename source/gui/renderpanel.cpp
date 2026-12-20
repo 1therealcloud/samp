@@ -39,16 +39,14 @@ void CRenderPanel::ResetDialogControls(CDXUTDialog* dialog)
     state[8] = (DWORD)dialog;
     if (!dialog)
         return;
-    const float low = 0.6f;
-    const float high = 0.80000007f;
     dialog->AddSlider(30, 50, 10, state[5], state[6], -100, 100, 0, false, 0);
-    ((CDXUTDialog*)state[8])->GetSlider(30)->SetColorOverride(D3DXCOLOR(low, low, high, 1.0f));
+    ((CDXUTDialog*)state[8])->GetSlider(30)->SetColorOverride(D3DXCOLOR(0xff9999cc));
     int secondY = (LONG)(state[7] + 10);
     ((CDXUTDialog*)state[8])->AddSlider(32, 50, secondY, state[5], state[6], -100, 100, 0, false, 0);
-    ((CDXUTDialog*)state[8])->GetSlider(32)->SetColorOverride(D3DXCOLOR(high, low, low, 1.0f));
+    ((CDXUTDialog*)state[8])->GetSlider(32)->SetColorOverride(D3DXCOLOR(0xffcc9999));
     int thirdY = (LONG)(state[7] + (DWORD)secondY);
     ((CDXUTDialog*)state[8])->AddSlider(34, 50, thirdY, state[5], state[6], -100, 100, 0, false, 0);
-    ((CDXUTDialog*)state[8])->GetSlider(34)->SetColorOverride(D3DXCOLOR(low, high, low, 1.0f));
+    ((CDXUTDialog*)state[8])->GetSlider(34)->SetColorOverride(D3DXCOLOR(0xff99cc99));
 }
 
 #if defined(MATCHING)
@@ -111,13 +109,13 @@ void CRenderPanel::ProcessControls()
     if (!state[8])
         return;
     int value;
-    value = *(int*)((BYTE*)((CDXUTDialog*)state[8])->GetControl(30, 5) + 0x4d);
+    value = ((CDXUTDialog*)state[8])->GetSlider(30)->GetValue();
     if (value)
         ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(0, value * g_objectPoolSecondsPerTick);
-    value = *(int*)((BYTE*)((CDXUTDialog*)state[8])->GetControl(32, 5) + 0x4d);
+    value = ((CDXUTDialog*)state[8])->GetSlider(32)->GetValue();
     if (value)
         ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(1, value * g_objectPoolSecondsPerTick);
-    value = *(int*)((BYTE*)((CDXUTDialog*)state[8])->GetControl(34, 5) + 0x4d);
+    value = ((CDXUTDialog*)state[8])->GetSlider(34)->GetValue();
     if (value)
         ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(2, value * g_objectPoolSecondsPerTick);
 }
