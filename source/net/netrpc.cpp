@@ -551,6 +551,7 @@ void ClientCheck(RPCParameters* parameters)
                 result = ClientCheckChecksum((void*)((DWORD)info + (WORD)offset), (WORD)length);
         }
         SendClientCheckResponse(0x46, argument, result);
+        return;
     }
     else if (type == 2)
     {
@@ -558,8 +559,7 @@ void ClientCheck(RPCParameters* parameters)
         {
             if (g_pGame->GetPlayerPed()->IsInVehicle() && !g_pGame->GetPlayerPed()->IsPassenger())
             {
-                BYTE* backend = *(BYTE**)((BYTE*)g_pGame->GetPlayerPed() + 0x2a4);
-                BYTE* vehicle = *(BYTE**)(backend + 0x58c);
+                BYTE* vehicle = *(BYTE**)(*(BYTE**)((BYTE*)g_pGame->GetPlayerPed() + 0x2a4) + 0x58c);
                 if (vehicle)
                 {
                     argument = *(DWORD*)(vehicle + 0x40);
@@ -577,6 +577,7 @@ void ClientCheck(RPCParameters* parameters)
             }
         }
         SendClientCheckResponse(2, argument, result);
+        return;
     }
     else if (type == 0x47)
     {
@@ -604,6 +605,7 @@ void ClientCheck(RPCParameters* parameters)
             }
         }
         SendClientCheckResponse(0x47, argument, result);
+        return;
     }
     else if (type == 5)
     {
@@ -612,6 +614,7 @@ void ClientCheck(RPCParameters* parameters)
         if (argument)
             result = ClientCheckChecksum((void*)(argument + (WORD)offset), (WORD)length);
         SendClientCheckResponse(5, argument, result);
+        return;
     }
     else if (type == 0x45)
     {
@@ -621,10 +624,12 @@ void ClientCheck(RPCParameters* parameters)
         if (address)
             result = ClientCheckChecksum((void*)(address + (WORD)offset), (WORD)length);
         SendClientCheckResponse(0x45, argument, result);
+        return;
     }
     else if (type == 0x48)
     {
         SendClientCheckResponse(0x48, RakNet::GetTime(), 0);
+        return;
     }
 }
 
