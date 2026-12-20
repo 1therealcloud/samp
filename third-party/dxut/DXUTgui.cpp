@@ -16,6 +16,49 @@
 #include "DXUTsettingsDlg.h"
 
 
+#define WM_XBUTTONDOWN 0x020B // (not always defined)
+#define WM_XBUTTONUP 0x020C // (not always defined)
+#define WM_MOUSEWHEEL 0x020A // (not always defined)
+#define WHEEL_DELTA 120 // (not always defined)
+#define SCROLLBAR_MINTHUMBSIZE 8
+#define SCROLLBAR_ARROWCLICK_DELAY  0.33
+#define SCROLLBAR_ARROWCLICK_REPEAT 0.05
+#define UNISCRIBE_DLLNAME L"\\usp10.dll"
+#define GETPROCADDRESS( Module, APIName, Temp ) \
+    Temp = GetProcAddress( Module, #APIName ); \
+    if( Temp ) \
+        *(FARPROC*)&_##APIName = Temp
+#define PLACEHOLDERPROC( APIName ) \
+    _##APIName = Dummy_##APIName
+#define IMM32_DLLNAME L"\\imm32.dll"
+#define VER_DLLNAME L"\\version.dll"
+#define DXUT_MAX_EDITBOXLENGTH 0xFFFF
+#define EDITBOX_SCROLLEXTENT 4
+#define IN_FLOAT_CHARSET( c ) \
+    ( (c) == L'-' || (c) == L'.' || ( (c) >= L'0' && (c) <= L'9' ) )
+#define CHT_IMEFILENAME1    "TINTLGNT.IME" // New Phonetic
+#define CHT_IMEFILENAME2    "CINTLGNT.IME" // New Chang Jie
+#define CHT_IMEFILENAME3    "MSTCIPHA.IME" // Phonetic 5.1
+#define CHS_IMEFILENAME1    "PINTLGNT.IME" // MSPY1.5/2/3
+#define CHS_IMEFILENAME2    "MSSCIPYA.IME" // MSPY3 for OfficeXP
+#define LANG_CHT            MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL)
+#define LANG_CHS            MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED)
+#define _CHT_HKL            ( (HKL)(INT_PTR)0xE0080404 ) // New Phonetic
+#define _CHT_HKL2           ( (HKL)(INT_PTR)0xE0090404 ) // New Chang Jie
+#define _CHS_HKL            ( (HKL)(INT_PTR)0xE00E0804 ) // MSPY
+#define MAKEIMEVERSION( major, minor )      ( (DWORD)( ( (BYTE)( major ) << 24 ) | ( (BYTE)( minor ) << 16 ) ) )
+#define IMEID_CHT_VER42 ( LANG_CHT | MAKEIMEVERSION( 4, 2 ) )   // New(Phonetic/ChanJie)IME98  : 4.2.x.x // Win98
+#define IMEID_CHT_VER43 ( LANG_CHT | MAKEIMEVERSION( 4, 3 ) )   // New(Phonetic/ChanJie)IME98a : 4.3.x.x // Win2k
+#define IMEID_CHT_VER44 ( LANG_CHT | MAKEIMEVERSION( 4, 4 ) )   // New ChanJie IME98b          : 4.4.x.x // WinXP
+#define IMEID_CHT_VER50 ( LANG_CHT | MAKEIMEVERSION( 5, 0 ) )   // New(Phonetic/ChanJie)IME5.0 : 5.0.x.x // WinME
+#define IMEID_CHT_VER51 ( LANG_CHT | MAKEIMEVERSION( 5, 1 ) )   // New(Phonetic/ChanJie)IME5.1 : 5.1.x.x // IME2002(w/OfficeXP)
+#define IMEID_CHT_VER52 ( LANG_CHT | MAKEIMEVERSION( 5, 2 ) )   // New(Phonetic/ChanJie)IME5.2 : 5.2.x.x // IME2002a(w/Whistler)
+#define IMEID_CHT_VER60 ( LANG_CHT | MAKEIMEVERSION( 6, 0 ) )   // New(Phonetic/ChanJie)IME6.0 : 6.0.x.x // IME XP(w/WinXP SP1)
+#define IMEID_CHS_VER41 ( LANG_CHS | MAKEIMEVERSION( 4, 1 ) )   // MSPY1.5  // SCIME97 or MSPY1.5 (w/Win98, Office97)
+#define IMEID_CHS_VER42 ( LANG_CHS | MAKEIMEVERSION( 4, 2 ) )   // MSPY2    // Win2k/WinME
+#define IMEID_CHS_VER53 ( LANG_CHS | MAKEIMEVERSION( 5, 3 ) )   // MSPY3    // WinXP
+#define LCID_INVARIANT MAKELCID(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), SORT_DEFAULT)
+
 // 0x0006a130
 void CDXUTDialog::SetCaptionText(const char* text)
 {
@@ -37,37 +80,21 @@ bool g_dxutListScrollInitialized;
 #undef max // use __max instead
 
 #ifndef WM_XBUTTONDOWN
-#define WM_XBUTTONDOWN 0x020B // (not always defined)
 #endif
 #ifndef WM_XBUTTONUP
-#define WM_XBUTTONUP 0x020C // (not always defined)
 #endif
 #ifndef WM_MOUSEWHEEL
-#define WM_MOUSEWHEEL 0x020A // (not always defined)
 #endif
 #ifndef WHEEL_DELTA
-#define WHEEL_DELTA 120 // (not always defined)
 #endif
 
 // Minimum scroll bar thumb size
-#define SCROLLBAR_MINTHUMBSIZE 8
 
 // Delay and repeat period when clicking on the scroll bar arrows
-#define SCROLLBAR_ARROWCLICK_DELAY  0.33
-#define SCROLLBAR_ARROWCLICK_REPEAT 0.05
 
-#define UNISCRIBE_DLLNAME L"\\usp10.dll"
 
-#define GETPROCADDRESS( Module, APIName, Temp ) \
-    Temp = GetProcAddress( Module, #APIName ); \
-    if( Temp ) \
-        *(FARPROC*)&_##APIName = Temp
 
-#define PLACEHOLDERPROC( APIName ) \
-    _##APIName = Dummy_##APIName
 
-#define IMM32_DLLNAME L"\\imm32.dll"
-#define VER_DLLNAME L"\\version.dll"
 
 
 // DXUT_MAX_EDITBOXLENGTH is the maximum string length allowed in edit boxes,
@@ -76,7 +103,6 @@ bool g_dxutListScrollInitialized;
 // Uniscribe does not support strings having bigger-than-16-bits length.
 // This means that the string must be less than 65536 characters long,
 // including the NULL terminator.
-#define DXUT_MAX_EDITBOXLENGTH 0xFFFF
 
 
 double        CDXUTDialog::s_fTimeRefresh = 0.0f;
@@ -476,13 +502,10 @@ VOID CDXUTDialog::SendEvent( UINT nEvent, bool bTriggeredByUser, CDXUTControl* p
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x00086B40
-DXUTFontNode* CDXUTDialog::GetFont( UINT index )
+// 0x0006a170
+void CDXUTListBox::SetColumnCount(int value)
 {
-    if( NULL == m_pManager )
-        return NULL;
-    return m_pManager->GetFontNode( m_Fonts.GetAt( index ) );
+    m_nColumnCount = value;
 }
 
 
@@ -496,217 +519,10 @@ DXUTTextureNode* CDXUTDialog::GetTexture( UINT index )
 
 
 
-//--------------------------------------------------------------------------------------
-// 0x00089900
-bool CDXUTDialog::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
+// 0x0006a180
+void CDXUTListBox::SetColumnWidth(int column, int value)
 {
-    bool bHandled = false;
-
-    // For invisible dialog, do not handle anything.
-    if( !m_bVisible )
-        return false;
-
-    // If automation command-line switch is on, enable this dialog's keyboard input
-    // upon any key press or mouse click.
-    if( DXUTGetAutomation() &&
-        ( WM_LBUTTONDOWN == uMsg || WM_LBUTTONDBLCLK == uMsg || WM_KEYDOWN == uMsg ) )
-    {
-        m_bKeyboardInput = true;
-    }
-
-    // If the dialog is minimized, don't send any messages to controls.
-    if( m_bMinimized )
-        return false;
-
-    // If a control is in focus, it belongs to this dialog, and it's enabled, then give
-    // it the first chance at handling the message.
-    if( s_pControlFocus && 
-        s_pControlFocus->m_pDialog == this && 
-        s_pControlFocus->GetEnabled() )
-    {
-        // If the control MsgProc handles it, then we don't.
-        if( s_pControlFocus->MsgProc( uMsg, wParam, lParam ) )
-            return true;
-    }
-
-    switch( uMsg )
-    {
-        case WM_SIZE:
-        case WM_MOVE:
-        {
-            // Handle sizing and moving messages so that in case the mouse cursor is moved out
-            // of an UI control because of the window adjustment, we can properly
-            // unhighlight the highlighted control.
-            POINT pt = { -1, -1 };
-            OnMouseMove( pt );
-            break;
-        }
-
-        case WM_ACTIVATEAPP:
-            // Call OnFocusIn()/OnFocusOut() of the control that currently has the focus
-            // as the application is activated/deactivated.  This matches the Windows
-            // behavior.
-            if( s_pControlFocus && 
-                s_pControlFocus->m_pDialog == this && 
-                s_pControlFocus->GetEnabled() )
-            {
-                if( wParam )
-                    s_pControlFocus->OnFocusIn();
-                else
-                    s_pControlFocus->OnFocusOut();
-            }
-            break;
-
-        // Keyboard messages
-        case WM_KEYDOWN:
-        case WM_SYSKEYDOWN:
-        case WM_KEYUP:
-        case WM_SYSKEYUP:
-        {
-            // If a control is in focus, it belongs to this dialog, and it's enabled, then give
-            // it the first chance at handling the message.
-            if( s_pControlFocus && 
-                s_pControlFocus->m_pDialog == this && 
-                s_pControlFocus->GetEnabled() )
-            {
-                if( s_pControlFocus->HandleKeyboard( uMsg, wParam, lParam ) )
-                    return true;
-            }
-
-            // Not yet handled, see if this matches a control's hotkey
-            // Activate the hotkey if the focus doesn't belong to an
-            // edit box.
-            if( uMsg == WM_KEYDOWN && ( !s_pControlFocus ||
-                                      ( s_pControlFocus->GetType() != DXUT_CONTROL_EDITBOX
-                                     && s_pControlFocus->GetType() != DXUT_CONTROL_IMEEDITBOX ) ) )
-            {
-                for( int i=0; i < m_Controls.GetSize(); i++ )
-                {
-                    CDXUTControl* pControl = m_Controls.GetAt( i );
-                    if( pControl->GetHotkey() == wParam )
-                    {
-                        pControl->OnHotkey();
-                        return true;
-                    }
-                }
-            }
-
-            // Not yet handled, check for focus messages
-            if( uMsg == WM_KEYDOWN )
-            {
-                // If keyboard input is not enabled, this message should be ignored
-                if( !m_bKeyboardInput )
-                    return false;
-
-                switch( wParam )
-                {
-                    case VK_RIGHT:
-                    case VK_DOWN:
-                        if( s_pControlFocus != NULL )
-                        {
-                            return OnCycleFocus( true );
-                        }
-                        break;
-
-                    case VK_LEFT:
-                    case VK_UP:
-                        if( s_pControlFocus != NULL )
-                        {
-                            return OnCycleFocus( false );
-                        }
-                        break;
-
-                    case VK_TAB: 
-                        if( s_pControlFocus == NULL )
-                        {
-                            FocusDefaultControl();
-                        }
-                        else
-                        {
-                            bool bShiftDown = ((GetAsyncKeyState( VK_SHIFT ) & 0x8000) != 0);
-                            return OnCycleFocus( !bShiftDown );
-                        }
-                        return true;
-                }
-            }
-
-            break;
-        }
-
-
-        // Mouse messages
-        case WM_MOUSEMOVE:
-        case WM_LBUTTONDOWN:
-        case WM_LBUTTONUP:
-        case WM_MBUTTONDOWN:
-        case WM_MBUTTONUP:
-        case WM_RBUTTONDOWN:
-        case WM_RBUTTONUP:
-        case WM_XBUTTONDOWN:
-        case WM_XBUTTONUP:
-        case WM_LBUTTONDBLCLK:
-        case WM_MBUTTONDBLCLK:
-        case WM_RBUTTONDBLCLK:
-        case WM_MOUSEWHEEL:
-        {
-            // If not accepting mouse input, return false to indicate the message should still 
-            // be handled by the application (usually to move the camera).
-            if( !m_bMouseInput )
-                return false;
-
-            POINT mousePoint = { short(LOWORD(lParam)), short(HIWORD(lParam)) };
-            mousePoint.x -= m_x;
-            mousePoint.y -= m_y;
-
-            // If caption is enabled, offset the Y coordinate by the negative of its height.
-            if( m_bCaption )
-                mousePoint.y -= m_nCaptionHeight;
-
-            // If a control is in focus, it belongs to this dialog, and it's enabled, then give
-            // it the first chance at handling the message.
-            if( s_pControlFocus && 
-                s_pControlFocus->m_pDialog == this && 
-                s_pControlFocus->GetEnabled() )
-            {
-                if( s_pControlFocus->HandleMouse( uMsg, mousePoint, wParam, lParam ) )
-                    return true;
-            }
-
-            // Not yet handled, see if the mouse is over any controls
-            CDXUTControl* pControl = GetControlAtPoint( mousePoint );
-            if( pControl != NULL && pControl->GetEnabled() )
-            {
-                bHandled = pControl->HandleMouse( uMsg, mousePoint, wParam, lParam );
-                if( bHandled )
-                    return true;
-            }
-            else
-            {
-                // Mouse not over any controls in this dialog, if there was a control
-                // which had focus it just lost it
-                if( uMsg == WM_LBUTTONDOWN && 
-                    s_pControlFocus && 
-                    s_pControlFocus->m_pDialog == this )
-                {
-                    s_pControlFocus->OnFocusOut();
-                    s_pControlFocus = NULL;
-                }
-            }
-
-            // Still not handled, hand this off to the dialog. Return false to indicate the
-            // message should still be handled by the application (usually to move the camera).
-            switch( uMsg )
-            {
-                case WM_MOUSEMOVE:
-                    OnMouseMove( mousePoint );
-                    return false;
-            }
-
-            break;
-        }
-    }
-
-    return false;
+    m_nColumnWidth[column] = value;
 }
 
 //--------------------------------------------------------------------------------------
@@ -1398,63 +1214,10 @@ HRESULT CDXUTDialog::CalcTextRect( LPCWSTR strText, CDXUTElement* pElement, RECT
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x0008ce50
-HRESULT CDXUTDialog::DrawTextW( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
+// 0x0006e240
+DXUTListBoxItem* CDXUTListBox::GetSelectedItem(int previous)
 {
-    HRESULT hr = S_OK;
-
-    // No need to draw fully transparent layers
-    if (pElement->FontColor.Current.a == 0)
-        return S_OK;
-
-    RECT rcScreen = *prcDest;
-    OffsetRect(&rcScreen, m_x, m_y);
-
-    // If caption is enabled, offset the Y position by its height.
-    if (m_bCaption)
-        OffsetRect(&rcScreen, 0, m_nCaptionHeight);
-
-    //debug
-    //DrawRect( &rcScreen, D3DCOLOR_ARGB(100, 255, 0, 0) );
-
-    D3DXMATRIXA16 matTransform;
-    D3DXMatrixIdentity(&matTransform);
-    m_pManager->m_pSprite->SetTransform(&matTransform);
-
-    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
-
-    if (bShadow)
-    {
-        RECT rcShadow = rcScreen;
-        OffsetRect(&rcShadow, 1, 1);
-        if (pFontNode->pFont)
-        {
-            hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcShadow, pElement->dwTextFormat,
-                                             D3DCOLOR_ARGB(DWORD(pElement->FontColor.Current.a * 255), 0, 0, 0));
-        }
-        else
-        {
-            m_pManager->CreateFont(pElement->iFont);
-        }
-
-        if (FAILED(hr))
-            return hr;
-    }
-
-    if (pFontNode->pFont)
-    {
-        hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
-    }
-    else
-    {
-        m_pManager->CreateFont(pElement->iFont);
-    }
-
-    if (FAILED(hr))
-        return hr;
-
-    return S_OK;
+    return GetItem(GetSelectedIndex(previous));
 }
 
 
@@ -1561,30 +1324,10 @@ bool CDXUTDialog::OnCycleFocus( bool bForward )
 // CDXUTControl class
 //--------------------------------------------------------------------------------------
 
-//--------------------------------------------------------------------------------------
-// 0x0008DCC0
-CDXUTControl::CDXUTControl( CDXUTDialog *pDialog )
+// 0x0006e260
+CDXUTScrollBar* CDXUTListBox::GetScrollBar()
 {
-    m_Type = DXUT_CONTROL_BUTTON;
-    m_pDialog = pDialog;
-    m_ID = 0;
-    m_Index = 0;
-    m_pUserData = NULL;
-
-    m_bEnabled = true;
-    m_bVisible = true;
-    m_bMouseOver = false;
-    m_bHasFocus = false;
-    m_bIsDefault = false;
-
-    m_pDialog = NULL;
-
-    m_x = 0;
-    m_y = 0;
-    m_width = 0;
-    m_height = 0;
-
-   ZeroMemory( &m_rcBoundingBox, sizeof( m_rcBoundingBox ) );
+    return &m_ScrollBar;
 }
 
 // 0x0008DE00
@@ -1600,61 +1343,17 @@ CDXUTControl::~CDXUTControl()
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x00087540
-void CDXUTControl::SetTextColor( D3DCOLOR Color )
+// 0x0006ee80
+int CDXUTListBox::GetColumnCount()
 {
-    CDXUTElement* pElement = m_Elements.GetAt( 0 );
-
-    if( pElement )
-        pElement->FontColor.States[DXUT_STATE_NORMAL] = Color;
+    return m_nColumnCount;
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x00089D50
-HRESULT CDXUTControl::SetElement( UINT iElement, CDXUTElement* pElement )
+// 0x0006ee90
+int CDXUTListBox::GetColumnWidth(int column)
 {
-    HRESULT hr = S_OK;
-
-    if( pElement == NULL )
-        return E_INVALIDARG;
-
-    // Make certain the array is this large
-    for( UINT i=m_Elements.GetSize(); i <= iElement; i++ )
-    {
-        CDXUTElement* pNewElement = new CDXUTElement();
-        if( pNewElement == NULL )
-            return E_OUTOFMEMORY;
-
-        hr = m_Elements.Add( pNewElement );
-        if( FAILED(hr) )
-        {
-            SAFE_DELETE( pNewElement );
-            return hr;
-        }
-    }
-
-    // Update the data
-    CDXUTElement* pCurElement = m_Elements.GetAt( iElement );
-    *pCurElement = *pElement;
-    
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00087560
-void CDXUTControl::Refresh()
-{
-    m_bMouseOver = false;
-    m_bHasFocus = false;
-
-    for( int i=0; i < m_Elements.GetSize(); i++ )
-    {
-        CDXUTElement* pElement = m_Elements.GetAt( i );
-        pElement->Refresh();
-    }
+    return m_nColumnWidth[column];
 }
 
 
@@ -1663,6 +1362,30 @@ void CDXUTControl::Refresh()
 void CDXUTControl::UpdateRects()
 {
     SetRect( &m_rcBoundingBox, m_x, m_y, m_x + m_width, m_y + m_height );
+}
+
+
+//--------------------------------------------------------------------------------------
+// Compute the dimension of the scroll thumb
+// 0x00084DA0
+void CDXUTScrollBar::UpdateThumbRect()
+{
+    if( m_nEnd - m_nStart > m_nPageSize )
+    {
+        int nThumbHeight = __max( RectHeight( m_rcTrack ) * m_nPageSize / ( m_nEnd - m_nStart ), SCROLLBAR_MINTHUMBSIZE );
+        int nMaxPosition = m_nEnd - m_nStart - m_nPageSize;
+        m_rcThumb.top = m_rcTrack.top + ( m_nPosition - m_nStart ) * ( RectHeight( m_rcTrack ) - nThumbHeight )
+                        / nMaxPosition;
+        m_rcThumb.bottom = m_rcThumb.top + nThumbHeight;
+        m_bShowThumb = true;
+
+    } 
+    else
+    {
+        // No content to scroll
+        m_rcThumb.bottom = m_rcThumb.top;
+        m_bShowThumb = false;
+    }
 }
 
 
@@ -2929,44 +2652,26 @@ int CDXUTSlider::ValueFromPos( int x )
 }
 
 //--------------------------------------------------------------------------------------
-// 0x00087e80
-bool CDXUTSlider::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
+// 0x00084E30
+void CDXUTScrollBar::ShowItem( int nIndex )
 {
-    if( !m_bEnabled || !m_bVisible )
-        return false;
+    // Cap the index
 
-    switch( uMsg )
-    {
-        case WM_KEYDOWN:
-        {
-            switch( wParam )
-            {
-                case VK_HOME:
-                    SetValueInternal( m_nMin, true );
-                    return true;
+    if( nIndex < 0 )
+        nIndex = 0;
 
-                case VK_END:
-                    SetValueInternal( m_nMax, true );
-                    return true;
+    if( nIndex >= m_nEnd )
+        nIndex = m_nEnd - 1;
 
-                case VK_PRIOR:
-                case VK_LEFT:
-                case VK_DOWN:
-                    SetValueInternal( m_nValue - 1, true );
-                    return true;
+    // Adjust position
 
-                case VK_NEXT:
-                case VK_RIGHT:
-                case VK_UP:
-                    SetValueInternal( m_nValue + 1, true );
-                    return true;
-            }
-            break;
-        }
-    }
-    
+    if( m_nPosition > nIndex )
+        m_nPosition = nIndex;
+    else
+    if( m_nPosition + m_nPageSize <= nIndex )
+        m_nPosition = nIndex - m_nPageSize + 1;
 
-    return false;
+    UpdateThumbRect();
 }
 
 
@@ -3142,31 +2847,769 @@ void CDXUTSlider::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
 //--------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------
-// 0x0008E750
-CDXUTScrollBar::CDXUTScrollBar( CDXUTDialog *pDialog )
+// 0x00084E70
+bool CDXUTScrollBar::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
 {
-    m_Type = DXUT_CONTROL_SCROLLBAR;
-    m_pDialog = pDialog;
-
-    m_bShowThumb = true;
-
-    SetRect( &m_rcUpButton, 0, 0, 0, 0 );
-    SetRect( &m_rcDownButton, 0, 0, 0, 0 );
-    SetRect( &m_rcTrack, 0, 0, 0, 0 );
-    SetRect( &m_rcThumb, 0, 0, 0, 0 );
-    m_nPosition = 0;
-    m_nPageSize = 1;
-    m_nStart = 0;
-    m_nEnd = 1;
-    m_Arrow = CLEAR;
-    m_dArrowTS = 0.0;
+    return false;
 }
 
 
 //--------------------------------------------------------------------------------------
-// 0x0008E800
-CDXUTScrollBar::~CDXUTScrollBar()
+// 0x00084E80
+void CDXUTScrollBar::Cap()  // Clips position at boundaries. Ensures it stays within legal range.
 {
+    if( m_nPosition < m_nStart ||
+        m_nEnd - m_nStart <= m_nPageSize )
+    {
+        m_nPosition = m_nStart;
+    }
+    else
+    if( m_nPosition + m_nPageSize > m_nEnd )
+        m_nPosition = m_nEnd - m_nPageSize;
+}
+
+
+//--------------------------------------------------------------------------------------
+// PlaceCaret: Set the caret to a character position, and adjust the scrolling if
+//             necessary.
+//--------------------------------------------------------------------------------------
+// 0x00084ef0
+void CDXUTEditBox::PlaceCaret( int nCP )
+{
+    assert( nCP >= 0 && nCP <= m_Buffer.GetTextSize() );
+    m_nCaret = nCP;
+
+    // Obtain the X offset of the character.
+    int nX1st, nX, nX2;
+    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &nX1st );  // 1st visible char
+    m_Buffer.CPtoX( nCP, FALSE, &nX );  // LEAD
+    // If nCP is the NULL terminator, get the leading edge instead of trailing.
+    if( nCP == m_Buffer.GetTextSize() )
+        nX2 = nX;
+    else
+        m_Buffer.CPtoX( nCP, TRUE, &nX2 );  // TRAIL
+
+    // If the left edge of the char is smaller than the left edge of the 1st visible char,
+    // we need to scroll left until this char is visible.
+    if( nX < nX1st )
+    {
+        // Simply make the first visible character the char at the new caret position.
+        m_nFirstVisible = nCP;
+    }
+    else
+    // If the right of the character is bigger than the offset of the control's
+    // right edge, we need to scroll right to this character.
+    if( nX2 > nX1st + RectWidth( m_rcText ) )
+    {
+        // Compute the X of the new left-most pixel
+        int nXNewLeft = nX2 - RectWidth( m_rcText );
+
+        // Compute the char position of this character
+        int nCPNew1st, nNewTrail;
+        m_Buffer.XtoCP( nXNewLeft, &nCPNew1st, &nNewTrail );
+
+        // If this coordinate is not on a character border,
+        // start from the next character so that the caret
+        // position does not fall outside the text rectangle.
+        int nXNew1st;
+        m_Buffer.CPtoX( nCPNew1st, FALSE, &nXNew1st );
+        if( nXNew1st < nXNewLeft )
+            ++nCPNew1st;
+
+        m_nFirstVisible = nCPNew1st;
+    }
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00084fd0
+void CDXUTEditBox::ClearText()
+{
+    m_Buffer.Clear();
+    m_nFirstVisible = 0;
+    PlaceCaret( 0 );
+    m_nSelStart = 0;
+}
+
+
+// 0x00085000
+void CDXUTEditBox::SetText(const char* text, bool selected)
+{
+    m_Buffer.SetText(text);
+    m_nFirstVisible = 0;
+    PlaceCaret(m_Buffer.GetTextSize());
+    m_nSelStart = selected ? 0 : m_nCaret;
+}
+
+
+// 0x00085060
+const char* InputWideToAnsi(const wchar_t* text)
+{
+    memset(g_inputAnsiText, 0, 2048);
+    int length = WideCharToMultiByte(CP_ACP, 0, text, (int)wcslen(text), 0, 0, 0, 0);
+    if (length <= 2048)
+    {
+        WideCharToMultiByte(CP_ACP, 0, text, (int)wcslen(text), g_inputAnsiText, length, 0, 0);
+        g_inputAnsiText[length] = 0;
+    }
+    return g_inputAnsiText;
+}
+
+
+// 0x000850d0
+const char* CDXUTEditBox::GetText()
+{
+    return InputWideToAnsi(m_Buffer.GetBuffer());
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x000850e0
+void CDXUTEditBox::DeleteSelectionText()
+{
+    int nFirst = __min( m_nCaret, m_nSelStart );
+    int nLast = __max( m_nCaret, m_nSelStart );
+    // Update caret and selection
+    PlaceCaret( nFirst );
+    m_nSelStart = m_nCaret;
+    // Remove the characters
+    for( int i = nFirst; i < nLast; ++i )
+        m_Buffer.RemoveChar( nFirst );
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00085130
+void CDXUTEditBox::UpdateRects()
+{
+    CDXUTControl::UpdateRects();
+
+    // Update the text rectangle
+    m_rcText = m_rcBoundingBox;
+    // First inflate by m_nBorder to compute render rects
+    InflateRect( &m_rcText, -m_nBorder, -m_nBorder );
+
+    // Update the render rectangles
+    m_rcRender[0] = m_rcText;
+    SetRect( &m_rcRender[1], m_rcBoundingBox.left, m_rcBoundingBox.top, m_rcText.left, m_rcText.top );
+    SetRect( &m_rcRender[2], m_rcText.left, m_rcBoundingBox.top, m_rcText.right, m_rcText.top );
+    SetRect( &m_rcRender[3], m_rcText.right, m_rcBoundingBox.top, m_rcBoundingBox.right, m_rcText.top );
+    SetRect( &m_rcRender[4], m_rcBoundingBox.left, m_rcText.top, m_rcText.left, m_rcText.bottom );
+    SetRect( &m_rcRender[5], m_rcText.right, m_rcText.top, m_rcBoundingBox.right, m_rcText.bottom );
+    SetRect( &m_rcRender[6], m_rcBoundingBox.left, m_rcText.bottom, m_rcText.left, m_rcBoundingBox.bottom );
+    SetRect( &m_rcRender[7], m_rcText.left, m_rcText.bottom, m_rcText.right, m_rcBoundingBox.bottom );
+    SetRect( &m_rcRender[8], m_rcText.right, m_rcText.bottom, m_rcBoundingBox.right, m_rcBoundingBox.bottom );
+
+    // Inflate further by m_nSpacing
+    InflateRect( &m_rcText, -m_nSpacing, -m_nSpacing );
+}
+
+
+// 0x000853a0
+const wchar_t* InputMaskWideText(const wchar_t* text)
+{
+    memset(g_inputMaskedText, 0, 511); // Native clears exactly 511 bytes.
+    int length = (int)wcslen(text);
+    int i = 0;
+    if (length <= 255)
+    {
+        for (; i != length; ++i)
+            g_inputMaskedText[i] = 0x25cf;
+        g_inputMaskedText[i] = 0;
+    }
+    return g_inputMaskedText;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00085430
+void CDXUTIMEEditBox::SendKey( BYTE nVirtKey )
+{
+    keybd_event( nVirtKey, 0, 0,               0 );
+    keybd_event( nVirtKey, 0, KEYEVENTF_KEYUP, 0 );
+}
+
+//--------------------------------------------------------------------------------------
+// CDXUTListBox class
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+// Called by CDXUTResourceCache's OnCreateDevice.  This gives the class a
+// chance to initialize its default input context associated with the app window.
+// 0x00085460
+HRESULT CDXUTIMEEditBox::StaticOnCreateDevice()
+{
+    _ImmDisableTextFrameService((DWORD)-1);
+    // Save the default input context
+    s_hImcDef = _ImmGetContext(GameHWND() );
+    _ImmReleaseContext(GameHWND(), s_hImcDef );
+
+    return S_OK;
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085490
+void CDXUTIMEEditBox::UpdateRects()
+{
+    if (s_bEnableImeSystem)
+    {
+        // Temporary adjust m_width so that CDXUTEditBox can compute
+        // the correct rects for its rendering since we need to make space
+        // for the indicator button
+        int nWidth = m_width;
+        m_width -= m_nIndicatorWidth + m_nBorder * 2; // Make room for the indicator button
+        CDXUTEditBox::UpdateRects();
+        m_width = nWidth;  // Restore
+
+        // Compute the indicator button rectangle
+        SetRect( &m_rcIndicator, m_rcBoundingBox.right, m_rcBoundingBox.top, m_x + m_width, m_rcBoundingBox.bottom );
+    //    InflateRect( &m_rcIndicator, -m_nBorder, -m_nBorder );
+        m_rcBoundingBox.right = m_rcBoundingBox.left + m_width;
+    }
+    else
+        CDXUTEditBox::UpdateRects();
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085760
+void CDXUTIMEEditBox::CheckInputLocale()
+{
+    // 0x00181A88
+    static HKL hklPrev = 0;
+    s_hklCurrent = GetKeyboardLayout( 0 );
+    if ( hklPrev == s_hklCurrent )
+        return;
+
+    hklPrev = s_hklCurrent;
+    switch ( GetPrimaryLanguage() )
+    {
+        // Simplified Chinese
+        case LANG_CHINESE:
+            s_bVerticalCand = true;
+            switch ( GetSubLanguage() )
+            {
+                case SUBLANG_CHINESE_SIMPLIFIED:
+                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHS];
+                    s_bVerticalCand = GetImeId() == 0;
+                    break;
+                case SUBLANG_CHINESE_TRADITIONAL:
+                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHT];
+                    break;
+                default:    // unsupported sub-language
+                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
+                    break;
+            }
+            break;
+        // Korean
+        case LANG_KOREAN:
+            s_wszCurrIndicator = s_aszIndicator[INDICATOR_KOREAN];
+            s_bVerticalCand = false;
+            break;
+        // Japanese
+        case LANG_JAPANESE:
+            s_wszCurrIndicator = s_aszIndicator[INDICATOR_JAPANESE];
+            s_bVerticalCand = true;
+            break;
+        default:
+            // A non-IME language.  Obtain the language abbreviation
+            // and store it for rendering the indicator later.
+            s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
+    }
+
+    // If non-IME, use the language abbreviation.
+    if( s_wszCurrIndicator == s_aszIndicator[INDICATOR_NON_IME] )
+    {
+        WCHAR wszLang[5];
+        GetLocaleInfoW( MAKELCID( LOWORD( s_hklCurrent ), SORT_DEFAULT ), LOCALE_SABBREVLANGNAME, wszLang, 5 );
+        s_wszCurrIndicator[0] = wszLang[0];
+        s_wszCurrIndicator[1] = towlower( wszLang[1] );
+    }
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085860
+void CDXUTIMEEditBox::CheckToggleState()
+{
+    CheckInputLocale();
+    bool bIme = _ImmIsIME( s_hklCurrent ) != 0;
+    s_bChineseIME = ( GetPrimaryLanguage() == LANG_CHINESE ) && bIme;
+
+    HIMC hImc;
+    if( NULL != ( hImc = _ImmGetContext(GameHWND() ) ) )
+    {
+        if( s_bChineseIME )
+        {
+            DWORD dwConvMode, dwSentMode;
+            _ImmGetConversionStatus( hImc, &dwConvMode, &dwSentMode );
+            s_ImeState = ( dwConvMode & IME_CMODE_NATIVE ) ? IMEUI_STATE_ON : IMEUI_STATE_ENGLISH;
+        }
+        else
+        {
+            s_ImeState = ( bIme && _ImmGetOpenStatus( hImc ) != 0 ) ? IMEUI_STATE_ON : IMEUI_STATE_OFF;
+        }
+        _ImmReleaseContext(GameHWND(), hImc );
+    }
+    else
+        s_ImeState = IMEUI_STATE_OFF;
+}
+
+//--------------------------------------------------------------------------------------
+// Enable/disable the entire IME system.  When disabled, the default IME handling
+// kicks in.
+// 0x00085940
+void CDXUTIMEEditBox::EnableImeSystem( bool bEnable )
+{
+    s_bEnableImeSystem = bEnable;
+}
+
+//--------------------------------------------------------------------------------------
+// Sets up IME-specific APIs for the IME edit controls.  This is called every time
+// the input locale changes.
+// 0x00085950
+void CDXUTIMEEditBox::SetupImeApi()
+{
+    char szImeFile[MAX_PATH + 1];
+
+    _GetReadingString = NULL;
+    _ShowReadingWindow = NULL;
+    if( _ImmGetIMEFileNameA( s_hklCurrent, szImeFile, sizeof(szImeFile)/sizeof(szImeFile[0]) - 1 ) == 0 )
+        return;
+
+    if( s_hDllIme ) FreeLibrary( s_hDllIme );
+    s_hDllIme = LoadLibraryA( szImeFile );
+    if ( !s_hDllIme )
+        return;
+    _GetReadingString = (UINT (WINAPI*)(HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT))
+        ( GetProcAddress( s_hDllIme, "GetReadingString" ) );
+    _ShowReadingWindow =(BOOL (WINAPI*)(HIMC, BOOL))
+        ( GetProcAddress( s_hDllIme, "ShowReadingWindow" ) );
+}
+
+//--------------------------------------------------------------------------------------
+// Resets the composition string.
+// 0x000859E0
+void CDXUTIMEEditBox::ResetCompositionString()
+{
+    s_nCompCaret = 0;
+    s_CompString.SetText( L"" );
+    ZeroMemory( s_abCompStringAttr, sizeof(s_abCompStringAttr) );
+}
+
+//--------------------------------------------------------------------------------------
+// Truncate composition string by sending keystrokes to the window.
+// 0x00085A10
+void CDXUTIMEEditBox::TruncateCompString( bool bUseBackSpace, int iNewStrLen )
+{
+    if( !s_bInsertOnType )
+        return;
+
+    int cc = lstrlenW( s_CompString.GetBuffer() );
+    assert( iNewStrLen == 0 || iNewStrLen >= cc );
+
+    // Send right arrow keystrokes to move the caret
+    //   to the end of the composition string.
+    for (int i = 0; i < cc - s_nCompCaret; ++i )
+        SendMessageA(GameHWND(), WM_KEYDOWN, VK_RIGHT, 0 );
+    SendMessageA(GameHWND(), WM_KEYUP, VK_RIGHT, 0 );
+
+    if( bUseBackSpace || m_bInsertMode )
+        iNewStrLen = 0;
+
+    // The caller sets bUseBackSpace to false if there's possibility of sending
+    // new composition string to the app right after this function call.
+    // 
+    // If the app is in overwriting mode and new comp string is 
+    // shorter than current one, delete previous comp string 
+    // till it's same long as the new one. Then move caret to the beginning of comp string.
+    // New comp string will overwrite old one.
+    if( iNewStrLen < cc )
+    {
+        for( int i = 0; i < cc - iNewStrLen; ++i )
+        {
+            SendMessageA(GameHWND(), WM_KEYDOWN, VK_BACK, 0 );  // Backspace character
+            SendMessageW(GameHWND(), WM_CHAR, VK_BACK, 0 );
+        }
+        SendMessageA(GameHWND(), WM_KEYUP, VK_BACK, 0 );
+    }
+    else
+        iNewStrLen = cc;
+
+    // Move the caret to the beginning by sending left keystrokes
+    for (int i = 0; i < iNewStrLen; ++i )
+        SendMessageA(GameHWND(), WM_KEYDOWN, VK_LEFT, 0 );
+    SendMessageA(GameHWND(), WM_KEYUP, VK_LEFT, 0 );
+}
+
+//--------------------------------------------------------------------------------------
+// Sends the current composition string to the application by sending keystroke
+// messages.
+// 0x00085B20
+void CDXUTIMEEditBox::SendCompString()
+{
+    for( int i = 0; i < lstrlenW( s_CompString.GetBuffer() ); ++i )
+        MsgProc( WM_CHAR, (WPARAM)s_CompString[i], 0 );
+}
+
+//--------------------------------------------------------------------------------------
+// Outputs current composition string then cleans up the composition task.
+// 0x00085B70
+void CDXUTIMEEditBox::FinalizeString( bool bSend )
+{
+    HIMC hImc;
+    if( NULL == ( hImc = _ImmGetContext(GameHWND() ) ) )
+        return;
+
+    // 0x00181A8C
+
+    static bool bProcessing = false;
+    if( bProcessing )    // avoid infinite recursion
+    {
+        DXUTTRACE( "CDXUTIMEEditBox::FinalizeString: Reentrant detected!\n" );
+        _ImmReleaseContext(GameHWND(), hImc );
+        return;
+    }
+    bProcessing = true;
+
+    if( !s_bInsertOnType && bSend )
+    {
+        // Send composition string to app.
+        LONG lLength = lstrlenW( s_CompString.GetBuffer() );
+        // In case of CHT IME, don't send the trailing double byte space, if it exists.
+        if( GetLanguage() == LANG_CHT
+            && s_CompString[lLength - 1] == 0x3000 )
+        {
+            s_CompString[lLength - 1] = 0;
+        }
+        SendCompString();
+    }
+
+    ResetCompositionString();
+    // Clear composition string in IME
+    _ImmNotifyIME( hImc, NI_COMPOSITIONSTR, CPS_CANCEL, 0 );
+    // the following line is necessary as Korean IME doesn't close cand list
+    // when comp string is cancelled.
+    _ImmNotifyIME( hImc, NI_CLOSECANDIDATE, 0, 0 ); 
+    _ImmReleaseContext(GameHWND(), hImc );
+    bProcessing = false;
+}
+
+//--------------------------------------------------------------------------------------
+// This function is used only briefly in CHT IME handling,
+// so accelerator isn't processed.
+// 0x00085C40
+void CDXUTIMEEditBox::PumpMessage()
+{
+    MSG msg;
+
+    while( PeekMessageW( &msg, NULL, 0, 0, PM_NOREMOVE ) )
+    {
+        if( !GetMessageW( &msg, NULL, 0, 0 ) )
+        {
+            PostQuitMessage( (int)msg.wParam );
+            return;
+        }
+        TranslateMessage( &msg );
+        DispatchMessageA( &msg );
+    }
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085CC0
+void CDXUTIMEEditBox::OnFocusOut()
+{
+    CDXUTEditBox::OnFocusOut();
+
+    if (!s_bEnableImeSystem)
+        return;
+
+    FinalizeString( false );  // Don't send the comp string as to match RichEdit behavior
+
+    _ImmAssociateContext(GameHWND(), NULL );
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085cf0
+void CDXUTEditBox::ResetCaretBlink()
+{
+    m_bCaretOn = true;
+    m_dfLastBlink = DXUTGetGlobalTimer()->GetAbsoluteTime();
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085d10
+void CDXUTIMEEditBox::Uninitialize()
+{
+    if( s_hDllImm32 )
+    {
+        PLACEHOLDERPROC( ImmLockIMC );
+        PLACEHOLDERPROC( ImmUnlockIMC );
+        PLACEHOLDERPROC( ImmLockIMCC );
+        PLACEHOLDERPROC( ImmUnlockIMCC );
+        PLACEHOLDERPROC( ImmDisableTextFrameService );
+        PLACEHOLDERPROC( ImmGetCompositionStringW );
+        PLACEHOLDERPROC( ImmGetCandidateListW );
+        PLACEHOLDERPROC( ImmGetContext );
+        PLACEHOLDERPROC( ImmReleaseContext );
+        PLACEHOLDERPROC( ImmAssociateContext );
+        PLACEHOLDERPROC( ImmGetOpenStatus );
+        PLACEHOLDERPROC( ImmSetOpenStatus );
+        PLACEHOLDERPROC( ImmGetConversionStatus );
+        PLACEHOLDERPROC( ImmGetDefaultIMEWnd );
+        PLACEHOLDERPROC( ImmGetIMEFileNameA );
+        PLACEHOLDERPROC( ImmGetVirtualKey );
+        PLACEHOLDERPROC( ImmNotifyIME );
+        PLACEHOLDERPROC( ImmSetConversionStatus );
+        PLACEHOLDERPROC( ImmSimulateHotKey );
+        PLACEHOLDERPROC( ImmIsIME );
+
+        FreeLibrary( s_hDllImm32 );
+        s_hDllImm32 = NULL;
+    }
+    if( s_hDllIme )
+    {
+        PLACEHOLDERPROC( GetReadingString );
+        PLACEHOLDERPROC( ShowReadingWindow );
+
+        FreeLibrary( s_hDllIme );
+        s_hDllIme = NULL;
+    }
+    if( s_hDllVer )
+    {
+        PLACEHOLDERPROC( VerQueryValueA );
+        PLACEHOLDERPROC( GetFileVersionInfoA );
+        PLACEHOLDERPROC( GetFileVersionInfoSizeA );
+
+        FreeLibrary( s_hDllVer );
+        s_hDllVer = NULL;
+    }
+}
+
+// 0x00085e60
+bool ChatImeActive()
+{
+    if (CDXUTIMEEditBox::s_CandList.bShowWindow)
+        return true;
+    if (CDXUTIMEEditBox::s_bShowReadingWindow)
+        return true;
+    const DWORD now = GetTickCount();
+    if ((LONG)(now - g_inputImeActivityTick) < 300)
+        return true;
+    return false;
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085E90
+void DXUTBlendColor::Init( D3DCOLOR defaultColor, D3DCOLOR disabledColor, D3DCOLOR hiddenColor )
+{
+    for( int i=0; i < MAX_CONTROL_STATES; i++ )
+    {
+        States[ i ] = defaultColor;
+    }
+
+    States[ DXUT_STATE_DISABLED ] = disabledColor;
+    States[ DXUT_STATE_HIDDEN ] = hiddenColor;
+    Current = hiddenColor;
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00085F40
+void DXUTBlendColor::Blend( UINT iState, float fElapsedTime, float fRate )
+{
+    D3DXCOLOR destColor = States[ iState ];
+    D3DXColorLerp( &Current, &Current, &destColor, 1.0f - powf( fRate, 30 * fElapsedTime ) );
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00086010
+void CDXUTElement::SetTexture( UINT iTexture, RECT* prcTexture, D3DCOLOR defaultTextureColor )
+{
+    this->iTexture = iTexture;
+    
+    if( prcTexture )
+        rcTexture = *prcTexture;
+    else
+        SetRectEmpty( &rcTexture );
+    
+    TextureColor.Init( defaultTextureColor );
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00086060
+void CDXUTElement::SetFont( UINT iFont, D3DCOLOR defaultFontColor, DWORD dwTextFormat )
+{
+    this->iFont = iFont;
+    this->dwTextFormat = dwTextFormat;
+
+    FontColor.Init( defaultFontColor );
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00086090
+void CDXUTElement::Refresh()
+{
+    TextureColor.Current = TextureColor.States[ DXUT_STATE_HIDDEN ];
+    FontColor.Current = FontColor.States[ DXUT_STATE_HIDDEN ];
+}
+
+// 0x00086a00
+HRESULT CDXUTDialogResourceManager::OnResetDevice()
+{
+    for (int i = 0; i < m_FontCache.GetSize(); ++i)
+    {
+        DXUTFontNode* font = m_FontCache.GetAt(i);
+        if (font->pFont)
+            font->pFont->OnResetDevice();
+    }
+    if (m_pSprite)
+        m_pSprite->OnResetDevice();
+    m_pd3dDevice->CreateStateBlock(D3DSBT_ALL, &m_pStateBlock);
+    return S_OK;
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00086B40
+DXUTFontNode* CDXUTDialog::GetFont( UINT index )
+{
+    if( NULL == m_pManager )
+        return NULL;
+    return m_pManager->GetFontNode( m_Fonts.GetAt( index ) );
+}
+
+
+// Static member initialization
+// 0x00180618
+HINSTANCE CUniBuffer::s_hDll = NULL;
+// 0x00140bfc
+HRESULT (WINAPI *CUniBuffer::_ScriptApplyDigitSubstitution)( const SCRIPT_DIGITSUBSTITUTE*, SCRIPT_CONTROL*, SCRIPT_STATE* ) = Dummy_ScriptApplyDigitSubstitution;
+// 0x00140c00
+HRESULT (WINAPI *CUniBuffer::_ScriptStringAnalyse)( HDC, const void *, int, int, int, DWORD, int, SCRIPT_CONTROL*, SCRIPT_STATE*, const int*, SCRIPT_TABDEF*, const BYTE*, SCRIPT_STRING_ANALYSIS* ) = Dummy_ScriptStringAnalyse;
+// 0x00140c04
+HRESULT (WINAPI *CUniBuffer::_ScriptStringCPtoX)( SCRIPT_STRING_ANALYSIS, int, BOOL, int* ) = Dummy_ScriptStringCPtoX;
+// 0x00140c08
+HRESULT (WINAPI *CUniBuffer::_ScriptStringXtoCP)( SCRIPT_STRING_ANALYSIS, int, int*, int* ) = Dummy_ScriptStringXtoCP;
+// 0x00140c0c
+HRESULT (WINAPI *CUniBuffer::_ScriptStringFree)( SCRIPT_STRING_ANALYSIS* ) = Dummy_ScriptStringFree;
+// 0x00140c10
+const SCRIPT_LOGATTR* (WINAPI *CUniBuffer::_ScriptString_pLogAttr)( SCRIPT_STRING_ANALYSIS ) = Dummy_ScriptString_pLogAttr;
+// 0x00140c14
+const int* (WINAPI *CUniBuffer::_ScriptString_pcOutChars)( SCRIPT_STRING_ANALYSIS ) = Dummy_ScriptString_pcOutChars;
+// 0x0017f694
+bool CDXUTEditBox::s_bHideCaret;   // If true, we don't render the caret.
+
+
+
+//--------------------------------------------------------------------------------------
+// CDXUTEditBox class
+//--------------------------------------------------------------------------------------
+
+// When scrolling, EDITBOX_SCROLLEXTENT is reciprocal of the amount to scroll.
+// If EDITBOX_SCROLLEXTENT = 4, then we scroll 1/4 of the control each time.
+
+// 0x000874b0
+HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
+{
+    HRESULT hr = S_OK;
+
+    DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(iTexture);
+
+    //_ASSERT(pTextureNode->strFilename[0] == 0);
+
+    // Make sure there's a texture to create
+    if (pTextureNode->strFilename[0] == 0)
+    {
+        return S_OK;
+    }
+
+    // Find the texture on the hard drive
+    char strPath[MAX_PATH];
+    hr = DXUTFindDXSDKMediaFileCch(strPath, MAX_PATH, pTextureNode->strFilename);
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    // Create texture
+    D3DXIMAGE_INFO info;
+    hr = D3DXCreateTextureFromFileExA(m_pd3dDevice, strPath, D3DX_DEFAULT, D3DX_DEFAULT, D3DX_DEFAULT, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0, &info,
+                                      NULL, &pTextureNode->pTexture);
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    // Store dimensions
+    pTextureNode->dwWidth = info.Width;
+    pTextureNode->dwHeight = info.Height;
+
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00087540
+void CDXUTControl::SetTextColor( D3DCOLOR Color )
+{
+    CDXUTElement* pElement = m_Elements.GetAt( 0 );
+
+    if( pElement )
+        pElement->FontColor.States[DXUT_STATE_NORMAL] = Color;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00087560
+void CDXUTControl::Refresh()
+{
+    m_bMouseOver = false;
+    m_bHasFocus = false;
+
+    for( int i=0; i < m_Elements.GetSize(); i++ )
+    {
+        CDXUTElement* pElement = m_Elements.GetAt( i );
+        pElement->Refresh();
+    }
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00087e80
+bool CDXUTSlider::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
+{
+    if( !m_bEnabled || !m_bVisible )
+        return false;
+
+    switch( uMsg )
+    {
+        case WM_KEYDOWN:
+        {
+            switch( wParam )
+            {
+                case VK_HOME:
+                    SetValueInternal( m_nMin, true );
+                    return true;
+
+                case VK_END:
+                    SetValueInternal( m_nMax, true );
+                    return true;
+
+                case VK_PRIOR:
+                case VK_LEFT:
+                case VK_DOWN:
+                    SetValueInternal( m_nValue - 1, true );
+                    return true;
+
+                case VK_NEXT:
+                case VK_RIGHT:
+                case VK_UP:
+                    SetValueInternal( m_nValue + 1, true );
+                    return true;
+            }
+            break;
+        }
+    }
+    
+
+    return false;
 }
 
 
@@ -3190,31 +3633,6 @@ void CDXUTScrollBar::UpdateRects()
     UpdateThumbRect();
 }
 
-
-//--------------------------------------------------------------------------------------
-// Compute the dimension of the scroll thumb
-// 0x00084DA0
-void CDXUTScrollBar::UpdateThumbRect()
-{
-    if( m_nEnd - m_nStart > m_nPageSize )
-    {
-        int nThumbHeight = __max( RectHeight( m_rcTrack ) * m_nPageSize / ( m_nEnd - m_nStart ), SCROLLBAR_MINTHUMBSIZE );
-        int nMaxPosition = m_nEnd - m_nStart - m_nPageSize;
-        m_rcThumb.top = m_rcTrack.top + ( m_nPosition - m_nStart ) * ( RectHeight( m_rcTrack ) - nThumbHeight )
-                        / nMaxPosition;
-        m_rcThumb.bottom = m_rcThumb.top + nThumbHeight;
-        m_bShowThumb = true;
-
-    } 
-    else
-    {
-        // No content to scroll
-        m_rcThumb.bottom = m_rcThumb.top;
-        m_bShowThumb = false;
-    }
-}
-
-
 //--------------------------------------------------------------------------------------
 // Scroll() scrolls by nDelta items.  A positive value scrolls down, while a negative
 // value scrolls up.
@@ -3229,38 +3647,6 @@ void CDXUTScrollBar::Scroll( int nDelta )
 
     // Update thumb position
     UpdateThumbRect();
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00084E30
-void CDXUTScrollBar::ShowItem( int nIndex )
-{
-    // Cap the index
-
-    if( nIndex < 0 )
-        nIndex = 0;
-
-    if( nIndex >= m_nEnd )
-        nIndex = m_nEnd - 1;
-
-    // Adjust position
-
-    if( m_nPosition > nIndex )
-        m_nPosition = nIndex;
-    else
-    if( m_nPosition + m_nPageSize <= nIndex )
-        m_nPosition = nIndex - m_nPageSize + 1;
-
-    UpdateThumbRect();
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00084E70
-bool CDXUTScrollBar::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
-{
-    return false;
 }
 
 
@@ -3484,773 +3870,6 @@ void CDXUTScrollBar::SetTrackRange( int nStart, int nEnd )
     UpdateThumbRect();
 }
 
-
-//--------------------------------------------------------------------------------------
-// 0x00084E80
-void CDXUTScrollBar::Cap()  // Clips position at boundaries. Ensures it stays within legal range.
-{
-    if( m_nPosition < m_nStart ||
-        m_nEnd - m_nStart <= m_nPageSize )
-    {
-        m_nPosition = m_nStart;
-    }
-    else
-    if( m_nPosition + m_nPageSize > m_nEnd )
-        m_nPosition = m_nEnd - m_nPageSize;
-}
-
-//--------------------------------------------------------------------------------------
-// CDXUTListBox class
-//--------------------------------------------------------------------------------------
-
-// 0x0006a170
-void CDXUTListBox::SetColumnCount(int value)
-{
-    m_nColumnCount = value;
-}
-
-// 0x0006ee80
-int CDXUTListBox::GetColumnCount()
-{
-    return m_nColumnCount;
-}
-
-// 0x0006a180
-void CDXUTListBox::SetColumnWidth(int column, int value)
-{
-    m_nColumnWidth[column] = value;
-}
-
-// 0x0006ee90
-int CDXUTListBox::GetColumnWidth(int column)
-{
-    return m_nColumnWidth[column];
-}
-
-// 0x0008e810
-CDXUTListBox::CDXUTListBox(CDXUTDialog* parent) : CDXUTControl(0), m_ScrollBar(parent)
-{
-    m_pDialog = parent;
-    m_dwStyle = 0;
-    m_nSelStart = 0;
-    m_bDrag = false;
-    m_nTextHeight = 0;
-    m_nColumnCount = 0;
-    m_Type = DXUT_CONTROL_LISTBOX;
-    m_nSBWidth = 16;
-    m_nSelected = -1;
-    m_nBorder = 6;
-    m_nMargin = 5;
-    for (int i = 0; i < 3; ++i)
-        m_nColumnWidth[i] = 0;
-}
-
-// 0x0008e8d0
-CDXUTListBox::~CDXUTListBox()
-{
-    RemoveAllItems();
-}
-
-// 0x0008a500
-bool CDXUTListBox::HandleKeyboard(UINT message, WPARAM key, LPARAM lparam)
-{
-    if (!m_bEnabled || !m_bVisible)
-        return false;
-    if (m_ScrollBar.HandleKeyboard(message, key, lparam))
-        return true;
-    if (message != WM_KEYDOWN)
-        return false;
-    switch (key)
-    {
-        case VK_UP:
-        case VK_DOWN:
-        case VK_NEXT:
-        case VK_PRIOR:
-        case VK_HOME:
-        case VK_END:
-            break;
-        default:
-            return false;
-    }
-    int count = m_Items.GetSize();
-    if (!count)
-        return true;
-    int old = m_nSelected;
-    switch (key)
-    {
-        case VK_UP:
-            --m_nSelected;
-            break;
-        case VK_DOWN:
-            ++m_nSelected;
-            break;
-        case VK_NEXT:
-            m_nSelected += m_ScrollBar.m_nPageSize - 1;
-            break;
-        case VK_PRIOR:
-            m_nSelected -= m_ScrollBar.m_nPageSize - 1;
-            break;
-        case VK_HOME:
-            m_nSelected = 0;
-            break;
-        case VK_END:
-            m_nSelected = count - 1;
-            break;
-    }
-    if (m_nSelected < 0)
-        m_nSelected = 0;
-    if (m_nSelected >= count)
-        m_nSelected = count - 1;
-    if (old != m_nSelected)
-    {
-        if (m_dwStyle & 1)
-        {
-            for (int i = 0; i < m_Items.GetSize(); ++i)
-                m_Items[i]->bSelected = false;
-            if (GetKeyState(VK_SHIFT) < 0)
-            {
-                int last = __max(m_nSelStart, m_nSelected);
-                for (int i = __min(m_nSelStart, m_nSelected); i <= last; ++i)
-                    m_Items[i]->bSelected = true;
-            }
-            else
-            {
-                m_Items[m_nSelected]->bSelected = true;
-                m_nSelStart = m_nSelected;
-            }
-        }
-        else
-            m_nSelStart = m_nSelected;
-        m_ScrollBar.ShowItem(m_nSelected);
-        m_pDialog->SendEvent(0x702, true, this);
-    }
-    return true;
-}
-
-// 0x0008a6e0
-bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lparam)
-{
-    if (!m_bEnabled || !m_bVisible)
-        return false;
-
-    if (WM_LBUTTONDOWN == message)
-        if (!m_bHasFocus)
-            m_pDialog->RequestFocus(this);
-
-    if (m_ScrollBar.HandleMouse(message, point, keys, lparam))
-        return true;
-
-    switch (message)
-    {
-        case WM_LBUTTONDOWN:
-        case WM_LBUTTONDBLCLK:
-            if (m_Items.GetSize() > 0 && PtInRect(&m_rcSelection, point))
-            {
-                int clicked;
-                if (m_nTextHeight)
-                    clicked = m_ScrollBar.GetTrackPos() + (point.y - m_rcText.top) / m_nTextHeight;
-                else
-                    clicked = -1;
-
-                if (clicked >= m_ScrollBar.GetTrackPos() &&
-                    clicked < (int)m_Items.GetSize() &&
-                    clicked < m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize())
-                {
-                    // SA-MP: unlike the stock list box, a click does not start a m_bDrag.
-                    SetCapture(DXUTGetHWND());
-
-                    if (message == WM_LBUTTONDBLCLK)
-                    {
-                        m_pDialog->SendEvent(EVENT_LISTBOX_ITEM_DBLCLK, true, this);
-                        return true;
-                    }
-
-                    m_nSelected = clicked;
-                    if (!(keys & MK_SHIFT))
-                        m_nSelStart = m_nSelected;
-
-                    if (m_dwStyle & CDXUTListBox::MULTISELECTION)
-                    {
-                        DXUTListBoxItem* pSelItem = m_Items.GetAt(m_nSelected);
-                        if ((keys & (MK_SHIFT | MK_CONTROL)) == MK_CONTROL)
-                        {
-                            pSelItem->bSelected = !pSelItem->bSelected;
-                        }
-                        else if ((keys & (MK_SHIFT | MK_CONTROL)) == MK_SHIFT)
-                        {
-                            int nBegin = __min(m_nSelStart, m_nSelected);
-                            int nEnd = __max(m_nSelStart, m_nSelected);
-
-                            for (int i = 0; i < nBegin; ++i)
-                            {
-                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
-                                pItem->bSelected = false;
-                            }
-
-                            for (int i = nEnd + 1; i < (int)m_Items.GetSize(); ++i)
-                            {
-                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
-                                pItem->bSelected = false;
-                            }
-
-                            for (int i = nBegin; i <= nEnd; ++i)
-                            {
-                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
-                                pItem->bSelected = true;
-                            }
-                        }
-                        else if ((keys & (MK_SHIFT | MK_CONTROL)) == (MK_SHIFT | MK_CONTROL))
-                        {
-                            int nBegin = __min(m_nSelStart, m_nSelected);
-                            int nEnd = __max(m_nSelStart, m_nSelected);
-
-                            bool bLastSelected = m_Items.GetAt(m_nSelStart)->bSelected;
-                            for (int i = nBegin + 1; i < nEnd; ++i)
-                            {
-                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
-                                pItem->bSelected = bLastSelected;
-                            }
-
-                            pSelItem->bSelected = true;
-
-                            m_nSelected = m_nSelStart;
-                        }
-                        else
-                        {
-                            for (int i = 0; i < (int)m_Items.GetSize(); ++i)
-                            {
-                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
-                                pItem->bSelected = false;
-                            }
-
-                            pSelItem->bSelected = true;
-                        }
-                    }
-
-                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-                }
-
-                return true;
-            }
-            break;
-
-        case WM_LBUTTONUP:
-        {
-            ReleaseCapture();
-            m_bDrag = false;
-
-            if (m_nSelected < (int)m_Items.GetSize() && m_nSelected != -1)
-            {
-                int nEnd = __max(m_nSelStart, m_nSelected);
-
-                for (int n = __min(m_nSelStart, m_nSelected) + 1; n < nEnd; ++n)
-                    m_Items[n]->bSelected = m_Items[m_nSelStart]->bSelected;
-                m_Items[m_nSelected]->bSelected = m_Items[m_nSelStart]->bSelected;
-
-                if (m_nSelStart != m_nSelected)
-                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-            }
-            return false;
-        }
-
-        case WM_MOUSEMOVE:
-            if (m_bDrag)
-            {
-                int nItem;
-                if (m_nTextHeight)
-                    nItem = m_ScrollBar.GetTrackPos() + (point.y - m_rcText.top) / m_nTextHeight;
-                else
-                    nItem = -1;
-
-                if (nItem >= (int)m_ScrollBar.GetTrackPos() &&
-                    nItem < (int)m_Items.GetSize() &&
-                    nItem < m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize())
-                {
-                    m_nSelected = nItem;
-                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-                }
-                else if (nItem < (int)m_ScrollBar.GetTrackPos())
-                {
-                    m_ScrollBar.Scroll(-1);
-                    m_nSelected = m_ScrollBar.GetTrackPos();
-                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-                }
-                else if (nItem >= m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize())
-                {
-                    m_ScrollBar.Scroll(1);
-                    m_nSelected = __min((int)m_Items.GetSize(), m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize()) - 1;
-                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-                }
-            }
-            break;
-
-        case WM_MOUSEWHEEL:
-        {
-            UINT uLines;
-            SystemParametersInfo(SPI_GETWHEELSCROLLLINES, 0, &uLines, 0);
-            int nScrollAmount = int((short)HIWORD(keys)) / WHEEL_DELTA * uLines;
-            m_ScrollBar.Scroll(-nScrollAmount);
-            return true;
-        }
-    }
-
-    return false;
-}
-
-// 0x0008e900
-void CDXUTListBox::Render(IDirect3DDevice9* device, float elapsed)
-{
-    if (!m_bVisible)
-        return;
-    CDXUTElement* normal = m_Elements.GetAt(0);
-    normal->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    normal->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    CDXUTElement* selection = m_Elements.GetAt(1);
-    selection->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    selection->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    m_pDialog->DrawSprite(normal, &m_rcBoundingBox);
-    if (m_Items.GetSize() > 0)
-    {
-        int left;
-        RECT text = m_rcText;
-        RECT highlight = m_rcSelection;
-        text.bottom = text.top + m_pDialog->GetFont(normal->iFont)->nHeight;
-
-        m_nTextHeight = text.bottom - text.top;
-        // SA-MP: a negative track position (list shrunk under it) is reset.
-        if (m_ScrollBar.GetTrackPos() < 0)
-            m_ScrollBar.SetTrackPos(0);
-        if (!g_dxutListScrollInitialized)
-        {
-            if (m_nTextHeight)
-                m_ScrollBar.SetPageSize(RectHeight(m_rcText) / m_nTextHeight);
-            else
-                m_ScrollBar.SetPageSize(RectHeight(m_rcText));
-            g_dxutListScrollInitialized = true;
-        }
-
-        text.right = m_rcText.right;
-        for (int i = m_ScrollBar.GetTrackPos(); i < (int)m_Items.GetSize(); ++i)
-        {
-            if (text.bottom > m_rcText.bottom)
-                break;
-            DXUTListBoxItem* item = m_Items[i];
-            bool selectedStyle = false;
-            if (!(m_dwStyle & 1) && i == m_nSelected)
-                selectedStyle = true;
-            else if (m_dwStyle & 1)
-            {
-                if (m_bDrag && ((i >= m_nSelected && i < m_nSelStart) || (i <= m_nSelected && i > m_nSelStart)))
-                    selectedStyle = m_Items[m_nSelStart]->bSelected;
-                else if (item->bSelected)
-                    selectedStyle = true;
-            }
-            if (!item->bNoHighlight && selectedStyle)
-            {
-                highlight.top = text.top;
-                highlight.bottom = text.bottom;
-                m_pDialog->DrawSprite(selection, &highlight);
-                m_pDialog->DrawTextA(item->strText, selection, &text, false, -1);
-                if (m_nColumnCount > 0)
-                {
-                    left = text.left;
-                    for (int column = 0; column < m_nColumnCount; ++column)
-                    {
-                        text.left += m_nColumnWidth[column];
-                        m_pDialog->DrawTextA(item->strSubItems[column], selection, &text, false, -1);
-                    }
-                    text.left = left;
-                }
-            }
-            else
-            {
-                if (item->dwColor)
-                    normal->FontColor.Current = D3DXCOLOR(item->dwColor);
-                m_pDialog->DrawTextA(item->strText, normal, &text, false, -1);
-                if (m_nColumnCount > 0)
-                {
-                    left = text.left;
-                    for (int column = 0; column < m_nColumnCount; ++column)
-                    {
-                        text.left += m_nColumnWidth[column];
-                        m_pDialog->DrawTextA(item->strSubItems[column], normal, &text, false, -1);
-                    }
-                    text.left = left;
-                }
-            }
-            OffsetRect(&text, 0, m_nTextHeight);
-        }
-    }
-    m_ScrollBar.Render(device, elapsed);
-}
-
-// 0x0008e8c0
-HRESULT CDXUTListBox::OnInit()
-{
-    return m_pDialog->InitControl(&m_ScrollBar);
-}
-
-// 0x0008e8a0
-bool CDXUTListBox::CanHaveFocus()
-{
-    return m_bVisible && m_bEnabled;
-}
-
-// 0x00088700
-void CDXUTListBox::UpdateRects()
-{
-    CDXUTControl::UpdateRects();
-
-    m_rcSelection = m_rcBoundingBox;
-    m_rcSelection.right -= m_nSBWidth;
-    InflateRect( &m_rcSelection, -m_nBorder, -m_nBorder );
-    m_rcText = m_rcSelection;
-    InflateRect( &m_rcText, -m_nMargin, 0 );
-
-    // Update the scrollbar's rects
-    m_ScrollBar.SetLocation( m_rcBoundingBox.right - m_nSBWidth, m_rcBoundingBox.top );
-    m_ScrollBar.SetSize( m_nSBWidth, m_height );
-    DXUTFontNode* pFontNode = m_pDialog->GetFont( m_Elements.GetAt( 0 )->iFont );
-    if( pFontNode && pFontNode->nHeight )
-    {
-        m_ScrollBar.SetPageSize( RectHeight( m_rcText ) / pFontNode->nHeight );
-        m_ScrollBar.ShowItem( m_nSelected );
-    }
-}
-
-// 0x0008a270
-HRESULT CDXUTListBox::AddItem(const char* value, void* data, DWORD color)
-{
-    DXUTListBoxItem* item = new DXUTListBoxItem;
-    if (!item)
-        return E_OUTOFMEMORY;
-    StringCchCopyA(item->strText, 256, value);
-    item->pData = data;
-    SetRect(&item->rcActive, 0, 0, 0, 0);
-    item->bSelected = false;
-    item->dwColor = color;
-    item->bNoHighlight = false;
-    // Native initializes only64 bytes of each129-byte subitem buffer.
-    for (int i = 0; i < 3; ++i)
-        memset(item->strSubItems[i], 0, 64);
-    HRESULT result = m_Items.Add(item);
-    if (FAILED(result))
-    {
-        SAFE_DELETE(item);
-    }
-    else
-    {
-        m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
-    }
-    return result;
-}
-
-// 0x0008a370
-HRESULT CDXUTListBox::InsertItem(int index, const char* value, void* data, DWORD color)
-{
-    DXUTListBoxItem* item = new DXUTListBoxItem;
-    if (!item)
-        return E_OUTOFMEMORY;
-    StringCchCopyA(item->strText, 256, value);
-    item->pData = data;
-    SetRect(&item->rcActive, 0, 0, 0, 0);
-    item->bSelected = false;
-    item->dwColor = color;
-    HRESULT result = m_Items.Insert(index, item);
-    if (SUCCEEDED(result))
-        m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
-    else
-        delete item;
-    return result;
-}
-
-// 0x00088880
-void CDXUTListBox::SetSubItemText(int row, int column, const char* value)
-{
-    if (row < 0 || row >= m_Items.GetSize() || column < 0 || column >= m_nColumnCount)
-        return;
-    memset(m_Items[row]->strSubItems[column], 0, 128);
-    strncpy(m_Items[row]->strSubItems[column], value, 128);
-}
-
-// 0x0008a440
-DXUTListBoxItem* CDXUTListBox::GetItem(int row)
-{
-    if (row < 0 || row >= m_Items.GetSize())
-        return 0;
-    return m_Items[row];
-}
-
-// 0x0006e240
-DXUTListBoxItem* CDXUTListBox::GetSelectedItem(int previous)
-{
-    return GetItem(GetSelectedIndex(previous));
-}
-
-// 0x0006e260
-CDXUTScrollBar* CDXUTListBox::GetScrollBar()
-{
-    return &m_ScrollBar;
-}
-
-// 0x0008c270
-void CDXUTListBox::RemoveAllItems()
-{
-    for (int i = 0; i < m_Items.GetSize(); ++i)
-        delete m_Items[i];
-    m_Items.RemoveAll();
-    m_ScrollBar.SetTrackRange(0, 1);
-}
-
-// 0x00088800
-void CDXUTListBox::RemoveItem(int index)
-{
-    if (index < 0 || index >= m_Items.GetSize())
-        return;
-    delete m_Items[index];
-    m_Items.Remove(index);
-    m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
-    if (m_nSelected >= m_Items.GetSize())
-        m_nSelected = m_Items.GetSize() - 1;
-    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
-}
-
-// 0x0008a470
-void CDXUTListBox::SelectItem(int index)
-{
-    int count = m_Items.GetSize();
-    if (!count)
-        return;
-    int old = m_nSelected;
-    m_nSelected = index;
-    if (m_nSelected < 0)
-        m_nSelected = 0;
-    if (m_nSelected >= count)
-        m_nSelected = count - 1;
-    if (old != m_nSelected)
-    {
-        if (m_dwStyle & 1)
-            m_Items[m_nSelected]->bSelected = true;
-        m_nSelStart = m_nSelected;
-        m_ScrollBar.ShowItem(m_nSelected);
-    }
-    CDXUTDialog* parent = m_pDialog;
-    parent->SendEvent(0x702, true, (CDXUTControl*)this);
-}
-
-// 0x000888f0
-int CDXUTListBox::GetSelectedIndex(int previous)
-{
-    if (previous < -1)
-        return -1;
-    if (m_dwStyle & 1)
-    {
-        int count = m_Items.GetSize();
-        for (int i = previous + 1; i < count; ++i)
-            if (m_Items[i]->bSelected)
-                return i;
-        return -1;
-    }
-    return m_nSelected;
-}
-
-
-// Static member initialization
-// 0x00180618
-HINSTANCE CUniBuffer::s_hDll = NULL;
-// 0x00140bfc
-HRESULT (WINAPI *CUniBuffer::_ScriptApplyDigitSubstitution)( const SCRIPT_DIGITSUBSTITUTE*, SCRIPT_CONTROL*, SCRIPT_STATE* ) = Dummy_ScriptApplyDigitSubstitution;
-// 0x00140c00
-HRESULT (WINAPI *CUniBuffer::_ScriptStringAnalyse)( HDC, const void *, int, int, int, DWORD, int, SCRIPT_CONTROL*, SCRIPT_STATE*, const int*, SCRIPT_TABDEF*, const BYTE*, SCRIPT_STRING_ANALYSIS* ) = Dummy_ScriptStringAnalyse;
-// 0x00140c04
-HRESULT (WINAPI *CUniBuffer::_ScriptStringCPtoX)( SCRIPT_STRING_ANALYSIS, int, BOOL, int* ) = Dummy_ScriptStringCPtoX;
-// 0x00140c08
-HRESULT (WINAPI *CUniBuffer::_ScriptStringXtoCP)( SCRIPT_STRING_ANALYSIS, int, int*, int* ) = Dummy_ScriptStringXtoCP;
-// 0x00140c0c
-HRESULT (WINAPI *CUniBuffer::_ScriptStringFree)( SCRIPT_STRING_ANALYSIS* ) = Dummy_ScriptStringFree;
-// 0x00140c10
-const SCRIPT_LOGATTR* (WINAPI *CUniBuffer::_ScriptString_pLogAttr)( SCRIPT_STRING_ANALYSIS ) = Dummy_ScriptString_pLogAttr;
-// 0x00140c14
-const int* (WINAPI *CUniBuffer::_ScriptString_pcOutChars)( SCRIPT_STRING_ANALYSIS ) = Dummy_ScriptString_pcOutChars;
-// 0x0017f694
-bool CDXUTEditBox::s_bHideCaret;   // If true, we don't render the caret.
-
-
-
-//--------------------------------------------------------------------------------------
-// CDXUTEditBox class
-//--------------------------------------------------------------------------------------
-
-// When scrolling, EDITBOX_SCROLLEXTENT is reciprocal of the amount to scroll.
-// If EDITBOX_SCROLLEXTENT = 4, then we scroll 1/4 of the control each time.
-#define EDITBOX_SCROLLEXTENT 4
-
-//--------------------------------------------------------------------------------------
-// 0x0008ed00
-CDXUTEditBox::CDXUTEditBox( CDXUTDialog *pDialog )
-{
-    m_Type = DXUT_CONTROL_EDITBOX;
-    m_pDialog = pDialog;
-
-    m_nBorder = 5;  // Default border width
-    m_nSpacing = 4;  // Default spacing
-
-    m_bCaretOn = true;
-    m_dfBlink = GetCaretBlinkTime() * 0.001f;
-    m_dfLastBlink = DXUTGetGlobalTimer()->GetAbsoluteTime();
-    s_bHideCaret = false;
-    m_nFirstVisible = 0;
-    m_nSelStart = 0;
-    m_nCaret = 0;
-    m_bMouseDrag = false;
-    m_nativeFlag126 = false;
-    m_TextColor = D3DCOLOR_ARGB( 255, 16, 16, 16 );
-    m_SelTextColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_SelBkColor = D3DCOLOR_ARGB( 255, 40, 50, 92 );
-    m_CaretColor = D3DCOLOR_ARGB( 255, 0, 0, 0 );
-    m_bInsertMode = true;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x0008ee30
-CDXUTEditBox::~CDXUTEditBox()
-{
-}
-
-
-//--------------------------------------------------------------------------------------
-// PlaceCaret: Set the caret to a character position, and adjust the scrolling if
-//             necessary.
-//--------------------------------------------------------------------------------------
-// 0x00084ef0
-void CDXUTEditBox::PlaceCaret( int nCP )
-{
-    assert( nCP >= 0 && nCP <= m_Buffer.GetTextSize() );
-    m_nCaret = nCP;
-
-    // Obtain the X offset of the character.
-    int nX1st, nX, nX2;
-    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &nX1st );  // 1st visible char
-    m_Buffer.CPtoX( nCP, FALSE, &nX );  // LEAD
-    // If nCP is the NULL terminator, get the leading edge instead of trailing.
-    if( nCP == m_Buffer.GetTextSize() )
-        nX2 = nX;
-    else
-        m_Buffer.CPtoX( nCP, TRUE, &nX2 );  // TRAIL
-
-    // If the left edge of the char is smaller than the left edge of the 1st visible char,
-    // we need to scroll left until this char is visible.
-    if( nX < nX1st )
-    {
-        // Simply make the first visible character the char at the new caret position.
-        m_nFirstVisible = nCP;
-    }
-    else
-    // If the right of the character is bigger than the offset of the control's
-    // right edge, we need to scroll right to this character.
-    if( nX2 > nX1st + RectWidth( m_rcText ) )
-    {
-        // Compute the X of the new left-most pixel
-        int nXNewLeft = nX2 - RectWidth( m_rcText );
-
-        // Compute the char position of this character
-        int nCPNew1st, nNewTrail;
-        m_Buffer.XtoCP( nXNewLeft, &nCPNew1st, &nNewTrail );
-
-        // If this coordinate is not on a character border,
-        // start from the next character so that the caret
-        // position does not fall outside the text rectangle.
-        int nXNew1st;
-        m_Buffer.CPtoX( nCPNew1st, FALSE, &nXNew1st );
-        if( nXNew1st < nXNewLeft )
-            ++nCPNew1st;
-
-        m_nFirstVisible = nCPNew1st;
-    }
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00084fd0
-void CDXUTEditBox::ClearText()
-{
-    m_Buffer.Clear();
-    m_nFirstVisible = 0;
-    PlaceCaret( 0 );
-    m_nSelStart = 0;
-}
-
-
-// 0x00085000
-void CDXUTEditBox::SetText(const char* text, bool selected)
-{
-    m_Buffer.SetText(text);
-    m_nFirstVisible = 0;
-    PlaceCaret(m_Buffer.GetTextSize());
-    m_nSelStart = selected ? 0 : m_nCaret;
-}
-
-// 0x000850d0
-const char* CDXUTEditBox::GetText()
-{
-    return InputWideToAnsi(m_Buffer.GetBuffer());
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00088950
-HRESULT CDXUTEditBox::GetTextCopy( LPWSTR strDest, UINT bufferCount )
-{
-    assert( strDest );
-
-    StringCchCopyW( strDest, bufferCount, m_Buffer.GetBuffer() );
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x000850e0
-void CDXUTEditBox::DeleteSelectionText()
-{
-    int nFirst = __min( m_nCaret, m_nSelStart );
-    int nLast = __max( m_nCaret, m_nSelStart );
-    // Update caret and selection
-    PlaceCaret( nFirst );
-    m_nSelStart = m_nCaret;
-    // Remove the characters
-    for( int i = nFirst; i < nLast; ++i )
-        m_Buffer.RemoveChar( nFirst );
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00085130
-void CDXUTEditBox::UpdateRects()
-{
-    CDXUTControl::UpdateRects();
-
-    // Update the text rectangle
-    m_rcText = m_rcBoundingBox;
-    // First inflate by m_nBorder to compute render rects
-    InflateRect( &m_rcText, -m_nBorder, -m_nBorder );
-
-    // Update the render rectangles
-    m_rcRender[0] = m_rcText;
-    SetRect( &m_rcRender[1], m_rcBoundingBox.left, m_rcBoundingBox.top, m_rcText.left, m_rcText.top );
-    SetRect( &m_rcRender[2], m_rcText.left, m_rcBoundingBox.top, m_rcText.right, m_rcText.top );
-    SetRect( &m_rcRender[3], m_rcText.right, m_rcBoundingBox.top, m_rcBoundingBox.right, m_rcText.top );
-    SetRect( &m_rcRender[4], m_rcBoundingBox.left, m_rcText.top, m_rcText.left, m_rcText.bottom );
-    SetRect( &m_rcRender[5], m_rcText.right, m_rcText.top, m_rcBoundingBox.right, m_rcText.bottom );
-    SetRect( &m_rcRender[6], m_rcBoundingBox.left, m_rcText.bottom, m_rcText.left, m_rcBoundingBox.bottom );
-    SetRect( &m_rcRender[7], m_rcText.left, m_rcText.bottom, m_rcText.right, m_rcBoundingBox.bottom );
-    SetRect( &m_rcRender[8], m_rcText.right, m_rcText.bottom, m_rcBoundingBox.right, m_rcBoundingBox.bottom );
-
-    // Inflate further by m_nSpacing
-    InflateRect( &m_rcText, -m_nSpacing, -m_nSpacing );
-}
-
 // 0x00085260
 
 
@@ -4308,6 +3927,117 @@ void CDXUTEditBox::PasteFromClipboard()
             }
         }
         CloseClipboard();
+    }
+}
+
+
+// 0x00088700
+void CDXUTListBox::UpdateRects()
+{
+    CDXUTControl::UpdateRects();
+
+    m_rcSelection = m_rcBoundingBox;
+    m_rcSelection.right -= m_nSBWidth;
+    InflateRect( &m_rcSelection, -m_nBorder, -m_nBorder );
+    m_rcText = m_rcSelection;
+    InflateRect( &m_rcText, -m_nMargin, 0 );
+
+    // Update the scrollbar's rects
+    m_ScrollBar.SetLocation( m_rcBoundingBox.right - m_nSBWidth, m_rcBoundingBox.top );
+    m_ScrollBar.SetSize( m_nSBWidth, m_height );
+    DXUTFontNode* pFontNode = m_pDialog->GetFont( m_Elements.GetAt( 0 )->iFont );
+    if( pFontNode && pFontNode->nHeight )
+    {
+        m_ScrollBar.SetPageSize( RectHeight( m_rcText ) / pFontNode->nHeight );
+        m_ScrollBar.ShowItem( m_nSelected );
+    }
+}
+
+
+// 0x00088800
+void CDXUTListBox::RemoveItem(int index)
+{
+    if (index < 0 || index >= m_Items.GetSize())
+        return;
+    delete m_Items[index];
+    m_Items.Remove(index);
+    m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
+    if (m_nSelected >= m_Items.GetSize())
+        m_nSelected = m_Items.GetSize() - 1;
+    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+}
+
+
+// 0x00088880
+void CDXUTListBox::SetSubItemText(int row, int column, const char* value)
+{
+    if (row < 0 || row >= m_Items.GetSize() || column < 0 || column >= m_nColumnCount)
+        return;
+    memset(m_Items[row]->strSubItems[column], 0, 128);
+    strncpy(m_Items[row]->strSubItems[column], value, 128);
+}
+
+
+// 0x000888f0
+int CDXUTListBox::GetSelectedIndex(int previous)
+{
+    if (previous < -1)
+        return -1;
+    if (m_dwStyle & 1)
+    {
+        int count = m_Items.GetSize();
+        for (int i = previous + 1; i < count; ++i)
+            if (m_Items[i]->bSelected)
+                return i;
+        return -1;
+    }
+    return m_nSelected;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00088950
+HRESULT CDXUTEditBox::GetTextCopy( LPWSTR strDest, UINT bufferCount )
+{
+    assert( strDest );
+
+    StringCchCopyW( strDest, bufferCount, m_Buffer.GetBuffer() );
+
+    return S_OK;
+}
+
+
+
+// 0x00089000
+
+void CDXUTEditBox::ParseFloatArray( float *pNumbers, int nCount )
+{
+    int nWritten = 0;  // Number of floats written
+    const WCHAR *pToken, *pEnd;
+    WCHAR wszToken[60];
+
+    pToken = m_Buffer.GetBuffer();
+    while( nWritten < nCount && *pToken != L'\0' )
+    {
+        // Skip leading spaces
+        while( *pToken == L' ' )
+            ++pToken;
+
+        if( *pToken == L'\0' )
+            break;
+
+        // Locate the end of number
+        pEnd = pToken;
+        while( IN_FLOAT_CHARSET( *pEnd ) )
+            ++pEnd;
+
+        // Copy the token to our buffer
+        int nTokenLen = __min( sizeof(wszToken) / sizeof(wszToken[0]) - 1, int(pEnd - pToken) );
+        StringCchCopyW( wszToken, nTokenLen, pToken );
+        *pNumbers = (float)wcstod( wszToken, NULL );
+        ++nWritten;
+        ++pNumbers;
+        pToken = pEnd;
     }
 }
 
@@ -4438,6 +4168,124 @@ bool CDXUTEditBox::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
     }
     return bHandled;
 }
+
+
+//--------------------------------------------------------------------------------------
+// CDXUTIMEEditBox class
+//--------------------------------------------------------------------------------------
+// IME constants
+
+
+
+// Function pointers
+// 0x00140c18
+INPUTCONTEXT* (WINAPI * CDXUTIMEEditBox::_ImmLockIMC)( HIMC ) = CDXUTIMEEditBox::Dummy_ImmLockIMC;
+// 0x00140c1c
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmUnlockIMC)( HIMC ) = CDXUTIMEEditBox::Dummy_ImmUnlockIMC;
+// 0x00140c20
+LPVOID (WINAPI * CDXUTIMEEditBox::_ImmLockIMCC)( HIMCC ) = CDXUTIMEEditBox::Dummy_ImmLockIMCC;
+// 0x00140c24
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmUnlockIMCC)( HIMCC ) = CDXUTIMEEditBox::Dummy_ImmUnlockIMCC;
+// 0x00140c28
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmDisableTextFrameService)( DWORD ) = CDXUTIMEEditBox::Dummy_ImmDisableTextFrameService;
+// 0x00140c2c
+LONG (WINAPI * CDXUTIMEEditBox::_ImmGetCompositionStringW)( HIMC, DWORD, LPVOID, DWORD ) = CDXUTIMEEditBox::Dummy_ImmGetCompositionStringW;
+// 0x00140c30
+DWORD (WINAPI * CDXUTIMEEditBox::_ImmGetCandidateListW)( HIMC, DWORD, LPCANDIDATELIST, DWORD ) = CDXUTIMEEditBox::Dummy_ImmGetCandidateListW;
+// 0x00140c34
+HIMC (WINAPI * CDXUTIMEEditBox::_ImmGetContext)( HWND ) = CDXUTIMEEditBox::Dummy_ImmGetContext;
+// 0x00140c38
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmReleaseContext)( HWND, HIMC ) = CDXUTIMEEditBox::Dummy_ImmReleaseContext;
+// 0x00140c3c
+HIMC (WINAPI * CDXUTIMEEditBox::_ImmAssociateContext)( HWND, HIMC ) = CDXUTIMEEditBox::Dummy_ImmAssociateContext;
+// 0x00140c40
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmGetOpenStatus)( HIMC ) = CDXUTIMEEditBox::Dummy_ImmGetOpenStatus;
+// 0x00140c44
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmSetOpenStatus)( HIMC, BOOL ) = CDXUTIMEEditBox::Dummy_ImmSetOpenStatus;
+// 0x00140c48
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmGetConversionStatus)( HIMC, LPDWORD, LPDWORD ) = CDXUTIMEEditBox::Dummy_ImmGetConversionStatus;
+// 0x00140c4c
+HWND (WINAPI * CDXUTIMEEditBox::_ImmGetDefaultIMEWnd)( HWND ) = CDXUTIMEEditBox::Dummy_ImmGetDefaultIMEWnd;
+// 0x00140c50
+UINT (WINAPI * CDXUTIMEEditBox::_ImmGetIMEFileNameA)( HKL, LPSTR, UINT ) = CDXUTIMEEditBox::Dummy_ImmGetIMEFileNameA;
+// 0x00140c54
+UINT (WINAPI * CDXUTIMEEditBox::_ImmGetVirtualKey)( HWND ) = CDXUTIMEEditBox::Dummy_ImmGetVirtualKey;
+// 0x00140c58
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmNotifyIME)( HIMC, DWORD, DWORD, DWORD ) = CDXUTIMEEditBox::Dummy_ImmNotifyIME;
+// 0x00140c5c
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmSetConversionStatus)( HIMC, DWORD, DWORD ) = CDXUTIMEEditBox::Dummy_ImmSetConversionStatus;
+// 0x00140c60
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmSimulateHotKey)( HWND, DWORD ) = CDXUTIMEEditBox::Dummy_ImmSimulateHotKey;
+// 0x00140c64
+BOOL (WINAPI * CDXUTIMEEditBox::_ImmIsIME)( HKL ) = CDXUTIMEEditBox::Dummy_ImmIsIME;
+// 0x00140c68
+UINT (WINAPI * CDXUTIMEEditBox::_GetReadingString)( HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT ) = CDXUTIMEEditBox::Dummy_GetReadingString; // Traditional Chinese IME
+// 0x00140c6c
+BOOL (WINAPI * CDXUTIMEEditBox::_ShowReadingWindow)( HIMC, BOOL ) = CDXUTIMEEditBox::Dummy_ShowReadingWindow; // Traditional Chinese IME
+// 0x00140c70
+BOOL (APIENTRY * CDXUTIMEEditBox::_VerQueryValueA)( const LPVOID, LPSTR, LPVOID *, PUINT ) = CDXUTIMEEditBox::Dummy_VerQueryValueA;
+// 0x00140c74
+BOOL (APIENTRY * CDXUTIMEEditBox::_GetFileVersionInfoA)( LPSTR, DWORD, DWORD, LPVOID )= CDXUTIMEEditBox::Dummy_GetFileVersionInfoA;
+// 0x00140c78
+DWORD (APIENTRY * CDXUTIMEEditBox::_GetFileVersionInfoSizeA)( LPSTR, LPDWORD ) = CDXUTIMEEditBox::Dummy_GetFileVersionInfoSizeA;
+
+// 0x00180604
+
+HINSTANCE CDXUTIMEEditBox::s_hDllImm32;      // IMM32 DLL handle
+// 0x0017f6a4
+HINSTANCE CDXUTIMEEditBox::s_hDllVer;        // Version DLL handle
+// 0x00180600
+HKL       CDXUTIMEEditBox::s_hklCurrent;     // Current keyboard layout of the process
+// 0x0017F6B1
+bool      CDXUTIMEEditBox::s_bVerticalCand;  // Indicates that the candidates are listed vertically
+// 0x00140C7C
+WCHAR     CDXUTIMEEditBox::s_aszIndicator[5][3] = // String to draw to indicate current input locale
+            {
+                L"En",
+                L"\x7B80",
+                L"\x7E41",
+                L"\xAC00",
+                L"\x3042",
+            };
+// 0x00140C9C
+LPWSTR    CDXUTIMEEditBox::s_wszCurrIndicator = CDXUTIMEEditBox::s_aszIndicator[0];  // Points to an indicator string that corresponds to current input locale
+// 0x0017F695
+bool      CDXUTIMEEditBox::s_bInsertOnType;     // Insert the character as soon as a key is pressed (Korean behavior)
+// 0x0017f6b4
+HINSTANCE CDXUTIMEEditBox::s_hDllIme;           // Instance handle of the current IME module
+// 0x0017F6A8
+HIMC      CDXUTIMEEditBox::s_hImcDef;           // Default input context
+// 0x0018061C
+CDXUTIMEEditBox::IMESTATE  CDXUTIMEEditBox::s_ImeState = IMEUI_STATE_OFF;
+// 0x0017F6B0
+bool      CDXUTIMEEditBox::s_bEnableImeSystem;  // Whether the IME system is active
+// 0x0017F69C
+POINT     CDXUTIMEEditBox::s_ptCompString;      // Composition string position. Updated every frame.
+// 0x0017F690
+int       CDXUTIMEEditBox::s_nCompCaret;
+// 0x0017F6AC
+int       CDXUTIMEEditBox::s_nFirstTargetConv;  // Index of the first target converted char in comp string.  If none, -1.
+// 0x0018062c
+CUniBuffer CDXUTIMEEditBox::s_CompString = CUniBuffer( 0 );
+// 0x0017F6B8
+BYTE      CDXUTIMEEditBox::s_abCompStringAttr[MAX_COMPSTRING_SIZE];
+// 0x0017F7B8
+DWORD     CDXUTIMEEditBox::s_adwCompStringClause[MAX_COMPSTRING_SIZE];
+// 0x001803C0
+WCHAR     CDXUTIMEEditBox::s_wszReadingString[32];
+// 0x00180640
+CDXUTIMEEditBox::CCandList CDXUTIMEEditBox::s_CandList;       // Data relevant to the candidate list
+// 0x0017F696
+bool      CDXUTIMEEditBox::s_bShowReadingWindow; // Indicates whether reading window is visible
+// 0x001803BA
+bool      CDXUTIMEEditBox::s_bHorizontalReading; // Indicates whether the reading window is vertical or horizontal
+// 0x001803B9
+bool      CDXUTIMEEditBox::s_bChineseIME;
+// 0x00180620
+CGrowableArray< CDXUTIMEEditBox::CInputLocale > CDXUTIMEEditBox::s_Locale; // Array of loaded keyboard layout on system
+#if defined(DEBUG) | defined(_DEBUG)
+bool      CDXUTIMEEditBox::m_bIMEStaticMsgProcCalled = false;
+#endif
 
 
 //--------------------------------------------------------------------------------------
@@ -4648,378 +4496,204 @@ bool CDXUTEditBox::MsgProc( UINT message, WPARAM wparam, LPARAM lparam )
 
 
 //--------------------------------------------------------------------------------------
-// 0x0008ee80
-void CDXUTEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+// 0x000890B0
+void CDXUTIMEEditBox::OnFocusIn()
 {
-    (void)pd3dDevice;
-    if(! m_bVisible )
+    CDXUTEditBox::OnFocusIn();
+
+    if(! s_bEnableImeSystem )
         return;
-    int selectionX = 0, caretX = 0;
+        _ImmAssociateContext(GameHWND(), s_hImcDef );
+        CheckToggleState();
 
-    CDXUTElement* element = m_Elements.GetAt( 0 );
-    if(element )
+    //
+    // Set up the IME global state according to the current instance state
+    //
+    HIMC hImc;
+    if( NULL != ( hImc = _ImmGetContext(GameHWND() ) ) ) 
     {
-        m_Buffer.SetFontNode( m_pDialog->GetFont(element->iFont ) );
-        PlaceCaret( m_nCaret );
+        if( !s_bEnableImeSystem )
+            s_ImeState = IMEUI_STATE_OFF;
+
+        _ImmReleaseContext(GameHWND(), hImc );
+        CheckToggleState();
     }
-    for( int e = 0; e < 9; ++e )
-    {
-        element = m_Elements.GetAt( e );
-        element->TextureColor.Blend( DXUT_STATE_NORMAL, fElapsedTime, 0.7f );
-
-        m_pDialog->DrawSprite(element, &m_rcRender[e] );
-    }
-    int firstX;
-    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &firstX );
-    m_Buffer.CPtoX( m_nCaret, FALSE, &caretX );
-    if( m_nCaret != m_nSelStart )
-        m_Buffer.CPtoX( m_nSelStart, FALSE, &selectionX );
-    else
-        selectionX = caretX;
-    RECT selection;
-    if( m_nCaret != m_nSelStart )
-    {
-        int left = caretX, right = selectionX;
-        if(left > right )
-            { int temporary = left;
-            left = right;
-            right = temporary; }
-
-        SetRect( &selection, left, m_rcText.top, right, m_rcText.bottom );
-        OffsetRect( &selection, m_rcText.left - firstX, 0 );
-        IntersectRect( &selection, &m_rcText, &selection );
-        m_pDialog->DrawRect( &selection, m_SelBkColor );
-    }
-    // SA-MP: masked (password) boxes draw the same text through InputMaskWideText.
-    if( !m_nativeFlag126 )
-    {
-        m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_TextColor );
-        m_pDialog->DrawTextW( m_Buffer.GetBuffer() + m_nFirstVisible, m_Elements.GetAt( 0 ), &m_rcText, false, -1 );
-
-        if( m_nCaret != m_nSelStart )
-        {
-            int nFirstToRender = __max( m_nFirstVisible, __min( m_nSelStart, m_nCaret ) );
-            int nNumChatToRender = __max( m_nSelStart, m_nCaret ) - nFirstToRender;
-            m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_SelTextColor );
-            m_pDialog->DrawTextW( m_Buffer.GetBuffer() + nFirstToRender,
-                                  m_Elements.GetAt( 0 ), &selection, false, nNumChatToRender );
-        }
-    }
-    else
-    {
-        m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_TextColor );
-        m_pDialog->DrawTextW( InputMaskWideText( m_Buffer.GetBuffer() + m_nFirstVisible ), m_Elements.GetAt( 0 ), &m_rcText, false, -1 );
-
-        if( m_nCaret != m_nSelStart )
-        {
-            int nFirstToRender = __max( m_nFirstVisible, __min( m_nSelStart, m_nCaret ) );
-            int nNumChatToRender = __max( m_nSelStart, m_nCaret ) - nFirstToRender;
-            m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_SelTextColor );
-            m_pDialog->DrawTextW( InputMaskWideText( m_Buffer.GetBuffer() + nFirstToRender ),
-                                  m_Elements.GetAt( 0 ), &selection, false, nNumChatToRender );
-        }
-    }
-
-    // Original gates on visible/enabled, without the SDK focus/blink/hide-caret gate.
-    if(m_bVisible && m_bEnabled )
-    {
-        RECT caret = { m_rcText.left - firstX + caretX - 1, m_rcText.top,
-                         m_rcText.left - firstX + caretX + 1, m_rcText.bottom };
-        if( !m_bInsertMode )
-        {
-            int right;
-            m_Buffer.CPtoX( m_nCaret, TRUE, &right );
-            caret.right = m_rcText.left - firstX + right;
-        }
-
-        m_pDialog->DrawRect( &caret, m_CaretColor );
-    }
-}
-
-
-#define IN_FLOAT_CHARSET( c ) \
-    ( (c) == L'-' || (c) == L'.' || ( (c) >= L'0' && (c) <= L'9' ) )
-
-// 0x00089000
-
-void CDXUTEditBox::ParseFloatArray( float *pNumbers, int nCount )
-{
-    int nWritten = 0;  // Number of floats written
-    const WCHAR *pToken, *pEnd;
-    WCHAR wszToken[60];
-
-    pToken = m_Buffer.GetBuffer();
-    while( nWritten < nCount && *pToken != L'\0' )
-    {
-        // Skip leading spaces
-        while( *pToken == L' ' )
-            ++pToken;
-
-        if( *pToken == L'\0' )
-            break;
-
-        // Locate the end of number
-        pEnd = pToken;
-        while( IN_FLOAT_CHARSET( *pEnd ) )
-            ++pEnd;
-
-        // Copy the token to our buffer
-        int nTokenLen = __min( sizeof(wszToken) / sizeof(wszToken[0]) - 1, int(pEnd - pToken) );
-        StringCchCopyW( wszToken, nTokenLen, pToken );
-        *pNumbers = (float)wcstod( wszToken, NULL );
-        ++nWritten;
-        ++pNumbers;
-        pToken = pEnd;
-    }
-}
-
-
-// 0x0008ab80
-void CDXUTEditBox::SetTextFloatArray( const float *pNumbers, int nCount )
-{
-    char szBuffer[512] = {0};
-    char szTmp[64];
-    
-    if( pNumbers == NULL )
-        return;
-        
-    for( int i = 0; i < nCount; ++i )
-    {
-        StringCchPrintfA( szTmp, 64, "%.4f ", pNumbers[i] );
-        StringCchCatA( szBuffer, 512, szTmp );
-    }
-
-    // Don't want the last space
-    if( nCount > 0 && strlen(szBuffer) > 0 )
-        szBuffer[strlen(szBuffer)-1] = 0;
-
-    SetText( szBuffer );
 }
 
 
 //--------------------------------------------------------------------------------------
-// CDXUTIMEEditBox class
-//--------------------------------------------------------------------------------------
-// IME constants
-#define CHT_IMEFILENAME1    "TINTLGNT.IME" // New Phonetic
-#define CHT_IMEFILENAME2    "CINTLGNT.IME" // New Chang Jie
-#define CHT_IMEFILENAME3    "MSTCIPHA.IME" // Phonetic 5.1
-#define CHS_IMEFILENAME1    "PINTLGNT.IME" // MSPY1.5/2/3
-#define CHS_IMEFILENAME2    "MSSCIPYA.IME" // MSPY3 for OfficeXP
+// 0x00089110
+bool CDXUTIMEEditBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam )
+{
+    if( !m_bEnabled || !m_bVisible )
+        return false;
 
-#define LANG_CHT            MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_TRADITIONAL)
-#define LANG_CHS            MAKELANGID(LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED)
-#define _CHT_HKL            ( (HKL)(INT_PTR)0xE0080404 ) // New Phonetic
-#define _CHT_HKL2           ( (HKL)(INT_PTR)0xE0090404 ) // New Chang Jie
-#define _CHS_HKL            ( (HKL)(INT_PTR)0xE00E0804 ) // MSPY
-#define MAKEIMEVERSION( major, minor )      ( (DWORD)( ( (BYTE)( major ) << 24 ) | ( (BYTE)( minor ) << 16 ) ) )
+    switch( uMsg )
+    {
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
+        {
+            DXUTFontNode* pFont = m_pDialog->GetFont( m_Elements.GetAt( 9 )->iFont );
 
-#define IMEID_CHT_VER42 ( LANG_CHT | MAKEIMEVERSION( 4, 2 ) )   // New(Phonetic/ChanJie)IME98  : 4.2.x.x // Win98
-#define IMEID_CHT_VER43 ( LANG_CHT | MAKEIMEVERSION( 4, 3 ) )   // New(Phonetic/ChanJie)IME98a : 4.3.x.x // Win2k
-#define IMEID_CHT_VER44 ( LANG_CHT | MAKEIMEVERSION( 4, 4 ) )   // New ChanJie IME98b          : 4.4.x.x // WinXP
-#define IMEID_CHT_VER50 ( LANG_CHT | MAKEIMEVERSION( 5, 0 ) )   // New(Phonetic/ChanJie)IME5.0 : 5.0.x.x // WinME
-#define IMEID_CHT_VER51 ( LANG_CHT | MAKEIMEVERSION( 5, 1 ) )   // New(Phonetic/ChanJie)IME5.1 : 5.1.x.x // IME2002(w/OfficeXP)
-#define IMEID_CHT_VER52 ( LANG_CHT | MAKEIMEVERSION( 5, 2 ) )   // New(Phonetic/ChanJie)IME5.2 : 5.2.x.x // IME2002a(w/Whistler)
-#define IMEID_CHT_VER60 ( LANG_CHT | MAKEIMEVERSION( 6, 0 ) )   // New(Phonetic/ChanJie)IME6.0 : 6.0.x.x // IME XP(w/WinXP SP1)
-#define IMEID_CHS_VER41 ( LANG_CHS | MAKEIMEVERSION( 4, 1 ) )   // MSPY1.5  // SCIME97 or MSPY1.5 (w/Win98, Office97)
-#define IMEID_CHS_VER42 ( LANG_CHS | MAKEIMEVERSION( 4, 2 ) )   // MSPY2    // Win2k/WinME
-#define IMEID_CHS_VER53 ( LANG_CHS | MAKEIMEVERSION( 5, 3 ) )   // MSPY3    // WinXP
+            // Check if this click is on top of the composition string
+            int nCompStrWidth;
+            s_CompString.CPtoX( s_CompString.GetTextSize(), FALSE, &nCompStrWidth );
 
-// Function pointers
-// 0x00140c18
-INPUTCONTEXT* (WINAPI * CDXUTIMEEditBox::_ImmLockIMC)( HIMC ) = CDXUTIMEEditBox::Dummy_ImmLockIMC;
-// 0x00140c1c
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmUnlockIMC)( HIMC ) = CDXUTIMEEditBox::Dummy_ImmUnlockIMC;
-// 0x00140c20
-LPVOID (WINAPI * CDXUTIMEEditBox::_ImmLockIMCC)( HIMCC ) = CDXUTIMEEditBox::Dummy_ImmLockIMCC;
-// 0x00140c24
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmUnlockIMCC)( HIMCC ) = CDXUTIMEEditBox::Dummy_ImmUnlockIMCC;
-// 0x00140c28
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmDisableTextFrameService)( DWORD ) = CDXUTIMEEditBox::Dummy_ImmDisableTextFrameService;
-// 0x00140c2c
-LONG (WINAPI * CDXUTIMEEditBox::_ImmGetCompositionStringW)( HIMC, DWORD, LPVOID, DWORD ) = CDXUTIMEEditBox::Dummy_ImmGetCompositionStringW;
-// 0x00140c30
-DWORD (WINAPI * CDXUTIMEEditBox::_ImmGetCandidateListW)( HIMC, DWORD, LPCANDIDATELIST, DWORD ) = CDXUTIMEEditBox::Dummy_ImmGetCandidateListW;
-// 0x00140c34
-HIMC (WINAPI * CDXUTIMEEditBox::_ImmGetContext)( HWND ) = CDXUTIMEEditBox::Dummy_ImmGetContext;
-// 0x00140c38
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmReleaseContext)( HWND, HIMC ) = CDXUTIMEEditBox::Dummy_ImmReleaseContext;
-// 0x00140c3c
-HIMC (WINAPI * CDXUTIMEEditBox::_ImmAssociateContext)( HWND, HIMC ) = CDXUTIMEEditBox::Dummy_ImmAssociateContext;
-// 0x00140c40
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmGetOpenStatus)( HIMC ) = CDXUTIMEEditBox::Dummy_ImmGetOpenStatus;
-// 0x00140c44
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmSetOpenStatus)( HIMC, BOOL ) = CDXUTIMEEditBox::Dummy_ImmSetOpenStatus;
-// 0x00140c48
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmGetConversionStatus)( HIMC, LPDWORD, LPDWORD ) = CDXUTIMEEditBox::Dummy_ImmGetConversionStatus;
-// 0x00140c4c
-HWND (WINAPI * CDXUTIMEEditBox::_ImmGetDefaultIMEWnd)( HWND ) = CDXUTIMEEditBox::Dummy_ImmGetDefaultIMEWnd;
-// 0x00140c50
-UINT (WINAPI * CDXUTIMEEditBox::_ImmGetIMEFileNameA)( HKL, LPSTR, UINT ) = CDXUTIMEEditBox::Dummy_ImmGetIMEFileNameA;
-// 0x00140c54
-UINT (WINAPI * CDXUTIMEEditBox::_ImmGetVirtualKey)( HWND ) = CDXUTIMEEditBox::Dummy_ImmGetVirtualKey;
-// 0x00140c58
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmNotifyIME)( HIMC, DWORD, DWORD, DWORD ) = CDXUTIMEEditBox::Dummy_ImmNotifyIME;
-// 0x00140c5c
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmSetConversionStatus)( HIMC, DWORD, DWORD ) = CDXUTIMEEditBox::Dummy_ImmSetConversionStatus;
-// 0x00140c60
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmSimulateHotKey)( HWND, DWORD ) = CDXUTIMEEditBox::Dummy_ImmSimulateHotKey;
-// 0x00140c64
-BOOL (WINAPI * CDXUTIMEEditBox::_ImmIsIME)( HKL ) = CDXUTIMEEditBox::Dummy_ImmIsIME;
-// 0x00140c68
-UINT (WINAPI * CDXUTIMEEditBox::_GetReadingString)( HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT ) = CDXUTIMEEditBox::Dummy_GetReadingString; // Traditional Chinese IME
-// 0x00140c6c
-BOOL (WINAPI * CDXUTIMEEditBox::_ShowReadingWindow)( HIMC, BOOL ) = CDXUTIMEEditBox::Dummy_ShowReadingWindow; // Traditional Chinese IME
-// 0x00140c70
-BOOL (APIENTRY * CDXUTIMEEditBox::_VerQueryValueA)( const LPVOID, LPSTR, LPVOID *, PUINT ) = CDXUTIMEEditBox::Dummy_VerQueryValueA;
-// 0x00140c74
-BOOL (APIENTRY * CDXUTIMEEditBox::_GetFileVersionInfoA)( LPSTR, DWORD, DWORD, LPVOID )= CDXUTIMEEditBox::Dummy_GetFileVersionInfoA;
-// 0x00140c78
-DWORD (APIENTRY * CDXUTIMEEditBox::_GetFileVersionInfoSizeA)( LPSTR, LPDWORD ) = CDXUTIMEEditBox::Dummy_GetFileVersionInfoSizeA;
-
-// 0x00180604
-
-HINSTANCE CDXUTIMEEditBox::s_hDllImm32;      // IMM32 DLL handle
-// 0x0017f6a4
-HINSTANCE CDXUTIMEEditBox::s_hDllVer;        // Version DLL handle
-// 0x00180600
-HKL       CDXUTIMEEditBox::s_hklCurrent;     // Current keyboard layout of the process
-// 0x0017F6B1
-bool      CDXUTIMEEditBox::s_bVerticalCand;  // Indicates that the candidates are listed vertically
-// 0x00140C7C
-WCHAR     CDXUTIMEEditBox::s_aszIndicator[5][3] = // String to draw to indicate current input locale
+            if( s_ptCompString.x <= pt.x &&
+                s_ptCompString.y <= pt.y &&
+                s_ptCompString.x + nCompStrWidth > pt.x &&
+                s_ptCompString.y + pFont->nHeight > pt.y )
             {
-                L"En",
-                L"\x7B80",
-                L"\x7E41",
-                L"\xAC00",
-                L"\x3042",
-            };
-// 0x00140C9C
-LPWSTR    CDXUTIMEEditBox::s_wszCurrIndicator = CDXUTIMEEditBox::s_aszIndicator[0];  // Points to an indicator string that corresponds to current input locale
-// 0x0017F695
-bool      CDXUTIMEEditBox::s_bInsertOnType;     // Insert the character as soon as a key is pressed (Korean behavior)
-// 0x0017f6b4
-HINSTANCE CDXUTIMEEditBox::s_hDllIme;           // Instance handle of the current IME module
-// 0x0017F6A8
-HIMC      CDXUTIMEEditBox::s_hImcDef;           // Default input context
-// 0x0018061C
-CDXUTIMEEditBox::IMESTATE  CDXUTIMEEditBox::s_ImeState = IMEUI_STATE_OFF;
-// 0x0017F6B0
-bool      CDXUTIMEEditBox::s_bEnableImeSystem;  // Whether the IME system is active
-// 0x0017F69C
-POINT     CDXUTIMEEditBox::s_ptCompString;      // Composition string position. Updated every frame.
-// 0x0017F690
-int       CDXUTIMEEditBox::s_nCompCaret;
-// 0x0017F6AC
-int       CDXUTIMEEditBox::s_nFirstTargetConv;  // Index of the first target converted char in comp string.  If none, -1.
-// 0x0018062c
-CUniBuffer CDXUTIMEEditBox::s_CompString = CUniBuffer( 0 );
-// 0x0017F6B8
-BYTE      CDXUTIMEEditBox::s_abCompStringAttr[MAX_COMPSTRING_SIZE];
-// 0x0017F7B8
-DWORD     CDXUTIMEEditBox::s_adwCompStringClause[MAX_COMPSTRING_SIZE];
-// 0x001803C0
-WCHAR     CDXUTIMEEditBox::s_wszReadingString[32];
-// 0x00180640
-CDXUTIMEEditBox::CCandList CDXUTIMEEditBox::s_CandList;       // Data relevant to the candidate list
-// 0x0017F696
-bool      CDXUTIMEEditBox::s_bShowReadingWindow; // Indicates whether reading window is visible
-// 0x001803BA
-bool      CDXUTIMEEditBox::s_bHorizontalReading; // Indicates whether the reading window is vertical or horizontal
-// 0x001803B9
-bool      CDXUTIMEEditBox::s_bChineseIME;
-// 0x00180620
-CGrowableArray< CDXUTIMEEditBox::CInputLocale > CDXUTIMEEditBox::s_Locale; // Array of loaded keyboard layout on system
-#if defined(DEBUG) | defined(_DEBUG)
-bool      CDXUTIMEEditBox::m_bIMEStaticMsgProcCalled = false;
-#endif
+                int nCharBodyHit, nCharHit;
+                int nTrail;
 
+                // Determine the character clicked on.
+                s_CompString.XtoCP( pt.x - s_ptCompString.x, &nCharBodyHit, &nTrail );
+                if( nTrail && nCharBodyHit < s_CompString.GetTextSize() )
+                    nCharHit = nCharBodyHit + 1;
+                else
+                    nCharHit = nCharBodyHit;
 
-//--------------------------------------------------------------------------------------
-// 0x0008F370
-CDXUTIMEEditBox::CDXUTIMEEditBox( CDXUTDialog *pDialog )
-{
-    CDXUTIMEEditBox::Initialize(); // ensure static vars are properly init'ed first
+                // Now generate keypress events to move the comp string cursor
+                // to the click point.  First, if the candidate window is displayed,
+                // send Esc to close it.
+                HIMC hImc = _ImmGetContext(GameHWND() );
+                if( !hImc )
+                    return true;
 
-    m_Type = DXUT_CONTROL_IMEEDITBOX;
-    m_pDialog = pDialog;
+                _ImmNotifyIME( hImc, NI_CLOSECANDIDATE, 0, 0 );
+                _ImmReleaseContext(GameHWND(), hImc );
 
-    s_bEnableImeSystem = false;
-    m_nIndicatorWidth = 0;
-    m_ReadingColor = D3DCOLOR_ARGB(240, 255, 255, 255 );
-    m_ReadingWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
-    m_ReadingSelColor = D3DCOLOR_ARGB( 255, 255, 0, 0 );
-    m_ReadingSelBkColor = D3DCOLOR_ARGB(240, 80, 80, 80 );
-    m_CandidateColor = D3DCOLOR_ARGB( 255, 200, 200, 200 );
-    m_CandidateWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
-    m_CandidateSelColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_CandidateSelBkColor = D3DCOLOR_ARGB(240, 158, 158, 158 );
-    m_CompColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
-    m_CompWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
-    m_CompCaretColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_CompTargetColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_CompTargetBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
-    m_CompTargetNonColor = D3DCOLOR_ARGB( 255, 255, 255, 0 );
-    m_CompTargetNonBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
-    m_IndicatorImeColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
-    m_IndicatorEngColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_IndicatorBkColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-}
+                switch( GetPrimaryLanguage() )
+                {
+                    case LANG_JAPANESE:
+                        // For Japanese, there are two cases.  If s_nFirstTargetConv is
+                        // -1, the comp string hasn't been converted yet, and we use
+                        // s_nCompCaret.  For any other value of s_nFirstTargetConv,
+                        // the string has been converted, so we use clause information.
 
+                        if( s_nFirstTargetConv != -1 )
+                        {
+                            int nClauseClicked = 0;
+                            while( (int)s_adwCompStringClause[nClauseClicked + 1] <= nCharBodyHit )
+                                ++nClauseClicked;
 
-//--------------------------------------------------------------------------------------
-// 0x0008F470
-CDXUTIMEEditBox::~CDXUTIMEEditBox()
-{
-}
+                            int nClauseSelected = 0;
+                            while( (int)s_adwCompStringClause[nClauseSelected + 1] <= s_nFirstTargetConv )
+                                ++nClauseSelected;
 
+                            BYTE nVirtKey = nClauseClicked > nClauseSelected ? VK_RIGHT : VK_LEFT;
+                            int nSendCount = abs( nClauseClicked - nClauseSelected );
+                            while( nSendCount-- > 0 )
+                                SendKey( nVirtKey );
 
-//--------------------------------------------------------------------------------------
-// 0x00085430
-void CDXUTIMEEditBox::SendKey( BYTE nVirtKey )
-{
-    keybd_event( nVirtKey, 0, 0,               0 );
-    keybd_event( nVirtKey, 0, KEYEVENTF_KEYUP, 0 );
-}
+                            return true;
+                        }
 
+                        // Not converted case. Fall thru to Chinese case.
 
-//--------------------------------------------------------------------------------------
-// Called by CDXUTResourceCache's OnCreateDevice.  This gives the class a
-// chance to initialize its default input context associated with the app window.
-// 0x00085460
-HRESULT CDXUTIMEEditBox::StaticOnCreateDevice()
-{
-    _ImmDisableTextFrameService((DWORD)-1);
-    // Save the default input context
-    s_hImcDef = _ImmGetContext(GameHWND() );
-    _ImmReleaseContext(GameHWND(), s_hImcDef );
+                    case LANG_CHINESE:
+                    {
+                        // For Chinese, use s_nCompCaret.
+                        BYTE nVirtKey = nCharHit > s_nCompCaret ? VK_RIGHT : VK_LEFT;
+                        int nSendCount = abs( nCharHit - s_nCompCaret );
+                        while( nSendCount-- > 0 )
+                            SendKey( nVirtKey );
+                        break;
+                    }
+                }
 
-    return S_OK;
-}
+                return true;
+            }
 
+            // Check if the click is on top of the candidate window
+            if( s_CandList.bShowWindow && PtInRect( &s_CandList.rcCandidate, pt ) )
+            {
+                if( s_bVerticalCand )
+                {
+                    // Vertical candidate window
 
-//--------------------------------------------------------------------------------------
-// 0x00085490
-void CDXUTIMEEditBox::UpdateRects()
-{
-    if (s_bEnableImeSystem)
-    {
-        // Temporary adjust m_width so that CDXUTEditBox can compute
-        // the correct rects for its rendering since we need to make space
-        // for the indicator button
-        int nWidth = m_width;
-        m_width -= m_nIndicatorWidth + m_nBorder * 2; // Make room for the indicator button
-        CDXUTEditBox::UpdateRects();
-        m_width = nWidth;  // Restore
+                    // Compute the row the click is on
+                    int nRow = ( pt.y - s_CandList.rcCandidate.top ) / pFont->nHeight;
 
-        // Compute the indicator button rectangle
-        SetRect( &m_rcIndicator, m_rcBoundingBox.right, m_rcBoundingBox.top, m_x + m_width, m_rcBoundingBox.bottom );
-    //    InflateRect( &m_rcIndicator, -m_nBorder, -m_nBorder );
-        m_rcBoundingBox.right = m_rcBoundingBox.left + m_width;
+                    if( nRow < (int)s_CandList.dwCount )
+                    {
+                        // nRow is a valid entry.
+                        // Now emulate keystrokes to select the candidate at this row.
+                        switch( GetPrimaryLanguage() )
+                        {
+                            case LANG_CHINESE:
+                            case LANG_KOREAN:
+                                // For Chinese and Korean, simply send the number keystroke.
+                                SendKey( (BYTE) ('0' + nRow + 1) );
+                                break;
+
+                            case LANG_JAPANESE:
+                                // For Japanese, move the selection to the target row,
+                                // then send Right, then send Left.
+
+                                BYTE nVirtKey;
+                                if( nRow > (int)s_CandList.dwSelection )
+                                    nVirtKey = VK_DOWN;
+                                else
+                                    nVirtKey = VK_UP;
+                                int nNumToHit = abs( int( nRow - s_CandList.dwSelection ) );
+                                for( int nStrike = 0; nStrike < nNumToHit; ++nStrike )
+                                    SendKey( nVirtKey );
+
+                                // Do this to close the candidate window without ending composition.
+                                SendKey( VK_RIGHT );
+                                SendKey( VK_LEFT );
+
+                                break;
+                        }
+                    }
+                } else
+                {
+                    // Horizontal candidate window
+
+                    // Determine which the character the click has hit.
+                    int nCharHit;
+                    int nTrail;
+                    s_CandList.HoriCand.XtoCP( pt.x - s_CandList.rcCandidate.left, &nCharHit, &nTrail );
+
+                    // Determine which candidate string the character belongs to.
+                    int nCandidate = s_CandList.dwCount - 1;
+
+                    int nEntryStart = 0;
+                    for( UINT i = 0; i < s_CandList.dwCount; ++i )
+                    {
+                        if( nCharHit >= nEntryStart )
+                        {
+                            // Haven't found it.
+                            nEntryStart += lstrlenW( s_CandList.awszCandidate[i] ) + 1;  // plus space separator
+                        } else
+                        {
+                            // Found it.  This entry starts at the right side of the click point,
+                            // so the char belongs to the previous entry.
+                            nCandidate = i - 1;
+                            break;
+                        }
+                    }
+
+                    // Now emulate keystrokes to select the candidate entry.
+                    switch( GetPrimaryLanguage() )
+                    {
+                        case LANG_CHINESE:
+                        case LANG_KOREAN:
+                            // For Chinese and Korean, simply send the number keystroke.
+                            SendKey( (BYTE) ('0' + nCandidate + 1) );
+                            break;
+                    }
+                }
+
+                return true;
+            }
+        }
     }
-    else
-        CDXUTEditBox::UpdateRects();
+
+    // If we didn't care for the msg, let the parent process it.
+    return CDXUTEditBox::HandleMouse( uMsg, pt, wParam, lParam );
 }
 
 
@@ -5045,7 +4719,6 @@ void CDXUTIMEEditBox::UpdateRects()
 
 // We define the locale-invariant ID ourselves since it doesn't exist prior to WinXP
 // For more information, see the CompareString() reference.
-#define LCID_INVARIANT MAKELCID(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), SORT_DEFAULT)
 
 // 0x00085500
 
@@ -5141,234 +4814,655 @@ DWORD CDXUTIMEEditBox::GetImeId( UINT uIndex )
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x00085760
-void CDXUTIMEEditBox::CheckInputLocale()
+// 0x000897d0
+int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
 {
-    // 0x00181A88
-    static HKL hklPrev = 0;
-    s_hklCurrent = GetKeyboardLayout( 0 );
-    if ( hklPrev == s_hklCurrent )
-        return;
-
-    hklPrev = s_hklCurrent;
-    switch ( GetPrimaryLanguage() )
+    // See if this texture already exists
+    for (int i = 0; i < m_TextureCache.GetSize(); i++)
     {
-        // Simplified Chinese
-        case LANG_CHINESE:
-            s_bVerticalCand = true;
-            switch ( GetSubLanguage() )
+        DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(i);
+        if (0 == _strnicmp(pTextureNode->strFilename, strFilename, MAX_PATH - 1))
+        {
+            return i;
+        }
+    }
+
+    // Add a new texture and try to create it
+    DXUTTextureNode* pNewTextureNode = new DXUTTextureNode();
+    if (pNewTextureNode == NULL)
+        return -1;
+
+    ZeroMemory(pNewTextureNode, sizeof(DXUTTextureNode));
+    StringCchCopyA(pNewTextureNode->strFilename, MAX_PATH, strFilename);
+    m_TextureCache.Add(pNewTextureNode);
+
+    int iTexture = m_TextureCache.GetSize() - 1;
+
+    // If a device is available, try to create immediately
+    if (m_pd3dDevice)
+        CreateTexture(iTexture);
+
+    return iTexture;
+}
+
+
+// 0x00089890
+HRESULT CDXUTDialog::SetTexture(UINT index, const char* strFilename)
+{
+    // If this assert triggers, you need to call CDXUTDialog::Init() first.  This change
+    // was made so that the DXUT's GUI could become seperate and optional from DXUT's core.  The
+    // creation and interfacing with CDXUTDialogResourceManager is now the responsibility
+    // of the application if it wishes to use DXUT's GUI.
+    assert(m_pManager != NULL && "To fix call CDXUTDialog::Init() first.  See comments for details.");
+
+    // Make sure the list is at least as large as the index being set
+    for (UINT i = m_Textures.GetSize(); i <= index; i++)
+    {
+        m_Textures.Add(-1);
+    }
+
+    int iTexture = m_pManager->AddTexture(strFilename);
+
+    m_Textures.SetAt(index, iTexture);
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00089900
+bool CDXUTDialog::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
+{
+    bool bHandled = false;
+
+    // For invisible dialog, do not handle anything.
+    if( !m_bVisible )
+        return false;
+
+    // If automation command-line switch is on, enable this dialog's keyboard input
+    // upon any key press or mouse click.
+    if( DXUTGetAutomation() &&
+        ( WM_LBUTTONDOWN == uMsg || WM_LBUTTONDBLCLK == uMsg || WM_KEYDOWN == uMsg ) )
+    {
+        m_bKeyboardInput = true;
+    }
+
+    // If the dialog is minimized, don't send any messages to controls.
+    if( m_bMinimized )
+        return false;
+
+    // If a control is in focus, it belongs to this dialog, and it's enabled, then give
+    // it the first chance at handling the message.
+    if( s_pControlFocus && 
+        s_pControlFocus->m_pDialog == this && 
+        s_pControlFocus->GetEnabled() )
+    {
+        // If the control MsgProc handles it, then we don't.
+        if( s_pControlFocus->MsgProc( uMsg, wParam, lParam ) )
+            return true;
+    }
+
+    switch( uMsg )
+    {
+        case WM_SIZE:
+        case WM_MOVE:
+        {
+            // Handle sizing and moving messages so that in case the mouse cursor is moved out
+            // of an UI control because of the window adjustment, we can properly
+            // unhighlight the highlighted control.
+            POINT pt = { -1, -1 };
+            OnMouseMove( pt );
+            break;
+        }
+
+        case WM_ACTIVATEAPP:
+            // Call OnFocusIn()/OnFocusOut() of the control that currently has the focus
+            // as the application is activated/deactivated.  This matches the Windows
+            // behavior.
+            if( s_pControlFocus && 
+                s_pControlFocus->m_pDialog == this && 
+                s_pControlFocus->GetEnabled() )
             {
-                case SUBLANG_CHINESE_SIMPLIFIED:
-                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHS];
-                    s_bVerticalCand = GetImeId() == 0;
-                    break;
-                case SUBLANG_CHINESE_TRADITIONAL:
-                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_CHT];
-                    break;
-                default:    // unsupported sub-language
-                    s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
-                    break;
+                if( wParam )
+                    s_pControlFocus->OnFocusIn();
+                else
+                    s_pControlFocus->OnFocusOut();
             }
             break;
-        // Korean
-        case LANG_KOREAN:
-            s_wszCurrIndicator = s_aszIndicator[INDICATOR_KOREAN];
-            s_bVerticalCand = false;
+
+        // Keyboard messages
+        case WM_KEYDOWN:
+        case WM_SYSKEYDOWN:
+        case WM_KEYUP:
+        case WM_SYSKEYUP:
+        {
+            // If a control is in focus, it belongs to this dialog, and it's enabled, then give
+            // it the first chance at handling the message.
+            if( s_pControlFocus && 
+                s_pControlFocus->m_pDialog == this && 
+                s_pControlFocus->GetEnabled() )
+            {
+                if( s_pControlFocus->HandleKeyboard( uMsg, wParam, lParam ) )
+                    return true;
+            }
+
+            // Not yet handled, see if this matches a control's hotkey
+            // Activate the hotkey if the focus doesn't belong to an
+            // edit box.
+            if( uMsg == WM_KEYDOWN && ( !s_pControlFocus ||
+                                      ( s_pControlFocus->GetType() != DXUT_CONTROL_EDITBOX
+                                     && s_pControlFocus->GetType() != DXUT_CONTROL_IMEEDITBOX ) ) )
+            {
+                for( int i=0; i < m_Controls.GetSize(); i++ )
+                {
+                    CDXUTControl* pControl = m_Controls.GetAt( i );
+                    if( pControl->GetHotkey() == wParam )
+                    {
+                        pControl->OnHotkey();
+                        return true;
+                    }
+                }
+            }
+
+            // Not yet handled, check for focus messages
+            if( uMsg == WM_KEYDOWN )
+            {
+                // If keyboard input is not enabled, this message should be ignored
+                if( !m_bKeyboardInput )
+                    return false;
+
+                switch( wParam )
+                {
+                    case VK_RIGHT:
+                    case VK_DOWN:
+                        if( s_pControlFocus != NULL )
+                        {
+                            return OnCycleFocus( true );
+                        }
+                        break;
+
+                    case VK_LEFT:
+                    case VK_UP:
+                        if( s_pControlFocus != NULL )
+                        {
+                            return OnCycleFocus( false );
+                        }
+                        break;
+
+                    case VK_TAB: 
+                        if( s_pControlFocus == NULL )
+                        {
+                            FocusDefaultControl();
+                        }
+                        else
+                        {
+                            bool bShiftDown = ((GetAsyncKeyState( VK_SHIFT ) & 0x8000) != 0);
+                            return OnCycleFocus( !bShiftDown );
+                        }
+                        return true;
+                }
+            }
+
             break;
-        // Japanese
-        case LANG_JAPANESE:
-            s_wszCurrIndicator = s_aszIndicator[INDICATOR_JAPANESE];
-            s_bVerticalCand = true;
+        }
+
+
+        // Mouse messages
+        case WM_MOUSEMOVE:
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONUP:
+        case WM_MBUTTONDOWN:
+        case WM_MBUTTONUP:
+        case WM_RBUTTONDOWN:
+        case WM_RBUTTONUP:
+        case WM_XBUTTONDOWN:
+        case WM_XBUTTONUP:
+        case WM_LBUTTONDBLCLK:
+        case WM_MBUTTONDBLCLK:
+        case WM_RBUTTONDBLCLK:
+        case WM_MOUSEWHEEL:
+        {
+            // If not accepting mouse input, return false to indicate the message should still 
+            // be handled by the application (usually to move the camera).
+            if( !m_bMouseInput )
+                return false;
+
+            POINT mousePoint = { short(LOWORD(lParam)), short(HIWORD(lParam)) };
+            mousePoint.x -= m_x;
+            mousePoint.y -= m_y;
+
+            // If caption is enabled, offset the Y coordinate by the negative of its height.
+            if( m_bCaption )
+                mousePoint.y -= m_nCaptionHeight;
+
+            // If a control is in focus, it belongs to this dialog, and it's enabled, then give
+            // it the first chance at handling the message.
+            if( s_pControlFocus && 
+                s_pControlFocus->m_pDialog == this && 
+                s_pControlFocus->GetEnabled() )
+            {
+                if( s_pControlFocus->HandleMouse( uMsg, mousePoint, wParam, lParam ) )
+                    return true;
+            }
+
+            // Not yet handled, see if the mouse is over any controls
+            CDXUTControl* pControl = GetControlAtPoint( mousePoint );
+            if( pControl != NULL && pControl->GetEnabled() )
+            {
+                bHandled = pControl->HandleMouse( uMsg, mousePoint, wParam, lParam );
+                if( bHandled )
+                    return true;
+            }
+            else
+            {
+                // Mouse not over any controls in this dialog, if there was a control
+                // which had focus it just lost it
+                if( uMsg == WM_LBUTTONDOWN && 
+                    s_pControlFocus && 
+                    s_pControlFocus->m_pDialog == this )
+                {
+                    s_pControlFocus->OnFocusOut();
+                    s_pControlFocus = NULL;
+                }
+            }
+
+            // Still not handled, hand this off to the dialog. Return false to indicate the
+            // message should still be handled by the application (usually to move the camera).
+            switch( uMsg )
+            {
+                case WM_MOUSEMOVE:
+                    OnMouseMove( mousePoint );
+                    return false;
+            }
+
+            break;
+        }
+    }
+
+    return false;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00089D50
+HRESULT CDXUTControl::SetElement( UINT iElement, CDXUTElement* pElement )
+{
+    HRESULT hr = S_OK;
+
+    if( pElement == NULL )
+        return E_INVALIDARG;
+
+    // Make certain the array is this large
+    for( UINT i=m_Elements.GetSize(); i <= iElement; i++ )
+    {
+        CDXUTElement* pNewElement = new CDXUTElement();
+        if( pNewElement == NULL )
+            return E_OUTOFMEMORY;
+
+        hr = m_Elements.Add( pNewElement );
+        if( FAILED(hr) )
+        {
+            SAFE_DELETE( pNewElement );
+            return hr;
+        }
+    }
+
+    // Update the data
+    CDXUTElement* pCurElement = m_Elements.GetAt( iElement );
+    *pCurElement = *pElement;
+    
+    return S_OK;
+}
+
+
+// 0x0008a270
+HRESULT CDXUTListBox::AddItem(const char* value, void* data, DWORD color)
+{
+    DXUTListBoxItem* item = new DXUTListBoxItem;
+    if (!item)
+        return E_OUTOFMEMORY;
+    StringCchCopyA(item->strText, 256, value);
+    item->pData = data;
+    SetRect(&item->rcActive, 0, 0, 0, 0);
+    item->bSelected = false;
+    item->dwColor = color;
+    item->bNoHighlight = false;
+    // Native initializes only64 bytes of each129-byte subitem buffer.
+    for (int i = 0; i < 3; ++i)
+        memset(item->strSubItems[i], 0, 64);
+    HRESULT result = m_Items.Add(item);
+    if (FAILED(result))
+    {
+        SAFE_DELETE(item);
+    }
+    else
+    {
+        m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
+    }
+    return result;
+}
+
+
+// 0x0008a370
+HRESULT CDXUTListBox::InsertItem(int index, const char* value, void* data, DWORD color)
+{
+    DXUTListBoxItem* item = new DXUTListBoxItem;
+    if (!item)
+        return E_OUTOFMEMORY;
+    StringCchCopyA(item->strText, 256, value);
+    item->pData = data;
+    SetRect(&item->rcActive, 0, 0, 0, 0);
+    item->bSelected = false;
+    item->dwColor = color;
+    HRESULT result = m_Items.Insert(index, item);
+    if (SUCCEEDED(result))
+        m_ScrollBar.SetTrackRange(0, m_Items.GetSize());
+    else
+        delete item;
+    return result;
+}
+
+
+// 0x0008a440
+DXUTListBoxItem* CDXUTListBox::GetItem(int row)
+{
+    if (row < 0 || row >= m_Items.GetSize())
+        return 0;
+    return m_Items[row];
+}
+
+
+// 0x0008a470
+void CDXUTListBox::SelectItem(int index)
+{
+    int count = m_Items.GetSize();
+    if (!count)
+        return;
+    int old = m_nSelected;
+    m_nSelected = index;
+    if (m_nSelected < 0)
+        m_nSelected = 0;
+    if (m_nSelected >= count)
+        m_nSelected = count - 1;
+    if (old != m_nSelected)
+    {
+        if (m_dwStyle & 1)
+            m_Items[m_nSelected]->bSelected = true;
+        m_nSelStart = m_nSelected;
+        m_ScrollBar.ShowItem(m_nSelected);
+    }
+    CDXUTDialog* parent = m_pDialog;
+    parent->SendEvent(0x702, true, (CDXUTControl*)this);
+}
+
+
+// 0x0008a500
+bool CDXUTListBox::HandleKeyboard(UINT message, WPARAM key, LPARAM lparam)
+{
+    if (!m_bEnabled || !m_bVisible)
+        return false;
+    if (m_ScrollBar.HandleKeyboard(message, key, lparam))
+        return true;
+    if (message != WM_KEYDOWN)
+        return false;
+    switch (key)
+    {
+        case VK_UP:
+        case VK_DOWN:
+        case VK_NEXT:
+        case VK_PRIOR:
+        case VK_HOME:
+        case VK_END:
             break;
         default:
-            // A non-IME language.  Obtain the language abbreviation
-            // and store it for rendering the indicator later.
-            s_wszCurrIndicator = s_aszIndicator[INDICATOR_NON_IME];
+            return false;
     }
-
-    // If non-IME, use the language abbreviation.
-    if( s_wszCurrIndicator == s_aszIndicator[INDICATOR_NON_IME] )
+    int count = m_Items.GetSize();
+    if (!count)
+        return true;
+    int old = m_nSelected;
+    switch (key)
     {
-        WCHAR wszLang[5];
-        GetLocaleInfoW( MAKELCID( LOWORD( s_hklCurrent ), SORT_DEFAULT ), LOCALE_SABBREVLANGNAME, wszLang, 5 );
-        s_wszCurrIndicator[0] = wszLang[0];
-        s_wszCurrIndicator[1] = towlower( wszLang[1] );
+        case VK_UP:
+            --m_nSelected;
+            break;
+        case VK_DOWN:
+            ++m_nSelected;
+            break;
+        case VK_NEXT:
+            m_nSelected += m_ScrollBar.m_nPageSize - 1;
+            break;
+        case VK_PRIOR:
+            m_nSelected -= m_ScrollBar.m_nPageSize - 1;
+            break;
+        case VK_HOME:
+            m_nSelected = 0;
+            break;
+        case VK_END:
+            m_nSelected = count - 1;
+            break;
     }
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00085860
-void CDXUTIMEEditBox::CheckToggleState()
-{
-    CheckInputLocale();
-    bool bIme = _ImmIsIME( s_hklCurrent ) != 0;
-    s_bChineseIME = ( GetPrimaryLanguage() == LANG_CHINESE ) && bIme;
-
-    HIMC hImc;
-    if( NULL != ( hImc = _ImmGetContext(GameHWND() ) ) )
+    if (m_nSelected < 0)
+        m_nSelected = 0;
+    if (m_nSelected >= count)
+        m_nSelected = count - 1;
+    if (old != m_nSelected)
     {
-        if( s_bChineseIME )
+        if (m_dwStyle & 1)
         {
-            DWORD dwConvMode, dwSentMode;
-            _ImmGetConversionStatus( hImc, &dwConvMode, &dwSentMode );
-            s_ImeState = ( dwConvMode & IME_CMODE_NATIVE ) ? IMEUI_STATE_ON : IMEUI_STATE_ENGLISH;
+            for (int i = 0; i < m_Items.GetSize(); ++i)
+                m_Items[i]->bSelected = false;
+            if (GetKeyState(VK_SHIFT) < 0)
+            {
+                int last = __max(m_nSelStart, m_nSelected);
+                for (int i = __min(m_nSelStart, m_nSelected); i <= last; ++i)
+                    m_Items[i]->bSelected = true;
+            }
+            else
+            {
+                m_Items[m_nSelected]->bSelected = true;
+                m_nSelStart = m_nSelected;
+            }
         }
         else
-        {
-            s_ImeState = ( bIme && _ImmGetOpenStatus( hImc ) != 0 ) ? IMEUI_STATE_ON : IMEUI_STATE_OFF;
-        }
-        _ImmReleaseContext(GameHWND(), hImc );
+            m_nSelStart = m_nSelected;
+        m_ScrollBar.ShowItem(m_nSelected);
+        m_pDialog->SendEvent(0x702, true, this);
     }
-    else
-        s_ImeState = IMEUI_STATE_OFF;
+    return true;
 }
 
 
-//--------------------------------------------------------------------------------------
-// Enable/disable the entire IME system.  When disabled, the default IME handling
-// kicks in.
-// 0x00085940
-void CDXUTIMEEditBox::EnableImeSystem( bool bEnable )
+// 0x0008a6e0
+bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lparam)
 {
-    s_bEnableImeSystem = bEnable;
-}
+    if (!m_bEnabled || !m_bVisible)
+        return false;
 
+    if (WM_LBUTTONDOWN == message)
+        if (!m_bHasFocus)
+            m_pDialog->RequestFocus(this);
 
-//--------------------------------------------------------------------------------------
-// Sets up IME-specific APIs for the IME edit controls.  This is called every time
-// the input locale changes.
-// 0x00085950
-void CDXUTIMEEditBox::SetupImeApi()
-{
-    char szImeFile[MAX_PATH + 1];
+    if (m_ScrollBar.HandleMouse(message, point, keys, lparam))
+        return true;
 
-    _GetReadingString = NULL;
-    _ShowReadingWindow = NULL;
-    if( _ImmGetIMEFileNameA( s_hklCurrent, szImeFile, sizeof(szImeFile)/sizeof(szImeFile[0]) - 1 ) == 0 )
-        return;
-
-    if( s_hDllIme ) FreeLibrary( s_hDllIme );
-    s_hDllIme = LoadLibraryA( szImeFile );
-    if ( !s_hDllIme )
-        return;
-    _GetReadingString = (UINT (WINAPI*)(HIMC, UINT, LPWSTR, PINT, BOOL*, PUINT))
-        ( GetProcAddress( s_hDllIme, "GetReadingString" ) );
-    _ShowReadingWindow =(BOOL (WINAPI*)(HIMC, BOOL))
-        ( GetProcAddress( s_hDllIme, "ShowReadingWindow" ) );
-}
-
-
-//--------------------------------------------------------------------------------------
-// Resets the composition string.
-// 0x000859E0
-void CDXUTIMEEditBox::ResetCompositionString()
-{
-    s_nCompCaret = 0;
-    s_CompString.SetText( L"" );
-    ZeroMemory( s_abCompStringAttr, sizeof(s_abCompStringAttr) );
-}
-
-
-//--------------------------------------------------------------------------------------
-// Truncate composition string by sending keystrokes to the window.
-// 0x00085A10
-void CDXUTIMEEditBox::TruncateCompString( bool bUseBackSpace, int iNewStrLen )
-{
-    if( !s_bInsertOnType )
-        return;
-
-    int cc = lstrlenW( s_CompString.GetBuffer() );
-    assert( iNewStrLen == 0 || iNewStrLen >= cc );
-
-    // Send right arrow keystrokes to move the caret
-    //   to the end of the composition string.
-    for (int i = 0; i < cc - s_nCompCaret; ++i )
-        SendMessageA(GameHWND(), WM_KEYDOWN, VK_RIGHT, 0 );
-    SendMessageA(GameHWND(), WM_KEYUP, VK_RIGHT, 0 );
-
-    if( bUseBackSpace || m_bInsertMode )
-        iNewStrLen = 0;
-
-    // The caller sets bUseBackSpace to false if there's possibility of sending
-    // new composition string to the app right after this function call.
-    // 
-    // If the app is in overwriting mode and new comp string is 
-    // shorter than current one, delete previous comp string 
-    // till it's same long as the new one. Then move caret to the beginning of comp string.
-    // New comp string will overwrite old one.
-    if( iNewStrLen < cc )
+    switch (message)
     {
-        for( int i = 0; i < cc - iNewStrLen; ++i )
-        {
-            SendMessageA(GameHWND(), WM_KEYDOWN, VK_BACK, 0 );  // Backspace character
-            SendMessageW(GameHWND(), WM_CHAR, VK_BACK, 0 );
-        }
-        SendMessageA(GameHWND(), WM_KEYUP, VK_BACK, 0 );
-    }
-    else
-        iNewStrLen = cc;
+        case WM_LBUTTONDOWN:
+        case WM_LBUTTONDBLCLK:
+            if (m_Items.GetSize() > 0 && PtInRect(&m_rcSelection, point))
+            {
+                int clicked;
+                if (m_nTextHeight)
+                    clicked = m_ScrollBar.GetTrackPos() + (point.y - m_rcText.top) / m_nTextHeight;
+                else
+                    clicked = -1;
 
-    // Move the caret to the beginning by sending left keystrokes
-    for (int i = 0; i < iNewStrLen; ++i )
-        SendMessageA(GameHWND(), WM_KEYDOWN, VK_LEFT, 0 );
-    SendMessageA(GameHWND(), WM_KEYUP, VK_LEFT, 0 );
+                if (clicked >= m_ScrollBar.GetTrackPos() &&
+                    clicked < (int)m_Items.GetSize() &&
+                    clicked < m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize())
+                {
+                    // SA-MP: unlike the stock list box, a click does not start a m_bDrag.
+                    SetCapture(DXUTGetHWND());
+
+                    if (message == WM_LBUTTONDBLCLK)
+                    {
+                        m_pDialog->SendEvent(EVENT_LISTBOX_ITEM_DBLCLK, true, this);
+                        return true;
+                    }
+
+                    m_nSelected = clicked;
+                    if (!(keys & MK_SHIFT))
+                        m_nSelStart = m_nSelected;
+
+                    if (m_dwStyle & CDXUTListBox::MULTISELECTION)
+                    {
+                        DXUTListBoxItem* pSelItem = m_Items.GetAt(m_nSelected);
+                        if ((keys & (MK_SHIFT | MK_CONTROL)) == MK_CONTROL)
+                        {
+                            pSelItem->bSelected = !pSelItem->bSelected;
+                        }
+                        else if ((keys & (MK_SHIFT | MK_CONTROL)) == MK_SHIFT)
+                        {
+                            int nBegin = __min(m_nSelStart, m_nSelected);
+                            int nEnd = __max(m_nSelStart, m_nSelected);
+
+                            for (int i = 0; i < nBegin; ++i)
+                            {
+                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
+                                pItem->bSelected = false;
+                            }
+
+                            for (int i = nEnd + 1; i < (int)m_Items.GetSize(); ++i)
+                            {
+                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
+                                pItem->bSelected = false;
+                            }
+
+                            for (int i = nBegin; i <= nEnd; ++i)
+                            {
+                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
+                                pItem->bSelected = true;
+                            }
+                        }
+                        else if ((keys & (MK_SHIFT | MK_CONTROL)) == (MK_SHIFT | MK_CONTROL))
+                        {
+                            int nBegin = __min(m_nSelStart, m_nSelected);
+                            int nEnd = __max(m_nSelStart, m_nSelected);
+
+                            bool bLastSelected = m_Items.GetAt(m_nSelStart)->bSelected;
+                            for (int i = nBegin + 1; i < nEnd; ++i)
+                            {
+                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
+                                pItem->bSelected = bLastSelected;
+                            }
+
+                            pSelItem->bSelected = true;
+
+                            m_nSelected = m_nSelStart;
+                        }
+                        else
+                        {
+                            for (int i = 0; i < (int)m_Items.GetSize(); ++i)
+                            {
+                                DXUTListBoxItem* pItem = m_Items.GetAt(i);
+                                pItem->bSelected = false;
+                            }
+
+                            pSelItem->bSelected = true;
+                        }
+                    }
+
+                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+                }
+
+                return true;
+            }
+            break;
+
+        case WM_LBUTTONUP:
+        {
+            ReleaseCapture();
+            m_bDrag = false;
+
+            if (m_nSelected < (int)m_Items.GetSize() && m_nSelected != -1)
+            {
+                int nEnd = __max(m_nSelStart, m_nSelected);
+
+                for (int n = __min(m_nSelStart, m_nSelected) + 1; n < nEnd; ++n)
+                    m_Items[n]->bSelected = m_Items[m_nSelStart]->bSelected;
+                m_Items[m_nSelected]->bSelected = m_Items[m_nSelStart]->bSelected;
+
+                if (m_nSelStart != m_nSelected)
+                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+            }
+            return false;
+        }
+
+        case WM_MOUSEMOVE:
+            if (m_bDrag)
+            {
+                int nItem;
+                if (m_nTextHeight)
+                    nItem = m_ScrollBar.GetTrackPos() + (point.y - m_rcText.top) / m_nTextHeight;
+                else
+                    nItem = -1;
+
+                if (nItem >= (int)m_ScrollBar.GetTrackPos() &&
+                    nItem < (int)m_Items.GetSize() &&
+                    nItem < m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize())
+                {
+                    m_nSelected = nItem;
+                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+                }
+                else if (nItem < (int)m_ScrollBar.GetTrackPos())
+                {
+                    m_ScrollBar.Scroll(-1);
+                    m_nSelected = m_ScrollBar.GetTrackPos();
+                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+                }
+                else if (nItem >= m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize())
+                {
+                    m_ScrollBar.Scroll(1);
+                    m_nSelected = __min((int)m_Items.GetSize(), m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize()) - 1;
+                    m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
+                }
+            }
+            break;
+
+        case WM_MOUSEWHEEL:
+        {
+            UINT uLines;
+            SystemParametersInfo(SPI_GETWHEELSCROLLLINES, 0, &uLines, 0);
+            int nScrollAmount = int((short)HIWORD(keys)) / WHEEL_DELTA * uLines;
+            m_ScrollBar.Scroll(-nScrollAmount);
+            return true;
+        }
+    }
+
+    return false;
 }
 
 
-//--------------------------------------------------------------------------------------
-// Sends the current composition string to the application by sending keystroke
-// messages.
-// 0x00085B20
-void CDXUTIMEEditBox::SendCompString()
+// 0x0008ab80
+void CDXUTEditBox::SetTextFloatArray( const float *pNumbers, int nCount )
 {
-    for( int i = 0; i < lstrlenW( s_CompString.GetBuffer() ); ++i )
-        MsgProc( WM_CHAR, (WPARAM)s_CompString[i], 0 );
-}
-
-
-//--------------------------------------------------------------------------------------
-// Outputs current composition string then cleans up the composition task.
-// 0x00085B70
-void CDXUTIMEEditBox::FinalizeString( bool bSend )
-{
-    HIMC hImc;
-    if( NULL == ( hImc = _ImmGetContext(GameHWND() ) ) )
+    char szBuffer[512] = {0};
+    char szTmp[64];
+    
+    if( pNumbers == NULL )
         return;
-
-    // 0x00181A8C
-
-    static bool bProcessing = false;
-    if( bProcessing )    // avoid infinite recursion
+        
+    for( int i = 0; i < nCount; ++i )
     {
-        DXUTTRACE( "CDXUTIMEEditBox::FinalizeString: Reentrant detected!\n" );
-        _ImmReleaseContext(GameHWND(), hImc );
-        return;
-    }
-    bProcessing = true;
-
-    if( !s_bInsertOnType && bSend )
-    {
-        // Send composition string to app.
-        LONG lLength = lstrlenW( s_CompString.GetBuffer() );
-        // In case of CHT IME, don't send the trailing double byte space, if it exists.
-        if( GetLanguage() == LANG_CHT
-            && s_CompString[lLength - 1] == 0x3000 )
-        {
-            s_CompString[lLength - 1] = 0;
-        }
-        SendCompString();
+        StringCchPrintfA( szTmp, 64, "%.4f ", pNumbers[i] );
+        StringCchCatA( szBuffer, 512, szTmp );
     }
 
-    ResetCompositionString();
-    // Clear composition string in IME
-    _ImmNotifyIME( hImc, NI_COMPOSITIONSTR, CPS_CANCEL, 0 );
-    // the following line is necessary as Korean IME doesn't close cand list
-    // when comp string is cancelled.
-    _ImmNotifyIME( hImc, NI_CLOSECANDIDATE, 0, 0 ); 
-    _ImmReleaseContext(GameHWND(), hImc );
-    bProcessing = false;
+    // Don't want the last space
+    if( nCount > 0 && strlen(szBuffer) > 0 )
+        szBuffer[strlen(szBuffer)-1] = 0;
+
+    SetText( szBuffer );
 }
 
 
@@ -5615,394 +5709,6 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
     }
 
     s_CandList.dwPageSize = MAX_CANDLIST;
-}
-
-
-//--------------------------------------------------------------------------------------
-// This function is used only briefly in CHT IME handling,
-// so accelerator isn't processed.
-// 0x00085C40
-void CDXUTIMEEditBox::PumpMessage()
-{
-    MSG msg;
-
-    while( PeekMessageW( &msg, NULL, 0, 0, PM_NOREMOVE ) )
-    {
-        if( !GetMessageW( &msg, NULL, 0, 0 ) )
-        {
-            PostQuitMessage( (int)msg.wParam );
-            return;
-        }
-        TranslateMessage( &msg );
-        DispatchMessageA( &msg );
-    }
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x000890B0
-void CDXUTIMEEditBox::OnFocusIn()
-{
-    CDXUTEditBox::OnFocusIn();
-
-    if(! s_bEnableImeSystem )
-        return;
-        _ImmAssociateContext(GameHWND(), s_hImcDef );
-        CheckToggleState();
-
-    //
-    // Set up the IME global state according to the current instance state
-    //
-    HIMC hImc;
-    if( NULL != ( hImc = _ImmGetContext(GameHWND() ) ) ) 
-    {
-        if( !s_bEnableImeSystem )
-            s_ImeState = IMEUI_STATE_OFF;
-
-        _ImmReleaseContext(GameHWND(), hImc );
-        CheckToggleState();
-    }
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00085CC0
-void CDXUTIMEEditBox::OnFocusOut()
-{
-    CDXUTEditBox::OnFocusOut();
-
-    if (!s_bEnableImeSystem)
-        return;
-
-    FinalizeString( false );  // Don't send the comp string as to match RichEdit behavior
-
-    _ImmAssociateContext(GameHWND(), NULL );
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x0008C2C0
-bool CDXUTIMEEditBox::StaticMsgProc( UINT uMsg, WPARAM wParam, LPARAM lParam )
-{
-    HIMC hImc;
-
-    if( !s_bEnableImeSystem )
-        return false;
-
-#if defined(DEBUG) | defined(_DEBUG)
-    m_bIMEStaticMsgProcCalled = true;
-#endif
-
-    switch( uMsg )
-    {
-        case WM_ACTIVATEAPP:
-            if( wParam )
-            {
-                // Populate s_Locale with the list of keyboard layouts.
-                UINT cKL = GetKeyboardLayoutList( 0, NULL );
-                s_Locale.RemoveAll();
-                HKL *phKL = new HKL[cKL];
-                if( phKL )
-                {
-                    GetKeyboardLayoutList( cKL, phKL );
-                    for( UINT i = 0; i < cKL; ++i )
-                    {
-                        CInputLocale Locale;
-
-                        // Filter out East Asian languages that are not IME.
-                        if( ( PRIMARYLANGID( LOWORD( phKL[i] ) ) == LANG_CHINESE ||
-                              PRIMARYLANGID( LOWORD( phKL[i] ) ) == LANG_JAPANESE ||
-                              PRIMARYLANGID( LOWORD( phKL[i] ) ) == LANG_KOREAN ) &&
-                              !_ImmIsIME( phKL[i] ) )
-                              continue;
-
-                        // If this language is already in the list, don't add it again.
-                        bool bBreak = false;
-                        for( int e = 0; e < s_Locale.GetSize(); ++e )
-                            if( LOWORD( s_Locale.GetAt( e ).m_hKL ) ==
-                                LOWORD( phKL[i] ) )
-                            {
-                                bBreak = true;
-                                break;
-                            }
-                        if( bBreak )
-                            break;
-
-                        Locale.m_hKL = phKL[i];
-                        WCHAR wszDesc[128] = L"";
-                        switch( PRIMARYLANGID( LOWORD( phKL[i] ) ) )
-                        {
-                            // Simplified Chinese
-                            case LANG_CHINESE:
-                                switch( SUBLANGID( LOWORD( phKL[i] ) ) )
-                                {
-                                    case SUBLANG_CHINESE_SIMPLIFIED:
-                                        StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHS] );
-                                        break;
-                                    case SUBLANG_CHINESE_TRADITIONAL:
-                                        StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHT] );
-                                        break;
-                                    default:    // unsupported sub-language
-                                        GetLocaleInfoW( MAKELCID( LOWORD( phKL[i] ), SORT_DEFAULT ), LOCALE_SABBREVLANGNAME, wszDesc, 128 );
-                                        Locale.m_wszLangAbb[0] = wszDesc[0];
-                                        Locale.m_wszLangAbb[1] = towlower( wszDesc[1] );
-                                        Locale.m_wszLangAbb[2] = L'\0';
-                                        break;
-                                }
-                                break;
-                            // Korean
-                            case LANG_KOREAN:
-                                StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_KOREAN] );
-                                break;
-                            // Japanese
-                            case LANG_JAPANESE:
-                                StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_JAPANESE] );
-                                break;         
-                            default:
-                                // A non-IME language.  Obtain the language abbreviation
-                                // and store it for rendering the indicator later.
-                                GetLocaleInfoW( MAKELCID( LOWORD( phKL[i] ), SORT_DEFAULT ), LOCALE_SABBREVLANGNAME, wszDesc, 128 );
-                                Locale.m_wszLangAbb[0] = wszDesc[0];
-                                Locale.m_wszLangAbb[1] = towlower( wszDesc[1] );
-                                Locale.m_wszLangAbb[2] = L'\0';
-                                break;
-                        }
-
-                        GetLocaleInfoW( MAKELCID( LOWORD( phKL[i] ), SORT_DEFAULT ), LOCALE_SLANGUAGE, wszDesc, 128 );
-                        StringCchCopyW( Locale.m_wszLang, 64, wszDesc );
-
-                        s_Locale.Add( Locale );
-                    }
-                    delete[] phKL;
-                }
-            }
-            break;
-
-        case WM_INPUTLANGCHANGE:
-            DXUTTRACE( "WM_INPUTLANGCHANGE\n" );
-            {
-                UINT uLang = GetPrimaryLanguage();
-                CheckToggleState();
-                if ( uLang != GetPrimaryLanguage() )
-                {
-                    // Korean IME always inserts on keystroke.  Other IMEs do not.
-                    s_bInsertOnType = ( GetPrimaryLanguage() == LANG_KOREAN );
-                }
-
-                // IME changed.  Setup the new IME.
-                SetupImeApi();
-                if( _ShowReadingWindow )
-                {
-                    if ( NULL != ( hImc = _ImmGetContext(GameHWND() ) ) )
-                    {
-                        _ShowReadingWindow( hImc, false );
-                        _ImmReleaseContext(GameHWND(), hImc );
-                    }
-                }
-            }
-            return true;
-
-        case WM_IME_SETCONTEXT:
-            DXUTTRACE( "WM_IME_SETCONTEXT\n" );
-            //
-            // We don't want anything to display, so we have to clear this
-            //
-            lParam = 0;
-            return false;
-
-        // Handle WM_IME_STARTCOMPOSITION here since
-        // we do not want the default IME handler to see
-        // this when our fullscreen app is running.
-        case WM_IME_STARTCOMPOSITION:
-            DXUTTRACE( "WM_IME_STARTCOMPOSITION\n" );
-            ResetCompositionString();
-            // Since the composition string has its own caret, we don't render
-            // the edit control's own caret to avoid double carets on screen.
-            s_bHideCaret = true;
-            return true;
-
-        case WM_IME_COMPOSITION:
-            DXUTTRACE( "WM_IME_COMPOSITION\n" );
-            return true;
-    }
-
-    return false;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00089110
-bool CDXUTIMEEditBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam )
-{
-    if( !m_bEnabled || !m_bVisible )
-        return false;
-
-    switch( uMsg )
-    {
-        case WM_LBUTTONDOWN:
-        case WM_LBUTTONDBLCLK:
-        {
-            DXUTFontNode* pFont = m_pDialog->GetFont( m_Elements.GetAt( 9 )->iFont );
-
-            // Check if this click is on top of the composition string
-            int nCompStrWidth;
-            s_CompString.CPtoX( s_CompString.GetTextSize(), FALSE, &nCompStrWidth );
-
-            if( s_ptCompString.x <= pt.x &&
-                s_ptCompString.y <= pt.y &&
-                s_ptCompString.x + nCompStrWidth > pt.x &&
-                s_ptCompString.y + pFont->nHeight > pt.y )
-            {
-                int nCharBodyHit, nCharHit;
-                int nTrail;
-
-                // Determine the character clicked on.
-                s_CompString.XtoCP( pt.x - s_ptCompString.x, &nCharBodyHit, &nTrail );
-                if( nTrail && nCharBodyHit < s_CompString.GetTextSize() )
-                    nCharHit = nCharBodyHit + 1;
-                else
-                    nCharHit = nCharBodyHit;
-
-                // Now generate keypress events to move the comp string cursor
-                // to the click point.  First, if the candidate window is displayed,
-                // send Esc to close it.
-                HIMC hImc = _ImmGetContext(GameHWND() );
-                if( !hImc )
-                    return true;
-
-                _ImmNotifyIME( hImc, NI_CLOSECANDIDATE, 0, 0 );
-                _ImmReleaseContext(GameHWND(), hImc );
-
-                switch( GetPrimaryLanguage() )
-                {
-                    case LANG_JAPANESE:
-                        // For Japanese, there are two cases.  If s_nFirstTargetConv is
-                        // -1, the comp string hasn't been converted yet, and we use
-                        // s_nCompCaret.  For any other value of s_nFirstTargetConv,
-                        // the string has been converted, so we use clause information.
-
-                        if( s_nFirstTargetConv != -1 )
-                        {
-                            int nClauseClicked = 0;
-                            while( (int)s_adwCompStringClause[nClauseClicked + 1] <= nCharBodyHit )
-                                ++nClauseClicked;
-
-                            int nClauseSelected = 0;
-                            while( (int)s_adwCompStringClause[nClauseSelected + 1] <= s_nFirstTargetConv )
-                                ++nClauseSelected;
-
-                            BYTE nVirtKey = nClauseClicked > nClauseSelected ? VK_RIGHT : VK_LEFT;
-                            int nSendCount = abs( nClauseClicked - nClauseSelected );
-                            while( nSendCount-- > 0 )
-                                SendKey( nVirtKey );
-
-                            return true;
-                        }
-
-                        // Not converted case. Fall thru to Chinese case.
-
-                    case LANG_CHINESE:
-                    {
-                        // For Chinese, use s_nCompCaret.
-                        BYTE nVirtKey = nCharHit > s_nCompCaret ? VK_RIGHT : VK_LEFT;
-                        int nSendCount = abs( nCharHit - s_nCompCaret );
-                        while( nSendCount-- > 0 )
-                            SendKey( nVirtKey );
-                        break;
-                    }
-                }
-
-                return true;
-            }
-
-            // Check if the click is on top of the candidate window
-            if( s_CandList.bShowWindow && PtInRect( &s_CandList.rcCandidate, pt ) )
-            {
-                if( s_bVerticalCand )
-                {
-                    // Vertical candidate window
-
-                    // Compute the row the click is on
-                    int nRow = ( pt.y - s_CandList.rcCandidate.top ) / pFont->nHeight;
-
-                    if( nRow < (int)s_CandList.dwCount )
-                    {
-                        // nRow is a valid entry.
-                        // Now emulate keystrokes to select the candidate at this row.
-                        switch( GetPrimaryLanguage() )
-                        {
-                            case LANG_CHINESE:
-                            case LANG_KOREAN:
-                                // For Chinese and Korean, simply send the number keystroke.
-                                SendKey( (BYTE) ('0' + nRow + 1) );
-                                break;
-
-                            case LANG_JAPANESE:
-                                // For Japanese, move the selection to the target row,
-                                // then send Right, then send Left.
-
-                                BYTE nVirtKey;
-                                if( nRow > (int)s_CandList.dwSelection )
-                                    nVirtKey = VK_DOWN;
-                                else
-                                    nVirtKey = VK_UP;
-                                int nNumToHit = abs( int( nRow - s_CandList.dwSelection ) );
-                                for( int nStrike = 0; nStrike < nNumToHit; ++nStrike )
-                                    SendKey( nVirtKey );
-
-                                // Do this to close the candidate window without ending composition.
-                                SendKey( VK_RIGHT );
-                                SendKey( VK_LEFT );
-
-                                break;
-                        }
-                    }
-                } else
-                {
-                    // Horizontal candidate window
-
-                    // Determine which the character the click has hit.
-                    int nCharHit;
-                    int nTrail;
-                    s_CandList.HoriCand.XtoCP( pt.x - s_CandList.rcCandidate.left, &nCharHit, &nTrail );
-
-                    // Determine which candidate string the character belongs to.
-                    int nCandidate = s_CandList.dwCount - 1;
-
-                    int nEntryStart = 0;
-                    for( UINT i = 0; i < s_CandList.dwCount; ++i )
-                    {
-                        if( nCharHit >= nEntryStart )
-                        {
-                            // Haven't found it.
-                            nEntryStart += lstrlenW( s_CandList.awszCandidate[i] ) + 1;  // plus space separator
-                        } else
-                        {
-                            // Found it.  This entry starts at the right side of the click point,
-                            // so the char belongs to the previous entry.
-                            nCandidate = i - 1;
-                            break;
-                        }
-                    }
-
-                    // Now emulate keystrokes to select the candidate entry.
-                    switch( GetPrimaryLanguage() )
-                    {
-                        case LANG_CHINESE:
-                        case LANG_KOREAN:
-                            // For Chinese and Korean, simply send the number keystroke.
-                            SendKey( (BYTE) ('0' + nCandidate + 1) );
-                            break;
-                    }
-                }
-
-                return true;
-            }
-        }
-    }
-
-    // If we didn't care for the msg, let the parent process it.
-    return CDXUTEditBox::HandleMouse( uMsg, pt, wParam, lParam );
 }
 
 
@@ -6431,390 +6137,6 @@ bool CDXUTIMEEditBox::MsgProc( UINT uMsg, WPARAM wParam, LPARAM lParam )
 
 
 //--------------------------------------------------------------------------------------
-// 0x0008F480
-void CDXUTIMEEditBox::RenderCandidateReadingWindow( IDirect3DDevice9* pd3dDevice, float fElapsedTime, bool bReading )
-{
-    RECT rc;
-    UINT nNumEntries = bReading ? 4 : MAX_CANDLIST;
-    D3DCOLOR TextColor, TextBkColor, SelTextColor, SelBkColor;
-    int nX, nXFirst, nXComp;
-    m_Buffer.CPtoX( m_nCaret, FALSE, &nX );
-    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &nXFirst );
-
-    if( bReading )
-    {
-        TextColor = m_ReadingColor;
-        TextBkColor = m_ReadingWinColor;
-        SelTextColor = m_ReadingSelColor;
-        SelBkColor = m_ReadingSelBkColor;
-    } else
-    {
-        TextColor = m_CandidateColor;
-        TextBkColor = m_CandidateWinColor;
-        SelTextColor = m_CandidateSelColor;
-        SelBkColor = m_CandidateSelBkColor;
-    }
-
-    // For Japanese IME, align the window with the first target converted character.
-    // For all other IMEs, align with the caret.  This is because the caret
-    // does not move for Japanese IME.
-    if ( GetLanguage() == LANG_CHT && !GetImeId() )
-        nXComp = 0;
-    else
-    if( GetPrimaryLanguage() == LANG_JAPANESE )
-        s_CompString.CPtoX( s_nFirstTargetConv, FALSE, &nXComp );
-    else
-        s_CompString.CPtoX( s_nCompCaret, FALSE, &nXComp );
-
-    // Compute the size of the candidate window
-    int nWidthRequired = 0;
-    int nHeightRequired = 0;
-    int nSingleLineHeight = 0;
-
-    if( ( s_bVerticalCand && !bReading ) ||
-        ( !s_bHorizontalReading && bReading ) )
-    {
-        // Vertical window
-        for( UINT i = 0; i < nNumEntries; ++i )
-        {
-            if( s_CandList.awszCandidate[i][0] == L'\0' )
-                break;
-            SetRect( &rc, 0, 0, 0, 0 );
-            m_pDialog->CalcTextRect( s_CandList.awszCandidate[i], m_Elements.GetAt( 1 ), &rc );
-            nWidthRequired = __max( nWidthRequired, rc.right - rc.left );
-            nSingleLineHeight = __max( nSingleLineHeight, rc.bottom - rc.top );
-        }
-        nHeightRequired = nSingleLineHeight * nNumEntries;
-    } else
-    {
-        // Horizontal window
-        SetRect( &rc, 0, 0, 0, 0 );
-        if( bReading )
-            m_pDialog->CalcTextRect( s_wszReadingString, m_Elements.GetAt( 1 ), &rc );
-        else
-            m_pDialog->CalcTextRect( s_CandList.HoriCand.GetBuffer(), m_Elements.GetAt( 1 ), &rc );
-        nWidthRequired = rc.right - rc.left;
-        nSingleLineHeight = nHeightRequired = rc.bottom - rc.top;
-    }
-
-    // Native keeps the window below the composition line, even when it
-    // extends past the dialog bottom. Only the right edge is adjusted.
-    SetRect( &rc, s_ptCompString.x + nXComp, s_ptCompString.y + m_rcText.bottom - m_rcText.top,
-                  s_ptCompString.x + nXComp + nWidthRequired, s_ptCompString.y + m_rcText.bottom - m_rcText.top + nHeightRequired );
-    if( rc.right > m_pDialog->GetWidth() )
-    {
-        rc.left -= rc.right - m_pDialog->GetWidth();
-        rc.right = m_pDialog->GetWidth();
-    }
-
-    // If we are rendering the candidate window, save the position
-    // so that mouse clicks are checked properly.
-    if( !bReading )
-        s_CandList.rcCandidate = rc;
-
-    // Render the elements
-    m_pDialog->DrawRect( &rc, TextBkColor );
-    if( ( s_bVerticalCand && !bReading ) ||
-        ( !s_bHorizontalReading && bReading ) )
-    {
-        // Vertical candidate window
-        for( UINT i = 0; i < nNumEntries; ++i )
-        {
-            // Here we are rendering one line at a time
-            rc.bottom = rc.top + nSingleLineHeight;
-            // Use a different color for the selected string
-            if( s_CandList.dwSelection == i )
-            {
-                m_pDialog->DrawRect( &rc, SelBkColor );
-                m_Elements.GetAt( 1 )->FontColor.Current = SelTextColor;
-            } else
-                m_Elements.GetAt( 1 )->FontColor.Current = TextColor;
-
-            m_pDialog->DrawTextW( s_CandList.awszCandidate[i], m_Elements.GetAt( 1 ), &rc );
-
-            rc.top += nSingleLineHeight;
-        }
-    } else
-    {
-        // Horizontal candidate window
-        m_Elements.GetAt( 1 )->FontColor.Current = TextColor;
-        if( bReading )
-            m_pDialog->DrawTextW( s_wszReadingString, m_Elements.GetAt( 1 ), &rc );
-        else
-            m_pDialog->DrawTextW( s_CandList.HoriCand.GetBuffer(), m_Elements.GetAt( 1 ), &rc );
-
-        // Render the selected entry differently
-        if( !bReading )
-        {
-            int nXLeft, nXRight;
-            s_CandList.HoriCand.CPtoX( s_CandList.nFirstSelected, FALSE, &nXLeft );
-            s_CandList.HoriCand.CPtoX( s_CandList.nFirstSelected + s_CandList.nHoriSelectedLen, FALSE, &nXRight );
-
-            rc.right = rc.left + nXRight;
-            rc.left += nXLeft;
-            m_pDialog->DrawRect( &rc, SelBkColor );
-            m_Elements.GetAt( 1 )->FontColor.Current = SelTextColor;
-            m_pDialog->DrawTextW( s_CandList.HoriCand.GetBuffer() + s_CandList.nFirstSelected,
-                                m_Elements.GetAt( 1 ), &rc, false, s_CandList.nHoriSelectedLen );
-        }
-    }
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x0008FAA0
-void CDXUTIMEEditBox::RenderComposition( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
-{
-    RECT rcCaret = { 0, 0, 0, 0 };
-    int nX, nXFirst;
-    m_Buffer.CPtoX( m_nCaret, FALSE, &nX );
-    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &nXFirst );
-    CDXUTElement *pElement = m_Elements.GetAt( 1 );
-
-    // Get the required width
-    RECT rc = { m_rcText.left + nX - nXFirst, m_rcText.top,
-                m_rcText.left + nX - nXFirst, m_rcText.bottom };
-    m_pDialog->CalcTextRect( s_CompString.GetBuffer(), pElement, &rc );
-
-    // If the composition string is too long to fit within
-    // the text area, move it to below the current line.
-    // This matches the behavior of the default IME.
-    if( rc.right > m_rcText.right )
-        OffsetRect( &rc, m_rcText.left - rc.left, rc.bottom - rc.top );
-
-    // Save the rectangle position for processing highlighted text.
-    RECT rcFirst = rc;
-
-    // Update s_ptCompString for RenderCandidateReadingWindow().
-    s_ptCompString.x = rc.left; s_ptCompString.y = rc.top;
-
-    D3DCOLOR TextColor = m_CompColor;
-    // Render the window and string.
-    // If the string is too long, we must wrap the line.
-    pElement->FontColor.Current = TextColor;
-    const WCHAR *pwszComp = s_CompString.GetBuffer();
-    int nCharLeft = s_CompString.GetTextSize();
-    for( ; ; )
-    {
-        // Find the last character that can be drawn on the same line.
-        int nLastInLine;
-        int bTrail;
-        s_CompString.XtoCP( m_rcText.right - rc.left, &nLastInLine, &bTrail );
-        int nNumCharToDraw = __min( nCharLeft, nLastInLine );
-        m_pDialog->CalcTextRect( pwszComp, pElement, &rc, nNumCharToDraw );
-
-        // Draw the background
-        // For Korean IME, blink the composition window background as if it
-        // is a cursor.
-        if( GetPrimaryLanguage() == LANG_KOREAN )
-        {
-            if( m_bCaretOn )
-            {
-                m_pDialog->DrawRect( &rc, m_CompWinColor );
-            }
-            else
-            {
-                // Not drawing composition string background. We
-                // use the editbox's text color for composition
-                // string text.
-                TextColor = m_Elements.GetAt(0)->FontColor.States[DXUT_STATE_NORMAL];
-            }
-        } else
-        {
-            // Non-Korean IME. Always draw composition background.
-            m_pDialog->DrawRect( &rc, m_CompWinColor );
-        }
-
-        // Draw the text
-        pElement->FontColor.Current = TextColor;
-        m_pDialog->DrawTextW( pwszComp, pElement, &rc, false, nNumCharToDraw );
-
-        // Advance pointer and counter
-        nCharLeft -= nNumCharToDraw;
-        pwszComp += nNumCharToDraw;
-        if( nCharLeft <= 0 )
-            break;
-
-        // Advance rectangle coordinates to beginning of next line
-        OffsetRect( &rc, m_rcText.left - rc.left, rc.bottom - rc.top );
-    }
-
-    // Load the rect for the first line again.
-    rc = rcFirst;
-
-    // Inspect each character in the comp string.
-    // For target-converted and target-non-converted characters,
-    // we display a different background color so they appear highlighted.
-    int nCharFirst = 0;
-    nXFirst = 0;
-    s_nFirstTargetConv = -1;
-    BYTE *pAttr;
-    const WCHAR *pcComp;
-    for( pcComp = s_CompString.GetBuffer(), pAttr = s_abCompStringAttr;
-          *pcComp != L'\0'; ++pcComp, ++pAttr )
-    {
-        D3DCOLOR bkColor;
-
-        // Render a different background for this character
-        int nXLeft, nXRight;
-        s_CompString.CPtoX( int(pcComp - s_CompString.GetBuffer()), FALSE, &nXLeft );
-        s_CompString.CPtoX( int(pcComp - s_CompString.GetBuffer()), TRUE, &nXRight );
-
-        // Check if this character is off the right edge and should
-        // be wrapped to the next line.
-        if( nXRight - nXFirst > m_rcText.right - rc.left )
-        {
-            // Advance rectangle coordinates to beginning of next line
-            OffsetRect( &rc, m_rcText.left - rc.left, rc.bottom - rc.top );
-
-            // Update the line's first character information
-            nCharFirst = int(pcComp - s_CompString.GetBuffer());
-            s_CompString.CPtoX( nCharFirst, FALSE, &nXFirst );
-        }
-
-        // If the caret is on this character, save the coordinates
-        // for drawing the caret later.
-        if( s_nCompCaret == int(pcComp - s_CompString.GetBuffer()) )
-        {
-            rcCaret = rc;
-            rcCaret.left += nXLeft - nXFirst - 1;
-            rcCaret.right = rcCaret.left + 2;
-        }
-
-        // Set up color based on the character attribute
-        if( *pAttr == ATTR_TARGET_CONVERTED )
-        {
-            pElement->FontColor.Current = m_CompTargetColor;
-            bkColor = m_CompTargetBkColor;
-        }
-        else
-        if( *pAttr == ATTR_TARGET_NOTCONVERTED )
-        {
-            pElement->FontColor.Current = m_CompTargetNonColor;
-            bkColor = m_CompTargetNonBkColor;
-        }
-        else
-        {
-            continue;
-        }
-
-        RECT rcTarget = { rc.left + nXLeft - nXFirst, rc.top, rc.left + nXRight - nXFirst, rc.bottom };
-        m_pDialog->DrawRect( &rcTarget, bkColor );
-        m_pDialog->DrawTextW( pcComp, pElement, &rcTarget, false, 1 );
-
-        // Record the first target converted character's index
-        if( -1 == s_nFirstTargetConv )
-            s_nFirstTargetConv = int(pAttr - s_abCompStringAttr);
-    }
-
-    // Render the composition caret
-    if( m_bCaretOn )
-    {
-        // If the caret is at the very end, its position would not have
-        // been computed in the above loop.  We compute it here.
-        if( s_nCompCaret == s_CompString.GetTextSize() )
-        {
-            s_CompString.CPtoX( s_nCompCaret, FALSE, &nX );
-            rcCaret = rc;
-            rcCaret.left += nX - nXFirst - 1;
-            rcCaret.right = rcCaret.left + 2;
-        }
-
-        m_pDialog->DrawRect( &rcCaret, m_CompCaretColor );
-    }
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x000900E0
-void CDXUTIMEEditBox::RenderIndicator( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
-{
-    CDXUTElement *pElement = m_Elements.GetAt( 9 );
-    pElement->TextureColor.Blend( DXUT_STATE_NORMAL, fElapsedTime );
-
-    m_pDialog->DrawSprite( pElement, &m_rcIndicator );
-    RECT rc = m_rcIndicator;
-    InflateRect( &rc, -m_nSpacing, -m_nSpacing );
-    pElement->FontColor.Current = s_ImeState == IMEUI_STATE_ON && s_bEnableImeSystem ? m_IndicatorImeColor : m_IndicatorEngColor;
-    RECT rcCalc = { 0, 0, 0, 0 };
-    // If IME system is off, draw English indicator.
-    WCHAR *pwszIndicator = s_bEnableImeSystem ? s_wszCurrIndicator : s_aszIndicator[0];
-
-    m_pDialog->CalcTextRect( pwszIndicator, pElement, &rcCalc );
-    m_pDialog->DrawTextW( pwszIndicator, pElement, &rc );
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00090230
-void CDXUTIMEEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
-{
-    if( m_bVisible == false )
-        return;
-
-    // If we have not computed the indicator symbol width,
-    // do it.
-    if( !m_nIndicatorWidth )
-    {
-        for( int i = 0; i < 5; ++i )
-        {
-            RECT rc = { 0, 0, 0, 0 };
-            m_pDialog->CalcTextRect( s_aszIndicator[i], m_Elements.GetAt( 9 ), &rc );
-            m_nIndicatorWidth = __max( m_nIndicatorWidth, rc.right - rc.left );
-        }
-        // Update the rectangles now that we have the indicator's width
-        UpdateRects();
-    }
-
-    // Let the parent render first (edit control)
-    CDXUTEditBox::Render( pd3dDevice, fElapsedTime );
-
-    CDXUTElement* pElement = GetElement( 1 );
-    if( pElement )
-    {
-        s_CompString.SetFontNode( m_pDialog->GetFont( pElement->iFont ) );
-        s_CandList.HoriCand.SetFontNode( m_pDialog->GetFont( pElement->iFont ) );
-    }
-
-    //
-    // Now render the IME elements
-    //
-    if(s_bEnableImeSystem )
-    {
-        // Render the input locale indicator
-        RenderIndicator( pd3dDevice, fElapsedTime );
-
-        // Display the composition string.
-        // This method should also update s_ptCompString
-        // for RenderCandidateReadingWindow.
-        RenderComposition( pd3dDevice, fElapsedTime );
-
-        // Display the reading/candidate window. RenderCandidateReadingWindow()
-        // uses s_ptCompString to position itself.  s_ptCompString must have
-        // been filled in by RenderComposition().
-        if( s_bShowReadingWindow )
-            // Reading window
-            RenderCandidateReadingWindow( pd3dDevice, fElapsedTime, true );
-        else
-        if( s_CandList.bShowWindow )
-            // Candidate list window
-            RenderCandidateReadingWindow( pd3dDevice, fElapsedTime, false );
-    }
-}
-
-
-
-
-//--------------------------------------------------------------------------------------
-// 0x00085cf0
-void CDXUTEditBox::ResetCaretBlink()
-{
-    m_bCaretOn = true;
-    m_dfLastBlink = DXUTGetGlobalTimer()->GetAbsoluteTime();
-}
-
-
-//--------------------------------------------------------------------------------------
 // 0x0008bcc0
 void CDXUTIMEEditBox::Initialize()
 {
@@ -6868,118 +6190,210 @@ void CDXUTIMEEditBox::Initialize()
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x00085d10
-void CDXUTIMEEditBox::Uninitialize()
+// 0x0008c170
+HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
 {
-    if( s_hDllImm32 )
+    DXUTFontNode* node = m_FontCache.GetAt(index);
+    if (node->pFont)
     {
-        PLACEHOLDERPROC( ImmLockIMC );
-        PLACEHOLDERPROC( ImmUnlockIMC );
-        PLACEHOLDERPROC( ImmLockIMCC );
-        PLACEHOLDERPROC( ImmUnlockIMCC );
-        PLACEHOLDERPROC( ImmDisableTextFrameService );
-        PLACEHOLDERPROC( ImmGetCompositionStringW );
-        PLACEHOLDERPROC( ImmGetCandidateListW );
-        PLACEHOLDERPROC( ImmGetContext );
-        PLACEHOLDERPROC( ImmReleaseContext );
-        PLACEHOLDERPROC( ImmAssociateContext );
-        PLACEHOLDERPROC( ImmGetOpenStatus );
-        PLACEHOLDERPROC( ImmSetOpenStatus );
-        PLACEHOLDERPROC( ImmGetConversionStatus );
-        PLACEHOLDERPROC( ImmGetDefaultIMEWnd );
-        PLACEHOLDERPROC( ImmGetIMEFileNameA );
-        PLACEHOLDERPROC( ImmGetVirtualKey );
-        PLACEHOLDERPROC( ImmNotifyIME );
-        PLACEHOLDERPROC( ImmSetConversionStatus );
-        PLACEHOLDERPROC( ImmSimulateHotKey );
-        PLACEHOLDERPROC( ImmIsIME );
-
-        FreeLibrary( s_hDllImm32 );
-        s_hDllImm32 = NULL;
+        node->pFont->Release();
+        node->pFont = 0;
     }
-    if( s_hDllIme )
+    D3DXCreateFontA(m_pd3dDevice, node->nHeight, 0, node->nWeight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, node->strFace,
+                    &node->pFont);
+    CFontWrapper* wrapper = new CFontWrapper;
+    wrapper->font = node->pFont;
+    node->pFont = wrapper;
+    char debug[260];
+    sprintf(debug, "CDXUTDialogResourceManager::CreateFont(pFont=0x%X,pD3DDevice=0x%X)", wrapper, m_pd3dDevice);
+    return S_OK;
+}
+
+
+// 0x0008c270
+void CDXUTListBox::RemoveAllItems()
+{
+    for (int i = 0; i < m_Items.GetSize(); ++i)
+        delete m_Items[i];
+    m_Items.RemoveAll();
+    m_ScrollBar.SetTrackRange(0, 1);
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x0008C2C0
+bool CDXUTIMEEditBox::StaticMsgProc( UINT uMsg, WPARAM wParam, LPARAM lParam )
+{
+    HIMC hImc;
+
+    if( !s_bEnableImeSystem )
+        return false;
+
+#if defined(DEBUG) | defined(_DEBUG)
+    m_bIMEStaticMsgProcCalled = true;
+#endif
+
+    switch( uMsg )
     {
-        PLACEHOLDERPROC( GetReadingString );
-        PLACEHOLDERPROC( ShowReadingWindow );
+        case WM_ACTIVATEAPP:
+            if( wParam )
+            {
+                // Populate s_Locale with the list of keyboard layouts.
+                UINT cKL = GetKeyboardLayoutList( 0, NULL );
+                s_Locale.RemoveAll();
+                HKL *phKL = new HKL[cKL];
+                if( phKL )
+                {
+                    GetKeyboardLayoutList( cKL, phKL );
+                    for( UINT i = 0; i < cKL; ++i )
+                    {
+                        CInputLocale Locale;
 
-        FreeLibrary( s_hDllIme );
-        s_hDllIme = NULL;
+                        // Filter out East Asian languages that are not IME.
+                        if( ( PRIMARYLANGID( LOWORD( phKL[i] ) ) == LANG_CHINESE ||
+                              PRIMARYLANGID( LOWORD( phKL[i] ) ) == LANG_JAPANESE ||
+                              PRIMARYLANGID( LOWORD( phKL[i] ) ) == LANG_KOREAN ) &&
+                              !_ImmIsIME( phKL[i] ) )
+                              continue;
+
+                        // If this language is already in the list, don't add it again.
+                        bool bBreak = false;
+                        for( int e = 0; e < s_Locale.GetSize(); ++e )
+                            if( LOWORD( s_Locale.GetAt( e ).m_hKL ) ==
+                                LOWORD( phKL[i] ) )
+                            {
+                                bBreak = true;
+                                break;
+                            }
+                        if( bBreak )
+                            break;
+
+                        Locale.m_hKL = phKL[i];
+                        WCHAR wszDesc[128] = L"";
+                        switch( PRIMARYLANGID( LOWORD( phKL[i] ) ) )
+                        {
+                            // Simplified Chinese
+                            case LANG_CHINESE:
+                                switch( SUBLANGID( LOWORD( phKL[i] ) ) )
+                                {
+                                    case SUBLANG_CHINESE_SIMPLIFIED:
+                                        StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHS] );
+                                        break;
+                                    case SUBLANG_CHINESE_TRADITIONAL:
+                                        StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_CHT] );
+                                        break;
+                                    default:    // unsupported sub-language
+                                        GetLocaleInfoW( MAKELCID( LOWORD( phKL[i] ), SORT_DEFAULT ), LOCALE_SABBREVLANGNAME, wszDesc, 128 );
+                                        Locale.m_wszLangAbb[0] = wszDesc[0];
+                                        Locale.m_wszLangAbb[1] = towlower( wszDesc[1] );
+                                        Locale.m_wszLangAbb[2] = L'\0';
+                                        break;
+                                }
+                                break;
+                            // Korean
+                            case LANG_KOREAN:
+                                StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_KOREAN] );
+                                break;
+                            // Japanese
+                            case LANG_JAPANESE:
+                                StringCchCopyW( Locale.m_wszLangAbb, 3, s_aszIndicator[INDICATOR_JAPANESE] );
+                                break;         
+                            default:
+                                // A non-IME language.  Obtain the language abbreviation
+                                // and store it for rendering the indicator later.
+                                GetLocaleInfoW( MAKELCID( LOWORD( phKL[i] ), SORT_DEFAULT ), LOCALE_SABBREVLANGNAME, wszDesc, 128 );
+                                Locale.m_wszLangAbb[0] = wszDesc[0];
+                                Locale.m_wszLangAbb[1] = towlower( wszDesc[1] );
+                                Locale.m_wszLangAbb[2] = L'\0';
+                                break;
+                        }
+
+                        GetLocaleInfoW( MAKELCID( LOWORD( phKL[i] ), SORT_DEFAULT ), LOCALE_SLANGUAGE, wszDesc, 128 );
+                        StringCchCopyW( Locale.m_wszLang, 64, wszDesc );
+
+                        s_Locale.Add( Locale );
+                    }
+                    delete[] phKL;
+                }
+            }
+            break;
+
+        case WM_INPUTLANGCHANGE:
+            DXUTTRACE( "WM_INPUTLANGCHANGE\n" );
+            {
+                UINT uLang = GetPrimaryLanguage();
+                CheckToggleState();
+                if ( uLang != GetPrimaryLanguage() )
+                {
+                    // Korean IME always inserts on keystroke.  Other IMEs do not.
+                    s_bInsertOnType = ( GetPrimaryLanguage() == LANG_KOREAN );
+                }
+
+                // IME changed.  Setup the new IME.
+                SetupImeApi();
+                if( _ShowReadingWindow )
+                {
+                    if ( NULL != ( hImc = _ImmGetContext(GameHWND() ) ) )
+                    {
+                        _ShowReadingWindow( hImc, false );
+                        _ImmReleaseContext(GameHWND(), hImc );
+                    }
+                }
+            }
+            return true;
+
+        case WM_IME_SETCONTEXT:
+            DXUTTRACE( "WM_IME_SETCONTEXT\n" );
+            //
+            // We don't want anything to display, so we have to clear this
+            //
+            lParam = 0;
+            return false;
+
+        // Handle WM_IME_STARTCOMPOSITION here since
+        // we do not want the default IME handler to see
+        // this when our fullscreen app is running.
+        case WM_IME_STARTCOMPOSITION:
+            DXUTTRACE( "WM_IME_STARTCOMPOSITION\n" );
+            ResetCompositionString();
+            // Since the composition string has its own caret, we don't render
+            // the edit control's own caret to avoid double carets on screen.
+            s_bHideCaret = true;
+            return true;
+
+        case WM_IME_COMPOSITION:
+            DXUTTRACE( "WM_IME_COMPOSITION\n" );
+            return true;
     }
-    if( s_hDllVer )
+
+    return false;
+}
+
+
+// 0x0008c860
+HRESULT CDXUTDialogResourceManager::OnCreateDevice(IDirect3DDevice9* device)
+{
+    m_pd3dDevice = device;
+    HRESULT result;
+    for (int i = 0; i < m_FontCache.GetSize(); ++i)
     {
-        PLACEHOLDERPROC( VerQueryValueA );
-        PLACEHOLDERPROC( GetFileVersionInfoA );
-        PLACEHOLDERPROC( GetFileVersionInfoSizeA );
-
-        FreeLibrary( s_hDllVer );
-        s_hDllVer = NULL;
+        result = CreateFont(i);
+        if (FAILED(result))
+            return result;
     }
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00085E90
-void DXUTBlendColor::Init( D3DCOLOR defaultColor, D3DCOLOR disabledColor, D3DCOLOR hiddenColor )
-{
-    for( int i=0; i < MAX_CONTROL_STATES; i++ )
+    for (int j = 0; j < m_TextureCache.GetSize(); ++j)
     {
-        States[ i ] = defaultColor;
+        result = CreateTexture(j);
+        if (FAILED(result))
+            return result;
     }
-
-    States[ DXUT_STATE_DISABLED ] = disabledColor;
-    States[ DXUT_STATE_HIDDEN ] = hiddenColor;
-    Current = hiddenColor;
+    result = D3DXCreateSprite(device, &m_pSprite);
+    if (FAILED(result))
+        return result;
+    CDXUTIMEEditBox::StaticOnCreateDevice();
+    return S_OK;
 }
 
-
-//--------------------------------------------------------------------------------------
-// 0x00085F40
-void DXUTBlendColor::Blend( UINT iState, float fElapsedTime, float fRate )
-{
-    D3DXCOLOR destColor = States[ iState ];
-    D3DXColorLerp( &Current, &Current, &destColor, 1.0f - powf( fRate, 30 * fElapsedTime ) );
-}
-
-
-
-//--------------------------------------------------------------------------------------
-// 0x00086010
-void CDXUTElement::SetTexture( UINT iTexture, RECT* prcTexture, D3DCOLOR defaultTextureColor )
-{
-    this->iTexture = iTexture;
-    
-    if( prcTexture )
-        rcTexture = *prcTexture;
-    else
-        SetRectEmpty( &rcTexture );
-    
-    TextureColor.Init( defaultTextureColor );
-}
-    
-
-//--------------------------------------------------------------------------------------
-// 0x00086060
-void CDXUTElement::SetFont( UINT iFont, D3DCOLOR defaultFontColor, DWORD dwTextFormat )
-{
-    this->iFont = iFont;
-    this->dwTextFormat = dwTextFormat;
-
-    FontColor.Init( defaultFontColor );
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00086090
-void CDXUTElement::Refresh()
-{
-    TextureColor.Current = TextureColor.States[ DXUT_STATE_HIDDEN ];
-    FontColor.Current = FontColor.States[ DXUT_STATE_HIDDEN ];
-}
-
-#include "d3dhook/ID3DXFontHook.h"
-#include "dxstdafx.h"
-#include <stdio.h>
 
 // 0x0008c8f0
 int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weight)
@@ -7004,6 +6418,9 @@ int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weig
     return index;
 }
 
+
+
+
 // 0x0008c9e0
 int CDXUTDialogResourceManager::UpdateFont(UINT index, const char* face, LONG height, LONG weight)
 {
@@ -7020,6 +6437,7 @@ int CDXUTDialogResourceManager::UpdateFont(UINT index, const char* face, LONG he
     return -1;
 }
 
+
 // 0x0008ca50
 HRESULT CDXUTDialog::SetFont(UINT index, const char* face, LONG height, LONG weight)
 {
@@ -7030,26 +6448,6 @@ HRESULT CDXUTDialog::SetFont(UINT index, const char* face, LONG height, LONG wei
     return S_OK;
 }
 
-// 0x0008c170
-HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
-{
-    DXUTFontNode* node = m_FontCache.GetAt(index);
-    if (node->pFont)
-    {
-        node->pFont->Release();
-        node->pFont = 0;
-    }
-    D3DXCreateFontA(m_pd3dDevice, node->nHeight, 0, node->nWeight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, node->strFace,
-                    &node->pFont);
-    CFontWrapper* wrapper = new CFontWrapper;
-    wrapper->font = node->pFont;
-    node->pFont = wrapper;
-    char debug[260];
-    sprintf(debug, "CDXUTDialogResourceManager::CreateFont(pFont=0x%X,pD3DDevice=0x%X)", wrapper, m_pd3dDevice);
-    return S_OK;
-}
-
-#include "dxstdafx.h"
 
 // 0x0008cae0
 HRESULT CDXUTDialog::DrawTextA(const char* strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
@@ -7109,103 +6507,66 @@ HRESULT CDXUTDialog::DrawTextA(const char* strText, CDXUTElement* pElement, RECT
     return S_OK;
 }
 
-#include "dxstdafx.h"
-#include "DXUTmedia.h"
-// 0x000897d0
-int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
-{
-    // See if this texture already exists
-    for (int i = 0; i < m_TextureCache.GetSize(); i++)
-    {
-        DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(i);
-        if (0 == _strnicmp(pTextureNode->strFilename, strFilename, MAX_PATH - 1))
-        {
-            return i;
-        }
-    }
 
-    // Add a new texture and try to create it
-    DXUTTextureNode* pNewTextureNode = new DXUTTextureNode();
-    if (pNewTextureNode == NULL)
-        return -1;
-
-    ZeroMemory(pNewTextureNode, sizeof(DXUTTextureNode));
-    StringCchCopyA(pNewTextureNode->strFilename, MAX_PATH, strFilename);
-    m_TextureCache.Add(pNewTextureNode);
-
-    int iTexture = m_TextureCache.GetSize() - 1;
-
-    // If a device is available, try to create immediately
-    if (m_pd3dDevice)
-        CreateTexture(iTexture);
-
-    return iTexture;
-}
-
-// 0x00089890
-HRESULT CDXUTDialog::SetTexture(UINT index, const char* strFilename)
-{
-    // If this assert triggers, you need to call CDXUTDialog::Init() first.  This change
-    // was made so that the DXUT's GUI could become seperate and optional from DXUT's core.  The
-    // creation and interfacing with CDXUTDialogResourceManager is now the responsibility
-    // of the application if it wishes to use DXUT's GUI.
-    assert(m_pManager != NULL && "To fix call CDXUTDialog::Init() first.  See comments for details.");
-
-    // Make sure the list is at least as large as the index being set
-    for (UINT i = m_Textures.GetSize(); i <= index; i++)
-    {
-        m_Textures.Add(-1);
-    }
-
-    int iTexture = m_pManager->AddTexture(strFilename);
-
-    m_Textures.SetAt(index, iTexture);
-    return S_OK;
-}
-
-// 0x000874b0
-HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
+//--------------------------------------------------------------------------------------
+// 0x0008ce50
+HRESULT CDXUTDialog::DrawTextW( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
 {
     HRESULT hr = S_OK;
 
-    DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(iTexture);
-
-    //_ASSERT(pTextureNode->strFilename[0] == 0);
-
-    // Make sure there's a texture to create
-    if (pTextureNode->strFilename[0] == 0)
-    {
+    // No need to draw fully transparent layers
+    if (pElement->FontColor.Current.a == 0)
         return S_OK;
-    }
 
-    // Find the texture on the hard drive
-    char strPath[MAX_PATH];
-    hr = DXUTFindDXSDKMediaFileCch(strPath, MAX_PATH, pTextureNode->strFilename);
-    if (FAILED(hr))
+    RECT rcScreen = *prcDest;
+    OffsetRect(&rcScreen, m_x, m_y);
+
+    // If caption is enabled, offset the Y position by its height.
+    if (m_bCaption)
+        OffsetRect(&rcScreen, 0, m_nCaptionHeight);
+
+    //debug
+    //DrawRect( &rcScreen, D3DCOLOR_ARGB(100, 255, 0, 0) );
+
+    D3DXMATRIXA16 matTransform;
+    D3DXMatrixIdentity(&matTransform);
+    m_pManager->m_pSprite->SetTransform(&matTransform);
+
+    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
+
+    if (bShadow)
     {
-        return hr;
+        RECT rcShadow = rcScreen;
+        OffsetRect(&rcShadow, 1, 1);
+        if (pFontNode->pFont)
+        {
+            hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcShadow, pElement->dwTextFormat,
+                                             D3DCOLOR_ARGB(DWORD(pElement->FontColor.Current.a * 255), 0, 0, 0));
+        }
+        else
+        {
+            m_pManager->CreateFont(pElement->iFont);
+        }
+
+        if (FAILED(hr))
+            return hr;
     }
 
-    // Create texture
-    D3DXIMAGE_INFO info;
-    hr = D3DXCreateTextureFromFileExA(m_pd3dDevice, strPath, D3DX_DEFAULT, D3DX_DEFAULT, D3DX_DEFAULT, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0, &info,
-                                      NULL, &pTextureNode->pTexture);
-    if (FAILED(hr))
+    if (pFontNode->pFont)
     {
-        return hr;
+        hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
+    }
+    else
+    {
+        m_pManager->CreateFont(pElement->iFont);
     }
 
-    // Store dimensions
-    pTextureNode->dwWidth = info.Width;
-    pTextureNode->dwHeight = info.Height;
+    if (FAILED(hr))
+        return hr;
 
     return S_OK;
 }
 
-// Isolated native SA-MP dialog theme. Values reviewed from RVA 0x0008d200.
-#include "config.h"
-#include "dxstdafx.h"
-#include "render/fontrender.h"
 
 // 0x0008d1c0
 void CDXUTDialog::InitFont()
@@ -7215,6 +6576,9 @@ void CDXUTDialog::InitFont()
     SetFont(0, FontGetFace(), height, weight);
     SetFont(1, FontGetFace(), height - 2, weight);
 }
+
+
+
 // 0x0008d200
 void CDXUTDialog::InitDefaultElements()
 {
@@ -7399,6 +6763,348 @@ void CDXUTDialog::InitDefaultElements()
     element.TextureColor.Init(0xffb92228, 0xc8808080, 0);
     SetDefaultElement(DXUT_CONTROL_LISTBOX, 1, &element);
 }
+    
+
+//--------------------------------------------------------------------------------------
+// 0x0008DCC0
+CDXUTControl::CDXUTControl( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_BUTTON;
+    m_pDialog = pDialog;
+    m_ID = 0;
+    m_Index = 0;
+    m_pUserData = NULL;
+
+    m_bEnabled = true;
+    m_bVisible = true;
+    m_bMouseOver = false;
+    m_bHasFocus = false;
+    m_bIsDefault = false;
+
+    m_pDialog = NULL;
+
+    m_x = 0;
+    m_y = 0;
+    m_width = 0;
+    m_height = 0;
+
+   ZeroMemory( &m_rcBoundingBox, sizeof( m_rcBoundingBox ) );
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x0008E750
+CDXUTScrollBar::CDXUTScrollBar( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_SCROLLBAR;
+    m_pDialog = pDialog;
+
+    m_bShowThumb = true;
+
+    SetRect( &m_rcUpButton, 0, 0, 0, 0 );
+    SetRect( &m_rcDownButton, 0, 0, 0, 0 );
+    SetRect( &m_rcTrack, 0, 0, 0, 0 );
+    SetRect( &m_rcThumb, 0, 0, 0, 0 );
+    m_nPosition = 0;
+    m_nPageSize = 1;
+    m_nStart = 0;
+    m_nEnd = 1;
+    m_Arrow = CLEAR;
+    m_dArrowTS = 0.0;
+}
+
+#include "d3dhook/ID3DXFontHook.h"
+#include "dxstdafx.h"
+#include <stdio.h>
+
+//--------------------------------------------------------------------------------------
+// 0x0008E800
+CDXUTScrollBar::~CDXUTScrollBar()
+{
+}
+
+// 0x0008e810
+CDXUTListBox::CDXUTListBox(CDXUTDialog* parent) : CDXUTControl(0), m_ScrollBar(parent)
+{
+    m_pDialog = parent;
+    m_dwStyle = 0;
+    m_nSelStart = 0;
+    m_bDrag = false;
+    m_nTextHeight = 0;
+    m_nColumnCount = 0;
+    m_Type = DXUT_CONTROL_LISTBOX;
+    m_nSBWidth = 16;
+    m_nSelected = -1;
+    m_nBorder = 6;
+    m_nMargin = 5;
+    for (int i = 0; i < 3; ++i)
+        m_nColumnWidth[i] = 0;
+}
+
+// 0x0008e8a0
+bool CDXUTListBox::CanHaveFocus()
+{
+    return m_bVisible && m_bEnabled;
+}
+
+// 0x0008e8c0
+HRESULT CDXUTListBox::OnInit()
+{
+    return m_pDialog->InitControl(&m_ScrollBar);
+}
+
+#include "dxstdafx.h"
+
+// 0x0008e8d0
+CDXUTListBox::~CDXUTListBox()
+{
+    RemoveAllItems();
+}
+
+#include "dxstdafx.h"
+#include "DXUTmedia.h"
+// 0x0008e900
+void CDXUTListBox::Render(IDirect3DDevice9* device, float elapsed)
+{
+    if (!m_bVisible)
+        return;
+    CDXUTElement* normal = m_Elements.GetAt(0);
+    normal->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    normal->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    CDXUTElement* selection = m_Elements.GetAt(1);
+    selection->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    selection->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    m_pDialog->DrawSprite(normal, &m_rcBoundingBox);
+    if (m_Items.GetSize() > 0)
+    {
+        int left;
+        RECT text = m_rcText;
+        RECT highlight = m_rcSelection;
+        text.bottom = text.top + m_pDialog->GetFont(normal->iFont)->nHeight;
+
+        m_nTextHeight = text.bottom - text.top;
+        // SA-MP: a negative track position (list shrunk under it) is reset.
+        if (m_ScrollBar.GetTrackPos() < 0)
+            m_ScrollBar.SetTrackPos(0);
+        if (!g_dxutListScrollInitialized)
+        {
+            if (m_nTextHeight)
+                m_ScrollBar.SetPageSize(RectHeight(m_rcText) / m_nTextHeight);
+            else
+                m_ScrollBar.SetPageSize(RectHeight(m_rcText));
+            g_dxutListScrollInitialized = true;
+        }
+
+        text.right = m_rcText.right;
+        for (int i = m_ScrollBar.GetTrackPos(); i < (int)m_Items.GetSize(); ++i)
+        {
+            if (text.bottom > m_rcText.bottom)
+                break;
+            DXUTListBoxItem* item = m_Items[i];
+            bool selectedStyle = false;
+            if (!(m_dwStyle & 1) && i == m_nSelected)
+                selectedStyle = true;
+            else if (m_dwStyle & 1)
+            {
+                if (m_bDrag && ((i >= m_nSelected && i < m_nSelStart) || (i <= m_nSelected && i > m_nSelStart)))
+                    selectedStyle = m_Items[m_nSelStart]->bSelected;
+                else if (item->bSelected)
+                    selectedStyle = true;
+            }
+            if (!item->bNoHighlight && selectedStyle)
+            {
+                highlight.top = text.top;
+                highlight.bottom = text.bottom;
+                m_pDialog->DrawSprite(selection, &highlight);
+                m_pDialog->DrawTextA(item->strText, selection, &text, false, -1);
+                if (m_nColumnCount > 0)
+                {
+                    left = text.left;
+                    for (int column = 0; column < m_nColumnCount; ++column)
+                    {
+                        text.left += m_nColumnWidth[column];
+                        m_pDialog->DrawTextA(item->strSubItems[column], selection, &text, false, -1);
+                    }
+                    text.left = left;
+                }
+            }
+            else
+            {
+                if (item->dwColor)
+                    normal->FontColor.Current = D3DXCOLOR(item->dwColor);
+                m_pDialog->DrawTextA(item->strText, normal, &text, false, -1);
+                if (m_nColumnCount > 0)
+                {
+                    left = text.left;
+                    for (int column = 0; column < m_nColumnCount; ++column)
+                    {
+                        text.left += m_nColumnWidth[column];
+                        m_pDialog->DrawTextA(item->strSubItems[column], normal, &text, false, -1);
+                    }
+                    text.left = left;
+                }
+            }
+            OffsetRect(&text, 0, m_nTextHeight);
+        }
+    }
+    m_ScrollBar.Render(device, elapsed);
+}
+
+//--------------------------------------------------------------------------------------
+// 0x0008ed00
+CDXUTEditBox::CDXUTEditBox( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_EDITBOX;
+    m_pDialog = pDialog;
+
+    m_nBorder = 5;  // Default border width
+    m_nSpacing = 4;  // Default spacing
+
+    m_bCaretOn = true;
+    m_dfBlink = GetCaretBlinkTime() * 0.001f;
+    m_dfLastBlink = DXUTGetGlobalTimer()->GetAbsoluteTime();
+    s_bHideCaret = false;
+    m_nFirstVisible = 0;
+    m_nSelStart = 0;
+    m_nCaret = 0;
+    m_bMouseDrag = false;
+    m_nativeFlag126 = false;
+    m_TextColor = D3DCOLOR_ARGB( 255, 16, 16, 16 );
+    m_SelTextColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_SelBkColor = D3DCOLOR_ARGB( 255, 40, 50, 92 );
+    m_CaretColor = D3DCOLOR_ARGB( 255, 0, 0, 0 );
+    m_bInsertMode = true;
+}
+
+//--------------------------------------------------------------------------------------
+// 0x0008ee30
+CDXUTEditBox::~CDXUTEditBox()
+{
+}
+
+// Isolated native SA-MP dialog theme. Values reviewed from RVA 0x0008d200.
+#include "config.h"
+#include "dxstdafx.h"
+#include "render/fontrender.h"
+
+//--------------------------------------------------------------------------------------
+// 0x0008ee80
+void CDXUTEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{
+    (void)pd3dDevice;
+    if(! m_bVisible )
+        return;
+    int selectionX = 0, caretX = 0;
+
+    CDXUTElement* element = m_Elements.GetAt( 0 );
+    if(element )
+    {
+        m_Buffer.SetFontNode( m_pDialog->GetFont(element->iFont ) );
+        PlaceCaret( m_nCaret );
+    }
+    for( int e = 0; e < 9; ++e )
+    {
+        element = m_Elements.GetAt( e );
+        element->TextureColor.Blend( DXUT_STATE_NORMAL, fElapsedTime, 0.7f );
+
+        m_pDialog->DrawSprite(element, &m_rcRender[e] );
+    }
+    int firstX;
+    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &firstX );
+    m_Buffer.CPtoX( m_nCaret, FALSE, &caretX );
+    if( m_nCaret != m_nSelStart )
+        m_Buffer.CPtoX( m_nSelStart, FALSE, &selectionX );
+    else
+        selectionX = caretX;
+    RECT selection;
+    if( m_nCaret != m_nSelStart )
+    {
+        int left = caretX, right = selectionX;
+        if(left > right )
+            { int temporary = left;
+            left = right;
+            right = temporary; }
+
+        SetRect( &selection, left, m_rcText.top, right, m_rcText.bottom );
+        OffsetRect( &selection, m_rcText.left - firstX, 0 );
+        IntersectRect( &selection, &m_rcText, &selection );
+        m_pDialog->DrawRect( &selection, m_SelBkColor );
+    }
+    // SA-MP: masked (password) boxes draw the same text through InputMaskWideText.
+    if( !m_nativeFlag126 )
+    {
+        m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_TextColor );
+        m_pDialog->DrawTextW( m_Buffer.GetBuffer() + m_nFirstVisible, m_Elements.GetAt( 0 ), &m_rcText, false, -1 );
+
+        if( m_nCaret != m_nSelStart )
+        {
+            int nFirstToRender = __max( m_nFirstVisible, __min( m_nSelStart, m_nCaret ) );
+            int nNumChatToRender = __max( m_nSelStart, m_nCaret ) - nFirstToRender;
+            m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_SelTextColor );
+            m_pDialog->DrawTextW( m_Buffer.GetBuffer() + nFirstToRender,
+                                  m_Elements.GetAt( 0 ), &selection, false, nNumChatToRender );
+        }
+    }
+    else
+    {
+        m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_TextColor );
+        m_pDialog->DrawTextW( InputMaskWideText( m_Buffer.GetBuffer() + m_nFirstVisible ), m_Elements.GetAt( 0 ), &m_rcText, false, -1 );
+
+        if( m_nCaret != m_nSelStart )
+        {
+            int nFirstToRender = __max( m_nFirstVisible, __min( m_nSelStart, m_nCaret ) );
+            int nNumChatToRender = __max( m_nSelStart, m_nCaret ) - nFirstToRender;
+            m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_SelTextColor );
+            m_pDialog->DrawTextW( InputMaskWideText( m_Buffer.GetBuffer() + nFirstToRender ),
+                                  m_Elements.GetAt( 0 ), &selection, false, nNumChatToRender );
+        }
+    }
+
+    // Original gates on visible/enabled, without the SDK focus/blink/hide-caret gate.
+    if(m_bVisible && m_bEnabled )
+    {
+        RECT caret = { m_rcText.left - firstX + caretX - 1, m_rcText.top,
+                         m_rcText.left - firstX + caretX + 1, m_rcText.bottom };
+        if( !m_bInsertMode )
+        {
+            int right;
+            m_Buffer.CPtoX( m_nCaret, TRUE, &right );
+            caret.right = m_rcText.left - firstX + right;
+        }
+
+        m_pDialog->DrawRect( &caret, m_CaretColor );
+    }
+}
+//--------------------------------------------------------------------------------------
+// 0x0008F370
+CDXUTIMEEditBox::CDXUTIMEEditBox( CDXUTDialog *pDialog )
+{
+    CDXUTIMEEditBox::Initialize(); // ensure static vars are properly init'ed first
+
+    m_Type = DXUT_CONTROL_IMEEDITBOX;
+    m_pDialog = pDialog;
+
+    s_bEnableImeSystem = false;
+    m_nIndicatorWidth = 0;
+    m_ReadingColor = D3DCOLOR_ARGB(240, 255, 255, 255 );
+    m_ReadingWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
+    m_ReadingSelColor = D3DCOLOR_ARGB( 255, 255, 0, 0 );
+    m_ReadingSelBkColor = D3DCOLOR_ARGB(240, 80, 80, 80 );
+    m_CandidateColor = D3DCOLOR_ARGB( 255, 200, 200, 200 );
+    m_CandidateWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
+    m_CandidateSelColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_CandidateSelBkColor = D3DCOLOR_ARGB(240, 158, 158, 158 );
+    m_CompColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
+    m_CompWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
+    m_CompCaretColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_CompTargetColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_CompTargetBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
+    m_CompTargetNonColor = D3DCOLOR_ARGB( 255, 255, 255, 0 );
+    m_CompTargetNonBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
+    m_IndicatorImeColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
+    m_IndicatorEngColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_IndicatorBkColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+}
 
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
@@ -7412,6 +7118,395 @@ void CDXUTDialog::InitDefaultElements()
 #include <string.h>
 #include <wchar.h>
 
+//--------------------------------------------------------------------------------------
+// 0x0008F470
+CDXUTIMEEditBox::~CDXUTIMEEditBox()
+{
+}
+
+// 0x0017fbb8
+char g_inputAnsiText[2049]; // Includes the observed terminator write at index 2048.
+//--------------------------------------------------------------------------------------
+// 0x0008F480
+void CDXUTIMEEditBox::RenderCandidateReadingWindow( IDirect3DDevice9* pd3dDevice, float fElapsedTime, bool bReading )
+{
+    RECT rc;
+    UINT nNumEntries = bReading ? 4 : MAX_CANDLIST;
+    D3DCOLOR TextColor, TextBkColor, SelTextColor, SelBkColor;
+    int nX, nXFirst, nXComp;
+    m_Buffer.CPtoX( m_nCaret, FALSE, &nX );
+    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &nXFirst );
+
+    if( bReading )
+    {
+        TextColor = m_ReadingColor;
+        TextBkColor = m_ReadingWinColor;
+        SelTextColor = m_ReadingSelColor;
+        SelBkColor = m_ReadingSelBkColor;
+    } else
+    {
+        TextColor = m_CandidateColor;
+        TextBkColor = m_CandidateWinColor;
+        SelTextColor = m_CandidateSelColor;
+        SelBkColor = m_CandidateSelBkColor;
+    }
+
+    // For Japanese IME, align the window with the first target converted character.
+    // For all other IMEs, align with the caret.  This is because the caret
+    // does not move for Japanese IME.
+    if ( GetLanguage() == LANG_CHT && !GetImeId() )
+        nXComp = 0;
+    else
+    if( GetPrimaryLanguage() == LANG_JAPANESE )
+        s_CompString.CPtoX( s_nFirstTargetConv, FALSE, &nXComp );
+    else
+        s_CompString.CPtoX( s_nCompCaret, FALSE, &nXComp );
+
+    // Compute the size of the candidate window
+    int nWidthRequired = 0;
+    int nHeightRequired = 0;
+    int nSingleLineHeight = 0;
+
+    if( ( s_bVerticalCand && !bReading ) ||
+        ( !s_bHorizontalReading && bReading ) )
+    {
+        // Vertical window
+        for( UINT i = 0; i < nNumEntries; ++i )
+        {
+            if( s_CandList.awszCandidate[i][0] == L'\0' )
+                break;
+            SetRect( &rc, 0, 0, 0, 0 );
+            m_pDialog->CalcTextRect( s_CandList.awszCandidate[i], m_Elements.GetAt( 1 ), &rc );
+            nWidthRequired = __max( nWidthRequired, rc.right - rc.left );
+            nSingleLineHeight = __max( nSingleLineHeight, rc.bottom - rc.top );
+        }
+        nHeightRequired = nSingleLineHeight * nNumEntries;
+    } else
+    {
+        // Horizontal window
+        SetRect( &rc, 0, 0, 0, 0 );
+        if( bReading )
+            m_pDialog->CalcTextRect( s_wszReadingString, m_Elements.GetAt( 1 ), &rc );
+        else
+            m_pDialog->CalcTextRect( s_CandList.HoriCand.GetBuffer(), m_Elements.GetAt( 1 ), &rc );
+        nWidthRequired = rc.right - rc.left;
+        nSingleLineHeight = nHeightRequired = rc.bottom - rc.top;
+    }
+
+    // Native keeps the window below the composition line, even when it
+    // extends past the dialog bottom. Only the right edge is adjusted.
+    SetRect( &rc, s_ptCompString.x + nXComp, s_ptCompString.y + m_rcText.bottom - m_rcText.top,
+                  s_ptCompString.x + nXComp + nWidthRequired, s_ptCompString.y + m_rcText.bottom - m_rcText.top + nHeightRequired );
+    if( rc.right > m_pDialog->GetWidth() )
+    {
+        rc.left -= rc.right - m_pDialog->GetWidth();
+        rc.right = m_pDialog->GetWidth();
+    }
+
+    // If we are rendering the candidate window, save the position
+    // so that mouse clicks are checked properly.
+    if( !bReading )
+        s_CandList.rcCandidate = rc;
+
+    // Render the elements
+    m_pDialog->DrawRect( &rc, TextBkColor );
+    if( ( s_bVerticalCand && !bReading ) ||
+        ( !s_bHorizontalReading && bReading ) )
+    {
+        // Vertical candidate window
+        for( UINT i = 0; i < nNumEntries; ++i )
+        {
+            // Here we are rendering one line at a time
+            rc.bottom = rc.top + nSingleLineHeight;
+            // Use a different color for the selected string
+            if( s_CandList.dwSelection == i )
+            {
+                m_pDialog->DrawRect( &rc, SelBkColor );
+                m_Elements.GetAt( 1 )->FontColor.Current = SelTextColor;
+            } else
+                m_Elements.GetAt( 1 )->FontColor.Current = TextColor;
+
+            m_pDialog->DrawTextW( s_CandList.awszCandidate[i], m_Elements.GetAt( 1 ), &rc );
+
+            rc.top += nSingleLineHeight;
+        }
+    } else
+    {
+        // Horizontal candidate window
+        m_Elements.GetAt( 1 )->FontColor.Current = TextColor;
+        if( bReading )
+            m_pDialog->DrawTextW( s_wszReadingString, m_Elements.GetAt( 1 ), &rc );
+        else
+            m_pDialog->DrawTextW( s_CandList.HoriCand.GetBuffer(), m_Elements.GetAt( 1 ), &rc );
+
+        // Render the selected entry differently
+        if( !bReading )
+        {
+            int nXLeft, nXRight;
+            s_CandList.HoriCand.CPtoX( s_CandList.nFirstSelected, FALSE, &nXLeft );
+            s_CandList.HoriCand.CPtoX( s_CandList.nFirstSelected + s_CandList.nHoriSelectedLen, FALSE, &nXRight );
+
+            rc.right = rc.left + nXRight;
+            rc.left += nXLeft;
+            m_pDialog->DrawRect( &rc, SelBkColor );
+            m_Elements.GetAt( 1 )->FontColor.Current = SelTextColor;
+            m_pDialog->DrawTextW( s_CandList.HoriCand.GetBuffer() + s_CandList.nFirstSelected,
+                                m_Elements.GetAt( 1 ), &rc, false, s_CandList.nHoriSelectedLen );
+        }
+    }
+}
+
+// 0x00180400
+wchar_t g_inputMaskedText[256];
+//--------------------------------------------------------------------------------------
+// 0x0008FAA0
+void CDXUTIMEEditBox::RenderComposition( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{
+    RECT rcCaret = { 0, 0, 0, 0 };
+    int nX, nXFirst;
+    m_Buffer.CPtoX( m_nCaret, FALSE, &nX );
+    m_Buffer.CPtoX( m_nFirstVisible, FALSE, &nXFirst );
+    CDXUTElement *pElement = m_Elements.GetAt( 1 );
+
+    // Get the required width
+    RECT rc = { m_rcText.left + nX - nXFirst, m_rcText.top,
+                m_rcText.left + nX - nXFirst, m_rcText.bottom };
+    m_pDialog->CalcTextRect( s_CompString.GetBuffer(), pElement, &rc );
+
+    // If the composition string is too long to fit within
+    // the text area, move it to below the current line.
+    // This matches the behavior of the default IME.
+    if( rc.right > m_rcText.right )
+        OffsetRect( &rc, m_rcText.left - rc.left, rc.bottom - rc.top );
+
+    // Save the rectangle position for processing highlighted text.
+    RECT rcFirst = rc;
+
+    // Update s_ptCompString for RenderCandidateReadingWindow().
+    s_ptCompString.x = rc.left; s_ptCompString.y = rc.top;
+
+    D3DCOLOR TextColor = m_CompColor;
+    // Render the window and string.
+    // If the string is too long, we must wrap the line.
+    pElement->FontColor.Current = TextColor;
+    const WCHAR *pwszComp = s_CompString.GetBuffer();
+    int nCharLeft = s_CompString.GetTextSize();
+    for( ; ; )
+    {
+        // Find the last character that can be drawn on the same line.
+        int nLastInLine;
+        int bTrail;
+        s_CompString.XtoCP( m_rcText.right - rc.left, &nLastInLine, &bTrail );
+        int nNumCharToDraw = __min( nCharLeft, nLastInLine );
+        m_pDialog->CalcTextRect( pwszComp, pElement, &rc, nNumCharToDraw );
+
+        // Draw the background
+        // For Korean IME, blink the composition window background as if it
+        // is a cursor.
+        if( GetPrimaryLanguage() == LANG_KOREAN )
+        {
+            if( m_bCaretOn )
+            {
+                m_pDialog->DrawRect( &rc, m_CompWinColor );
+            }
+            else
+            {
+                // Not drawing composition string background. We
+                // use the editbox's text color for composition
+                // string text.
+                TextColor = m_Elements.GetAt(0)->FontColor.States[DXUT_STATE_NORMAL];
+            }
+        } else
+        {
+            // Non-Korean IME. Always draw composition background.
+            m_pDialog->DrawRect( &rc, m_CompWinColor );
+        }
+
+        // Draw the text
+        pElement->FontColor.Current = TextColor;
+        m_pDialog->DrawTextW( pwszComp, pElement, &rc, false, nNumCharToDraw );
+
+        // Advance pointer and counter
+        nCharLeft -= nNumCharToDraw;
+        pwszComp += nNumCharToDraw;
+        if( nCharLeft <= 0 )
+            break;
+
+        // Advance rectangle coordinates to beginning of next line
+        OffsetRect( &rc, m_rcText.left - rc.left, rc.bottom - rc.top );
+    }
+
+    // Load the rect for the first line again.
+    rc = rcFirst;
+
+    // Inspect each character in the comp string.
+    // For target-converted and target-non-converted characters,
+    // we display a different background color so they appear highlighted.
+    int nCharFirst = 0;
+    nXFirst = 0;
+    s_nFirstTargetConv = -1;
+    BYTE *pAttr;
+    const WCHAR *pcComp;
+    for( pcComp = s_CompString.GetBuffer(), pAttr = s_abCompStringAttr;
+          *pcComp != L'\0'; ++pcComp, ++pAttr )
+    {
+        D3DCOLOR bkColor;
+
+        // Render a different background for this character
+        int nXLeft, nXRight;
+        s_CompString.CPtoX( int(pcComp - s_CompString.GetBuffer()), FALSE, &nXLeft );
+        s_CompString.CPtoX( int(pcComp - s_CompString.GetBuffer()), TRUE, &nXRight );
+
+        // Check if this character is off the right edge and should
+        // be wrapped to the next line.
+        if( nXRight - nXFirst > m_rcText.right - rc.left )
+        {
+            // Advance rectangle coordinates to beginning of next line
+            OffsetRect( &rc, m_rcText.left - rc.left, rc.bottom - rc.top );
+
+            // Update the line's first character information
+            nCharFirst = int(pcComp - s_CompString.GetBuffer());
+            s_CompString.CPtoX( nCharFirst, FALSE, &nXFirst );
+        }
+
+        // If the caret is on this character, save the coordinates
+        // for drawing the caret later.
+        if( s_nCompCaret == int(pcComp - s_CompString.GetBuffer()) )
+        {
+            rcCaret = rc;
+            rcCaret.left += nXLeft - nXFirst - 1;
+            rcCaret.right = rcCaret.left + 2;
+        }
+
+        // Set up color based on the character attribute
+        if( *pAttr == ATTR_TARGET_CONVERTED )
+        {
+            pElement->FontColor.Current = m_CompTargetColor;
+            bkColor = m_CompTargetBkColor;
+        }
+        else
+        if( *pAttr == ATTR_TARGET_NOTCONVERTED )
+        {
+            pElement->FontColor.Current = m_CompTargetNonColor;
+            bkColor = m_CompTargetNonBkColor;
+        }
+        else
+        {
+            continue;
+        }
+
+        RECT rcTarget = { rc.left + nXLeft - nXFirst, rc.top, rc.left + nXRight - nXFirst, rc.bottom };
+        m_pDialog->DrawRect( &rcTarget, bkColor );
+        m_pDialog->DrawTextW( pcComp, pElement, &rcTarget, false, 1 );
+
+        // Record the first target converted character's index
+        if( -1 == s_nFirstTargetConv )
+            s_nFirstTargetConv = int(pAttr - s_abCompStringAttr);
+    }
+
+    // Render the composition caret
+    if( m_bCaretOn )
+    {
+        // If the caret is at the very end, its position would not have
+        // been computed in the above loop.  We compute it here.
+        if( s_nCompCaret == s_CompString.GetTextSize() )
+        {
+            s_CompString.CPtoX( s_nCompCaret, FALSE, &nX );
+            rcCaret = rc;
+            rcCaret.left += nX - nXFirst - 1;
+            rcCaret.right = rcCaret.left + 2;
+        }
+
+        m_pDialog->DrawRect( &rcCaret, m_CompCaretColor );
+    }
+}
+
+// 0x0017f698
+DWORD g_inputImeActivityTick;
+//--------------------------------------------------------------------------------------
+// 0x000900E0
+void CDXUTIMEEditBox::RenderIndicator( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{
+    CDXUTElement *pElement = m_Elements.GetAt( 9 );
+    pElement->TextureColor.Blend( DXUT_STATE_NORMAL, fElapsedTime );
+
+    m_pDialog->DrawSprite( pElement, &m_rcIndicator );
+    RECT rc = m_rcIndicator;
+    InflateRect( &rc, -m_nSpacing, -m_nSpacing );
+    pElement->FontColor.Current = s_ImeState == IMEUI_STATE_ON && s_bEnableImeSystem ? m_IndicatorImeColor : m_IndicatorEngColor;
+    RECT rcCalc = { 0, 0, 0, 0 };
+    // If IME system is off, draw English indicator.
+    WCHAR *pwszIndicator = s_bEnableImeSystem ? s_wszCurrIndicator : s_aszIndicator[0];
+
+    m_pDialog->CalcTextRect( pwszIndicator, pElement, &rcCalc );
+    m_pDialog->DrawTextW( pwszIndicator, pElement, &rc );
+}
+
+#include "gui/chatwindow.h"
+#include "gui/cmdwindow.h"
+#include "config.h"
+#include <DXUT.h>
+#include <DXUTgui.h>
+#include <DXUTmisc.h>
+#include <assert.h>
+#include <new>
+#include <string.h>
+//--------------------------------------------------------------------------------------
+// 0x00090230
+void CDXUTIMEEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{
+    if( m_bVisible == false )
+        return;
+
+    // If we have not computed the indicator symbol width,
+    // do it.
+    if( !m_nIndicatorWidth )
+    {
+        for( int i = 0; i < 5; ++i )
+        {
+            RECT rc = { 0, 0, 0, 0 };
+            m_pDialog->CalcTextRect( s_aszIndicator[i], m_Elements.GetAt( 9 ), &rc );
+            m_nIndicatorWidth = __max( m_nIndicatorWidth, rc.right - rc.left );
+        }
+        // Update the rectangles now that we have the indicator's width
+        UpdateRects();
+    }
+
+    // Let the parent render first (edit control)
+    CDXUTEditBox::Render( pd3dDevice, fElapsedTime );
+
+    CDXUTElement* pElement = GetElement( 1 );
+    if( pElement )
+    {
+        s_CompString.SetFontNode( m_pDialog->GetFont( pElement->iFont ) );
+        s_CandList.HoriCand.SetFontNode( m_pDialog->GetFont( pElement->iFont ) );
+    }
+
+    //
+    // Now render the IME elements
+    //
+    if(s_bEnableImeSystem )
+    {
+        // Render the input locale indicator
+        RenderIndicator( pd3dDevice, fElapsedTime );
+
+        // Display the composition string.
+        // This method should also update s_ptCompString
+        // for RenderCandidateReadingWindow.
+        RenderComposition( pd3dDevice, fElapsedTime );
+
+        // Display the reading/candidate window. RenderCandidateReadingWindow()
+        // uses s_ptCompString to position itself.  s_ptCompString must have
+        // been filled in by RenderComposition().
+        if( s_bShowReadingWindow )
+            // Reading window
+            RenderCandidateReadingWindow( pd3dDevice, fElapsedTime, true );
+        else
+        if( s_CandList.bShowWindow )
+            // Candidate list window
+            RenderCandidateReadingWindow( pd3dDevice, fElapsedTime, false );
+    }
+}
 // 0x00090b30
 HRESULT CDXUTDialog::AddIMEEditBox(int id, const char* text, int x, int y, int width, int height, bool isDefault, CDXUTIMEEditBox** created)
 {
@@ -7429,100 +7524,6 @@ HRESULT CDXUTDialog::AddIMEEditBox(int id, const char* text, int x, int y, int w
     edit->m_bIsDefault = isDefault;
     if (text)
         edit->SetText(text);
-    return S_OK;
-}
-
-// 0x0017fbb8
-char g_inputAnsiText[2049]; // Includes the observed terminator write at index 2048.
-// 0x00085060
-const char* InputWideToAnsi(const wchar_t* text)
-{
-    memset(g_inputAnsiText, 0, 2048);
-    int length = WideCharToMultiByte(CP_ACP, 0, text, (int)wcslen(text), 0, 0, 0, 0);
-    if (length <= 2048)
-    {
-        WideCharToMultiByte(CP_ACP, 0, text, (int)wcslen(text), g_inputAnsiText, length, 0, 0);
-        g_inputAnsiText[length] = 0;
-    }
-    return g_inputAnsiText;
-}
-
-// 0x00180400
-wchar_t g_inputMaskedText[256];
-// 0x000853a0
-const wchar_t* InputMaskWideText(const wchar_t* text)
-{
-    memset(g_inputMaskedText, 0, 511); // Native clears exactly 511 bytes.
-    int length = (int)wcslen(text);
-    int i = 0;
-    if (length <= 255)
-    {
-        for (; i != length; ++i)
-            g_inputMaskedText[i] = 0x25cf;
-        g_inputMaskedText[i] = 0;
-    }
-    return g_inputMaskedText;
-}
-
-// 0x0017f698
-DWORD g_inputImeActivityTick;
-// 0x00085e60
-bool ChatImeActive()
-{
-    if (CDXUTIMEEditBox::s_CandList.bShowWindow)
-        return true;
-    if (CDXUTIMEEditBox::s_bShowReadingWindow)
-        return true;
-    const DWORD now = GetTickCount();
-    if ((LONG)(now - g_inputImeActivityTick) < 300)
-        return true;
-    return false;
-}
-
-#include "gui/chatwindow.h"
-#include "gui/cmdwindow.h"
-#include "config.h"
-#include <DXUT.h>
-#include <DXUTgui.h>
-#include <DXUTmisc.h>
-#include <assert.h>
-#include <new>
-#include <string.h>
-// 0x0008c860
-HRESULT CDXUTDialogResourceManager::OnCreateDevice(IDirect3DDevice9* device)
-{
-    m_pd3dDevice = device;
-    HRESULT result;
-    for (int i = 0; i < m_FontCache.GetSize(); ++i)
-    {
-        result = CreateFont(i);
-        if (FAILED(result))
-            return result;
-    }
-    for (int j = 0; j < m_TextureCache.GetSize(); ++j)
-    {
-        result = CreateTexture(j);
-        if (FAILED(result))
-            return result;
-    }
-    result = D3DXCreateSprite(device, &m_pSprite);
-    if (FAILED(result))
-        return result;
-    CDXUTIMEEditBox::StaticOnCreateDevice();
-    return S_OK;
-}
-// 0x00086a00
-HRESULT CDXUTDialogResourceManager::OnResetDevice()
-{
-    for (int i = 0; i < m_FontCache.GetSize(); ++i)
-    {
-        DXUTFontNode* font = m_FontCache.GetAt(i);
-        if (font->pFont)
-            font->pFont->OnResetDevice();
-    }
-    if (m_pSprite)
-        m_pSprite->OnResetDevice();
-    m_pd3dDevice->CreateStateBlock(D3DSBT_ALL, &m_pStateBlock);
     return S_OK;
 }
 
