@@ -37,6 +37,14 @@ CInput::CInput(IDirect3DDevice9* device)
     memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x00068e70
+void InputStub00068e70()
+{
+}
+#endif
+
 // 0x00068e80
 InputRect* CInput::GetRect(InputRect* rect)
 {

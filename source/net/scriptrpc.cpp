@@ -256,6 +256,14 @@ void ScrDisableVehicleCollisions(RPCParameters* parameters)
         ((CNetGame*)g_pNetGame)->disableVehicleCollisions = (BYTE)disabled;
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x00017950
+void ScrStub00017950(RPCParameters*)
+{
+}
+#endif
+
 // 0x00017960
 void ScrSetPlayerShopName(RPCParameters* parameters)
 {

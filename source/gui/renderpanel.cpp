@@ -51,6 +51,15 @@ void CRenderPanel::ResetDialogControls(CDXUTDialog* dialog)
     ((CDXUTDialog*)state[8])->GetSlider(34)->SetColorOverride(D3DXCOLOR(low, high, low, 1.0f));
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000712b0
+int __stdcall RenderPanelStub000712b0(int, int, int)
+{
+    return 0;
+}
+#endif
+
 // 0x000712c0
 void CRenderPanel::UpdateLayout()
 {

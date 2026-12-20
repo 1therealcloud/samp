@@ -48,6 +48,14 @@ void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
     memcpy(second, &temporary, 45);
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x0006e350
+void ScoreboardStub0006e350()
+{
+}
+#endif
+
 // 0x0006e360
 void CScoreboard::Recalc()
 {
