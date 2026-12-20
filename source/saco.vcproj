@@ -3460,21 +3460,6 @@
 				RelativePath="..\third-party\dxut\DXUTmisc.h">
 			</File>
 			<File
-				RelativePath="..\third-party\dxut\DXUTmedia.cpp">
-				<FileConfiguration
-					Name="Release|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						InlineFunctionExpansion="1"/>
-				</FileConfiguration>
-				<FileConfiguration
-					Name="Release DL|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						InlineFunctionExpansion="1"/>
-				</FileConfiguration>
-			</File>
-			<File
 				RelativePath="..\third-party\dxut\DXUTmedia.h">
 			</File>
 			<File
