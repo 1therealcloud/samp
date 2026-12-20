@@ -4182,18 +4182,6 @@ void CDXUTEditBox::ClearText()
 }
 
 
-//--------------------------------------------------------------------------------------
-void CDXUTEditBox::SetText( LPCWSTR wszText, bool bSelected )
-{
-    assert( wszText != NULL );
-
-    m_Buffer.SetText( wszText );
-    m_nFirstVisible = 0;
-    // Move the caret to the end of the text
-    PlaceCaret( m_Buffer.GetTextSize() );
-    m_nSelStart = bSelected ? 0 : m_nCaret;
-}
-
 // 0x00085000
 void CDXUTEditBox::SetText(const char* text, bool selected)
 {

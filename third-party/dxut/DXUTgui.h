@@ -1027,7 +1027,6 @@ public:
     // 0x00088d90
     virtual void OnFocusIn();
 
-    void SetText( LPCWSTR wszText, bool bSelected = false );
     // 0x00085000
     void SetText(const char* text, bool bSelected = false);
     // 0x000850d0
