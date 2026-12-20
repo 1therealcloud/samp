@@ -320,12 +320,8 @@ void ClientCaptureScreenshot()
     g_renderScreenshotRequested = 0;
     std::string path;
     int index = ClientFindScreenshotFilename(&path);
-    // Native captures this vtable slot before both metric calls, then reloads this.
-    typedef HRESULT(WINAPI * CreateSurfaceFunction)(IDirect3DDevice9*, UINT, UINT, D3DFORMAT, D3DPOOL, IDirect3DSurface9**, HANDLE*);
-    CreateSurfaceFunction create = (CreateSurfaceFunction)(*(void***)g_gameD3DDevice)[36];
-    int height = GetSystemMetrics(SM_CYSCREEN), width = GetSystemMetrics(SM_CXSCREEN);
     IDirect3DSurface9* surface;
-    create(g_gameD3DDevice, width, height, D3DFMT_A8R8G8B8, D3DPOOL_SCRATCH, &surface, 0);
+    g_gameD3DDevice->CreateOffscreenPlainSurface(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), D3DFMT_A8R8G8B8, D3DPOOL_SCRATCH, &surface, 0);
     if (SUCCEEDED(g_gameD3DDevice->GetFrontBufferData(0, surface)))
     {
         POINT origin = {0, 0};
