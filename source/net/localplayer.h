@@ -248,6 +248,9 @@ public:
     {
         return m_state.team;
     }
+#if defined(MATCHING)
+    BYTE GetTeamOutOfLine();
+#endif
     // 0x00004230
     BYTE GetAimTargetOffset(WORD* id, CVector* offset);
 

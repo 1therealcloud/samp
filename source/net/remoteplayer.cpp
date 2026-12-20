@@ -2380,9 +2380,11 @@ void CRemotePlayer::Chat(char* text)
     g_pChat->AddChatMessage(players->GetName(id), (PlayerColors::Get(id) >> 8) | 0xff000000, text);
 }
 
+#if !defined(MATCHING)
 // 0x000a21e0
 BYTE CRemotePlayer::GetTeam()
 {
     return m_state.team;
 }
+#endif
 
