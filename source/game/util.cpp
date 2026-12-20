@@ -3589,6 +3589,7 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
         return; // native leaks the reader on this path
     BYTE* result = (BYTE*)calloc(1, selected * 64 + 4);
     *(DWORD*)result = selected;
+    BYTE* entries = result + 4;
     DWORD written = 0;
     reader->Reset();
     reader->ReadDword();
@@ -3642,7 +3643,7 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
                 *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
             if (strlen(second))
                 *(void**)(effect + 52) = GameLoadDictionaryTexture("particle", second);
-            memcpy(result + 4 + written * 64, effect, 56);
+            memcpy(entries + written * 64, effect, 56);
             ++written;
         }
         else if (type == 10 && size == 40)
@@ -3655,7 +3656,7 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
             reader->Read(effect + 28, 12);
             reader->Read(effect + 40, 12);
             effect[52] = (BYTE)reader->ReadDword();
-            memcpy(result + 4 + written * 64, effect, 53);
+            memcpy(entries + written * 64, effect, 53);
             ++written;
         }
         else
