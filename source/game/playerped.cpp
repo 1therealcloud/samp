@@ -2385,18 +2385,6 @@ void* CPed::GetContactVehicle()
     return *(void**)((BYTE*)m_pGamePed + 0x568);
 }
 
-// 0x000141e0
-void CPed::SetCameraMode(BYTE mode)
-{
-    AimStuff::SetPlayerCameraMode(mode, m_nPlayerNumber);
-}
-
-// 0x00014200
-void CPed::SetCameraExtZoomAndAspectRatio(float zoom, float aspect)
-{
-    AimStuff::SetPlayerCamera(m_nPlayerNumber, zoom, aspect);
-}
-
 // 0x000b40c0
 void __stdcall GameSetPlayerFlag(BYTE player, DWORD value)
 {

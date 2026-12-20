@@ -466,7 +466,7 @@ void ScrWorldVehicleRemove(RPCParameters* parameters)
     }
     if (local)
     {
-        CEntity* surfing = local->m_state.surfingEntity;
+        CEntity* surfing = local->GetSurfingEntity();
         if (surfing == vehicles->Get(id))
             local->ClearSurfingState();
     }
@@ -481,7 +481,7 @@ void ScrWorldVehicleRemove(RPCParameters* parameters)
         if (vehicles->DoesExist(other) && other != id)
         {
             CVehicle* car = vehicles->Get(other);
-            if (car->m_pTrailer == vehicle)
+            if (car->GetTrailerLink() == vehicle)
             {
                 vehicles->Get(other)->DetachTrailer();
                 vehicles->Get(other)->SetTrailer(0);
@@ -1022,9 +1022,9 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
         else if (params.doors == 1)
             vehicle->Lock(1);
         if (params.objective == 0)
-            ((BYTE*)vehicle)[0x64] = 0;
+            vehicle->SetObjective(0);
         else if (params.objective == 1)
-            ((BYTE*)vehicle)[0x64] = 1;
+            vehicle->SetObjective(1);
         if (params.boot == 0)
             vehicle->CallBackend6a6ae0(1, 0x11, 0);
         else if (params.boot == 1)

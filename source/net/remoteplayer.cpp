@@ -2055,7 +2055,7 @@ void CRemotePlayer::UpdateAim(const void* data)
     CPed* ped = m_state.ped;
     if (!ped)
         return;
-    AimStuff::SetPlayerCameraMode(sync->cameraMode, *((BYTE*)ped + 0x2b0));
+    m_state.ped->SetCameraMode(sync->cameraMode);
     CameraAim aim;
     CVector up = {0, 0, 0};
     aim.front.x = sync->front.x;
@@ -2077,7 +2077,7 @@ void CRemotePlayer::UpdateAim(const void* data)
     aim.sourceBeforeLookBehind.z = sync->position.z;
     m_state.ped->SetAim(&aim);
     m_state.ped->SetAimZ(sync->aimZ);
-    AimStuff::SetPlayerCamera(*((BYTE*)m_state.ped + 0x2b0), (float)sync->zoom * g_remoteAimZoomScale, (float)sync->aspect * g_remoteAimAspectScale);
+    m_state.ped->SetCameraExtZoomAndAspectRatio((float)sync->zoom * g_remoteAimZoomScale, (float)sync->aspect * g_remoteAimAspectScale);
     DWORD* slot = (DWORD*)m_state.ped->GetCurrentWeaponSlot();
     if (sync->weaponState == 3)
         slot[1] = 2;

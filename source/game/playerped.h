@@ -10,6 +10,8 @@ namespace AimStuff
 {
 BYTE __stdcall GetCameraMode();
 BYTE __stdcall GetPlayerCameraMode(BYTE player);
+void __stdcall SetPlayerCamera(BYTE player, float zoom, float aspect);
+void __stdcall SetPlayerCameraMode(BYTE mode, BYTE player);
 }
 #pragma pack(push, 1)
 // Observed firing-data extent; the first DWORD is not copied by CPed::SetBulletData.
@@ -184,9 +186,15 @@ public:
     // 0x000ad5b0
     void* GetContactVehicle();
     // 0x000141e0
-    void SetCameraMode(BYTE mode);
+    void SetCameraMode(BYTE mode)
+    {
+        AimStuff::SetPlayerCameraMode(mode, m_nPlayerNumber);
+    }
     // 0x00014200
-    void SetCameraExtZoomAndAspectRatio(float zoom, float aspect);
+    void SetCameraExtZoomAndAspectRatio(float zoom, float aspect)
+    {
+        AimStuff::SetPlayerCamera(m_nPlayerNumber, zoom, aspect);
+    }
     // 0x00002d00
     BYTE GetCameraMode()
     {

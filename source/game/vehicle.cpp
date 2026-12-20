@@ -37,12 +37,6 @@ const Scripting::OpcodeInfo g_vehicleLockedCommand = {0x519, "ii"};
 // 0x0011f68c
 const Scripting::OpcodeInfo g_vehicleWreckedCommand = {0x119, "i"};
 
-// 0x0000e290
-void CVehicle::SetObjective(BYTE objective)
-{
-    m_byteObjective = objective;
-}
-
 // 0x000b6e20
 void CVehicle::SetColor(int primary, int secondary)
 {

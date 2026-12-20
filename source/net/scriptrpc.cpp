@@ -1793,8 +1793,9 @@ void ScrTextDrawSetString(RPCParameters* parameters)
         {
             stream.Read(text, length);
             text[length] = 0;
-            if (id < 2304 && pool->active[id] && pool->draws[id])
-                pool->draws[id]->SetText(text);
+            CTextDraw* draw = pool->Get(id);
+            if (draw)
+                draw->SetText(text);
         }
     }
 }

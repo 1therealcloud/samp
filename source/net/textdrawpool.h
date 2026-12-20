@@ -7,12 +7,9 @@
 
 #include <static_assert.h>
 
-struct RPCParameters;
 #pragma pack(push, 1)
 class CTextDrawPool
 {
-    // 0x0001ca30
-    friend void ScrTextDrawSetString(RPCParameters* parameters);
     DWORD active[2304];
     CTextDraw* draws[2304];
 

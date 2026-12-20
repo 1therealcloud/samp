@@ -14,9 +14,18 @@ struct IDirect3DTexture9;
 class CVehicle : public CEntity
 {
 public:
+    // Raw trailer link, unlike GetTrailer it does not query the game.
+    // 0x0000e280
+    CVehicle* GetTrailerLink()
+    {
+        return m_pTrailer;
+    }
     // Stores the raw byte; does not reset/create the objective blip.
     // 0x0000e290
-    void SetObjective(BYTE objective);
+    void SetObjective(BYTE objective)
+    {
+        m_byteObjective = objective;
+    }
     // 0x000b73e0
     void SetBackendFloat94CAnd950(float first, float second);
 
