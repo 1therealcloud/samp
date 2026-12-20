@@ -8,7 +8,7 @@ bool DXUTFindMediaSearchTypicalDirs(char* dest, int size, const char* leaf, char
 // 0x00096320
 bool DXUTFindMediaSearchParentDirs(char* dest, int size, char* start, char* leaf);
 // 0x00093290
-char* InputDxutMediaSearchPath();
+char* DXUTMediaSearchPath();
 // 0x00181ac8
 extern char g_dxutMediaSearchPath[MAX_PATH];
 #endif
