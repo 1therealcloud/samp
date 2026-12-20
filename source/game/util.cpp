@@ -1580,14 +1580,21 @@ DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
 void GameReplaceBuildingPoolModels(int model, int replacement)
 {
     CEntity temporary;
-    // GTA SA virtual address: pool global0x00B74498; native starts at pool+4.
-    // Preserve this observed slot instead of substituting the pool array getter.
-    DWORD cursor = *(DWORD*)(*(DWORD*)0xb74498 + 4);
-    for (int remaining = 0x36b0; remaining; --remaining, cursor += 0x38)
+    DWORD cursor;
+    // clang-format off
+    __asm {
+        mov ebx, 0xb74498
+        mov eax, [ebx]
+        mov ebx, [eax + 4]
+        mov cursor, ebx
+    }
+    // clang-format on
+    BYTE* entity = (BYTE*)cursor;
+    for (int remaining = 0x36b0; remaining; --remaining, entity += 0x38)
     {
-        if (cursor && *(short*)(cursor + 0x22) == model)
+        if (entity && model == *(short*)(entity + 0x22))
         {
-            temporary.m_pGameEntity = (void*)cursor;
+            temporary.m_pGameEntity = entity;
             temporary.Remove();
             temporary.SetModelIndex(replacement);
         }
