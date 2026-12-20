@@ -695,10 +695,8 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
     if (strlen(caption))
     {
         SIZE titleSize = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
-        // Native copies the original, untruncated caption and leaves stale caption
-        // state untouched when the input caption is empty.
-        strcpy((char*)dialog + 0x16, caption);
-        *(BYTE*)((BYTE*)dialog + 0x14) = 1;
+        dialog->SetCaptionText(caption);
+        dialog->EnableCaption(true);
         dialog->SetCaptionHeight(titleSize.cy + 4);
     }
     SIZE size = {0, 0};
