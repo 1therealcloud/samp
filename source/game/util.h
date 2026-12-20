@@ -8,7 +8,10 @@
 #include <windows.h>
 // GTA SA VA: 0x00c97c28; returns the current global, including an installed proxy.
 // 0x000c5110
-IDirect3DDevice9* GameGetCurrentD3DDevice();
+inline IDirect3DDevice9* GameGetCurrentD3DDevice()
+{
+    return *(IDirect3DDevice9**)0xc97c28;
+}
 // Raw RenderWare engine callback at slot24; backend observes EBX=C97B24.
 // 0x000c5510
 DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second);
@@ -178,7 +181,6 @@ void* GamePoolObjectGetArray();
 bool GamePoolHasObjectModel(int model);
 // Fixed physical GTA table span, independent of recovered custom-model bank.
 // 0x000b3a00
-int GameCountEmptyBackendModelSlots();
 
 // 0x002a9a40
 extern int g_rwImageHeight;
@@ -410,7 +412,6 @@ void __stdcall GameReplaceBackendVtable85BBF0(void* entity);
 // 0x000b42c0
 void GameWriteGlobal9689E0(DWORD value);
 // 0x000b3620
-float GameAsin(float value);
 
 // Position12 bytes and float heading; null backend is not checked natively.
 // 0x000b6260

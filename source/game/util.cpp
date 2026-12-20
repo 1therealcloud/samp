@@ -125,11 +125,6 @@ DWORD g_playerDefaultColors[1000] = {
 #pragma warning(disable : 4035)
 #pragma warning(pop)
 
-// 0x000b3620
-float GameAsin(float value)
-{
-    return (float)asin(value);
-}
 // GTA SA virtual address: 0x0056BA00. Native is a transparent tail bridge:
 // preserve caller argument copies and the backend's raw AL return.
 // 0x000b3710
@@ -174,6 +169,13 @@ void __stdcall GameWorldRemove(void* entity)
     }
     // clang-format on
 }
+
+#if defined(MATCHING)
+// 0x000b3760
+void GameStub000b3760()
+{
+}
+#endif
 
 // 0x000b3770
 __declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
@@ -528,20 +530,6 @@ BOOL __stdcall GameIsPedModel(int model)
             return TRUE;
     }
     return FALSE;
-}
-
-// GTA SA virtual addresses: scan A9C068 inclusive through AAE948 exclusive.
-// Exactly 19000 DWORD slots; do not use the relocated/custom SA-MP bank here.
-// 0x000b3a00
-int GameCountEmptyBackendModelSlots()
-{
-    int count = 0;
-    for (DWORD* slot = (DWORD*)0xa9c068; slot != (DWORD*)0xaae948; ++slot)
-    {
-        if (*slot == 0)
-            ++count;
-    }
-    return count;
 }
 
 // 0x000b3a00
@@ -2122,73 +2110,15 @@ __declspec(naked) void GameQuaternionFromEuler(const CVector* angles, GameQuater
 // Native FPATAN and CRT asin return radians, without clamping or normalization.
 // Inputs are re-read after each output store; overlapping buffers follow that order.
 // 0x000b5160
-__declspec(naked) void GameQuaternionToEuler(const GameQuaternion* quaternion, CVector* angles)
+void GameQuaternionToEuler(const GameQuaternion* quaternion, CVector* angles)
 {
-    // clang-format off
-    __asm {
-        sub esp,0xc
-        push esi
-        mov esi,dword ptr [esp + 0x14]
-        fld float ptr [esi]
-        push edi
-        fld st(0)
-        mov edi,dword ptr [esp + 0x1c]
-        fmul st(0),st(1)
-        fstp float ptr [esp + 0x10]
-        fstp st(0)
-        fld float ptr [esi + 0x4]
-        fld st(0)
-        fmul st(0),st(1)
-        fstp float ptr [esp + 0x8]
-        fstp st(0)
-        fld float ptr [esi + 0x8]
-        fld st(0)
-        fmul st(0),st(1)
-        fstp float ptr [esp + 0x18]
-        fstp st(0)
-        fld float ptr [esi + 0xc]
-        fld st(0)
-        fmul st(0),st(1)
-        fstp float ptr [esp + 0xc]
-        fstp st(0)
-        fld float ptr [esi + 0x8]
-        fmul float ptr [esi + 0x4]
-        fld float ptr [esi + 0xc]
-        fmul float ptr [esi]
-        faddp st(1),st(0)
-        fadd st(0),st(0)
-        fld float ptr [esp + 0x8]
-        fsub float ptr [esp + 0x18]
-        fsub float ptr [esp + 0xc]
-        fadd float ptr [esp + 0x10]
-        fpatan
-        fstp float ptr [edi]
-        fld float ptr [esi + 0xc]
-        fmul float ptr [esi + 0x4]
-        fld float ptr [esi + 0x8]
-        fmul float ptr [esi]
-        fsubp st(1),st(0)
-        fmul float ptr g_quaternionEulerNegativeTwo
-        call _CIasin
-        fstp float ptr [edi + 0x4]
-        fld float ptr [esi + 0xc]
-        fmul float ptr [esi + 0x8]
-        fld float ptr [esi + 0x4]
-        fmul float ptr [esi]
-        faddp st(1),st(0)
-        fadd st(0),st(0)
-        fld float ptr [esp + 0x18]
-        fadd float ptr [esp + 0x8]
-        fsubr float ptr [esp + 0xc]
-        fadd float ptr [esp + 0x10]
-        fpatan
-        fstp float ptr [edi + 0x8]
-        pop edi
-        pop esi
-        add esp,0xc
-        ret
-    }
-    // clang-format on
+    float ww = quaternion->w * quaternion->w;
+    float xx = quaternion->x * quaternion->x;
+    float yy = quaternion->y * quaternion->y;
+    float zz = quaternion->z * quaternion->z;
+    angles->x = (float)atan2(2.0f * (quaternion->y * quaternion->x + quaternion->z * quaternion->w), xx - yy - zz + ww);
+    angles->y = asinf(-2.0f * (quaternion->z * quaternion->x - quaternion->y * quaternion->w));
+    angles->z = (float)atan2(2.0f * (quaternion->z * quaternion->y + quaternion->x * quaternion->w), zz - (yy + xx) + ww);
 }
 
 // 0x000b5210
@@ -2730,13 +2660,6 @@ BOOL GameFileExists(const char* path)
     return _stat(path, &state) == 0;
 }
 
-// 0x000b5900
-__declspec(noinline) BOOL ClientPathExists(const char* path)
-{
-    struct _stat info;
-    return _stat(path, &info) == 0;
-}
-
 // 0x000b5920
 void Util_SanitizeAscii(char* text)
 {
@@ -3023,6 +2946,23 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
 }
 
 // Native exposes only AL; no meaning is assigned to individual flag bits.
+#if defined(MATCHING)
+// 0x000b5fb0
+WORD GameStub000b5fb0(void* entity)
+{
+    if (!entity)
+        return 0;
+    volatile union
+    {
+        DWORD dword;
+        WORD word;
+    } value;
+    value.dword = 0;
+    value.word = *(WORD*)((BYTE*)&entity + 0x12);
+    return value.word;
+}
+#endif
+
 // 0x000b5fe0
 BYTE __stdcall GameGetModelFlagsByte(int model)
 {
@@ -3617,6 +3557,121 @@ BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* col
 }
 #endif
 
+// 0x000b6610
+void GameParseStreamData(const void* data, DWORD length, void* destination)
+{
+    CModelFileStream* reader = new CModelFileStream((BYTE*)data, length);
+    DWORD selected = 0;
+    DWORD count = reader->ReadDword();
+    if (count == 0 || count > 128)
+    {
+        delete reader;
+        return;
+    }
+    for (DWORD i = count; i != 0; i--)
+    {
+        if (reader->HasEnded())
+            break;
+        BYTE position[12];
+        reader->Read(position, 12);
+        DWORD type = reader->ReadDword();
+        DWORD size = reader->ReadDword();
+        if (type == 0)
+        {
+            if (size == 80 || size == 76)
+                ++selected;
+        }
+        else if (type == 10 && size == 40)
+            ++selected;
+        reader->Skip(size);
+    }
+    if (!selected)
+        return; // native leaks the reader on this path
+    BYTE* result = (BYTE*)calloc(1, selected * 64 + 4);
+    *(DWORD*)result = selected;
+    DWORD written = 0;
+    reader->Reset();
+    reader->ReadDword();
+    do
+    {
+        if (reader->HasEnded())
+            break;
+        BYTE position[12];
+        reader->Read(position, 12);
+        DWORD type = reader->ReadDword();
+        DWORD size = reader->ReadDword();
+        if (type == 0 && (size == 80 || size == 76))
+        {
+            BYTE effect[56];
+            memset(effect, 0, sizeof(effect));
+            memcpy(effect, position, 12);
+            *(DWORD*)(effect + 12) = type;
+            *(DWORD*)(effect + 16) = reader->ReadDword(); // color
+            *(float*)(effect + 20) = reader->ReadFloat();
+            *(float*)(effect + 24) = reader->ReadFloat();
+            *(float*)(effect + 28) = reader->ReadFloat();
+            *(float*)(effect + 32) = reader->ReadFloat();
+            effect[38] = reader->ReadByte();
+            effect[39] = reader->ReadByte();
+            effect[40] = reader->ReadByte();
+            effect[41] = reader->ReadByte();
+            BYTE low = reader->ReadByte();
+            char first[65], second[65];
+            memset(first, 0, sizeof(first));
+            memset(second, 0, sizeof(second));
+            reader->Read(first, 24);
+            reader->Read(second, 24);
+            effect[42] = reader->ReadByte();
+            BYTE high = reader->ReadByte();
+            *(WORD*)(effect + 36) = (high << 8) + low;
+            if (size == 80)
+            {
+                effect[43] = reader->ReadByte();
+                effect[44] = reader->ReadByte();
+                effect[45] = reader->ReadByte();
+                reader->ReadByte();
+            }
+            else
+            {
+                effect[43] = 0;
+                effect[44] = 0;
+                effect[45] = 100;
+            }
+            reader->ReadByte();
+            if (strlen(first))
+                *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
+            if (strlen(second))
+                *(void**)(effect + 52) = GameLoadDictionaryTexture("particle", second);
+            memcpy(result + 4 + written * 64, effect, 56);
+            ++written;
+        }
+        else if (type == 10 && size == 40)
+        {
+            BYTE effect[53];
+            memset(effect, 0, sizeof(effect));
+            memcpy(effect, position, 12);
+            *(DWORD*)(effect + 12) = 10;
+            reader->Read(effect + 16, 12);
+            reader->Read(effect + 28, 12);
+            reader->Read(effect + 40, 12);
+            effect[52] = (BYTE)reader->ReadDword();
+            memcpy(result + 4 + written * 64, effect, 53);
+            ++written;
+        }
+        else
+            reader->Skip(size);
+    }
+    while (written != selected);
+    if (written > 0)
+    {
+        *(DWORD*)result = written;
+        *(void**)((BYTE*)destination + 0x78) = result;
+    }
+    else
+        free(result);
+    delete reader;
+}
+
 // 0x000b6440
 __declspec(naked) void __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up)
 {
@@ -3749,123 +3804,3 @@ void GameQuaternionToMatrixComponents(const GameQuaternion* quaternion, CMatrix*
                                      &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
 }
 
-// 0x000b6610
-void GameParseStreamData(const void* data, DWORD length, void* destination)
-{
-    CModelFileStream* reader = new CModelFileStream((BYTE*)data, length);
-    DWORD selected = 0;
-    DWORD count = reader->ReadDword();
-    if (count == 0 || count > 128)
-    {
-        delete reader;
-        return;
-    }
-    for (DWORD i = count; i != 0; i--)
-    {
-        if (reader->HasEnded())
-            break;
-        BYTE position[12];
-        reader->Read(position, 12);
-        DWORD type = reader->ReadDword();
-        DWORD size = reader->ReadDword();
-        if (type == 0)
-        {
-            if (size == 80 || size == 76)
-                ++selected;
-        }
-        else if (type == 10 && size == 40)
-            ++selected;
-        reader->Skip(size);
-    }
-    if (!selected)
-        return; // native leaks the reader on this path
-    BYTE* result = (BYTE*)calloc(1, selected * 64 + 4);
-    *(DWORD*)result = selected;
-    DWORD written = 0;
-    reader->Reset();
-    reader->ReadDword();
-    do
-    {
-        if (reader->HasEnded())
-            break;
-        BYTE position[12];
-        reader->Read(position, 12);
-        DWORD type = reader->ReadDword();
-        DWORD size = reader->ReadDword();
-        if (type == 0 && (size == 80 || size == 76))
-        {
-            BYTE effect[56];
-            memset(effect, 0, sizeof(effect));
-            memcpy(effect, position, 12);
-            *(DWORD*)(effect + 12) = type;
-            *(DWORD*)(effect + 16) = reader->ReadDword(); // color
-            *(float*)(effect + 20) = reader->ReadFloat();
-            *(float*)(effect + 24) = reader->ReadFloat();
-            *(float*)(effect + 28) = reader->ReadFloat();
-            *(float*)(effect + 32) = reader->ReadFloat();
-            effect[38] = reader->ReadByte();
-            effect[39] = reader->ReadByte();
-            effect[40] = reader->ReadByte();
-            effect[41] = reader->ReadByte();
-            BYTE low = reader->ReadByte();
-            char first[65], second[65];
-            memset(first, 0, sizeof(first));
-            memset(second, 0, sizeof(second));
-            reader->Read(first, 24);
-            reader->Read(second, 24);
-            effect[42] = reader->ReadByte();
-            BYTE high = reader->ReadByte();
-            *(WORD*)(effect + 36) = (high << 8) + low;
-            if (size == 80)
-            {
-                effect[43] = reader->ReadByte();
-                effect[44] = reader->ReadByte();
-                effect[45] = reader->ReadByte();
-                reader->ReadByte();
-            }
-            else
-            {
-                effect[43] = 0;
-                effect[44] = 0;
-                effect[45] = 100;
-            }
-            reader->ReadByte();
-            if (strlen(first))
-                *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
-            if (strlen(second))
-                *(void**)(effect + 52) = GameLoadDictionaryTexture("particle", second);
-            memcpy(result + 4 + written * 64, effect, 56);
-            ++written;
-        }
-        else if (type == 10 && size == 40)
-        {
-            BYTE effect[53];
-            memset(effect, 0, sizeof(effect));
-            memcpy(effect, position, 12);
-            *(DWORD*)(effect + 12) = 10;
-            reader->Read(effect + 16, 12);
-            reader->Read(effect + 28, 12);
-            reader->Read(effect + 40, 12);
-            effect[52] = (BYTE)reader->ReadDword();
-            memcpy(result + 4 + written * 64, effect, 53);
-            ++written;
-        }
-        else
-            reader->Skip(size);
-    }
-    while (written != selected);
-    if (written > 0)
-    {
-        *(DWORD*)result = written;
-        *(void**)((BYTE*)destination + 0x78) = result;
-    }
-    else
-        free(result);
-    delete reader;
-}
-
-// 0x000c5110
-IDirect3DDevice9* GameGetCurrentD3DDevice()
-{
-    return *(IDirect3DDevice9**)0xc97c28;
-}

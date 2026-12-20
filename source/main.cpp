@@ -8,6 +8,7 @@
 #include "game/game.h"
 #include "game/hooks.h"
 #include "game/model_preview.h"
+#include "game/util.h"
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
@@ -106,11 +107,11 @@ void ClientInitializeCacheDirectory()
             strncpy(g_clientCacheDirectory, (const char*)configured, 261);
     }
     // Native does not close key and does not validate value type or copied termination.
-    if (!ClientPathExists(g_clientCacheDirectory))
+    if (!GameFileExists(g_clientCacheDirectory))
         CreateDirectoryA(g_clientCacheDirectory, 0);
     char local[264];
     sprintf(local, "%s\\local", g_clientCacheDirectory);
-    if (!ClientPathExists(local))
+    if (!GameFileExists(local))
         CreateDirectoryA(local, 0);
 }
 
@@ -139,11 +140,11 @@ void ClientInitializePaths()
         return;
     }
     sprintf(g_clientDataDirectory, "%s\\SAMP", documents);
-    if (!ClientPathExists(g_clientDataDirectory))
+    if (!GameFileExists(g_clientDataDirectory))
         CreateDirectoryA(g_clientDataDirectory, 0);
     char screens[264];
     sprintf(screens, "%s\\screens", g_clientDataDirectory);
-    if (!ClientPathExists(screens))
+    if (!GameFileExists(screens))
         CreateDirectoryA(screens, 0);
     ClientInitializeCacheDirectory();
 }
@@ -600,7 +601,7 @@ void ClientInitializeDeviceAndGui()
         timeBeginPeriod(1);
         GameMarkStartupStage();
         ClientInstallWindowProcedure();
-        g_clientSavedGameDevice = *(IDirect3DDevice9**)0xc97c28;
+        g_clientSavedGameDevice = GameGetCurrentD3DDevice();
         g_gameD3DDevice = g_pGame->GetDevice();
         *(IDirect3DDevice9**)0xc97c28 = new IDirect3DDevice9Hook;
         g_gameD3DDevice->ShowCursor(FALSE);

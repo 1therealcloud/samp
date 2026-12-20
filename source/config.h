@@ -130,7 +130,7 @@ const char* ClientGetCacheDirectory();
 
 // Native _stat success test accepts any existing file type.
 // 0x000b5900
-BOOL ClientPathExists(const char* path);
+BOOL GameFileExists(const char* path);
 
 // 0x000c51c0
 void ClientInitializeCacheDirectory();
