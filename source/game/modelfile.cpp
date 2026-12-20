@@ -667,51 +667,51 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
             }
         }
         input->Read(extension, 12);
-        if (extension[0] != 3)
+        if (extension[0] == 3)
         {
-            if (!error)
-                error = 0xabe7;
-            detail = 8;
-            free(record);
-            return false;
+            DWORD remaining = extension[1];
+            while (remaining)
+            {
+                input->Read(nested, 12);
+                remaining -= 12;
+                if (nested[0] == 0x253f2fc)
+                {
+                    input->Skip(nested[1]);
+                    remaining -= nested[1];
+                    continue;
+                }
+                if (nested[0] == 0x253f2f6)
+                {
+                    input->Skip(nested[1]);
+                    remaining -= nested[1];
+                    continue;
+                }
+                if (nested[0] == 0x120)
+                {
+                    input->Skip(nested[1]);
+                    remaining -= nested[1];
+                    continue;
+                }
+                if (nested[0] == 0x135)
+                {
+                    input->Skip(nested[1]);
+                    remaining -= nested[1];
+                    continue;
+                }
+                if (!error)
+                    error = 0xabe2;
+                detail = nested[0];
+                free(record);
+                return false;
+            }
+            materials.Insert(record);
+            return true;
         }
-        DWORD remaining = extension[1];
-        while (remaining)
-        {
-            input->Read(nested, 12);
-            remaining -= 12;
-            if (nested[0] == 0x253f2fc)
-            {
-                input->Skip(nested[1]);
-                remaining -= nested[1];
-                continue;
-            }
-            if (nested[0] == 0x253f2f6)
-            {
-                input->Skip(nested[1]);
-                remaining -= nested[1];
-                continue;
-            }
-            if (nested[0] == 0x120)
-            {
-                input->Skip(nested[1]);
-                remaining -= nested[1];
-                continue;
-            }
-            if (nested[0] == 0x135)
-            {
-                input->Skip(nested[1]);
-                remaining -= nested[1];
-                continue;
-            }
-            if (!error)
-                error = 0xabe2;
-            detail = nested[0];
-            free(record);
-            return false;
-        }
-        materials.Insert(record);
-        return true;
+        if (!error)
+            error = 0xabe7;
+        detail = 8;
+        free(record);
+        return false;
     }
     if (!error)
         error = 0xabe7;
