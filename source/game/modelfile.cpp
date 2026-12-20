@@ -153,6 +153,207 @@ DWORD CTxdFile::ReadStructure(CModelFileChunk* chunk)
     return 0;
 }
 
+#if defined(MATCHING)
+// 0x000bdb60
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
+{
+    // clang-format off
+    __asm {
+        push ebp
+        mov ebp, esp
+        and esp, 0xfffffff8
+        sub esp, 0xfc
+        push ebx
+        push esi
+        mov esi, dword ptr [ebp + 8]
+        push edi
+        push 0xc
+        lea eax, [esp + 0x18]
+        mov dword ptr [esp + 0x14], ecx
+        add esi, 0xc
+        push eax
+        mov ecx, esi
+        call CModelFileStream::Read
+        cmp dword ptr [esp + 0x14], 1
+        jne Lbdd75
+        xor eax, eax
+        mov ecx, 0x16
+        lea edi, [esp + 0x20]
+        rep stosd
+        push 4
+        lea ecx, [esp + 0x10]
+        push ecx
+        xor ebx, ebx
+        mov ecx, esi
+        mov dword ptr [esp + 0x14], ebx
+        call CModelFileStream::Read
+        mov eax, dword ptr [esp + 0xc]
+        cmp eax, 8
+        mov dword ptr [esp + 0x20], eax
+        je Lbdbe2
+        cmp eax, 9
+        je Lbdbe2
+        mov eax, dword ptr [esp + 0x10]
+        cmp dword ptr [eax], ebx
+        jne Lbdd75
+        mov dword ptr [eax], 0xd2f6
+        xor eax, eax
+        pop edi
+        pop esi
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret 4
+    Lbdbe2:
+        push 4
+        lea edx, [esp + 0x10]
+        push edx
+        mov ecx, esi
+        mov dword ptr [esp + 0x14], ebx
+        call CModelFileStream::Read
+        mov eax, dword ptr [esp + 0xc]
+        mov dword ptr [esp + 0x24], eax
+        xor eax, eax
+        mov ecx, 0x10
+        lea edi, [esp + 0xc0]
+        rep stosd
+        stosb
+        xor eax, eax
+        mov ecx, 0x10
+        lea edi, [esp + 0x78]
+        rep stosd
+        push 0x20
+        lea ecx, [esp + 0xc4]
+        push ecx
+        mov ecx, esi
+        stosb
+        call CModelFileStream::Read
+        lea eax, [esp + 0xc0]
+        lea edx, [eax + 1]
+    Lbdc36:
+        mov cl, byte ptr [eax]
+        inc eax
+        cmp cl, bl
+        jne Lbdc36
+        sub eax, edx
+        cmp eax, 0x1f
+        ja Lbdc7e
+        push 0x1f
+        lea edx, [esp + 0xc4]
+        push edx
+        lea eax, [esp + 0x30]
+        push eax
+        call strncpy
+        add esp, 0xc
+        push 0x20
+        lea ecx, [esp + 0x7c]
+        push ecx
+        mov ecx, esi
+        call CModelFileStream::Read
+        lea eax, [esp + 0x78]
+        lea edx, [eax + 1]
+    Lbdc70:
+        mov cl, byte ptr [eax]
+        inc eax
+        cmp cl, bl
+        jne Lbdc70
+        sub eax, edx
+        cmp eax, 0x1f
+        jbe Lbdc9b
+    Lbdc7e:
+        mov eax, dword ptr [esp + 0x10]
+        cmp dword ptr [eax], ebx
+        jne Lbdd75
+        mov dword ptr [eax], 0xd2f5
+        xor eax, eax
+        pop edi
+        pop esi
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret 4
+    Lbdc9b:
+        push 0x1f
+        lea edx, [esp + 0x7c]
+        push edx
+        lea eax, [esp + 0x50]
+        push eax
+        call strncpy
+        add esp, 0xc
+        push 4
+        lea ecx, [esp + 0x10]
+        push ecx
+        mov ecx, esi
+        mov dword ptr [esp + 0x14], ebx
+        call CModelFileStream::Read
+        mov edx, dword ptr [esp + 0xc]
+        push 4
+        lea eax, [esp + 0x10]
+        push eax
+        mov ecx, esi
+        mov dword ptr [esp + 0x70], edx
+        mov dword ptr [esp + 0x14], ebx
+        call CModelFileStream::Read
+        mov ecx, dword ptr [esp + 0xc]
+        push 2
+        lea edx, [esp + 0x10]
+        mov dword ptr [esp + 0x70], ecx
+        push edx
+        mov ecx, esi
+        mov dword ptr [esp + 0x14], ebx
+        call CModelFileStream::Read
+        mov ax, word ptr [esp + 0xc]
+        push 2
+        lea ecx, [esp + 0x10]
+        push ecx
+        mov ecx, esi
+        mov word ptr [esp + 0x78], ax
+        mov dword ptr [esp + 0x14], ebx
+        call CModelFileStream::Read
+        cmp word ptr [esp + 0x70], 0x800
+        mov eax, dword ptr [esp + 0xc]
+        mov word ptr [esp + 0x72], ax
+        ja Lbdd67
+        cmp ax, 0x800
+        ja Lbdd67
+        mov ecx, esi
+        call CModelFileStream::ReadByte
+        mov ecx, esi
+        mov byte ptr [esp + 0x74], al
+        call CModelFileStream::ReadByte
+        mov ecx, esi
+        mov byte ptr [esp + 0x75], al
+        call CModelFileStream::ReadByte
+        mov ecx, esi
+        mov byte ptr [esp + 0x76], al
+        call CModelFileStream::ReadByte
+        mov eax, dword ptr [esp + 0x10]
+        inc word ptr [eax + 0x29]
+        mov eax, 1
+        pop edi
+        pop esi
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret 4
+    Lbdd67:
+        mov eax, dword ptr [esp + 0x10]
+        cmp dword ptr [eax], ebx
+        jne Lbdd75
+        mov dword ptr [eax], 0xd2f7
+    Lbdd75:
+        pop edi
+        pop esi
+        xor eax, eax
+        pop ebx
+        mov esp, ebp
+        pop ebp
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x000bdb60
 DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
 {
@@ -211,6 +412,7 @@ DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
     ++parsedCount;
     return 1;
 }
+#endif
 
 // 0x000bdd80
 DWORD CTxdFile::ReadChildren(CModelFileChunk* parent)

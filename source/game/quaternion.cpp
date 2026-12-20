@@ -520,6 +520,127 @@ q_vectors_normalize:
 // The four input components are passed by value, without normalization.
 // Keep products in x87 registers until the native output stores. Output order
 // is 00,11,22,10,01,20,02,21,12; output pointers may alias.
+#if defined(MATCHING)
+// 0x000b4a50
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
+                                      float* m22)
+{
+    // clang-format off
+    __asm {
+        fld dword ptr [esp + 4]
+        mov eax, dword ptr [esp + 0x14]
+        fmul dword ptr [esp + 4]
+        mov ecx, dword ptr [esp + 0x24]
+        fld dword ptr [esp + 8]
+        mov edx, dword ptr [esp + 0x34]
+        fmul dword ptr [esp + 8]
+        fld dword ptr [esp + 0xc]
+        fmul dword ptr [esp + 0xc]
+        fld dword ptr [esp + 0x10]
+        fmul dword ptr [esp + 0x10]
+        _emit 0xd9
+        _emit 0xc2 // fld st(2)
+        _emit 0xd8
+        _emit 0xe2 // fsub st(2)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xd8
+        _emit 0xc4 // fadd st(4)
+        fstp dword ptr [eax]
+        _emit 0xd9
+        _emit 0xc1 // fld st(1)
+        mov eax, dword ptr [esp + 0x20]
+        _emit 0xd8
+        _emit 0xe3 // fsub st(3)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xd8
+        _emit 0xc4 // fadd st(4)
+        fstp dword ptr [ecx]
+        _emit 0xd9
+        _emit 0xc9 // fxch st(1)
+        mov ecx, dword ptr [esp + 0x18]
+        _emit 0xd8
+        _emit 0xc2 // fadd st(2)
+        _emit 0xd8
+        _emit 0xe9 // fsubr st(1)
+        _emit 0xd8
+        _emit 0xc3 // fadd st(3)
+        fstp dword ptr [edx]
+        mov edx, dword ptr [esp + 0x2c]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        fld dword ptr [esp + 8]
+        fmul dword ptr [esp + 0xc]
+        fld dword ptr [esp + 4]
+        fmul dword ptr [esp + 0x10]
+        _emit 0xd9
+        _emit 0xc0 // fld st(0)
+        _emit 0xd8
+        _emit 0xc2 // fadd st(2)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [eax]
+        _emit 0xd9
+        _emit 0xc9 // fxch st(1)
+        mov eax, dword ptr [esp + 0x1c]
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [ecx]
+        mov ecx, dword ptr [esp + 0x30]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        fld dword ptr [esp + 8]
+        fmul dword ptr [esp + 0x10]
+        fld dword ptr [esp + 4]
+        fmul dword ptr [esp + 0xc]
+        _emit 0xd9
+        _emit 0xc1 // fld st(1)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [edx]
+        _emit 0xd8
+        _emit 0xc1 // fadd st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [eax]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        fld dword ptr [esp + 0xc]
+        fmul dword ptr [esp + 0x10]
+        fld dword ptr [esp + 4]
+        fmul dword ptr [esp + 8]
+        _emit 0xd9
+        _emit 0xc0 // fld st(0)
+        _emit 0xd8
+        _emit 0xc2 // fadd st(2)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        fstp dword ptr [ecx]
+        _emit 0xd9
+        _emit 0xc9 // fxch st(1)
+        _emit 0xd8
+        _emit 0xe1 // fsub st(1)
+        _emit 0xdc
+        _emit 0xc0 // fadd st(0), st(0)
+        mov edx, dword ptr [esp + 0x28]
+        fstp dword ptr [edx]
+        _emit 0xdd
+        _emit 0xd8 // fstp st(0)
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000b4a50
 void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
                                       float* m22)
@@ -538,6 +659,7 @@ void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float*
     *m21 = 2.0f * (wx + yz);
     *m12 = 2.0f * (yz - wx);
 }
+#endif
 
 // Native scalar x,y,z,w inputs; double output order and x87 spill boundaries matter.
 // 0x0009d040
