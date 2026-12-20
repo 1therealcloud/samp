@@ -123,6 +123,7 @@ bool CAudio::IsOutdoorAmbienceTrackDisabled()
 
 #if defined(MATCHING)
 #include "net/localplayer.h"
+#include "net/netgame.h"
 #include "net/remoteplayer.h"
 
 // the original emits the team getters here, unreferenced
@@ -135,5 +136,10 @@ BYTE CLocalPlayer::GetTeamOutOfLine()
 BYTE CRemotePlayer::GetTeam()
 {
     return m_state.team;
+}
+
+DWORD CNetGame::GetSettingsByte0OutOfLine()
+{
+    return settings->useCJWalk;
 }
 #endif
