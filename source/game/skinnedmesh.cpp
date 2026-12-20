@@ -22,6 +22,21 @@ const char g_skinBoneNameFormat[] = "Bone(%u) name: %s";
 // 0x0011f8b8
 const char g_skinBoneCountFormat[] = "Num bones: %u";
 
+#if defined(MATCHING)
+// the original emits two unreferenced this getters in this object
+struct SkinUnreferenced
+{
+    SkinUnreferenced* First();
+    SkinUnreferenced* Second();
+};
+
+// 0x000b86b0
+SkinUnreferenced* SkinUnreferenced::First()
+{
+    return this;
+}
+#endif
+
 // 0x000b86b0
 HRESULT __stdcall CSkinHierarchyAllocator::DestroyFrame(D3DXFRAME* frame)
 {
@@ -506,6 +521,14 @@ CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice) : device(inputDevice)
     controller = 0;
     mesh = 0;
 }
+
+#if defined(MATCHING)
+// 0x000b8c20
+SkinUnreferenced* SkinUnreferenced::Second()
+{
+    return this;
+}
+#endif
 
 // 0x000b8c30
 void CSkinnedMesh::SetupBonePointers(SkinFrame* frame, const D3DXMATRIX* parent)
