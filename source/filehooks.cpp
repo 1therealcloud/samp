@@ -355,7 +355,10 @@ void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
                     break;
             return;
         }
-        node = record[key < (LONG)hash ? 5 : 4];
+        if (key < (LONG)hash)
+            node = record[5];
+        else
+            node = record[4];
     }
 }
 
