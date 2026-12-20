@@ -3825,24 +3825,3 @@ IDirect3DDevice9* GameGetCurrentD3DDevice()
 {
     return *(IDirect3DDevice9**)0xc97c28;
 }
-
-// 0x000c5510
-__declspec(naked) DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp,esp
-        push ebx
-        push dword ptr [ebp+0xc]
-        push dword ptr [ebp+8]
-        mov ebx,0xc97b24
-        mov eax,dword ptr [ebx]
-        call dword ptr [eax+0x24]
-        add esp,8
-        pop ebx
-        pop ebp
-        ret
-    }
-    // clang-format on
-}

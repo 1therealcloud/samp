@@ -1442,19 +1442,3 @@ present:
     GameDeviceIntegrityCycle();
     return result;
 }
-
-// 0x000c54f0
-void ClientSetRenderState(DWORD state, DWORD value)
-{
-    // GTA SA virtual address: RenderWare engine pointer, outside samp.dll.
-    // clang-format off
-    __asm {
-        push value
-        push state
-        mov ebx, 0xc97b24
-        mov eax, [ebx]
-        call dword ptr [eax+0x20]
-        add esp, 8
-    }
-    // clang-format on
-}
