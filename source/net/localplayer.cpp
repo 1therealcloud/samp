@@ -2142,8 +2142,7 @@ void CLocalPlayer::ProcessSpectating()
     data.leftRight = leftRight;
     data.upDown = upDown;
     data.keys = keys;
-    DWORD rate = GetOnFootSendRate();
-    if (GetTickCount() - m_state.lastSpectatorSendTick > rate)
+    if (GetTickCount() - m_state.lastSpectatorSendTick > GetOnFootSendRate())
     {
         m_state.lastSpectatorSendTick = GetTickCount();
         BYTE packet = 212;
