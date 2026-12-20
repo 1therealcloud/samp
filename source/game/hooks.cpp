@@ -4056,6 +4056,15 @@ __declspec(naked) void GameHook_000a5150()
     // clang-format on
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000a5160
+int GameHook_000a5160()
+{
+    return 2;
+}
+#endif
+
 // 0x000a5170
 void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target, const CVector* collision, void** entity)
 {
@@ -4160,6 +4169,15 @@ __declspec(naked) void GameHook_000a52d0()
     }
     // clang-format on
 }
+
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000a5350
+int GameHook_000a5350()
+{
+    return 0;
+}
+#endif
 
 // 0x000a5360
 __declspec(naked) DWORD GameProcessShotLineOfSight(const CVector* origin, CVector* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
