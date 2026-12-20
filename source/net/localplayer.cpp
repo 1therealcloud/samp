@@ -100,6 +100,40 @@ const char g_localClassSelectionMessage[] = "Returning to class selection after 
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
 
+// 0x00004af0
+CLocalPlayer::CLocalPlayer()
+{
+    m_state.classSelectionTick = GetTickCount();
+    m_state.headUpdateTick = GetTickCount();
+    m_state.headTaskTick = GetTickCount();
+    m_state.rcMode = 0;
+    m_state.surfingMode = 0;
+    m_state.surfingTick = GetTickCount();
+    m_state.rawSurfState2fa = 0;
+    m_state.ped = g_pGame->GetPlayerPed();
+    m_state.active = 0;
+    m_state.wasted = 0;
+    m_state.unknown131 = 0;
+    m_state.zoneDisplayTick = 0;
+    m_state.lastSendTick = GetTickCount();
+    m_state.lastSpectatorSendTick = GetTickCount();
+    m_state.lastChangedDataTick = GetTickCount();
+    m_state.lastAimSendTick = m_state.lastSendTick;
+    m_state.lastStatsSendTick = m_state.lastSendTick;
+    m_state.spectating = 0;
+    m_state.spectateType = 0;
+    m_state.spectateId = 0xffffffff;
+    m_state.rawFlag30a = 0;
+    ResetData();
+    BYTE i;
+    for (i = 0; i < 13; i++)
+    {
+        m_state.lastWeapons[i] = 0;
+        m_state.lastAmmo[i] = 0;
+    }
+    m_state.team = 0xff;
+}
+
 #if defined(MATCHING)
 // the original emits one more inline copy here that only returns 1, owner unknown
 // 0x00002eb0
@@ -1643,40 +1677,6 @@ inline WORD CLocalPlayer::GetAimedActor()
     if (!((CNetGame*)g_pNetGame)->GetActorPool())
         return 0xffff;
     return ((CNetGame*)g_pNetGame)->GetActorPool()->Find(target);
-}
-
-// 0x00004af0
-CLocalPlayer::CLocalPlayer()
-{
-    m_state.classSelectionTick = GetTickCount();
-    m_state.headUpdateTick = GetTickCount();
-    m_state.headTaskTick = GetTickCount();
-    m_state.rcMode = 0;
-    m_state.surfingMode = 0;
-    m_state.surfingTick = GetTickCount();
-    m_state.rawSurfState2fa = 0;
-    m_state.ped = g_pGame->GetPlayerPed();
-    m_state.active = 0;
-    m_state.wasted = 0;
-    m_state.unknown131 = 0;
-    m_state.zoneDisplayTick = 0;
-    m_state.lastSendTick = GetTickCount();
-    m_state.lastSpectatorSendTick = GetTickCount();
-    m_state.lastChangedDataTick = GetTickCount();
-    m_state.lastAimSendTick = m_state.lastSendTick;
-    m_state.lastStatsSendTick = m_state.lastSendTick;
-    m_state.spectating = 0;
-    m_state.spectateType = 0;
-    m_state.spectateId = 0xffffffff;
-    m_state.rawFlag30a = 0;
-    ResetData();
-    BYTE i;
-    for (i = 0; i < 13; i++)
-    {
-        m_state.lastWeapons[i] = 0;
-        m_state.lastAmmo[i] = 0;
-    }
-    m_state.team = 0xff;
 }
 
 // 0x00004bd0
