@@ -9,6 +9,11 @@
 class CObjectSelection
 {
 public:
+    // 0x0000e410
+    DWORD IsEnabled()
+    {
+        return enabled;
+    }
     DWORD enabled;
     WORD objectId;
     // 0x0006d450
