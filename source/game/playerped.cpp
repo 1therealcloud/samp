@@ -3641,6 +3641,160 @@ DWORD CPed::GetPackedAnimation()
     return task ? PackAnimationTask(task) : PackQueuedAnimation();
 }
 
+#if defined(MATCHING)
+static const DWORD real_4f800000 = 0x4f800000;
+static const char str_aad31e4fbe[] = "PARACHUTE";
+// 0x000ae3d0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void CPed::ApplyPackedAnimation(DWORD packed)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x4c
+        mov eax, dword ptr [ecx + 0x2a4]
+        test eax, eax
+        mov dword ptr [esp + 4], ecx
+        je Lae54f
+        cmp dword ptr [eax], 0x863c40
+        je Lae54f
+        mov ecx, dword ptr [eax + 0x18]
+        test ecx, ecx
+        je Lae54f
+        mov eax, dword ptr [esp + 0x50]
+        mov edx, eax
+        shr eax, 0x10
+        push ebx
+        push ebp
+        mov ecx, eax
+        and ecx, 0xff
+        push esi
+        xor ebp, ebp
+        test ecx, ecx
+        mov dword ptr [esp + 0x5c], ecx
+        fild dword ptr [esp + 0x5c]
+        push edi
+        jge Lae425
+        fadd dword ptr [real_4f800000]
+    Lae425:
+        shr eax, 8
+        fstp dword ptr [esp + 0x18]
+        mov bl, al
+        shr eax, 1
+        mov cl, al
+        and cl, 1
+        shr eax, 1
+        mov byte ptr [esp + 0x13], cl
+        mov cl, al
+        and cl, 1
+        shr eax, 1
+        mov byte ptr [esp + 0x12], cl
+        mov cl, al
+        shr eax, 1
+        and cl, 1
+        and al, 3
+        and bl, 1
+        cmp al, 2
+        mov byte ptr [esp + 0x60], cl
+        jne Lae461
+        mov ebp, 1
+        jmp Lae470
+    Lae461:
+        cmp al, 1
+        jne Lae46a
+        or ebp, 0xffffffff
+        jmp Lae470
+    Lae46a:
+        test al, al
+        jne Lae470
+        xor ebp, ebp
+    Lae470:
+        push edx
+        call GameGetAnimationName
+        mov esi, eax
+        xor edx, edx
+        xor eax, eax
+        mov dword ptr [esp + 0x20], edx
+        mov dword ptr [esp + 0x40], eax
+        mov dword ptr [esp + 0x24], edx
+        mov dword ptr [esp + 0x44], eax
+        mov dword ptr [esp + 0x28], edx
+        mov dword ptr [esp + 0x48], eax
+        mov dword ptr [esp + 0x2c], edx
+        mov dword ptr [esp + 0x4c], eax
+        mov dword ptr [esp + 0x30], edx
+        mov dword ptr [esp + 0x50], eax
+        mov dword ptr [esp + 0x34], edx
+        mov dword ptr [esp + 0x54], eax
+        add esp, 4
+        test esi, esi
+        mov dword ptr [esp + 0x34], edx
+        mov dword ptr [esp + 0x54], eax
+        mov dword ptr [esp + 0x38], edx
+        mov dword ptr [esp + 0x58], eax
+        je Lae529
+        push 0x3a
+        push esi
+        call strchr
+        mov edi, eax
+        add esp, 8
+        test edi, edi
+        je Lae529
+        mov ecx, edi
+        sub ecx, esi
+        push ecx
+        lea edx, [esp + 0x20]
+        push esi
+        push edx
+        call strncpy
+        lea eax, [edi + 1]
+        lea edx, [esp + 0x48]
+        add esp, 0xc
+        sub edx, eax
+    Lae4f0:
+        mov cl, byte ptr [eax]
+        mov byte ptr [edx + eax], cl
+        inc eax
+        test cl, cl
+        jne Lae4f0
+        movzx eax, byte ptr [esp + 0x60]
+        movzx ecx, byte ptr [esp + 0x12]
+        movzx edx, byte ptr [esp + 0x13]
+        push ebp
+        push eax
+        push ecx
+        mov ecx, dword ptr [esp + 0x24]
+        push edx
+        movzx eax, bl
+        push eax
+        push ecx
+        mov ecx, dword ptr [esp + 0x2c]
+        lea edx, [esp + 0x34]
+        push edx
+        lea eax, [esp + 0x58]
+        push eax
+        call CPed::ApplyAnimation
+    Lae529:
+        mov edi, offset str_aad31e4fbe
+        lea esi, [esp + 0x1c]
+        mov ecx, 0xa
+        xor edx, edx
+        repe cmpsb
+        pop edi
+        pop esi
+        pop ebp
+        pop ebx
+        jne Lae54f
+        mov ecx, dword ptr [esp + 4]
+        lea eax, [esp + 0x2c]
+        push eax
+        call CPed::ProcessParachuteEvent
+    Lae54f:
+        add esp, 0x4c
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x000ae3d0
 void CPed::ApplyPackedAnimation(DWORD packed)
 {
@@ -3683,6 +3837,7 @@ void CPed::ApplyPackedAnimation(DWORD packed)
     if (!strcmp(library, "PARACHUTE"))
         ProcessParachuteEvent(name);
 }
+#endif
 
 // 0x000ae560
 int CPed::GetBoneId(int bone)
@@ -3867,6 +4022,112 @@ BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weapo
     return TRUE;
 }
 
+#if defined(MATCHING)
+static const DWORD real_3e4ccccd = 0x3e4ccccd;
+static const DWORD real_42480000 = 0x42480000;
+// 0x000af490
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) void* CPed::GetAimHit(CVector* position)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x9c
+        push edi
+        mov edi, ecx
+        mov eax, dword ptr [edi + 0x2a4]
+        test eax, eax
+        mov dword ptr [esp + 4], 0
+        je Laf4c6
+        mov al, byte ptr [edi + 0x2b0]
+        test al, al
+        jne Laf4bc
+        call AimStuff::GetCameraMode
+        jmp Laf4c2
+    Laf4bc:
+        push eax
+        call AimStuff::GetPlayerCameraMode
+    Laf4c2:
+        cmp al, 4
+        je Laf4d2
+    Laf4c6:
+        xor eax, eax
+        pop edi
+        add esp, 0x9c
+        ret 4
+    Laf4d2:
+        push esi
+        lea eax, [esp + 0x64]
+        push eax
+        mov ecx, edi
+        call CEntity::GetMatrix
+        call AimStuff::GetInternalAim
+        lea ecx, [esp + 0xc]
+        push ecx
+        push 8
+        mov ecx, edi
+        mov esi, eax
+        call CPed::GetBonePosition
+        fld dword ptr [esi]
+        fmul dword ptr [real_3e4ccccd]
+        push 1
+        push 0
+        push 1
+        fadd dword ptr [esp + 0x18]
+        push 0
+        push 1
+        fstp dword ptr [esp + 0x38]
+        push 1
+        fld dword ptr [esi + 4]
+        push 1
+        fmul dword ptr [real_3e4ccccd]
+        push 1
+        lea edx, [esp + 0x28]
+        push edx
+        fadd dword ptr [esp + 0x34]
+        lea eax, [esp + 0x54]
+        push eax
+        fstp dword ptr [esp + 0x50]
+        lea ecx, [esp + 0x40]
+        fld dword ptr [esi + 8]
+        push ecx
+        fmul dword ptr [real_3e4ccccd]
+        lea edx, [esp + 0x50]
+        push edx
+        fadd dword ptr [esp + 0x44]
+        fstp dword ptr [esp + 0x5c]
+        fld dword ptr [esi]
+        fmul dword ptr [real_42480000]
+        fadd dword ptr [esp + 0x3c]
+        fstp dword ptr [esp + 0x48]
+        fld dword ptr [esi + 4]
+        fmul dword ptr [real_42480000]
+        fadd dword ptr [esp + 0x40]
+        fstp dword ptr [esp + 0x4c]
+        fld dword ptr [esi + 8]
+        fmul dword ptr [real_42480000]
+        fadd dword ptr [esp + 0x44]
+        fstp dword ptr [esp + 0x50]
+        call GameProcessLineOfSightRaw
+        mov eax, dword ptr [esp + 0x38]
+        add esp, 0x30
+        test eax, eax
+        pop esi
+        je Laf5a8
+        mov ecx, dword ptr [esp + 0xa4]
+        fld dword ptr [esp + 0x2c]
+        mov edx, dword ptr [esp + 0x30]
+        fstp dword ptr [ecx]
+        mov dword ptr [ecx + 4], edx
+        mov edx, dword ptr [esp + 0x34]
+        mov dword ptr [ecx + 8], edx
+    Laf5a8:
+        pop edi
+        add esp, 0x9c
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x000af490
 void* CPed::GetAimHit(CVector* position)
 {
@@ -3899,6 +4160,7 @@ void* CPed::GetAimHit(CVector* position)
     }
     return entity;
 }
+#endif
 
 // 0x000af870
 void CPed::GetCameraAimRay(CVector* origin, CVector* target)

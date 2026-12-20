@@ -1667,6 +1667,230 @@ void CLocalPlayer::ProcessSpectating()
     }
 }
 
+#if defined(MATCHING)
+static const DWORD real_428c0000 = 0x428c0000;
+// 0x00004300
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) bool CLocalPlayer::GetCameraTarget(WORD* targets)
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x50
+        push esi
+        push edi
+        call AimStuff::GetInternalAim
+        mov esi, eax
+        mov dword ptr [esp + 8], 0
+        fld dword ptr [esi]
+        fadd dword ptr [esi + 0xc]
+        mov edi, dword ptr [esp + 0x5c]
+        push 0
+        push 0
+        fstp dword ptr [esp + 0x20]
+        push 0
+        fld dword ptr [esi + 4]
+        push 0
+        fadd dword ptr [esi + 0x10]
+        push 0
+        push 0
+        push 0
+        fstp dword ptr [esp + 0x38]
+        push 1
+        fld dword ptr [esi + 8]
+        lea eax, [esp + 0x28]
+        fadd dword ptr [esi + 0x14]
+        push eax
+        lea ecx, [esp + 0x48]
+        push ecx
+        fstp dword ptr [esp + 0x48]
+        lea edx, [esp + 0x34]
+        fld dword ptr [esi]
+        push edx
+        fmul dword ptr [real_428c0000]
+        lea eax, [esp + 0x44]
+        push eax
+        fadd dword ptr [esp + 0x48]
+        fstp dword ptr [esp + 0x3c]
+        fld dword ptr [esi + 4]
+        fmul dword ptr [real_428c0000]
+        fadd dword ptr [esp + 0x4c]
+        fstp dword ptr [esp + 0x40]
+        fld dword ptr [esi + 8]
+        mov word ptr [edi], 0xffff
+        fmul dword ptr [real_428c0000]
+        mov word ptr [edi + 2], 0xffff
+        mov word ptr [edi + 4], 0xffff
+        mov word ptr [edi + 6], 0xffff
+        fadd dword ptr [esp + 0x50]
+        fstp dword ptr [esp + 0x44]
+        fld dword ptr [esi]
+        fmul dword ptr [real_428c0000]
+        fadd dword ptr [esi + 0xc]
+        fstp dword ptr [esp + 0x3c]
+        fld dword ptr [esi + 4]
+        fmul dword ptr [real_428c0000]
+        fadd dword ptr [esi + 0x10]
+        fstp dword ptr [esp + 0x40]
+        fld dword ptr [esi + 8]
+        fmul dword ptr [real_428c0000]
+        fadd dword ptr [esi + 0x14]
+        fstp dword ptr [esp + 0x44]
+        call GameProcessLineOfSightRaw
+        mov eax, dword ptr [esp + 0x38]
+        add esp, 0x30
+        test eax, eax
+        je L43f9
+        mov ecx, dword ptr [esp + 0x24]
+        mov edx, dword ptr [esp + 0x28]
+        mov eax, dword ptr [esp + 0x2c]
+        mov dword ptr [esp + 0xc], ecx
+        mov dword ptr [esp + 0x10], edx
+        mov dword ptr [esp + 0x14], eax
+    L43f9:
+        mov ecx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [ecx + 0x3de]
+        mov ecx, dword ptr [edx + 0x14]
+        lea eax, [esp + 0xc]
+        push eax
+        lea edx, [esp + 0x1c]
+        push edx
+        push 0x42200000
+        call CObjectPool::FindInRay
+        cmp ax, 0xffff
+        je L4425
+        mov word ptr [edi], ax
+    L4425:
+        fld dword ptr [esi]
+        push 0
+        fmul dword ptr [real_428c0000]
+        push 0
+        push 0
+        push 0
+        fadd dword ptr [esi + 0xc]
+        push 1
+        push 0
+        fstp dword ptr [esp + 0x24]
+        push 0
+        fld dword ptr [esi + 4]
+        push 1
+        fmul dword ptr [real_428c0000]
+        lea eax, [esp + 0x28]
+        push eax
+        lea ecx, [esp + 0x48]
+        fadd dword ptr [esi + 0x10]
+        push ecx
+        lea edx, [esp + 0x34]
+        fstp dword ptr [esp + 0x38]
+        push edx
+        fld dword ptr [esi + 8]
+        lea eax, [esp + 0x44]
+        fmul dword ptr [real_428c0000]
+        push eax
+        fadd dword ptr [esi + 0x14]
+        fstp dword ptr [esp + 0x44]
+        call GameProcessLineOfSightRaw
+        mov eax, dword ptr [esp + 0x38]
+        add esp, 0x30
+        test eax, eax
+        je L44a0
+        mov ecx, dword ptr [esp + 0x24]
+        mov edx, dword ptr [esp + 0x28]
+        mov eax, dword ptr [esp + 0x2c]
+        mov dword ptr [esp + 0xc], ecx
+        mov dword ptr [esp + 0x10], edx
+        mov dword ptr [esp + 0x14], eax
+    L44a0:
+        mov ecx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [ecx + 0x3de]
+        mov ecx, dword ptr [edx + 0xc]
+        push 0x3f800000
+        lea eax, [esp + 0x10]
+        push eax
+        lea edx, [esp + 0x20]
+        push edx
+        push 0x42200000
+        call CVehiclePool::FindInRay
+        cmp ax, 0xffff
+        je L44d2
+        mov word ptr [edi + 2], ax
+    L44d2:
+        fld dword ptr [esi]
+        push 0
+        fmul dword ptr [real_428c0000]
+        push 0
+        push 0
+        push 0
+        fadd dword ptr [esi + 0xc]
+        push 1
+        push 0
+        fstp dword ptr [esp + 0x24]
+        push 1
+        fld dword ptr [esi + 4]
+        push 1
+        fmul dword ptr [real_428c0000]
+        lea eax, [esp + 0x28]
+        push eax
+        lea ecx, [esp + 0x48]
+        fadd dword ptr [esi + 0x10]
+        push ecx
+        lea edx, [esp + 0x34]
+        fstp dword ptr [esp + 0x38]
+        push edx
+        fld dword ptr [esi + 8]
+        lea eax, [esp + 0x44]
+        fmul dword ptr [real_428c0000]
+        push eax
+        fadd dword ptr [esi + 0x14]
+        fstp dword ptr [esp + 0x44]
+        call GameProcessLineOfSightRaw
+        mov eax, dword ptr [esp + 0x38]
+        add esp, 0x30
+        test eax, eax
+        je L454d
+        mov ecx, dword ptr [esp + 0x24]
+        mov edx, dword ptr [esp + 0x28]
+        mov eax, dword ptr [esp + 0x2c]
+        mov dword ptr [esp + 0xc], ecx
+        mov dword ptr [esp + 0x10], edx
+        mov dword ptr [esp + 0x14], eax
+    L454d:
+        mov ecx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [ecx + 0x3de]
+        mov ecx, dword ptr [edx + 8]
+        push 0x3f400000
+        lea eax, [esp + 0x10]
+        push eax
+        lea edx, [esp + 0x20]
+        push edx
+        push 0x41a00000
+        call CPlayerPool::FindInRay
+        cmp ax, 0xffff
+        je L457f
+        mov word ptr [edi + 4], ax
+    L457f:
+        mov eax, dword ptr [g_pNetGame]
+        mov ecx, dword ptr [eax + 0x3de]
+        mov ecx, dword ptr [ecx + 4]
+        push 0x3f400000
+        lea edx, [esp + 0x10]
+        push edx
+        lea eax, [esp + 0x20]
+        push eax
+        push 0x41a00000
+        call CActorPool::FindInRay
+        cmp ax, 0xffff
+        je L45b0
+        mov word ptr [edi + 6], ax
+    L45b0:
+        pop edi
+        mov al, 1
+        pop esi
+        add esp, 0x50
+        ret 4
+    }
+    // clang-format on
+}
+#else
 // 0x00004300
 bool CLocalPlayer::GetCameraTarget(WORD* targets)
 {
@@ -1716,6 +1940,7 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
         targets[3] = id;
     return true;
 }
+#endif
 
 // 0x000045c0
 void CLocalPlayer::UpdateCameraTarget()
@@ -1811,6 +2036,699 @@ void CLocalPlayer::DrawCameraTargetLabels()
     g_deviceLabel->End();
 }
 
+#if defined(MATCHING)
+static const DWORD real_00000000 = 0x00000000;
+// 0x000072d0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BOOL CLocalPlayer::Process()
+{
+    // clang-format off
+    __asm {
+        sub esp, 0x10
+        push ebx
+        push ebp
+        push esi
+        mov esi, ecx
+        mov eax, dword ptr [esi + 0xf4]
+        xor ebp, ebp
+        cmp eax, ebp
+        je L77c0
+        cmp dword ptr [esi], ebp
+        je L77b8
+        mov ecx, dword ptr [g_deviceSpawnScreen]
+        push ebp
+        call CSpawnScreen::SetText
+        cmp dword ptr [esi + 0xf8], ebp
+        jne L730f
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0x36
+        je L731e
+    L730f:
+        mov ecx, dword ptr [esi]
+        call CPed::IsDead
+        test eax, eax
+        je L744d
+    L731e:
+        cmp dword ptr [esi + 0x12c], ebp
+        mov eax, dword ptr [esi + 0x2fe]
+        je L7339
+        cmp eax, ebp
+        jne L733d
+        mov ecx, esi
+        call CLocalPlayer::Spawn
+        jmp L7349
+    L7339:
+        cmp eax, ebp
+        je L7349
+    L733d:
+        mov dword ptr [esi + 0xf4], ebp
+        mov dword ptr [esi + 0x181], ebp
+    L7349:
+        mov ecx, dword ptr [esi]
+        mov dword ptr [esi + 0x12c], ebp
+        mov byte ptr [esi + 0x313], 0
+        mov dword ptr [esi + 0x314], 0xffffffff
+        mov dword ptr [esi + 0x318], ebp
+        call CPed::DoesDancing
+        test eax, eax
+        je L7378
+        mov ecx, dword ptr [esi]
+        call CPed::StopDancing
+    L7378:
+        mov ecx, dword ptr [esi]
+        call CPed::UsingCellphone
+        test eax, eax
+        je L738b
+        mov ecx, dword ptr [esi]
+        push ebp
+        call CPed::EnableCellphone
+    L738b:
+        mov ecx, dword ptr [esi]
+        call CPed::DoesUrinating
+        test eax, eax
+        je L739d
+        mov ecx, dword ptr [esi]
+        call CPed::StopUrinating
+    L739d:
+        mov ecx, dword ptr [esi]
+        call CPed::GetStuff
+        test eax, eax
+        je L73af
+        mov ecx, dword ptr [esi]
+        call CPed::DropStuff
+    L73af:
+        mov ecx, dword ptr [esi]
+        push ebp
+        call CPed::SetDrunkLevel
+        mov ecx, dword ptr [esi]
+        push 1
+        call CPed::SetControllable
+        cmp dword ptr [esi + 0x1d4], ebp
+        je L73d5
+        mov ecx, dword ptr [esi]
+        mov dword ptr [esi + 0x1d4], ebp
+        mov eax, dword ptr [ecx]
+        call dword ptr [eax + 4]
+    L73d5:
+        mov ecx, dword ptr [esi]
+        call CPed::IsInVehicle
+        test eax, eax
+        je L7417
+        mov ecx, dword ptr [esi]
+        call CPed::IsPassenger
+        test eax, eax
+        jne L7417
+        mov ecx, esi
+        call CLocalPlayer::SendIncarData
+        mov ecx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [ecx + 0x3de]
+        mov ecx, dword ptr [esi]
+        mov ebx, dword ptr [edx + 0xc]
+        call CPed::GetVehicle
+        push eax
+        mov ecx, ebx
+        call CVehiclePool::Find
+        mov word ptr [esi + 0xfe], ax
+    L7417:
+        mov ecx, dword ptr [esi]
+        call CPed::CallBackend730AndVehicle490
+        mov ecx, esi
+        call CLocalPlayer::WastedNotification
+        mov dword ptr [esi + 0xf4], ebp
+        mov dword ptr [esi + 0xf8], 1
+        mov ecx, dword ptr [g_pGame]
+        push ebp
+        call CGame::EnableZoneDisplaying
+        pop esi
+        pop ebp
+        mov eax, 1
+        pop ebx
+        add esp, 0x10
+        ret
+    L744d:
+        lea eax, [esp + 0x18]
+        push eax
+        lea ecx, [esp + 0x18]
+        push ecx
+        mov ecx, dword ptr [esi]
+        call CPed::GetKeys
+        mov ecx, esi
+        mov dword ptr [esp + 0xc], eax
+        call CLocalPlayer::DrawCameraTargetLabels
+        mov ecx, dword ptr [esi]
+        call CPed::DoesDancing
+        test eax, eax
+        je L7499
+        mov ecx, dword ptr [g_pGame]
+        push ebp
+        call CGame::EnableHUD
+        mov ecx, dword ptr [esi]
+        call CPed::ProcessDancing
+        call KeyStuff::GetInternalKeys
+        cmp word ptr [eax + 0x1e], bp
+        je L7499
+        mov ecx, dword ptr [esi]
+        call CPed::StopDancing
+    L7499:
+        mov ecx, dword ptr [esi]
+        call CPed::HasDanceState
+        test eax, eax
+        je L74ab
+        mov ecx, dword ptr [esi]
+        call CPed::ProcessDancePoseWeapon
+    L74ab:
+        mov ecx, dword ptr [esi]
+        call CPed::HasDanceStyle
+        test eax, eax
+        je L74bd
+        mov ecx, dword ptr [esi]
+        call CPed::ProcessSecondaryPoseWeapon
+    L74bd:
+        mov ecx, dword ptr [esi]
+        call CPed::DoesHandsUp
+        test eax, eax
+        je L74dc
+        call KeyStuff::GetInternalKeys
+        cmp word ptr [eax + 0x1e], bp
+        je L74dc
+        mov ecx, dword ptr [esi]
+        push 1
+        call CPed::SetControllable
+    L74dc:
+        mov ecx, dword ptr [esi]
+        call CPed::DoesUrinating
+        test eax, eax
+        je L74f2
+        call KeyStuff::GetInternalKeys
+        cmp word ptr [eax + 0x1e], bp
+        jne L7508
+    L74f2:
+        mov ecx, dword ptr [esi]
+        call CPed::DoesUrinating
+        test eax, eax
+        je L750f
+        mov ecx, dword ptr [esi]
+        call CPed::IsInVehicle
+        test eax, eax
+        je L750f
+    L7508:
+        mov ecx, dword ptr [esi]
+        call CPed::StopUrinating
+    L750f:
+        mov ecx, dword ptr [esi]
+        call CPed::GetStuff
+        test eax, eax
+        je L7540
+        call KeyStuff::GetInternalKeys
+        cmp word ptr [eax + 0x1e], bp
+        jne L7539
+        mov ecx, dword ptr [esi]
+        call CPed::IsInVehicle
+        test eax, eax
+        jne L7539
+        mov ecx, dword ptr [esi]
+        call CPed::ApplyStuff
+        jmp L7540
+    L7539:
+        mov ecx, dword ptr [esi]
+        call CPed::DropStuff
+    L7540:
+        mov ecx, dword ptr [esi]
+        call CPed::ProcessDrunk
+        mov ecx, dword ptr [esi]
+        call CPed::IsInVehicle
+        test eax, eax
+        je L7564
+        mov ecx, dword ptr [esi]
+        call CPed::DoesDancing
+        test eax, eax
+        je L7564
+        mov ecx, dword ptr [esi]
+        call CPed::StopDancing
+    L7564:
+        mov ecx, dword ptr [esi]
+        call CPed::ResetLocalControlWord
+        mov ecx, dword ptr [esi]
+        call CPed::GetPackedAnimation
+        cmp eax, ebp
+        jne L758e
+        cmp dword ptr [esi + 0x100], ebp
+        je L759a
+        cmp dword ptr [esi + 0x104], ebp
+        je L759a
+        mov dword ptr [esi + 0x100], ebp
+        jmp L759a
+    L758e:
+        mov dword ptr [esi + 0x100], eax
+        mov dword ptr [esi + 0x104], ebp
+    L759a:
+        push edi
+        mov edi, dword ptr [GetTickCount]
+        call edi
+        mov ebx, eax
+        mov eax, dword ptr [g_localTrainCameraTick]
+        cmp eax, -1
+        je L75dd
+        mov edx, ebx
+        sub edx, eax
+        cmp edx, 0x1388
+        jbe L75dd
+        mov ecx, dword ptr [esi]
+        call CPed::IsInVehicle
+        test eax, eax
+        jne L75dd
+        mov eax, dword ptr [g_pGame]
+        mov ecx, dword ptr [eax + 4]
+        call CCamera::Restore
+        mov dword ptr [g_localTrainCameraTick], 0xffffffff
+    L75dd:
+        cmp ebx, dword ptr [esi + 0x30e]
+        jl L7602
+        mov ecx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [ecx + 0x3d5]
+        mov ecx, dword ptr [g_pGame]
+        xor eax, eax
+        mov al, byte ptr [edx + 0x21]
+        push eax
+        call CGame::EnableZoneDisplaying
+    L7602:
+        mov ecx, dword ptr [g_pGame]
+        call CGame::ProcessCheckpoints
+        mov edx, dword ptr [esi + 0x13f]
+        mov ecx, ebx
+        sub ecx, edx
+        cmp ecx, 0x3e8
+        jbe L762c
+        mov ecx, esi
+        call CLocalPlayer::SendStats
+        mov dword ptr [esi + 0x13f], ebx
+    L762c:
+        mov ecx, esi
+        call CLocalPlayer::UpdateWeapons
+        mov ecx, dword ptr [g_pGame]
+        call CGame::GetCurrentInterior
+        cmp al, byte ptr [esi + 0x1d3]
+        mov byte ptr [esp + 0x14], al
+        je L7656
+        mov edx, dword ptr [esp + 0x14]
+        push edx
+        mov ecx, esi
+        call CLocalPlayer::SendInteriorChange
+    L7656:
+        mov ecx, esi
+        call CLocalPlayer::UpdateCameraTarget
+        cmp dword ptr [esi + 0x12c], ebp
+        je L7677
+        mov ecx, esi
+        call CLocalPlayer::ProcessSpectating
+        mov dword ptr [esi + 0x1cf], ebp
+        jmp L77b7
+    L7677:
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0x32
+        jne L7832
+        mov ecx, dword ptr [esi]
+        call CPed::IsPassenger
+        test eax, eax
+        jne L7832
+        mov ecx, dword ptr [esi]
+        call CPed::RemoveWeaponWhenEnteringVehicle
+        mov ecx, esi
+        call CLocalPlayer::ProcessHead
+        mov ecx, esi
+        call CLocalPlayer::ProcessVehicleWorldBoundaries
+        mov edx, dword ptr [esi + 0x13b]
+        mov eax, ebx
+        sub eax, edx
+        cmp eax, 0x3e8
+        jbe L76c8
+        mov ecx, esi
+        mov dword ptr [esi + 0x13b], ebx
+        call CLocalPlayer::SendAimData
+    L76c8:
+        mov ecx, dword ptr [g_pNetGame]
+        mov edx, dword ptr [ecx + 0x3de]
+        mov ebp, dword ptr [edx + 0xc]
+        test ebp, ebp
+        je L76f1
+        mov ecx, dword ptr [esi]
+        call CPed::GetVehicle
+        push eax
+        mov ecx, ebp
+        call CVehiclePool::Find
+        mov word ptr [esi + 0xfc], ax
+    L76f1:
+        xor edi, edi
+        mov di, word ptr [esi + 0xfc]
+        mov ecx, ebp
+        push edi
+        call CVehiclePool::Get
+        push edi
+        mov ecx, esi
+        mov ebp, eax
+        call CLocalPlayer::ProcessVehicleDamage
+        test ebp, ebp
+        je L7736
+        mov eax, dword ptr [esi + 0x1d4]
+        test eax, eax
+        jne L7740
+        mov ecx, ebp
+        call CVehicle::IsRC
+        test eax, eax
+        je L7736
+        mov ecx, dword ptr [esi]
+        mov eax, dword ptr [ecx]
+        call dword ptr [eax + 8]
+        mov dword ptr [esi + 0x1d4], 1
+    L7736:
+        mov eax, dword ptr [esi + 0x1d4]
+        test eax, eax
+        je L7787
+    L7740:
+        test ebp, ebp
+        jne L7753
+        mov ecx, dword ptr [esi]
+        push ebp
+        call CPed::SetHealth
+        mov ecx, dword ptr [esi]
+        call CPed::Kill
+    L7753:
+        mov eax, dword ptr [esi + 0x1d4]
+        test eax, eax
+        je L7787
+        test ebp, ebp
+        je L7787
+        mov ecx, ebp
+        call CVehicle::GetHealth
+        fld dword ptr [real_00000000]
+        fucompp
+        fnstsw ax
+        test ah, 0x44
+        jp L7787
+        mov ecx, dword ptr [esi]
+        push 0
+        call CPed::SetHealth
+        mov ecx, dword ptr [esi]
+        call CPed::Kill
+    L7787:
+        mov ecx, esi
+        call CLocalPlayer::GetInCarSendRate
+        sub ebx, dword ptr [esi + 0x133]
+        cmp ebx, eax
+        jbe L77ab
+        call dword ptr [GetTickCount]
+        mov ecx, esi
+        mov dword ptr [esi + 0x133], eax
+        call CLocalPlayer::SendIncarData
+    L77ab:
+        mov dword ptr [esi + 0x1cf], 0
+    L77b5:
+        xor ebp, ebp
+    L77b7:
+        pop edi
+    L77b8:
+        cmp dword ptr [esi + 0xf4], ebp
+        jne L77de
+    L77c0:
+        mov ecx, dword ptr [esi]
+        cmp ecx, ebp
+        je L77de
+        call CPed::GetDrunkLevel
+        test eax, eax
+        jle L77de
+        mov ecx, dword ptr [esi]
+        push ebp
+        call CPed::SetDrunkLevel
+        mov ecx, dword ptr [esi]
+        call CPed::ProcessDrunk
+    L77de:
+        cmp dword ptr [esi + 0x12c], ebp
+        je L79fb
+        cmp dword ptr [esi + 0xf4], ebp
+        jne L79fb
+        cmp dword ptr [esi + 0x30a], 1
+        jne L781f
+        mov dword ptr [esi + 0x30a], ebp
+        mov eax, dword ptr [g_renderSecondDialog]
+        cmp eax, ebp
+        je L7812
+        mov byte ptr [eax + 0x13], 0
+    L7812:
+        mov ecx, dword ptr [g_pGame]
+        push ebp
+        push ebp
+        call CGame::SetCursorMode
+    L781f:
+        mov ecx, esi
+        call CLocalPlayer::ProcessSpectating
+        pop esi
+        pop ebp
+        mov eax, 1
+        pop ebx
+        add esp, 0x10
+        ret
+    L7832:
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 1
+        je L791a
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0xc
+        je L791a
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0x32
+        jne L77b7
+        mov ecx, dword ptr [esi]
+        call CPed::IsPassenger
+        test eax, eax
+        je L77b7
+        mov ecx, esi
+        call CLocalPlayer::ProcessHead
+        cmp dword ptr [esi + 0x1d4], ebp
+        je L788a
+        mov ecx, dword ptr [esi]
+        mov dword ptr [esi + 0x1d4], ebp
+        mov edx, dword ptr [ecx]
+        call dword ptr [edx + 4]
+    L788a:
+        call KeyStuff::GetInternalKeys
+        mov ecx, dword ptr [esi]
+        mov ebp, eax
+        call CPed::GetCurrentWeapon
+        mov eax, dword ptr [esi + 0x1cf]
+        test eax, eax
+        jne L78c0
+        cmp word ptr [ebp + 0x24], 0
+        je L78f1
+        mov ecx, dword ptr [esi]
+        call CPed::EnablePassengerDrivebyMode
+        test eax, eax
+        je L78f1
+        mov dword ptr [esi + 0x1cf], 1
+        jmp L78f1
+    L78c0:
+        mov ecx, dword ptr [esi]
+        call CPed::GetCurrentWeapon
+        test al, al
+        je L78d6
+        mov ecx, dword ptr [esi]
+        call CPed::CurrentWeaponHasAmmo
+        test eax, eax
+        jne L78f1
+    L78d6:
+        mov eax, dword ptr [esi + 0x1cf]
+        test eax, eax
+        je L78f1
+        mov ecx, dword ptr [esi]
+        call CPed::StopTaskType1022
+        mov dword ptr [esi + 0x1cf], 0
+    L78f1:
+        mov ecx, esi
+        call CLocalPlayer::GetInCarSendRate
+        sub ebx, dword ptr [esi + 0x133]
+        cmp ebx, eax
+        jbe L77b5
+        call edi
+        mov ecx, esi
+        mov dword ptr [esi + 0x133], eax
+        call CLocalPlayer::SendPassengerData
+        jmp L77b5
+    L791a:
+        mov ecx, esi
+        call CLocalPlayer::ProcessSurfing
+        mov ecx, esi
+        call CLocalPlayer::ProcessHead
+        cmp dword ptr [esi + 0x1d4], ebp
+        je L793d
+        mov ecx, dword ptr [esi]
+        mov dword ptr [esi + 0x1d4], ebp
+        mov eax, dword ptr [ecx]
+        call dword ptr [eax + 4]
+    L793d:
+        mov ecx, esi
+        call CLocalPlayer::ProcessPassengerEntry
+        mov ecx, esi
+        call CLocalPlayer::ProcessWorldBoundaries
+        mov ax, word ptr [esi + 0xfc]
+        cmp ax, 0xffff
+        je L7968
+        mov word ptr [esi + 0xfe], ax
+        mov word ptr [esi + 0xfc], 0xffff
+    L7968:
+        mov ecx, dword ptr [esp + 0x18]
+        mov edx, dword ptr [esp + 0x1c]
+        mov eax, dword ptr [esp + 0x10]
+        push ecx
+        push edx
+        push eax
+        mov ecx, esi
+        call CLocalPlayer::NeedsToSendOnfootData
+        test eax, eax
+        jne L7995
+        call CLocalPlayer::GetOnFootSendRate
+        mov edx, dword ptr [esi + 0x133]
+        mov ecx, ebx
+        sub ecx, edx
+        cmp ecx, eax
+        jbe L79a4
+    L7995:
+        call edi
+        mov ecx, esi
+        mov dword ptr [esi + 0x133], eax
+        call CLocalPlayer::SendOnfootData
+    L79a4:
+        test byte ptr [esp + 0x10], 0x84
+        jne L79bd
+        mov ecx, dword ptr [esi + 0x13b]
+        mov edx, ebx
+        sub edx, ecx
+        cmp edx, 0x3e8
+        jmp L79e1
+    L79bd:
+        cmp dword ptr [g_netStatsShotCompMode], 2
+        mov edx, dword ptr [esi + 0x13b]
+        jne L79da
+        mov ecx, dword ptr [g_localAimSendRate]
+        mov eax, ebx
+        sub eax, edx
+        cmp eax, ecx
+        jmp L79e1
+    L79da:
+        mov ecx, ebx
+        sub ecx, edx
+        cmp ecx, 0x64
+    L79e1:
+        jbe L79f0
+        mov ecx, esi
+        mov dword ptr [esi + 0x13b], ebx
+        call CLocalPlayer::SendAimData
+    L79f0:
+        mov dword ptr [esi + 0x1cf], ebp
+        jmp L77b7
+    L79fb:
+        cmp dword ptr [esi + 0x2fe], ebp
+        jne L7a2e
+        push 0x73
+        call dword ptr [GetAsyncKeyState]
+        test ax, ax
+        je L7a2e
+        mov dword ptr [esi + 0x2fe], 1
+        mov edx, dword ptr [g_pChat]
+        push offset g_localClassSelectionMessage
+        push edx
+        call CChat::AddInfoMessage
+        add esp, 8
+    L7a2e:
+        cmp dword ptr [esi + 0xf8], ebp
+        je L7ae1
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0x37
+        je L7ae1
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0x36
+        je L7ae1
+        mov ecx, dword ptr [esi]
+        call CPed::HasAccessory
+        test eax, eax
+        je L7a6a
+        mov ecx, dword ptr [esi]
+        call CPed::DeleteAllAccessories
+    L7a6a:
+        mov ecx, dword ptr [esi]
+        call CPed::HasDanceState
+        test eax, eax
+        je L7a7d
+        mov ecx, dword ptr [esi]
+        push ebp
+        call CPed::SetDancePoseState
+    L7a7d:
+        cmp dword ptr [esi + 0x143], ebp
+        je L7ac2
+        cmp dword ptr [esi + 0x2fe], ebp
+        jne L7ac2
+        mov eax, dword ptr [g_pNetGame]
+        cmp dword ptr [eax + 0x3cd], 5
+        jne L7ac2
+        mov ecx, dword ptr [esi]
+        call CPed::GetHealth
+        fcomp dword ptr [real_00000000]
+        fnstsw ax
+        test ah, 0x41
+        jne L7b1d
+        mov ecx, esi
+        call CLocalPlayer::Spawn
+        pop esi
+        pop ebp
+        mov eax, 1
+        pop ebx
+        add esp, 0x10
+        ret
+    L7ac2:
+        mov ecx, esi
+        mov dword ptr [esi + 0xf8], ebp
+        call CLocalPlayer::PrepareForClassSelection
+        mov dword ptr [esi + 0x2fe], ebp
+        pop esi
+        pop ebp
+        mov eax, 1
+        pop ebx
+        add esp, 0x10
+        ret
+    L7ae1:
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0x37
+        je L7b1d
+        mov ecx, dword ptr [esi]
+        call CPed::GetState
+        cmp al, 0x36
+        je L7b1d
+        mov ecx, dword ptr [g_pNetGame]
+        cmp dword ptr [ecx + 0x3cd], 5
+        jne L7b1d
+        cmp dword ptr [esi + 0xf4], ebp
+        jne L7b1d
+        cmp dword ptr [esi + 0x12c], ebp
+        jne L7b1d
+        mov ecx, esi
+        call CLocalPlayer::ProcessClassSelection
+    L7b1d:
+        pop esi
+        pop ebp
+        mov eax, 1
+        pop ebx
+        add esp, 0x10
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000072d0
 BOOL CLocalPlayer::Process()
 {
@@ -2074,6 +2992,7 @@ BOOL CLocalPlayer::Process()
         ProcessClassSelection();
     return TRUE;
 }
+#endif
 
 // 0x000135c0
 DWORD CLocalPlayer::IsSpectating()
