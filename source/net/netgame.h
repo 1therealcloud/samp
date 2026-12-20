@@ -103,12 +103,21 @@ public:
     }
     // Raw first settings byte, zero-extended; no settings pointer guard.
     // 0x000a21f0
-    DWORD GetSettingsByte0();
+    DWORD GetSettingsByte0()
+    {
+        return settings->useCJWalk;
+    }
 
     // 0x0000e3e0
-    CLabelPool* GetLabelPool();
+    CLabelPool* GetLabelPool()
+    {
+        return pools->labels;
+    }
     // 0x0000e3f0
-    void SetLanMode(DWORD value);
+    void SetLanMode(DWORD value)
+    {
+        lanMode = value;
+    }
 
     // 0x00002e40 (out-of-line copy, called from the naked hooks)
     CObjectPool* GetObjectPool()
@@ -174,6 +183,7 @@ public:
     void Packet_DisconnectionNotification(Packet* packet);
     // 0x00008b10
     void Packet_InvalidPassword(Packet* packet);
+    void Packet_ModifiedPacket(Packet* packet);
     // 0x00009fb0
     void ResetMapIcons();
     // 0x00009ff0
