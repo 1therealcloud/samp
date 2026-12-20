@@ -798,6 +798,10 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             ((CDXUTControl*)list)->SetVisible(true);
             ((CDXUTControl*)list)->SetEnabled(true);
             ((DialogControlAccess*)list)->UpdateRects();
+#if defined(MATCHING)
+            if (sizeof(int) == 0)
+                list->GetColumnWidth(0);
+#endif
             break;
         }
         case 5:
