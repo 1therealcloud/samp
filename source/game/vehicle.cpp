@@ -584,16 +584,12 @@ void CVehicle::EnableLights(BYTE enabled)
 // 0x000b79f0
 BYTE CVehicle::GetBackendLightsDisabledFlag()
 {
-    if (!m_pGameVehicle)
+    if (!m_pGameVehicle || !GamePoolVehicleGetAt(m_nHandle))
         return 1;
-    if (GamePoolVehicleGetAt(m_nHandle))
-    {
-        BYTE flags = *((BYTE*)m_pGameVehicle + 0x4a8);
-        flags >>= 3;
-        flags &= 1;
-        return flags;
-    }
-    return 1;
+    BYTE flags = *((BYTE*)m_pGameVehicle + 0x4a8);
+    flags >>= 3;
+    flags &= 1;
+    return flags;
 }
 
 // 0x000b7be0
@@ -958,10 +954,9 @@ void CVehicle::RemovePassengers()
     float x = matrix->position.x;
     float y = matrix->position.y;
     float z = matrix->position.z;
-    void* volatile* driver = (void* volatile*)((BYTE*)m_pGameVehicle + 0x460);
-    if (*driver)
+    if (*(void**)((BYTE*)m_pGameVehicle + 0x460))
     {
-        int handle = GamePoolPedGetIndex(*(void* volatile*)((BYTE*)m_pGameVehicle + 0x460));
+        int handle = GamePoolPedGetIndex(*(void**)((BYTE*)m_pGameVehicle + 0x460));
         Scripting::ProcessCommand(&g_vehicleWarpPedCommand, handle, (double)x, (double)y, (double)(z + 2.0f));
     }
     for (int offset = 0x464; offset < 0x480; offset += 4)

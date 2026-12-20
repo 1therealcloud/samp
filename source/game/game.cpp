@@ -1985,65 +1985,73 @@ int __cdecl GameCameraSphereQuery(const void* sphere)
 // 0x000b6110
 BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* end, void* backend, const CVector* centre, float scale, BYTE cameraCheck)
 {
-    if (!backend || !*(void**)((BYTE*)backend + 0x14))
-        return false;
-    float line[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    BYTE* model = (BYTE*)GameGetModelInfo(*(short*)((BYTE*)backend + 0x22));
-    BYTE* collision = *(BYTE**)(model + 0x14);
-    if (!collision)
-        return false;
     struct Sphere
     {
         CVector centre;
         float radius;
     };
+    struct ColSphere
+    {
+        CVector centre;
+        float radius;
+        BYTE surface, piece, lighting, light;
+    };
+    if (!backend || !*(void**)((BYTE*)backend + 0x14))
+        return false;
+    float line[8];
+    float* pLine = line;
+    memset(line, 0, sizeof(line));
+    void* modelInfo = GameGetModelInfo(*(short*)((BYTE*)backend + 0x22));
+    BYTE* collision = 0;
+    // clang-format off
+    __asm
+    {
+        mov eax, modelInfo
+        mov edx, [eax+0x14]
+        mov collision, edx
+    }
+    // clang-format on
+    if (!collision)
+        return false;
+    ColSphere sphere;
+    Sphere cameraSphere;
     if (cameraCheck)
     {
-        Sphere cameraSphere;
-        cameraSphere.centre = *centre;
+        cameraSphere.centre.x = centre->x;
+        cameraSphere.centre.y = centre->y;
+        cameraSphere.centre.z = centre->z;
         cameraSphere.radius = *(float*)(collision + 0x24);
         if (!GameCameraSphereQuery(&cameraSphere))
             return false;
     }
     line[0] = origin->x - centre->x;
+    sphere.centre.x = 0;
+    sphere.centre.y = 0;
+    sphere.centre.z = 0;
+    ColSphere* pSphere = &sphere;
     line[1] = origin->y - centre->y;
     line[2] = origin->z - centre->z;
     line[4] = end->x - centre->x;
     line[5] = end->y - centre->y;
     line[6] = end->z - centre->z;
-    Sphere sphere;
-    sphere.centre.x = 0;
-    sphere.centre.y = 0;
-    sphere.centre.z = 0;
-    // Keep the native unrounded radius comparison/multiplication sequence.
-    const float half = 0.5f, one = 1.0f, enlarge = 1.5f;
-    float radius;
+    float radius = *(float*)(collision + 0x24);
+    if (radius < 0.5f)
+        radius = 0.5f;
+    if (radius < 1.0f)
+        radius *= 1.5f;
+    sphere.radius = radius * scale;
     // clang-format off
-    __asm {
-        mov eax,collision
-        fld dword ptr [eax+0x24]
-        fcom half
-        fnstsw ax
-        test ah,5
-        jp radius_above_half
-        fstp st(0)
-        fld half
-        jmp radius_enlarge
-radius_above_half:
-        fcom one
-        fnstsw ax
-        test ah,5
-        jp radius_scale
-radius_enlarge:
-        fmul enlarge
-radius_scale:
-        fmul scale
-        fstp radius
+    __asm
+    {
+        push pSphere
+        push pLine
+        mov edx, 0x417470
+        call edx
+        pop edx
+        pop edx
+        mov g_gameLineSphereResult, al
     }
     // clang-format on
-    sphere.radius = radius;
-    typedef BYTE(__cdecl * Intersect)(const void*, const void*);
-    g_gameLineSphereResult = ((Intersect)0x417470)(line, &sphere);
     return g_gameLineSphereResult;
 }
 
