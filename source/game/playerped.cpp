@@ -2373,14 +2373,11 @@ void CPed::AddAccessory(int index, const PedAccessoryState* info)
         DeleteAccessory(index);
     CMatrix matrix;
     GetMatrix(&matrix);
-    PedAccessoryState* stored = &m_accessoryInfo[index];
-    // Native REP MOVSD runs after deletion and forwards overlapping input/output.
-    for (int i = 0; i < 13; i++)
-        ((volatile DWORD*)stored)[i] = ((const DWORD*)info)[i];
-    if (stored->model < 0 && g_customModels && g_customModels->IsObjectEntry(stored->model) && !g_customModels->GetLoadedFlag(stored->model) &&
-        !g_customModels->LoadObjectEntry(stored->model))
-        stored->model = 18631;
-    CObject* object = new CObject(stored->model, matrix.position.x, matrix.position.y, matrix.position.z, stored->rotation, 200.0f, 1, 0, 0);
+    m_accessoryInfo[index] = *info;
+    if (m_accessoryInfo[index].model < 0 && g_customModels && g_customModels->IsObjectEntry(m_accessoryInfo[index].model) && !g_customModels->GetLoadedFlag(m_accessoryInfo[index].model) &&
+        !g_customModels->LoadObjectEntry(m_accessoryInfo[index].model))
+        m_accessoryInfo[index].model = 18631;
+    CObject* object = new CObject(m_accessoryInfo[index].model, matrix.position.x, matrix.position.y, matrix.position.z, m_accessoryInfo[index].rotation, 200.0f, 1, 0, 0);
     m_accessoryObjects[index] = object;
     if (info->materialColor1)
         object->SetMaterial(-1, 0, 0, 0, info->materialColor1);
