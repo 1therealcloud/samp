@@ -79,6 +79,7 @@
 				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCLibrarianTool"
+				AdditionalDependencies="ws2_32.lib crypt32.lib advapi32.lib"
 				OutputFile="$(OutDir)\libcurl.lib"/>
 			<Tool
 				Name="VCMIDLTool"/>
