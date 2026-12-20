@@ -32,7 +32,7 @@ CActorPool::CActorPool()
 // 0x000016f0
 BOOL CActorPool::Delete(WORD id)
 {
-    if (id >= 1000 || !active[id] || !actors[id])
+    if (!DoesExist(id) || !actors[id])
         return FALSE;
     CActor* actor = actors[id];
     active[id] = 0;
@@ -43,11 +43,57 @@ BOOL CActorPool::Delete(WORD id)
     return TRUE;
 }
 
-// 0x000018e0
-CActorPool::~CActorPool()
+#if defined(MATCHING)
+// the original has an empty two-argument function here, called from nothing
+// 0x00001760
+void __stdcall ActorPoolUnused(int, int)
 {
-    for (WORD i = 0; i < 1000; ++i)
-        Delete(i);
+}
+#endif
+
+// 0x00001770
+WORD CActorPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue)
+{
+    struct RayPoint
+    {
+        CVector point;
+        float value;
+        DWORD unknown10;
+    };
+    STATIC_ASSERT(sizeof(RayPoint) == 20);
+    RayPoint from, to;
+    from.point.x = origin->x;
+    from.point.y = origin->y;
+    from.point.z = origin->z;
+    from.value = rayValue;
+    to.point.x = end->x;
+    to.point.y = end->y;
+    to.point.z = end->z;
+    to.value = rayValue;
+    // Neither unknown10 word is initialized by native code.
+    float closest = 100000.0f;
+    DWORD selected = 0xffff;
+    for (int i = 0; i <= largestId; ++i)
+    {
+        if (!active[i])
+            continue;
+        CActor* actor = Get((WORD)i);
+        if (!actor || !actor->DoesExist())
+            continue;
+        if (!(actor->GetDistanceToCamera() < maxCameraDistance))
+            continue;
+        CVector centre;
+        actor->GetBoundCentre(&centre);
+        if (!GameTestEntityLineSphere(&from.point, &to.point, actor->m_pGameEntity, &centre, 1.5f, 1))
+            continue;
+        float distance = actor->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        if (distance < closest)
+        {
+            closest = distance;
+            selected = i;
+        }
+    }
+    return selected;
 }
 
 // 0x000018b0
@@ -66,6 +112,13 @@ WORD CActorPool::Find(void* ped)
     }
     // Native OR AX,FFFF preserves the high half of the terminating counter.
     return 0xffff;
+}
+
+// 0x000018e0
+CActorPool::~CActorPool()
+{
+    for (WORD i = 0; i < 1000; ++i)
+        Delete(i);
 }
 
 // 0x00001900
@@ -101,50 +154,4 @@ BOOL CActorPool::Create(const ActorCreateInfo* info)
         return TRUE;
     }
     return FALSE;
-}
-
-// 0x00001770
-WORD CActorPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue)
-{
-    struct RayPoint
-    {
-        CVector point;
-        float value;
-        DWORD unknown10;
-    };
-    STATIC_ASSERT(sizeof(RayPoint) == 20);
-    RayPoint from, to;
-    from.point.x = origin->x;
-    from.point.y = origin->y;
-    from.point.z = origin->z;
-    from.value = rayValue;
-    to.point.x = end->x;
-    to.point.y = end->y;
-    to.point.z = end->z;
-    to.value = rayValue;
-    // Neither unknown10 word is initialized by native code.
-    float closest = 100000.0f;
-    DWORD selected = 0xffff;
-    for (int i = 0; i <= largestId; ++i)
-    {
-        WORD id = (WORD)i;
-        if (!active[i] || id >= 1000 || !active[id] || !actors[id])
-            continue;
-        CActor* actor = actors[id];
-        if (!actor->DoesExist())
-            continue;
-        if (!(actor->GetDistanceToCamera() < maxCameraDistance))
-            continue;
-        CVector centre;
-        actor->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.point, &to.point, actor->m_pGameEntity, &centre, 1.5f, 1))
-            continue;
-        float distance = actor->GetDistanceToPoint(origin->x, origin->y, origin->z);
-        if (distance < closest)
-        {
-            closest = distance;
-            selected = i;
-        }
-    }
-    return selected;
 }
