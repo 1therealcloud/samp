@@ -20,9 +20,3 @@ CArchiveFS* g_pArchive;
 
 // 0x0018dc38
 DWORD g_clientStartupMarker;
-
-// 0x0009db90
-__declspec(noinline) void GameMarkStartupStage()
-{
-    g_clientStartupMarker = 1;
-}

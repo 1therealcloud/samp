@@ -1,18 +1,10 @@
 #include "game/camera.h"
 
+#include "game/debug.h"
 #include "game/scripting.h"
 
 #include <math.h>
 #include <string.h>
-// Provisional SAMP-API attribution: this entry also fits CAudio initialization.
-// No native references establish its class/lifecycle role; keep it unverified.
-// 0x0009fdb0
-CCamera::~CCamera()
-{
-    m_pAttachedTo = 0;
-    *(BYTE*)&m_pMatrix = 0;
-}
-
 // 0x0009d280
 void CCamera::Fade(BOOL in)
 {
@@ -51,6 +43,12 @@ void CCamera::SetMatrix(CMatrix matrix)
     m_pMatrix->position.x = matrix.position.x;
     m_pMatrix->position.y = matrix.position.y;
     m_pMatrix->position.z = matrix.position.z;
+}
+
+// 0x0009d3a0
+void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
+{
+    g_nativeDebugFlag18DC20 = value;
 }
 
 // 0x0009d3b0
@@ -152,4 +150,13 @@ void CCamera::Detach()
 {
     m_pAttachedTo = 0;
     Scripting::ProcessCommand(&g_cameraRestore);
+}
+
+// Provisional SAMP-API attribution: this entry also fits CAudio initialization.
+// No native references establish its class/lifecycle role; keep it unverified.
+// 0x0009fdb0
+CCamera::~CCamera()
+{
+    m_pAttachedTo = 0;
+    *(BYTE*)&m_pMatrix = 0;
 }

@@ -92,10 +92,10 @@ void* g_rwImageScratch;
 #pragma bss_seg()
 
 
-// 0x0009d3a0
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
+// 0x0009db90
+__declspec(noinline) void GameMarkStartupStage()
 {
-    g_nativeDebugFlag18DC20 = value;
+    g_clientStartupMarker = 1;
 }
 
 // 0x0009dba0
