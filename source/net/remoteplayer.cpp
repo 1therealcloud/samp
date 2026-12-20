@@ -57,18 +57,6 @@ const float g_remoteAbsentDistance = 10000.0f;
 // 0x001181e8
 const char g_remoteCarJackedText[] = "~r~Car Jacked~w~!";
 
-// 0x000135d0
-void CRemotePlayer::SetId(WORD id)
-{
-    m_state.id = id;
-}
-
-// 0x000135f0
-void CRemotePlayer::SetRawFlag1C(DWORD value)
-{
-    m_state.rawFlag1c = value;
-}
-
 // 0x00014220
 BYTE CRemotePlayer::GetSpecialAction()
 {

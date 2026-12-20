@@ -146,8 +146,7 @@ void CPlayerPool::Deactivate()
         if (IsConnected(id) == 1)
         {
             CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-            remote->m_state.playerState = 0;
-            remote->m_state.showNameTag = 1;
+            remote->ResetStateAndLabels();
         }
 }
 
@@ -433,7 +432,7 @@ BOOL CPlayerPool::Delete(WORD id, BYTE reason)
     (void)reason;
     if (id >= 1004 || !connected[id] || !players[id])
         return FALSE;
-    if (local && local->m_state.spectating && local->m_state.spectateId == id)
+    if (local && local->IsSpectating() && local->m_state.spectateId == id)
         local->ToggleSpectating(FALSE);
     connected[id] = 0;
     delete players[id];
@@ -461,9 +460,9 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     players[id] = info;
     if (info)
     {
-        info->remote->m_state.id = id;
+        info->remote->SetId(id);
         if (npc)
-            GetPlayer(id)->m_state.rawFlag1c = 1;
+            GetPlayer(id)->SetRawFlag1C(1);
         connected[id] = 1;
         UpdateLargestId();
         return TRUE;

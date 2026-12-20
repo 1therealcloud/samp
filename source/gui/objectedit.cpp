@@ -92,7 +92,7 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
         return 0;
     line->SetAntialias(TRUE);
     CVector delta, point;
-    D3DXVECTOR2 vertices[2];
+    float vertices[2][2];
     delta.x = axisSize;
     delta.y = 0;
     delta.z = 0;
@@ -104,7 +104,7 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return 0;
     line->Begin();
-    line->Draw(vertices, 2, 0xffcc9999);
+    line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
     line->End();
     delta.x = 0;
     delta.y = axisSize;
@@ -117,7 +117,7 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return 0;
     line->Begin();
-    line->Draw(vertices, 2, 0xffcc9999);
+    line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
     line->End();
     delta.x = 0;
     delta.y = 0;
@@ -130,7 +130,7 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return 0;
     line->Begin();
-    line->Draw(vertices, 2, 0xffcc9999);
+    line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
     line->End();
     return 1;
 }
@@ -968,7 +968,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     *(DWORD*)unknown00 = measured.right - measured.left;
     *(DWORD*)(unknown00 + 4) = measured.bottom - measured.top;
     line->SetAntialias(TRUE);
-    D3DXVECTOR2 vertices[2];
+    float vertices[2][2];
     CVector delta, point;
     float negativeSize;
     delta.x = axisSize;
@@ -983,7 +983,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return FALSE;
     line->Begin();
-    line->Draw(vertices, 2, 0xff9999cc);
+    line->Draw((D3DXVECTOR2*)vertices, 2, 0xff9999cc);
     line->End();
     if (!flags[1])
     {
@@ -1020,7 +1020,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return FALSE;
     line->Begin();
-    line->Draw(vertices, 2, 0xffcc9999);
+    line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
     line->End();
     if (!flags[1])
     {
@@ -1057,7 +1057,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return FALSE;
     line->Begin();
-    line->Draw(vertices, 2, 0xff99cc99);
+    line->Draw((D3DXVECTOR2*)vertices, 2, 0xff99cc99);
     line->End();
     if (!flags[1])
     {

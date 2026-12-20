@@ -98,14 +98,20 @@ public:
         return m_state.playerState;
     }
     // 0x000135d0
-    void SetId(WORD id);
+    void SetId(WORD id)
+    {
+        m_state.id = id;
+    }
     // 0x000135e0
     WORD GetId()
     {
         return m_state.id;
     }
     // 0x000135f0
-    void SetRawFlag1C(DWORD value);
+    void SetRawFlag1C(DWORD value)
+    {
+        m_state.rawFlag1c = value;
+    }
     // 0x00013600
     void ResetStateAndLabels()
     {
