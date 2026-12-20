@@ -454,6 +454,8 @@ DWORD CDffFile::VerifyFrameExtension(CModelFileChunk* chunk)
         case 0x253f2fe:
             if (header[1] >= 24)
                 return 0;
+            chunk->stream.Skip(header[1]);
+            break;
         default:
             chunk->stream.Skip(header[1]);
             break;
