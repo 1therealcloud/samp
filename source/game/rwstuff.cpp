@@ -1166,6 +1166,15 @@ void* GameRwCreateHierarchyAnimation(void* hierarchy)
 
 // GTA SA virtual addresses: backend74BDD0/+50; initialization flag C97B20.
 // Callback addresses are opaque GTA code pointers; no invented callable types.
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000b1d90
+int GameRwStub000b1d90()
+{
+    return 0;
+}
+#endif
+
 // 0x000b1da0
 int GameRwRegisterClumpPlugin(DWORD pluginId)
 {

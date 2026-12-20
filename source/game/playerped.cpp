@@ -1352,6 +1352,15 @@ BOOL CPed::HasAimTarget()
     return FALSE;
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000aca50
+BOOL CPed::Stub000aca50()
+{
+    return FALSE;
+}
+#endif
+
 // 0x000aca60
 BOOL CPed::HasDanceStyle()
 {
@@ -2086,6 +2095,14 @@ void CPed::SetDrunkLevel(DWORD level)
 {
     m_drunkLevel = level;
 }
+
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000adbc0
+void CPed::Stub000adbc0(int, int, int)
+{
+}
+#endif
 
 // 0x000adbd0
 void CPed::ApplyCommandTask(const char* name, int p1, int p2, int p3, const CVector* p4, int p5, float p6, int p7, int p8, int p9)

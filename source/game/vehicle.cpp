@@ -323,6 +323,15 @@ BOOL CVehicle::GetLandingGearState()
     return TRUE;
 }
 
+#if defined(MATCHING)
+// Unreferenced in the original binary.
+// 0x000b71d0
+int GameVehicleStub000b71d0()
+{
+    return 0;
+}
+#endif
+
 // 0x000b71e0
 void CVehicle::SetHydraThrusters(DWORD value)
 {

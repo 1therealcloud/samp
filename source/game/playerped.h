@@ -128,6 +128,12 @@ public:
     // Raw backend +500 or wrapper +2e6 gate; existing field names retained.
     // 0x000aca20
     BOOL HasAimTarget();
+#if defined(MATCHING)
+    // 0x000aca50
+    BOOL Stub000aca50();
+    // 0x000adbc0
+    void Stub000adbc0(int, int, int);
+#endif
     // 0x000aca70
     void SetSecondaryPoseState(DWORD state);
     // 0x000acab0
