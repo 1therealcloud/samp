@@ -59,20 +59,19 @@ void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords)
 // 0x0005fc20
 void ClientDumpNetworkState(char* text)
 {
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    BYTE* players = *(BYTE**)(pools + 8);
+    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     char line[16384];
     text[0] = 0;
     sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*g_clientCrashPedContext);
-    for (WORD index = 0; index < 1004; ++index)
+    for (WORD index = 0; index != 1004; ++index)
     {
-        if (*(BOOL*)(players + 0xfd6 + index * 4))
+        if (pool->IsConnected(index))
         {
-            BYTE* remote = *(BYTE**)(players + 0x26 + index * 4);
+            BYTE* remote = (BYTE*)pool->players[index];
             BYTE* player = remote ? *(BYTE**)(remote + 8) : 0;
             sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player[0x1a], (unsigned)*(WORD*)(player + 2));
             strcat(text, line);
-            if (index && ((index + 1) % 4) == 0)
+            if (index > 0 && ((index + 1) % 4) == 0)
                 strcat(text, "\r\n");
         }
     }
