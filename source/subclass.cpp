@@ -251,59 +251,6 @@ int ClientFindScreenshotFilename(std::string* path)
     return index;
 }
 
-// 0x00073b80
-int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename)
-{
-    IDirect3DSurface9 *target = 0, *surface = 0;
-    POINT origin = {0, 0};
-    RECT rect;
-    ClientToScreen((*(HWND*)0x00c97c1c), &origin);
-    GetClientRect((*(HWND*)0x00c97c1c), &rect);
-    rect.left += origin.x;
-    rect.right += origin.x;
-    rect.top += origin.y;
-    rect.bottom += origin.y;
-    if (FAILED(device->GetRenderTarget(0, &target)))
-        return 1;
-    D3DSURFACE_DESC desc;
-    if (FAILED(target->GetDesc(&desc)))
-        return 2;
-    if (FAILED(device->CreateOffscreenPlainSurface(desc.Width, desc.Height, desc.Format, D3DPOOL_SYSTEMMEM, &surface, 0)))
-        return 3;
-    if (FAILED(device->GetRenderTargetData(target, surface)))
-        return 4;
-    D3DXSaveSurfaceToFileA(filename, D3DXIFF_PNG, surface, 0, &rect);
-    target->Release();
-    surface->Release();
-    return 0;
-}
-
-// 0x00075040
-void ClientCaptureScreenshot()
-{
-    g_renderScreenshotRequested = 0;
-    std::string path;
-    int index = ClientFindScreenshotFilename(&path);
-    IDirect3DSurface9* surface;
-    g_gameD3DDevice->CreateOffscreenPlainSurface(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), D3DFMT_A8R8G8B8, D3DPOOL_SCRATCH, &surface, 0);
-    if (SUCCEEDED(g_gameD3DDevice->GetFrontBufferData(0, surface)))
-    {
-        POINT origin = {0, 0};
-        ClientToScreen((*(HWND*)0x00c97c1c), &origin);
-        RECT rect;
-        GetClientRect((*(HWND*)0x00c97c1c), &rect);
-        rect.left += origin.x;
-        rect.right += origin.x;
-        rect.top += origin.y;
-        rect.bottom += origin.y;
-        D3DXSaveSurfaceToFileA(path.c_str(), D3DXIFF_PNG, surface, 0, &rect);
-        g_pChat->AddInfoMessage(g_screenshotTakenMessage, index);
-    }
-    else
-        g_pChat->AddDebugMessage(g_screenshotFailureMessage);
-    // Original does not release surface and does not check create/save HRESULTs.
-}
-
 // 0x00061940
 void ClientRefreshWindowProcedure()
 {

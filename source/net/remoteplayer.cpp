@@ -2392,18 +2392,6 @@ void CRemotePlayer::Chat(char* text)
     g_pChat->AddChatMessage(players->GetName(id), (PlayerColors::Get(id) >> 8) | 0xff000000, text);
 }
 
-// 0x000739c0
-float CRemotePlayer::GetReportedHealth()
-{
-    return m_state.reportedHealth;
-}
-
-// 0x000739d0
-float CRemotePlayer::GetReportedArmour()
-{
-    return m_state.reportedArmour;
-}
-
 // 0x000a21e0
 BYTE CRemotePlayer::GetTeam()
 {

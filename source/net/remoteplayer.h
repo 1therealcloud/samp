@@ -59,9 +59,15 @@ public:
     }
     // Synchronization caches, not queries to the GTA ped backend.
     // 0x000739c0
-    float GetReportedHealth();
+    float GetReportedHealth()
+    {
+        return m_state.reportedHealth;
+    }
     // 0x000739d0
-    float GetReportedArmour();
+    float GetReportedArmour()
+    {
+        return m_state.reportedArmour;
+    }
     // 0x00008180
     void SetTeam(BYTE team)
     {

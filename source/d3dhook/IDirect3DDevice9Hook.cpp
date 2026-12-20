@@ -89,6 +89,63 @@ GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // G
 // 0x0011bbd4
 int g_renderMapClickRpc = 119;
 
+// 0x000739e0
+void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end)
+{
+    IDirect3DSurface9* surface = 0;
+    D3DSURFACE_DESC description;
+    g_gameD3DDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &surface);
+    surface->GetDesc(&description);
+    surface->Release();
+    POINT point;
+    GetCursorPos(&point);
+    ScreenToClient((*(HWND*)0x00c97c1c), &point);
+    const D3DXMATRIX* projection = (const D3DXMATRIX*)&g_deviceProjectionMatrix;
+    D3DXVECTOR3 v;
+    v.x = (((2.0f * point.x) / description.Width) - 1) / projection->_11;
+    v.y = -(((2.0f * point.y) / description.Height) - 1) / projection->_22;
+    v.z = 1.0f;
+    D3DXMATRIX worldView = *(const D3DXMATRIX*)&g_deviceWorldMatrix * *(const D3DXMATRIX*)&g_deviceViewMatrix;
+    D3DXMATRIX m;
+    D3DXMatrixInverse(&m, 0, &worldView);
+    end->x = v.x * m._11 + v.y * m._21 + v.z * m._31;
+    end->y = v.x * m._12 + v.y * m._22 + v.z * m._32;
+    end->z = v.x * m._13 + v.y * m._23 + v.z * m._33;
+    origin->x = m._41;
+    origin->y = m._42;
+    origin->z = m._43;
+    end->x = rayLength * end->x + origin->x;
+    end->y = rayLength * end->y + origin->y;
+    end->z = rayLength * end->z + origin->z;
+}
+
+// 0x00073b80
+int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename)
+{
+    IDirect3DSurface9 *target = 0, *surface = 0;
+    POINT origin = {0, 0};
+    RECT rect;
+    ClientToScreen((*(HWND*)0x00c97c1c), &origin);
+    GetClientRect((*(HWND*)0x00c97c1c), &rect);
+    rect.left += origin.x;
+    rect.right += origin.x;
+    rect.top += origin.y;
+    rect.bottom += origin.y;
+    if (FAILED(device->GetRenderTarget(0, &target)))
+        return 1;
+    D3DSURFACE_DESC desc;
+    if (FAILED(target->GetDesc(&desc)))
+        return 2;
+    if (FAILED(device->CreateOffscreenPlainSurface(desc.Width, desc.Height, desc.Format, D3DPOOL_SYSTEMMEM, &surface, 0)))
+        return 3;
+    if (FAILED(device->GetRenderTargetData(target, surface)))
+        return 4;
+    D3DXSaveSurfaceToFileA(filename, D3DXIFF_PNG, surface, 0, &rect);
+    target->Release();
+    surface->Release();
+    return 0;
+}
+
 // 0x00073cb0
 void ClientDrawPlayerTags()
 {
@@ -137,8 +194,8 @@ void ClientDrawPlayerTags()
             continue;
         if (remote->m_state.rawFlag1c)
             continue;
-        float armour = remote->m_state.reportedArmour;
-        float health = remote->m_state.reportedHealth;
+        float armour = remote->GetReportedArmour();
+        float health = remote->GetReportedHealth();
         g_devicePlayerTags->DrawHealthBar(&g_nametagDrawPosition, health, armour, ped->GetDistanceToCamera());
     }
     g_devicePlayerTags->EndHealthBar();
@@ -1293,6 +1350,32 @@ void ClientDrawLabels()
     g_devicePlayerTags->EndLabel();
 }
 #endif
+
+// 0x00075040
+void ClientCaptureScreenshot()
+{
+    g_renderScreenshotRequested = 0;
+    std::string path;
+    int index = ClientFindScreenshotFilename(&path);
+    IDirect3DSurface9* surface;
+    g_gameD3DDevice->CreateOffscreenPlainSurface(GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN), D3DFMT_A8R8G8B8, D3DPOOL_SCRATCH, &surface, 0);
+    if (SUCCEEDED(g_gameD3DDevice->GetFrontBufferData(0, surface)))
+    {
+        POINT origin = {0, 0};
+        ClientToScreen((*(HWND*)0x00c97c1c), &origin);
+        RECT rect;
+        GetClientRect((*(HWND*)0x00c97c1c), &rect);
+        rect.left += origin.x;
+        rect.right += origin.x;
+        rect.top += origin.y;
+        rect.bottom += origin.y;
+        D3DXSaveSurfaceToFileA(path.c_str(), D3DXIFF_PNG, surface, 0, &rect);
+        g_pChat->AddInfoMessage(g_screenshotTakenMessage, index);
+    }
+    else
+        g_pChat->AddDebugMessage(g_screenshotFailureMessage);
+    // Original does not release surface and does not check create/save HRESULTs.
+}
 
 // 0x000751b0
 HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* dest, HWND window, CONST RGNDATA* dirty)

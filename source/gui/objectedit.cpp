@@ -1361,33 +1361,3 @@ void CObjectEdit::Render()
     if (!flags[1])
         TryChangeProcessType();
 }
-
-// 0x000739e0
-void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end)
-{
-    IDirect3DSurface9* surface = 0;
-    D3DSURFACE_DESC description;
-    g_gameD3DDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &surface);
-    surface->GetDesc(&description);
-    surface->Release();
-    POINT point;
-    GetCursorPos(&point);
-    ScreenToClient((*(HWND*)0x00c97c1c), &point);
-    const D3DXMATRIX* projection = (const D3DXMATRIX*)&g_deviceProjectionMatrix;
-    D3DXVECTOR3 v;
-    v.x = (((2.0f * point.x) / description.Width) - 1) / projection->_11;
-    v.y = -(((2.0f * point.y) / description.Height) - 1) / projection->_22;
-    v.z = 1.0f;
-    D3DXMATRIX worldView = *(const D3DXMATRIX*)&g_deviceWorldMatrix * *(const D3DXMATRIX*)&g_deviceViewMatrix;
-    D3DXMATRIX m;
-    D3DXMatrixInverse(&m, 0, &worldView);
-    end->x = v.x * m._11 + v.y * m._21 + v.z * m._31;
-    end->y = v.x * m._12 + v.y * m._22 + v.z * m._32;
-    end->z = v.x * m._13 + v.y * m._23 + v.z * m._33;
-    origin->x = m._41;
-    origin->y = m._42;
-    origin->z = m._43;
-    end->x = rayLength * end->x + origin->x;
-    end->y = rayLength * end->y + origin->y;
-    end->z = rayLength * end->z + origin->z;
-}
