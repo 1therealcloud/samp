@@ -39,20 +39,24 @@ void ClientSendCrashReport()
 void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords)
 {
     char line[16384];
-    for (int offset = 0; offset < count; offset += 16)
+    if (asDwords)
     {
-        const BYTE* p = data + offset;
-        if (asDwords)
+        for (int offset = 0; offset < count; offset += 16)
         {
-            const DWORD* words = (const DWORD*)p;
+            const DWORD* words = (const DWORD*)(data + offset);
             sprintf(line, "+%04X: 0x%08X   0x%08X   0x%08X   0x%08X\r\n", offset, words[0], words[1], words[2], words[3]);
+            strcat(text, line);
         }
-        else
+    }
+    else
+    {
+        for (int offset = 0; offset < count; offset += 16)
         {
+            const BYTE* p = data + offset;
             sprintf(line, "+%04X: %02X %02X %02X %02X   %02X %02X %02X %02X   %02X %02X %02X %02X   %02X %02X %02X %02X\r\n", offset, p[0], p[1], p[2], p[3], p[4], p[5], p[6],
                     p[7], p[8], p[9], p[10], p[11], p[12], p[13], p[14], p[15]);
+            strcat(text, line);
         }
-        strcat(text, line);
     }
 }
 
