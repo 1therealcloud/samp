@@ -339,18 +339,6 @@ void CGame::SetHeadMovement(BOOL enabled)
     m_bHeadMove = enabled;
 }
 
-// 0x000080f0
-void CGame::SetCheckpointEnabled(DWORD enabled)
-{
-    m_checkpoints.enabled = enabled;
-}
-
-// 0x00008100
-void CGame::SetRacingCheckpointEnabled(DWORD enabled)
-{
-    m_checkpoints.raceEnabled = enabled;
-}
-
 // 0x0009fdc0
 CGame::CGame()
 {

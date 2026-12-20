@@ -78,9 +78,15 @@ public:
     void SetHeadMovement(BOOL enabled);
     // Raw DWORD setters; no marker creation/deletion or bool normalization.
     // 0x000080f0
-    void SetCheckpointEnabled(DWORD enabled);
+    void SetCheckpointEnabled(DWORD enabled)
+    {
+        m_checkpoints.enabled = enabled;
+    }
     // 0x00008100
-    void SetRacingCheckpointEnabled(DWORD enabled);
+    void SetRacingCheckpointEnabled(DWORD enabled)
+    {
+        m_checkpoints.raceEnabled = enabled;
+    }
     // Uses the native preview-ped buffer and a temporary vehicle when requested.
     // 0x000a15b0
     void ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color);

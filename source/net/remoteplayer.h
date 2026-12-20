@@ -63,7 +63,10 @@ public:
     // 0x000739d0
     float GetReportedArmour();
     // 0x00008180
-    void SetTeam(BYTE team);
+    void SetTeam(BYTE team)
+    {
+        m_state.team = team;
+    }
     // 0x000a21e0
     BYTE GetTeam();
     // 0x00001070

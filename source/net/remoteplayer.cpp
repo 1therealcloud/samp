@@ -69,12 +69,6 @@ float CRemotePlayer::GetReportedArmour()
     return m_state.reportedArmour;
 }
 
-// 0x00008180
-void CRemotePlayer::SetTeam(BYTE team)
-{
-    m_state.team = team;
-}
-
 // 0x000a21e0
 BYTE CRemotePlayer::GetTeam()
 {

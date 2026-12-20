@@ -218,8 +218,6 @@ public:
     void ResetActorPool();
     // 0x00008ca0
     void RemoveMapIcon(BYTE index);
-    // 0x000081f0
-    void SetGameState(DWORD state);
     // 0x000081d0
     CPickupPool* GetPickupPool()
     {
@@ -234,6 +232,11 @@ public:
     CMenuPool* GetMenuPool()
     {
         return pools->menus;
+    }
+    // 0x000081f0
+    void SetGameState(DWORD state)
+    {
+        gameState = state;
     }
     // Native coordinator allocation extent. Both strings have an extra byte;
     // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.

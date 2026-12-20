@@ -14,6 +14,7 @@
 #include <process.h>
 #include <string>
 
+#include "dxstdafx.h"
 #include "game/game.h"
 
 #include <RakClientInterface.h>

@@ -113,7 +113,12 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     serverPort = port;
     rakClient = RakNetworkFactory::GetRakClientInterface();
     InitializePools();
-    pools->players->localName.assign(nickname, strlen(nickname));
+    pools->players->localName.assign(nickname);
+#if defined(MATCHING)
+    // the original also emits std::locale::id's constructor here, its user is unknown
+    if (0)
+        std::locale::id localeId(0);
+#endif
     // Sets the key of the datagram encoding (RakNet DatagramEncryption.cpp, 0x0001f1d0).
     SetDatagramPort((unsigned short)port);
 
@@ -144,7 +149,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     disableVehicleCollisions = 0;
     updateCameraTarget = 0;
     lastConnectAttempt = GetTickCount();
-    gameState = StateWaitingToConnect;
+    SetGameState(StateWaitingToConnect);
     lanMode = 0;
     modelWaitActive = 0;
     if (g_pChat)
@@ -163,7 +168,7 @@ void CNetGame::Process()
     g_pGame->LoadAnimationsAndModels();
     if (gameState == StateConnected)
     {
-        if (g_customModels && !((BYTE*)g_customModels)[0x221])
+        if (g_customModels && !g_customModels->GetStopFlag())
         {
             g_customModels->Process();
             ProcessCustomModelWait();
@@ -228,7 +233,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
 #endif                 // DL_BUILD
     if (g_pChat)
         g_pChat->AddDebugMessage(g_netJoiningMessage);
-    gameState = StateAwaitingInit;
+    SetGameState(StateAwaitingInit);
 #if defined(DL_BUILD)
     int version = 4062; // 0xfde
 #else                   // DL_BUILD
@@ -275,7 +280,7 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
         }
     if (g_renderAudioStream)
         g_renderAudioStream->Stop(true);
-    gameState = StateWaitingToConnect;
+    SetGameState(StateWaitingToConnect);
 }
 
 // 0x00008590
@@ -316,7 +321,7 @@ inline void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 {
     (void)packet;
     g_pChat->AddDebugMessage(g_netServerFullMessage);
-    gameState = StateWaitingToConnect;
+    SetGameState(StateWaitingToConnect);
 }
 
 // 0x00008b10
@@ -332,7 +337,7 @@ inline void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
 {
     (void)packet;
     g_pChat->AddDebugMessage(g_netNoResponseMessage);
-    gameState = StateWaitingToConnect;
+    SetGameState(StateWaitingToConnect);
 }
 
 static inline void Packet_ModifiedPacket(Packet* packet)
@@ -671,14 +676,14 @@ void CNetGame::ShutdownForRestart()
         CRemotePlayer* remote = pools->players->GetPlayer(id);
         if (remote)
         {
-            remote->m_state.team = 0xff;
+            remote->SetTeam(0xff);
             remote->ResetData();
         }
     }
     pools->players->GetLocalPlayer()->ResetData();
     pools->players->GetLocalPlayer()->ToggleSpectating(FALSE);
     AimStuff::ResetLocalSkills();
-    gameState = StateRestarting;
+    SetGameState(StateRestarting);
     pools->players->Deactivate();
     pools->players->Process();
     ResetVehiclePool();
@@ -700,8 +705,8 @@ void CNetGame::ShutdownForRestart()
     settings->useCJWalk = 0;
     *(DWORD*)&settings->gravity = 0x3c03126f;
     settings->unknown01 = 0;
-    *(DWORD*)((BYTE*)g_pGame + 0x4d) = 0;
-    *(DWORD*)((BYTE*)g_pGame + 0x29) = 0;
+    g_pGame->SetCheckpointEnabled(0);
+    g_pGame->SetRacingCheckpointEnabled(0);
     g_pGame->GetPlayerPed()->LinkToInterior(0, TRUE);
     g_pGame->ResetMoney();
     g_pGame->GetPlayerPed()->Kill();
@@ -782,7 +787,7 @@ void CNetGame::ProcessPools()
 // 0x00008750
 void CNetGame::ProcessCustomModelWait()
 {
-    if (g_customModels && !modelWaitActive && pools->players->GetLocalPlayer()->m_state.active && *(DWORD*)((BYTE*)g_customModels + 0x217) && g_customModels->MarkResourceRequests() > 0)
+    if (g_customModels && !modelWaitActive && pools->players->GetLocalPlayer()->GetActiveState() && g_customModels->GetActiveVirtualWorld() && g_customModels->MarkResourceRequests() > 0)
     {
         modelWaitActive = 1;
         g_pGame->GetPlayerPed()->SetControllable(FALSE);
@@ -955,7 +960,7 @@ void CNetGame::Connect()
             g_pChat->AddDebugMessage(g_netConnectingMessage, hostOrIp, serverPort);
         rakClient->Connect(hostOrIp, (WORD)serverPort, 0, 0, 2);
         lastConnectAttempt = tick();
-        gameState = StateConnecting;
+        SetGameState(StateConnecting);
     }
 }
 
@@ -1091,12 +1096,6 @@ void CNetGame::ResetActorPool()
         delete old;
     CActorPool* created = new CActorPool;
     pools->actors = created;
-}
-
-// 0x000081f0
-void CNetGame::SetGameState(DWORD state)
-{
-    gameState = state;
 }
 
 // 0x000085d0

@@ -392,25 +392,25 @@
 					Name="Release|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						ForcedIncludeFiles="winsock2.h;dxstdafx.h"/>
+						ForcedIncludeFiles="winsock2.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="Debug|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						ForcedIncludeFiles="winsock2.h;dxstdafx.h"/>
+						ForcedIncludeFiles="winsock2.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="Debug DL|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						ForcedIncludeFiles="winsock2.h;dxstdafx.h"/>
+						ForcedIncludeFiles="winsock2.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="Release DL|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						ForcedIncludeFiles="winsock2.h;dxstdafx.h"/>
+						ForcedIncludeFiles="winsock2.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
