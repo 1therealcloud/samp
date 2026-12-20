@@ -885,11 +885,11 @@ STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED 
 void CLocalPlayer::ProcessSurfing()
 {
     void* floor = m_state.ped->GetFloor();
+    WORD vehicleId = 0xffff, objectId = 0xffff;
+    int mode = 0;
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
     CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
     CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
-    WORD vehicleId = 0xffff, objectId = 0xffff;
-    int mode = 0;
     if (floor)
     {
         vehicleId = vehicles->Find(floor);
