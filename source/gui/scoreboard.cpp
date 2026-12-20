@@ -147,8 +147,7 @@ void CScoreboard::SendNotification()
 {
     if (!enabled || !dialog)
         return;
-    CDXUTListBox* selectedList = list;
-    DXUTListBoxItem* item = selectedList->GetItem(selectedList->GetSelectedIndex(-1));
+    DXUTListBoxItem* item = list->GetSelectedItem();
     if (item)
     {
         WORD player = (WORD)atoi(item->strText);
@@ -169,7 +168,7 @@ void CScoreboard::UpdateList()
     if (!players || !enabled || !dialog)
         return;
     int selected = list->GetSelectedIndex(-1);
-    CDXUTScrollBar* scroll = &list->m_ScrollBar;
+    CDXUTScrollBar* scroll = list->GetScrollBar();
     int position = scroll->GetTrackPos();
     list->RemoveAllItems();
     players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
@@ -290,7 +289,7 @@ void CScoreboard::Draw()
     rect.left = (LONG)(scale * 10.0f + x);
     rect.right = (LONG)(scale * g_scoreboardIdRight + x);
     int header = (int)headerHeight;
-    rect.top = (LONG)((header - g_deviceFonts->m_nLittleFontHeight - 3) + y);
+    rect.top = (LONG)((header - g_deviceFonts->GetLittleFontHeight() - 3) + y);
     rect.bottom = (LONG)(header + y);
     g_deviceFonts->DrawLittleText(0, g_scoreboardIdTitle, rect, 0x120, 0xff95b0d0, TRUE);
     int advance = (int)(idWidthRatio * width);

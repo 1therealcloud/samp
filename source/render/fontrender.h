@@ -43,6 +43,11 @@ public:
     void DrawLicensePlateText(const char*, RECT, D3DCOLOR);
     // 0x0006b320
     void Reset();
+    // 0x0006e300
+    int GetLittleFontHeight()
+    {
+        return m_nLittleFontHeight;
+    }
 };
 STATIC_ASSERT(sizeof(CFonts) == 40);
 STATIC_ASSERT(offsetof(CFonts, m_szTempBuffer) == 28);

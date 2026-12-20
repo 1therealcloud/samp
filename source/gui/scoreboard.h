@@ -6,6 +6,8 @@
 
 #include <static_assert.h>
 
+#include "net/playerpool.h"
+
 #pragma pack(push, 1)
 struct ScoreboardRow
 {

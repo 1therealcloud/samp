@@ -150,30 +150,18 @@ public:
     // 0x0006e290
     int GetScore(WORD player)
     {
-        BYTE* entry;
-        if (player > 1004)
-            goto noEntry;
-        entry = *(BYTE**)((BYTE*)this + 0x26 + player * 4);
-        if (!entry)
-        {
-        noEntry:
+        CPlayerInfo* info = GetPlayerInfo(player);
+        if (!info)
             return 0;
-        }
-        return *(int*)entry;
+        return info->GetScore();
     }
     // 0x0006e2b0
     DWORD GetPing(WORD player)
     {
-        BYTE* entry;
-        if (player > 1004)
-            goto noEntry;
-        entry = *(BYTE**)((BYTE*)this + 0x26 + player * 4);
-        if (!entry)
-        {
-        noEntry:
+        CPlayerInfo* info = GetPlayerInfo(player);
+        if (!info)
             return 0;
-        }
-        return *(DWORD*)(entry + 0xc);
+        return info->GetPing();
     }
     // 0x0006e2e0
     int GetLocalScore()
