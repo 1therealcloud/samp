@@ -1581,10 +1581,10 @@ void CLocalPlayer::ProcessSpectating()
     WORD leftRight, upDown;
     WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
     CMatrix matrix;
-    g_pGame->m_pCamera->GetMatrix(&matrix);
+    g_pGame->GetCamera()->GetMatrix(&matrix);
     CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
-    CPlayerPool* players = pools->players;
     CVehiclePool* vehicles = pools->vehicles;
+    CPlayerPool* players = pools->players;
     if (!players || !vehicles)
         return;
     LocalSpectatorSyncData data;
@@ -1603,8 +1603,7 @@ void CLocalPlayer::ProcessSpectating()
         stream.Write(packet);
         stream.Write((const char*)&data, sizeof(LocalSpectatorSyncData));
         ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 1);
-        rate = GetOnFootSendRate() * 2;
-        if (tick() - m_state.lastAimSendTick > rate)
+        if (tick() - m_state.lastAimSendTick > GetOnFootSendRate() * 2)
         {
             m_state.lastAimSendTick = tick();
             SendAimData();
@@ -1987,7 +1986,14 @@ BOOL CLocalPlayer::Process()
                 m_state.lastSendTick = GetTickCount();
                 SendOnfootData();
             }
-            if (!(keys & 0x84) ? now - m_state.lastAimSendTick > 1000 : (g_netStatsShotCompMode == 2 ? now - m_state.lastAimSendTick > g_localAimSendRate : now - m_state.lastAimSendTick > 100))
+            bool send;
+            if (!(keys & 0x84))
+                send = now - m_state.lastAimSendTick > 1000;
+            else if (g_netStatsShotCompMode == 2)
+                send = now - m_state.lastAimSendTick > g_localAimSendRate;
+            else
+                send = now - m_state.lastAimSendTick > 100;
+            if (send)
             {
                 m_state.lastAimSendTick = now;
                 SendAimData();
