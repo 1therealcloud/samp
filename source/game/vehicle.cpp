@@ -581,6 +581,38 @@ void CVehicle::EnableLights(BYTE enabled)
     }
 }
 
+#if defined(MATCHING)
+// 0x000b79f0
+// asm stub: compiler output of the c version below does not match yet
+__declspec(naked) BYTE CVehicle::GetBackendLightsDisabledFlag()
+{
+    // clang-format off
+    __asm {
+        push esi
+        mov esi, ecx
+        mov eax, dword ptr [esi + 0x4c]
+        test eax, eax
+        jne Lb79fe
+    Lb79fa:
+        mov al, 1
+        pop esi
+        ret
+    Lb79fe:
+        mov eax, dword ptr [esi + 0x44]
+        push eax
+        call GamePoolVehicleGetAt
+        test eax, eax
+        je Lb79fa
+        mov ecx, dword ptr [esi + 0x4c]
+        mov al, byte ptr [ecx + 0x4a8]
+        shr al, 3
+        and al, 1
+        pop esi
+        ret
+    }
+    // clang-format on
+}
+#else
 // 0x000b79f0
 BYTE CVehicle::GetBackendLightsDisabledFlag()
 {
@@ -591,6 +623,7 @@ BYTE CVehicle::GetBackendLightsDisabledFlag()
     flags &= 1;
     return flags;
 }
+#endif
 
 // 0x000b7be0
 BOOL CVehicle::RemoveComponent(WORD component)
