@@ -973,7 +973,15 @@ void* GameGetVehiclePlateTexture()
 {
     if (g_hookCachedBuffer)
     {
-        g_devicePlateTexture = *(void**)((BYTE*)g_hookCachedBuffer + 0x34);
+        // clang-format off
+        __asm {
+            mov eax, g_hookCachedBuffer
+            mov edx, 0x34
+            lea esi, [edx+eax]
+            mov eax, [esi]
+            mov g_devicePlateTexture, eax
+        }
+        // clang-format on
         return g_devicePlateTexture;
     }
     return 0;
