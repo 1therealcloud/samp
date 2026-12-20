@@ -243,10 +243,12 @@ def main():
     lflags += deps
 
     allin = objs + res
+    # prebuilt project libraries: relink when one is rebuilt
+    libs = list(dict.fromkeys(Path(d) / dep.strip('"') for dep in deps for d in libdirs if (Path(d) / dep.strip('"')).is_file() and Path(d) / dep.strip('"') != wsock))
     lines.append('build %s: link %s | %s' % (
         dll.as_posix().replace(':', '$:'),
         ' '.join(o.as_posix().replace(':', '$:') for o in allin),
-        wsock.as_posix().replace(':', '$:')))
+        ' '.join(x.as_posix().replace(':', '$:').replace(' ', '$ ') for x in [wsock] + libs)))
     lines.append('  flags = %s' % ' '.join(lflags))
     lines.append('  objs = %s' % ' '.join('"%s"' % o for o in allin))
     lines.append('')
