@@ -2126,16 +2126,16 @@ void CLocalPlayer::UpdateWeapons()
 void CLocalPlayer::ProcessSpectating()
 {
     RakNet::BitStream stream;
+    LocalSpectatorSyncData data;
+    CMatrix matrix;
     WORD leftRight, upDown;
     WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
-    CMatrix matrix;
     g_pGame->GetCamera()->GetMatrix(&matrix);
     CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
-    CVehiclePool* vehicles = pools->vehicles;
     CPlayerPool* players = pools->players;
+    CVehiclePool* vehicles = pools->vehicles;
     if (!players || !vehicles)
         return;
-    LocalSpectatorSyncData data;
     data.position.x = matrix.position.x;
     data.position.y = matrix.position.y;
     data.position.z = matrix.position.z;
@@ -2143,17 +2143,16 @@ void CLocalPlayer::ProcessSpectating()
     data.upDown = upDown;
     data.keys = keys;
     DWORD rate = GetOnFootSendRate();
-    DWORD(WINAPI * tick)() = GetTickCount;
-    if (tick() - m_state.lastSpectatorSendTick > rate)
+    if (GetTickCount() - m_state.lastSpectatorSendTick > rate)
     {
-        m_state.lastSpectatorSendTick = tick();
+        m_state.lastSpectatorSendTick = GetTickCount();
         BYTE packet = 212;
         stream.Write(packet);
         stream.Write((const char*)&data, sizeof(LocalSpectatorSyncData));
         ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 1);
-        if (tick() - m_state.lastAimSendTick > GetOnFootSendRate() * 2)
+        if (GetTickCount() - m_state.lastAimSendTick > GetOnFootSendRate() * 2)
         {
-            m_state.lastAimSendTick = tick();
+            m_state.lastAimSendTick = GetTickCount();
             SendAimData();
         }
     }
