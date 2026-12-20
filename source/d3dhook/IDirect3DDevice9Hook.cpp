@@ -1504,15 +1504,17 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
     {
         // native leaves both coordinates uninitialized if no marker matches
         float x, y;
-        for (int i = 0; i < 175; i++)
+        BYTE* marker = (BYTE*)0xba873d;
+        int count = 175;
+        do
         {
-            BYTE* marker = (BYTE*)(0xba873d + i * 40);
             if (*(WORD*)marker == 0x1203)
             {
                 x = *(float*)(marker - 0x1d);
                 y = *(float*)(marker - 0x19);
             }
-        }
+            marker += 40;
+        } while (--count);
         RakNet::BitStream stream;
         stream.Write(x);
         stream.Write(y);
