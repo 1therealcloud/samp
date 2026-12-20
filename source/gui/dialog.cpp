@@ -447,11 +447,14 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 int columns = list->m_nColumnCount;
                 if (columns > 0)
                 {
+                    int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (int i = 0; i != list->m_nColumnCount; i++)
+                    for (; i != list->m_nColumnCount; i++)
                     {
-                        columnWidths[i] = columnWidths[i] + extra;
-                        list->m_nColumnWidth[i] = list->m_nColumnWidth[i] + extra;
+                        int a = columnWidths[i] + extra;
+                        int b = list->m_nColumnWidth[i] + extra;
+                        columnWidths[i] = a;
+                        list->m_nColumnWidth[i] = b;
                     }
                 }
             }
@@ -482,11 +485,14 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 int columns = list->m_nColumnCount;
                 if (columns > 0)
                 {
+                    int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (int i = 0; i != list->m_nColumnCount; i++)
+                    for (; i != list->m_nColumnCount; i++)
                     {
-                        columnWidths[i] = columnWidths[i] + extra;
-                        list->m_nColumnWidth[i] = list->m_nColumnWidth[i] + extra;
+                        int a = columnWidths[i] + extra;
+                        int b = list->m_nColumnWidth[i] + extra;
+                        columnWidths[i] = a;
+                        list->m_nColumnWidth[i] = b;
                     }
                 }
             }
