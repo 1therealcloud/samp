@@ -98,7 +98,7 @@ void CRenderPanel::Show()
 void CRenderPanel::Hide()
 {
     DWORD* state = (DWORD*)nativeState;
-    ((BYTE*)state[8])[0x13] = 0;
+    ((CDXUTDialog*)state[8])->SetVisible(false);
     state[9] = 0;
 }
 
