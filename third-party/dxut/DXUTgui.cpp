@@ -119,38 +119,6 @@ DWORD DXUT_SCREEN_VERTEX::FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 
 
 //--------------------------------------------------------------------------------------
-CDXUTDialog::~CDXUTDialog()
-{
-    int i=0;
-
-    RemoveAllControls();
-
-    m_Fonts.RemoveAll();
-    m_Textures.RemoveAll();
-
-    for( i=0; i < m_DefaultElements.GetSize(); i++ )
-    {
-        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt( i );
-        SAFE_DELETE( pElementHolder );
-    }
-
-    m_DefaultElements.RemoveAll();
-}
-
-
-
-
-
-
-inline int RectWidth( RECT &rc ) { return ( (rc).right - (rc).left ); }
-inline int RectHeight( RECT &rc ) { return ( (rc).bottom - (rc).top ); }
-
-
-//--------------------------------------------------------------------------------------
-// CDXUTDialog class
-//--------------------------------------------------------------------------------------
-
-//--------------------------------------------------------------------------------------
 CDXUTDialog::CDXUTDialog()
 {
     m_x = 0;
@@ -184,6 +152,38 @@ CDXUTDialog::CDXUTDialog()
     m_bNonUserEvents = false;
     m_bKeyboardInput = false;
     m_bMouseInput = true;
+}
+
+
+
+
+
+
+inline int RectWidth( RECT &rc ) { return ( (rc).right - (rc).left ); }
+inline int RectHeight( RECT &rc ) { return ( (rc).bottom - (rc).top ); }
+
+
+//--------------------------------------------------------------------------------------
+// CDXUTDialog class
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+CDXUTDialog::~CDXUTDialog()
+{
+    int i=0;
+
+    RemoveAllControls();
+
+    m_Fonts.RemoveAll();
+    m_Textures.RemoveAll();
+
+    for( i=0; i < m_DefaultElements.GetSize(); i++ )
+    {
+        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt( i );
+        SAFE_DELETE( pElementHolder );
+    }
+
+    m_DefaultElements.RemoveAll();
 }
 
 
@@ -230,12 +230,28 @@ CDXUTDialogResourceManager::~CDXUTDialogResourceManager()
 
 
     
-//--------------------------------------------------------------------------------------
-// 0x00090340
-void CDXUTDialog::Init( CDXUTDialogResourceManager* pManager )
+// 0x0008c860
+HRESULT CDXUTDialogResourceManager::OnCreateDevice(IDirect3DDevice9* device)
 {
-    m_pManager = pManager;
-    InitDefaultElements(); // requires a CDXUTDialogResourceManager to store textures/fonts
+    m_pd3dDevice = device;
+    HRESULT result;
+    for (int i = 0; i < m_FontCache.GetSize(); ++i)
+    {
+        result = CreateFont(i);
+        if (FAILED(result))
+            return result;
+    }
+    for (int j = 0; j < m_TextureCache.GetSize(); ++j)
+    {
+        result = CreateTexture(j);
+        if (FAILED(result))
+            return result;
+    }
+    result = D3DXCreateSprite(device, &m_pSprite);
+    if (FAILED(result))
+        return result;
+    CDXUTIMEEditBox::StaticOnCreateDevice();
+    return S_OK;
 }
 
 
@@ -303,28 +319,18 @@ void CDXUTDialog::RemoveAllControls()
 }
 
 
-// 0x0008c860
-HRESULT CDXUTDialogResourceManager::OnCreateDevice(IDirect3DDevice9* device)
+//--------------------------------------------------------------------------------------
+// 0x0008c8d0
+bool CDXUTDialogResourceManager::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
 {
-    m_pd3dDevice = device;
-    HRESULT result;
-    for (int i = 0; i < m_FontCache.GetSize(); ++i)
-    {
-        result = CreateFont(i);
-        if (FAILED(result))
-            return result;
-    }
-    for (int j = 0; j < m_TextureCache.GetSize(); ++j)
-    {
-        result = CreateTexture(j);
-        if (FAILED(result))
-            return result;
-    }
-    result = D3DXCreateSprite(device, &m_pSprite);
-    if (FAILED(result))
-        return result;
-    CDXUTIMEEditBox::StaticOnCreateDevice();
-    return S_OK;
+    // Let the CDXUTIMEEditBox's static message proc handle the msg.
+    // This is because some IME messages must be handled to ensure
+    // proper functionalities and the static msg proc ensures that
+    // this happens even if no control has the input focus.
+    if( CDXUTIMEEditBox::StaticMsgProc( uMsg, wParam, lParam ) )
+        return true;
+
+    return false;
 }
 
 
@@ -345,18 +351,27 @@ HRESULT CDXUTDialogResourceManager::OnResetDevice()
 
 
 
-//--------------------------------------------------------------------------------------
-// 0x0008c8d0
-bool CDXUTDialogResourceManager::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
+// 0x0008c8f0
+int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weight)
 {
-    // Let the CDXUTIMEEditBox's static message proc handle the msg.
-    // This is because some IME messages must be handled to ensure
-    // proper functionalities and the static msg proc ensures that
-    // this happens even if no control has the input focus.
-    if( CDXUTIMEEditBox::StaticMsgProc( uMsg, wParam, lParam ) )
-        return true;
-
-    return false;
+    for (int i = 0; i < m_FontCache.GetSize(); ++i)
+    {
+        DXUTFontNode* node = m_FontCache.GetAt(i);
+        if (!_strnicmp(node->strFace, face, MAX_PATH - 1) && node->nHeight == height && node->nWeight == weight)
+            return i;
+    }
+    DXUTFontNode* node = new DXUTFontNode();
+    if (!node)
+        return -1;
+    ZeroMemory(node, sizeof(DXUTFontNode));
+    StringCchCopyA(node->strFace, MAX_PATH, face);
+    node->nHeight = height;
+    node->nWeight = weight;
+    m_FontCache.Add(node);
+    int index = m_FontCache.GetSize() - 1;
+    if (m_pd3dDevice)
+        CreateFont(index);
+    return index;
 }
 
 //--------------------------------------------------------------------------------------
@@ -430,116 +445,20 @@ void CDXUTDialog::Refresh()
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x00090360
-HRESULT CDXUTDialog::OnRender( float fElapsedTime )
-{   
-    // If this assert triggers, you need to call CDXUTDialogResourceManager::On*Device() from inside
-    // the application's device callbacks.  See the SDK samples for an example of how to do this.
-    assert( m_pManager->GetD3DDevice() && m_pManager->m_pStateBlock && L"To fix hook up CDXUTDialogResourceManager to device callbacks.  See comments for details" );
-
-    // See if the dialog needs to be refreshed
-    if( m_fTimeLastRefresh < s_fTimeRefresh )
+// 0x0008c9e0
+int CDXUTDialogResourceManager::UpdateFont(UINT index, const char* face, LONG height, LONG weight)
+{
+    DXUTFontNode* node = m_FontCache.GetAt(index);
+    if (node)
     {
-        m_fTimeLastRefresh = DXUTGetTime();
-        Refresh();
+        StringCchCopyA(node->strFace, MAX_PATH, face);
+        node->nHeight = height;
+        node->nWeight = weight;
+        if (m_pd3dDevice)
+            CreateFont(index);
+        return index;
     }
-
-    // For invisible dialog, out now.
-    if( !m_bVisible )
-        return S_OK;
-
-    DXUT_SCREEN_VERTEX vertices[4] =
-    {
-        (float)m_x,           (float)m_y,            0.5f, 1.0f, m_colorTopLeft, 0.0f, 0.5f, 
-        (float)m_x + m_width, (float)m_y,            0.5f, 1.0f, m_colorTopRight, 1.0f, 0.5f,
-        (float)m_x + m_width, (float)m_y + m_height, 0.5f, 1.0f, m_colorBottomRight, 1.0f, 1.0f, 
-        (float)m_x,           (float)m_y + m_height, 0.5f, 1.0f, m_colorBottomLeft, 0.0f, 1.0f, 
-    };
-
-    IDirect3DDevice9* pd3dDevice = m_pManager->GetD3DDevice();     
-
-    // Set up a state block here and restore it when finished drawing all the controls
-    m_pManager->m_pStateBlock->Capture();
-
-    // Native begins the sprite before configuring and drawing the dialog background.
-    m_pManager->m_pSprite->Begin(D3DXSPRITE_DONOTSAVESTATE);
-
-    pd3dDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
-    pd3dDevice->SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );
-    pd3dDevice->SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );
-    pd3dDevice->SetRenderState( D3DRS_ALPHATESTENABLE, FALSE );
-
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2 );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );
-
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1 );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE );
-
-    pd3dDevice->SetVertexShader( NULL );
-    pd3dDevice->SetPixelShader( NULL );
-
-    //pd3dDevice->Clear( 0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0 );
-    pd3dDevice->SetRenderState( D3DRS_ZENABLE, FALSE );
-
-    if( !m_bMinimized )
-    {
-        pd3dDevice->SetFVF( DXUT_SCREEN_VERTEX::FVF );
-        pd3dDevice->DrawPrimitiveUP( D3DPT_TRIANGLEFAN, 2, vertices, sizeof(DXUT_SCREEN_VERTEX) );
-    }
-
-
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );
-    
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE );
-
-    pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );
-
-    DXUTTextureNode* pTextureNode = GetTexture( 0 );
-    pd3dDevice->SetTexture( 0, pTextureNode->pTexture );
-
-    // Render the caption if it's enabled.
-    if( m_bCaption )
-    {
-        // DrawSprite will offset the rect down by
-        // m_nCaptionHeight, so adjust the rect higher
-        // here to negate the effect.
-        RECT rc = { 0, -m_nCaptionHeight, m_width, 0 };
-        DrawSprite( &m_CapElement, &rc );
-        rc.left += 5; // Make a left margin
-        char output[256];
-        StringCchCopyA(output, 256, m_wszCaption );
-        DrawTextA(output, &m_CapElement, &rc, false, -1 );
-    }
-
-    // If the dialog is minimized, skip rendering
-    // its controls.
-    if( !m_bMinimized )
-    {
-        for( int i=0; i < m_Controls.GetSize(); i++ )
-        {
-            CDXUTControl* pControl = m_Controls.GetAt(i);   
-
-            // Focused control is drawn last
-            if( pControl == s_pControlFocus )
-                continue;
-
-            pControl->Render( pd3dDevice, fElapsedTime );
-        }
-
-        if( s_pControlFocus != NULL && s_pControlFocus->m_pDialog == this )
-            s_pControlFocus->Render( pd3dDevice, fElapsedTime );
-    }
-
-    m_pManager->m_pSprite->End();
-
-    m_pManager->m_pStateBlock->Apply();
-
-    return S_OK;
+    return -1;
 }
 
 
@@ -560,30 +479,6 @@ VOID CDXUTDialog::SendEvent( UINT nEvent, bool bTriggeredByUser, CDXUTControl* p
 }
 
 
-// 0x0008c8f0
-int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weight)
-{
-    for (int i = 0; i < m_FontCache.GetSize(); ++i)
-    {
-        DXUTFontNode* node = m_FontCache.GetAt(i);
-        if (!_strnicmp(node->strFace, face, MAX_PATH - 1) && node->nHeight == height && node->nWeight == weight)
-            return i;
-    }
-    DXUTFontNode* node = new DXUTFontNode();
-    if (!node)
-        return -1;
-    ZeroMemory(node, sizeof(DXUTFontNode));
-    StringCchCopyA(node->strFace, MAX_PATH, face);
-    node->nHeight = height;
-    node->nWeight = weight;
-    m_FontCache.Add(node);
-    int index = m_FontCache.GetSize() - 1;
-    if (m_pd3dDevice)
-        CreateFont(index);
-    return index;
-}
-
-
 // 0x0008ca50
 HRESULT CDXUTDialog::SetFont(UINT index, const char* face, LONG height, LONG weight)
 {
@@ -592,6 +487,18 @@ HRESULT CDXUTDialog::SetFont(UINT index, const char* face, LONG height, LONG wei
     int font = m_pManager->AddFont(face, height, weight);
     m_Fonts.SetAt(index, font);
     return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x0008cac0
+void CDXUTDialog::ClearComboBox( int ID )
+{
+    CDXUTComboBox* pComboBox = GetComboBox( ID );
+    if( pComboBox == NULL )
+        return;
+
+    pComboBox->RemoveAllItems();
 }
 
 
@@ -1029,825 +936,133 @@ CDXUTElement* CDXUTDialog::GetDefaultElement( UINT nControlType, UINT iElement )
 
 
 
-//--------------------------------------------------------------------------------------
-// 0x000906f0
-HRESULT CDXUTDialog::AddStatic( int ID, LPCSTR strText, int x, int y, int width, int height, bool bIsDefault, CDXUTStatic** ppCreated )
+// 0x0008cae0
+HRESULT CDXUTDialog::DrawTextA(const char* strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
 {
     HRESULT hr = S_OK;
 
-    CDXUTStatic* pStatic = new CDXUTStatic( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pStatic;
-
-    if( pStatic == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pStatic );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and list index
-    pStatic->SetID( ID ); 
-    pStatic->SetText( strText );
-    pStatic->SetLocation( x, y );
-    pStatic->SetSize( width, height );
-    pStatic->m_bIsDefault = bIsDefault;
-
-    return S_OK;
-}
-
-//--------------------------------------------------------------------------------------
-// 0x00090790
-HRESULT CDXUTDialog::AddButton( int ID, LPCSTR strText, int x, int y, int width, int height, UINT nHotkey, bool bIsDefault, CDXUTButton** ppCreated )
-{
-    HRESULT hr = S_OK;
-
-    CDXUTButton* pButton = new CDXUTButton( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pButton;
-
-    if( pButton == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pButton );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and list index
-    pButton->SetID( ID ); 
-    pButton->SetText( strText );
-    pButton->SetLocation( x, y );
-    pButton->SetSize( width, height );
-    pButton->SetHotkey( nHotkey );
-    pButton->m_bIsDefault = bIsDefault;
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00090830
-HRESULT CDXUTDialog::AddCheckBox( int ID, LPCSTR strText, int x, int y, int width, int height, bool bChecked, UINT nHotkey, bool bIsDefault, CDXUTCheckBox** ppCreated )
-{
-    HRESULT hr = S_OK;
-
-    CDXUTCheckBox* pCheckBox = new CDXUTCheckBox( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pCheckBox;
-
-    if( pCheckBox == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pCheckBox );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and list index
-    pCheckBox->SetID( ID ); 
-    pCheckBox->SetText( strText );
-    pCheckBox->SetLocation( x, y );
-    pCheckBox->SetSize( width, height );
-    pCheckBox->SetHotkey( nHotkey );
-    pCheckBox->m_bIsDefault = bIsDefault;
-    pCheckBox->SetChecked( bChecked );
-    
-    return S_OK;
-}
-
-
-
-//--------------------------------------------------------------------------------------
-// 0x000908e0
-HRESULT CDXUTDialog::AddRadioButton( int ID, UINT nButtonGroup, LPCSTR strText, int x, int y, int width, int height, bool bChecked, UINT nHotkey, bool bIsDefault, CDXUTRadioButton** ppCreated )
-{
-    HRESULT hr = S_OK;
-
-    CDXUTRadioButton* pRadioButton = new CDXUTRadioButton( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pRadioButton;
-
-    if( pRadioButton == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pRadioButton );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and list index
-    pRadioButton->SetID( ID ); 
-    pRadioButton->SetText( strText );
-    pRadioButton->SetButtonGroup( nButtonGroup );
-    pRadioButton->SetLocation( x, y );
-    pRadioButton->SetSize( width, height );
-    pRadioButton->SetHotkey( nHotkey );
-    pRadioButton->SetChecked( bChecked );
-    pRadioButton->m_bIsDefault = bIsDefault;
-    pRadioButton->SetChecked( bChecked );
-
-    return S_OK;
-}
-
-
-
-
-//--------------------------------------------------------------------------------------
-// 0x00090ed0
-HRESULT CDXUTDialog::AddComboBox( int ID, int x, int y, int width, int height, UINT nHotkey, bool bIsDefault, CDXUTComboBox** ppCreated )
-{
-    HRESULT hr = S_OK;
-
-    CDXUTComboBox* pComboBox = new CDXUTComboBox( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pComboBox;
-
-    if( pComboBox == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pComboBox );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and list index
-    pComboBox->SetID( ID ); 
-    pComboBox->SetLocation( x, y );
-    pComboBox->SetSize( width, height );
-    pComboBox->SetHotkey( nHotkey );
-    pComboBox->m_bIsDefault = bIsDefault;
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x000909a0
-HRESULT CDXUTDialog::AddSlider( int ID, int x, int y, int width, int height, int min, int max, int value, bool bIsDefault, CDXUTSlider** ppCreated )
-{
-    HRESULT hr = S_OK;
-
-    CDXUTSlider* pSlider = new CDXUTSlider( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pSlider;
-
-    if( pSlider == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pSlider );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and list index
-    pSlider->SetID( ID ); 
-    pSlider->SetLocation( x, y );
-    pSlider->SetSize( width, height );
-    pSlider->m_bIsDefault = bIsDefault;
-    pSlider->SetRange( min, max );
-    pSlider->SetValue( value );
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00090a50
-HRESULT CDXUTDialog::AddEditBox( int ID, LPCSTR strText, int x, int y, int width, int height, bool bIsDefault, CDXUTEditBox** ppCreated )
-{
-    HRESULT hr = S_OK;
-
-    CDXUTEditBox *pEditBox = new CDXUTEditBox( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pEditBox;
-
-    if( pEditBox == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pEditBox );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and position
-    pEditBox->SetID( ID ); 
-    pEditBox->SetLocation( x, y );
-    pEditBox->SetSize( width, height );
-    pEditBox->m_bIsDefault = bIsDefault;
-
-    if( strText )
-        pEditBox->SetText( strText );
-
-    return S_OK;
-}
- 
-
-
-// 0x00090b30
-HRESULT CDXUTDialog::AddIMEEditBox(int id, const char* text, int x, int y, int width, int height, bool isDefault, CDXUTIMEEditBox** created)
-{
-    CDXUTIMEEditBox* edit = new CDXUTIMEEditBox(this);
-    if (created)
-        *created = edit;
-    if (!edit)
-        return E_OUTOFMEMORY;
-    HRESULT result = AddControl(edit);
-    if (FAILED(result))
-        return result;
-    edit->SetID(id);
-    edit->SetLocation(x, y);
-    edit->SetSize(width, height);
-    edit->m_bIsDefault = isDefault;
-    if (text)
-        edit->SetText(text);
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00090c10
-HRESULT CDXUTDialog::AddListBox( int ID, int x, int y, int width, int height, DWORD dwStyle, CDXUTListBox** ppCreated )
-{
-    HRESULT hr = S_OK;
-    CDXUTListBox *pListBox = new CDXUTListBox( this );
-
-    if( ppCreated != NULL )
-        *ppCreated = pListBox;
-
-    if( pListBox == NULL )
-        return E_OUTOFMEMORY;
-
-    hr = AddControl( pListBox );
-    if( FAILED(hr) )
-        return hr;
-
-    // Set the ID and position
-    pListBox->SetID( ID );
-    pListBox->SetLocation( x, y );
-    pListBox->SetSize( width, height );
-    pListBox->SetStyle( dwStyle );
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x0008c0d0
-HRESULT CDXUTDialog::InitControl( CDXUTControl* pControl )
-{
-    if( pControl == NULL )
-        return E_INVALIDARG;
-
-    pControl->m_Index = m_Controls.GetSize();
-    
-    // Look for a default Element entries
-    for( int i=0; i < m_DefaultElements.GetSize(); i++ )
-    {
-        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt( i );
-        if( pElementHolder->nControlType == pControl->GetType() )
-            pControl->SetElement( pElementHolder->iElement, &pElementHolder->Element );
-    }
-
-    // The original does not call pControl->OnInit() here.
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x0008c140
-HRESULT CDXUTDialog::AddControl( CDXUTControl* pControl )
-{
-    HRESULT hr = S_OK;
-
-    hr = InitControl( pControl );
-    if( FAILED(hr) )
-        return DXUT_ERR( "CDXUTDialog::InitControl", hr );
-
-    // Add to the list
-    hr = m_Controls.Add( pControl );
-    if( FAILED(hr) )
-    {
-        return DXUT_ERR( "CGrowableArray::Add", hr );
-    }
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-CDXUTControl* CDXUTDialog::GetControl( int ID )
-{
-    // Try to find the control with the given ID
-    for( int i=0; i < m_Controls.GetSize(); i++ )
-    {
-        CDXUTControl* pControl = m_Controls.GetAt( i );
-
-        if( pControl->GetID() == ID )
-        {
-            return pControl;
-        }
-    }
-
-    // Not found
-    return NULL;
-}
-
-
-//--------------------------------------------------------------------------------------
-CDXUTControl* CDXUTDialog::GetControl( int ID, UINT nControlType )
-{
-    // Try to find the control with the given ID
-    for( int i=0; i < m_Controls.GetSize(); i++ )
-    {
-        CDXUTControl* pControl = m_Controls.GetAt( i );
-
-        if( pControl->GetID() == ID && pControl->GetType() == nControlType )
-        {
-            return pControl;
-        }
-    }
-
-    // Not found
-    return NULL;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00086d30
-CDXUTControl* CDXUTDialog::GetNextControl( CDXUTControl* pControl )
-{
-    int index = pControl->m_Index + 1;
-
-    CDXUTDialog* pDialog = pControl->m_pDialog;
-    
-    // Cycle through dialogs in the loop to find the next control. Note
-    // that if only one control exists in all looped dialogs it will
-    // be the returned 'next' control.
-    while( index >= (int) pDialog->m_Controls.GetSize() )
-    {
-        pDialog = pDialog->m_pNextDialog;
-        index = 0;
-    }
-    
-    return pDialog->m_Controls.GetAt( index );    
-}
-
-
-
-//--------------------------------------------------------------------------------------
-// 0x00086d80
-CDXUTControl* CDXUTDialog::GetPrevControl( CDXUTControl* pControl )
-{
-    int index = pControl->m_Index - 1;
-
-    CDXUTDialog* pDialog = pControl->m_pDialog;
-    
-    // Cycle through dialogs in the loop to find the next control. Note
-    // that if only one control exists in all looped dialogs it will
-    // be the returned 'previous' control.
-    while( index < 0 )
-    {
-        pDialog = pDialog->m_pPrevDialog;
-        if( pDialog == NULL )
-            pDialog = pControl->m_pDialog;
-
-        index = pDialog->m_Controls.GetSize() - 1;
-    }
-    
-    return pDialog->m_Controls.GetAt( index );    
-}
-
-
-//--------------------------------------------------------------------------------------
-
-//--------------------------------------------------------------------------------------
-
-
-//--------------------------------------------------------------------------------------
-
-
-
-//--------------------------------------------------------------------------------------
-// CDXUTControl class
-//--------------------------------------------------------------------------------------
-
-//--------------------------------------------------------------------------------------
-// 0x00086dc0
-void CDXUTDialog::ClearRadioButtonGroup( UINT nButtonGroup )
-{
-    // Find all radio buttons with the given group number
-    for( int i=0; i < m_Controls.GetSize(); i++ )
-    {
-        CDXUTControl* pControl = m_Controls.GetAt( i );
-
-        if( pControl->GetType() == DXUT_CONTROL_RADIOBUTTON )
-        {
-            CDXUTRadioButton* pRadioButton = (CDXUTRadioButton*) pControl;
-
-            if( pRadioButton->GetButtonGroup() == nButtonGroup )
-                pRadioButton->SetChecked( false, false );
-        }
-    }
-}
-
-// 0x0008DE00
-
-
-CDXUTControl::~CDXUTControl()
-{
-    for( int i = 0; i < m_Elements.GetSize(); ++i )
-    {
-        delete m_Elements[i];
-    }
-    m_Elements.RemoveAll();
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x0008cac0
-void CDXUTDialog::ClearComboBox( int ID )
-{
-    CDXUTComboBox* pComboBox = GetComboBox( ID );
-    if( pComboBox == NULL )
-        return;
-
-    pComboBox->RemoveAllItems();
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x000844b0
-void CDXUTDialog::RequestFocus( CDXUTControl* pControl )
-{
-    if( s_pControlFocus == pControl )
-        return;
-
-    if( !pControl->CanHaveFocus() )
-        return;
-
-    if( s_pControlFocus )
-        s_pControlFocus->OnFocusOut();
-
-    pControl->OnFocusIn();
-    s_pControlFocus = pControl;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x000844f0
-HRESULT CDXUTDialog::DrawRect( RECT* pRect, D3DCOLOR color )
-{
-    RECT rcScreen = *pRect;
-    OffsetRect( &rcScreen, m_x, m_y );
-
-    // If caption is enabled, offset the Y position by its height.
-    if( m_bCaption )
-        OffsetRect( &rcScreen, 0, m_nCaptionHeight );
-
-    DXUT_SCREEN_VERTEX vertices[4] =
-    {
-        (float) rcScreen.left -0.5f,  (float) rcScreen.top -0.5f,    0.5f, 1.0f, color, 0, 0,
-        (float) rcScreen.right -0.5f, (float) rcScreen.top -0.5f,    0.5f, 1.0f, color, 0, 0, 
-        (float) rcScreen.right -0.5f, (float) rcScreen.bottom -0.5f, 0.5f, 1.0f, color, 0, 0, 
-        (float) rcScreen.left -0.5f,  (float) rcScreen.bottom -0.5f, 0.5f, 1.0f, color, 0, 0,
-    };
-
-    IDirect3DDevice9* pd3dDevice = m_pManager->GetD3DDevice();
-
-    // Since we're doing our own drawing here we need to flush the sprites
-    m_pManager->m_pSprite->Flush();
-    IDirect3DVertexDeclaration9 *pDecl = NULL;
-    pd3dDevice->GetVertexDeclaration( &pDecl );  // Preserve the sprite's current vertex decl
-    pd3dDevice->SetFVF( DXUT_SCREEN_VERTEX::FVF );
-
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2 );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2 );
-
-    pd3dDevice->DrawPrimitiveUP( D3DPT_TRIANGLEFAN, 2, vertices, sizeof(DXUT_SCREEN_VERTEX) );
-
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE );
-
-    // Restore the vertex decl
-    pd3dDevice->SetVertexDeclaration( pDecl );
-    pDecl->Release();
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x000846f0
-HRESULT CDXUTDialog::DrawPolyLine( POINT* apPoints, UINT nNumPoints, D3DCOLOR color )
-{
-    DXUT_SCREEN_VERTEX* vertices = new DXUT_SCREEN_VERTEX[ nNumPoints ];
-    if( vertices == NULL )
-        return E_OUTOFMEMORY;
-
-    DXUT_SCREEN_VERTEX* pVertex = vertices;
-    POINT* pt = apPoints;
-    for( UINT i=0; i < nNumPoints; i++ )
-    {
-        pVertex->x = m_x + (float) pt->x;
-        pVertex->y = m_y + (float) pt->y;
-        pVertex->z = 0.5f;
-        pVertex->h = 1.0f;
-        pVertex->color = color;
-        pVertex->tu = 0.0f;
-        pVertex->tv = 0.0f;
-
-        pVertex++;
-        pt++;
-    }
-
-    IDirect3DDevice9* pd3dDevice = m_pManager->GetD3DDevice();
-
-    // Since we're doing our own drawing here we need to flush the sprites
-    m_pManager->m_pSprite->Flush();
-    IDirect3DVertexDeclaration9 *pDecl = NULL;
-    pd3dDevice->GetVertexDeclaration( &pDecl );  // Preserve the sprite's current vertex decl
-    pd3dDevice->SetFVF( DXUT_SCREEN_VERTEX::FVF );
-
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2 );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2 );
-
-    pd3dDevice->DrawPrimitiveUP( D3DPT_LINESTRIP, nNumPoints - 1, vertices, sizeof(DXUT_SCREEN_VERTEX) );
-
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
-    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE );
-
-    // Restore the vertex decl
-    pd3dDevice->SetVertexDeclaration( pDecl );
-    pDecl->Release();
-
-    SAFE_DELETE_ARRAY( vertices );
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// CDXUTStatic class
-//--------------------------------------------------------------------------------------
-
-//--------------------------------------------------------------------------------------
-CDXUTStatic::CDXUTStatic( CDXUTDialog *pDialog )
-{
-    m_Type = DXUT_CONTROL_STATIC;
-    m_pDialog = pDialog;
-
-    ZeroMemory( &m_strText, sizeof(m_strText) );  
-
-    for( int i=0; i < m_Elements.GetSize(); i++ )
-    {
-        CDXUTElement* pElement = m_Elements.GetAt( i );
-        SAFE_DELETE( pElement );
-    }
-
-    m_Elements.RemoveAll();
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00086e20
-HRESULT CDXUTDialog::DrawSprite( CDXUTElement* pElement, RECT* prcDest )
-{
     // No need to draw fully transparent layers
-    if( pElement->TextureColor.Current.a == 0 )
+    if (pElement->FontColor.Current.a == 0)
         return S_OK;
 
-    RECT rcTexture = pElement->rcTexture;
-    
     RECT rcScreen = *prcDest;
-    OffsetRect( &rcScreen, m_x, m_y );
+    OffsetRect(&rcScreen, m_x, m_y);
 
     // If caption is enabled, offset the Y position by its height.
-    if( m_bCaption )
-        OffsetRect( &rcScreen, 0, m_nCaptionHeight );
+    if (m_bCaption)
+        OffsetRect(&rcScreen, 0, m_nCaptionHeight);
 
-    DXUTTextureNode* pTextureNode = GetTexture( pElement->iTexture );
-    if( pTextureNode == NULL )
-        return E_FAIL;
-    
-    float fScaleX = (float) RectWidth( rcScreen ) / RectWidth( rcTexture );
-    float fScaleY = (float) RectHeight( rcScreen ) / RectHeight( rcTexture );
+    //debug
+    //DrawRect( &rcScreen, D3DCOLOR_ARGB(100, 255, 0, 0) );
 
     D3DXMATRIXA16 matTransform;
-    D3DXMatrixScaling( &matTransform, fScaleX, fScaleY, 1.0f );
+    D3DXMatrixIdentity(&matTransform);
+    m_pManager->m_pSprite->SetTransform(&matTransform);
 
-    m_pManager->m_pSprite->SetTransform( &matTransform );
-    
-    D3DXVECTOR3 vPos( (float)rcScreen.left, (float)rcScreen.top, 0.0f );
+    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
 
-    vPos.x /= fScaleX;
-    vPos.y /= fScaleY;
+    if (bShadow)
+    {
+        RECT rcShadow = rcScreen;
+        OffsetRect(&rcShadow, 1, 1);
+        if (pFontNode->pFont)
+        {
+            hr = pFontNode->pFont->DrawTextA(m_pManager->m_pSprite, strText, nCount, &rcShadow, pElement->dwTextFormat,
+                                             D3DCOLOR_ARGB(DWORD(pElement->FontColor.Current.a * 255), 0, 0, 0));
+        }
+        else
+        {
+            m_pManager->CreateFont(pElement->iFont);
+        }
 
-    return m_pManager->m_pSprite->Draw( pTextureNode->pTexture, &rcTexture, NULL, &vPos, pElement->TextureColor.Current );
-}
+        if (FAILED(hr))
+            return hr;
+    }
 
-//--------------------------------------------------------------------------------------
-// 0x000870e0
-HRESULT CDXUTDialog::CalcTextRect( LPCSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount )
-{
-    HRESULT hr = S_OK;
+    if (pFontNode->pFont)
+    {
+        hr = pFontNode->pFont->DrawTextA(m_pManager->m_pSprite, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
+    }
+    else
+    {
+        m_pManager->CreateFont(pElement->iFont);
+    }
 
-    DXUTFontNode* pFontNode = GetFont( pElement->iFont );
-    if( pFontNode == NULL )
-        return E_FAIL;
-
-    DWORD dwTextFormat = pElement->dwTextFormat | DT_CALCRECT;
-    // Since we are only computing the rectangle, we don't need a sprite.
-    hr = pFontNode->pFont->DrawTextA( NULL, strText, nCount, prcDest, dwTextFormat, pElement->FontColor.Current );
-    if( FAILED(hr) )
+    if (FAILED(hr))
         return hr;
 
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
-// 0x00087260
-HRESULT CDXUTDialog::CalcTextRect( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount )
+// 0x0008ce50
+HRESULT CDXUTDialog::DrawTextW( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
 {
     HRESULT hr = S_OK;
 
-    DXUTFontNode* pFontNode = GetFont( pElement->iFont );
-    if( pFontNode == NULL )
-        return E_FAIL;
-
-    DWORD dwTextFormat = pElement->dwTextFormat | DT_CALCRECT;
-    // Since we are only computing the rectangle, we don't need a sprite.
-    hr = pFontNode->pFont->DrawTextW( NULL, strText, nCount, prcDest, dwTextFormat, pElement->FontColor.Current );
-    if( FAILED(hr) )
-        return hr;
-
-    return S_OK;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00084820
-void CDXUTDialog::SetBackgroundColors( D3DCOLOR colorTopLeft, D3DCOLOR colorTopRight, D3DCOLOR colorBottomLeft, D3DCOLOR colorBottomRight )
-{
-    m_colorTopLeft = colorTopLeft;
-    m_colorTopRight = colorTopRight;
-    m_colorBottomLeft = colorBottomLeft;
-    m_colorBottomRight = colorBottomRight;
-}
-
-
-//--------------------------------------------------------------------------------------
-// CDXUTButton class
-//--------------------------------------------------------------------------------------
-
-//--------------------------------------------------------------------------------------
-CDXUTButton::CDXUTButton( CDXUTDialog *pDialog )
-{
-    m_Type = DXUT_CONTROL_BUTTON;
-    m_pDialog = pDialog;
-
-    m_bPressed = false;
-    m_nHotkey = 0;
-}
-
-//--------------------------------------------------------------------------------------
-// 0x00084850
-void CDXUTDialog::SetNextDialog( CDXUTDialog* pNextDialog )
-{ 
-    if( pNextDialog == NULL )
-        pNextDialog = this;
-    
-    m_pNextDialog = pNextDialog;
-    m_pNextDialog->m_pPrevDialog = this;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x00084880
-void CDXUTDialog::ClearFocus()
-{
-    if( s_pControlFocus )
-    {
-        s_pControlFocus->OnFocusOut();
-        s_pControlFocus = NULL;
-    }
-
-    ReleaseCapture();
-}
-
-//--------------------------------------------------------------------------------------
-// 0x000873e0
-void CDXUTDialog::FocusDefaultControl()
-{
-    // Check for default control in this dialog
-    for( int i=0; i < m_Controls.GetSize(); i++ )
-    {
-        CDXUTControl* pControl = m_Controls.GetAt( i );
-        if( pControl->m_bIsDefault )
-        {
-            // Remove focus from the current control
-            ClearFocus();
-
-            // Give focus to the default control
-            s_pControlFocus = pControl;
-            s_pControlFocus->OnFocusIn();
-            return;
-        }
-    }
-}
-
-
-
-//--------------------------------------------------------------------------------------
-// CDXUTCheckBox class
-//--------------------------------------------------------------------------------------
-
-//--------------------------------------------------------------------------------------
-CDXUTCheckBox::CDXUTCheckBox( CDXUTDialog *pDialog )
-{
-    m_Type = DXUT_CONTROL_CHECKBOX;
-    m_pDialog = pDialog;
-
-    m_bChecked = false;
-}
-    
-
-//--------------------------------------------------------------------------------------
-// 0x00087420
-bool CDXUTDialog::OnCycleFocus( bool bForward )
-{
-    // This should only be handled by the dialog which owns the focused control, and 
-    // only if a control currently has focus
-    if( s_pControlFocus == NULL || s_pControlFocus->m_pDialog != this )
-        return false;
-
-    CDXUTControl* pControl = s_pControlFocus;
-    for( int i=0; i < 0xffff; i++ )
-    {
-        pControl = (bForward) ? GetNextControl( pControl ) : GetPrevControl( pControl );
-        
-        // If we've gone in a full circle then focus doesn't change
-        if( pControl == s_pControlFocus )
-            return true;
-
-        // If the dialog accepts keybord input and the control can have focus then
-        // move focus
-        if( pControl->m_pDialog->m_bKeyboardInput && pControl->CanHaveFocus() )
-        {
-            s_pControlFocus->OnFocusOut();
-            s_pControlFocus = pControl;
-            s_pControlFocus->OnFocusIn();
-            return true;
-        }
-    }
-
-    // If we reached this point, the chain of dialogs didn't form a complete loop
-    DXUT_ERR( "CDXUTDialog: Multiple dialogs are improperly chained together", E_FAIL );
-    return false;
-}
-
-
-
-
-// 0x000874b0
-HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
-{
-    HRESULT hr = S_OK;
-
-    DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(iTexture);
-
-    //_ASSERT(pTextureNode->strFilename[0] == 0);
-
-    // Make sure there's a texture to create
-    if (pTextureNode->strFilename[0] == 0)
-    {
+    // No need to draw fully transparent layers
+    if (pElement->FontColor.Current.a == 0)
         return S_OK;
-    }
 
-    // Find the texture on the hard drive
-    char strPath[MAX_PATH];
-    hr = DXUTFindDXSDKMediaFileCch(strPath, MAX_PATH, pTextureNode->strFilename);
-    if (FAILED(hr))
+    RECT rcScreen = *prcDest;
+    OffsetRect(&rcScreen, m_x, m_y);
+
+    // If caption is enabled, offset the Y position by its height.
+    if (m_bCaption)
+        OffsetRect(&rcScreen, 0, m_nCaptionHeight);
+
+    //debug
+    //DrawRect( &rcScreen, D3DCOLOR_ARGB(100, 255, 0, 0) );
+
+    D3DXMATRIXA16 matTransform;
+    D3DXMatrixIdentity(&matTransform);
+    m_pManager->m_pSprite->SetTransform(&matTransform);
+
+    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
+
+    if (bShadow)
     {
-        return hr;
+        RECT rcShadow = rcScreen;
+        OffsetRect(&rcShadow, 1, 1);
+        if (pFontNode->pFont)
+        {
+            hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcShadow, pElement->dwTextFormat,
+                                             D3DCOLOR_ARGB(DWORD(pElement->FontColor.Current.a * 255), 0, 0, 0));
+        }
+        else
+        {
+            m_pManager->CreateFont(pElement->iFont);
+        }
+
+        if (FAILED(hr))
+            return hr;
     }
 
-    // Create texture
-    D3DXIMAGE_INFO info;
-    hr = D3DXCreateTextureFromFileExA(m_pd3dDevice, strPath, D3DX_DEFAULT, D3DX_DEFAULT, D3DX_DEFAULT, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0, &info,
-                                      NULL, &pTextureNode->pTexture);
-    if (FAILED(hr))
+    if (pFontNode->pFont)
     {
-        return hr;
+        hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
+    }
+    else
+    {
+        m_pManager->CreateFont(pElement->iFont);
     }
 
-    // Store dimensions
-    pTextureNode->dwWidth = info.Width;
-    pTextureNode->dwHeight = info.Height;
+    if (FAILED(hr))
+        return hr;
 
     return S_OK;
 }
+
+
+// 0x0008d1c0
+void CDXUTDialog::InitFont()
+{
+    int height = FontGetDialogHeight();
+    int weight = FontGetWeight();
+    SetFont(0, FontGetFace(), height, weight);
+    SetFont(1, FontGetFace(), height - 2, weight);
+}
+
 
 
 // 0x0008d200
@@ -2037,6 +1252,875 @@ void CDXUTDialog::InitDefaultElements()
 
 
 
+
+//--------------------------------------------------------------------------------------
+// 0x0008DCC0
+CDXUTControl::CDXUTControl( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_BUTTON;
+    m_pDialog = pDialog;
+    m_ID = 0;
+    m_Index = 0;
+    m_pUserData = NULL;
+
+    m_bEnabled = true;
+    m_bVisible = true;
+    m_bMouseOver = false;
+    m_bHasFocus = false;
+    m_bIsDefault = false;
+
+    m_pDialog = NULL;
+
+    m_x = 0;
+    m_y = 0;
+    m_width = 0;
+    m_height = 0;
+
+   ZeroMemory( &m_rcBoundingBox, sizeof( m_rcBoundingBox ) );
+}
+
+
+CDXUTControl::~CDXUTControl()
+{
+    for( int i = 0; i < m_Elements.GetSize(); ++i )
+    {
+        delete m_Elements[i];
+    }
+    m_Elements.RemoveAll();
+}
+
+
+//--------------------------------------------------------------------------------------
+CDXUTStatic::CDXUTStatic( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_STATIC;
+    m_pDialog = pDialog;
+
+    ZeroMemory( &m_strText, sizeof(m_strText) );  
+
+    for( int i=0; i < m_Elements.GetSize(); i++ )
+    {
+        CDXUTElement* pElement = m_Elements.GetAt( i );
+        SAFE_DELETE( pElement );
+    }
+
+    m_Elements.RemoveAll();
+}
+ 
+
+
+//--------------------------------------------------------------------------------------
+// 0x0008ded0
+void CDXUTStatic::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{    
+    if( m_bVisible == false )
+        return;
+
+    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
+
+    if( m_bEnabled == false )
+        iState = DXUT_STATE_DISABLED;
+        
+    CDXUTElement* pElement = m_Elements.GetAt( 0 );
+
+    pElement->FontColor.Blend( iState, fElapsedTime );
+    
+    m_pDialog->DrawTextA( m_strText, pElement, &m_rcBoundingBox, true );
+}
+
+
+//--------------------------------------------------------------------------------------
+CDXUTButton::CDXUTButton( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_BUTTON;
+    m_pDialog = pDialog;
+
+    m_bPressed = false;
+    m_nHotkey = 0;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x0008c0d0
+HRESULT CDXUTDialog::InitControl( CDXUTControl* pControl )
+{
+    if( pControl == NULL )
+        return E_INVALIDARG;
+
+    pControl->m_Index = m_Controls.GetSize();
+    
+    // Look for a default Element entries
+    for( int i=0; i < m_DefaultElements.GetSize(); i++ )
+    {
+        DXUTElementHolder* pElementHolder = m_DefaultElements.GetAt( i );
+        if( pElementHolder->nControlType == pControl->GetType() )
+            pControl->SetElement( pElementHolder->iElement, &pElementHolder->Element );
+    }
+
+    // The original does not call pControl->OnInit() here.
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x0008c140
+HRESULT CDXUTDialog::AddControl( CDXUTControl* pControl )
+{
+    HRESULT hr = S_OK;
+
+    hr = InitControl( pControl );
+    if( FAILED(hr) )
+        return DXUT_ERR( "CDXUTDialog::InitControl", hr );
+
+    // Add to the list
+    hr = m_Controls.Add( pControl );
+    if( FAILED(hr) )
+    {
+        return DXUT_ERR( "CGrowableArray::Add", hr );
+    }
+
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+CDXUTControl* CDXUTDialog::GetControl( int ID )
+{
+    // Try to find the control with the given ID
+    for( int i=0; i < m_Controls.GetSize(); i++ )
+    {
+        CDXUTControl* pControl = m_Controls.GetAt( i );
+
+        if( pControl->GetID() == ID )
+        {
+            return pControl;
+        }
+    }
+
+    // Not found
+    return NULL;
+}
+
+
+//--------------------------------------------------------------------------------------
+CDXUTControl* CDXUTDialog::GetControl( int ID, UINT nControlType )
+{
+    // Try to find the control with the given ID
+    for( int i=0; i < m_Controls.GetSize(); i++ )
+    {
+        CDXUTControl* pControl = m_Controls.GetAt( i );
+
+        if( pControl->GetID() == ID && pControl->GetType() == nControlType )
+        {
+            return pControl;
+        }
+    }
+
+    // Not found
+    return NULL;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00086d30
+CDXUTControl* CDXUTDialog::GetNextControl( CDXUTControl* pControl )
+{
+    int index = pControl->m_Index + 1;
+
+    CDXUTDialog* pDialog = pControl->m_pDialog;
+    
+    // Cycle through dialogs in the loop to find the next control. Note
+    // that if only one control exists in all looped dialogs it will
+    // be the returned 'next' control.
+    while( index >= (int) pDialog->m_Controls.GetSize() )
+    {
+        pDialog = pDialog->m_pNextDialog;
+        index = 0;
+    }
+    
+    return pDialog->m_Controls.GetAt( index );    
+}
+
+
+
+//--------------------------------------------------------------------------------------
+// 0x00086d80
+CDXUTControl* CDXUTDialog::GetPrevControl( CDXUTControl* pControl )
+{
+    int index = pControl->m_Index - 1;
+
+    CDXUTDialog* pDialog = pControl->m_pDialog;
+    
+    // Cycle through dialogs in the loop to find the next control. Note
+    // that if only one control exists in all looped dialogs it will
+    // be the returned 'previous' control.
+    while( index < 0 )
+    {
+        pDialog = pDialog->m_pPrevDialog;
+        if( pDialog == NULL )
+            pDialog = pControl->m_pDialog;
+
+        index = pDialog->m_Controls.GetSize() - 1;
+    }
+    
+    return pDialog->m_Controls.GetAt( index );    
+}
+
+
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+
+
+//--------------------------------------------------------------------------------------
+
+
+
+//--------------------------------------------------------------------------------------
+// CDXUTControl class
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+// 0x00086dc0
+void CDXUTDialog::ClearRadioButtonGroup( UINT nButtonGroup )
+{
+    // Find all radio buttons with the given group number
+    for( int i=0; i < m_Controls.GetSize(); i++ )
+    {
+        CDXUTControl* pControl = m_Controls.GetAt( i );
+
+        if( pControl->GetType() == DXUT_CONTROL_RADIOBUTTON )
+        {
+            CDXUTRadioButton* pRadioButton = (CDXUTRadioButton*) pControl;
+
+            if( pRadioButton->GetButtonGroup() == nButtonGroup )
+                pRadioButton->SetChecked( false, false );
+        }
+    }
+}
+
+// 0x0008DE00
+
+
+//--------------------------------------------------------------------------------------
+// 0x0008dfd0
+void CDXUTButton::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{
+    int nOffsetX = 0;
+    int nOffsetY = 0;
+
+    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
+
+    if( m_bVisible == false )
+    {
+        iState = DXUT_STATE_HIDDEN;
+    }
+    else if( m_bEnabled == false )
+    {
+        iState = DXUT_STATE_DISABLED;
+    }
+    else if( m_bPressed )
+    {
+        iState = DXUT_STATE_PRESSED;
+
+        nOffsetX = 1;
+        nOffsetY = 2;
+    }
+    else if( m_bMouseOver )
+    {
+        iState = DXUT_STATE_MOUSEOVER;
+
+        nOffsetX = -1;
+        nOffsetY = -2;
+    }
+    else if( m_bHasFocus )
+    {
+        iState = DXUT_STATE_FOCUS;
+    }
+    
+    // Background fill layer
+    //TODO: remove magic numbers
+    CDXUTElement* pElement = m_Elements.GetAt( 0 );
+    
+    float fBlendRate = ( iState == DXUT_STATE_PRESSED ) ? 0.0f : 0.8f;
+
+    RECT rcWindow = m_rcBoundingBox;
+    OffsetRect( &rcWindow, nOffsetX, nOffsetY );
+
+ 
+    // Blend current color
+    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
+    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
+
+    m_pDialog->DrawSprite( pElement, &rcWindow );
+    m_pDialog->DrawTextA( m_strText, pElement, &rcWindow );
+
+    // Main button
+    pElement = m_Elements.GetAt( 1 );
+
+
+    // Blend current color
+    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
+    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
+
+    m_pDialog->DrawSprite( pElement, &rcWindow );
+    m_pDialog->DrawTextA( m_strText, pElement, &rcWindow );
+}
+
+
+//--------------------------------------------------------------------------------------
+CDXUTCheckBox::CDXUTCheckBox( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_CHECKBOX;
+    m_pDialog = pDialog;
+
+    m_bChecked = false;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x000844b0
+void CDXUTDialog::RequestFocus( CDXUTControl* pControl )
+{
+    if( s_pControlFocus == pControl )
+        return;
+
+    if( !pControl->CanHaveFocus() )
+        return;
+
+    if( s_pControlFocus )
+        s_pControlFocus->OnFocusOut();
+
+    pControl->OnFocusIn();
+    s_pControlFocus = pControl;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x000844f0
+HRESULT CDXUTDialog::DrawRect( RECT* pRect, D3DCOLOR color )
+{
+    RECT rcScreen = *pRect;
+    OffsetRect( &rcScreen, m_x, m_y );
+
+    // If caption is enabled, offset the Y position by its height.
+    if( m_bCaption )
+        OffsetRect( &rcScreen, 0, m_nCaptionHeight );
+
+    DXUT_SCREEN_VERTEX vertices[4] =
+    {
+        (float) rcScreen.left -0.5f,  (float) rcScreen.top -0.5f,    0.5f, 1.0f, color, 0, 0,
+        (float) rcScreen.right -0.5f, (float) rcScreen.top -0.5f,    0.5f, 1.0f, color, 0, 0, 
+        (float) rcScreen.right -0.5f, (float) rcScreen.bottom -0.5f, 0.5f, 1.0f, color, 0, 0, 
+        (float) rcScreen.left -0.5f,  (float) rcScreen.bottom -0.5f, 0.5f, 1.0f, color, 0, 0,
+    };
+
+    IDirect3DDevice9* pd3dDevice = m_pManager->GetD3DDevice();
+
+    // Since we're doing our own drawing here we need to flush the sprites
+    m_pManager->m_pSprite->Flush();
+    IDirect3DVertexDeclaration9 *pDecl = NULL;
+    pd3dDevice->GetVertexDeclaration( &pDecl );  // Preserve the sprite's current vertex decl
+    pd3dDevice->SetFVF( DXUT_SCREEN_VERTEX::FVF );
+
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2 );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2 );
+
+    pd3dDevice->DrawPrimitiveUP( D3DPT_TRIANGLEFAN, 2, vertices, sizeof(DXUT_SCREEN_VERTEX) );
+
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE );
+
+    // Restore the vertex decl
+    pd3dDevice->SetVertexDeclaration( pDecl );
+    pDecl->Release();
+
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x000846f0
+HRESULT CDXUTDialog::DrawPolyLine( POINT* apPoints, UINT nNumPoints, D3DCOLOR color )
+{
+    DXUT_SCREEN_VERTEX* vertices = new DXUT_SCREEN_VERTEX[ nNumPoints ];
+    if( vertices == NULL )
+        return E_OUTOFMEMORY;
+
+    DXUT_SCREEN_VERTEX* pVertex = vertices;
+    POINT* pt = apPoints;
+    for( UINT i=0; i < nNumPoints; i++ )
+    {
+        pVertex->x = m_x + (float) pt->x;
+        pVertex->y = m_y + (float) pt->y;
+        pVertex->z = 0.5f;
+        pVertex->h = 1.0f;
+        pVertex->color = color;
+        pVertex->tu = 0.0f;
+        pVertex->tv = 0.0f;
+
+        pVertex++;
+        pt++;
+    }
+
+    IDirect3DDevice9* pd3dDevice = m_pManager->GetD3DDevice();
+
+    // Since we're doing our own drawing here we need to flush the sprites
+    m_pManager->m_pSprite->Flush();
+    IDirect3DVertexDeclaration9 *pDecl = NULL;
+    pd3dDevice->GetVertexDeclaration( &pDecl );  // Preserve the sprite's current vertex decl
+    pd3dDevice->SetFVF( DXUT_SCREEN_VERTEX::FVF );
+
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2 );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG2 );
+
+    pd3dDevice->DrawPrimitiveUP( D3DPT_LINESTRIP, nNumPoints - 1, vertices, sizeof(DXUT_SCREEN_VERTEX) );
+
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE );
+
+    // Restore the vertex decl
+    pd3dDevice->SetVertexDeclaration( pDecl );
+    pDecl->Release();
+
+    SAFE_DELETE_ARRAY( vertices );
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// CDXUTStatic class
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+// 0x0008e190
+void CDXUTCheckBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{
+    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
+
+    if( m_bVisible == false )
+        iState = DXUT_STATE_HIDDEN;
+    else if( m_bEnabled == false )
+        iState = DXUT_STATE_DISABLED;
+    else if( m_bPressed )
+        iState = DXUT_STATE_PRESSED;
+    else if( m_bMouseOver )
+        iState = DXUT_STATE_MOUSEOVER;
+    else if( m_bHasFocus )
+        iState = DXUT_STATE_FOCUS;
+
+    CDXUTElement* pElement = m_Elements.GetAt( 0 );
+
+    float fBlendRate = ( iState == DXUT_STATE_PRESSED ) ? 0.0f : 0.8f;
+
+    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
+    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
+
+    m_pDialog->DrawSprite( pElement, &m_rcButton );
+    m_pDialog->DrawTextA( m_strText, pElement, &m_rcText, true );
+
+    if( !m_bChecked )
+        iState = DXUT_STATE_HIDDEN;
+
+    pElement = m_Elements.GetAt( 1 );
+
+    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
+    m_pDialog->DrawSprite( pElement, &m_rcButton );
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00086e20
+HRESULT CDXUTDialog::DrawSprite( CDXUTElement* pElement, RECT* prcDest )
+{
+    // No need to draw fully transparent layers
+    if( pElement->TextureColor.Current.a == 0 )
+        return S_OK;
+
+    RECT rcTexture = pElement->rcTexture;
+    
+    RECT rcScreen = *prcDest;
+    OffsetRect( &rcScreen, m_x, m_y );
+
+    // If caption is enabled, offset the Y position by its height.
+    if( m_bCaption )
+        OffsetRect( &rcScreen, 0, m_nCaptionHeight );
+
+    DXUTTextureNode* pTextureNode = GetTexture( pElement->iTexture );
+    if( pTextureNode == NULL )
+        return E_FAIL;
+    
+    float fScaleX = (float) RectWidth( rcScreen ) / RectWidth( rcTexture );
+    float fScaleY = (float) RectHeight( rcScreen ) / RectHeight( rcTexture );
+
+    D3DXMATRIXA16 matTransform;
+    D3DXMatrixScaling( &matTransform, fScaleX, fScaleY, 1.0f );
+
+    m_pManager->m_pSprite->SetTransform( &matTransform );
+    
+    D3DXVECTOR3 vPos( (float)rcScreen.left, (float)rcScreen.top, 0.0f );
+
+    vPos.x /= fScaleX;
+    vPos.y /= fScaleY;
+
+    return m_pManager->m_pSprite->Draw( pTextureNode->pTexture, &rcTexture, NULL, &vPos, pElement->TextureColor.Current );
+}
+
+//--------------------------------------------------------------------------------------
+// 0x000870e0
+HRESULT CDXUTDialog::CalcTextRect( LPCSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount )
+{
+    HRESULT hr = S_OK;
+
+    DXUTFontNode* pFontNode = GetFont( pElement->iFont );
+    if( pFontNode == NULL )
+        return E_FAIL;
+
+    DWORD dwTextFormat = pElement->dwTextFormat | DT_CALCRECT;
+    // Since we are only computing the rectangle, we don't need a sprite.
+    hr = pFontNode->pFont->DrawTextA( NULL, strText, nCount, prcDest, dwTextFormat, pElement->FontColor.Current );
+    if( FAILED(hr) )
+        return hr;
+
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00087260
+HRESULT CDXUTDialog::CalcTextRect( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount )
+{
+    HRESULT hr = S_OK;
+
+    DXUTFontNode* pFontNode = GetFont( pElement->iFont );
+    if( pFontNode == NULL )
+        return E_FAIL;
+
+    DWORD dwTextFormat = pElement->dwTextFormat | DT_CALCRECT;
+    // Since we are only computing the rectangle, we don't need a sprite.
+    hr = pFontNode->pFont->DrawTextW( NULL, strText, nCount, prcDest, dwTextFormat, pElement->FontColor.Current );
+    if( FAILED(hr) )
+        return hr;
+
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00084820
+void CDXUTDialog::SetBackgroundColors( D3DCOLOR colorTopLeft, D3DCOLOR colorTopRight, D3DCOLOR colorBottomLeft, D3DCOLOR colorBottomRight )
+{
+    m_colorTopLeft = colorTopLeft;
+    m_colorTopRight = colorTopRight;
+    m_colorBottomLeft = colorBottomLeft;
+    m_colorBottomRight = colorBottomRight;
+}
+
+
+//--------------------------------------------------------------------------------------
+// CDXUTButton class
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+CDXUTRadioButton::CDXUTRadioButton( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_RADIOBUTTON;
+    m_pDialog = pDialog;
+}
+
+//--------------------------------------------------------------------------------------
+// 0x00084850
+void CDXUTDialog::SetNextDialog( CDXUTDialog* pNextDialog )
+{ 
+    if( pNextDialog == NULL )
+        pNextDialog = this;
+    
+    m_pNextDialog = pNextDialog;
+    m_pNextDialog->m_pPrevDialog = this;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00084880
+void CDXUTDialog::ClearFocus()
+{
+    if( s_pControlFocus )
+    {
+        s_pControlFocus->OnFocusOut();
+        s_pControlFocus = NULL;
+    }
+
+    ReleaseCapture();
+}
+
+//--------------------------------------------------------------------------------------
+// 0x000873e0
+void CDXUTDialog::FocusDefaultControl()
+{
+    // Check for default control in this dialog
+    for( int i=0; i < m_Controls.GetSize(); i++ )
+    {
+        CDXUTControl* pControl = m_Controls.GetAt( i );
+        if( pControl->m_bIsDefault )
+        {
+            // Remove focus from the current control
+            ClearFocus();
+
+            // Give focus to the default control
+            s_pControlFocus = pControl;
+            s_pControlFocus->OnFocusIn();
+            return;
+        }
+    }
+}
+
+
+
+//--------------------------------------------------------------------------------------
+// CDXUTCheckBox class
+//--------------------------------------------------------------------------------------
+
+//--------------------------------------------------------------------------------------
+// 0x0008e2d0
+void CDXUTComboBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+{
+    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
+    
+    if( !m_bOpened )
+        iState = DXUT_STATE_HIDDEN;
+
+    // Dropdown box
+    CDXUTElement* pElement = m_Elements.GetAt( 2 );
+
+    // If we have not initialized the scroll bar page size,
+    // do that now.
+    static bool bSBInit;
+    if( !bSBInit )
+    {
+        // Update the page size of the scroll bar
+        if( m_pDialog->GetManager()->GetFontNode( pElement->iFont )->nHeight )
+            m_ScrollBar.SetPageSize( RectHeight( m_rcDropdownText ) / m_pDialog->GetManager()->GetFontNode( pElement->iFont )->nHeight );
+        else
+            m_ScrollBar.SetPageSize( RectHeight( m_rcDropdownText ) );
+        bSBInit = true;
+    }
+
+    // Scroll bar
+    if( m_bOpened )
+        m_ScrollBar.Render( pd3dDevice, fElapsedTime );
+
+    // Blend current color
+    pElement->TextureColor.Blend( iState, fElapsedTime );
+    pElement->FontColor.Blend( iState, fElapsedTime );
+
+    m_pDialog->DrawSprite( pElement, &m_rcDropdown );
+
+    // Selection outline
+    CDXUTElement* pSelectionElement = m_Elements.GetAt( 3 );
+    pSelectionElement->TextureColor.Current = pElement->TextureColor.Current;
+    pSelectionElement->FontColor.Current = pSelectionElement->FontColor.States[ DXUT_STATE_NORMAL ];
+
+    DXUTFontNode* pFont = m_pDialog->GetFont( pElement->iFont );
+    if( pFont )
+    {
+        int curY = m_rcDropdownText.top;
+        int nRemainingHeight = RectHeight( m_rcDropdownText );
+        //CHAR strDropdown[4096] = {0};
+
+        for( int i = m_ScrollBar.GetTrackPos(); i < m_Items.GetSize(); i++ )
+        {
+            DXUTComboBoxItem* pItem = m_Items.GetAt( i );
+
+            // Make sure there's room left in the dropdown
+            nRemainingHeight -= pFont->nHeight;
+            if( nRemainingHeight < 0 )
+            {
+                pItem->bVisible = false;
+                continue;
+            }
+
+            SetRect( &pItem->rcActive, m_rcDropdownText.left, curY, m_rcDropdownText.right, curY + pFont->nHeight );
+            curY += pFont->nHeight;
+            
+            //debug
+            //int blue = 50 * i;
+            //m_pDialog->DrawRect( &pItem->rcActive, 0xFFFF0000 | blue );
+
+            pItem->bVisible = true;
+
+            if( m_bOpened )
+            {
+                if( (int)i == m_iFocused )
+                {
+                    RECT rc;
+                    SetRect( &rc, m_rcDropdown.left, pItem->rcActive.top-2, m_rcDropdown.right, pItem->rcActive.bottom+2 );
+                    m_pDialog->DrawSprite( pSelectionElement, &rc );
+                    m_pDialog->DrawTextA( pItem->strText, pSelectionElement, &pItem->rcActive );
+                }
+                else
+                {
+                    m_pDialog->DrawTextA( pItem->strText, pElement, &pItem->rcActive );
+                }
+            }
+        }
+    }
+
+    int nOffsetX = 0;
+    int nOffsetY = 0;
+
+    iState = DXUT_STATE_NORMAL;
+    
+    if( m_bVisible == false )
+        iState = DXUT_STATE_HIDDEN;
+    else if( m_bEnabled == false )
+        iState = DXUT_STATE_DISABLED;
+    else if( m_bPressed )
+    {
+        iState = DXUT_STATE_PRESSED;
+
+        nOffsetX = 1;
+        nOffsetY = 2;
+    }
+    else if( m_bMouseOver )
+    {
+        iState = DXUT_STATE_MOUSEOVER;
+
+        nOffsetX = -1;
+        nOffsetY = -2;
+    }
+    else if( m_bHasFocus )
+        iState = DXUT_STATE_FOCUS;
+
+    float fBlendRate = ( iState == DXUT_STATE_PRESSED ) ? 0.0f : 0.8f;
+    
+    // Button
+    pElement = m_Elements.GetAt( 1 );
+    
+    // Blend current color
+    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
+    
+    RECT rcWindow = m_rcButton;
+    OffsetRect( &rcWindow, nOffsetX, nOffsetY );
+    m_pDialog->DrawSprite( pElement, &rcWindow );
+
+    if( m_bOpened )
+        iState = DXUT_STATE_PRESSED;
+
+    // Main text box
+    //TODO: remove magic numbers
+    pElement = m_Elements.GetAt( 0 );
+    
+    // Blend current color
+    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
+    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
+
+    m_pDialog->DrawSprite( pElement, &m_rcText);
+    
+    if( m_iSelected >= 0 && m_iSelected < (int) m_Items.GetSize() )
+    {
+        DXUTComboBoxItem* pItem = m_Items.GetAt( m_iSelected );
+        if( pItem != NULL )
+        {
+            m_pDialog->DrawTextA( pItem->strText, pElement, &m_rcText );
+        
+        }
+    }
+}
+    
+
+//--------------------------------------------------------------------------------------
+// 0x00087420
+bool CDXUTDialog::OnCycleFocus( bool bForward )
+{
+    // This should only be handled by the dialog which owns the focused control, and 
+    // only if a control currently has focus
+    if( s_pControlFocus == NULL || s_pControlFocus->m_pDialog != this )
+        return false;
+
+    CDXUTControl* pControl = s_pControlFocus;
+    for( int i=0; i < 0xffff; i++ )
+    {
+        pControl = (bForward) ? GetNextControl( pControl ) : GetPrevControl( pControl );
+        
+        // If we've gone in a full circle then focus doesn't change
+        if( pControl == s_pControlFocus )
+            return true;
+
+        // If the dialog accepts keybord input and the control can have focus then
+        // move focus
+        if( pControl->m_pDialog->m_bKeyboardInput && pControl->CanHaveFocus() )
+        {
+            s_pControlFocus->OnFocusOut();
+            s_pControlFocus = pControl;
+            s_pControlFocus->OnFocusIn();
+            return true;
+        }
+    }
+
+    // If we reached this point, the chain of dialogs didn't form a complete loop
+    DXUT_ERR( "CDXUTDialog: Multiple dialogs are improperly chained together", E_FAIL );
+    return false;
+}
+
+
+
+
+// 0x000874b0
+HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
+{
+    HRESULT hr = S_OK;
+
+    DXUTTextureNode* pTextureNode = m_TextureCache.GetAt(iTexture);
+
+    //_ASSERT(pTextureNode->strFilename[0] == 0);
+
+    // Make sure there's a texture to create
+    if (pTextureNode->strFilename[0] == 0)
+    {
+        return S_OK;
+    }
+
+    // Find the texture on the hard drive
+    char strPath[MAX_PATH];
+    hr = DXUTFindDXSDKMediaFileCch(strPath, MAX_PATH, pTextureNode->strFilename);
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    // Create texture
+    D3DXIMAGE_INFO info;
+    hr = D3DXCreateTextureFromFileExA(m_pd3dDevice, strPath, D3DX_DEFAULT, D3DX_DEFAULT, D3DX_DEFAULT, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT, 0, &info,
+                                      NULL, &pTextureNode->pTexture);
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    // Store dimensions
+    pTextureNode->dwWidth = info.Width;
+    pTextureNode->dwHeight = info.Height;
+
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+CDXUTSlider::CDXUTSlider( CDXUTDialog *pDialog )
+{
+    m_Type = DXUT_CONTROL_SLIDER;
+    m_pDialog = pDialog;
+
+    m_nMin = 0;
+    m_nMax = 100;
+    m_nValue = 50;
+
+    m_bPressed = false;
+    m_bColorOverride = false;
+}
+
+
+
 //--------------------------------------------------------------------------------------
 // 0x00087540
 void CDXUTControl::SetTextColor( D3DCOLOR Color )
@@ -2089,10 +2173,24 @@ HRESULT CDXUTControl::SetElement( UINT iElement, CDXUTElement* pElement )
 //--------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------
-CDXUTRadioButton::CDXUTRadioButton( CDXUTDialog *pDialog )
+// 0x0008E750
+CDXUTScrollBar::CDXUTScrollBar( CDXUTDialog *pDialog )
 {
-    m_Type = DXUT_CONTROL_RADIOBUTTON;
+    m_Type = DXUT_CONTROL_SCROLLBAR;
     m_pDialog = pDialog;
+
+    m_bShowThumb = true;
+
+    SetRect( &m_rcUpButton, 0, 0, 0, 0 );
+    SetRect( &m_rcDownButton, 0, 0, 0, 0 );
+    SetRect( &m_rcTrack, 0, 0, 0, 0 );
+    SetRect( &m_rcThumb, 0, 0, 0, 0 );
+    m_nPosition = 0;
+    m_nPageSize = 1;
+    m_nStart = 0;
+    m_nEnd = 1;
+    m_Arrow = CLEAR;
+    m_dArrowTS = 0.0;
 }
 
 
@@ -2121,22 +2219,9 @@ void CDXUTControl::UpdateRects()
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0008ded0
-void CDXUTStatic::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
-{    
-    if( m_bVisible == false )
-        return;
-
-    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
-
-    if( m_bEnabled == false )
-        iState = DXUT_STATE_DISABLED;
-        
-    CDXUTElement* pElement = m_Elements.GetAt( 0 );
-
-    pElement->FontColor.Blend( iState, fElapsedTime );
-    
-    m_pDialog->DrawTextA( m_strText, pElement, &m_rcBoundingBox, true );
+// 0x0008E800
+CDXUTScrollBar::~CDXUTScrollBar()
+{
 }
 
 
@@ -2293,69 +2378,22 @@ bool CDXUTButton::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam
 }
 
 
-//--------------------------------------------------------------------------------------
-// 0x0008dfd0
-void CDXUTButton::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+// 0x0008e810
+CDXUTListBox::CDXUTListBox(CDXUTDialog* parent) : CDXUTControl(0), m_ScrollBar(parent)
 {
-    int nOffsetX = 0;
-    int nOffsetY = 0;
-
-    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
-
-    if( m_bVisible == false )
-    {
-        iState = DXUT_STATE_HIDDEN;
-    }
-    else if( m_bEnabled == false )
-    {
-        iState = DXUT_STATE_DISABLED;
-    }
-    else if( m_bPressed )
-    {
-        iState = DXUT_STATE_PRESSED;
-
-        nOffsetX = 1;
-        nOffsetY = 2;
-    }
-    else if( m_bMouseOver )
-    {
-        iState = DXUT_STATE_MOUSEOVER;
-
-        nOffsetX = -1;
-        nOffsetY = -2;
-    }
-    else if( m_bHasFocus )
-    {
-        iState = DXUT_STATE_FOCUS;
-    }
-    
-    // Background fill layer
-    //TODO: remove magic numbers
-    CDXUTElement* pElement = m_Elements.GetAt( 0 );
-    
-    float fBlendRate = ( iState == DXUT_STATE_PRESSED ) ? 0.0f : 0.8f;
-
-    RECT rcWindow = m_rcBoundingBox;
-    OffsetRect( &rcWindow, nOffsetX, nOffsetY );
-
- 
-    // Blend current color
-    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
-    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
-
-    m_pDialog->DrawSprite( pElement, &rcWindow );
-    m_pDialog->DrawTextA( m_strText, pElement, &rcWindow );
-
-    // Main button
-    pElement = m_Elements.GetAt( 1 );
-
-
-    // Blend current color
-    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
-    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
-
-    m_pDialog->DrawSprite( pElement, &rcWindow );
-    m_pDialog->DrawTextA( m_strText, pElement, &rcWindow );
+    m_pDialog = parent;
+    m_dwStyle = 0;
+    m_nSelStart = 0;
+    m_bDrag = false;
+    m_nTextHeight = 0;
+    m_nColumnCount = 0;
+    m_Type = DXUT_CONTROL_LISTBOX;
+    m_nSBWidth = 16;
+    m_nSelected = -1;
+    m_nBorder = 6;
+    m_nMargin = 5;
+    for (int i = 0; i < 3; ++i)
+        m_nColumnWidth[i] = 0;
 }
 
 
@@ -2479,40 +2517,10 @@ void CDXUTCheckBox::UpdateRects()
 
 
 
-//--------------------------------------------------------------------------------------
-// 0x0008e190
-void CDXUTCheckBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+// 0x0008e8d0
+CDXUTListBox::~CDXUTListBox()
 {
-    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
-
-    if( m_bVisible == false )
-        iState = DXUT_STATE_HIDDEN;
-    else if( m_bEnabled == false )
-        iState = DXUT_STATE_DISABLED;
-    else if( m_bPressed )
-        iState = DXUT_STATE_PRESSED;
-    else if( m_bMouseOver )
-        iState = DXUT_STATE_MOUSEOVER;
-    else if( m_bHasFocus )
-        iState = DXUT_STATE_FOCUS;
-
-    CDXUTElement* pElement = m_Elements.GetAt( 0 );
-
-    float fBlendRate = ( iState == DXUT_STATE_PRESSED ) ? 0.0f : 0.8f;
-
-    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
-    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
-
-    m_pDialog->DrawSprite( pElement, &m_rcButton );
-    m_pDialog->DrawTextA( m_strText, pElement, &m_rcText, true );
-
-    if( !m_bChecked )
-        iState = DXUT_STATE_HIDDEN;
-
-    pElement = m_Elements.GetAt( 1 );
-
-    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
-    m_pDialog->DrawSprite( pElement, &m_rcButton );
+    RemoveAllItems();
 }
 
 
@@ -2936,18 +2944,91 @@ bool CDXUTComboBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPar
 
 
 
-//--------------------------------------------------------------------------------------
-CDXUTSlider::CDXUTSlider( CDXUTDialog *pDialog )
+// 0x0008e900
+void CDXUTListBox::Render(IDirect3DDevice9* device, float elapsed)
 {
-    m_Type = DXUT_CONTROL_SLIDER;
-    m_pDialog = pDialog;
+    if (!m_bVisible)
+        return;
+    CDXUTElement* normal = m_Elements.GetAt(0);
+    normal->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    normal->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    CDXUTElement* selection = m_Elements.GetAt(1);
+    selection->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    selection->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
+    m_pDialog->DrawSprite(normal, &m_rcBoundingBox);
+    if (m_Items.GetSize() > 0)
+    {
+        int left;
+        RECT text = m_rcText;
+        RECT highlight = m_rcSelection;
+        text.bottom = text.top + m_pDialog->GetFont(normal->iFont)->nHeight;
 
-    m_nMin = 0;
-    m_nMax = 100;
-    m_nValue = 50;
+        m_nTextHeight = text.bottom - text.top;
+        // SA-MP: a negative track position (list shrunk under it) is reset.
+        if (m_ScrollBar.GetTrackPos() < 0)
+            m_ScrollBar.SetTrackPos(0);
+        if (!g_dxutListScrollInitialized)
+        {
+            if (m_nTextHeight)
+                m_ScrollBar.SetPageSize(RectHeight(m_rcText) / m_nTextHeight);
+            else
+                m_ScrollBar.SetPageSize(RectHeight(m_rcText));
+            g_dxutListScrollInitialized = true;
+        }
 
-    m_bPressed = false;
-    m_bColorOverride = false;
+        text.right = m_rcText.right;
+        for (int i = m_ScrollBar.GetTrackPos(); i < (int)m_Items.GetSize(); ++i)
+        {
+            if (text.bottom > m_rcText.bottom)
+                break;
+            DXUTListBoxItem* item = m_Items[i];
+            bool selectedStyle = false;
+            if (!(m_dwStyle & 1) && i == m_nSelected)
+                selectedStyle = true;
+            else if (m_dwStyle & 1)
+            {
+                if (m_bDrag && ((i >= m_nSelected && i < m_nSelStart) || (i <= m_nSelected && i > m_nSelStart)))
+                    selectedStyle = m_Items[m_nSelStart]->bSelected;
+                else if (item->bSelected)
+                    selectedStyle = true;
+            }
+            if (!item->bNoHighlight && selectedStyle)
+            {
+                highlight.top = text.top;
+                highlight.bottom = text.bottom;
+                m_pDialog->DrawSprite(selection, &highlight);
+                m_pDialog->DrawTextA(item->strText, selection, &text, false, -1);
+                if (m_nColumnCount > 0)
+                {
+                    left = text.left;
+                    for (int column = 0; column < m_nColumnCount; ++column)
+                    {
+                        text.left += m_nColumnWidth[column];
+                        m_pDialog->DrawTextA(item->strSubItems[column], selection, &text, false, -1);
+                    }
+                    text.left = left;
+                }
+            }
+            else
+            {
+                if (item->dwColor)
+                    normal->FontColor.Current = D3DXCOLOR(item->dwColor);
+                m_pDialog->DrawTextA(item->strText, normal, &text, false, -1);
+                if (m_nColumnCount > 0)
+                {
+                    left = text.left;
+                    for (int column = 0; column < m_nColumnCount; ++column)
+                    {
+                        text.left += m_nColumnWidth[column];
+                        m_pDialog->DrawTextA(item->strSubItems[column], normal, &text, false, -1);
+                    }
+                    text.left = left;
+                }
+            }
+            OffsetRect(&text, 0, m_nTextHeight);
+        }
+    }
+    m_ScrollBar.Render(device, elapsed);
 }
 
 
@@ -2974,150 +3055,29 @@ void CDXUTComboBox::OnHotkey()
 
 
 //--------------------------------------------------------------------------------------
-// 0x0008e2d0
-void CDXUTComboBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
+// 0x0008ed00
+CDXUTEditBox::CDXUTEditBox( CDXUTDialog *pDialog )
 {
-    DXUT_CONTROL_STATE iState = DXUT_STATE_NORMAL;
-    
-    if( !m_bOpened )
-        iState = DXUT_STATE_HIDDEN;
+    m_Type = DXUT_CONTROL_EDITBOX;
+    m_pDialog = pDialog;
 
-    // Dropdown box
-    CDXUTElement* pElement = m_Elements.GetAt( 2 );
+    m_nBorder = 5;  // Default border width
+    m_nSpacing = 4;  // Default spacing
 
-    // If we have not initialized the scroll bar page size,
-    // do that now.
-    static bool bSBInit;
-    if( !bSBInit )
-    {
-        // Update the page size of the scroll bar
-        if( m_pDialog->GetManager()->GetFontNode( pElement->iFont )->nHeight )
-            m_ScrollBar.SetPageSize( RectHeight( m_rcDropdownText ) / m_pDialog->GetManager()->GetFontNode( pElement->iFont )->nHeight );
-        else
-            m_ScrollBar.SetPageSize( RectHeight( m_rcDropdownText ) );
-        bSBInit = true;
-    }
-
-    // Scroll bar
-    if( m_bOpened )
-        m_ScrollBar.Render( pd3dDevice, fElapsedTime );
-
-    // Blend current color
-    pElement->TextureColor.Blend( iState, fElapsedTime );
-    pElement->FontColor.Blend( iState, fElapsedTime );
-
-    m_pDialog->DrawSprite( pElement, &m_rcDropdown );
-
-    // Selection outline
-    CDXUTElement* pSelectionElement = m_Elements.GetAt( 3 );
-    pSelectionElement->TextureColor.Current = pElement->TextureColor.Current;
-    pSelectionElement->FontColor.Current = pSelectionElement->FontColor.States[ DXUT_STATE_NORMAL ];
-
-    DXUTFontNode* pFont = m_pDialog->GetFont( pElement->iFont );
-    if( pFont )
-    {
-        int curY = m_rcDropdownText.top;
-        int nRemainingHeight = RectHeight( m_rcDropdownText );
-        //CHAR strDropdown[4096] = {0};
-
-        for( int i = m_ScrollBar.GetTrackPos(); i < m_Items.GetSize(); i++ )
-        {
-            DXUTComboBoxItem* pItem = m_Items.GetAt( i );
-
-            // Make sure there's room left in the dropdown
-            nRemainingHeight -= pFont->nHeight;
-            if( nRemainingHeight < 0 )
-            {
-                pItem->bVisible = false;
-                continue;
-            }
-
-            SetRect( &pItem->rcActive, m_rcDropdownText.left, curY, m_rcDropdownText.right, curY + pFont->nHeight );
-            curY += pFont->nHeight;
-            
-            //debug
-            //int blue = 50 * i;
-            //m_pDialog->DrawRect( &pItem->rcActive, 0xFFFF0000 | blue );
-
-            pItem->bVisible = true;
-
-            if( m_bOpened )
-            {
-                if( (int)i == m_iFocused )
-                {
-                    RECT rc;
-                    SetRect( &rc, m_rcDropdown.left, pItem->rcActive.top-2, m_rcDropdown.right, pItem->rcActive.bottom+2 );
-                    m_pDialog->DrawSprite( pSelectionElement, &rc );
-                    m_pDialog->DrawTextA( pItem->strText, pSelectionElement, &pItem->rcActive );
-                }
-                else
-                {
-                    m_pDialog->DrawTextA( pItem->strText, pElement, &pItem->rcActive );
-                }
-            }
-        }
-    }
-
-    int nOffsetX = 0;
-    int nOffsetY = 0;
-
-    iState = DXUT_STATE_NORMAL;
-    
-    if( m_bVisible == false )
-        iState = DXUT_STATE_HIDDEN;
-    else if( m_bEnabled == false )
-        iState = DXUT_STATE_DISABLED;
-    else if( m_bPressed )
-    {
-        iState = DXUT_STATE_PRESSED;
-
-        nOffsetX = 1;
-        nOffsetY = 2;
-    }
-    else if( m_bMouseOver )
-    {
-        iState = DXUT_STATE_MOUSEOVER;
-
-        nOffsetX = -1;
-        nOffsetY = -2;
-    }
-    else if( m_bHasFocus )
-        iState = DXUT_STATE_FOCUS;
-
-    float fBlendRate = ( iState == DXUT_STATE_PRESSED ) ? 0.0f : 0.8f;
-    
-    // Button
-    pElement = m_Elements.GetAt( 1 );
-    
-    // Blend current color
-    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
-    
-    RECT rcWindow = m_rcButton;
-    OffsetRect( &rcWindow, nOffsetX, nOffsetY );
-    m_pDialog->DrawSprite( pElement, &rcWindow );
-
-    if( m_bOpened )
-        iState = DXUT_STATE_PRESSED;
-
-    // Main text box
-    //TODO: remove magic numbers
-    pElement = m_Elements.GetAt( 0 );
-    
-    // Blend current color
-    pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
-    pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
-
-    m_pDialog->DrawSprite( pElement, &m_rcText);
-    
-    if( m_iSelected >= 0 && m_iSelected < (int) m_Items.GetSize() )
-    {
-        DXUTComboBoxItem* pItem = m_Items.GetAt( m_iSelected );
-        if( pItem != NULL )
-        {
-            m_pDialog->DrawTextA( pItem->strText, pElement, &m_rcText );
-        
-        }
-    }
+    m_bCaretOn = true;
+    m_dfBlink = GetCaretBlinkTime() * 0.001f;
+    m_dfLastBlink = DXUTGetGlobalTimer()->GetAbsoluteTime();
+    s_bHideCaret = false;
+    m_nFirstVisible = 0;
+    m_nSelStart = 0;
+    m_nCaret = 0;
+    m_bMouseDrag = false;
+    m_nativeFlag126 = false;
+    m_TextColor = D3DCOLOR_ARGB( 255, 16, 16, 16 );
+    m_SelTextColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_SelBkColor = D3DCOLOR_ARGB( 255, 40, 50, 92 );
+    m_CaretColor = D3DCOLOR_ARGB( 255, 0, 0, 0 );
+    m_bInsertMode = true;
 }
 
 //--------------------------------------------------------------------------------------
@@ -4354,91 +4314,10 @@ bool CDXUTEditBox::s_bHideCaret;   // If true, we don't render the caret.
 // When scrolling, EDITBOX_SCROLLEXTENT is reciprocal of the amount to scroll.
 // If EDITBOX_SCROLLEXTENT = 4, then we scroll 1/4 of the control each time.
 
-// 0x0008e900
-void CDXUTListBox::Render(IDirect3DDevice9* device, float elapsed)
+//--------------------------------------------------------------------------------------
+// 0x0008ee30
+CDXUTEditBox::~CDXUTEditBox()
 {
-    if (!m_bVisible)
-        return;
-    CDXUTElement* normal = m_Elements.GetAt(0);
-    normal->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    normal->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    CDXUTElement* selection = m_Elements.GetAt(1);
-    selection->TextureColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    selection->FontColor.Blend(DXUT_STATE_NORMAL, elapsed, 0.7f);
-    m_pDialog->DrawSprite(normal, &m_rcBoundingBox);
-    if (m_Items.GetSize() > 0)
-    {
-        int left;
-        RECT text = m_rcText;
-        RECT highlight = m_rcSelection;
-        text.bottom = text.top + m_pDialog->GetFont(normal->iFont)->nHeight;
-
-        m_nTextHeight = text.bottom - text.top;
-        // SA-MP: a negative track position (list shrunk under it) is reset.
-        if (m_ScrollBar.GetTrackPos() < 0)
-            m_ScrollBar.SetTrackPos(0);
-        if (!g_dxutListScrollInitialized)
-        {
-            if (m_nTextHeight)
-                m_ScrollBar.SetPageSize(RectHeight(m_rcText) / m_nTextHeight);
-            else
-                m_ScrollBar.SetPageSize(RectHeight(m_rcText));
-            g_dxutListScrollInitialized = true;
-        }
-
-        text.right = m_rcText.right;
-        for (int i = m_ScrollBar.GetTrackPos(); i < (int)m_Items.GetSize(); ++i)
-        {
-            if (text.bottom > m_rcText.bottom)
-                break;
-            DXUTListBoxItem* item = m_Items[i];
-            bool selectedStyle = false;
-            if (!(m_dwStyle & 1) && i == m_nSelected)
-                selectedStyle = true;
-            else if (m_dwStyle & 1)
-            {
-                if (m_bDrag && ((i >= m_nSelected && i < m_nSelStart) || (i <= m_nSelected && i > m_nSelStart)))
-                    selectedStyle = m_Items[m_nSelStart]->bSelected;
-                else if (item->bSelected)
-                    selectedStyle = true;
-            }
-            if (!item->bNoHighlight && selectedStyle)
-            {
-                highlight.top = text.top;
-                highlight.bottom = text.bottom;
-                m_pDialog->DrawSprite(selection, &highlight);
-                m_pDialog->DrawTextA(item->strText, selection, &text, false, -1);
-                if (m_nColumnCount > 0)
-                {
-                    left = text.left;
-                    for (int column = 0; column < m_nColumnCount; ++column)
-                    {
-                        text.left += m_nColumnWidth[column];
-                        m_pDialog->DrawTextA(item->strSubItems[column], selection, &text, false, -1);
-                    }
-                    text.left = left;
-                }
-            }
-            else
-            {
-                if (item->dwColor)
-                    normal->FontColor.Current = D3DXCOLOR(item->dwColor);
-                m_pDialog->DrawTextA(item->strText, normal, &text, false, -1);
-                if (m_nColumnCount > 0)
-                {
-                    left = text.left;
-                    for (int column = 0; column < m_nColumnCount; ++column)
-                    {
-                        text.left += m_nColumnWidth[column];
-                        m_pDialog->DrawTextA(item->strSubItems[column], normal, &text, false, -1);
-                    }
-                    text.left = left;
-                }
-            }
-            OffsetRect(&text, 0, m_nTextHeight);
-        }
-    }
-    m_ScrollBar.Render(device, elapsed);
 }
 
 
@@ -6311,29 +6190,34 @@ bool CDXUTIMEEditBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lP
 
 
 //--------------------------------------------------------------------------------------
-// 0x0008DCC0
-CDXUTControl::CDXUTControl( CDXUTDialog *pDialog )
+// 0x0008F370
+CDXUTIMEEditBox::CDXUTIMEEditBox( CDXUTDialog *pDialog )
 {
-    m_Type = DXUT_CONTROL_BUTTON;
+    CDXUTIMEEditBox::Initialize(); // ensure static vars are properly init'ed first
+
+    m_Type = DXUT_CONTROL_IMEEDITBOX;
     m_pDialog = pDialog;
-    m_ID = 0;
-    m_Index = 0;
-    m_pUserData = NULL;
 
-    m_bEnabled = true;
-    m_bVisible = true;
-    m_bMouseOver = false;
-    m_bHasFocus = false;
-    m_bIsDefault = false;
-
-    m_pDialog = NULL;
-
-    m_x = 0;
-    m_y = 0;
-    m_width = 0;
-    m_height = 0;
-
-   ZeroMemory( &m_rcBoundingBox, sizeof( m_rcBoundingBox ) );
+    s_bEnableImeSystem = false;
+    m_nIndicatorWidth = 0;
+    m_ReadingColor = D3DCOLOR_ARGB(240, 255, 255, 255 );
+    m_ReadingWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
+    m_ReadingSelColor = D3DCOLOR_ARGB( 255, 255, 0, 0 );
+    m_ReadingSelBkColor = D3DCOLOR_ARGB(240, 80, 80, 80 );
+    m_CandidateColor = D3DCOLOR_ARGB( 255, 200, 200, 200 );
+    m_CandidateWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
+    m_CandidateSelColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_CandidateSelBkColor = D3DCOLOR_ARGB(240, 158, 158, 158 );
+    m_CompColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
+    m_CompWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
+    m_CompCaretColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_CompTargetColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_CompTargetBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
+    m_CompTargetNonColor = D3DCOLOR_ARGB( 255, 255, 255, 0 );
+    m_CompTargetNonBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
+    m_IndicatorImeColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
+    m_IndicatorEngColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    m_IndicatorBkColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
 }
 
 
@@ -6763,6 +6647,13 @@ bool CDXUTIMEEditBox::MsgProc( UINT uMsg, WPARAM wParam, LPARAM lParam )
 
 
 //--------------------------------------------------------------------------------------
+// 0x0008F470
+CDXUTIMEEditBox::~CDXUTIMEEditBox()
+{
+}
+
+
+//--------------------------------------------------------------------------------------
 // 0x0008F480
 // 0x0008f480
 void CDXUTIMEEditBox::RenderCandidateReadingWindow( IDirect3DDevice9* pd3dDevice, float fElapsedTime, bool bReading )
@@ -7060,56 +6951,6 @@ void CDXUTIMEEditBox::RenderComposition( IDirect3DDevice9* pd3dDevice, float fEl
 
 
 //--------------------------------------------------------------------------------------
-// 0x0008E750
-CDXUTScrollBar::CDXUTScrollBar( CDXUTDialog *pDialog )
-{
-    m_Type = DXUT_CONTROL_SCROLLBAR;
-    m_pDialog = pDialog;
-
-    m_bShowThumb = true;
-
-    SetRect( &m_rcUpButton, 0, 0, 0, 0 );
-    SetRect( &m_rcDownButton, 0, 0, 0, 0 );
-    SetRect( &m_rcTrack, 0, 0, 0, 0 );
-    SetRect( &m_rcThumb, 0, 0, 0, 0 );
-    m_nPosition = 0;
-    m_nPageSize = 1;
-    m_nStart = 0;
-    m_nEnd = 1;
-    m_Arrow = CLEAR;
-    m_dArrowTS = 0.0;
-}
-
-
-//--------------------------------------------------------------------------------------
-// 0x0008E800
-CDXUTScrollBar::~CDXUTScrollBar()
-{
-}
-
-
-
-
-// 0x0008e810
-CDXUTListBox::CDXUTListBox(CDXUTDialog* parent) : CDXUTControl(0), m_ScrollBar(parent)
-{
-    m_pDialog = parent;
-    m_dwStyle = 0;
-    m_nSelStart = 0;
-    m_bDrag = false;
-    m_nTextHeight = 0;
-    m_nColumnCount = 0;
-    m_Type = DXUT_CONTROL_LISTBOX;
-    m_nSBWidth = 16;
-    m_nSelected = -1;
-    m_nBorder = 6;
-    m_nMargin = 5;
-    for (int i = 0; i < 3; ++i)
-        m_nColumnWidth[i] = 0;
-}
-
-
-//--------------------------------------------------------------------------------------
 // 0x000900E0
 // 0x000900e0
 void CDXUTIMEEditBox::RenderIndicator( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
@@ -7128,6 +6969,8 @@ void CDXUTIMEEditBox::RenderIndicator( IDirect3DDevice9* pd3dDevice, float fElap
     m_pDialog->CalcTextRect( pwszIndicator, pElement, &rcCalc );
     m_pDialog->DrawTextW( pwszIndicator, pElement, &rc );
 }
+
+
 
 
 //--------------------------------------------------------------------------------------
@@ -7188,10 +7031,154 @@ void CDXUTIMEEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
 }
 
 
-// 0x0008e8d0
-CDXUTListBox::~CDXUTListBox()
+//--------------------------------------------------------------------------------------
+// 0x00090340
+void CDXUTDialog::Init( CDXUTDialogResourceManager* pManager )
 {
-    RemoveAllItems();
+    m_pManager = pManager;
+    InitDefaultElements(); // requires a CDXUTDialogResourceManager to store textures/fonts
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x00090360
+HRESULT CDXUTDialog::OnRender( float fElapsedTime )
+{   
+    // If this assert triggers, you need to call CDXUTDialogResourceManager::On*Device() from inside
+    // the application's device callbacks.  See the SDK samples for an example of how to do this.
+    assert( m_pManager->GetD3DDevice() && m_pManager->m_pStateBlock && L"To fix hook up CDXUTDialogResourceManager to device callbacks.  See comments for details" );
+
+    // See if the dialog needs to be refreshed
+    if( m_fTimeLastRefresh < s_fTimeRefresh )
+    {
+        m_fTimeLastRefresh = DXUTGetTime();
+        Refresh();
+    }
+
+    // For invisible dialog, out now.
+    if( !m_bVisible )
+        return S_OK;
+
+    DXUT_SCREEN_VERTEX vertices[4] =
+    {
+        (float)m_x,           (float)m_y,            0.5f, 1.0f, m_colorTopLeft, 0.0f, 0.5f, 
+        (float)m_x + m_width, (float)m_y,            0.5f, 1.0f, m_colorTopRight, 1.0f, 0.5f,
+        (float)m_x + m_width, (float)m_y + m_height, 0.5f, 1.0f, m_colorBottomRight, 1.0f, 1.0f, 
+        (float)m_x,           (float)m_y + m_height, 0.5f, 1.0f, m_colorBottomLeft, 0.0f, 1.0f, 
+    };
+
+    IDirect3DDevice9* pd3dDevice = m_pManager->GetD3DDevice();     
+
+    // Set up a state block here and restore it when finished drawing all the controls
+    m_pManager->m_pStateBlock->Capture();
+
+    // Native begins the sprite before configuring and drawing the dialog background.
+    m_pManager->m_pSprite->Begin(D3DXSPRITE_DONOTSAVESTATE);
+
+    pd3dDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
+    pd3dDevice->SetRenderState( D3DRS_SRCBLEND, D3DBLEND_SRCALPHA );
+    pd3dDevice->SetRenderState( D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA );
+    pd3dDevice->SetRenderState( D3DRS_ALPHATESTENABLE, FALSE );
+
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_SELECTARG2 );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );
+
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1 );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE );
+
+    pd3dDevice->SetVertexShader( NULL );
+    pd3dDevice->SetPixelShader( NULL );
+
+    //pd3dDevice->Clear( 0, NULL, D3DCLEAR_ZBUFFER, 0, 1.0f, 0 );
+    pd3dDevice->SetRenderState( D3DRS_ZENABLE, FALSE );
+
+    if( !m_bMinimized )
+    {
+        pd3dDevice->SetFVF( DXUT_SCREEN_VERTEX::FVF );
+        pd3dDevice->DrawPrimitiveUP( D3DPT_TRIANGLEFAN, 2, vertices, sizeof(DXUT_SCREEN_VERTEX) );
+    }
+
+
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );
+    
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAOP, D3DTOP_MODULATE );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE );
+    pd3dDevice->SetTextureStageState( 0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE );
+
+    pd3dDevice->SetSamplerState( 0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR );
+
+    DXUTTextureNode* pTextureNode = GetTexture( 0 );
+    pd3dDevice->SetTexture( 0, pTextureNode->pTexture );
+
+    // Render the caption if it's enabled.
+    if( m_bCaption )
+    {
+        // DrawSprite will offset the rect down by
+        // m_nCaptionHeight, so adjust the rect higher
+        // here to negate the effect.
+        RECT rc = { 0, -m_nCaptionHeight, m_width, 0 };
+        DrawSprite( &m_CapElement, &rc );
+        rc.left += 5; // Make a left margin
+        char output[256];
+        StringCchCopyA(output, 256, m_wszCaption );
+        DrawTextA(output, &m_CapElement, &rc, false, -1 );
+    }
+
+    // If the dialog is minimized, skip rendering
+    // its controls.
+    if( !m_bMinimized )
+    {
+        for( int i=0; i < m_Controls.GetSize(); i++ )
+        {
+            CDXUTControl* pControl = m_Controls.GetAt(i);   
+
+            // Focused control is drawn last
+            if( pControl == s_pControlFocus )
+                continue;
+
+            pControl->Render( pd3dDevice, fElapsedTime );
+        }
+
+        if( s_pControlFocus != NULL && s_pControlFocus->m_pDialog == this )
+            s_pControlFocus->Render( pd3dDevice, fElapsedTime );
+    }
+
+    m_pManager->m_pSprite->End();
+
+    m_pManager->m_pStateBlock->Apply();
+
+    return S_OK;
+}
+
+
+//--------------------------------------------------------------------------------------
+// 0x000906f0
+HRESULT CDXUTDialog::AddStatic( int ID, LPCSTR strText, int x, int y, int width, int height, bool bIsDefault, CDXUTStatic** ppCreated )
+{
+    HRESULT hr = S_OK;
+
+    CDXUTStatic* pStatic = new CDXUTStatic( this );
+
+    if( ppCreated != NULL )
+        *ppCreated = pStatic;
+
+    if( pStatic == NULL )
+        return E_OUTOFMEMORY;
+
+    hr = AddControl( pStatic );
+    if( FAILED(hr) )
+        return hr;
+
+    // Set the ID and list index
+    pStatic->SetID( ID ); 
+    pStatic->SetText( strText );
+    pStatic->SetLocation( x, y );
+    pStatic->SetSize( width, height );
+    pStatic->m_bIsDefault = bIsDefault;
+
+    return S_OK;
 }
 
 
@@ -7206,36 +7193,63 @@ void CDXUTEditBox::ResetCaretBlink()
 
 
 //--------------------------------------------------------------------------------------
-// 0x0008ed00
-CDXUTEditBox::CDXUTEditBox( CDXUTDialog *pDialog )
+// 0x00090790
+HRESULT CDXUTDialog::AddButton( int ID, LPCSTR strText, int x, int y, int width, int height, UINT nHotkey, bool bIsDefault, CDXUTButton** ppCreated )
 {
-    m_Type = DXUT_CONTROL_EDITBOX;
-    m_pDialog = pDialog;
+    HRESULT hr = S_OK;
 
-    m_nBorder = 5;  // Default border width
-    m_nSpacing = 4;  // Default spacing
+    CDXUTButton* pButton = new CDXUTButton( this );
 
-    m_bCaretOn = true;
-    m_dfBlink = GetCaretBlinkTime() * 0.001f;
-    m_dfLastBlink = DXUTGetGlobalTimer()->GetAbsoluteTime();
-    s_bHideCaret = false;
-    m_nFirstVisible = 0;
-    m_nSelStart = 0;
-    m_nCaret = 0;
-    m_bMouseDrag = false;
-    m_nativeFlag126 = false;
-    m_TextColor = D3DCOLOR_ARGB( 255, 16, 16, 16 );
-    m_SelTextColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_SelBkColor = D3DCOLOR_ARGB( 255, 40, 50, 92 );
-    m_CaretColor = D3DCOLOR_ARGB( 255, 0, 0, 0 );
-    m_bInsertMode = true;
+    if( ppCreated != NULL )
+        *ppCreated = pButton;
+
+    if( pButton == NULL )
+        return E_OUTOFMEMORY;
+
+    hr = AddControl( pButton );
+    if( FAILED(hr) )
+        return hr;
+
+    // Set the ID and list index
+    pButton->SetID( ID ); 
+    pButton->SetText( strText );
+    pButton->SetLocation( x, y );
+    pButton->SetSize( width, height );
+    pButton->SetHotkey( nHotkey );
+    pButton->m_bIsDefault = bIsDefault;
+
+    return S_OK;
 }
     
 
 //--------------------------------------------------------------------------------------
-// 0x0008ee30
-CDXUTEditBox::~CDXUTEditBox()
+// 0x00090830
+HRESULT CDXUTDialog::AddCheckBox( int ID, LPCSTR strText, int x, int y, int width, int height, bool bChecked, UINT nHotkey, bool bIsDefault, CDXUTCheckBox** ppCreated )
 {
+    HRESULT hr = S_OK;
+
+    CDXUTCheckBox* pCheckBox = new CDXUTCheckBox( this );
+
+    if( ppCreated != NULL )
+        *ppCreated = pCheckBox;
+
+    if( pCheckBox == NULL )
+        return E_OUTOFMEMORY;
+
+    hr = AddControl( pCheckBox );
+    if( FAILED(hr) )
+        return hr;
+
+    // Set the ID and list index
+    pCheckBox->SetID( ID ); 
+    pCheckBox->SetText( strText );
+    pCheckBox->SetLocation( x, y );
+    pCheckBox->SetSize( width, height );
+    pCheckBox->SetHotkey( nHotkey );
+    pCheckBox->m_bIsDefault = bIsDefault;
+    pCheckBox->SetChecked( bChecked );
+    
+    return S_OK;
 }
 
 
@@ -7299,40 +7313,64 @@ void CDXUTIMEEditBox::Initialize()
 #include <stdio.h>
 
 //--------------------------------------------------------------------------------------
-// 0x0008F370
-CDXUTIMEEditBox::CDXUTIMEEditBox( CDXUTDialog *pDialog )
+// 0x000908e0
+HRESULT CDXUTDialog::AddRadioButton( int ID, UINT nButtonGroup, LPCSTR strText, int x, int y, int width, int height, bool bChecked, UINT nHotkey, bool bIsDefault, CDXUTRadioButton** ppCreated )
 {
-    CDXUTIMEEditBox::Initialize(); // ensure static vars are properly init'ed first
+    HRESULT hr = S_OK;
 
-    m_Type = DXUT_CONTROL_IMEEDITBOX;
-    m_pDialog = pDialog;
+    CDXUTRadioButton* pRadioButton = new CDXUTRadioButton( this );
 
-    s_bEnableImeSystem = false;
-    m_nIndicatorWidth = 0;
-    m_ReadingColor = D3DCOLOR_ARGB(240, 255, 255, 255 );
-    m_ReadingWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
-    m_ReadingSelColor = D3DCOLOR_ARGB( 255, 255, 0, 0 );
-    m_ReadingSelBkColor = D3DCOLOR_ARGB(240, 80, 80, 80 );
-    m_CandidateColor = D3DCOLOR_ARGB( 255, 200, 200, 200 );
-    m_CandidateWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
-    m_CandidateSelColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_CandidateSelBkColor = D3DCOLOR_ARGB(240, 158, 158, 158 );
-    m_CompColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
-    m_CompWinColor = D3DCOLOR_ARGB(240, 0, 0, 0 );
-    m_CompCaretColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_CompTargetColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_CompTargetBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
-    m_CompTargetNonColor = D3DCOLOR_ARGB( 255, 255, 255, 0 );
-    m_CompTargetNonBkColor = D3DCOLOR_ARGB( 255, 150, 150, 150 );
-    m_IndicatorImeColor = D3DCOLOR_ARGB( 255, 200, 200, 255 );
-    m_IndicatorEngColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
-    m_IndicatorBkColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
+    if( ppCreated != NULL )
+        *ppCreated = pRadioButton;
+
+    if( pRadioButton == NULL )
+        return E_OUTOFMEMORY;
+
+    hr = AddControl( pRadioButton );
+    if( FAILED(hr) )
+        return hr;
+
+    // Set the ID and list index
+    pRadioButton->SetID( ID ); 
+    pRadioButton->SetText( strText );
+    pRadioButton->SetButtonGroup( nButtonGroup );
+    pRadioButton->SetLocation( x, y );
+    pRadioButton->SetSize( width, height );
+    pRadioButton->SetHotkey( nHotkey );
+    pRadioButton->SetChecked( bChecked );
+    pRadioButton->m_bIsDefault = bIsDefault;
+    pRadioButton->SetChecked( bChecked );
+
+    return S_OK;
 }
 
 //--------------------------------------------------------------------------------------
-// 0x0008F470
-CDXUTIMEEditBox::~CDXUTIMEEditBox()
+// 0x000909a0
+HRESULT CDXUTDialog::AddSlider( int ID, int x, int y, int width, int height, int min, int max, int value, bool bIsDefault, CDXUTSlider** ppCreated )
 {
+    HRESULT hr = S_OK;
+
+    CDXUTSlider* pSlider = new CDXUTSlider( this );
+
+    if( ppCreated != NULL )
+        *ppCreated = pSlider;
+
+    if( pSlider == NULL )
+        return E_OUTOFMEMORY;
+
+    hr = AddControl( pSlider );
+    if( FAILED(hr) )
+        return hr;
+
+    // Set the ID and list index
+    pSlider->SetID( ID ); 
+    pSlider->SetLocation( x, y );
+    pSlider->SetSize( width, height );
+    pSlider->m_bIsDefault = bIsDefault;
+    pSlider->SetRange( min, max );
+    pSlider->SetValue( value );
+
+    return S_OK;
 }
 
 //--------------------------------------------------------------------------------------
@@ -7474,152 +7512,114 @@ void CDXUTElement::Refresh()
 #include <string.h>
 #include <wchar.h>
 
-// 0x0008c9e0
-int CDXUTDialogResourceManager::UpdateFont(UINT index, const char* face, LONG height, LONG weight)
+//--------------------------------------------------------------------------------------
+// 0x00090a50
+HRESULT CDXUTDialog::AddEditBox( int ID, LPCSTR strText, int x, int y, int width, int height, bool bIsDefault, CDXUTEditBox** ppCreated )
 {
-    DXUTFontNode* node = m_FontCache.GetAt(index);
-    if (node)
-    {
-        StringCchCopyA(node->strFace, MAX_PATH, face);
-        node->nHeight = height;
-        node->nWeight = weight;
-        if (m_pd3dDevice)
-            CreateFont(index);
-        return index;
-    }
-    return -1;
+    HRESULT hr = S_OK;
+
+    CDXUTEditBox *pEditBox = new CDXUTEditBox( this );
+
+    if( ppCreated != NULL )
+        *ppCreated = pEditBox;
+
+    if( pEditBox == NULL )
+        return E_OUTOFMEMORY;
+
+    hr = AddControl( pEditBox );
+    if( FAILED(hr) )
+        return hr;
+
+    // Set the ID and position
+    pEditBox->SetID( ID ); 
+    pEditBox->SetLocation( x, y );
+    pEditBox->SetSize( width, height );
+    pEditBox->m_bIsDefault = bIsDefault;
+
+    if( strText )
+        pEditBox->SetText( strText );
+
+    return S_OK;
 }
 
 // 0x0017fbb8
 char g_inputAnsiText[2049]; // Includes the observed terminator write at index 2048.
-// 0x0008cae0
-HRESULT CDXUTDialog::DrawTextA(const char* strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
+// 0x00090b30
+HRESULT CDXUTDialog::AddIMEEditBox(int id, const char* text, int x, int y, int width, int height, bool isDefault, CDXUTIMEEditBox** created)
 {
-    HRESULT hr = S_OK;
-
-    // No need to draw fully transparent layers
-    if (pElement->FontColor.Current.a == 0)
-        return S_OK;
-
-    RECT rcScreen = *prcDest;
-    OffsetRect(&rcScreen, m_x, m_y);
-
-    // If caption is enabled, offset the Y position by its height.
-    if (m_bCaption)
-        OffsetRect(&rcScreen, 0, m_nCaptionHeight);
-
-    //debug
-    //DrawRect( &rcScreen, D3DCOLOR_ARGB(100, 255, 0, 0) );
-
-    D3DXMATRIXA16 matTransform;
-    D3DXMatrixIdentity(&matTransform);
-    m_pManager->m_pSprite->SetTransform(&matTransform);
-
-    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
-
-    if (bShadow)
-    {
-        RECT rcShadow = rcScreen;
-        OffsetRect(&rcShadow, 1, 1);
-        if (pFontNode->pFont)
-        {
-            hr = pFontNode->pFont->DrawTextA(m_pManager->m_pSprite, strText, nCount, &rcShadow, pElement->dwTextFormat,
-                                             D3DCOLOR_ARGB(DWORD(pElement->FontColor.Current.a * 255), 0, 0, 0));
-        }
-        else
-        {
-            m_pManager->CreateFont(pElement->iFont);
-        }
-
-        if (FAILED(hr))
-            return hr;
-    }
-
-    if (pFontNode->pFont)
-    {
-        hr = pFontNode->pFont->DrawTextA(m_pManager->m_pSprite, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
-    }
-    else
-    {
-        m_pManager->CreateFont(pElement->iFont);
-    }
-
-    if (FAILED(hr))
-        return hr;
-
+    CDXUTIMEEditBox* edit = new CDXUTIMEEditBox(this);
+    if (created)
+        *created = edit;
+    if (!edit)
+        return E_OUTOFMEMORY;
+    HRESULT result = AddControl(edit);
+    if (FAILED(result))
+        return result;
+    edit->SetID(id);
+    edit->SetLocation(x, y);
+    edit->SetSize(width, height);
+    edit->m_bIsDefault = isDefault;
+    if (text)
+        edit->SetText(text);
     return S_OK;
 }
 
 // 0x00180400
 wchar_t g_inputMaskedText[256];
 //--------------------------------------------------------------------------------------
-// 0x0008ce50
-HRESULT CDXUTDialog::DrawTextW( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
+// 0x00090c10
+HRESULT CDXUTDialog::AddListBox( int ID, int x, int y, int width, int height, DWORD dwStyle, CDXUTListBox** ppCreated )
 {
     HRESULT hr = S_OK;
+    CDXUTListBox *pListBox = new CDXUTListBox( this );
 
-    // No need to draw fully transparent layers
-    if (pElement->FontColor.Current.a == 0)
-        return S_OK;
+    if( ppCreated != NULL )
+        *ppCreated = pListBox;
 
-    RECT rcScreen = *prcDest;
-    OffsetRect(&rcScreen, m_x, m_y);
+    if( pListBox == NULL )
+        return E_OUTOFMEMORY;
 
-    // If caption is enabled, offset the Y position by its height.
-    if (m_bCaption)
-        OffsetRect(&rcScreen, 0, m_nCaptionHeight);
-
-    //debug
-    //DrawRect( &rcScreen, D3DCOLOR_ARGB(100, 255, 0, 0) );
-
-    D3DXMATRIXA16 matTransform;
-    D3DXMatrixIdentity(&matTransform);
-    m_pManager->m_pSprite->SetTransform(&matTransform);
-
-    DXUTFontNode* pFontNode = GetFont(pElement->iFont);
-
-    if (bShadow)
-    {
-        RECT rcShadow = rcScreen;
-        OffsetRect(&rcShadow, 1, 1);
-        if (pFontNode->pFont)
-        {
-            hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcShadow, pElement->dwTextFormat,
-                                             D3DCOLOR_ARGB(DWORD(pElement->FontColor.Current.a * 255), 0, 0, 0));
-        }
-        else
-        {
-            m_pManager->CreateFont(pElement->iFont);
-        }
-
-        if (FAILED(hr))
-            return hr;
-    }
-
-    if (pFontNode->pFont)
-    {
-        hr = pFontNode->pFont->DrawTextW(m_pManager->m_pSprite, strText, nCount, &rcScreen, pElement->dwTextFormat, pElement->FontColor.Current);
-    }
-    else
-    {
-        m_pManager->CreateFont(pElement->iFont);
-    }
-
-    if (FAILED(hr))
+    hr = AddControl( pListBox );
+    if( FAILED(hr) )
         return hr;
+
+    // Set the ID and position
+    pListBox->SetID( ID );
+    pListBox->SetLocation( x, y );
+    pListBox->SetSize( width, height );
+    pListBox->SetStyle( dwStyle );
 
     return S_OK;
 }
 
 // 0x0017f698
 DWORD g_inputImeActivityTick;
-// 0x0008d1c0
-void CDXUTDialog::InitFont()
+//--------------------------------------------------------------------------------------
+// 0x00090ed0
+HRESULT CDXUTDialog::AddComboBox( int ID, int x, int y, int width, int height, UINT nHotkey, bool bIsDefault, CDXUTComboBox** ppCreated )
 {
-    int height = FontGetDialogHeight();
-    int weight = FontGetWeight();
-    SetFont(0, FontGetFace(), height, weight);
-    SetFont(1, FontGetFace(), height - 2, weight);
+    HRESULT hr = S_OK;
+
+    CDXUTComboBox* pComboBox = new CDXUTComboBox( this );
+
+    if( ppCreated != NULL )
+        *ppCreated = pComboBox;
+
+    if( pComboBox == NULL )
+        return E_OUTOFMEMORY;
+
+    hr = AddControl( pComboBox );
+    if( FAILED(hr) )
+        return hr;
+
+    // Set the ID and list index
+    pComboBox->SetID( ID ); 
+    pComboBox->SetLocation( x, y );
+    pComboBox->SetSize( width, height );
+    pComboBox->SetHotkey( nHotkey );
+    pComboBox->m_bIsDefault = bIsDefault;
+
+    return S_OK;
 }
 
 #include "gui/chatwindow.h"
