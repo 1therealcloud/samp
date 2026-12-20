@@ -562,70 +562,6 @@ DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWO
 
 // The scanner keeps walking through argument values, including quoted paths.
 // Later -c/-d occurrences overwrite earlier debug/online selection.
-// 0x000c5c90
-void Settings::Initialize()
-{
-    const char* line = GetCommandLineA();
-    memset(&g_clientSettings, 0, sizeof(g_clientSettings));
-    while (*line)
-    {
-        if (*line == '-' || *line == '/')
-        {
-            ++line;
-            switch (*line)
-            {
-                case 'd':
-                    g_clientSettings.debug = TRUE;
-                    g_clientSettings.online = FALSE;
-                    break;
-                case 'c':
-                    g_clientSettings.online = TRUE;
-                    g_clientSettings.debug = FALSE;
-                    break;
-                case 'z':
-                    GetFromCommandLine(++line, g_clientSettings.password);
-                    break;
-                case 'h':
-                    GetFromCommandLine(++line, g_clientSettings.host);
-                    break;
-                case 'p':
-                    GetFromCommandLine(++line, g_clientSettings.port);
-                    break;
-                case 'n':
-                    GetFromCommandLine(++line, g_clientSettings.nickname);
-                    break;
-                case 'l':
-                    GetFromQuotes(++line, g_clientSettings.debugScript);
-                    break;
-            }
-        }
-        ++line;
-    }
-}
-
-// 0x000c5d90
-DWORD __cdecl ClientIntegrityFrame(BYTE check)
-{
-    if (g_clientIntegrityFrameMarker == 69)
-    {
-        g_clientIntegrityFrameFirst = g_integrityComparisons;
-        g_clientIntegrityFramePrevious = g_integrityComparisons;
-        g_clientIntegrityFrameMarker = 70;
-        return ++g_clientIntegrityFrameCounter;
-    }
-    if (check)
-    {
-        if (g_integrityComparisons <= g_clientIntegrityFrameFirst && GameIntegrityMismatch(0x3b, 1, 6, 12, 17, 2, 50) != 69)
-            exit(0);
-        if (g_clientIntegrityFramePrevious >= g_integrityComparisons && GameIntegrityMismatch(0x3c, 1, 6, 12, 17, 2, 50) != 69)
-            exit(0);
-        g_clientIntegrityFramePrevious = g_integrityComparisons;
-    }
-    if (g_clientIntegrityFailures > 5 && GameIntegrityMismatch(0x41, 1, 6, 12, 17, 2, 50) != 69)
-        exit(0);
-    return ++g_clientIntegrityFrameCounter;
-}
-
 // 0x000c5e70
 void ClientInitializeDeviceAndGui()
 {
@@ -714,6 +650,70 @@ void ClientInitializeDeviceAndGui()
         g_pNetGame = new CNetGame(g_clientSettings.host, atoi(g_clientSettings.port), g_clientSettings.nickname, g_clientSettings.password);
         g_clientNetworkInitialized = 1;
     }
+}
+
+// 0x000c5c90
+void Settings::Initialize()
+{
+    const char* line = GetCommandLineA();
+    memset(&g_clientSettings, 0, sizeof(g_clientSettings));
+    while (*line)
+    {
+        if (*line == '-' || *line == '/')
+        {
+            ++line;
+            switch (*line)
+            {
+                case 'd':
+                    g_clientSettings.debug = TRUE;
+                    g_clientSettings.online = FALSE;
+                    break;
+                case 'c':
+                    g_clientSettings.online = TRUE;
+                    g_clientSettings.debug = FALSE;
+                    break;
+                case 'z':
+                    GetFromCommandLine(++line, g_clientSettings.password);
+                    break;
+                case 'h':
+                    GetFromCommandLine(++line, g_clientSettings.host);
+                    break;
+                case 'p':
+                    GetFromCommandLine(++line, g_clientSettings.port);
+                    break;
+                case 'n':
+                    GetFromCommandLine(++line, g_clientSettings.nickname);
+                    break;
+                case 'l':
+                    GetFromQuotes(++line, g_clientSettings.debugScript);
+                    break;
+            }
+        }
+        ++line;
+    }
+}
+
+// 0x000c5d90
+DWORD __cdecl ClientIntegrityFrame(BYTE check)
+{
+    if (g_clientIntegrityFrameMarker == 69)
+    {
+        g_clientIntegrityFrameFirst = g_integrityComparisons;
+        g_clientIntegrityFramePrevious = g_integrityComparisons;
+        g_clientIntegrityFrameMarker = 70;
+        return ++g_clientIntegrityFrameCounter;
+    }
+    if (check)
+    {
+        if (g_integrityComparisons <= g_clientIntegrityFrameFirst && GameIntegrityMismatch(0x3b, 1, 6, 12, 17, 2, 50) != 69)
+            exit(0);
+        if (g_clientIntegrityFramePrevious >= g_integrityComparisons && GameIntegrityMismatch(0x3c, 1, 6, 12, 17, 2, 50) != 69)
+            exit(0);
+        g_clientIntegrityFramePrevious = g_integrityComparisons;
+    }
+    if (g_clientIntegrityFailures > 5 && GameIntegrityMismatch(0x41, 1, 6, 12, 17, 2, 50) != 69)
+        exit(0);
+    return ++g_clientIntegrityFrameCounter;
 }
 
 // 0x000c6630
