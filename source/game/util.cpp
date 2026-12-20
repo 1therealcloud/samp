@@ -31,17 +31,164 @@ const float g_quaternionOppositeThreshold = 0.0001f;
 // 0x0011d7c8
 const float g_quaternionEulerNegativeTwo = -2.0f;
 
+#define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
+#define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
+#define g_debugRasterAlternate (*(void**)(g_entityCollisionScratch + 0x1030))
+#define SCENE_SOURCE_RASTER (*(void**)(g_entityCollisionScratch + 0x1028))
+#define SCENE_COLOR_RASTER (*(void**)(g_entityCollisionScratch + 0x1030))
+#define SCENE_DEPTH_RASTER (*(void**)(g_entityCollisionScratch + 0x1034))
+
+// 0x000a6f50
+void __stdcall PlayerColors::Set(DWORD index, DWORD color)
+{
+    if (index < sizeof(g_playerColors))
+        g_playerColors[index] = color;
+}
+
+// 0x000a6f70
+DWORD __stdcall PlayerColors::Get(DWORD index)
+{
+    if (index == 1004)
+        return 0x89a4c440;
+    if (index == 1005)
+        return 0xaa0000ff;
+    if (index == 1006)
+        return 0xe2c063ff;
+    if (index < sizeof(g_playerColors))
+        return g_playerColors[index];
+    return index;
+}
+
+// 0x000a6fc0
+void PlayerColors::Initialize()
+{
+    memcpy(g_playerColors, g_playerDefaultColors, sizeof(g_playerColors));
+}
+
+// 0x000b3480
+int GameTxdFind(const char* name)
+{
+    int result;
+    // Native GTA adapter: preserve the EDX call target and caller cleanup.
+    // clang-format off
+    __asm {
+        push name
+        mov edx,0x731850
+        call edx
+        pop edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b34a0
+int GameTxdAdd(const char* name)
+{
+    int result;
+    // clang-format off
+    __asm {
+        push name
+        mov edx,0x731c80
+        call edx
+        pop edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b34c0
+DWORD GameTxdLoad(int index, const char* path)
+{
+    BYTE result = 0;
+    // Native supplies EAX=0 and takes only the backend AL result.
+    // clang-format off
+    __asm {
+        xor eax,eax
+        push path
+        push index
+        mov edx,0x7320b0
+        call edx
+        mov result,al
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// Texture dictionary reference/slot adapters. Only the native -1 gates are
+// applied; other indices pass through unchanged to their GTA backends.
+// 0x000b34f0
+void GameTxdAddRef(int index)
+{
+    // clang-format off
+    __asm {
+        push index
+        mov edx,0x731a00
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b3500
+void GameTxdRemoveRef(int index)
+{
+    // clang-format off
+    __asm {
+        push index
+        mov edx,0x731a30
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b3510
+void GameTxdPush()
+{
+    // clang-format off
+    __asm {
+        mov edx,0x7316a0
+        call edx
+    }
+    // clang-format on
+}
+
+// 0x000b3520
+void GameTxdPop()
+{
+    // clang-format off
+    __asm {
+        mov edx,0x7316b0
+        call edx
+    }
+    // clang-format on
+}
+
+// 0x000b3530
+void GameTxdSetCurrent(int index)
+{
+    // clang-format off
+    __asm {
+        push index
+        mov edx,0x7319c0
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
 // Selected static CRT helper, not a recovered SA-MP implementation.
 // 0x000fd048
 extern "C" double __cdecl _copysign(double magnitude, double sign);
 
 
 // 0x002abe40
-#define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 // 0x002abe44
-#define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
 // 0x002abe48
-#define g_debugRasterAlternate (*(void**)(g_entityCollisionScratch + 0x1030))
 
 STATIC_ASSERT(sizeof(CVector) == sizeof(D3DXVECTOR3));
 STATIC_ASSERT(offsetof(CVector, x) == offsetof(D3DXVECTOR3, x));
@@ -100,170 +247,6 @@ DWORD g_playerDefaultColors[1000] = {
 #include "game/player_color_values.inc"
 };
 
-#define SCENE_SOURCE_RASTER (*(void**)(g_entityCollisionScratch + 0x1028))
-#define SCENE_COLOR_RASTER (*(void**)(g_entityCollisionScratch + 0x1030))
-#define SCENE_DEPTH_RASTER (*(void**)(g_entityCollisionScratch + 0x1034))
-
-// 0x000a6f50
-void __stdcall PlayerColors::Set(DWORD index, DWORD color)
-{
-    if (index < sizeof(g_playerColors))
-        g_playerColors[index] = color;
-}
-
-// 0x000a6f70
-DWORD __stdcall PlayerColors::Get(DWORD index)
-{
-    if (index == 1004)
-        return 0x89a4c440;
-    if (index == 1005)
-        return 0xaa0000ff;
-    if (index == 1006)
-        return 0xe2c063ff;
-    if (index < sizeof(g_playerColors))
-        return g_playerColors[index];
-    return index;
-}
-
-// 0x000a6fc0
-void PlayerColors::Initialize()
-{
-    memcpy(g_playerColors, g_playerDefaultColors, sizeof(g_playerColors));
-}
-
-// GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-// GTA SA virtual address: 0x0059C810, cdecl out/vector/matrix.
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-
-// GTA SA virtual address: 0x007EDDC0, fixed vector transform (no translation).
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-
-// The version-2 switch is sticky: other versions do not reset this pointer.
-// GTA SA virtual addresses: initial 0x007EDD90, version-2 target 0x007EDDD0.
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-
-// 0x000b3480
-int GameTxdFind(const char* name)
-{
-    int result;
-    // Native GTA adapter: preserve the EDX call target and caller cleanup.
-    // clang-format off
-    __asm {
-        push name
-        mov edx,0x731850
-        call edx
-        pop edx
-        mov result,eax
-    }
-    // clang-format on
-    return result;
-}
-
-// 0x000b34a0
-int GameTxdAdd(const char* name)
-{
-    int result;
-    // clang-format off
-    __asm {
-        push name
-        mov edx,0x731c80
-        call edx
-        pop edx
-        mov result,eax
-    }
-    // clang-format on
-    return result;
-}
-
-// 0x000b34c0
-DWORD GameTxdLoad(int index, const char* path)
-{
-    BYTE result = 0;
-    // Native supplies EAX=0 and takes only the backend AL result.
-    // clang-format off
-    __asm {
-        xor eax,eax
-        push path
-        push index
-        mov edx,0x7320b0
-        call edx
-        mov result,al
-        pop edx
-        pop edx
-    }
-    // clang-format on
-    return result;
-}
-// Texture dictionary reference/slot adapters. Only the native -1 gates are
-// applied; other indices pass through unchanged to their GTA backends.
-// 0x000b34f0
-void GameTxdAddRef(int index)
-{
-    // clang-format off
-    __asm {
-        push index
-        mov edx,0x731a00
-        call edx
-        pop edx
-    }
-    // clang-format on
-}
-// 0x000b3500
-void GameTxdRemoveRef(int index)
-{
-    // clang-format off
-    __asm {
-        push index
-        mov edx,0x731a30
-        call edx
-        pop edx
-    }
-    // clang-format on
-}
-
-// 0x000b3510
-void GameTxdPush()
-{
-    // clang-format off
-    __asm {
-        mov edx,0x7316a0
-        call edx
-    }
-    // clang-format on
-}
-
-// 0x000b3520
-void GameTxdPop()
-{
-    // clang-format off
-    __asm {
-        mov edx,0x7316b0
-        call edx
-    }
-    // clang-format on
-}
-
-// 0x000b3530
-void GameTxdSetCurrent(int index)
-{
-    // clang-format off
-    __asm {
-        push index
-        mov edx,0x7319c0
-        call edx
-        pop edx
-    }
-    // clang-format on
-}
 
 // 0x000b3540
 void* GameTxdReadTexture(const char* name)
@@ -310,6 +293,26 @@ void GameTxdRemoveSlotByName(const char* name)
         // clang-format on
     }
 }
+
+// GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.
+#pragma warning(push)
+#pragma warning(disable : 4035)
+#pragma warning(pop)
+// GTA SA virtual address: 0x0059C810, cdecl out/vector/matrix.
+#pragma warning(push)
+#pragma warning(disable : 4035)
+#pragma warning(pop)
+
+// GTA SA virtual address: 0x007EDDC0, fixed vector transform (no translation).
+#pragma warning(push)
+#pragma warning(disable : 4035)
+#pragma warning(pop)
+
+// The version-2 switch is sticky: other versions do not reset this pointer.
+// GTA SA virtual addresses: initial 0x007EDD90, version-2 target 0x007EDDD0.
+#pragma warning(push)
+#pragma warning(disable : 4035)
+#pragma warning(pop)
 
 // 0x000b35b0
 void GameTxdRemove(int index)
@@ -361,11 +364,23 @@ DWORD GameTxdGetReferenceCount(int index)
     }
     return result;
 }
-
 // 0x000b3620
 float GameAsin(float value)
 {
     return (float)asin(value);
+}
+// GTA SA virtual address: 0x0056BA00. Native is a transparent tail bridge:
+// preserve caller argument copies and the backend's raw AL return.
+// 0x000b3710
+__declspec(naked) BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
+                                                 DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
+{
+    // clang-format off
+    __asm {
+        mov eax,0x56ba00
+        jmp eax
+    }
+    // clang-format on
 }
 
 // 0x000b3720
@@ -415,16 +430,6 @@ __declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
     }
     // clang-format on
     return result;
-}
-
-// Shared scratch views only; no independent global storage is introduced.
-// RVAs 2ABE40, 2ABE48 and 2ABE4C.
-
-// Native ignores all failures and reloads the published image between calls.
-// GTA SA virtual addresses: image create/allocate/from-raster/BMP write/destroy.
-void GameWriteRasterBmp(void* raster, const char* filename)
-{
-    GameDebugWriteRasterImage(raster, filename);
 }
 
 // GTA SA virtual addresses: pool slot B74490, thiscall backend 4442D0.
@@ -647,6 +652,16 @@ DWORD GameCountNonzeroPoolBytesC8800C()
 }
 #endif
 
+// Shared scratch views only; no independent global storage is introduced.
+// RVAs 2ABE40, 2ABE48 and 2ABE4C.
+
+// Native ignores all failures and reloads the published image between calls.
+// GTA SA virtual addresses: image create/allocate/from-raster/BMP write/destroy.
+void GameWriteRasterBmp(void* raster, const char* filename)
+{
+    GameDebugWriteRasterImage(raster, filename);
+}
+
 #if defined(MATCHING)
 // 0x000b3930
 // asm stub: compiler output of the c version below does not match yet
@@ -767,8 +782,6 @@ int GameCountEmptyBackendModelSlots()
     }
     return count;
 }
-
-#pragma warning(pop)
 
 // 0x000b3a00
 DWORD __stdcall GameCountUnusedModelSlots()
@@ -939,6 +952,54 @@ const char* GameGetTaskName(void* task)
     return g_taskNoneName;
 }
 
+// 0x000b3d00
+DWORD __cdecl GameReadPedModelTable28(int model)
+{
+    BOOL isPed = FALSE;
+    if (model >= 0 && model <= 30000)
+    {
+        void* info = GameGetModelInfo(model);
+        // GTA SA virtual address: ped model info vtable
+        if (info && *(DWORD*)info == 0x85bdc0)
+            isPed = TRUE;
+    }
+    if (!isPed)
+        return 0;
+    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x28);
+}
+
+// 0x000b3d40
+DWORD __cdecl GameReadPedModelTable2c(int model)
+{
+    BOOL isPed = FALSE;
+    if (model >= 0 && model <= 30000)
+    {
+        void* info = GameGetModelInfo(model);
+        // GTA SA virtual address: ped model info vtable
+        if (info && *(DWORD*)info == 0x85bdc0)
+            isPed = TRUE;
+    }
+    if (!isPed)
+        return 0;
+    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x2c);
+}
+
+// 0x000b3d80
+DWORD __cdecl GameReadPedModelTable24(int model)
+{
+    BOOL isPed = FALSE;
+    if (model >= 0 && model <= 30000)
+    {
+        void* info = GameGetModelInfo(model);
+        // GTA SA virtual address: ped model info vtable
+        if (info && *(DWORD*)info == 0x85bdc0)
+            isPed = TRUE;
+    }
+    if (!isPed)
+        return 0;
+    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x24);
+}
+
 // 0x000b3dc0
 BOOL __stdcall GameIsBackendOnScreen(void* backend)
 {
@@ -977,6 +1038,8 @@ int __cdecl GameCameraSphereQuery(const void* sphere)
     // clang-format on
     return result;
 }
+
+#pragma warning(pop)
 
 // 0x000b3e40
 DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius)
@@ -1041,6 +1104,13 @@ void __stdcall GameAssignPlayerPed(BYTE player, void* ped)
 {
     g_gamePlayerPeds[player] = ped;
     memset(g_gamePlayerControllerState[player], 0, 16);
+}
+
+// Native byte index is unchecked;210..255 reaches the adjacent controller state.
+// 0x000b3f50
+void* __stdcall GameGetPlayerPedUnchecked(BYTE player)
+{
+    return g_gamePlayerPeds[player];
 }
 
 // 0x000b3f60
@@ -1161,6 +1231,13 @@ BOOL __stdcall GameIsObjectModelInfo(void* info)
     return FALSE;
 }
 
+// Caller context/semantic object type is not established; raw first DWORD only.
+// 0x000b4120
+DWORD __stdcall GameReadBackendDword(const void* backend)
+{
+    return *(const DWORD*)backend;
+}
+
 // 0x000b4130
 void __stdcall GameReplaceBackendVtable85BBF0(void* entity)
 {
@@ -1238,26 +1315,6 @@ void __stdcall GameSetModelRenderObjectCall3c(int model, void* object)
     // clang-format on
 }
 
-// Backend consumes three stack DWORDs (RET12); semantic types are unknown.
-// GTA SA virtual address: 0x0059C790.
-// 0x000b4770
-#pragma warning(push)
-#pragma warning(disable : 4035)
-DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
-{
-    // stdcall backend, result is left in eax
-    // clang-format off
-    __asm {
-        push third
-        push second
-        push first
-        mov edx, 0x59c790
-        call edx
-    }
-    // clang-format on
-}
-#pragma warning(pop)
-
 // GTA SA virtual address: 0x004C4BC0; ECX=model info, initPairedModel=0.
 // 0x000b4230
 void __stdcall GameSetModelCollision(int model, void* collision)
@@ -1287,6 +1344,26 @@ void __stdcall GameSetModelTxd(int model, int index)
     // clang-format on
 }
 
+// Native zero-extends the WORD, including FFFF -> 65535; lookup failure -> -1.
+// 0x000b4280
+DWORD __stdcall GameGetModelTxdIndex(int model)
+{
+    DWORD result = 0xffffffff;
+    void* info = GameGetModelInfo(model);
+    if (info)
+    {
+        // clang-format off
+        __asm {
+            mov edx, info
+            xor eax, eax
+            mov ax, [edx+0xa]
+            mov result, eax
+        }
+        // clang-format on
+    }
+    return result;
+}
+
 // 0x000b42c0
 void GameWriteGlobal9689E0(DWORD value)
 {
@@ -1308,6 +1385,26 @@ void* __stdcall GameGetModelCollision(int model)
     // clang-format on
     return (void*)result;
 }
+
+// Backend consumes three stack DWORDs (RET12); semantic types are unknown.
+// GTA SA virtual address: 0x0059C790.
+// 0x000b4770
+#pragma warning(push)
+#pragma warning(disable : 4035)
+DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
+{
+    // stdcall backend, result is left in eax
+    // clang-format off
+    __asm {
+        push third
+        push second
+        push first
+        mov edx, 0x59c790
+        call edx
+    }
+    // clang-format on
+}
+#pragma warning(pop)
 
 // 0x000b4300
 WORD __stdcall GameGetModelReferenceCount(int model)
@@ -1521,6 +1618,7 @@ bool GameIsVectorWithinUnitBounds(const CVector* vector)
         return true;
     return false;
 }
+
 // Strict bounds, ordered comparisons. Native returns AL, not a WORD or BOOL.
 // 0x000b46e0
 BYTE __cdecl GameIsCameraPointValid(const CVector* point)
@@ -1593,7 +1691,6 @@ __declspec(naked) void GameVectorCrossProductLocal(CVector* out, const CVector* 
     }
     // clang-format on
 }
-
 // Square root of x squared plus y squared then z squared.
 // 0x000b47f0
 float GameVectorLength(const CVector* vector)
@@ -2461,9 +2558,6 @@ void GameRotateRwMatrixOnAxis(CMatrix* matrix, int axis, float angle)
     // clang-format on
 }
 
-// CRT helper consumes and returns ST0, not a C stack argument.
-// 0x000fce60
-extern "C" void __cdecl _CIasin();
 // GTA SA virtual addresses: USA 7EB7C0; all other version values use 7EB800.
 // 0x000b5320
 void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int combine)
@@ -2560,6 +2654,9 @@ void __cdecl GameRotateRwMatrix(CMatrix* matrix, const CVector* axis, float angl
     // clang-format on
 }
 
+// CRT helper consumes and returns ST0, not a C stack argument.
+// 0x000fce60
+extern "C" void __cdecl _CIasin();
 // GTA SA virtual addresses: USA 7F1920; all other version values use 7F1960.
 // 0x000b5450
 void __cdecl GameOrthoNormalizeRwMatrix(CMatrix* out, const CMatrix* matrix)
@@ -2595,9 +2692,6 @@ void __cdecl GameScaleRwMatrix(CMatrix* matrix, const CVector* scale)
     }
     // clang-format on
 }
-
-// VC7 cannot express a free-function __thiscall pointer. These thin native
-// adapters set ECX and keep the backend callee-pop and raw AL return intact.
 
 // 0x000b54b0
 float GameHeadingToRadians(float heading)
@@ -2657,6 +2751,9 @@ bool Util_IsDecimal(const char* text)
     }
     return true;
 }
+
+// VC7 cannot express a free-function __thiscall pointer. These thin native
+// adapters set ECX and keep the backend callee-pop and raw AL return intact.
 
 // 0x000b5610
 void GameDebugBindRasterResult()
@@ -3008,6 +3105,33 @@ int GameGetVehicleSubtype(void* vehicle)
     return vtable == 0x872370 ? 7 : 0;
 }
 
+// Vtable slot semantics remain unknown; do not relabel this as model type.
+// Both successful lookup checks are native, including the second null guard.
+// 0x000b5d90
+DWORD __cdecl GameQueryModelVirtual2c(int model)
+{
+    DWORD result = 0;
+    void* info;
+    DWORD vtable;
+    if (!g_pGame)
+        return 0;
+    if (!GameGetModelInfo(model))
+        return 0;
+    info = GameGetModelInfo(model);
+    if (!info)
+        return 0;
+    vtable = *(DWORD*)info;
+    // clang-format off
+    __asm {
+        mov edx, vtable
+        mov ecx, info
+        call dword ptr [edx+0x2c]
+        mov result, eax
+    }
+    // clang-format on
+    return result;
+}
+
 // Snapshot frame before atomic destruction; clump path has no frame teardown.
 // 0x000b5df0
 void GameRwDestroyObject(void* object)
@@ -3091,6 +3215,50 @@ __declspec(naked) float __cdecl GameGetModelCollisionRadius(int model)
         ret
     }
     // clang-format on
+}
+
+// Preserve the second lookup: its result is deliberately not null-checked again.
+// 0x000b5ef0
+float __cdecl GameSetModelCollisionRadius(int model, float radius)
+{
+    if (!GameGetModelInfo(model))
+        return g_objectScaleLowerBound;
+    void* info = GameGetModelInfo(model);
+    BYTE* collision = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x14]
+        mov collision, edx
+    }
+    // clang-format on
+    if (!collision)
+        return g_objectScaleLowerBound;
+    *(float*)(collision + 0x24) = radius;
+    return radius;
+}
+
+// Publish one raw DWORD at a time, preserving alias order and NaN payload bits.
+// 0x000b5f50
+BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
+{
+    if (!GameGetModelInfo(model))
+        return FALSE;
+    void* info = GameGetModelInfo(model);
+    BYTE* collision = 0;
+    // clang-format off
+    __asm {
+        mov eax, info
+        mov edx, [eax+0x14]
+        mov collision, edx
+    }
+    // clang-format on
+    if (!collision)
+        return FALSE;
+    *(DWORD*)&centre->x = *(DWORD*)(collision + 0x18);
+    *(DWORD*)&centre->y = *(DWORD*)(collision + 0x1c);
+    *(DWORD*)&centre->z = *(DWORD*)(collision + 0x20);
+    return TRUE;
 }
 
 // Native exposes only AL; no meaning is assigned to individual flag bits.
@@ -3818,6 +3986,121 @@ void GameQuaternionToMatrixComponents(const GameQuaternion* quaternion, CMatrix*
 {
     GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
                                      &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
+}
+
+// 0x000b6610
+void GameParseStreamData(const void* data, DWORD length, void* destination)
+{
+    CModelFileStream* reader = new CModelFileStream((BYTE*)data, length);
+    DWORD selected = 0;
+    DWORD count = reader->ReadDword();
+    if (count == 0 || count > 128)
+    {
+        delete reader;
+        return;
+    }
+    for (DWORD i = count; i != 0; i--)
+    {
+        if (reader->HasEnded())
+            break;
+        BYTE position[12];
+        reader->Read(position, 12);
+        DWORD type = reader->ReadDword();
+        DWORD size = reader->ReadDword();
+        if (type == 0)
+        {
+            if (size == 80 || size == 76)
+                ++selected;
+        }
+        else if (type == 10 && size == 40)
+            ++selected;
+        reader->Skip(size);
+    }
+    if (!selected)
+        return; // native leaks the reader on this path
+    BYTE* result = (BYTE*)calloc(1, selected * 64 + 4);
+    *(DWORD*)result = selected;
+    DWORD written = 0;
+    reader->Reset();
+    reader->ReadDword();
+    do
+    {
+        if (reader->HasEnded())
+            break;
+        BYTE position[12];
+        reader->Read(position, 12);
+        DWORD type = reader->ReadDword();
+        DWORD size = reader->ReadDword();
+        if (type == 0 && (size == 80 || size == 76))
+        {
+            BYTE effect[56];
+            memset(effect, 0, sizeof(effect));
+            memcpy(effect, position, 12);
+            *(DWORD*)(effect + 12) = type;
+            *(DWORD*)(effect + 16) = reader->ReadDword(); // color
+            *(float*)(effect + 20) = reader->ReadFloat();
+            *(float*)(effect + 24) = reader->ReadFloat();
+            *(float*)(effect + 28) = reader->ReadFloat();
+            *(float*)(effect + 32) = reader->ReadFloat();
+            effect[38] = reader->ReadByte();
+            effect[39] = reader->ReadByte();
+            effect[40] = reader->ReadByte();
+            effect[41] = reader->ReadByte();
+            BYTE low = reader->ReadByte();
+            char first[65], second[65];
+            memset(first, 0, sizeof(first));
+            memset(second, 0, sizeof(second));
+            reader->Read(first, 24);
+            reader->Read(second, 24);
+            effect[42] = reader->ReadByte();
+            BYTE high = reader->ReadByte();
+            *(WORD*)(effect + 36) = (high << 8) + low;
+            if (size == 80)
+            {
+                effect[43] = reader->ReadByte();
+                effect[44] = reader->ReadByte();
+                effect[45] = reader->ReadByte();
+                reader->ReadByte();
+            }
+            else
+            {
+                effect[43] = 0;
+                effect[44] = 0;
+                effect[45] = 100;
+            }
+            reader->ReadByte();
+            if (strlen(first))
+                *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
+            if (strlen(second))
+                *(void**)(effect + 52) = GameLoadDictionaryTexture("particle", second);
+            memcpy(result + 4 + written * 64, effect, 56);
+            ++written;
+        }
+        else if (type == 10 && size == 40)
+        {
+            BYTE effect[53];
+            memset(effect, 0, sizeof(effect));
+            memcpy(effect, position, 12);
+            *(DWORD*)(effect + 12) = 10;
+            reader->Read(effect + 16, 12);
+            reader->Read(effect + 28, 12);
+            reader->Read(effect + 40, 12);
+            effect[52] = (BYTE)reader->ReadDword();
+            memcpy(result + 4 + written * 64, effect, 53);
+            ++written;
+        }
+        else
+            reader->Skip(size);
+    }
+    while (written != selected);
+    if (written > 0)
+    {
+        *(DWORD*)result = written;
+        *(void**)((BYTE*)destination + 0x78) = result;
+    }
+    else
+        free(result);
+    delete reader;
 }
 
 // 0x000c5110

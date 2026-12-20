@@ -4935,10 +4935,3 @@ void CPed::ProcessCameraAimMarker()
         unknown2f9 = 0;
     }
 }
-
-// Native byte index is unchecked;210..255 reaches the adjacent controller state.
-// 0x000b3f50
-void* __stdcall GameGetPlayerPedUnchecked(BYTE player)
-{
-    return g_gamePlayerPeds[player];
-}

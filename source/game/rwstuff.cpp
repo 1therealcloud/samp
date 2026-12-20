@@ -1062,6 +1062,30 @@ BOOL GameLoadObjectDff(const char* path, int model)
     return TRUE;
 }
 
+// Native preserves the first model-info pointer across the second lookup made
+// by the TXD-index helper. Backend call is ECX, no added failure cleanup.
+// 0x000b1c40
+BOOL GameCleanupModelAndTxd(int model)
+{
+    void* info = GameGetModelInfo(model);
+    if (!info)
+        return FALSE;
+    int index = (int)GameGetModelTxdIndex(model);
+    // clang-format off
+    __asm {
+        mov ecx,info
+        mov edx,0x4c4d50
+        call edx
+    }
+    // clang-format on
+    if (GameTxdGetReferenceCount(index) == 0)
+    {
+        GameTxdRemove(index);
+        GameTxdRemoveSlot(index);
+    }
+    return TRUE;
+}
+
 // GTA SA virtual addresses: USA734820, all other version values734880 (+60).
 // 0x000b1ca0
 void* GameRwGetFirstAtomic(void* clump)

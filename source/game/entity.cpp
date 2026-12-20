@@ -1316,24 +1316,3 @@ BOOL CEntity::IsStationary()
         return TRUE;
     return FALSE;
 }
-
-// GTA SA virtual address: 0x0056BA00. Native is a transparent tail bridge:
-// preserve caller argument copies and the backend's raw AL return.
-// 0x000b3710
-__declspec(naked) BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
-                                                 DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
-{
-    // clang-format off
-    __asm {
-        mov eax,0x56ba00
-        jmp eax
-    }
-    // clang-format on
-}
-
-// Caller context/semantic object type is not established; raw first DWORD only.
-// 0x000b4120
-DWORD __stdcall GameReadBackendDword(const void* backend)
-{
-    return *(const DWORD*)backend;
-}
