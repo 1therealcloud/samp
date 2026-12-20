@@ -15,6 +15,10 @@
 #include <RakClientInterface.h>
 
 #include <string.h>
+
+#if defined(MATCHING)
+#include <math.h>
+#endif
 // 0x00118388
 const char g_objectEditGlyphMax[4] = "C";
 // 0x0011c340
@@ -325,6 +329,15 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     *(DWORD*)((BYTE*)this + 0x92) = *(DWORD*)(object + 0xad);
     *(DWORD*)((BYTE*)this + 0x96) = *(DWORD*)(object + 0xb1);
     *(DWORD*)((BYTE*)this + 0x9a) = *(DWORD*)(object + 0xb5);
+#if defined(MATCHING)
+    // the original emits these inlines at the head of this object
+    if (sizeof(int) == 0)
+    {
+        abs(0.0f);
+        D3DXVECTOR2 unused;
+        ((CObject*)object)->GetRotation();
+    }
+#endif
 }
 
 // 0x00071f80
