@@ -1035,6 +1035,10 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
 // 0x0000af40
 void CNetGame::UpdateNetwork()
 {
+#if defined(MATCHING)
+    if (sizeof(int) == 0)
+        ((std::string*)0)->erase(0, 0);
+#endif
     Packet* packet = rakClient->Receive();
     while (packet)
     {
