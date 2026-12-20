@@ -134,6 +134,47 @@ void GameDeviceIntegrityCycle()
     }
 }
 
+// 0x0009d840
+void K_EncodeString(char* szInput, char* szOutput)
+{
+    char b;
+
+    while (*szInput)
+    {
+        b = *szInput;
+        // clang-format off
+		_asm mov bl, b
+		_asm ror bl, 3
+		_asm mov b, bl
+                // clang-format on
+                *szOutput = b;
+        szInput++;
+        szOutput++;
+    }
+    *szOutput = 0;
+}
+
+// 0x0009d880
+char* K_DecodeString(unsigned char* szInput)
+{
+    char b;
+    char* st = (char*)szInput;
+
+    while (*szInput)
+    {
+        b = *szInput;
+        // clang-format off
+		_asm mov bl, b
+		_asm rol bl, 3
+		_asm mov b, bl
+                // clang-format on
+                *szInput = b;
+        szInput++;
+    }
+
+    return st;
+}
+
 // 0x000c5d90
 DWORD __cdecl ClientIntegrityFrame(BYTE check)
 {

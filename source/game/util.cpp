@@ -77,6 +77,15 @@ DWORD g_playerDefaultColors[1000] = {
 #include "game/player_color_values.inc"
 };
 
+// Clear the observed collision slot only; no destructor or release is native.
+// 0x000b1070
+void GameClearModelCollision(int model)
+{
+    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    if (info)
+        *(void**)(info + 0x14) = 0;
+}
+
 // 0x000b19c0
 void* GameRwStreamOpen(int streamType, int access, const void* data)
 {
@@ -154,11 +163,131 @@ DWORD GameTxdLoad(int index, const char* path)
     return result;
 }
 
+// 0x000b3560
+__declspec(noinline) void GameDestroyTextDrawTexture(void* texture)
+{
+    void* spriteTexture = texture;
+    // GTA CSprite2d deletion receives the address of a one-pointer local.
+    // clang-format off
+    __asm {
+        lea ecx,spriteTexture
+        mov edx,0x7281e0
+        call edx
+    }
+    // clang-format on
+}
+
+// 0x000b3770
+__declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
+{
+    void* result;
+    // GTA SA thiscall backend. The pool goes in ECX and the handle on the stack.
+    // clang-format off
+    __asm {
+        mov ebx,0xb74490
+        mov ecx,[ebx]
+        push handle
+        mov ebx,0x404910
+        call ebx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// GTA SA virtual address: 0x00410CE0; exact query semantics remain unresolved.
+// Native forwards the input pointer plus a literal zero and returns raw AL.
+// 0x000b43f0
+BYTE GameQueryBackend410ce0(const void* data)
+{
+    BYTE result = 0;
+    // clang-format off
+    __asm {
+        push 0
+        push data
+        mov edx, 0x410ce0
+        call edx
+        mov result, al
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// Strict bounds, ordered comparisons. Native returns AL, not a WORD or BOOL.
+// 0x000b46e0
+BYTE __cdecl GameIsCameraPointValid(const CVector* point)
+{
+    return point->x < 20000.0f && point->x > -20000.0f && point->y < 20000.0f && point->y > -20000.0f && point->z < 100000.0f && point->z > -10000.0f;
+}
+
 // 0x000b5900
 BOOL GameFileExists(const char* path)
 {
     struct _stat state;
     return _stat(path, &state) == 0;
+}
+
+// 0x000b5900
+__declspec(noinline) BOOL ClientPathExists(const char* path)
+{
+    struct _stat info;
+    return _stat(path, &info) == 0;
+}
+
+// 0x000b5920
+void Util_SanitizeAscii(char* text)
+{
+    while (*text)
+    {
+        unsigned char value = (unsigned char)*text;
+        if (value > 0x7f || value < 0x20)
+            *text = ' ';
+        ++text;
+    }
+}
+
+// 0x000b5950
+int ChatIsHexDigit(char value)
+{
+    if ((value >= '0' && value <= '9') || (value >= 'A' && value <= 'F') || (value >= 'a' && value <= 'f'))
+        return 1;
+    return 0;
+}
+
+// 0x000b5980
+int FontIsWideHexDigit(unsigned short value)
+{
+    return (value >= '0' && value <= '9') || (value >= 'A' && value <= 'F') || (value >= 'a' && value <= 'f');
+}
+
+// 0x000b59c0
+unsigned long ChatParseColorTag(char* text)
+{
+    if (text[0] && text[0] == '{' && text[1] && ChatIsHexDigit(text[1]) && text[2] && ChatIsHexDigit(text[2]) && text[3] && ChatIsHexDigit(text[3]) && text[4] &&
+        ChatIsHexDigit(text[4]) && text[5] && ChatIsHexDigit(text[5]) && text[6] && ChatIsHexDigit(text[6]) && text[7] && text[7] == '}')
+    {
+        char digits[17];
+        memset(digits, 0, sizeof(digits));
+        strncpy(digits, text + 1, 6);
+        return strtoul(digits, 0, 16);
+    }
+    return 0xffffffff;
+}
+
+// 0x000b5ad0
+unsigned long FontParseWideColorTag(const wchar_t* text)
+{
+    if (text[0] && text[0] == L'{' && text[1] && FontIsWideHexDigit(text[1]) && text[2] && FontIsWideHexDigit(text[2]) && text[3] && FontIsWideHexDigit(text[3]) && text[4] &&
+        FontIsWideHexDigit(text[4]) && text[5] && FontIsWideHexDigit(text[5]) && text[6] && FontIsWideHexDigit(text[6]) && text[7] && text[7] == L'}')
+    {
+        wchar_t digits[17];
+        memset(digits, 0, sizeof(digits));
+        wcsncpy(digits, text + 1, 6);
+        return wcstoul(digits, 0, 16);
+    }
+    return 0xffffffff;
 }
 
 // 0x000b6390
@@ -2632,41 +2761,6 @@ void* GameRwCreateTexture(void* raster)
     }
     // clang-format on
     return result;
-}
-
-// 0x000b2790
-BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE fromSamp)
-{
-    char directory[65], path[129];
-    if (fromSamp)
-        strcpy(directory, "SAMP\\");
-    else
-        strcpy(directory, "models\\txd");
-    int index = GameTxdFind(name);
-    if (index != -1)
-        return TRUE;
-    index = GameTxdAdd(name);
-    sprintf(path, "%s\\%s.txd", directory, filename);
-    if (GameFileExists(path))
-    {
-        GameTxdLoad(index, path);
-        GameTxdAddRef(index);
-        return TRUE;
-    }
-    return FALSE;
-}
-
-// 0x000b2860
-void* GameLoadDictionaryTexture(const char* dictionary, const char* name)
-{
-    int index = GameTxdFind(dictionary);
-    if (index == -1)
-        return 0;
-    GameTxdPush();
-    GameTxdSetCurrent(index);
-    void* texture = GameTxdReadTexture(name);
-    GameTxdPop();
-    return texture;
 }
 
 // 0x000b3480

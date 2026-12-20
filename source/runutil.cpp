@@ -182,47 +182,6 @@ char* Util_itoa(int v, char* s, int r)
     return (s);
 }
 
-// 0x0009d840
-void K_EncodeString(char* szInput, char* szOutput)
-{
-    char b;
-
-    while (*szInput)
-    {
-        b = *szInput;
-        // clang-format off
-		_asm mov bl, b
-		_asm ror bl, 3
-		_asm mov b, bl
-                // clang-format on
-                *szOutput = b;
-        szInput++;
-        szOutput++;
-    }
-    *szOutput = 0;
-}
-
-// 0x0009d880
-char* K_DecodeString(unsigned char* szInput)
-{
-    char b;
-    char* st = (char*)szInput;
-
-    while (*szInput)
-    {
-        b = *szInput;
-        // clang-format off
-		_asm mov bl, b
-		_asm rol bl, 3
-		_asm mov b, bl
-                // clang-format on
-                *szInput = b;
-        szInput++;
-    }
-
-    return st;
-}
-
 // 0x00017380
 char* Util_stristr(const char* String, const char* Pattern)
 {
@@ -304,16 +263,4 @@ bool Util_IsDecimal(const char* text)
         ++text;
     }
     return true;
-}
-
-// 0x000b5920
-void Util_SanitizeAscii(char* text)
-{
-    while (*text)
-    {
-        unsigned char value = (unsigned char)*text;
-        if (value > 0x7f || value < 0x20)
-            *text = ' ';
-        ++text;
-    }
 }

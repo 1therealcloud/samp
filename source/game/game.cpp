@@ -14,6 +14,7 @@
 #include "game/scripting.h"
 #include "game/util.h"
 #include "game/vehicle.h"
+#include "gui/gui.h"
 
 #include <GetTime.h>
 
@@ -320,6 +321,36 @@ BYTE g_gameTimerOverridden;
 DWORD g_gamePreviewPed[488];
 // 0x0011e7b8
 const Scripting::OpcodeInfo g_gameCurrentInteriorCommand = {0x77e, "v"};
+
+// 0x000a0280
+void GameReleaseRenderResource()
+{
+    IUnknown* resource = *(IUnknown**)0xc8cfa4;
+    g_gameLastReleasedResource = resource;
+    if (resource)
+    {
+        resource->Release();
+        *(IUnknown**)0xc8cfa4 = 0;
+    }
+}
+
+// 0x000a02a0
+void GameReacquireInputDevice()
+{
+    // GTA SA virtual addresses: DirectInput device slot and main HWND.
+    g_gameLastReleasedResource = *(IUnknown**)0xc8cfa4;
+    g_gameInputCooperativeWindow = *(HWND*)0xc97c1c;
+    if (g_gameLastReleasedResource && g_gameInputCooperativeWindow)
+    {
+        // Native COM slots20/34/1C: Unacquire, SetCooperativeLevel, Acquire.
+        IUnknown* device = g_gameLastReleasedResource;
+        ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[8])(device);
+        device = g_gameLastReleasedResource;
+        ((HRESULT(WINAPI*)(IUnknown*, HWND, DWORD))(*(DWORD**)device)[13])(device, g_gameInputCooperativeWindow, 6);
+        device = g_gameLastReleasedResource;
+        ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[7])(device);
+    }
+}
 
 // 0x000a7560
 BOOL GamePatchModelInfoReferences()
@@ -1512,160 +1543,6 @@ void CGame::InitGame()
     }
 }
 
-// 0x000aa060
-void GameWaitUnprotect(BYTE* address, SIZE_T size, BYTE expected)
-{
-    DWORD oldProtect;
-    VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &oldProtect);
-    if (expected != *address)
-    {
-        do
-        {
-            Sleep(1);
-        }
-        while (expected != *address);
-        VirtualProtect(address, size, PAGE_EXECUTE_READWRITE, &oldProtect);
-    }
-}
-
-// 0x000aa300
-BOOL GameInitializeVersionPatches()
-{
-    BYTE* version = (BYTE*)0x747483;
-    int count = 0;
-    while (*version != 0x89 && *version != 0xc8)
-    {
-        if (*(BYTE*)0xba6831 == 1)
-            return FALSE;
-        Sleep(10);
-        if (++count > 6000)
-            return FALSE;
-    }
-    if (*version == 0x89)
-        g_gameVersion = 1;
-    else if (*version == 0xc8)
-        g_gameVersion = 2;
-    DWORD oldProtect;
-    if (g_gameVersion == 1)
-    {
-        VirtualProtect((void*)0x747483, 6, PAGE_EXECUTE_READWRITE, &oldProtect);
-        *(BYTE*)0xc8d4c0 = 5;
-        memset((void*)0x747483, 0x90, 6);
-    }
-    else if (g_gameVersion == 2)
-    {
-        VirtualProtect((void*)0x7474d3, 6, PAGE_EXECUTE_READWRITE, &oldProtect);
-        *(BYTE*)0xc8d4c0 = 5;
-        memset((void*)0x7474d3, 0x90, 6);
-    }
-    VirtualProtect((void*)0x866cd8, 10, PAGE_EXECUTE_READWRITE, &oldProtect);
-    VirtualProtect((void*)0x866ccc, 10, PAGE_EXECUTE_READWRITE, &oldProtect);
-    memcpy((void*)0x866cd8, g_gameStartupTitle, 6);
-    memcpy((void*)0x866ccc, g_gameStartupTitle, 6);
-    VirtualProtect((void*)0x745b87, 0x44, PAGE_EXECUTE_READWRITE, &oldProtect);
-    memset((void*)0x745b87, 0x90, 0x44);
-    VirtualProtect((void*)0x7459e1, 2, PAGE_EXECUTE_READWRITE, &oldProtect);
-    memset((void*)0x7459e1, 0x90, 2);
-    GameWaitUnprotect((BYTE*)0x561872, 0x1e, 0x85);
-    *(BYTE*)0x561872 = 0x33;
-    *(BYTE*)0x561873 = 0xc0;
-    memset((void*)0x561874, 0x90, 27);
-    MEMORYSTATUSEX memory;
-    memory.dwLength = sizeof(memory);
-    GlobalMemoryStatusEx(&memory);
-    g_gamePhysicalMegabytes = (DWORD)(memory.ullTotalPhys >> 20);
-    if (g_gamePhysicalMegabytes > 4000)
-        g_gameStreamingBytes = 0x40000000;
-    else if (g_gamePhysicalMegabytes > 2000)
-        g_gameStreamingBytes = 0x20000000;
-    else if (g_gamePhysicalMegabytes > 1000)
-        g_gameStreamingBytes = 0x10000000;
-    else if (g_gamePhysicalMegabytes > 500)
-        g_gameStreamingBytes = 0x8000000;
-    else
-        g_gameStreamingBytes = 0x6000000;
-    VirtualProtect((void*)0x5b8e6a, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x5b8e6a = g_gameStreamingBytes;
-    GameWaitUnprotect((BYTE*)0x4083c0, 1, 0xb8);
-    *(BYTE*)0x4083c0 = 0xc3;
-    VirtualProtect((void*)0x590099, 5, PAGE_EXECUTE_READWRITE, &oldProtect);
-    memset((void*)0x590099, 0x90, 5);
-    VirtualProtect((void*)0x53e94c, 1, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(BYTE*)0x53e94c = 2;
-    VirtualProtect((void*)0x731f60, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x731f60 = 20000;
-    VirtualProtect((void*)0x72fad6, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x72fad6 = (DWORD)GameFrameNodeNameHook;
-    VirtualProtect((void*)0x6fa996, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x6fa996 = (DWORD)GameDataReadHook;
-    return TRUE;
-}
-
-// 0x000a5c10
-DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD nameLength, void* arg2)
-{
-    DWORD result = 0;
-    if (nameLength >= 24)
-    {
-        if (g_pGame)
-        {
-            _snprintf(g_gameFrameNodeError, 256, "SA-MP: FrameNode name was too long (%u). SA-MP must exit.", nameLength);
-            ShowWindow((*(HWND*)0x00c97c1c), SW_MINIMIZE);
-            MessageBoxA(0, g_gameFrameNodeError, "SA-MP", MB_ICONWARNING);
-        }
-        // clang-format off
-        __asm mov esp,0
-        __asm int 3
-        // clang-format on
-    }
-    // clang-format off
-    __asm {
-        push arg2
-        push nameLength
-        push arg0
-        mov edx, 0x72fa50
-        call edx
-        mov result, eax
-        pop edx
-        pop edx
-        pop edx
-    }
-    // clang-format on
-    return result;
-}
-
-// 0x000a5c90
-DWORD __cdecl GameDataReadHook(void* arg0, DWORD dataLength, void* arg2)
-{
-    DWORD result = 0;
-    if (g_gameCustomStreamRead)
-    {
-        g_gameStreamBuffer = calloc(1, dataLength);
-        GameReadStream(arg0, g_gameStreamBuffer, dataLength);
-        GameParseStreamData(g_gameStreamBuffer, dataLength, arg2);
-        if (g_gameStreamBuffer)
-        {
-            free(g_gameStreamBuffer);
-            g_gameStreamBuffer = 0;
-        }
-        return (DWORD)arg0;
-    }
-    // clang-format off
-    __asm {
-        push arg2
-        push dataLength
-        push arg0
-        mov eax, 0x6f9fd0
-        call eax
-        mov result, eax
-        pop eax
-        pop eax
-        pop eax
-    }
-    // clang-format on
-    return result;
-}
-
 // 0x000b1a40
 DWORD GameReadStream(void* stream, void* buffer, DWORD dataLength)
 {
@@ -1726,13 +1603,6 @@ void CGame::RequestModel(int model, int loadingStream)
 void CGame::LoadRequestedModels()
 {
     Scripting::ProcessCommand(&g_gameLoadModelsCommand);
-}
-
-// 0x0000e4f0
-void GameLoadRequestedModelsAndEndThread()
-{
-    g_pGame->LoadRequestedModels();
-    _endthread();
 }
 
 // Invalid IDs report TRUE. Preserve the inclusive upper bound and raw result.
@@ -2077,15 +1947,6 @@ BOOL GameCleanupModelAndTxd(int model)
         GameTxdRemoveSlot(index);
     }
     return TRUE;
-}
-
-// Clear the observed collision slot only; no destructor or release is native.
-// 0x000b1070
-void GameClearModelCollision(int model)
-{
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
-    if (info)
-        *(void**)(info + 0x14) = 0;
 }
 
 // 0x000a0980
@@ -2888,21 +2749,6 @@ DWORD CGame::GetBackendWordB71804()
 
 // Eight bytes are read by the native getter; the wrapper also permits8 chars
 // plus the terminating NUL. Longer native-helper overflow adjacency is unproven.
-
-// 0x000a3ed0
-void GameSetEightByteName(const char* name)
-{
-    memset(g_gameEightByteName, 0, 8);
-    strcpy(g_gameEightByteName, name);
-}
-
-// 0x000a3f00
-bool GameCopyEightByteName(void* output)
-{
-    memset(output, 0, 8);
-    memcpy(output, g_gameEightByteName, 8);
-    return true;
-}
 
 // 0x000a15b0
 void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color)

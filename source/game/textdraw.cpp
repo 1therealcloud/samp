@@ -28,6 +28,41 @@ const char g_textDrawUnmatchedTilde[23] = "Error: unmatched tilde";
 // 0x0011f524
 const char g_textDrawLongKeyString[40] = "Error: can't use k-codes in long string";
 
+// 0x000b2790
+BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE fromSamp)
+{
+    char directory[65], path[129];
+    if (fromSamp)
+        strcpy(directory, "SAMP\\");
+    else
+        strcpy(directory, "models\\txd");
+    int index = GameTxdFind(name);
+    if (index != -1)
+        return TRUE;
+    index = GameTxdAdd(name);
+    sprintf(path, "%s\\%s.txd", directory, filename);
+    if (GameFileExists(path))
+    {
+        GameTxdLoad(index, path);
+        GameTxdAddRef(index);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// 0x000b2860
+void* GameLoadDictionaryTexture(const char* dictionary, const char* name)
+{
+    int index = GameTxdFind(dictionary);
+    if (index == -1)
+        return 0;
+    GameTxdPush();
+    GameTxdSetCurrent(index);
+    void* texture = GameTxdReadTexture(name);
+    GameTxdPop();
+    return texture;
+}
+
 // 0x000b3080
 void CTextDraw::Draw()
 {
@@ -69,20 +104,6 @@ __declspec(noinline) void GameReleaseTextDrawTexture(int slot)
             GameDestroyTextDrawTexture(g_textDrawTextures[slot]);
         g_textDrawTextures[slot] = 0;
     }
-}
-
-// 0x000b3560
-__declspec(noinline) void GameDestroyTextDrawTexture(void* texture)
-{
-    void* spriteTexture = texture;
-    // GTA CSprite2d deletion receives the address of a one-pointer local.
-    // clang-format off
-    __asm {
-        lea ecx,spriteTexture
-        mov edx,0x7281e0
-        call edx
-    }
-    // clang-format on
 }
 
 // 0x000b28a0

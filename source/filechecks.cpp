@@ -52,17 +52,6 @@ void ArchiveComputeNameDigest(const void* data, DWORD length, DWORD* digest)
     sha.Result(digest);
 }
 
-// 0x00062500
-void ArchivePublishNameDigest(const DWORD* digest)
-{
-    if (digest[0] == g_archiveTrackedNameDigests[0][0] && digest[1] == g_archiveTrackedNameDigests[0][1] && digest[2] == g_archiveTrackedNameDigests[0][2] && digest[3] == g_archiveTrackedNameDigests[0][3] && digest[4] == g_archiveTrackedNameDigests[0][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
-    if (digest[0] == g_archiveTrackedNameDigests[1][0] && digest[1] == g_archiveTrackedNameDigests[1][1] && digest[2] == g_archiveTrackedNameDigests[1][2] && digest[3] == g_archiveTrackedNameDigests[1][3] && digest[4] == g_archiveTrackedNameDigests[1][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
-    if (digest[0] == g_archiveTrackedNameDigests[2][0] && digest[1] == g_archiveTrackedNameDigests[2][1] && digest[2] == g_archiveTrackedNameDigests[2][2] && digest[3] == g_archiveTrackedNameDigests[2][3] && digest[4] == g_archiveTrackedNameDigests[2][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
-}
-
 // 0x000628a0
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length)
 {

@@ -8,6 +8,7 @@
 #include "game/building_removal.h"
 #include "game/game.h"
 #include "game/keystuff.h"
+#include "game/modelfile.h"
 #include "game/patches.h"
 #include "game/playerped.h"
 #include "game/scripting.h"
@@ -520,6 +521,40 @@ DWORD g_clientPreviousRenderState;
 // 0x0018f4a8
 DWORD g_hookIgnoreNextExit;
 
+// 0x000a3ed0
+void GameSetEightByteName(const char* name)
+{
+    memset(g_gameEightByteName, 0, 8);
+    strcpy(g_gameEightByteName, name);
+}
+
+// 0x000a3f00
+bool GameCopyEightByteName(void* output)
+{
+    memset(output, 0, 8);
+    memcpy(output, g_gameEightByteName, 8);
+    return true;
+}
+
+// 0x000a41d0
+void* GameGetVehiclePlateTexture()
+{
+    if (g_hookCachedBuffer)
+    {
+        // clang-format off
+        __asm {
+            mov eax, g_hookCachedBuffer
+            mov edx, 0x34
+            lea esi, [edx+eax]
+            mov eax, [esi]
+            mov g_devicePlateTexture, eax
+        }
+        // clang-format on
+        return g_devicePlateTexture;
+    }
+    return 0;
+}
+
 // 0x000a5b80
 __declspec(naked) void GameUpdateWeather()
 {
@@ -550,6 +585,71 @@ __declspec(naked) void GameHook_000a5bf0()
         ret
     }
     // clang-format on
+}
+
+// 0x000a5c10
+DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD nameLength, void* arg2)
+{
+    DWORD result = 0;
+    if (nameLength >= 24)
+    {
+        if (g_pGame)
+        {
+            _snprintf(g_gameFrameNodeError, 256, "SA-MP: FrameNode name was too long (%u). SA-MP must exit.", nameLength);
+            ShowWindow((*(HWND*)0x00c97c1c), SW_MINIMIZE);
+            MessageBoxA(0, g_gameFrameNodeError, "SA-MP", MB_ICONWARNING);
+        }
+        // clang-format off
+        __asm mov esp,0
+        __asm int 3
+        // clang-format on
+    }
+    // clang-format off
+    __asm {
+        push arg2
+        push nameLength
+        push arg0
+        mov edx, 0x72fa50
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000a5c90
+DWORD __cdecl GameDataReadHook(void* arg0, DWORD dataLength, void* arg2)
+{
+    DWORD result = 0;
+    if (g_gameCustomStreamRead)
+    {
+        g_gameStreamBuffer = calloc(1, dataLength);
+        GameReadStream(arg0, g_gameStreamBuffer, dataLength);
+        GameParseStreamData(g_gameStreamBuffer, dataLength, arg2);
+        if (g_gameStreamBuffer)
+        {
+            free(g_gameStreamBuffer);
+            g_gameStreamBuffer = 0;
+        }
+        return (DWORD)arg0;
+    }
+    // clang-format off
+    __asm {
+        push arg2
+        push dataLength
+        push arg0
+        mov eax, 0x6f9fd0
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
 }
 
 // 0x000a6d30

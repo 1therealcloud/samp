@@ -76,6 +76,26 @@ DWORD CModelFileStream::Write(const void* input, DWORD count)
     return count;
 }
 
+// 0x000bc1d0
+DWORD CModelFileStream::Read(void* output, DWORD count)
+{
+    memset(output, 0, count);
+    if (position + count > length)
+        count = length - position;
+    if (count <= 0)
+        return 0;
+    memcpy(output, data + position, count);
+    DWORD next = position + count;
+    if (next < length)
+        position = next;
+    else
+    {
+        position = length;
+        ended = 1;
+    }
+    return count;
+}
+
 // 0x000bc250
 int CModelFileStream::Compress()
 {

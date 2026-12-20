@@ -144,6 +144,25 @@ void ClientDrawPlayerTags()
     g_devicePlayerTags->EndHealthBar();
 }
 
+// 0x00073f10
+void ClientProcessMenuTransition()
+{
+    if (g_pGame)
+    {
+        if (g_pGame->IsMenuVisible() && !g_renderMenuWasVisible)
+        {
+            g_renderMenuWasVisible = 1;
+            GameReleaseRenderResource();
+            return;
+        }
+        if (!g_pGame->IsMenuVisible() && g_renderMenuWasVisible)
+        {
+            g_renderMenuWasVisible = 0;
+            GameReleaseRenderResource();
+        }
+    }
+}
+
 // 0x00073f60
 HRESULT __stdcall IDirect3DDevice9Hook::QueryInterface(REFIID riid, void** ppvObj)
 {
@@ -1274,25 +1293,6 @@ void ClientDrawLabels()
     g_devicePlayerTags->EndLabel();
 }
 #endif
-
-// 0x000a41d0
-void* GameGetVehiclePlateTexture()
-{
-    if (g_hookCachedBuffer)
-    {
-        // clang-format off
-        __asm {
-            mov eax, g_hookCachedBuffer
-            mov edx, 0x34
-            lea esi, [edx+eax]
-            mov eax, [esi]
-            mov g_devicePlateTexture, eax
-        }
-        // clang-format on
-        return g_devicePlateTexture;
-    }
-    return 0;
-}
 
 // 0x000c54f0
 void ClientSetRenderState(DWORD state, DWORD value)

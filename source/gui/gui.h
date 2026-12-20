@@ -60,6 +60,10 @@ void CALLBACK ClientGuiDownloadEvent(UINT event, int id, CDXUTControl* control, 
 class CDXUTDialogResourceManager;
 // 0x002ac9d8
 extern CPlayerTags* g_devicePlayerTags;
+// 0x0018e538
+extern IUnknown* g_gameLastReleasedResource;
+// 0x0018e1d0
+extern HWND g_gameInputCooperativeWindow;
 // 0x002aca20
 extern CSpawnScreen* g_deviceSpawnScreen;
 // 0x002ac9ec

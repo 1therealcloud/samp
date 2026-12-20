@@ -131,6 +131,13 @@ const int g_rpcScrModelFile = 183;
 const int g_rpcScrFinishedDownloading = 185;
 #endif // DL_BUILD
 
+// 0x0000e4f0
+void GameLoadRequestedModelsAndEndThread()
+{
+    g_pGame->LoadRequestedModels();
+    _endthread();
+}
+
 // 0x00011f80
 void ScrCustomModelDownload(RPCParameters* parameters)
 {

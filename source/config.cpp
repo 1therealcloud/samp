@@ -438,13 +438,6 @@ const char* ClientGetCacheDirectory()
     return g_clientCacheDirectory;
 }
 
-// 0x000b5900
-__declspec(noinline) BOOL ClientPathExists(const char* path)
-{
-    struct _stat info;
-    return _stat(path, &info) == 0;
-}
-
 // 0x000c51c0
 void ClientInitializeCacheDirectory()
 {

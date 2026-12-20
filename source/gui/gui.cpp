@@ -425,61 +425,12 @@ void ClientDeviceObjectsReset()
     }
 }
 
-// 0x000a0280
-void GameReleaseRenderResource()
-{
-    IUnknown* resource = *(IUnknown**)0xc8cfa4;
-    g_gameLastReleasedResource = resource;
-    if (resource)
-    {
-        resource->Release();
-        *(IUnknown**)0xc8cfa4 = 0;
-    }
-}
-
-// 0x00073f10
-void ClientProcessMenuTransition()
-{
-    if (g_pGame)
-    {
-        if (g_pGame->IsMenuVisible() && !g_renderMenuWasVisible)
-        {
-            g_renderMenuWasVisible = 1;
-            GameReleaseRenderResource();
-            return;
-        }
-        if (!g_pGame->IsMenuVisible() && g_renderMenuWasVisible)
-        {
-            g_renderMenuWasVisible = 0;
-            GameReleaseRenderResource();
-        }
-    }
-}
-
 // 0x0009e2d0
 void GameDebugDraw()
 {
     DWORD stage = g_gameDebugStage;
     if (stage && stage == 10)
         GameDrawDebugEntities();
-}
-
-// 0x000a02a0
-void GameReacquireInputDevice()
-{
-    // GTA SA virtual addresses: DirectInput device slot and main HWND.
-    g_gameLastReleasedResource = *(IUnknown**)0xc8cfa4;
-    g_gameInputCooperativeWindow = *(HWND*)0xc97c1c;
-    if (g_gameLastReleasedResource && g_gameInputCooperativeWindow)
-    {
-        // Native COM slots20/34/1C: Unacquire, SetCooperativeLevel, Acquire.
-        IUnknown* device = g_gameLastReleasedResource;
-        ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[8])(device);
-        device = g_gameLastReleasedResource;
-        ((HRESULT(WINAPI*)(IUnknown*, HWND, DWORD))(*(DWORD**)device)[13])(device, g_gameInputCooperativeWindow, 6);
-        device = g_gameLastReleasedResource;
-        ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[7])(device);
-    }
 }
 
 // The unused EDX parameter leaves value in the native single stack slot.

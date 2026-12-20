@@ -2061,24 +2061,6 @@ void CPed::ProcessDrunk()
     }
 }
 
-// 0x000b3770
-__declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
-{
-    void* result;
-    // GTA SA thiscall backend. The pool goes in ECX and the handle on the stack.
-    // clang-format off
-    __asm {
-        mov ebx,0xb74490
-        mov ecx,[ebx]
-        push handle
-        mov ebx,0x404910
-        call ebx
-        mov result,eax
-    }
-    // clang-format on
-    return result;
-}
-
 // 0x000aea30
 BOOL CPed::HasAccessory()
 {

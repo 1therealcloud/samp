@@ -1134,26 +1134,6 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
     return result;
 }
 
-// GTA SA virtual address: 0x00410CE0; exact query semantics remain unresolved.
-// Native forwards the input pointer plus a literal zero and returns raw AL.
-// 0x000b43f0
-BYTE GameQueryBackend410ce0(const void* data)
-{
-    BYTE result = 0;
-    // clang-format off
-    __asm {
-        push 0
-        push data
-        mov edx, 0x410ce0
-        call edx
-        mov result, al
-        pop edx
-        pop edx
-    }
-    // clang-format on
-    return result;
-}
-
 // GTA SA virtual address: 0x0056BA00. Native is a transparent tail bridge:
 // preserve caller argument copies and the backend's raw AL return.
 // 0x000b3710

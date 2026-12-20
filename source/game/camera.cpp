@@ -85,13 +85,6 @@ void CCamera::SetTrackVector(CVector* from, CVector* to, int time, BYTE mode)
     Scripting::ProcessCommand(&g_cameraTrack, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
 }
 
-// Strict bounds, ordered comparisons. Native returns AL, not a WORD or BOOL.
-// 0x000b46e0
-BYTE __cdecl GameIsCameraPointValid(const CVector* point)
-{
-    return point->x < 20000.0f && point->x > -20000.0f && point->y < 20000.0f && point->y > -20000.0f && point->z < 100000.0f && point->z > -10000.0f;
-}
-
 // 0x0009d4a0
 void CCamera::Attach(CEntity* owner)
 {
