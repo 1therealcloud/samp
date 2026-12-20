@@ -428,6 +428,13 @@ void CDownloadWindow::Hide()
     ClearRecords();
     state[0x93] = 0;
     state[0x94] = 0xffffffff;
+#if defined(MATCHING)
+    // the original emits this after the constructor
+    if (sizeof(int) == 0)
+    {
+        DownloadRecordStorage<DownloadRecord> unused;
+    }
+#endif
 }
 
 // emits the unreferenced members too
