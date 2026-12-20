@@ -77,12 +77,8 @@ void ArchiveCheckFileDigest(DWORD hash, HANDLE file);
 HANDLE WINAPI Arch_CreateFileAWithValidation(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile);
 // 0x000625d0
 HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile);
-// 0x000620f0
-BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD read, LPOVERLAPPED overlapped);
 // 0x00062270
 DWORD WINAPI Arch_GetFileSize(HANDLE file, PDWORD high);
-// 0x000622c0
-DWORD WINAPI Arch_SetFilePointer(HANDLE file, LONG distance, PLONG high, DWORD method);
 // 0x00062360
 BOOL WINAPI Arch_CloseHandle(HANDLE file);
 // 0x000623a0
