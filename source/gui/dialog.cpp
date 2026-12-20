@@ -134,77 +134,6 @@ int CDialog::GetFontHeight()
     return dialog->GetFont(1)->nHeight;
 }
 
-// 0x0006f200
-const char* CDialog::CopyColumn(const char* value, char* output, int limit)
-{
-    while (*value == '\t')
-        ++value;
-    int copied = 0;
-    while (*value && copied < limit && *value != '\n' && *value != '\t')
-    {
-        output[copied] = *value;
-        ++copied;
-        ++value;
-    }
-    output[copied] = 0;
-    if (!*value || *value == '\n')
-        return 0;
-    return value;
-}
-
-// 0x0006f260
-const char* CDialog::CopyLine(const char* value, char* output, int limit)
-{
-    int copied = 0;
-    while (*value && copied < limit && *value != '\n')
-    {
-        output[copied] = *value;
-        ++copied;
-        ++value;
-    }
-    output[copied] = 0;
-    return *value ? value : 0;
-}
-
-// 0x0006f2a0
-void CDialog::Hide()
-{
-    g_pGame->SetCursorMode(0, FALSE);
-    dialog->SetVisible(false);
-    active = FALSE;
-}
-
-// 0x0006f2d0
-void CDialog::Draw()
-{
-    if (!active || g_pInput->m_bEnabled || *(DWORD*)g_deviceScoreboard->nativeState)
-        return;
-    g_pGame->SetCursorMode(2, FALSE);
-    if (!dialog)
-        return;
-    dialog->OnRender(10.0f);
-    RECT rect;
-    GetRect(&rect);
-    if (text && (type == 1 || type == 0 || type == 3))
-    {
-        rect.left += 20;
-        rect.top += dialog->GetCaptionHeight() + 5;
-        g_deviceFonts->DrawLittleText(0, text, rect, 0x140, 0xffa9c4e4, TRUE);
-        return;
-    }
-    if (type == 5)
-    {
-        rect.top += dialog->GetCaptionHeight() + 3;
-        int left = rect.left + 16;
-        for (int i = 0; i < columnCount; ++i)
-        {
-            rect.left = left;
-            g_deviceFonts->DrawLittleText(0, columnTitles[i], rect, 0x120, 0xffa9c4e4, TRUE);
-            left += columnWidths[i];
-        }
-    }
-}
-
 // 0x0006f460
 void CDialog::ResetDialogControls(CDXUTDialog* parent)
 {
@@ -671,6 +600,77 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
 }
 #endif
 
+// 0x0006f200
+const char* CDialog::CopyColumn(const char* value, char* output, int limit)
+{
+    while (*value == '\t')
+        ++value;
+    int copied = 0;
+    while (*value && copied < limit && *value != '\n' && *value != '\t')
+    {
+        output[copied] = *value;
+        ++copied;
+        ++value;
+    }
+    output[copied] = 0;
+    if (!*value || *value == '\n')
+        return 0;
+    return value;
+}
+
+// 0x0006f260
+const char* CDialog::CopyLine(const char* value, char* output, int limit)
+{
+    int copied = 0;
+    while (*value && copied < limit && *value != '\n')
+    {
+        output[copied] = *value;
+        ++copied;
+        ++value;
+    }
+    output[copied] = 0;
+    return *value ? value : 0;
+}
+
+// 0x0006f2a0
+void CDialog::Hide()
+{
+    g_pGame->SetCursorMode(0, FALSE);
+    dialog->SetVisible(false);
+    active = FALSE;
+}
+
+// 0x0006f2d0
+void CDialog::Draw()
+{
+    if (!active || g_pInput->m_bEnabled || *(DWORD*)g_deviceScoreboard->nativeState)
+        return;
+    g_pGame->SetCursorMode(2, FALSE);
+    if (!dialog)
+        return;
+    dialog->OnRender(10.0f);
+    RECT rect;
+    GetRect(&rect);
+    if (text && (type == 1 || type == 0 || type == 3))
+    {
+        rect.left += 20;
+        rect.top += dialog->GetCaptionHeight() + 5;
+        g_deviceFonts->DrawLittleText(0, text, rect, 0x140, 0xffa9c4e4, TRUE);
+        return;
+    }
+    if (type == 5)
+    {
+        rect.top += dialog->GetCaptionHeight() + 3;
+        int left = rect.left + 16;
+        for (int i = 0; i < columnCount; ++i)
+        {
+            rect.left = left;
+            g_deviceFonts->DrawLittleText(0, columnTitles[i], rect, 0x120, 0xffa9c4e4, TRUE);
+            left += columnWidths[i];
+        }
+    }
+}
+
 // 0x0006fa50
 void CDialog::Show(int requestId, int style, const char* caption, const char* value, const char* firstButton, const char* secondButton, BOOL remote)
 {
@@ -898,7 +898,7 @@ void CDialog::Close(char response)
         stream.Write(dialogId);
         BYTE button = (BYTE)response;
         stream.Write(button);
-        stream.Write((WORD)selection);
+        stream.Write((short)selection);
         stream.Write(length);
         if (length)
             stream.Write(reply, length);
