@@ -2319,13 +2319,17 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     m_arrow = 0;
     m_parachuteObject = 0;
     m_bUsingCellphone = 0;
-    m_danceStyle = 0;
+    m_lastDanceMove = 0;
     unknown2d2 = 0;
     m_bUrinating = 0;
     m_bDancing = 0;
-    m_lastDanceMove = 0;
+    m_danceStyle = 0;
     SetModelIndex(model);
-    ForceRotation(rotation);
+    if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
+    {
+        *(float*)((BYTE*)m_pGamePed + 0x55c) = GameHeadingToRadians(rotation);
+        *(float*)((BYTE*)m_pGamePed + 0x558) = GameHeadingToRadians(rotation);
+    }
     KeyStuff::ResetKeys(m_nPlayerNumber);
     m_stuffType = 0;
     m_stuffObject = 0;
@@ -2337,17 +2341,9 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     memset(&m_bulletData, 0, sizeof(m_bulletData));
     CMatrix matrix;
     GetMatrix(&matrix);
-    memcpy(&matrix.position.x, &x, 4);
-    memcpy(&matrix.position.y, &y, 4);
-    float pz = z, liftedZ;
-    // clang-format off
-    __asm {
-        fld pz
-        fadd g_pedSpawnLift
-        fstp liftedZ
-    }
-    // clang-format on
-    memcpy(&matrix.position.z, &liftedZ, 4);
+    matrix.position.x = x;
+    matrix.position.y = y;
+    matrix.position.z = z + g_pedSpawnLift;
     SetMatrix(matrix);
     for (int i = 0; i < 10; i++)
     {
