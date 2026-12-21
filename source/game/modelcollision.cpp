@@ -228,6 +228,10 @@ DWORD CModelCollisionFile::AddSphere(ModelCollisionSphere* sphere)
 // 0x000ba1a0
 DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
 {
+#if defined(MATCHING)
+    if (sizeof(int) == 0)
+        (*(ModelCollisionTriangleVector*)0)[0];
+#endif
     return ((CModelCollisionBoxArray*)(nativeState + 0x78))->Insert(box);
 }
 
