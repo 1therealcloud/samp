@@ -253,7 +253,7 @@ struct PedPoseBone
     GameQuaternion rotation;
 };
 // 0x00155298
-static const PedPoseBone g_pedDancePose[9] = {
+static PedPoseBone g_pedDancePose[9] = {
     {9, {-0.668289f, 0.180472f, -0.721571f, -0.012454f}},
     {10, {0.041949f, 0.528402f, 0.076601f, 0.844491f}},
     {11, {-0.099772f, 0.556187f, 0.292146f, 0.771591f}},
@@ -265,7 +265,7 @@ static const PedPoseBone g_pedDancePose[9] = {
     {18, {0.579847f, 0.464623f, -0.24247f, 0.623789f}},
 };
 // 0x00155130
-static const PedPoseBone g_pedSecondaryPose[12] = {
+static PedPoseBone g_pedSecondaryPose[12] = {
     {7, {0.047865f, -0.062762f, 0.580002f, 0.810782f}},
     {9, {-0.643237f, -0.073994f, -0.748245f, -0.14457f}},
     {14, {0.0f, 0.0f, 0.116218f, 0.993224f}},
