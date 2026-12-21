@@ -112,7 +112,8 @@ struct DXUT_SCREEN_VERTEX
 DWORD DXUT_SCREEN_VERTEX::FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
 
 
-
+inline int RectWidth( RECT &rc ) { return ( (rc).right - (rc).left ); }
+inline int RectHeight( RECT &rc ) { return ( (rc).bottom - (rc).top ); }
 
 //--------------------------------------------------------------------------------------
 CDXUTDialog::CDXUTDialog()
@@ -155,8 +156,6 @@ CDXUTDialog::CDXUTDialog()
 
 
 
-inline int RectWidth( RECT &rc ) { return ( (rc).right - (rc).left ); }
-inline int RectHeight( RECT &rc ) { return ( (rc).bottom - (rc).top ); }
 
 
 //--------------------------------------------------------------------------------------
