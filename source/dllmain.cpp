@@ -6,6 +6,10 @@
 #include <process.h>
 #include <string.h>
 
+#if defined(MATCHING)
+// 0x00155488
+DWORD g_unused155488 = 0xff00ff;
+#endif
 // 0x0015548c
 DWORD g_clientIntegrityFrameMarker = 69;
 

@@ -8,7 +8,7 @@
 #include <string.h>
 
 // 0x00155470
-const BYTE g_modelLzmaProperties[5] = {0x5d, 0, 0, 1, 0};
+BYTE g_modelLzmaProperties[5] = {0x5d, 0, 0, 1, 0};
 
 // 0x000bc060
 DWORD CModelFileStream::WriteFileChunks(FILE* file)

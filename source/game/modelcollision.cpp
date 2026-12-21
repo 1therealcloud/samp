@@ -1,3 +1,6 @@
+#if defined(MATCHING)
+#include <NetworkTypes.h>
+#endif
 #include "game/modelfile.h"
 
 #include "game/custommodels.h"

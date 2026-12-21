@@ -9,6 +9,11 @@
 #include <stdio.h>
 #include <string.h>
 
+#if defined(MATCHING)
+// 0x0015541c
+DWORD g_unused15541C = 0xb7cd74;
+#endif
+
 // 0x0011c92c
 const char g_skinTexturePathFormat[] = "%s%s";
 // 0x0011f838

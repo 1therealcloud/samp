@@ -802,7 +802,7 @@ STATIC_ASSERT(offsetof(CModelGeometry, meshes) == 0x6d);
 STATIC_ASSERT(offsetof(CDffFile, frames) == 0x34);
 STATIC_ASSERT(offsetof(CModelFileStream, owned) == 0xd);
 // 0x00155470
-extern const BYTE g_modelLzmaProperties[5];
+extern BYTE g_modelLzmaProperties[5];
 // Does not use incoming ECX.
 // 0x000bb5a0
 DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filename);
