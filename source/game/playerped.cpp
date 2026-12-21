@@ -82,8 +82,10 @@ DWORD g_pedDrunkVehicleTick = 0;
 #pragma bss_seg(".pstate$f")
 #pragma bss_seg()
 
+#if !defined(MATCHING)
 // 0x00117668
 const float g_pedDrunkSpeedThreshold = 0.05f;
+#endif
 extern const char g_pedEmptyDanceAnimation[];
 // 0x001181c0
 const float g_pedDrunkShakeScale = 0.02f;

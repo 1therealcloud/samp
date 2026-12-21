@@ -8,6 +8,12 @@
 // Native label text uses the CRT calloc/free entries.
 #include <string.h>
 
+#if defined(MATCHING)
+// the original's merged 0.05f literal sits with the first user
+// 0x00117668
+const float g_pedDrunkSpeedThreshold = 0.05f;
+#endif
+
 // 0x00001190
 CLabelPool::CLabelPool()
 {

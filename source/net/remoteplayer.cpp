@@ -427,9 +427,9 @@ void CRemotePlayer::UpdateIncarSpeedAndPosition()
     m_state.positionInaccuracy.x = FloatOffset(m_state.incarTargetPosition.x, matrix.position.x);
     m_state.positionInaccuracy.y = FloatOffset(m_state.incarTargetPosition.y, matrix.position.y);
     m_state.positionInaccuracy.z = FloatOffset(m_state.incarTargetPosition.z, matrix.position.z);
-    if (m_state.positionInaccuracy.x <= 0.05f &&
-        m_state.positionInaccuracy.y <= 0.05f &&
-        m_state.positionInaccuracy.z <= 0.05f)
+    if (m_state.positionInaccuracy.x <= g_pedDrunkSpeedThreshold &&
+        m_state.positionInaccuracy.y <= g_pedDrunkSpeedThreshold &&
+        m_state.positionInaccuracy.z <= g_pedDrunkSpeedThreshold)
         return;
     float zLimit = 0.5f;
     if (m_state.vehicle->GetSubtype() == 4 || m_state.vehicle->GetSubtype() == 5 || m_state.vehicle->GetSubtype() == 3)
@@ -446,11 +446,11 @@ void CRemotePlayer::UpdateIncarSpeedAndPosition()
         return;
     }
     m_state.vehicle->GetSpeed(&speed);
-    if (m_state.positionInaccuracy.x > 0.05f)
+    if (m_state.positionInaccuracy.x > g_pedDrunkSpeedThreshold)
         speed.x += (m_state.incarTargetPosition.x - matrix.position.x) * g_remoteIncarCorrection;
-    if (m_state.positionInaccuracy.y > 0.05f)
+    if (m_state.positionInaccuracy.y > g_pedDrunkSpeedThreshold)
         speed.y += (m_state.incarTargetPosition.y - matrix.position.y) * g_remoteIncarCorrection;
-    if (m_state.positionInaccuracy.z > 0.05f)
+    if (m_state.positionInaccuracy.z > g_pedDrunkSpeedThreshold)
         speed.z += (m_state.incarTargetPosition.z - matrix.position.z) * g_remoteIncarCorrection;
     if (FloatOffset(speed.x, 0) > 0.01f || FloatOffset(speed.y, 0) > 0.01f || FloatOffset(speed.z, 0) > 0.01f)
         m_state.vehicle->SetSpeed(speed);
