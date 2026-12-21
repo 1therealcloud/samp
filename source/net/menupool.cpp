@@ -29,10 +29,8 @@ DWORD g_activePlayerCountCountdown = 0;
 // 0x00156ac8
 BYTE g_commandCameraTargetLabels = 0;
 #if defined(MATCHING)
-// 0x00156acc
-BYTE g_unused156ACC[60] = {0};
-// 0x00156b08
-BYTE g_unused156B08[36] = {0};
+// 0x00156ad0
+char szMenuText[92] = {0};
 #endif
 
 // 0x00007b40

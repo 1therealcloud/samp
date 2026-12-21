@@ -118,6 +118,10 @@ const char g_debugRasterFirstFilename[] = "Raster1.bmp";
 DWORD g_debugHeightmapTileEnd = 900;
 // 0x001518d4
 DWORD g_debugSelectedVehicleModel = 400;
+#if defined(MATCHING)
+// 0x0018dc48
+char sz2[256] = {0};
+#endif
 // 0x0018dd48
 KeyPad* g_debugVehicleKeys = 0;
 // 0x0018dd4c
@@ -125,12 +129,8 @@ CCamera* g_debugVehicleCamera = 0;
 // 0x0018dd50
 float g_debugHeightmapStartX = 0;
 #if defined(MATCHING)
-// 0x0018dd54
-BYTE g_unused18DD54[60] = {0};
-// 0x0018dd90
-BYTE g_unused18DD90[60] = {0};
-// 0x0018ddcc
-BYTE g_unused18DDCC[24] = {0};
+// 0x0018dd58
+char* screen_buf[35] = {0};
 #endif
 // 0x0018dde4
 float g_debugHeightmapStartY = 0;
