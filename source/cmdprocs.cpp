@@ -29,6 +29,11 @@ const Scripting::OpcodeInfo g_commandGetInterior = {0x77e, "v"};
 // 0x0011bdf8
 const Scripting::OpcodeInfo g_commandGetActorAngle = {0x172, "iv"};
 
+#if defined(MATCHING)
+// 0x001407f8
+DWORD g_unused1407F8 = 1;
+#endif
+
 // 0x00067f50
 void Commands::Default(char* params)
 {
