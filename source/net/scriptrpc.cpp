@@ -43,7 +43,9 @@ const Scripting::OpcodeInfo g_rpcPlayerOpcode052cCommand = {0x52c, "ii"};
 // 0x001182c4
 const Scripting::OpcodeInfo g_rpcPlayerOpcode03fdCommand = {0x3fd, "ii"};
 // 0x001182d8
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphDefault[4] = "0";
+#endif
 #if !defined(MATCHING)
 // 0x001182d8
 const int g_rpcUnknown001182D8 = 48;
@@ -89,13 +91,17 @@ const int g_rpcScrInterpolateCamera = 82;
 const int g_rpcScrAttachCameraToObject = 81;
 #endif
 // 0x00118304
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphYPosition[4] = "7";
+#endif
 #if !defined(MATCHING)
 // 0x00118304
 const int g_rpcScrDeathMessage = 55;
 #endif
 // 0x00118308
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphYScale[4] = "A";
+#endif
 #if !defined(MATCHING)
 // 0x00118308
 const int g_rpcScrLinkVehicleToInterior = 65;
@@ -169,13 +175,17 @@ const int g_rpcScrSetPlayerInterior = 156;
 const int g_rpcScrDisplayGametext = 73;
 #endif
 // 0x00118350
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphSave[4] = "H";
+#endif
 #if !defined(MATCHING)
 // 0x00118350
 const int g_rpcScrSetPlayerColor = 72;
 #endif
 // 0x00118354
+#if !defined(MATCHING)
 extern const char g_deathWeaponBackgroundGlyph[2] = "G";
+#endif
 #if !defined(MATCHING)
 // 0x00118354
 const int g_rpcScrRemovePlayerFromVehicle = 71;
@@ -205,7 +215,12 @@ const int g_rpcScrSetPlayerSkin = 153;
 const int g_rpcScrSetPlayerName = 11;
 #endif
 // 0x00118370
+#if !defined(MATCHING)
 extern const char g_playerTagStatusFront[2] = "E";
+#else
+// playertags asm takes it by address
+#pragma comment(linker, "/alternatename:?g_playerTagStatusFront@@3QBDB=??_C@_01DDCIFGEA@E?$AA@")
+#endif
 #if !defined(MATCHING)
 // 0x00118370
 const int g_rpcScrSetPlayerTeam = 69;
@@ -243,7 +258,9 @@ const int g_rpcScrSetPlayerDrunkLevel = 35;
 const int g_rpcScrSetPlayerShopName = 33;
 #endif
 // 0x00118394
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphXScale[4] = "9";
+#endif
 #if !defined(MATCHING)
 // 0x00118394
 const int g_rpcScrMoveVehicleComponent = 57;
@@ -321,7 +338,9 @@ const int g_rpcScrSetPlayerAmmo = 145;
 const int g_rpcScrRemovePlayerMapIcon = 144;
 #endif
 // 0x001183e0
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphZPosition[4] = "8";
+#endif
 #if !defined(MATCHING)
 // 0x001183e0
 const int g_rpcScrSetPlayerMapIcon = 56;
@@ -355,7 +374,9 @@ const int g_rpcScrSetVehicleVelocity = 91;
 const int g_rpcScrSetPlayerVelocity = 90;
 #endif
 // 0x00118400
+#if !defined(MATCHING)
 extern const char g_fontMeasureProbe[2] = "Y";
+#endif
 #if !defined(MATCHING)
 // 0x00118400
 const int g_rpcScrSetPlayerFightingStyle = 89;
@@ -441,7 +462,9 @@ extern const float g_dialogLineScale = 1.5f;
 #define g_dialogLineScale (1.5f)
 #endif
 // 0x001184c0
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphZScale[4] = "B";
+#endif
 #if !defined(MATCHING)
 // 0x001184c0
 const int g_rpcScrSetPlayerArmor = 66;

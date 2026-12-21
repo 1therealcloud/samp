@@ -5,7 +5,9 @@
 #include "render/fontrender.h"
 
 #include <string.h>
+#if !defined(MATCHING)
 extern const char g_deathWeaponBackgroundGlyph[];
+#endif
 
 
 // 0x00069580

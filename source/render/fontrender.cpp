@@ -17,7 +17,9 @@
         p = 0;                                                                                                                                                                     \
     }
 
+#if !defined(MATCHING)
 extern const char g_fontMeasureProbe[];
+#endif
 extern CFonts* g_deviceFonts;
 
 // 0x0006ab40

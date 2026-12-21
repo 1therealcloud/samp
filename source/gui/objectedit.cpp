@@ -28,15 +28,31 @@ extern const float g_quaternionMatrixOne;
 extern const char g_objectEditGlyphYRotation[];
 extern const char g_objectEditGlyphZRotation[];
 #endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphDefault[];
+#endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphYPosition[];
+#endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphYScale[];
+#endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphSave[];
+#endif
 // 0x00118388
+#if !defined(MATCHING)
 const char g_objectEditGlyphMax[4] = "C";
+#endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphXScale[];
+#endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphZPosition[];
+#endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphZScale[];
+#endif
 // 0x0011c33c
 const char g_objectEditGlyphXRotation[4] = "3";
 // 0x0011c340
