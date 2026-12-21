@@ -18,7 +18,11 @@ class CFontColorSprite : public ID3DXSprite
 {
 public:
     // 0x00073960
+#if defined(MATCHING)
+    CFontColorSprite() {}
+#else
     CFontColorSprite();
+#endif
     // 0x00073880
     virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** output);
     // 0x00073890
@@ -72,7 +76,9 @@ char* g_fontOriginalText = 0;
 char* g_fontStrippedText = 0;
 
 // 0x00073960
+#if !defined(MATCHING)
 CFontColorSprite::CFontColorSprite() {}
+#endif
 
 STATIC_ASSERT(sizeof(CFontColorSprite) == 4);
 
