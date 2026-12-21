@@ -6,7 +6,7 @@
 #include <static_assert.h>
 
 // 0x00140378
-extern const DWORD g_customCrcTable[256];
+extern DWORD g_customCrcTable[256];
 // 0x000628a0
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length);
 // Native loops on FILE EOF flag, without an ferror escape.
