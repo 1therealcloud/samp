@@ -93,16 +93,20 @@ STATIC_ASSERT(offsetof(ObjectRwGeometryPrefix, flags) == 8 && offsetof(ObjectRwG
               offsetof(ObjectRwGeometryPrefix, materialList.count) == 0x24);
 STATIC_ASSERT(offsetof(ObjectRwAtomicPrefix, geometry) == 0x18);
 
+// 0x0011ede8
+extern const Scripting::OpcodeInfo g_objectCreateCommand = {0x107, "ifffv"};
 // 0x0011edfc
 const Scripting::OpcodeInfo g_objectSetRotationCommand = {0x453, "ifff"};
-// 0x0011e648
-extern const float g_objectDegreesToRadians = 0.01745329238474369f;
-// 0x0011ee24
-extern const Scripting::OpcodeInfo g_objectIsAttachedCommand = {0x685, "i"};
 // 0x0011ee10
 extern const Scripting::OpcodeInfo g_objectAttachVehicleCommand = {0x681, "iiffffff"};
+// 0x0011ee24
+extern const Scripting::OpcodeInfo g_objectIsAttachedCommand = {0x685, "i"};
 // 0x0011ee38
 extern const Scripting::OpcodeInfo g_objectAttachObjectCommand = {0x69a, "iiffffff"};
+// 0x0011ee4c
+extern const Scripting::OpcodeInfo g_objectDestroyCommand = {0x108, "i"};
+// 0x0011e648
+extern const float g_objectDegreesToRadians = 0.01745329238474369f;
 #if !defined(MATCHING)
 extern const float g_objectStreamingNearDistance;
 #else
@@ -141,10 +145,6 @@ void* g_objectSharedMaterialTexture = 0;
 CVector g_objectAttachmentZeroSpeed = {0, 0, 0};
 // 0x001e04a8
 BYTE g_objectRenderFlag = 0;
-// 0x0011ee4c
-extern const Scripting::OpcodeInfo g_objectDestroyCommand = {0x108, "i"};
-// 0x0011ede8
-extern const Scripting::OpcodeInfo g_objectCreateCommand = {0x107, "ifffv"};
 
 // 0x000a79a0
 void CObject::Add()
