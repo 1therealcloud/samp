@@ -442,372 +442,54 @@ extern "C" const float real_3e4ccccd;
 #endif
 extern "C" const float real_42c80000;
 #pragma comment(linker, "/alternatename:_real_42c80000=__real@42c80000")
-// 0x0006cae0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPlayerTags::DrawHealthBar(const CVector* position, float health, float armour, float distance)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x74
-        mov eax, dword ptr [esp + 0x78]
-        fld dword ptr [esp + 0x84]
-        fmul dword ptr [g_playerTagDistanceHeight]
-        push esi
-        mov esi, ecx
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [eax + 4]
-        mov eax, dword ptr [eax + 8]
-        mov dword ptr [esp + 0x1c], eax
-        mov eax, dword ptr [esi]
-        fadd dword ptr [esp + 0x1c]
-        mov dword ptr [esp + 0x18], edx
-        lea edx, [esp + 0x20]
-        fadd dword ptr [real_3e4ccccd]
-        push edx
-        mov dword ptr [esp + 0x18], ecx
-        push eax
-        fstp dword ptr [esp + 0x24]
-        mov ecx, dword ptr [eax]
-        call dword ptr [ecx + 0xc0]
-        lea eax, [esp + 0x38]
-        push eax
-        push offset g_deviceViewMatrix
-        push offset g_deviceProjectionMatrix
-        lea ecx, [esp + 0x2c]
-        push ecx
-        lea edx, [esp + 0x24]
-        push edx
-        lea eax, [esp + 0x1c]
-        push eax
-        mov dword ptr [esp + 0x88], 0
-        mov dword ptr [esp + 0x84], 0
-        mov dword ptr [esp + 0x80], 0
-        mov dword ptr [esp + 0x7c], 0
-        mov dword ptr [esp + 0x74], 0
-        mov dword ptr [esp + 0x70], 0
-        mov dword ptr [esp + 0x6c], 0
-        mov dword ptr [esp + 0x68], 0
-        mov dword ptr [esp + 0x60], 0
-        mov dword ptr [esp + 0x5c], 0
-        mov dword ptr [esp + 0x58], 0
-        mov dword ptr [esp + 0x54], 0
-        mov dword ptr [esp + 0x8c], 0x3f800000
-        mov dword ptr [esp + 0x78], 0x3f800000
-        mov dword ptr [esp + 0x64], 0x3f800000
-        mov dword ptr [esp + 0x50], 0x3f800000
-        call D3DXVec3Project
-        fld dword ptr [esp + 0x10]
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L6d089
-        fld dword ptr [esp + 0x80]
-        fcomp dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah, 5
-        jnp L6d089
-        fld dword ptr [esp + 8]
-        call _ftol2
-        mov dword ptr [esp + 4], eax
-        fild dword ptr [esp + 4]
-        fstp dword ptr [esp + 8]
-        fld dword ptr [esp + 0xc]
-        call _ftol2
-        mov dword ptr [esp + 4], eax
-        fild dword ptr [esp + 4]
-        mov eax, 0xffb92228
-        mov dword ptr [g_playerTagVertices+156], eax
-        mov dword ptr [g_playerTagVertices+136], eax
-        fstp dword ptr [esp + 0xc]
-        mov dword ptr [g_playerTagVertices+116], eax
-        fld dword ptr [esp + 8]
-        mov dword ptr [g_playerTagVertices+96], eax
-        fsub dword ptr [g_playerTagOuterLeft]
-        mov eax, 0xff4b0b14
-        mov dword ptr [g_playerTagVertices+76], eax
-        mov dword ptr [g_playerTagVertices+56], eax
-        fst dword ptr [g_playerTagVertices]
-        mov dword ptr [g_playerTagVertices+36], eax
-        fld dword ptr [esp + 0xc]
-        mov dword ptr [g_playerTagVertices+16], eax
-        fadd dword ptr [g_playerTagOuterTop]
-        fst dword ptr [g_playerTagVertices+4]
-        fxch st(1)
-        fstp dword ptr [g_playerTagVertices+20]
-        fld dword ptr [esp + 0xc]
-        fadd dword ptr [g_playerTagOuterBottom]
-        fst dword ptr [g_playerTagVertices+24]
-        fld dword ptr [esp + 8]
-        fadd dword ptr [g_playerTagOuterRight]
-        fst dword ptr [g_playerTagVertices+40]
-        fxch st(1)
-        fstp dword ptr [g_playerTagVertices+44]
-        fstp dword ptr [g_playerTagVertices+60]
-        fstp dword ptr [g_playerTagVertices+64]
-        fld dword ptr [esp + 8]
-        fsub dword ptr [g_playerTagHalfWidth]
-        fld st(0)
-        fst dword ptr [g_playerTagVertices+80]
-        fstp dword ptr [g_playerTagVertices]
-        fld dword ptr [esp + 0xc]
-        fadd dword ptr [g_playerTagHalfWidth]
-        fst dword ptr [g_playerTagVertices+84]
-        mov ecx, dword ptr [g_playerTagVertices+84]
-        fxch st(1)
-        mov dword ptr [g_playerTagVertices+4], ecx
-        fst dword ptr [g_playerTagVertices+100]
-        fstp dword ptr [g_playerTagVertices+20]
-        fld dword ptr [esp + 0xc]
-        fadd dword ptr [g_playerTagInnerBottom]
-        fst dword ptr [g_playerTagVertices+104]
-        mov edx, dword ptr [g_playerTagVertices+104]
-        fld dword ptr [esp + 8]
-        mov dword ptr [g_playerTagVertices+24], edx
-        fadd dword ptr [g_playerTagHalfWidth]
-        fst dword ptr [g_playerTagVertices+40]
-        fxch st(1)
-        fstp dword ptr [g_playerTagVertices+124]
-        mov eax, dword ptr [g_playerTagVertices+124]
-        mov dword ptr [g_playerTagVertices+44], eax
-        fstp dword ptr [g_playerTagVertices+60]
-        fstp dword ptr [g_playerTagVertices+144]
-        mov ecx, dword ptr [g_playerTagVertices+144]
-        fld dword ptr [esp + 0x80]
-        mov dword ptr [g_playerTagVertices+64], ecx
-        fcomp dword ptr [real_42c80000]
-        fnstsw ax
-        test ah, 0x41
-        jne L6cd74
-        mov dword ptr [esp + 0x80], 0x42c80000
-    L6cd74:
-        fld dword ptr [esp + 0x80]
-        fmul dword ptr [g_playerTagFillScale]
-        fsub dword ptr [g_playerTagHalfWidth]
-        fadd dword ptr [esp + 8]
-        fst dword ptr [g_playerTagVertices+120]
-        fstp dword ptr [g_playerTagVertices+140]
-        fld dword ptr [esp + 0x84]
-        fcomp dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah, 0x41
-        jne L6ce87
-        fld dword ptr [g_playerTagVertices+4]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+4]
-        fld dword ptr [g_playerTagVertices+84]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+4]
-        fld dword ptr [g_playerTagVertices+84]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+84]
-        fld dword ptr [g_playerTagVertices+24]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+24]
-        fld dword ptr [g_playerTagVertices+104]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+24]
-        fld dword ptr [g_playerTagVertices+104]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+104]
-        fld dword ptr [g_playerTagVertices+44]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+44]
-        fld dword ptr [g_playerTagVertices+124]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+44]
-        fld dword ptr [g_playerTagVertices+124]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+124]
-        fld dword ptr [g_playerTagVertices+64]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+64]
-        fld dword ptr [g_playerTagVertices+144]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+64]
-        fld dword ptr [g_playerTagVertices+144]
-        fadd dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+144]
-    L6ce87:
-        mov eax, dword ptr [esi]
-        mov edx, dword ptr [eax]
-        push 0x44
-        push eax
-        call dword ptr [edx + 0x164]
-        mov eax, dword ptr [esi]
-        mov ecx, dword ptr [eax]
-        push 0x14
-        push offset g_playerTagVertices
-        push 2
-        push 6
-        push eax
-        call dword ptr [ecx + 0x14c]
-        mov eax, dword ptr [esi]
-        mov edx, dword ptr [eax]
-        push 0x14
-        push offset g_playerTagVertices
-        push 2
-        push 6
-        push eax
-        call dword ptr [edx + 0x14c]
-        mov eax, dword ptr [esi]
-        mov ecx, dword ptr [eax]
-        push 0x14
-        push offset g_playerTagVertices+80
-        push 2
-        push 6
-        push eax
-        call dword ptr [ecx + 0x14c]
-        fld dword ptr [esp + 0x84]
-        fcomp dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah, 0x41
-        jne L6d089
-        fld dword ptr [g_playerTagVertices+4]
-        mov eax, 0xffc8c8c8
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        mov dword ptr [g_playerTagVertices+156], eax
-        mov dword ptr [g_playerTagVertices+136], eax
-        mov dword ptr [g_playerTagVertices+116], eax
-        fstp dword ptr [g_playerTagVertices+4]
-        mov dword ptr [g_playerTagVertices+96], eax
-        fld dword ptr [g_playerTagVertices+4]
-        mov eax, 0xff282828
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        mov dword ptr [g_playerTagVertices+76], eax
-        mov dword ptr [g_playerTagVertices+56], eax
-        mov dword ptr [g_playerTagVertices+36], eax
-        fstp dword ptr [g_playerTagVertices+4]
-        mov dword ptr [g_playerTagVertices+16], eax
-        fld dword ptr [g_playerTagVertices+84]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+84]
-        fld dword ptr [g_playerTagVertices+24]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+24]
-        fld dword ptr [g_playerTagVertices+24]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+24]
-        fld dword ptr [g_playerTagVertices+104]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+104]
-        fld dword ptr [g_playerTagVertices+44]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+44]
-        fld dword ptr [g_playerTagVertices+44]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+44]
-        fld dword ptr [g_playerTagVertices+124]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+124]
-        fld dword ptr [g_playerTagVertices+64]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+64]
-        fld dword ptr [g_playerTagVertices+64]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+64]
-        fld dword ptr [g_playerTagVertices+144]
-        fsub dword ptr [g_playerTagArmourOffsetAsm]
-        fstp dword ptr [g_playerTagVertices+144]
-        fld dword ptr [esp + 0x84]
-        fcomp dword ptr [real_42c80000]
-        fnstsw ax
-        test ah, 0x41
-        jne L6d017
-        mov dword ptr [esp + 0x84], 0x42c80000
-    L6d017:
-        fld dword ptr [esp + 0x84]
-        push 0x44
-        fmul dword ptr [g_playerTagFillScale]
-        fsub dword ptr [g_playerTagHalfWidth]
-        fadd dword ptr [esp + 0xc]
-        fst dword ptr [g_playerTagVertices+120]
-        fstp dword ptr [g_playerTagVertices+140]
-        mov eax, dword ptr [esi]
-        mov edx, dword ptr [eax]
-        push eax
-        call dword ptr [edx + 0x164]
-        mov eax, dword ptr [esi]
-        mov ecx, dword ptr [eax]
-        push 0x14
-        push offset g_playerTagVertices
-        push 2
-        push 6
-        push eax
-        call dword ptr [ecx + 0x14c]
-        mov eax, dword ptr [esi]
-        mov edx, dword ptr [eax]
-        push 0x14
-        push offset g_playerTagVertices
-        push 2
-        push 6
-        push eax
-        call dword ptr [edx + 0x14c]
-        mov esi, dword ptr [esi]
-        mov eax, dword ptr [esi]
-        push 0x14
-        push offset g_playerTagVertices+80
-        push 2
-        push 6
-        push esi
-        call dword ptr [eax + 0x14c]
-    L6d089:
-        pop esi
-        add esp, 0x74
-        ret 0x10
-    }
-    // clang-format on
-}
-#else
+#endif
 // 0x0006cae0
 void CPlayerTags::DrawHealthBar(const CVector* position, float health, float armour, float distance)
 {
-    CVector point = *position;
-    point.z = (distance * g_playerTagDistanceHeight + point.z) + g_chatBubbleHeightLift;
+    CVector point;
+    memcpy(&point, position, 12);
+    float lift = distance * g_playerTagDistanceHeight;
+    point.z = lift + point.z + g_chatBubbleHeightLift;
     D3DVIEWPORT9 viewport;
     device->GetViewport(&viewport);
-    D3DXVECTOR3 projected;
     D3DXMATRIX identity;
     D3DXMatrixIdentity(&identity);
+    D3DXVECTOR3 projected;
     D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&g_deviceProjectionMatrix, (D3DXMATRIX*)&g_deviceViewMatrix, &identity);
-    if (projected.z > g_quaternionMatrixOne)
-        return;
-    if (health < g_objectScaleLowerBound)
-        return;
-    PlayerTagVertex* border = &g_playerTagVertices[0];
-    PlayerTagVertex* background = &g_playerTagVertices[4];
-    PlayerTagVertex* fill = &g_playerTagVertices[8];
-    projected.x = (float)((int)projected.x);
-    projected.y = (float)((int)projected.y);
+    if (projected.z > g_quaternionMatrixOne) return;
+    if (health < g_objectScaleLowerBound) return;
+    projected.x = (float)(int)projected.x;
+    projected.y = (float)(int)projected.y;
+    float& x = projected.x;
+    float& y = projected.y;
+    PlayerTagVertex *border = g_playerTagVertices, *background = border + 4, *fill = border + 8;
     fill[0].color = fill[1].color = fill[2].color = fill[3].color = 0xffb92228;
     background[0].color = background[1].color = background[2].color = background[3].color = 0xff4b0b14;
-    border[0].x = projected.x - g_playerTagOuterLeft;
-    border[0].y = projected.y + g_playerTagOuterTop;
-    border[1].x = projected.x - g_playerTagOuterLeft;
-    border[1].y = projected.y + g_playerTagOuterBottom;
-    border[2].x = projected.x + g_playerTagOuterRight;
-    border[2].y = projected.y + g_playerTagOuterBottom;
-    border[3].x = projected.x + g_playerTagOuterRight;
-    border[3].y = projected.y + g_playerTagOuterTop;
-    background[0].x = fill[0].x = projected.x - g_playerTagHalfWidth;
-    background[0].y = fill[0].y = projected.y + g_playerTagHalfWidth;
-    background[1].x = fill[1].x = projected.x - g_playerTagHalfWidth;
-    background[1].y = fill[1].y = projected.y + g_playerTagInnerBottom;
-    background[2].x = fill[2].x = projected.x + g_playerTagHalfWidth;
-    background[2].y = fill[2].y = projected.y + g_playerTagInnerBottom;
-    background[3].x = fill[3].x = projected.x + g_playerTagHalfWidth;
-    background[3].y = fill[3].y = projected.y + g_playerTagHalfWidth;
+    border[0].x = x - g_playerTagOuterLeft;
+    border[0].y = y + g_playerTagOuterTop;
+    border[1].x = x - g_playerTagOuterLeft;
+    border[1].y = y + g_playerTagOuterBottom;
+    border[2].x = x + g_playerTagOuterRight;
+    border[2].y = y + g_playerTagOuterBottom;
+    border[3].x = x + g_playerTagOuterRight;
+    border[3].y = y + g_playerTagOuterTop;
+    background[0].x = fill[0].x = x - g_playerTagHalfWidth;
+    background[0].y = fill[0].y = y + g_playerTagHalfWidth;
+    background[1].x = fill[1].x = x - g_playerTagHalfWidth;
+    background[1].y = fill[1].y = y + g_playerTagInnerBottom;
+    background[2].x = x + g_playerTagHalfWidth;
+    background[2].y = fill[2].y = y + g_playerTagInnerBottom;
+    background[3].x = x + g_playerTagHalfWidth;
+    background[3].y = fill[3].y = y + g_playerTagHalfWidth;
     if (health > 100.0f)
         health = 100.0f;
-    health *= g_playerTagFillScale;
-    health -= g_playerTagHalfWidth;
-    fill[2].x = projected.x + health;
-    fill[3].x = projected.x + health;
+    fill[3].x = fill[2].x = health * g_playerTagFillScale - g_playerTagHalfWidth + x;
     if (armour > g_objectScaleLowerBound)
     {
         for (int i = 0; i < 4; i++)
         {
             border[i].y += g_playerTagArmourOffset;
-            background[i].y += g_playerTagArmourOffset;
+            background[i].y = fill[i].y + g_playerTagArmourOffset;
             fill[i].y += g_playerTagArmourOffset;
         }
     }
@@ -817,27 +499,23 @@ void CPlayerTags::DrawHealthBar(const CVector* position, float health, float arm
     device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fill, sizeof(PlayerTagVertex));
     if (armour > g_objectScaleLowerBound)
     {
+        fill[0].color = fill[1].color = fill[2].color = fill[3].color = 0xffc8c8c8;
+        background[0].color = background[1].color = background[2].color = background[3].color = 0xff282828;
         for (int i = 0; i < 4; i++)
         {
             border[i].y -= g_playerTagArmourOffset;
             background[i].y -= g_playerTagArmourOffset;
             fill[i].y -= g_playerTagArmourOffset;
         }
-        fill[0].color = fill[1].color = fill[2].color = fill[3].color = 0xffc8c8c8;
-        background[0].color = background[1].color = background[2].color = background[3].color = 0xff282828;
         if (armour > 100.0f)
             armour = 100.0f;
-        armour *= g_playerTagFillScale;
-        armour -= g_playerTagHalfWidth;
-        fill[2].x = projected.x + armour;
-        fill[3].x = projected.x + armour;
+        fill[3].x = fill[2].x = armour * g_playerTagFillScale - g_playerTagHalfWidth + x;
         device->SetFVF(0x44);
         device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, border, sizeof(PlayerTagVertex));
         device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, background, sizeof(PlayerTagVertex));
         device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fill, sizeof(PlayerTagVertex));
     }
 }
-#endif
 
 // 0x0006d090
 void CPlayerTags::OnLostDevice()
