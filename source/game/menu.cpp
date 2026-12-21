@@ -9,13 +9,6 @@ extern const char g_menuItemKeys[24][32] = {"SAMP000", "SAMP100", "SAMP001", "SA
                                             "SAMP006", "SAMP106", "SAMP007", "SAMP107", "SAMP008", "SAMP108", "SAMP009", "SAMP109", "SAMP010", "SAMP110", "SAMP011", "SAMP111"};
 // 0x0011ecf4
 extern const char g_menuDummy[6] = "DUMMY";
-// 0x0011ecfc
-const char g_menuHeaderKey1[] = "SAMPRW2";
-// 0x0011ed04
-const char g_menuHeaderKey0[] = "SAMPRW1";
-// 0x0011ed0c
-const char g_menuTitleKey[] = "SAMPHED";
-
 // 0x0011ec7c
 const Scripting::OpcodeInfo g_menuHideCommand = {0x8da, "i"};
 // 0x0011ec90
@@ -28,6 +21,13 @@ const Scripting::OpcodeInfo g_menuWidthCommand = {0x9db, "iii"};
 const Scripting::OpcodeInfo g_menuRowCommand = {0x8d9, "iii"};
 // 0x0011ece0
 const Scripting::OpcodeInfo g_menuSelectionCommand = {0x8d7, "iv"};
+// 0x0011ecfc
+const char g_menuHeaderKey1[] = "SAMPRW2";
+// 0x0011ed04
+const char g_menuHeaderKey0[] = "SAMPRW1";
+// 0x0011ed0c
+const char g_menuTitleKey[] = "SAMPHED";
+
 
 // 0x000a7160
 CMenu::CMenu(const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)

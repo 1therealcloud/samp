@@ -12,10 +12,10 @@
 #include <string.h>
 // 0x00156b84
 DWORD g_playerPoolProcessCount;
-// 0x0011817c
-const char g_playerPoolRemoteException[] = "s001";
 // 0x00118174
 const char g_playerPoolLocalException[] = "s002";
+// 0x0011817c
+const char g_playerPoolRemoteException[] = "s001";
 
 // 0x00156ac0
 DWORD g_cachedActivePlayerCount = 0;

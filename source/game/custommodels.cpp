@@ -79,6 +79,14 @@ const char g_customLogUrlsOption[] = "logurls";
 const char g_customUrlOpenError[] = "DownloadRedirect: Can't open temp file for writing!";
 // 0x00117ed8
 const char g_customUrlInfoError[] = "DownloadRedirect: Can't fill download info!";
+// 0x00118e1c
+const char g_customDownloadReadMode[] = "rb";
+// 0x0011ed68
+const char g_customCollisionAllocationFailed[] = "[Error] model loader failed to allocated a new col.";
+// 0x0011ed9c
+const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load col.";
+// 0x0011edc8
+const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
 
 
 // 0x002aca28
@@ -271,18 +279,10 @@ GameModelReferencePatch g_gameModelReferencePatchesEU[707] = {
     {0x0156d0c9, 0x8b}, {0x0156d0f6, 0x8b}, {0x0156d126, 0x8b}, {0x015702d8, 0x8b}, {0x01570300, 0x8b}, {0x01570328, 0x8b}, {0x01570350, 0x8b}, {0x01570378, 0x8b},
     {0x015703a0, 0x8b}, {0x01570494, 0x8b}, {0x015704ed, 0x8b},
 };
-// 0x0011edc8
-const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
-// 0x0011ed9c
-const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load col.";
-// 0x0011ed68
-const char g_customCollisionAllocationFailed[] = "[Error] model loader failed to allocated a new col.";
 #if defined(DL_BUILD)
 #endif // DL_BUILD
 // 0x00156b44
 CCustomModels* g_customDownloadManager;
-// 0x00118e1c
-const char g_customDownloadReadMode[] = "rb";
 // 0x00117d60
 int g_customRequestDffRpc = 181;
 // 0x00117d5c

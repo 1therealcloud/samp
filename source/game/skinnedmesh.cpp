@@ -9,14 +9,14 @@
 #include <stdio.h>
 #include <string.h>
 
-// 0x0011f860
-const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
-// 0x0011f84c
-const char g_skinTextureFailed[] = "FAILED texture: %s";
-// 0x0011f838
-const char g_skinTextureLoaded[] = "LOADED texture: %s";
 // 0x0011c92c
 const char g_skinTexturePathFormat[] = "%s%s";
+// 0x0011f838
+const char g_skinTextureLoaded[] = "LOADED texture: %s";
+// 0x0011f84c
+const char g_skinTextureFailed[] = "FAILED texture: %s";
+// 0x0011f860
+const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
 // 0x0011f8a4
 const char g_skinBoneNameFormat[] = "Bone(%u) name: %s";
 // 0x0011f8b8

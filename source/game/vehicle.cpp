@@ -18,8 +18,16 @@
 void* g_vehicleTrainCursor;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle;
+// 0x0011812c
+const float g_vehicleMarkerDistance = 200.0f;
+// 0x001181a4
+const float g_vehicleTrainSpeedMaximum = 100.0f;
 // 0x0011e33c
 const float g_vehicleCreationLift = 0.25f;
+// 0x0011f68c
+const Scripting::OpcodeInfo g_vehicleWreckedCommand = {0x119, "i"};
+// 0x0011f704
+const Scripting::OpcodeInfo g_vehicleLockedCommand = {0x519, "ii"};
 // 0x0011f7e0
 const char g_vehicleBadCarriageWarning[29] = "Warning: bad train carriages";
 // 0x0011f800
@@ -28,14 +36,6 @@ const char g_vehicleCreationWarning[42] = "Warning: couldn't create vehicle type
 DWORD g_vehicleDetachingTrailer;
 
 const float g_vehicleTrainSpeedMinimum = -100.0f;
-// 0x001181a4
-const float g_vehicleTrainSpeedMaximum = 100.0f;
-// 0x0011812c
-const float g_vehicleMarkerDistance = 200.0f;
-// 0x0011f704
-const Scripting::OpcodeInfo g_vehicleLockedCommand = {0x519, "ii"};
-// 0x0011f68c
-const Scripting::OpcodeInfo g_vehicleWreckedCommand = {0x119, "i"};
 
 // 0x000b6bd0
 void CVehicle::ChangeInterior(int interior)

@@ -18,10 +18,12 @@
 #include <string.h>
 // 0x0011c6d0
 int g_scoreboardNotificationRpc = 23;
-// 0x0011c6d4
-const char g_scoreboardSignedFormat[] = "%d";
 // 0x0011b3d4
 const char g_scoreboardUnsignedFormat[] = "%u";
+// 0x0011c194
+const float g_scoreboardHeaderInset = 5.0f;
+// 0x0011c6d4
+const char g_scoreboardSignedFormat[] = "%d";
 // 0x0011c6d8
 const char g_scoreboardPingTitle[] = "ping";
 // 0x0011c6e0
@@ -36,8 +38,6 @@ const float g_scoreboardIdRight = 56.0f;
 const char g_scoreboardCountProbe[] = "Players: 10000";
 // 0x0011c708
 const char g_scoreboardCountFormat[] = "Players: %d";
-// 0x0011c194
-const float g_scoreboardHeaderInset = 5.0f;
 
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)

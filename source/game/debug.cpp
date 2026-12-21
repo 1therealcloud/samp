@@ -13,8 +13,40 @@
 
 #include <stdio.h>
 #include <string.h>
+// 0x0011c198
+const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
+// 0x0011d7c0
+const double g_debugEulerNegativeOne = -1.0;
+// 0x0011e340
+const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
+// 0x0011e368
+const float g_debugPlacementMaxZ = 500.0f;
+// 0x0011e36c
+const float g_debugPlacementMaxDrawDistance = 299.0f;
+// 0x0011e370
+const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
+// 0x0011e3a8
+const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
+// 0x0011e3d8
+const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
+// 0x0011e4d8
+const char g_debugHeightmapBlockFormat[] = "HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f";
+// 0x0011e50c
+const char g_debugHeightmapFilename[] = "c:\\blocks\\SA2_bos.hmap";
+// 0x0011e524
+const char g_debugHeightmapFinishedText[] = "Finished HM";
+// 0x0011e530
+const char g_debugVehicleSelectText[15] = "Vehicle Select";
 // 0x0011f56c
 const char g_taskNoneName[5] = "None";
+// 0x0011f594
+const char g_debugRasterMissingText[] = "No texture!";
+// 0x0011f5a0
+const char g_debugRasterSecondFilename[] = "Raster2.bmp";
+// 0x0011f5ac
+const char g_debugRasterDimensionsFormat[] = "Width %u Height: %u Depth: %u";
+// 0x0011f5cc
+const char g_debugRasterFirstFilename[] = "Raster1.bmp";
 // 0x001518d4
 DWORD g_debugSelectedVehicleModel = 400;
 // 0x0018dd48
@@ -29,10 +61,6 @@ CVehicle* g_debugSelectedVehicle;
 DWORD g_debugSelectionFlagA;
 // 0x0018ddf0
 DWORD g_debugSelectionFlagB;
-// 0x0011e530
-const char g_debugVehicleSelectText[15] = "Vehicle Select";
-// 0x0011c198
-const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
 // 0x0018dc20
 BYTE g_nativeDebugFlag18DC20 = 0;
 // 0x0018dd50
@@ -45,22 +73,8 @@ DWORD g_debugHeightmapStage = 0;
 DWORD g_debugHeightmapFlagCopy = 0;
 // 0x0018de2c
 FILE* g_debugHeightmapFile = 0;
-// 0x0011e50c
-const char g_debugHeightmapFilename[] = "c:\\blocks\\SA2_bos.hmap";
 // 0x0018dc1c
 FILE* g_debugPlacementFile = 0;
-// 0x0011e3d8
-const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
-// 0x0011e3a8
-const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
-// 0x0011e340
-const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
-// 0x0011d7c0
-const double g_debugEulerNegativeOne = -1.0;
-// 0x0011e36c
-const float g_debugPlacementMaxDrawDistance = 299.0f;
-// 0x0011e368
-const float g_debugPlacementMaxZ = 500.0f;
 // 0x001518d0
 DWORD g_debugHeightmapTileEnd = 900;
 // 0x0018de1c
@@ -69,21 +83,7 @@ DWORD g_debugHeightmapFinished = 0;
 DWORD g_debugHeightmapTilePrepared = 0;
 // 0x0018de24
 DWORD g_debugHeightmapWaitFrames = 0;
-// 0x0011e4d8
-const char g_debugHeightmapBlockFormat[] = "HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f";
-// 0x0011e524
-const char g_debugHeightmapFinishedText[] = "Finished HM";
 
-// 0x0011e370
-const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
-// 0x0011f594
-const char g_debugRasterMissingText[] = "No texture!";
-// 0x0011f5cc
-const char g_debugRasterFirstFilename[] = "Raster1.bmp";
-// 0x0011f5a0
-const char g_debugRasterSecondFilename[] = "Raster2.bmp";
-// 0x0011f5ac
-const char g_debugRasterDimensionsFormat[] = "Width %u Height: %u Depth: %u";
 
 // Native returns this constant even for a null task; no task dereference.
 #pragma bss_seg(".pstate$g")

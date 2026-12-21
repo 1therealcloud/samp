@@ -15,47 +15,47 @@
 #include "net/vehiclepool.h"
 
 #include <string.h>
-// 0x001181dc
-const float g_remoteVehicleAxisTeleportDistance = 6.0f;
-// 0x001181d0
-const double g_remoteUnoccupiedCorrectionThreshold = 0.05;
-// 0x001181e0
-const float g_remoteTrailerCorrection = 0.025f;
-// 0x001181fc
-const float g_remoteBulletOffsetMinimum = -300.0f;
-// 0x00118200
-const float g_remoteBulletOffsetMaximum = 300.0f;
-
-// 0x00118218
-const char g_remoteVendingAnimation[] = "VEND_EAT_P";
-// 0x00118224
-const char g_remoteVendingLibrary[] = "VENDING";
-// 0x00118204
-const char g_remoteCarryAnimation[] = "crry_prtial";
-// 0x00118210
-const char g_remoteCarryLibrary[] = "CARRY";
-// 0x00117874
-const float g_remoteHeadDistance = 20.0f;
 // 0x00117868
 const char g_remoteHeadTask[] = "FollowPedSA";
-// 0x0013c498
-float g_remoteOnfootCorrection = 0.1f;
-// 0x0013c49c
-float g_remoteIncarCorrection = 0.06f;
+// 0x00117874
+const float g_remoteHeadDistance = 20.0f;
 // 0x0011797c
 const float g_remoteIncarTeleportDistance = 8.0f;
-// 0x0013c4a0
-DWORD g_remoteClampTurnSpeed = 1;
 // 0x001181bc
 const float g_remoteTurnSpeedMinimum = -0.02f;
 // 0x001181c8
 const float g_remoteAimZoomScale = 0.01587301678955555f;
 // 0x001181cc
 const float g_remoteAimAspectScale = 0.003921568859368563f;
+// 0x001181d0
+const double g_remoteUnoccupiedCorrectionThreshold = 0.05;
+// 0x001181dc
+const float g_remoteVehicleAxisTeleportDistance = 6.0f;
+// 0x001181e0
+const float g_remoteTrailerCorrection = 0.025f;
 // 0x001181e4
 const float g_remoteAbsentDistance = 10000.0f;
 // 0x001181e8
 const char g_remoteCarJackedText[] = "~r~Car Jacked~w~!";
+// 0x001181fc
+const float g_remoteBulletOffsetMinimum = -300.0f;
+// 0x00118200
+const float g_remoteBulletOffsetMaximum = 300.0f;
+// 0x00118204
+const char g_remoteCarryAnimation[] = "crry_prtial";
+// 0x00118210
+const char g_remoteCarryLibrary[] = "CARRY";
+// 0x00118218
+const char g_remoteVendingAnimation[] = "VEND_EAT_P";
+// 0x00118224
+const char g_remoteVendingLibrary[] = "VENDING";
+
+// 0x0013c498
+float g_remoteOnfootCorrection = 0.1f;
+// 0x0013c49c
+float g_remoteIncarCorrection = 0.06f;
+// 0x0013c4a0
+DWORD g_remoteClampTurnSpeed = 1;
 
 // 0x00014220
 BYTE CRemotePlayer::GetSpecialAction()

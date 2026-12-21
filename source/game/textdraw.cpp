@@ -18,15 +18,15 @@ void* g_textDrawTextures[200];
 DWORD g_textDrawTextureUsed[200];
 // 0x00117884
 const float g_textDrawHalf = 0.5f;
+// 0x0011f524
+const char g_textDrawLongKeyString[40] = "Error: can't use k-codes in long string";
+// 0x0011f54c
+const char g_textDrawUnmatchedTilde[23] = "Error: unmatched tilde";
 // 0x0011f564
 const float g_textDrawVirtualWidth = 640.0f;
 // 0x0011f568
 const float g_textDrawVirtualHeight = 448.0f;
 
-// 0x0011f54c
-const char g_textDrawUnmatchedTilde[23] = "Error: unmatched tilde";
-// 0x0011f524
-const char g_textDrawLongKeyString[40] = "Error: can't use k-codes in long string";
 
 // Native clears usage flags first, then texture words, without releasing them.
 // 0x000b26f0

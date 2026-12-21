@@ -132,10 +132,26 @@ float g_hookHudWidth;
 float g_hookHudHeight;
 // 0x00151a6e
 BYTE g_hookHudAspectFix = 1;
+// 0x0011c65c
+const float g_hookTrainExitOffset = 2.5f;
 // 0x0011c728
 const float g_hookHudAspectThreshold = 1.6f;
+// 0x0011e508
+const float g_hookCollisionBoundHigh = 3000.0f;
 // 0x0011eb68
 const float g_hookHudScaleNumerator = 0.00221999991f;
+// 0x0011ebac
+const char g_hookPedRemovedMessage[32] = "Removed player %u due to error.";
+// 0x0011ebcc
+const char g_hookPedExceptionLabel[10] = "playerped";
+// 0x0011ebe4
+const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
+// 0x0011ec04
+const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f";
+// 0x0011ec3c
+const float g_hookCollisionBoundLow = -3000.0f;
+// 0x0011f5dc
+const float g_gameStreamingDistanceSquared = 40000.0f;
 // 0x002aca6c
 DWORD g_hookFogEnabled;
 // 0x002aca70
@@ -238,8 +254,6 @@ int g_gameVehicleModel;
 DWORD g_gameLinkedVehicle;
 // 0x002a9a4c
 float g_gameVehicleDistanceSquared;
-// 0x0011f5dc
-const float g_gameStreamingDistanceSquared = 40000.0f;
 // 0x0018f694
 DWORD g_hookContactOther;
 // 0x0018f698
@@ -300,10 +314,6 @@ GameEntityCollisionShape g_hookCollisionFirst;
 GameEntityCollisionShape g_hookCollisionSecond;
 // 0x0018f68c
 BYTE g_hookCollisionResult;
-// 0x0011e508
-const float g_hookCollisionBoundHigh = 3000.0f;
-// 0x0011ec3c
-const float g_hookCollisionBoundLow = -3000.0f;
 // 0x0018f4d0
 DWORD g_hookGate18F4D0;
 // 0x0018eb2c
@@ -312,8 +322,6 @@ DWORD g_hookRandomReturn;
 DWORD g_hookRecordReturn18E8B8;
 // 0x0018f5c8
 DWORD g_hookRecordEcx18F5C8;
-// 0x0011ec04
-const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f";
 // 0x00151aac
 DWORD g_hookCapture00151AAC = 0x4d4417;
 // 0x00151ab0
@@ -480,8 +488,6 @@ CLocalPlayer* g_hookEventLocalPlayer;
 CMatrix g_hookExitMatrix;
 // 0x00151aa0
 DWORD g_hookExitTaskArgument = 0xffffffff;
-// 0x0011c65c
-const float g_hookTrainExitOffset = 2.5f;
 // 0x0018e5bc
 DWORD g_hookQuitDeadline;
 // 0x0018f538
@@ -502,10 +508,6 @@ const BYTE g_hookPedRestoreA[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 const BYTE g_hookPedRestoreB[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 // 0x00151a90
 const BYTE g_hookPedRemoteRestore[5] = {0xe8, 0x17, 0x88, 0xff, 0xff};
-// 0x0011ebcc
-const char g_hookPedExceptionLabel[10] = "playerped";
-// 0x0011ebac
-const char g_hookPedRemovedMessage[32] = "Removed player %u due to error.";
 
 // GTA CWeather::Update adapter. No native caller has been established.
 // 0x0018f504
@@ -514,8 +516,6 @@ DWORD g_hookHudScaleX;
 DWORD g_hookContactThis;
 // 0x0018e81c
 CVehicle* g_hookEnterVehicle;
-// 0x0011ebe4
-const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
 // 0x002aca50
 DWORD g_clientPreviousRenderState;
 // 0x0018f4a8

@@ -19,34 +19,34 @@
 #if defined(MATCHING)
 #include <math.h>
 #endif
-// 0x00118388
-const char g_objectEditGlyphMax[4] = "C";
-// 0x0011c340
-const char g_objectEditGlyphXPosition[4] = "6";
-// 0x0011c33c
-const char g_objectEditGlyphXRotation[4] = "3";
-// 0x00118394
-const char g_objectEditGlyphXScale[4] = "9";
-// 0x00118304
-const char g_objectEditGlyphYPosition[4] = "7";
 // 0x00117880
 const char g_objectEditGlyphYRotation[4] = "4";
-// 0x00118308
-const char g_objectEditGlyphYScale[4] = "A";
-// 0x001183e0
-const char g_objectEditGlyphZPosition[4] = "8";
 // 0x00117950
 const char g_objectEditGlyphZRotation[4] = "5";
-// 0x001184c0
-const char g_objectEditGlyphZScale[4] = "B";
 // 0x001182d8
 const char g_objectEditGlyphDefault[4] = "0";
-// 0x0011c310
-extern int g_inputCommandRpcId;
-// 0x0011c344
-const char g_objectEditGlyphScale[4] = "1";
+// 0x00118304
+const char g_objectEditGlyphYPosition[4] = "7";
+// 0x00118308
+const char g_objectEditGlyphYScale[4] = "A";
 // 0x00118350
 const char g_objectEditGlyphSave[4] = "H";
+// 0x00118388
+const char g_objectEditGlyphMax[4] = "C";
+// 0x00118394
+const char g_objectEditGlyphXScale[4] = "9";
+// 0x001183e0
+const char g_objectEditGlyphZPosition[4] = "8";
+// 0x001184c0
+const char g_objectEditGlyphZScale[4] = "B";
+// 0x0011c33c
+const char g_objectEditGlyphXRotation[4] = "3";
+// 0x0011c340
+const char g_objectEditGlyphXPosition[4] = "6";
+// 0x0011c344
+const char g_objectEditGlyphScale[4] = "1";
+// 0x0011c310
+extern int g_inputCommandRpcId;
 
 // 0x00117f2c
 int g_objectEditRpc = 117;

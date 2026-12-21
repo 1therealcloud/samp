@@ -40,51 +40,20 @@
 
 #include <static_assert.h>
 
-// 0x00117c28
-const char g_netDefaultHostName[] = "SA-MP";
-// 0x00117b6c
-const char g_netNoNameTagStatusOption[] = "nonametagstatus";
-// 0x00117bc8
-const char g_netConnectionLostMessage[] = "Lost connection to the server. Reconnecting..";
-// 0x00117c08
-const char g_netJoiningMessage[] = "Connected. Joining the game...";
-#if defined(DL_BUILD)
-// 0x00117bfc
-const char g_netClientVersion[] = "0.3.DL-R1";
-#else
-// 0x000E5B8C (0.3.7-r5 samp.dll)
-const char g_netClientVersion[] = "0.3.7-R5";
-#endif
-// 0x00117bf8
-int g_netJoinRpc = 25;
-
-// 0x00117bac
-const char g_netRestartingMessage[] = "The server is restarting..";
-// 0x00156b2c
-DWORD g_netVehicleProcessCounter;
-// 0x00156b30
-DWORD g_netPickupProcessCounter;
-// 0x00117a34
-const char g_netVehicleException[] = "s004";
-// 0x00117a2c
-const char g_netPickupException[] = "s005";
-// 0x00117a24
-const char g_netMenuException[] = "s006";
-// 0x00117a39
-const char g_netEmptyShoppingSubsection[] = "";
-#if defined(DL_BUILD)
+// 0x001179c8
+const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x001179dc
 const char g_netStartedMessage[] = "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started";
-#else  // DL_BUILD
-// 0x000E596C (0.3.7-r5 samp.dll)
-const char g_netStartedMessage[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
-#endif // DL_BUILD
-// 0x00117af0
-const char g_netDisconnectedMessage[] = "Server closed the connection.";
-// 0x00117b10
-const char g_netInvalidPasswordMessage[] = "Wrong server password.";
 // 0x00117a0c
 const char g_netConnectingMessage[] = "Connecting to %s:%d...";
+// 0x00117a24
+const char g_netMenuException[] = "s006";
+// 0x00117a2c
+const char g_netPickupException[] = "s005";
+// 0x00117a34
+const char g_netVehicleException[] = "s004";
+// 0x00117a39
+const char g_netEmptyShoppingSubsection[] = "";
 // 0x00117a64
 const char g_netEncryptionFailedMessage[] = "Failed to initialize encryption.";
 // 0x00117a88
@@ -93,10 +62,41 @@ const char g_netConnectionBannedMessage[] = "You are banned from this server.";
 const char g_netConnectionAcceptedMessage[] = "Server has accepted the connection.";
 // 0x00117ad0
 const char g_netServerFullMessage[] = "The server is full. Retrying...";
+// 0x00117af0
+const char g_netDisconnectedMessage[] = "Server closed the connection.";
+// 0x00117b10
+const char g_netInvalidPasswordMessage[] = "Wrong server password.";
 // 0x00117b28
 const char g_netNoResponseMessage[] = "The server didn't respond. Retrying..";
-// 0x001179c8
-const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
+// 0x00117b6c
+const char g_netNoNameTagStatusOption[] = "nonametagstatus";
+// 0x00117bac
+const char g_netRestartingMessage[] = "The server is restarting..";
+// 0x00117bc8
+const char g_netConnectionLostMessage[] = "Lost connection to the server. Reconnecting..";
+// 0x00117bfc
+const char g_netClientVersion[] = "0.3.DL-R1";
+// 0x00117c08
+const char g_netJoiningMessage[] = "Connected. Joining the game...";
+// 0x00117c28
+const char g_netDefaultHostName[] = "SA-MP";
+#if defined(DL_BUILD)
+#else
+// 0x000E5B8C (0.3.7-r5 samp.dll)
+const char g_netClientVersion[] = "0.3.7-R5";
+#endif
+// 0x00117bf8
+int g_netJoinRpc = 25;
+
+// 0x00156b2c
+DWORD g_netVehicleProcessCounter;
+// 0x00156b30
+DWORD g_netPickupProcessCounter;
+#if defined(DL_BUILD)
+#else  // DL_BUILD
+// 0x000E596C (0.3.7-r5 samp.dll)
+const char g_netStartedMessage[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
+#endif // DL_BUILD
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
 // 0x00117b98

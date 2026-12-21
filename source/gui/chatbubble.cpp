@@ -9,12 +9,12 @@
 #include "net/remoteplayer.h"
 
 #include <string.h>
-// 0x0011bcd0
-const float g_chatBubbleLineDistanceScale = 0.0125f;
-// 0x0011bccc
-const float g_chatBubbleDistanceBase = 0.065f;
 // 0x0011bcc8
 const float g_chatBubbleHeightLift = 0.2f;
+// 0x0011bccc
+const float g_chatBubbleDistanceBase = 0.065f;
+// 0x0011bcd0
+const float g_chatBubbleLineDistanceScale = 0.0125f;
 
 // 0x00066860
 CChatBubble::CChatBubble()

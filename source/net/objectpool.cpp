@@ -12,6 +12,10 @@
 DWORD g_objectPoolLastTick;
 // 0x00118130
 const float g_objectPoolSecondsPerTick = 0.001f;
+// 0x00118134
+const char g_objectPoolRayEndText[8] = "Sphere2";
+// 0x0011813c
+const char g_objectPoolRayOriginText[8] = "Sphere1";
 
 // 0x00156b5c
 GameEntityCollisionShape g_objectPoolRayOrigin;
@@ -19,10 +23,6 @@ GameEntityCollisionShape g_objectPoolRayOrigin;
 GameEntityCollisionShape g_objectPoolRayEnd;
 // 0x00156b70
 CObject* g_objectPoolRayDebugObject;
-// 0x0011813c
-const char g_objectPoolRayOriginText[8] = "Sphere1";
-// 0x00118134
-const char g_objectPoolRayEndText[8] = "Sphere2";
 
 #if !defined(MATCHING)
 // 0x00012670

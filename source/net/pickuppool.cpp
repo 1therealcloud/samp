@@ -13,6 +13,8 @@
 
 #include <static_assert.h>
 
+// 0x00118144
+const Scripting::OpcodeInfo g_pickupCollectedCommand = {0x214, "i"};
 // 0x00118158
 const Scripting::OpcodeInfo g_pickupDestroyCommand = {0x215, "i"};
 // 0x0011816c
@@ -20,8 +22,6 @@ int g_pickupCollectedRpc = 131;
 // 0x00118170
 int g_weaponPickupCollectedRpc = 97;
 
-// 0x00118144
-const Scripting::OpcodeInfo g_pickupCollectedCommand = {0x214, "i"};
 
 // 0x00013080
 void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner)

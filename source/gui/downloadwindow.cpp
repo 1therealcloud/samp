@@ -12,28 +12,28 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x0011c37c
-const char g_downloadWindowTitle[18] = "Updating models..";
-// 0x0011c414
-const char g_downloadModel[6] = "Model";
-// 0x0011c40c
-const char g_downloadTexture[8] = "Texture";
-// 0x0011c404
-const char g_downloadIdFormat[5] = "0x%X";
-// 0x0011c400
-const char g_downloadZeroFormat[4] = "0%%";
-// 0x0011c3f8
-const char g_downloadPercentFormat[7] = "%.0f%%";
-// 0x0011c3e0
-const char g_downloadDetailFormat[21] = "{CC8888}(%d) %.16s..";
-// 0x0011c3c8
-const char g_downloadErrorFormat[24] = "{CC8888}Error(%d) %d/%d";
-// 0x0011c3b8
-const char g_downloadCompleteFormat[15] = "{77AA77}%.0f%%";
-// 0x0011c390
-const char g_downloadCaptionFormat[38] = "Updating models.. [%d/%d] (%.2f KB/s)";
 // 0x0011b918
 const float g_downloadKilobytesPerByte = 0.0009765625f;
+// 0x0011c37c
+const char g_downloadWindowTitle[18] = "Updating models..";
+// 0x0011c390
+const char g_downloadCaptionFormat[38] = "Updating models.. [%d/%d] (%.2f KB/s)";
+// 0x0011c3b8
+const char g_downloadCompleteFormat[15] = "{77AA77}%.0f%%";
+// 0x0011c3c8
+const char g_downloadErrorFormat[24] = "{CC8888}Error(%d) %d/%d";
+// 0x0011c3e0
+const char g_downloadDetailFormat[21] = "{CC8888}(%d) %.16s..";
+// 0x0011c3f8
+const char g_downloadPercentFormat[7] = "%.0f%%";
+// 0x0011c400
+const char g_downloadZeroFormat[4] = "0%%";
+// 0x0011c404
+const char g_downloadIdFormat[5] = "0x%X";
+// 0x0011c40c
+const char g_downloadTexture[8] = "Texture";
+// 0x0011c414
+const char g_downloadModel[6] = "Model";
 
 #if defined(MATCHING)
 // 0x0006a190

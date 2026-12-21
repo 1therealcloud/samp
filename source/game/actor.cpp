@@ -7,22 +7,22 @@
 #include "main.h"
 
 #include <string.h>
-// 0x0011e2d0
-const Scripting::OpcodeInfo g_actorKillCommand = {0x321, "i"};
-// 0x0011e294
-const Scripting::OpcodeInfo g_actorImmunityCommand = {0x2ab, "iiiiii"};
-// 0x0011e2e4
-const Scripting::OpcodeInfo g_actorAnimationCommand = {0x812, "issfiiiii"};
-// 0x00181e5c
-void* g_actorTaskBackend;
 // 0x0011e280
 const Scripting::OpcodeInfo g_actorCreateCommand = {0x9a, "iifffv"};
-// 0x0011e2bc
-const Scripting::OpcodeInfo g_actorHeadingCommand = {0x173, "if"};
+// 0x0011e294
+const Scripting::OpcodeInfo g_actorImmunityCommand = {0x2ab, "iiiiii"};
 // 0x0011e2a8
 const Scripting::OpcodeInfo g_actorConfigurationCommand = {0x446, "ii"};
+// 0x0011e2bc
+const Scripting::OpcodeInfo g_actorHeadingCommand = {0x173, "if"};
+// 0x0011e2d0
+const Scripting::OpcodeInfo g_actorKillCommand = {0x321, "i"};
+// 0x0011e2e4
+const Scripting::OpcodeInfo g_actorAnimationCommand = {0x812, "issfiiiii"};
 // 0x0011e2f8
 const Scripting::OpcodeInfo g_actorTaskFlagsCommand = {0x60b, "ii"};
+// 0x00181e5c
+void* g_actorTaskBackend;
 
 // 0x0009bd30
 CActor::CActor(int model, float x, float y, float z, float heading)

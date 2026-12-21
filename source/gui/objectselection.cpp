@@ -13,10 +13,10 @@
 #include <stdio.h>
 #include <string.h>
 
-// 0x0011c6b0
-const float g_objectSelectionMaxDistance = 150.0f;
 // 0x0011c68c
 const char g_objectSelectionLabelFormat[36] = "[id: %d, type: %d]\nDistance: %.2fm\n";
+// 0x0011c6b0
+const float g_objectSelectionMaxDistance = 150.0f;
 // 0x00117f28
 int g_objectSelectionRpc = 27;
 

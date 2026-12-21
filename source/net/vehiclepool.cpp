@@ -15,12 +15,12 @@
 #include <RakClientInterface.h>
 
 #include <string.h>
+// 0x001184c4
+const char g_vehiclePoolQueueFullMessage[] = "All vehicle waiting slots are consumed!";
 // 0x001184f8
 const char g_vehiclePoolNotDeletedMessage[] = "Warning: vehicle %u was not deleted";
 // 0x0011851c
 int g_vehiclePoolDestroyRpc = 136;
-// 0x001184c4
-const char g_vehiclePoolQueueFullMessage[] = "All vehicle waiting slots are consumed!";
 
 // 0x0001e470
 void CVehiclePool::UpdateLargestId()

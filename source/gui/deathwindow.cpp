@@ -5,19 +5,19 @@
 #include "render/fontrender.h"
 
 #include <string.h>
+// 0x00118354
+const char g_deathWeaponBackgroundGlyph[2] = "G";
+// 0x0011c330
+const char g_deathAuxFontFace[9] = "SAMPAUX3";
 // 0x0011c34c
 const char g_deathWeaponFontFace[11] = "GTAWEAPON3";
 // 0x0011c358
 const char g_deathLongestNick[25] = "LONGESTNICKNICK_NICKNICK";
-// 0x00118354
-const char g_deathWeaponBackgroundGlyph[2] = "G";
 // 0x0011c374
 const float g_deathWindowHorizontalFactor = 0.75f;
 // 0x0011c378
 const float g_deathWindowVerticalFactor = 0.3f;
 
-// 0x0011c330
-const char g_deathAuxFontFace[9] = "SAMPAUX3";
 
 // 0x00069580
 CDeathWindow::~CDeathWindow()

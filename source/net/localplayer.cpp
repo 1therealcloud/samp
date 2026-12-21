@@ -52,10 +52,26 @@ int g_localExitVehicleRpc = 154;
 int g_localPlayerDamageRpc = 115;
 // 0x00117974
 int g_localActorDamageRpc = 177;
-// 0x00117970
-const float g_localDamageScale = 0.33f;
 // 0x00117840
 const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
+// 0x00117854
+const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
+// 0x00117888
+const char g_localWorldBoundaryText[] = "Stay within the ~r~world boundries";
+// 0x001178b4
+const char g_localCameraTargetActorText[] = "CAMERA_TARGET_TYPE_ACTOR: ID(%u)";
+// 0x001178d8
+const char g_localCameraTargetPlayerText[] = "CAMERA_TARGET_TYPE_PLAYER: ID(%u)";
+// 0x001178fc
+const char g_localCameraTargetVehicleText[] = "CAMERA_TARGET_TYPE_VEHICLE: ID(%u)";
+// 0x00117920
+const char g_localCameraTargetObjectText[] = "CAMERA_TARGET_TYPE_OBJECT: ID(%u)";
+// 0x00117944
+const float g_localQuaternionSyncThreshold = 0.00001f;
+// 0x00117970
+const float g_localDamageScale = 0.33f;
+// 0x00117980
+const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
 // 0x0013c0a4
 DWORD g_localTrainCameraTick = 0xffffffff;
 // 0x001569a8
@@ -76,29 +92,13 @@ CVector g_localSurfEntityTurnSpeed;
 DWORD g_localOnFootSendRate = 30;
 // 0x0013c0ac
 DWORD g_localInCarSendRate = 30;
-// 0x00117888
-const char g_localWorldBoundaryText[] = "Stay within the ~r~world boundries";
 // 0x00117968
 int g_localVehicleDamageRpc = 106;
-// 0x00117854
-const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
 // 0x001178b0
 int g_localCameraTargetRpc = 168;
-// 0x00117920
-const char g_localCameraTargetObjectText[] = "CAMERA_TARGET_TYPE_OBJECT: ID(%u)";
-// 0x001178fc
-const char g_localCameraTargetVehicleText[] = "CAMERA_TARGET_TYPE_VEHICLE: ID(%u)";
-// 0x001178d8
-const char g_localCameraTargetPlayerText[] = "CAMERA_TARGET_TYPE_PLAYER: ID(%u)";
-// 0x001178b4
-const char g_localCameraTargetActorText[] = "CAMERA_TARGET_TYPE_ACTOR: ID(%u)";
 // 0x0013c0b0
 DWORD g_localAimSendRate = 30;
-// 0x00117980
-const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
 
-// 0x00117944
-const float g_localQuaternionSyncThreshold = 0.00001f;
 
 // 0x00004af0
 CLocalPlayer::CLocalPlayer()
