@@ -22,8 +22,7 @@ const float g_textDrawHalf = 0.5f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_textDrawHalf@@3MB=__real@3f000000")
-static const float g_textDrawHalf_value = 0.5f;
-#define g_textDrawHalf g_textDrawHalf_value
+#define g_textDrawHalf (0.5f)
 #endif
 
 

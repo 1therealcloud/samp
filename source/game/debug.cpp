@@ -21,8 +21,7 @@ const double g_debugEulerNegativeOne = -1.0;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_debugEulerNegativeOne@@3NB=__real@bff0000000000000")
-static const double g_debugEulerNegativeOne_value = -1.0;
-#define g_debugEulerNegativeOne g_debugEulerNegativeOne_value
+#define g_debugEulerNegativeOne (-1.0)
 #endif
 // 0x0011e340
 const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
@@ -32,8 +31,7 @@ const float g_debugPlacementMaxZ = 500.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_debugPlacementMaxZ@@3MB=__real@43fa0000")
-static const float g_debugPlacementMaxZ_value = 500.0f;
-#define g_debugPlacementMaxZ g_debugPlacementMaxZ_value
+#define g_debugPlacementMaxZ (500.0f)
 #endif
 #if !defined(MATCHING)
 // 0x0011e36c
@@ -41,8 +39,7 @@ const float g_debugPlacementMaxDrawDistance = 299.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_debugPlacementMaxDrawDistance@@3MB=__real@43958000")
-static const float g_debugPlacementMaxDrawDistance_value = 299.0f;
-#define g_debugPlacementMaxDrawDistance g_debugPlacementMaxDrawDistance_value
+#define g_debugPlacementMaxDrawDistance (299.0f)
 #endif
 // 0x0011e370
 const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";

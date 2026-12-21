@@ -38,8 +38,7 @@ const float g_vehicleMarkerDistance = 200.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_vehicleMarkerDistance@@3MB=__real@43480000")
-static const float g_vehicleMarkerDistance_value = 200.0f;
-#define g_vehicleMarkerDistance g_vehicleMarkerDistance_value
+#define g_vehicleMarkerDistance (200.0f)
 #endif
 #if !defined(MATCHING)
 // 0x001181a4
@@ -47,8 +46,7 @@ const float g_vehicleTrainSpeedMaximum = 100.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_vehicleTrainSpeedMaximum@@3MB=__real@42c80000")
-static const float g_vehicleTrainSpeedMaximum_value = 100.0f;
-#define g_vehicleTrainSpeedMaximum g_vehicleTrainSpeedMaximum_value
+#define g_vehicleTrainSpeedMaximum (100.0f)
 #endif
 #if !defined(MATCHING)
 // 0x0011e33c
@@ -56,8 +54,7 @@ const float g_vehicleCreationLift = 0.25f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_vehicleCreationLift@@3MB=__real@3e800000")
-static const float g_vehicleCreationLift_value = 0.25f;
-#define g_vehicleCreationLift g_vehicleCreationLift_value
+#define g_vehicleCreationLift (0.25f)
 #endif
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
@@ -69,8 +66,7 @@ const float g_vehicleTrainSpeedMinimum = -100.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_vehicleTrainSpeedMinimum@@3MB=__real@c2c80000")
-static const float g_vehicleTrainSpeedMinimum_value = -100.0f;
-#define g_vehicleTrainSpeedMinimum g_vehicleTrainSpeedMinimum_value
+#define g_vehicleTrainSpeedMinimum (-100.0f)
 #endif
 
 // 0x000b6bd0

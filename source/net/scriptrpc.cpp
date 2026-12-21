@@ -438,8 +438,7 @@ extern const float g_dialogLineScale = 1.5f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_dialogLineScale@@3MB=__real@3fc00000")
-static const float g_dialogLineScale_value = 1.5f;
-#define g_dialogLineScale g_dialogLineScale_value
+#define g_dialogLineScale (1.5f)
 #endif
 // 0x001184c0
 extern const char g_objectEditGlyphZScale[4] = "B";

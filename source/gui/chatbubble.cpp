@@ -15,8 +15,7 @@ const float g_chatBubbleHeightLift = 0.2f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_chatBubbleHeightLift@@3MB=__real@3e4ccccd")
-static const float g_chatBubbleHeightLift_value = 0.2f;
-#define g_chatBubbleHeightLift g_chatBubbleHeightLift_value
+#define g_chatBubbleHeightLift (0.2f)
 #endif
 
 // 0x00066860

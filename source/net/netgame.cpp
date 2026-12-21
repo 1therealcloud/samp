@@ -91,8 +91,7 @@ extern const float g_quaternionMatrixOne = 1.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_quaternionMatrixOne@@3MB=__real@3f800000")
-static const float g_quaternionMatrixOne_value = 1.0f;
-#define g_quaternionMatrixOne g_quaternionMatrixOne_value
+#define g_quaternionMatrixOne (1.0f)
 #endif
 
 // 0x0000b610

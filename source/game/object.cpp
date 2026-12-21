@@ -115,14 +115,12 @@ extern const float g_objectStreamingVehicleMargin = 30.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectStreamingVehicleMargin@@3MB=__real@41f00000")
-static const float g_objectStreamingVehicleMargin_value = 30.0f;
-#define g_objectStreamingVehicleMargin g_objectStreamingVehicleMargin_value
+#define g_objectStreamingVehicleMargin (30.0f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectStreamingVehicleMargin@@3MB=__real@41f00000")
-static const float g_objectStreamingVehicleMargin_value = 30.0f;
-#define g_objectStreamingVehicleMargin g_objectStreamingVehicleMargin_value
+#define g_objectStreamingVehicleMargin (30.0f)
 #endif
 #if !defined(MATCHING)
 extern const float g_objectTurnVelocityScale;
