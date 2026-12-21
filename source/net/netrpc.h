@@ -131,6 +131,9 @@ extern const int g_rpcScrWorldVehicleRemove;
 extern const int g_rpcScrSetVehicleParamsEx;
 // 0x00117968
 extern const int g_rpcDamageVehicle;
+#if defined(MATCHING)
+#define g_rpcDamageVehicle (*(const int*)"j")
+#endif
 // 0x00117f8c
 extern const int g_rpcScrSetPlayerSkillLevel;
 // 0x00117f88

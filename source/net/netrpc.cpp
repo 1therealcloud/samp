@@ -28,7 +28,9 @@
 #include <StringCompressor.h>
 
 #include <string.h>
+#if !defined(MATCHING)
 extern const int g_rpcDamageVehicle;
+#endif
 // 0x00117f04
 const int g_rpcScrFinishedDownloading = 185;
 // 0x00117f08

@@ -36,32 +36,58 @@ const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
 const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
 // 0x00117868
 const char g_remoteHeadTask[] = "FollowPedSA";
+#if !defined(MATCHING)
 // 0x0011787c
 const int g_localSpawnRequestRpc = 129;
+#endif
+#if !defined(MATCHING)
 // 0x00117880
 const int g_localSpawnRpc = 52;
+#endif
+#if !defined(MATCHING)
 // 0x001178b0
 const int g_localCameraTargetRpc = 168;
+#endif
+#if !defined(MATCHING)
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
+#endif
+#if !defined(MATCHING)
 // 0x00117950
 const int g_localWastedRpc = 53;
+#endif
+#if !defined(MATCHING)
 // 0x00117954
 const int g_localRequestClassRpc = 128;
+#endif
+#if !defined(MATCHING)
 // 0x00117958
 const int g_localInteriorChangeRpc = 118;
+#endif
+#if !defined(MATCHING)
 // 0x0011795c
 const int g_localChatRpc = 101;
+#endif
+#if !defined(MATCHING)
 // 0x00117960
 const int g_localEnterVehicleRpc = 26;
+#endif
+#if !defined(MATCHING)
 // 0x00117964
 const int g_localExitVehicleRpc = 154;
+#endif
+#if !defined(MATCHING)
 // 0x00117968
 const int g_localVehicleDamageRpc = 106;
+#endif
+#if !defined(MATCHING)
 // 0x0011796c
 const int g_localPlayerDamageRpc = 115;
+#endif
+#if !defined(MATCHING)
 // 0x00117974
 const int g_localActorDamageRpc = 177;
+#endif
 // 0x00117980
 const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
 // 0x0013c0a0
@@ -108,12 +134,18 @@ DWORD g_netStatsShotCompMode = 0;
 // 0x00156ab4
 BYTE g_unused156AB4[12] = {0};
 #endif
+#if !defined(MATCHING)
 // 0x00117880
 extern const char g_objectEditGlyphYRotation[4] = "4";
+#endif
+#if !defined(MATCHING)
 // 0x00117968
 extern const int g_rpcDamageVehicle = 106;
+#endif
+#if !defined(MATCHING)
 // 0x00117950
 extern const char g_objectEditGlyphZRotation[4] = "5";
+#endif
 
 
 // 0x00004af0
@@ -1017,7 +1049,7 @@ BOOL CLocalPlayer::Spawn()
     *(BYTE*)0x50ac20 = 0xc2;
     *(BYTE*)0x50ac21 = 8;
     *(BYTE*)0x50ac22 = 0;
-    m_state.ped->Teleport(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y, m_state.spawnInfo.position.z + 1.0f);
+    m_state.ped->Teleport(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y, m_state.spawnInfo.position.z + 0.5f);
     m_state.ped->SetRotation(m_state.spawnInfo.rotation);
     m_state.wasted = 0;
     m_state.active = 1;
@@ -3707,7 +3739,11 @@ __declspec(naked) BOOL CLocalPlayer::Process()
         if (!m_state.wantsAnotherClass && GetAsyncKeyState(VK_F4) != 0)
         {
             m_state.wantsAnotherClass = 1;
+#if defined(MATCHING)
+            g_pChat->AddInfoMessage("Returning to class selection after next death");
+#else
             g_pChat->AddInfoMessage(g_localClassSelectionMessage);
+#endif
         }
         if (m_state.wasted && m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54)
         {
@@ -3973,7 +4009,11 @@ BOOL CLocalPlayer::Process()
     if (!m_state.wantsAnotherClass && GetAsyncKeyState(VK_F4) != 0)
     {
         m_state.wantsAnotherClass = 1;
+#if defined(MATCHING)
+        g_pChat->AddInfoMessage("Returning to class selection after next death");
+#else
         g_pChat->AddInfoMessage(g_localClassSelectionMessage);
+#endif
     }
     if (m_state.wasted && m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54)
     {

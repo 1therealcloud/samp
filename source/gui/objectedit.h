@@ -101,12 +101,18 @@ extern const char g_objectEditGlyphXScale[4];
 extern const char g_objectEditGlyphYPosition[4];
 // 0x00117880
 extern const char g_objectEditGlyphYRotation[4];
+#if defined(MATCHING)
+#define g_objectEditGlyphYRotation "4"
+#endif
 // 0x00118308
 extern const char g_objectEditGlyphYScale[4];
 // 0x001183e0
 extern const char g_objectEditGlyphZPosition[4];
 // 0x00117950
 extern const char g_objectEditGlyphZRotation[4];
+#if defined(MATCHING)
+#define g_objectEditGlyphZRotation "5"
+#endif
 // 0x001184c0
 extern const char g_objectEditGlyphZScale[4];
 // 0x001182d8

@@ -472,12 +472,24 @@ STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
 // 0x00117950
 extern const int g_localWastedRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localWastedRpc (*(const int*)"5")
+#endif
 // 0x00117968
 extern const int g_localVehicleDamageRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localVehicleDamageRpc (*(const int*)"j")
+#endif
 // 0x00117854
 extern const Scripting::OpcodeInfo g_localPedCameraCommand;
 // 0x001178b0
 extern const int g_localCameraTargetRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localCameraTargetRpc (*(const int*)"\xa8")
+#endif
 // 0x0013c0b0
 extern DWORD g_localAimSendRate;
 // 0x00117980
@@ -486,25 +498,61 @@ extern const char g_localClassSelectionMessage[];
 extern const float g_localQuaternionSyncThreshold;
 // 0x0011787c
 extern const int g_localSpawnRequestRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localSpawnRequestRpc (*(const int*)"\x81")
+#endif
 // 0x00117880
 extern const int g_localSpawnRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localSpawnRpc (*(const int*)"4")
+#endif
 // Skips one SetInitialState call when nonzero.
 // 0x0013c0a0
 extern DWORD g_localSkipInitialState;
 // 0x00117954
 extern const int g_localRequestClassRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localRequestClassRpc (*(const int*)"\x80")
+#endif
 // 0x00117958
 extern const int g_localInteriorChangeRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localInteriorChangeRpc (*(const int*)"v")
+#endif
 // 0x0011795c
 extern const int g_localChatRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localChatRpc (*(const int*)"e")
+#endif
 // 0x00117960
 extern const int g_localEnterVehicleRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localEnterVehicleRpc (*(const int*)"\x1a")
+#endif
 // 0x00117964
 extern const int g_localExitVehicleRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localExitVehicleRpc (*(const int*)"\x9a")
+#endif
 // 0x0011796c
 extern const int g_localPlayerDamageRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localPlayerDamageRpc (*(const int*)"s")
+#endif
 // 0x00117974
 extern const int g_localActorDamageRpc;
+#if defined(MATCHING)
+// pooled literal, shared with equal strings like the original
+#define g_localActorDamageRpc (*(const int*)"\xb1")
+#endif
 // 0x00117840
 extern const Scripting::OpcodeInfo g_localTrainCameraCommand;
 // 0x0013c0a4

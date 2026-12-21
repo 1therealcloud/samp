@@ -19,8 +19,10 @@
 #if defined(MATCHING)
 #include <math.h>
 #endif
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphYRotation[];
 extern const char g_objectEditGlyphZRotation[];
+#endif
 extern const char g_objectEditGlyphDefault[];
 extern const char g_objectEditGlyphYPosition[];
 extern const char g_objectEditGlyphYScale[];
