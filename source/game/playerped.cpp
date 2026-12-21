@@ -104,8 +104,7 @@ const float g_pedDrunkShakeScale = 0.02f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_pedDrunkShakeScale@@3MB=__real@3ca3d70a")
-static const float g_pedDrunkShakeScale_value = 0.02f;
-#define g_pedDrunkShakeScale g_pedDrunkShakeScale_value
+#define g_pedDrunkShakeScale (0.02f)
 #endif
 #if !defined(MATCHING)
 extern const double g_pedParachuteOne;
@@ -118,8 +117,7 @@ const double g_pedParachuteZero = 0.0;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_pedParachuteZero@@3NB=__real@0000000000000000")
-static const double g_pedParachuteZero_value = 0.0;
-#define g_pedParachuteZero g_pedParachuteZero_value
+#define g_pedParachuteZero (0.0)
 #endif
 extern const char g_pedBoneIdFormat[];
 // 0x0011e324

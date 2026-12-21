@@ -39,8 +39,14 @@ const float g_playerTagArmourOffset = 8.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_playerTagArmourOffset@@3MB=__real@41000000")
-static const float g_playerTagArmourOffset_value = 8.0f;
-#define g_playerTagArmourOffset g_playerTagArmourOffset_value
+#define g_playerTagArmourOffset (8.0f)
+#endif
+#if defined(MATCHING)
+// asm takes these by address
+#pragma comment(linker, "/alternatename:?g_playerTagArmourOffsetAsm@@3MB=__real@41000000")
+extern const float g_playerTagArmourOffsetAsm;
+#else
+#define g_playerTagArmourOffsetAsm g_playerTagArmourOffset
 #endif
 extern const char g_playerTagStatusFront[];
 // 0x00118388
@@ -579,40 +585,40 @@ __declspec(naked) void CPlayerTags::DrawHealthBar(const CVector* position, float
         test ah, 0x41
         jne L6ce87
         fld dword ptr [g_playerTagVertices+4]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+4]
         fld dword ptr [g_playerTagVertices+84]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+4]
         fld dword ptr [g_playerTagVertices+84]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+84]
         fld dword ptr [g_playerTagVertices+24]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+24]
         fld dword ptr [g_playerTagVertices+104]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+24]
         fld dword ptr [g_playerTagVertices+104]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+104]
         fld dword ptr [g_playerTagVertices+44]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+44]
         fld dword ptr [g_playerTagVertices+124]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+44]
         fld dword ptr [g_playerTagVertices+124]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+124]
         fld dword ptr [g_playerTagVertices+64]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+64]
         fld dword ptr [g_playerTagVertices+144]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+64]
         fld dword ptr [g_playerTagVertices+144]
-        fadd dword ptr [g_playerTagArmourOffset]
+        fadd dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+144]
     L6ce87:
         mov eax, dword ptr [esi]
@@ -651,7 +657,7 @@ __declspec(naked) void CPlayerTags::DrawHealthBar(const CVector* position, float
         jne L6d089
         fld dword ptr [g_playerTagVertices+4]
         mov eax, 0xffc8c8c8
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         mov dword ptr [g_playerTagVertices+156], eax
         mov dword ptr [g_playerTagVertices+136], eax
         mov dword ptr [g_playerTagVertices+116], eax
@@ -659,41 +665,41 @@ __declspec(naked) void CPlayerTags::DrawHealthBar(const CVector* position, float
         mov dword ptr [g_playerTagVertices+96], eax
         fld dword ptr [g_playerTagVertices+4]
         mov eax, 0xff282828
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         mov dword ptr [g_playerTagVertices+76], eax
         mov dword ptr [g_playerTagVertices+56], eax
         mov dword ptr [g_playerTagVertices+36], eax
         fstp dword ptr [g_playerTagVertices+4]
         mov dword ptr [g_playerTagVertices+16], eax
         fld dword ptr [g_playerTagVertices+84]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+84]
         fld dword ptr [g_playerTagVertices+24]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+24]
         fld dword ptr [g_playerTagVertices+24]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+24]
         fld dword ptr [g_playerTagVertices+104]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+104]
         fld dword ptr [g_playerTagVertices+44]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+44]
         fld dword ptr [g_playerTagVertices+44]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+44]
         fld dword ptr [g_playerTagVertices+124]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+124]
         fld dword ptr [g_playerTagVertices+64]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+64]
         fld dword ptr [g_playerTagVertices+64]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+64]
         fld dword ptr [g_playerTagVertices+144]
-        fsub dword ptr [g_playerTagArmourOffset]
+        fsub dword ptr [g_playerTagArmourOffsetAsm]
         fstp dword ptr [g_playerTagVertices+144]
         fld dword ptr [esp + 0x84]
         fcomp dword ptr [real_42c80000]

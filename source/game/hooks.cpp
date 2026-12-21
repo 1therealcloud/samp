@@ -721,8 +721,7 @@ const float g_hookHudAspectThreshold = 1.6f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_hookHudAspectThreshold@@3MB=__real@3fcccccd")
-static const float g_hookHudAspectThreshold_value = 1.6f;
-#define g_hookHudAspectThreshold g_hookHudAspectThreshold_value
+#define g_hookHudAspectThreshold (1.6f)
 #endif
 extern const float g_hookCollisionBoundHigh;
 // 0x0011ebe4
@@ -744,8 +743,7 @@ const float g_gameStreamingDistanceSquared = 40000.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_gameStreamingDistanceSquared@@3MB=__real@471c4000")
-static const float g_gameStreamingDistanceSquared_value = 40000.0f;
-#define g_gameStreamingDistanceSquared g_gameStreamingDistanceSquared_value
+#define g_gameStreamingDistanceSquared (40000.0f)
 #endif
 // 0x00151a70
 const BYTE g_hookPedRestoreA[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};

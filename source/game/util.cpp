@@ -47,8 +47,7 @@ const float g_quaternionMatrixTwo = 2.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_quaternionMatrixTwo@@3MB=__real@40000000")
-static const float g_quaternionMatrixTwo_value = 2.0f;
-#define g_quaternionMatrixTwo g_quaternionMatrixTwo_value
+#define g_quaternionMatrixTwo (2.0f)
 #endif
 #if !defined(MATCHING)
 // 0x0011d7c8
@@ -56,8 +55,7 @@ const float g_quaternionEulerNegativeTwo = -2.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_quaternionEulerNegativeTwo@@3MB=__real@c0000000")
-static const float g_quaternionEulerNegativeTwo_value = -2.0f;
-#define g_quaternionEulerNegativeTwo g_quaternionEulerNegativeTwo_value
+#define g_quaternionEulerNegativeTwo (-2.0f)
 #endif
 extern const double g_aimVectorHalfPi;
 #if !defined(MATCHING)
@@ -100,14 +98,12 @@ const float g_headingInverseHalfTurn = 0.0055555556900799274f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_headingInverseHalfTurn@@3MB=__real@3bb60b61")
-static const float g_headingInverseHalfTurn_value = 0.0055555556900799274f;
-#define g_headingInverseHalfTurn g_headingInverseHalfTurn_value
+#define g_headingInverseHalfTurn (0.0055555556900799274f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_headingInverseHalfTurn@@3MB=__real@3bb60b61")
-static const float g_headingInverseHalfTurn_value = 0.0055555556900799274f;
-#define g_headingInverseHalfTurn g_headingInverseHalfTurn_value
+#define g_headingInverseHalfTurn (0.0055555556900799274f)
 #endif
 #if !defined(MATCHING)
 #if !defined(MATCHING)
@@ -116,14 +112,12 @@ const float g_headingPi = 3.1415927410125732f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_headingPi@@3MB=__real@40490fdb")
-static const float g_headingPi_value = 3.1415927410125732f;
-#define g_headingPi g_headingPi_value
+#define g_headingPi (3.1415927410125732f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_headingPi@@3MB=__real@40490fdb")
-static const float g_headingPi_value = 3.1415927410125732f;
-#define g_headingPi g_headingPi_value
+#define g_headingPi (3.1415927410125732f)
 #endif
 
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
@@ -154,14 +148,12 @@ extern const float g_objectRotationFactor = 10.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectRotationFactor@@3MB=__real@41200000")
-static const float g_objectRotationFactor_value = 10.0f;
-#define g_objectRotationFactor g_objectRotationFactor_value
+#define g_objectRotationFactor (10.0f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectRotationFactor@@3MB=__real@41200000")
-static const float g_objectRotationFactor_value = 10.0f;
-#define g_objectRotationFactor g_objectRotationFactor_value
+#define g_objectRotationFactor (10.0f)
 #endif
 #if !defined(MATCHING)
 #if !defined(MATCHING)
@@ -170,14 +162,12 @@ extern const float g_angleUpperBound = 180.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_angleUpperBound@@3MB=__real@43340000")
-static const float g_angleUpperBound_value = 180.0f;
-#define g_angleUpperBound g_angleUpperBound_value
+#define g_angleUpperBound (180.0f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_angleUpperBound@@3MB=__real@43340000")
-static const float g_angleUpperBound_value = 180.0f;
-#define g_angleUpperBound g_angleUpperBound_value
+#define g_angleUpperBound (180.0f)
 #endif
 #if !defined(MATCHING)
 // 0x0011f574
@@ -195,14 +185,12 @@ extern const float g_anglePeriod = 360.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_anglePeriod@@3MB=__real@43b40000")
-static const float g_anglePeriod_value = 360.0f;
-#define g_anglePeriod g_anglePeriod_value
+#define g_anglePeriod (360.0f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_anglePeriod@@3MB=__real@43b40000")
-static const float g_anglePeriod_value = 360.0f;
-#define g_anglePeriod g_anglePeriod_value
+#define g_anglePeriod (360.0f)
 #endif
 #if !defined(MATCHING)
 #if !defined(MATCHING)
@@ -211,14 +199,12 @@ extern const float g_objectScaleLowerBound = 0.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
-static const float g_objectScaleLowerBound_value = 0.0f;
-#define g_objectScaleLowerBound g_objectScaleLowerBound_value
+#define g_objectScaleLowerBound (0.0f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
-static const float g_objectScaleLowerBound_value = 0.0f;
-#define g_objectScaleLowerBound g_objectScaleLowerBound_value
+#define g_objectScaleLowerBound (0.0f)
 #endif
 // 0x001553d8
 const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
@@ -270,14 +256,12 @@ extern const float g_objectMutationStep = 0.1f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectMutationStep@@3MB=__real@3dcccccd")
-static const float g_objectMutationStep_value = 0.1f;
-#define g_objectMutationStep g_objectMutationStep_value
+#define g_objectMutationStep (0.1f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectMutationStep@@3MB=__real@3dcccccd")
-static const float g_objectMutationStep_value = 0.1f;
-#define g_objectMutationStep g_objectMutationStep_value
+#define g_objectMutationStep (0.1f)
 #endif
 #if !defined(MATCHING)
 #if !defined(MATCHING)
@@ -286,14 +270,37 @@ extern const float g_objectTurnVelocityScale = 0.01f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectTurnVelocityScale@@3MB=__real@3c23d70a")
-static const float g_objectTurnVelocityScale_value = 0.01f;
-#define g_objectTurnVelocityScale g_objectTurnVelocityScale_value
+#define g_objectTurnVelocityScale (0.01f)
 #endif
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectTurnVelocityScale@@3MB=__real@3c23d70a")
-static const float g_objectTurnVelocityScale_value = 0.01f;
-#define g_objectTurnVelocityScale g_objectTurnVelocityScale_value
+#define g_objectTurnVelocityScale (0.01f)
+#endif
+#if defined(MATCHING)
+// asm takes these by address
+#pragma comment(linker, "/alternatename:?g_quaternionMatrixTwoAsm@@3MB=__real@40000000")
+extern const float g_quaternionMatrixTwoAsm;
+#pragma comment(linker, "/alternatename:?g_angleUpperBoundAsm@@3MB=__real@43340000")
+extern const float g_angleUpperBoundAsm;
+#pragma comment(linker, "/alternatename:?g_angleUpperBoundAsm@@3MB=__real@43340000")
+extern const float g_angleUpperBoundAsm;
+#pragma comment(linker, "/alternatename:?g_anglePeriodAsm@@3MB=__real@43b40000")
+extern const float g_anglePeriodAsm;
+#pragma comment(linker, "/alternatename:?g_anglePeriodAsm@@3MB=__real@43b40000")
+extern const float g_anglePeriodAsm;
+#pragma comment(linker, "/alternatename:?g_objectScaleLowerBoundAsm@@3MB=__real@00000000")
+extern const float g_objectScaleLowerBoundAsm;
+#pragma comment(linker, "/alternatename:?g_objectScaleLowerBoundAsm@@3MB=__real@00000000")
+extern const float g_objectScaleLowerBoundAsm;
+#else
+#define g_quaternionMatrixTwoAsm g_quaternionMatrixTwo
+#define g_angleUpperBoundAsm g_angleUpperBound
+#define g_angleUpperBoundAsm g_angleUpperBound
+#define g_anglePeriodAsm g_anglePeriod
+#define g_anglePeriodAsm g_anglePeriod
+#define g_objectScaleLowerBoundAsm g_objectScaleLowerBound
+#define g_objectScaleLowerBoundAsm g_objectScaleLowerBound
 #endif
 
 
@@ -1444,17 +1451,17 @@ __declspec(naked) float __cdecl GameNormalizeAngle(float angle)
     // Explicit x87 preserves the native extended ST0 result and unordered comparisons.
     __asm {
         fld dword ptr [esp+4]
-        fcom g_angleUpperBound
+        fcom g_angleUpperBoundAsm
         fnstsw ax
         test ah,41h
         jnz lower
-        fsub g_anglePeriod
+        fsub g_anglePeriodAsm
     lower:
         fcom g_angleLowerBound
         fnstsw ax
         test ah,5
         jp done
-        fadd g_anglePeriod
+        fadd g_anglePeriodAsm
     done:
         ret
     }
@@ -2087,7 +2094,7 @@ __declspec(naked) void GameQuaternionToMatrixBody(const GameQuaternion* quaterni
         fmul float ptr [esp + 0x34]
         // scale = float(2 / (((x*x+y*y)+z*z)+w*w)).
         faddp st(1),st(0)
-        fdivr float ptr g_quaternionMatrixTwo
+        fdivr float ptr g_quaternionMatrixTwoAsm
         fstp float ptr [esp + 0x34]
         fstp st(0)
         fstp st(0)
@@ -3073,7 +3080,7 @@ __declspec(naked) float __cdecl GameGetModelCollisionRadius(int model)
         test eax,eax
         jnz branch_100b5ee2
     branch_100b5ed7:
-        fld float ptr g_objectScaleLowerBound
+        fld float ptr g_objectScaleLowerBoundAsm
         pop esi
         add esp,0x8
         ret
@@ -3516,20 +3523,20 @@ __declspec(naked) void GameGetBackendPositionAndHeading(void* entity, CVector* p
         fld dword ptr [eax + 0x14]
         fpatan
         fmul g_entityRadiansToDegrees
-        fcom g_objectScaleLowerBound
+        fcom g_objectScaleLowerBoundAsm
         fnstsw ax
         test ah, 5
         jp placement_b62b3
-        fadd g_anglePeriod
+        fadd g_anglePeriodAsm
         mov eax, dword ptr [esp + 0xc]
         fstp dword ptr [eax]
         ret
     placement_b62b3:
-        fcom g_anglePeriod
+        fcom g_anglePeriodAsm
         fnstsw ax
         test ah, 1
         jne placement_b62c6
-        fsub g_anglePeriod
+        fsub g_anglePeriodAsm
     placement_b62c6:
         mov eax, dword ptr [esp + 0xc]
         fstp dword ptr [eax]
@@ -3874,7 +3881,7 @@ __declspec(naked) void __stdcall GameBuildAimUpVector(const CVector* direction, 
         fxch st(1)
         fcos
         fld dword ptr [ecx+4]
-        fmul dword ptr [g_objectScaleLowerBound]
+        fmul dword ptr [g_objectScaleLowerBoundAsm]
         fld st(1)
         fmul dword ptr [ecx+8]
         fsubp st(1),st(0)
@@ -3882,7 +3889,7 @@ __declspec(naked) void __stdcall GameBuildAimUpVector(const CVector* direction, 
         fld st(1)
         fmul dword ptr [ecx+8]
         fld dword ptr [ecx]
-        fmul dword ptr [g_objectScaleLowerBound]
+        fmul dword ptr [g_objectScaleLowerBoundAsm]
         fsubp st(1),st(0)
         fstp dword ptr [eax+4]
         fmul dword ptr [ecx]

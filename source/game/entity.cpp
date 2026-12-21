@@ -30,8 +30,7 @@ extern const float g_entityRadiansToDegrees = 57.2957763671875f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_entityRadiansToDegrees@@3MB=__real@42652ee0")
-static const float g_entityRadiansToDegrees_value = 57.2957763671875f;
-#define g_entityRadiansToDegrees g_entityRadiansToDegrees_value
+#define g_entityRadiansToDegrees (57.2957763671875f)
 #endif
 extern const float g_entityEulerSign;
 
@@ -41,8 +40,17 @@ const float g_entityUnavailableDistance = 100000.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_entityUnavailableDistance@@3MB=__real@47c35000")
-static const float g_entityUnavailableDistance_value = 100000.0f;
-#define g_entityUnavailableDistance g_entityUnavailableDistance_value
+#define g_entityUnavailableDistance (100000.0f)
+#endif
+#if defined(MATCHING)
+// asm takes these by address
+#pragma comment(linker, "/alternatename:?g_entityRadiansToDegreesAsm@@3MB=__real@42652ee0")
+extern const float g_entityRadiansToDegreesAsm;
+#pragma comment(linker, "/alternatename:?g_entityUnavailableDistanceAsm@@3MB=__real@47c35000")
+extern const float g_entityUnavailableDistanceAsm;
+#else
+#define g_entityRadiansToDegreesAsm g_entityRadiansToDegrees
+#define g_entityUnavailableDistanceAsm g_entityUnavailableDistance
 #endif
 // 0x0018de4c
 GameEntityCollisionShape g_entityCollisionShapeB = {0};
@@ -434,7 +442,7 @@ __declspec(naked) float CEntity::GetDistanceToLocalPlayer()
         mov edi,eax
         test edi,edi
         jnz branch_1009ef2a
-        fld float ptr g_entityUnavailableDistance
+        fld float ptr g_entityUnavailableDistanceAsm
         pop edi
         pop esi
         add esp,0x80
@@ -532,7 +540,7 @@ __declspec(naked) float CEntity::GetDistanceToLocalPlayerNoHeight()
         mov edi,eax
         test edi,edi
         jnz branch_1009f05a
-        fld float ptr g_entityUnavailableDistance
+        fld float ptr g_entityUnavailableDistanceAsm
         pop edi
         pop esi
         add esp,0x80
@@ -959,17 +967,17 @@ void CEntity::GetEulerInverted(float* x, float* y, float* z)
         __asm {
             mov eax,x
             fld dword ptr [eax]
-            fmul g_entityRadiansToDegrees
+            fmul g_entityRadiansToDegreesAsm
             fmul g_entityEulerSign
             fstp dword ptr [eax]
             mov eax,y
             fld dword ptr [eax]
-            fmul g_entityRadiansToDegrees
+            fmul g_entityRadiansToDegreesAsm
             fmul g_entityEulerSign
             fstp dword ptr [eax]
             mov eax,z
             fld dword ptr [eax]
-            fmul g_entityRadiansToDegrees
+            fmul g_entityRadiansToDegreesAsm
             fmul g_entityEulerSign
             fstp dword ptr [eax]
         }
