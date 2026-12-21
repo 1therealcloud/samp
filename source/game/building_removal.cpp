@@ -301,7 +301,8 @@ __declspec(naked) void GameQuaternionDoubleToEuler(double x, double y, double z,
 #if defined(MATCHING)
 #ifndef STUB_real_bff0000000000000
 #define STUB_real_bff0000000000000
-static const unsigned __int64 real_bff0000000000000 = 0xbff0000000000000;
+#pragma comment(linker, "/alternatename:_real_bff0000000000000=__real@bff0000000000000")
+extern "C" const double real_bff0000000000000;
 #endif
 extern "C" const float real_42652ee0;
 #pragma comment(linker, "/alternatename:_real_42652ee0=__real@42652ee0")
