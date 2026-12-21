@@ -34,10 +34,6 @@ GamePedModelRecord g_gamePedModels[319] = {0};
 GameModelRecord32 g_gameModelRecords[20000] = {0};
 // 0x002a8e70
 BYTE g_gameModelFlags[1024] = {0};
-#if defined(MATCHING)
-// 0x002a9270
-BYTE g_unused2A9270[8] = {0};
-#endif
 // 0x002a9278
 DWORD g_gameVehicleControlPatched = 0;
 // 0x002a927c
