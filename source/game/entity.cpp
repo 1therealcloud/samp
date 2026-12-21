@@ -20,10 +20,6 @@ extern const float g_entityEulerSign;
 // 0x0011e644
 const float g_entityUnavailableDistance = 100000.0f;
 GameEntityCollisionShape g_entityCollisionShapeA;
-// 0x00155404
-GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBackend)0x419f00; // GTA SA virtual address.
-// 0x00155408
-void** g_entityCollisionContextSlot = (void**)0x9655cc; // GTA SA virtual address.
 // 0x0018de4c
 GameEntityCollisionShape g_entityCollisionShapeB;
 #if defined(MATCHING)

@@ -28,6 +28,11 @@ extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
 extern DWORD g_vehicleDetachingTrailer;
 
+// 0x00155404
+GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBackend)0x419f00; // GTA SA virtual address.
+// 0x00155408
+void** g_entityCollisionContextSlot = (void**)0x9655cc; // GTA SA virtual address.
+
 const float g_vehicleTrainSpeedMinimum = -100.0f;
 
 // 0x000b6bd0
