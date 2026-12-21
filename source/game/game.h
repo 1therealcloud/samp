@@ -362,15 +362,30 @@ extern BYTE g_gameMouseCallUS[5];
 
 // Physical native bank ends at the following enable flag. The enabled lookup
 // does not check indices; adjacency outside this bank is not proven equivalent.
+#if defined(MATCHING)
+// both banks share one 4-aligned object so the model bank lands at 0x1c0444
+struct GameModelBankStorage
+{
+    DWORD prefix[32767];
+    void* info[32768];
+};
+// 0x001a0448
+extern GameModelBankStorage g_gameModelBankStorage;
+#define g_gameCustomModelPrefix g_gameModelBankStorage.prefix
+#define g_gameCustomModelInfo g_gameModelBankStorage.info
+#else
 // 0x001c0444
 extern void* g_gameCustomModelInfo[32768];
+#endif
 // 0x001e0444
 extern DWORD g_gameUseCustomModelInfo;
 // 0x00152ae0
 extern void** g_gameModelInfoTable;
 // Opaque native storage cleared immediately before the established model bank.
+#if !defined(MATCHING)
 // 0x001a0448
 extern DWORD g_gameCustomModelPrefix[32767];
+#endif
 #pragma pack(push, 1)
 struct GameModelReferencePatch
 {

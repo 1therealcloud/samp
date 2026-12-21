@@ -11,10 +11,15 @@
 
 // 0x00152ae0
 void** g_gameModelInfoTable = g_gameCustomModelInfo;
+#if defined(MATCHING)
+// 0x001a0448
+GameModelBankStorage g_gameModelBankStorage = {0};
+#else
 // 0x001a0448
 DWORD g_gameCustomModelPrefix[32767] = {0};
 // 0x001c0444
 void* g_gameCustomModelInfo[32768] = {0};
+#endif
 // 0x001e0444
 DWORD g_gameUseCustomModelInfo = 0;
 // 0x001e0448
