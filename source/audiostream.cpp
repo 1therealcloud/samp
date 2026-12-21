@@ -27,18 +27,36 @@ BYTE g_audioStreamRadioActive;
 char g_audioStreamTitle[257];
 // 0x0016c3b0
 char g_audioStreamStation[257];
-// 0x0011bbf0
-const char g_audioStreamInfoFormat[8] = "%s - %s";
-// 0x001407ba
-BYTE g_audioStreamStopRequested;
-// 0x0011bc08
-const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
-// 0x0011bc00
-const char g_audioStreamArtistMarker[8] = "artist=";
-// 0x0011bbf8
-const char g_audioStreamTitleMarker[7] = "title=";
 // 0x001185d8
 const char g_audioStreamStringFormat[3] = "%s";
+// 0x0011bbec
+const float g_audioStreamVolumeScale = 7000.0f;
+// 0x0011bbf0
+const char g_audioStreamInfoFormat[8] = "%s - %s";
+// 0x0011bbf8
+const char g_audioStreamTitleMarker[7] = "title=";
+// 0x0011bc00
+const char g_audioStreamArtistMarker[8] = "artist=";
+// 0x0011bc08
+const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
+// 0x0011bc18
+const float g_audioStreamSpatialVolumeScale = 8000.0f;
+// 0x0011bc1c
+const char g_audioStreamStationUrlMarker[9] = "icy-url:";
+// 0x0011bc28
+const char g_audioStreamStationMarker[10] = "icy-name:";
+// 0x0011bc34
+const char g_audioStreamMessageFormat[17] = "Audio stream: %s";
+// 0x0011bc48
+const char g_audioStreamMessageOffKey[12] = "audiomsgoff";
+// 0x0011bc54
+const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
+// 0x0011bc74
+const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
+// 0x0011bc98
+const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
+// 0x001407ba
+BYTE g_audioStreamStopRequested;
 // 0x0016c6c8
 char g_audioStreamStationUrl[257];
 
@@ -48,24 +66,6 @@ CVector g_audioStreamPosition;
 BYTE g_audioStreamSpatial;
 // 0x001407bc
 float g_audioStreamRadius = 50.0f;
-// 0x0011bbec
-const float g_audioStreamVolumeScale = 7000.0f;
-// 0x0011bc18
-const float g_audioStreamSpatialVolumeScale = 8000.0f;
-// 0x0011bc28
-const char g_audioStreamStationMarker[10] = "icy-name:";
-// 0x0011bc1c
-const char g_audioStreamStationUrlMarker[9] = "icy-url:";
-// 0x0011bc48
-const char g_audioStreamMessageOffKey[12] = "audiomsgoff";
-// 0x0011bc34
-const char g_audioStreamMessageFormat[17] = "Audio stream: %s";
-// 0x0011bc98
-const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
-// 0x0011bc74
-const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
-// 0x0011bc54
-const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 
 // 0x0016c4b8
 char g_audioStreamUrl[257];

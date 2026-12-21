@@ -22,14 +22,26 @@
 
 extern "C" void __cdecl _CIasin();
 
-// 0x001181a8
-const float g_quaternionMatrixTwo = 2.0f;
 // 0x00117b9c
 const float g_quaternionMatrixOne = 1.0f;
-// 0x0011f588
-const float g_quaternionOppositeThreshold = 0.0001f;
+// 0x001181a8
+const float g_quaternionMatrixTwo = 2.0f;
 // 0x0011d7c8
 const float g_quaternionEulerNegativeTwo = -2.0f;
+// 0x0011e3a0
+const double g_aimVectorHalfPi = 1.5707963705062866;
+// 0x0011f3cc
+const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
+// 0x0011f3f0
+const char g_rwMaterialNameText[] = "Material Index: %d TextureName: %s";
+// 0x0011f414
+const char g_rwMaterialCountText[] = "NumMaterials = %d";
+// 0x0011f588
+const float g_quaternionOppositeThreshold = 0.0001f;
+// 0x0011f58c
+const float g_headingInverseHalfTurn = 0.0055555556900799274f;
+// 0x0011f590
+const float g_headingPi = 3.1415927410125732f;
 
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 #define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
@@ -51,8 +63,6 @@ STATIC_ASSERT(sizeof(CVector) == sizeof(D3DXVECTOR3));
 STATIC_ASSERT(offsetof(CVector, x) == offsetof(D3DXVECTOR3, x));
 STATIC_ASSERT(offsetof(CVector, y) == offsetof(D3DXVECTOR3, y));
 STATIC_ASSERT(offsetof(CVector, z) == offsetof(D3DXVECTOR3, z));
-// 0x0011e3a0
-const double g_aimVectorHalfPi = 1.5707963705062866;
 
 // 0x001181c4
 extern const float g_objectRotationFactor = 10.0f;
@@ -71,20 +81,10 @@ const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.
 GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
 // 0x001553fc
 GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
-// 0x0011f58c
-const float g_headingInverseHalfTurn = 0.0055555556900799274f;
-// 0x0011f590
-const float g_headingPi = 3.1415927410125732f;
 // 0x002a9a40
 int g_rwImageHeight;
 // 0x00155400
 void** g_rwSceneCameraSlot = (void**)0xc1703c;
-// 0x0011f414
-const char g_rwMaterialCountText[] = "NumMaterials = %d";
-// 0x0011f3f0
-const char g_rwMaterialNameText[] = "Material Index: %d TextureName: %s";
-// 0x0011f3cc
-const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
 // 0x0018f6c0
 DWORD g_playerColors[1000];
 // 0x0015535c
