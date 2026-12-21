@@ -27,6 +27,9 @@ extern const double g_pedParachuteZero;
 #pragma comment(linker, "/alternatename:?g_renderMapClickRpc@@3HB=??_C@_01NOFIACDB@w?$AA@")
 #endif
 #endif
+#if defined(MATCHING)
+#define g_debugAllBuildingsFilename "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt"
+#endif
 // 0x00188df8
 BuildingRemovalRecord g_buildingRemovalRecords[1000] = {0};
 // 0x0018dc18
@@ -310,6 +313,10 @@ extern "C" const float real_42652ee0;
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 {
+#if defined(MATCHING)
+    static const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
+    static const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
+#endif
     // clang-format off
     __asm {
         push ebp
