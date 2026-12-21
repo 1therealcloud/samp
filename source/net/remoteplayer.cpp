@@ -28,8 +28,7 @@ extern const float g_playerTagOuterLeft = 20.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_playerTagOuterLeft@@3MB=__real@41a00000")
-static const float g_playerTagOuterLeft_value = 20.0f;
-#define g_playerTagOuterLeft g_playerTagOuterLeft_value
+#define g_playerTagOuterLeft (20.0f)
 #endif
 #if !defined(MATCHING)
 // 0x0011797c
@@ -37,8 +36,7 @@ const float g_remoteIncarTeleportDistance = 8.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_remoteIncarTeleportDistance@@3MB=__real@41000000")
-static const float g_remoteIncarTeleportDistance_value = 8.0f;
-#define g_remoteIncarTeleportDistance g_remoteIncarTeleportDistance_value
+#define g_remoteIncarTeleportDistance (8.0f)
 #endif
 #if !defined(MATCHING)
 // 0x001181dc
@@ -46,8 +44,7 @@ const float g_remoteVehicleAxisTeleportDistance = 6.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_remoteVehicleAxisTeleportDistance@@3MB=__real@40c00000")
-static const float g_remoteVehicleAxisTeleportDistance_value = 6.0f;
-#define g_remoteVehicleAxisTeleportDistance g_remoteVehicleAxisTeleportDistance_value
+#define g_remoteVehicleAxisTeleportDistance (6.0f)
 #endif
 #if !defined(MATCHING)
 // 0x001181e0
@@ -55,8 +52,7 @@ const float g_remoteTrailerCorrection = 0.025f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_remoteTrailerCorrection@@3MB=__real@3ccccccd")
-static const float g_remoteTrailerCorrection_value = 0.025f;
-#define g_remoteTrailerCorrection g_remoteTrailerCorrection_value
+#define g_remoteTrailerCorrection (0.025f)
 #endif
 #if !defined(MATCHING)
 // 0x001181e4
@@ -64,8 +60,7 @@ const float g_remoteAbsentDistance = 10000.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_remoteAbsentDistance@@3MB=__real@461c4000")
-static const float g_remoteAbsentDistance_value = 10000.0f;
-#define g_remoteAbsentDistance g_remoteAbsentDistance_value
+#define g_remoteAbsentDistance (10000.0f)
 #endif
 #if !defined(MATCHING)
 // 0x001181fc
@@ -73,8 +68,7 @@ const float g_remoteBulletOffsetMinimum = -300.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_remoteBulletOffsetMinimum@@3MB=__real@c3960000")
-static const float g_remoteBulletOffsetMinimum_value = -300.0f;
-#define g_remoteBulletOffsetMinimum g_remoteBulletOffsetMinimum_value
+#define g_remoteBulletOffsetMinimum (-300.0f)
 #endif
 #if !defined(MATCHING)
 // 0x00118200
@@ -82,8 +76,7 @@ extern const float g_objectStreamingNearDistance = 300.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_objectStreamingNearDistance@@3MB=__real@43960000")
-static const float g_objectStreamingNearDistance_value = 300.0f;
-#define g_objectStreamingNearDistance g_objectStreamingNearDistance_value
+#define g_objectStreamingNearDistance (300.0f)
 #endif
 #if !defined(MATCHING)
 // 0x00118200
@@ -91,19 +84,34 @@ const float g_remoteBulletOffsetMaximum = 300.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_remoteBulletOffsetMaximum@@3MB=__real@43960000")
-static const float g_remoteBulletOffsetMaximum_value = 300.0f;
-#define g_remoteBulletOffsetMaximum g_remoteBulletOffsetMaximum_value
+#define g_remoteBulletOffsetMaximum (300.0f)
 #endif
+#if !defined(MATCHING)
 // 0x00118204
 const char g_remoteCarryAnimation[] = "crry_prtial";
 // 0x00118210
 const char g_remoteCarryLibrary[] = "CARRY";
 // 0x00118218
 const char g_remoteVendingAnimation[] = "VEND_EAT_P";
+#endif
+#if !defined(MATCHING)
 // 0x00118224
 extern const char g_gameVendingLibrary[8] = {0x56, 0x45, 0x4e, 0x44, 0x49, 0x4e, 0x47, 0x0};
+#endif
 // 0x00118224
+#if !defined(MATCHING)
 const char g_remoteVendingLibrary[] = "VENDING";
+#else
+// one string with the game copy
+#endif
+
+#if defined(MATCHING)
+// asm takes these by address
+#else
+#define g_remoteVehicleAxisTeleportDistanceAsm g_remoteVehicleAxisTeleportDistance
+#define g_remoteTrailerCorrectionAsm g_remoteTrailerCorrection
+#define g_remoteAbsentDistanceAsm g_remoteAbsentDistance
+#endif
 
 // 0x0013c498
 float g_remoteOnfootCorrection = 0.1f;
@@ -688,6 +696,10 @@ void CRemotePlayer::UpdateUnoccupied(const void* data)
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
 {
+#if defined(MATCHING)
+    static const float g_remoteVehicleAxisTeleportDistanceAsm = 6.0f;
+    static const float g_remoteTrailerCorrectionAsm = 0.025f;
+#endif
     // clang-format off
     __asm {
         sub esp, 0x4c
@@ -784,7 +796,7 @@ __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
         push eax
         push ecx
         call FloatOffset
-        fcomp dword ptr [g_remoteVehicleAxisTeleportDistance]
+        fcomp dword ptr [g_remoteVehicleAxisTeleportDistanceAsm]
         add esp, 8
         fnstsw ax
         test ah, 0x41
@@ -794,7 +806,7 @@ __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
         push edx
         push eax
         call FloatOffset
-        fcomp dword ptr [g_remoteVehicleAxisTeleportDistance]
+        fcomp dword ptr [g_remoteVehicleAxisTeleportDistanceAsm]
         add esp, 8
         fnstsw ax
         test ah, 0x41
@@ -846,7 +858,7 @@ __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
         jne L15b51
         fld dword ptr [ebx + 2]
         fsub dword ptr [esp + 0x4c]
-        fmul dword ptr [g_remoteTrailerCorrection]
+        fmul dword ptr [g_remoteTrailerCorrectionAsm]
         fadd dword ptr [esp + 0x10]
         fstp dword ptr [esp + 0x10]
     L15b51:
@@ -862,7 +874,7 @@ __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
         jne L15b84
         fld dword ptr [ebx + 6]
         fsub dword ptr [esp + 0x50]
-        fmul dword ptr [g_remoteTrailerCorrection]
+        fmul dword ptr [g_remoteTrailerCorrectionAsm]
         fadd dword ptr [esp + 0x14]
         fstp dword ptr [esp + 0x14]
     L15b84:
@@ -878,7 +890,7 @@ __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
         jne L15bb7
         fld dword ptr [ebx + 0xa]
         fsub dword ptr [esp + 0x54]
-        fmul dword ptr [g_remoteTrailerCorrection]
+        fmul dword ptr [g_remoteTrailerCorrectionAsm]
         fadd dword ptr [esp + 0x18]
         fstp dword ptr [esp + 0x18]
     L15bb7:
@@ -1030,13 +1042,16 @@ void CRemotePlayer::ResetData()
 // 0x00015d50
 __declspec(naked) float CRemotePlayer::GetDistanceToPlayer(CRemotePlayer* other)
 {
+#if defined(MATCHING)
+    static const float g_remoteAbsentDistanceAsm = 10000.0f;
+#endif
     // clang-format off
     __asm {
         mov ecx,dword ptr [ecx+4]
         sub esp,80h
         test ecx,ecx
         jnz have_ped
-        fld g_remoteAbsentDistance
+        fld g_remoteAbsentDistanceAsm
         add esp,80h
         ret 4
     have_ped:
@@ -1075,13 +1090,16 @@ __declspec(naked) float CRemotePlayer::GetDistanceToPlayer(CRemotePlayer* other)
 // 0x00015dd0
 __declspec(naked) float CRemotePlayer::GetDistanceToLocalPlayer()
 {
+#if defined(MATCHING)
+    static const float g_remoteAbsentDistanceAsm = 10000.0f;
+#endif
     // clang-format off
     __asm {
         mov eax,ecx
         mov ecx,dword ptr [eax+4]
         test ecx,ecx
         jnz select_entity
-        fld g_remoteAbsentDistance
+        fld g_remoteAbsentDistanceAsm
         ret
     select_entity:
         cmp byte ptr [eax+1ah],13h
@@ -1300,6 +1318,12 @@ extern "C" const float real_00000000;
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void CRemotePlayer::Process()
 {
+#if defined(MATCHING)
+    static const char g_remoteCarryAnimation[] = "crry_prtial";
+    static const char g_remoteCarryLibrary[] = "CARRY";
+    static const char g_remoteVendingAnimation[] = "VEND_EAT_P";
+    static const char g_remoteVendingLibrary[] = "VENDING";
+#endif
     // clang-format off
     __asm {
         sub esp, 0x90

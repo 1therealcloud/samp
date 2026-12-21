@@ -65,7 +65,11 @@ BYTE g_gameTimerOverridden = 0;
 
 // 0x001181d8
 const float g_frameScaleMultiplier = 3.0f;
+#if !defined(MATCHING)
 extern const char g_gameVendingLibrary[];
+#else
+#define g_gameVendingLibrary "VENDING"
+#endif
 #if !defined(MATCHING)
 extern const float g_frameScaleNumerator;
 #else
