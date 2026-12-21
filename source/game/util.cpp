@@ -113,7 +113,7 @@ void* g_rwImageScratch = 0;
 // 0x002aae14
 float g_rwQueryAngle = 0;
 // 0x002aae18
-BYTE g_entityCollisionScratch[0x1044] = {0};
+BYTE g_entityCollisionScratch[0x1040] = {0};
 
 #pragma bss_seg(".pstate$h")
 #pragma bss_seg()
