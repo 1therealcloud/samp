@@ -17,6 +17,10 @@ char g_playerQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
 
 // 0x00156b84
 DWORD g_playerPoolProcessCount = 0;
+#if defined(MATCHING)
+// 0x00156b88
+BYTE g_unused156B88[8] = {0};
+#endif
 
 
 // 0x00013630

@@ -16,10 +16,6 @@
 #endif
 // 0x0016be78
 WNDPROC g_clientPreviousWindowProcedure = 0;
-#if defined(MATCHING)
-// 0x0016be7c
-BYTE g_unused16BE7C[8] = {0};
-#endif
 // 0x0016be7c
 DWORD g_renderScreenshotRequested = 0;
 // 0x0016be80
@@ -29,8 +25,8 @@ DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88
 DWORD g_clientScoreboardOutsideClick = 0;
 #if defined(MATCHING)
-// 0x0016be90
-BYTE g_unused16BE90[8] = {0};
+// 0x0016be8c
+BYTE g_unused16BE8C[12] = {0};
 #endif
 
 
