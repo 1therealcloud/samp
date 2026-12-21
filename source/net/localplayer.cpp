@@ -449,6 +449,10 @@ __declspec(noinline) void CLocalPlayer::SetSurfingEntity(CEntity* entity, DWORD 
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void CLocalPlayer::ProcessSurfing()
 {
+#if defined(MATCHING)
+    // the original pools this literal here
+    static const float g_localSurfVehicleMargin = 30.0f;
+#endif
     // clang-format off
     __asm {
         sub esp, 0xc
@@ -504,7 +508,7 @@ __declspec(naked) void CLocalPlayer::ProcessSurfing()
     L36f9:
         mov ecx, edi
         call CEntity::GetDistanceToLocalPlayer
-        fcomp dword ptr [g_objectStreamingVehicleMargin]
+        fcomp dword ptr [g_localSurfVehicleMargin]
         fnstsw ax
         test ah, 5
         jp L3750
