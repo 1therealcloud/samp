@@ -67,7 +67,11 @@ extern const double g_aimVectorHalfPi;
 
 // Native axis table is indexed without a bounds check.
 // 0x001553d8
+#if !defined(MATCHING)
 extern const CVector g_rwRotationAxes[3];
+#else
+extern CVector g_rwRotationAxes[3];
+#endif
 // 0x002aae14
 extern float g_rwQueryAngle;
 // Quaternion layout here belongs to the GTA/RenderWare backend; it is opaque.

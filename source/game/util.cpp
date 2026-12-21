@@ -200,14 +200,16 @@ extern const float g_objectScaleLowerBound = 0.0f;
 #pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
 #define g_objectScaleLowerBound (0.0f)
 #endif
+#if !defined(MATCHING)
 // 0x001553d8
 const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+#endif
 
 // 0x001553d4
 GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
 #if defined(MATCHING)
 // 0x001553d8
-BYTE g_unused1553D8[36] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3f};
+CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
 #endif
 // 0x001553fc
 GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
