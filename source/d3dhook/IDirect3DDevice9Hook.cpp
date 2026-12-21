@@ -1012,8 +1012,7 @@ void ClientDrawLabels()
     int highest = players->GetLargestId();
     for (int i = 0; i <= highest; i++)
     {
-        int t11 = (WORD)i;
-        WORD id = t11;
+        WORD id = (WORD)i;
         if (players->IsConnected(id) != 1)
             continue;
         CPlayerInfo* info = players->players[id];
