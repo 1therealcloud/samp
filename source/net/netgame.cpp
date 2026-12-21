@@ -35,6 +35,7 @@
 #include <RakClientInterface.h>
 #include <RakNetworkFactory.h>
 #include <DatagramEncryption.h>
+#include <ttmathuint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -76,10 +77,6 @@ BYTE g_unused156B34[4] = {0};
 #endif
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
-#if defined(MATCHING)
-// 0x00156b3c
-BYTE g_unused156B3C[8] = {0};
-#endif
 #if defined(DL_BUILD)
 #else  // DL_BUILD
 // 0x000E596C (0.3.7-r5 samp.dll)
@@ -110,11 +107,6 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     rakClient = RakNetworkFactory::GetRakClientInterface();
     InitializePools();
     pools->players->SetLocalPlayerName(nickname);
-#if defined(MATCHING)
-    // the original also emits std::locale::id's constructor here, its user is unknown
-    if (0)
-        std::locale::id localeId(0);
-#endif
     // Sets the key of the datagram encoding (RakNet DatagramEncryption.cpp, 0x0001f1d0).
     SetDatagramPort((unsigned short)port);
 
