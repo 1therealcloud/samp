@@ -29,16 +29,46 @@
 #include <sys/stat.h>
 
 #include <static_assert.h>
+#if !defined(MATCHING)
 // 0x00117d30
 const char g_customDownloadWriteMode[] = "wb";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_customDownloadWriteMode@@3QBDB=??_C@_02GMLFBBN@wb?$AA@")
+#define g_customDownloadWriteMode "wb"
+#endif
+#if !defined(MATCHING)
 // 0x00118e1c
 const char g_customDownloadReadMode[] = "rb";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_customDownloadReadMode@@3QBDB=??_C@_02JDPG@rb?$AA@")
+#define g_customDownloadReadMode "rb"
+#endif
+#if !defined(MATCHING)
 // 0x0011ed68
 const char g_customCollisionAllocationFailed[] = "[Error] model loader failed to allocated a new col.";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_customCollisionAllocationFailed@@3QBDB=??_C@_0DE@GEKLAHPO@?$FLError?$FN?5model?5loader?5failed?5to?5a@")
+#define g_customCollisionAllocationFailed "[Error] model loader failed to allocated a new col."
+#endif
+#if !defined(MATCHING)
 // 0x0011ed9c
 const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load col.";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_customCollisionLoadFailed@@3QBDB=??_C@_0CJ@MFNDGHHO@?$FLError?$FN?5model?5loader?5failed?5to?5l@")
+#define g_customCollisionLoadFailed "[Error] model loader failed to load col."
+#endif
+#if !defined(MATCHING)
 // 0x0011edc8
 const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_customCollisionWrongType@@3QBDB=??_C@_0BN@FDMFBEEK@?$FLError?$FN?5not?5a?5COL3?5collision?$AA@")
+#define g_customCollisionWrongType "[Error] not a COL3 collision"
+#endif
 
 
 extern CCustomModels* g_customModels;

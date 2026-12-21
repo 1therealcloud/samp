@@ -262,7 +262,11 @@ extern float g_remoteIncarCorrection;
 // 0x0011797c
 extern const float g_remoteIncarTeleportDistance;
 // 0x00117868
+#if !defined(MATCHING)
 extern const char g_remoteHeadTask[];
+#else
+#define g_remoteHeadTask "FollowPedSA"
+#endif
 // 0x00118218
 extern const char g_remoteVendingAnimation[];
 // 0x00118224

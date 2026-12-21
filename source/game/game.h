@@ -413,11 +413,23 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length);
 // 0x000a7980
 void GameRegisterCustomCollisionPlugin();
 // 0x0011edc8
+#if !defined(MATCHING)
 extern const char g_customCollisionWrongType[];
+#else
+#define g_customCollisionWrongType "[Error] not a COL3 collision"
+#endif
 // 0x0011ed9c
+#if !defined(MATCHING)
 extern const char g_customCollisionLoadFailed[];
+#else
+#define g_customCollisionLoadFailed "[Error] model loader failed to load col."
+#endif
 // 0x0011ed68
+#if !defined(MATCHING)
 extern const char g_customCollisionAllocationFailed[];
+#else
+#define g_customCollisionAllocationFailed "[Error] model loader failed to allocated a new col."
+#endif
 // 0x0011e7b8
 extern const Scripting::OpcodeInfo g_gameCurrentInteriorCommand;
 

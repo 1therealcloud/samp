@@ -44,8 +44,14 @@
 const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x00117a39
 extern const char g_pedEmptyDanceAnimation[1] = {0x0};
+#if !defined(MATCHING)
 // 0x00117a39
 const char g_netEmptyShoppingSubsection[] = "";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_netEmptyShoppingSubsection@@3QBDB=??_C@_00CNPNBAHC@?$AA@")
+#define g_netEmptyShoppingSubsection ""
+#endif
 #if defined(DL_BUILD)
 #else
 // 0x000E5B8C (0.3.7-r5 samp.dll)

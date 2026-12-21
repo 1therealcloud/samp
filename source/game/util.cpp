@@ -45,12 +45,30 @@ static const float g_quaternionEulerNegativeTwo_value = -2.0f;
 #define g_quaternionEulerNegativeTwo g_quaternionEulerNegativeTwo_value
 #endif
 extern const double g_aimVectorHalfPi;
+#if !defined(MATCHING)
 // 0x0011f3cc
 const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_rwMaterialNullText@@3QBDB=??_C@_0CB@HEPJFPLB@Material?5Index?3?5?$CFd?5Texture?3?5NULL@")
+#define g_rwMaterialNullText "Material Index: %d Texture: NULL"
+#endif
+#if !defined(MATCHING)
 // 0x0011f3f0
 const char g_rwMaterialNameText[] = "Material Index: %d TextureName: %s";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_rwMaterialNameText@@3QBDB=??_C@_0CD@IJKLCAIJ@Material?5Index?3?5?$CFd?5TextureName?3?5@")
+#define g_rwMaterialNameText "Material Index: %d TextureName: %s"
+#endif
+#if !defined(MATCHING)
 // 0x0011f414
 const char g_rwMaterialCountText[] = "NumMaterials = %d";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_rwMaterialCountText@@3QBDB=??_C@_0BC@CNJGAHOE@NumMaterials?5?$DN?5?$CFd?$AA@")
+#define g_rwMaterialCountText "NumMaterials = %d"
+#endif
 // 0x0011f588
 const float g_quaternionOppositeThreshold = 0.0001f;
 #if !defined(MATCHING)

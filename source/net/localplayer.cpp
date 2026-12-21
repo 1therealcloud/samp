@@ -34,8 +34,14 @@
 const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
 // 0x00117854
 const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
+#if !defined(MATCHING)
 // 0x00117868
 const char g_remoteHeadTask[] = "FollowPedSA";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_remoteHeadTask@@3QBDB=??_C@_0M@KHFAPNLB@FollowPedSA?$AA@")
+#define g_remoteHeadTask "FollowPedSA"
+#endif
 #if !defined(MATCHING)
 // 0x0011787c
 const int g_localSpawnRequestRpc = 129;

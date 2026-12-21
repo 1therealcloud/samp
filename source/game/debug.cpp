@@ -42,14 +42,38 @@ const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipl
 extern const float g_hookCollisionBoundHigh = 3000.0f;
 // 0x0011f56c
 const char g_taskNoneName[5] = "None";
+#if !defined(MATCHING)
 // 0x0011f594
 const char g_debugRasterMissingText[] = "No texture!";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_debugRasterMissingText@@3QBDB=??_C@_0M@JJPOMKEN@No?5texture?$CB?$AA@")
+#define g_debugRasterMissingText "No texture!"
+#endif
+#if !defined(MATCHING)
 // 0x0011f5a0
 const char g_debugRasterSecondFilename[] = "Raster2.bmp";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_debugRasterSecondFilename@@3QBDB=??_C@_0M@FPKBFOKK@Raster2?4bmp?$AA@")
+#define g_debugRasterSecondFilename "Raster2.bmp"
+#endif
+#if !defined(MATCHING)
 // 0x0011f5ac
 const char g_debugRasterDimensionsFormat[] = "Width %u Height: %u Depth: %u";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_debugRasterDimensionsFormat@@3QBDB=??_C@_0BO@GCODKEBD@Width?5?$CFu?5Height?3?5?$CFu?5Depth?3?5?$CFu?$AA@")
+#define g_debugRasterDimensionsFormat "Width %u Height: %u Depth: %u"
+#endif
+#if !defined(MATCHING)
 // 0x0011f5cc
 const char g_debugRasterFirstFilename[] = "Raster1.bmp";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_debugRasterFirstFilename@@3QBDB=??_C@_0M@NJDFCMAE@Raster1?4bmp?$AA@")
+#define g_debugRasterFirstFilename "Raster1.bmp"
+#endif
 // 0x001518d0
 DWORD g_debugHeightmapTileEnd = 900;
 // 0x001518d4

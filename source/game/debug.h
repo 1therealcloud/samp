@@ -61,7 +61,11 @@ extern DWORD g_debugHeightmapFlagCopy;
 extern FILE* g_debugHeightmapFile;
 // Existing shared mode storage in custommodels.cpp.
 // 0x00117d30
+#if !defined(MATCHING)
 extern const char g_customDownloadWriteMode[];
+#else
+#define g_customDownloadWriteMode "wb"
+#endif
 // 0x0009dc80
 float GameDebugGroundHeight(const CVector* position);
 // 0x0009dcd0
@@ -122,13 +126,29 @@ void GameDebugProcessHeightmap();
 // 0x0011e370
 extern const char g_debugAllBuildingsFilename[];
 // 0x0011f594
+#if !defined(MATCHING)
 extern const char g_debugRasterMissingText[];
+#else
+#define g_debugRasterMissingText "No texture!"
+#endif
 // 0x0011f5cc
+#if !defined(MATCHING)
 extern const char g_debugRasterFirstFilename[];
+#else
+#define g_debugRasterFirstFilename "Raster1.bmp"
+#endif
 // 0x0011f5a0
+#if !defined(MATCHING)
 extern const char g_debugRasterSecondFilename[];
+#else
+#define g_debugRasterSecondFilename "Raster2.bmp"
+#endif
 // 0x0011f5ac
+#if !defined(MATCHING)
 extern const char g_debugRasterDimensionsFormat[];
+#else
+#define g_debugRasterDimensionsFormat "Width %u Height: %u Depth: %u"
+#endif
 // 0x0009cf80
 void GameDebugExportWorldPlacements();
 // 0x000b5610

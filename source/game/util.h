@@ -320,11 +320,23 @@ extern const float g_dialogLineScale;
 // 0x000b55a0
 float GameApproximateSqrt(float value);
 // 0x0011f414
+#if !defined(MATCHING)
 extern const char g_rwMaterialCountText[];
+#else
+#define g_rwMaterialCountText "NumMaterials = %d"
+#endif
 // 0x0011f3f0
+#if !defined(MATCHING)
 extern const char g_rwMaterialNameText[];
+#else
+#define g_rwMaterialNameText "Material Index: %d TextureName: %s"
+#endif
 // 0x0011f3cc
+#if !defined(MATCHING)
 extern const char g_rwMaterialNullText[];
+#else
+#define g_rwMaterialNullText "Material Index: %d Texture: NULL"
+#endif
 
 // Opaque GTA entity/clump/hierarchy layout, not SA-MP wrapper pointers.
 // 0x000b62f0
