@@ -677,11 +677,13 @@ DWORD CModelCollisionFile::BuildFaceGroups()
 #if defined(MATCHING)
 extern "C" void g_SaveFileEhb820Asm();
 #pragma comment(linker, "/alternatename:_g_SaveFileEhb820Asm=??1CModelFileStream@@QAE@XZ")
-extern "C" const DWORD g_SaveFileEhInfo[9];
 #pragma code_seg(".text$x")
 // 0x001167b0
+#pragma const_seg(".xdata$x")
 extern "C" __declspec(naked) void SaveFileEhHandlers()
 {
+    // 0x00138edc
+    static const DWORD g_SaveFileEhInfo[9] = { 0xffffffff, (DWORD)SaveFileEhHandlers, 0x19930520, 1, (DWORD)g_SaveFileEhInfo, 0, 0, 0, 0 };
     __asm
     {
         _emit 0x8d
@@ -692,9 +694,6 @@ extern "C" __declspec(naked) void SaveFileEhHandlers()
         jmp __CxxFrameHandler
     }
 }
-#pragma code_seg()
-#pragma const_seg(".xdata$x")
-// 0x00138edc
-extern "C" const DWORD g_SaveFileEhInfo[9] = { 0xffffffff, (DWORD)SaveFileEhHandlers, 0x19930520, 1, (DWORD)g_SaveFileEhInfo, 0, 0, 0, 0 };
 #pragma const_seg()
+#pragma code_seg()
 #endif

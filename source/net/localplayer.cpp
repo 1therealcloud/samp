@@ -4428,11 +4428,13 @@ BOOL CLocalPlayer::Process()
 #if defined(MATCHING)
 extern "C" void g_SpectatingEh1f390Asm();
 #pragma comment(linker, "/alternatename:_g_SpectatingEh1f390Asm=??1BitStream@RakNet@@QAE@XZ")
-extern "C" const DWORD g_SpectatingEhInfo[9];
 #pragma code_seg(".text$x")
 // 0x00112880
+#pragma const_seg(".xdata$x")
 extern "C" __declspec(naked) void SpectatingEhHandlers()
 {
+    // 0x00134814
+    static const DWORD g_SpectatingEhInfo[9] = { 0xffffffff, (DWORD)SpectatingEhHandlers, 0x19930520, 1, (DWORD)g_SpectatingEhInfo, 0, 0, 0, 0 };
     __asm
     {
         _emit 0x8d
@@ -4446,9 +4448,6 @@ extern "C" __declspec(naked) void SpectatingEhHandlers()
         jmp __CxxFrameHandler
     }
 }
-#pragma code_seg()
-#pragma const_seg(".xdata$x")
-// 0x00134814
-extern "C" const DWORD g_SpectatingEhInfo[9] = { 0xffffffff, (DWORD)SpectatingEhHandlers, 0x19930520, 1, (DWORD)g_SpectatingEhInfo, 0, 0, 0, 0 };
 #pragma const_seg()
+#pragma code_seg()
 #endif

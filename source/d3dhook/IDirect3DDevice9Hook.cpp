@@ -1578,7 +1578,6 @@ extern "C" void g_presentBitStreamCtorAsm();
 #pragma comment(linker, "/alternatename:_g_presentBitStreamCtorAsm=??0BitStream@RakNet@@QAE@XZ")
 extern "C" void g_presentBitStreamDtorAsm();
 #pragma comment(linker, "/alternatename:_g_presentBitStreamDtorAsm=??1BitStream@RakNet@@QAE@XZ")
-extern "C" const DWORD g_presentEhInfo[9];
 extern "C" void PresentEhHandlers();
 __declspec(naked) HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* dest, HWND window, CONST RGNDATA* dirty)
 {
@@ -2306,10 +2305,12 @@ present:
 #pragma code_seg(".text$x")
 extern "C" void g_screenshotStringDtorAsm();
 #pragma comment(linker, "/alternatename:_g_screenshotStringDtorAsm=??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ")
-extern "C" const DWORD g_screenshotEhInfo[9];
 // 0x00116240
+#pragma const_seg(".xdata$x")
 extern "C" __declspec(naked) void ScreenshotEhHandlers()
 {
+    // 0x001388e4
+    static const DWORD g_screenshotEhInfo[9] = { 0xffffffff, (DWORD)ScreenshotEhHandlers, 0x19930520, 1, (DWORD)g_screenshotEhInfo, 0, 0, 0, 0 };
     __asm
     {
         lea ecx, [ebp - 0x28]
@@ -2318,9 +2319,13 @@ extern "C" __declspec(naked) void ScreenshotEhHandlers()
         jmp __CxxFrameHandler
     }
 }
+#pragma const_seg()
 // 0x00116260
+#pragma const_seg(".xdata$x")
 extern "C" __declspec(naked) void PresentEhHandlers()
 {
+    // 0x00138908
+    static const DWORD g_presentEhInfo[9] = { 0xffffffff, (DWORD)PresentEhHandlers, 0x19930520, 1, (DWORD)g_presentEhInfo, 0, 0, 0, 0 };
     __asm
     {
         lea ecx, [ebp - 0x230]
@@ -2329,11 +2334,6 @@ extern "C" __declspec(naked) void PresentEhHandlers()
         jmp __CxxFrameHandler
     }
 }
-#pragma code_seg()
-#pragma const_seg(".xdata$x")
-// 0x001388e4
-extern "C" const DWORD g_screenshotEhInfo[9] = { 0xffffffff, (DWORD)ScreenshotEhHandlers, 0x19930520, 1, (DWORD)g_screenshotEhInfo, 0, 0, 0, 0 };
-// 0x00138908
-extern "C" const DWORD g_presentEhInfo[9] = { 0xffffffff, (DWORD)PresentEhHandlers, 0x19930520, 1, (DWORD)g_presentEhInfo, 0, 0, 0, 0 };
 #pragma const_seg()
+#pragma code_seg()
 #endif
