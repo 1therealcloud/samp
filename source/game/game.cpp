@@ -1513,6 +1513,184 @@ void CGame::DisableAutoAiming()
 }
 
 // 0x000a1a30
+#if defined(MATCHING)
+extern "C" void* g_frameLimiterSleepAsm;
+#pragma comment(linker, "/alternatename:_g_frameLimiterSleepAsm=__imp__Sleep@4")
+extern const float g_frameLimiterNumeratorAsm;
+extern const float g_frameLimiterMultiplierAsm;
+#pragma comment(linker, "/alternatename:?g_frameLimiterNumeratorAsm@@3MB=__real@42480000")
+#pragma comment(linker, "/alternatename:?g_frameLimiterMultiplierAsm@@3MB=__real@40400000")
+__declspec(naked) void CGame::ProcessFrameLimiter()
+{
+    __asm
+    {
+    push ecx
+    push esi
+    push edi
+    mov edi, ecx
+    call RakNet::GetTime
+    mov esi, eax
+    mov eax, dword ptr [g_frameSampleTick]
+    test eax, eax
+    jne La1a71
+    mov eax, 0x3f800000
+    _emit 0xa3
+    _emit 0x5c
+    _emit 0xcb
+    _emit 0xb7
+    _emit 0x00 // mov dword ptr [0xb7cb5c], eax
+    _emit 0xa3
+    _emit 0x58
+    _emit 0xcb
+    _emit 0xb7
+    _emit 0x00 // mov dword ptr [0xb7cb58], eax
+    mov dword ptr [g_gamePatchValue1546f0], 0x40400000
+    call RakNet::GetTime
+    pop edi
+    mov dword ptr [g_frameSampleTick], eax
+    mov dword ptr [g_frameSleepTick], eax
+    pop esi
+    pop ecx
+    ret
+La1a71:
+    mov ecx, edi
+    call CGame::UpdateKeyCycle
+    mov eax, dword ptr [g_frameSampleCount]
+    mov edx, dword ptr [g_frameSampleTick]
+    inc eax
+    mov dword ptr [g_frameSampleCount], eax
+    mov eax, esi
+    sub eax, edx
+    cmp eax, 0xfa
+    jle La1af1
+    mov eax, dword ptr [g_frameSampleCount]
+    lea eax, [eax*4 - 4]
+    cmp eax, 0x10
+    mov dword ptr [esp + 8], eax
+    jle La1ab5
+    fild dword ptr [esp + 8]
+    fdivr dword ptr [g_frameLimiterNumeratorAsm]
+    jmp La1abb
+La1ab5:
+    fld dword ptr [g_frameLimiterMultiplierAsm]
+La1abb:
+    fst dword ptr [g_frameScale]
+    _emit 0xd9
+    _emit 0xc0 // fld st(0)
+    _emit 0xd9
+    _emit 0xc9 // fxch st(1)
+    _emit 0xd9
+    _emit 0x1d
+    _emit 0x5c
+    _emit 0xcb
+    _emit 0xb7
+    _emit 0x00 // fstp dword ptr [0xb7cb5c]
+    _emit 0xd9
+    _emit 0x15
+    _emit 0x58
+    _emit 0xcb
+    _emit 0xb7
+    _emit 0x00 // fst dword ptr [0xb7cb58]
+    fmul dword ptr [g_frameLimiterMultiplierAsm]
+    fstp dword ptr [g_gamePatchValue1546f0]
+    call RakNet::GetTime
+    mov dword ptr [g_frameSampleTick], eax
+    mov dword ptr [g_frameSampleCount], 0
+La1af1:
+    mov ecx, edi
+    call CGame::GetPlayerPed
+    test eax, eax
+    je La1b65
+    mov ecx, edi
+    call CGame::GetPlayerPed
+    mov ecx, eax
+    call CPed::HasTaskType268
+    test eax, eax
+    je La1b65
+    _emit 0xa0
+    _emit 0x94
+    _emit 0x67
+    _emit 0xba
+    _emit 0x00 // mov al, byte ptr [0xba6794]
+    test al, al
+    je La1b3c
+    mov eax, dword ptr [edi + 0x5d]
+    cmp eax, 0x2d
+    ja La1b3c
+    sub esi, dword ptr [g_frameSleepTick]
+    push eax
+    push esi
+    mov ecx, edi
+    call CGame::Sleep
+    call RakNet::GetTime
+    pop edi
+    mov dword ptr [g_frameSleepTick], eax
+    pop esi
+    pop ecx
+    ret
+La1b3c:
+    sub esi, dword ptr [g_frameSleepTick]
+    je La1bb9
+    cmp esi, 0x16
+    jge La1bb9
+    mov ecx, 0x15
+    sub ecx, esi
+    push ecx
+    call dword ptr [g_frameLimiterSleepAsm]
+    call RakNet::GetTime
+    pop edi
+    mov dword ptr [g_frameSleepTick], eax
+    pop esi
+    pop ecx
+    ret
+La1b65:
+    _emit 0xa0
+    _emit 0x94
+    _emit 0x67
+    _emit 0xba
+    _emit 0x00 // mov al, byte ptr [0xba6794]
+    test al, al
+    mov eax, dword ptr [g_frameSleepTick]
+    je La1ba2
+    sub esi, eax
+    mov edi, dword ptr [edi + 0x5d]
+    je La1bb9
+    test edi, edi
+    je La1bb9
+    mov eax, 0x3e8
+    cdq
+    idiv edi
+    cmp esi, eax
+    jge La1bb9
+    sub eax, esi
+    dec eax
+    push eax
+    call dword ptr [g_frameLimiterSleepAsm]
+    call RakNet::GetTime
+    pop edi
+    mov dword ptr [g_frameSleepTick], eax
+    pop esi
+    pop ecx
+    ret
+La1ba2:
+    sub esi, eax
+    je La1bb9
+    cmp esi, 0xb
+    jge La1bb9
+    mov edx, 0xa
+    sub edx, esi
+    push edx
+    call dword ptr [g_frameLimiterSleepAsm]
+La1bb9:
+    call RakNet::GetTime
+    pop edi
+    mov dword ptr [g_frameSleepTick], eax
+    pop esi
+    pop ecx
+    ret
+    }
+}
+#else
 void CGame::ProcessFrameLimiter()
 {
     DWORD now = RakNet::GetTime();
@@ -1578,6 +1756,7 @@ void CGame::ProcessFrameLimiter()
     }
     g_frameSleepTick = RakNet::GetTime();
 }
+#endif
 
 // 0x000a1bd0
 void CGame::EnableHUD(BOOL enabled)
