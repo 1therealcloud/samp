@@ -501,9 +501,11 @@ DWORD g_hookHudScaleY = 0;
 float g_hookHudWidth = 0;
 // 0x0018f510
 float g_hookHudHeight = 0;
-#if defined(MATCHING)
 // 0x0018f514
-BYTE g_unused18F514[8] = {0};
+BYTE g_hookCameraHudPrepared = 0;
+#if defined(MATCHING)
+// 0x0018f518
+DWORD g_unused18F518 = 0;
 #endif
 // 0x0018f51c
 DWORD g_hookWeaponResult = 0;
@@ -709,8 +711,6 @@ const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraA
 const float g_hookCollisionBoundLow = -3000.0f;
 // 0x0011f5dc
 const float g_gameStreamingDistanceSquared = 40000.0f;
-BYTE g_hookCameraHudPrepared;
-CObjectPool* g_debugObjectPool;
 // 0x00151a70
 const BYTE g_hookPedRestoreA[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 // 0x00151a88
@@ -923,11 +923,11 @@ void GameHook_000a23d0()
             {}
         }
     }
-    if (g_debugObjectPool)
+    if (g_debugScriptObjects)
     {
         __try
         {
-            g_debugObjectPool->Process();
+            g_debugScriptObjects->Process();
         }
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s003d"))
         {}
@@ -3101,7 +3101,7 @@ __declspec(naked) void GameHook_000a42d0()
     hook_a42d0_a4361:
         mov eax, dword ptr [g_hookMaterialBackend]
     hook_a42d0_a4366:
-        mov ecx, dword ptr [g_debugObjectPool]
+        mov ecx, dword ptr [g_debugScriptObjects]
         test ecx, ecx
         je hook_a42d0_a438f
         test eax, eax
@@ -3129,7 +3129,7 @@ __declspec(naked) void GameHook_000a42d0()
         call CObject::AfterMaterialRender
         mov ecx, dword ptr [g_hookObjectDrawWrapper]
     hook_a42d0_a43b6:
-        mov eax, dword ptr [g_debugObjectPool]
+        mov eax, dword ptr [g_debugScriptObjects]
         test eax, eax
         je hook_a42d0_a43c8
         test ecx, ecx
@@ -3937,7 +3937,7 @@ __declspec(naked) void GameHook_000a4df0()
         je hook_a4df0_a4e18
         call CObjectPool::Draw
     hook_a4df0_a4e18:
-        mov ecx, dword ptr [g_debugObjectPool]
+        mov ecx, dword ptr [g_debugScriptObjects]
         test ecx, ecx
         je hook_a4df0_a4e27
         call CObjectPool::Draw
@@ -3965,7 +3965,7 @@ __declspec(naked) void GameHook_000a4e30()
         je hook_a4e30_a4e58
         call CObjectPool::DrawLast
     hook_a4e30_a4e58:
-        mov ecx, dword ptr [g_debugObjectPool]
+        mov ecx, dword ptr [g_debugScriptObjects]
         test ecx, ecx
         je hook_a4e30_a4e67
         call CObjectPool::DrawLast
@@ -4023,7 +4023,7 @@ __declspec(naked) void GameHook_000a4e70()
         pop esi
         ret
     hook_a4e70_a4f0e:
-        cmp dword ptr [g_debugObjectPool], 0
+        cmp dword ptr [g_debugScriptObjects], 0
         je hook_a4e70_a4f85
         cmp dword ptr [g_hookObjectDrawBackend], 0
         je hook_a4e70_a4f85
@@ -4036,7 +4036,7 @@ __declspec(naked) void GameHook_000a4e70()
         je hook_a4e70_a4f85
         mov edx, dword ptr [g_hookObjectDrawBackend]
         push edx
-        mov ecx, dword ptr [g_debugObjectPool]
+        mov ecx, dword ptr [g_debugScriptObjects]
         call CObjectPool::Find
         mov dword ptr [g_hookObjectDrawWrapper], eax
         cmp dword ptr [g_hookObjectDrawWrapper], 0
@@ -4754,7 +4754,7 @@ __declspec(naked) void GameHook_000a56b0()
     hook_a56b0_a57a6:
         mov al, byte ptr [g_hookCollisionResult]
     hook_a56b0_a57ab:
-        mov ecx, dword ptr [g_debugObjectPool]
+        mov ecx, dword ptr [g_debugScriptObjects]
         test ecx, ecx
         je hook_a56b0_a57da
         test al, al

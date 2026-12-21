@@ -642,7 +642,7 @@ BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle);
 
 class CObjectPool;
 // 0x0018de44
-extern CObjectPool* g_debugObjectPool;
+extern CObjectPool* g_debugScriptObjects;
 class CVehicle;
 class CVehiclePool;
 class CObject;
