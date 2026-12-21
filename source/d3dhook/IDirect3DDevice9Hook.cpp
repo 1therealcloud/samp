@@ -47,17 +47,17 @@ GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // G
 // 0x0016be7c
 DWORD g_renderScreenshotRequested = 0;
 // 0x0017e988
-CMatrix g_nametagVehicleMatrix;
+CMatrix g_nametagVehicleMatrix = {0};
 // 0x0017eb08
 char g_nametagName[128] = {0};
 // 0x0017eb88
-CMatrix g_nametagLocalMatrix;
+CMatrix g_nametagLocalMatrix = {0};
 #if defined(MATCHING)
 // 0x0017ebc8
 BYTE g_unused17EBC8[4] = {0};
 #endif
 // 0x0017ebcc
-CVector g_nametagBone;
+CVector g_nametagBone = {0};
 #if defined(MATCHING)
 // 0x0017ebdc
 BYTE g_unused17EBDC[4] = {0};
@@ -71,13 +71,13 @@ BYTE g_unused17EBE4[12] = {0};
 // 0x0017ebf0
 DWORD g_deviceMaterialIndex = 0;
 // 0x0017ebf4
-CVector g_nametagDrawPosition;
+CVector g_nametagDrawPosition = {0};
 // 0x0017ec00
-D3DMATRIX g_deviceViewMatrix;
+D3DMATRIX g_deviceViewMatrix = {0};
 // 0x0017ec40
-D3DMATRIX g_deviceProjectionMatrix;
+D3DMATRIX g_deviceProjectionMatrix = {0};
 // 0x0017ec80
-D3DMATRIX g_deviceWorldMatrix;
+D3DMATRIX g_deviceWorldMatrix = {0};
 // 0x001e0490
 BOOL g_deviceMaterialOverrideEnabled = 0;
 // 0x001e0494

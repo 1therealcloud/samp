@@ -9,9 +9,9 @@
 
 #include <string.h>
 // 0x00156b48
-GameEntityCollisionShape g_objectPoolRayEnd;
+GameEntityCollisionShape g_objectPoolRayEnd = {0};
 // 0x00156b5c
-GameEntityCollisionShape g_objectPoolRayOrigin;
+GameEntityCollisionShape g_objectPoolRayOrigin = {0};
 // 0x00156b70
 CObject* g_objectPoolRayDebugObject = 0;
 // 0x00156b74

@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 // 0x0018de38
-CVector g_debugScriptCameraPosition;
+CVector g_debugScriptCameraPosition = {0};
 // 0x0018de44
 CObjectPool* g_debugScriptObjects = 0;
 // 0x0018de48

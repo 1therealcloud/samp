@@ -77,31 +77,31 @@ DWORD g_localAimSendRate = 30;
 // 0x0013c0b4
 DWORD g_rpcInitValue13C0B4 = 2;
 // 0x001569a8
-CVector g_localSurfPedTurnSpeed;
+CVector g_localSurfPedTurnSpeed = {0};
 // 0x001569b8
-CMatrix g_localSurfPedMatrix;
+CMatrix g_localSurfPedMatrix = {0};
 // 0x001569f8
-CVector g_localSurfEntitySpeed;
+CVector g_localSurfEntitySpeed = {0};
 #if defined(MATCHING)
 // 0x00156a04
 BYTE g_unused156A04[4] = {0};
 #endif
 // 0x00156a08
-CMatrix g_localSurfInverseMatrix;
+CMatrix g_localSurfInverseMatrix = {0};
 // 0x00156a48
-CVector g_localSurfPedSpeed;
+CVector g_localSurfPedSpeed = {0};
 #if defined(MATCHING)
 // 0x00156a54
 BYTE g_unused156A54[4] = {0};
 #endif
 // 0x00156a58
-CMatrix g_localSurfEntityMatrix;
+CMatrix g_localSurfEntityMatrix = {0};
 #if defined(MATCHING)
 // 0x00156a98
 BYTE g_unused156A98[12] = {0};
 #endif
 // 0x00156aa4
-CVector g_localSurfEntityTurnSpeed;
+CVector g_localSurfEntityTurnSpeed = {0};
 // 0x00117880
 extern const char g_objectEditGlyphYRotation[4] = "4";
 // 0x00117968

@@ -30,7 +30,7 @@ IDirect3DDevice9* g_clientSavedGameDevice = 0;
 BYTE g_unused2ABE74[4] = {0};
 #endif
 // 0x002abe78
-ClientSettings g_clientSettings;
+ClientSettings g_clientSettings = {0};
 #if defined(MATCHING)
 // 0x002ac38c
 BYTE g_unused2AC38C[4] = {0};

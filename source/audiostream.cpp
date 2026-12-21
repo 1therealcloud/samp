@@ -36,7 +36,7 @@ DWORD g_audioStreamHandle = 0;
 // 0x0016c7d0
 BYTE g_audioStreamRadioActive = 0;
 // 0x0016c7d4
-CVector g_audioStreamPosition;
+CVector g_audioStreamPosition = {0};
 // 0x0016c7e0
 BYTE g_audioStreamSpatial = 0;
 // 0x001185d8

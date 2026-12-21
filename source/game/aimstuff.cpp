@@ -27,7 +27,7 @@ BYTE g_aimPlayerCameraMode[210] = {0};
 // 0x00181f40
 float g_aimPlayerZoom[210] = {0};
 // 0x00182288
-CameraAim g_aimLocal;
+CameraAim g_aimLocal = {0};
 // 0x001822b8
 CameraAim g_aimPlayers[210] = {0};
 // 0x00184a18

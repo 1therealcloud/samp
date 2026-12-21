@@ -8,7 +8,7 @@ BYTE* g_keysDriveLeft = (BYTE*)0xb6f1a4;
 // 0x00152ac8
 BYTE* g_keysDriveRight = (BYTE*)0xb6f1a5;
 // 0x00190660
-KeyPad g_keysLocal;
+KeyPad g_keysLocal = {0};
 // 0x00190798
 KeyPad g_keysPlayers[210] = {0};
 // 0x001a0440

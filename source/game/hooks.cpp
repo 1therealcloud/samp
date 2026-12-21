@@ -174,7 +174,7 @@ DWORD g_hookCapture0018E564 = 0;
 // 0x0018e568
 WORD g_hookEventVehicleId = 0;
 // 0x0018e56c
-GameEntityCollisionShape g_hookCollisionSecond;
+GameEntityCollisionShape g_hookCollisionSecond = {0};
 // 0x0018e580
 DWORD g_hookTrailerBackend = 0;
 // 0x0018e584
@@ -184,7 +184,7 @@ DWORD g_hookCapture0018E588 = 0;
 // 0x0018e58c
 DWORD g_hookCapture0018E58C = 0;
 // 0x0018e590
-PedBulletData g_hookBulletHitData;
+PedBulletData g_hookBulletHitData = {0};
 // 0x0018e5bc
 DWORD g_hookQuitDeadline = 0;
 #if defined(MATCHING)
@@ -220,7 +220,7 @@ DWORD g_hookPickupBackend = 0;
 // 0x0018e7fc
 CVehiclePool* g_hookTrailerPool = 0;
 // 0x0018e800
-CVector g_hookAimRayTarget;
+CVector g_hookAimRayTarget = {0};
 // 0x0018e80c
 DWORD g_hookCapture0018E80C = 0;
 // 0x0018e810
@@ -238,7 +238,7 @@ BYTE g_unused18E820[4] = {0};
 // 0x0018e824
 CRemotePlayer* g_hookFaultRemotePlayer = 0;
 // 0x0018e828
-CMatrix g_hookBulletInverseMatrix;
+CMatrix g_hookBulletInverseMatrix = {0};
 // 0x0018e868
 CVehicle* g_hookExitVehicle = 0;
 // 0x0018e86c
@@ -250,7 +250,7 @@ BYTE g_unused18E870[4] = {0};
 // 0x0018e874
 DWORD g_hookCapture0018E874 = 0;
 // 0x0018e878
-CMatrix g_hookAimOffsetMatrix;
+CMatrix g_hookAimOffsetMatrix = {0};
 // 0x0018e8b8
 DWORD g_hookRecordReturn18E8B8 = 0;
 #if defined(MATCHING)
@@ -296,7 +296,7 @@ DWORD g_hookVehicleKeys = 0;
 // 0x0018e938
 BYTE g_hookVehicleStatus = 0;
 // 0x0018ea40
-CVector g_hookAimRayOrigin;
+CVector g_hookAimRayOrigin = {0};
 #if defined(MATCHING)
 // 0x0018ea4c
 BYTE g_unused18EA4C[8] = {0};
@@ -310,7 +310,7 @@ BYTE g_hookSavedCameraMode = 0;
 BYTE g_unused18EA5C[4] = {0};
 #endif
 // 0x0018ea60
-CMatrix g_hookBulletOrthoMatrix;
+CMatrix g_hookBulletOrthoMatrix = {0};
 // 0x0018eaa0
 DWORD g_hookCapture0018EAA0 = 0;
 // 0x0018eaa4
@@ -324,9 +324,9 @@ DWORD g_hookCapture0018EAB0 = 0;
 // 0x0018eab4
 DWORD g_hookSavedSpeed[3] = {0};
 // 0x0018eac0
-GameEntityCollisionShape g_hookCollisionFirst;
+GameEntityCollisionShape g_hookCollisionFirst = {0};
 // 0x0018ead8
-CMatrix g_hookMountedMatrix;
+CMatrix g_hookMountedMatrix = {0};
 // 0x0018eb18
 CLocalPlayer* g_hookEventLocalPlayer = 0;
 // 0x0018eb1c
@@ -342,7 +342,7 @@ BYTE g_unused18EB28[4] = {0};
 // 0x0018eb2c
 DWORD g_hookRandomReturn = 0;
 // 0x0018eb30
-CMatrix g_hookExitMatrix;
+CMatrix g_hookExitMatrix = {0};
 // 0x0018eb70
 DWORD g_hookCapture0018EB70 = 0;
 // 0x0018eb74
@@ -350,7 +350,7 @@ DWORD g_hookCapture0018EB74 = 0;
 // 0x0018eb78
 DWORD g_hookCapture0018EB78 = 0;
 // 0x0018eb7c
-CVector g_hookAdjustedShotPoint;
+CVector g_hookAdjustedShotPoint = {0};
 // 0x0018eb88
 DWORD g_hookAnimationLocalClump = 0;
 // 0x0018eb8c
@@ -532,7 +532,7 @@ DWORD g_hookCapture0018F5A0 = 0;
 // 0x0018f5a4
 DWORD g_hookSurfingIndex = 0;
 // 0x0018f5a8
-CVector g_hookPassengerCameraPosition;
+CVector g_hookPassengerCameraPosition = {0};
 // 0x0018f5b4
 DWORD g_hookMarker = 0;
 // 0x0018f5b8

@@ -21,7 +21,7 @@ extern const float g_entityEulerSign;
 const float g_entityUnavailableDistance = 100000.0f;
 GameEntityCollisionShape g_entityCollisionShapeA;
 // 0x0018de4c
-GameEntityCollisionShape g_entityCollisionShapeB;
+GameEntityCollisionShape g_entityCollisionShapeB = {0};
 #if defined(MATCHING)
 // 0x0018de60
 BYTE g_unused18DE60[28] = {0};
