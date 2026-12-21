@@ -13,14 +13,6 @@ DWORD g_unused155488 = 0xff00ff;
 // 0x0015548c
 DWORD g_clientIntegrityFrameMarker = 69;
 
-#if !defined(MATCHING)
-// standard CRT integration adapter
-extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
-{
-    return ClientDllMainForward(module, reason, reserved);
-}
-#endif
-
 extern CArchiveFS* g_pArchive;
 extern HMODULE g_clientModule;
 

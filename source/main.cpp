@@ -926,12 +926,7 @@ BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 }
 
 // 0x000c6930
-#if defined(MATCHING)
-// the original's entry point is this forward itself
 extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
-#else
-BOOL WINAPI ClientDllMainForward(HINSTANCE module, DWORD reason, LPVOID reserved)
-#endif
 {
     return ClientDllMain(module, reason, reserved);
 }
