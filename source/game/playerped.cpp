@@ -31,28 +31,38 @@
 #include <time.h>
 // Linker orders these BSS subsections by suffix, preserving native adjacency.
 #pragma bss_seg(".pstate$a")
-// 0x002a9a50
-DWORD g_gamePlayerFlags[210];
-#pragma bss_seg(".pstate$b")
-// Shared raw raster snapshots (+14 and +0C), between flags and matrix caches.
-// 0x002a9d98
-DWORD g_gamePlayerTableUnknown2A9D98[2];
-#pragma bss_seg(".pstate$c")
-// 0x002a9da0
-DWORD g_gameLocalPedMatrix;
-#pragma bss_seg(".pstate$d")
-// 0x002a9da4
-DWORD g_gameVehicleMatrix;
-#pragma bss_seg(".pstate$e")
-// 0x002a9da8
-void* g_gamePlayerPeds[210];
-#pragma bss_seg(".pstate$f")
 // 0x002aa0f0
 BYTE g_gamePlayerControllerState[210][16];
-#pragma bss_seg()
-
+// 0x002a9da8
+void* g_gamePlayerPeds[210];
+// 0x002a9da4
+DWORD g_gameVehicleMatrix;
+// 0x002a9da0
+DWORD g_gameLocalPedMatrix;
+// 0x002a9d98
+DWORD g_gamePlayerTableUnknown2A9D98[2];
+// 0x002a9a50
+DWORD g_gamePlayerFlags[210];
+// 0x002a92a4
+DWORD g_pedDrunkVehicleTick;
 // 0x002a92a0
 void* g_pedCommandTaskSnapshot;
+// 0x002a9280
+char g_pedShoppingName[32];
+// 0x0018f668
+void* g_pedFiringData;
+// 0x0018f664
+CPed* g_pedFiringContext;
+// 0x0018f4a4
+DWORD g_pedVehicleEntryFlag;
+#pragma bss_seg(".pstate$b")
+// Shared raw raster snapshots (+14 and +0C), between flags and matrix caches.
+#pragma bss_seg(".pstate$c")
+#pragma bss_seg(".pstate$d")
+#pragma bss_seg(".pstate$e")
+#pragma bss_seg(".pstate$f")
+#pragma bss_seg()
+
 // 0x00117668
 const float g_pedDrunkSpeedThreshold = 0.05f;
 extern const char g_pedEmptyDanceAnimation[];
@@ -180,10 +190,6 @@ const char g_pedSmokeAnimation[12] = {0x73, 0x6d, 0x6b, 0x63, 0x69, 0x67, 0x5f, 
 const char g_pedUrinationEffect[10] = {0x50, 0x45, 0x54, 0x52, 0x4f, 0x4c, 0x43, 0x41, 0x4e, 0x0};
 // 0x0011f378
 const char g_pedUrinationAnimation[10] = {0x50, 0x49, 0x53, 0x53, 0x5f, 0x4c, 0x4f, 0x4f, 0x50, 0x0};
-// 0x0018f4a4
-DWORD g_pedVehicleEntryFlag;
-// 0x002a92a4
-DWORD g_pedDrunkVehicleTick;
 // 0x00154db0
 char g_pedDanceLibraries[4][16] = {0x57, 0x4f, 0x50, 0x0, 0x0,  0x0,  0x0,  0x0,  0x0,  0x0, 0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x47, 0x46, 0x55, 0x4e, 0x4b, 0x0,
                                    0x0,  0x0,  0x0,  0x0, 0x0,  0x0,  0x0,  0x0,  0x0,  0x0, 0x52, 0x55, 0x4e, 0x4e, 0x49, 0x4e, 0x47, 0x4d, 0x41, 0x4e, 0x0,  0x0,
@@ -253,12 +259,6 @@ static PedPoseBone g_pedSecondaryPose[12] = {
     {17, {0.0f, 0.0f, -0.570936f, 0.820995f}},
     {18, {-0.962909f, -0.036875f, -0.014164f, 0.266919f}},
 };
-// 0x002a9280
-char g_pedShoppingName[32];
-// 0x0018f664
-CPed* g_pedFiringContext;
-// 0x0018f668
-void* g_pedFiringData;
 
 // 0x000ab670
 PedBulletData* CPed::GetBulletData()

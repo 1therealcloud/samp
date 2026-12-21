@@ -15,10 +15,12 @@
 
 #include <stdio.h>
 #include <string.h>
-// 0x0015fa68
-CONTEXT* g_clientExceptionContext;
+// 0x00163a70
+int g_gameExceptionCount;
 // 0x0015fa70
 char g_clientCrashText[16384];
+// 0x0015fa68
+CONTEXT* g_clientExceptionContext;
 // 0x00151960
 BYTE* g_clientCrashPedContext = (BYTE*)0xb7cd74; // GTA SA virtual address.
 extern WORD g_clientCrashLastRenderedObject;
@@ -188,8 +190,6 @@ LONG WINAPI ClientExceptionFilter(EXCEPTION_POINTERS* exception)
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
-// 0x00163a70
-int g_gameExceptionCount;
 
 // 0x00060470
 int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, const char* warning)

@@ -23,39 +23,39 @@
 
 #include <static_assert.h>
 
-// 0x002ac390
-char g_customProxy[261];
-
-// Client runtime globals, initialization and frame coordination.
+// 0x002aca68
+DWORD g_clientSkipGameFrame;
+// 0x002aca64
+DWORD g_clientIntegrityFailed;
+// 0x002aca60
+DWORD g_clientIntegrityFailures;
+// 0x002aca44
+DWORD g_clientNetworkInitialized;
+// 0x002aca40
+DWORD g_clientDeviceInitialized;
 // 0x002aca3c
 CGame* g_pGame;
+// 0x002aca3c
+extern CGame* g_pGame;
+// 0x002aca24
+void* g_pNetGame;
 // 0x002aca14
 CInput* g_pInput;
 // 0x002aca10
 CChat* g_pChat;
-// 0x002aca24
-void* g_pNetGame;
-// 0x002aca3c
-extern CGame* g_pGame;
-
-// 0x002abe70
-IDirect3DDevice9* g_clientSavedGameDevice;
-// 0x002aca40
-DWORD g_clientDeviceInitialized;
-// 0x002aca44
-DWORD g_clientNetworkInitialized;
-STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
-STATIC_ASSERT(sizeof(CTextDrawSelection) == 10);
-// 0x002aca60
-DWORD g_clientIntegrityFailures;
-// 0x002aca64
-DWORD g_clientIntegrityFailed;
-// 0x002aca68
-DWORD g_clientSkipGameFrame;
-// 0x002ac9c0
-DWORD g_clientQuitRequested;
 // 0x002ac9c4
 DWORD g_clientQuitStarted;
+// 0x002ac9c0
+DWORD g_clientQuitRequested;
+// 0x002ac390
+char g_customProxy[261];
+// 0x002abe70
+IDirect3DDevice9* g_clientSavedGameDevice;
+
+// Client runtime globals, initialization and frame coordination.
+
+STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
+STATIC_ASSERT(sizeof(CTextDrawSelection) == 10);
 
 // 0x000c5150
 void __cdecl ClientStartupThread(void* argument)

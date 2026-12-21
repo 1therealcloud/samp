@@ -14,10 +14,10 @@
 #include "net/vehiclepool.h"
 
 #include <string.h>
-// 0x002abe64
-void* g_vehicleTrainCursor;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle;
+// 0x002abe64
+void* g_vehicleTrainCursor;
 // 0x0011812c
 const float g_vehicleMarkerDistance = 200.0f;
 // 0x001181a4

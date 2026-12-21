@@ -23,30 +23,62 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// 0x0018e1d8
-BOOL g_gameUsedPlayerSlots[210];
-
 // 0x002ac9d0
 IDirect3DDevice9* g_gameD3DDevice;
 // 0x002ac9b8
 int g_gameVersion;
+// 0x002abe58
+BYTE g_gameLineSphereResult;
+// 0x002a9274
+DWORD g_gameStreamingBytes;
+// 0x002a9270
+DWORD g_gamePhysicalMegabytes;
+// 0x001e0444
+DWORD g_gameUseCustomModelInfo;
+// 0x001c0444
+void* g_gameCustomModelInfo[32768];
+// 0x001a0448
+DWORD g_gameCustomModelPrefix[32767];
+// 0x0018f6b8
+void* g_gameStreamBuffer;
+// 0x0018f6b4
+bool g_gameCustomStreamRead;
+// 0x0018eb98
+DWORD g_gamePreviewPed[488];
+// 0x0018e53c
+BYTE g_gameTimerOverridden;
+// 0x0018e538
+IUnknown* g_gameLastReleasedResource;
+// 0x0018e534
+float g_frameScale;
+// 0x0018e530
+DWORD g_frameSleepTick;
+// 0x0018e52c
+DWORD g_frameSampleTick;
+// 0x0018e528
+DWORD g_frameSampleCount;
+// 0x0018e524
+DWORD g_frameKeyCycleTick;
+// 0x0018e520
+BYTE g_frameKeyCycle;
+// 0x0018e1d8
+BOOL g_gameUsedPlayerSlots[210];
+// 0x0018e1d0
+HWND g_gameInputCooperativeWindow;
+// 0x0018e1cc
+char* g_gameTextBuffer;
 // 0x0018e1c8
 DWORD g_gameMouseDummy;
+
 // 0x00151918
 BYTE g_gameKeyCall[5] = {0xe8, 0x46, 0xf3, 0xfe, 0xff};
 // 0x00151920
 BYTE g_gameMouseCallEU[5] = {0xe8, 0x04, 0x7b, 0x20, 0x00};
 // 0x00151928
 BYTE g_gameMouseCallUS[5] = {0xe8, 0xb4, 0x7a, 0x20, 0x00};
+// 0x00151950
+char g_gameEightByteName[9] = "SAMP03";
 
-// 0x0018e1cc
-char* g_gameTextBuffer;
-// 0x0018e1d0
-HWND g_gameInputCooperativeWindow;
-// 0x002a9270
-DWORD g_gamePhysicalMegabytes;
-// 0x002a9274
-DWORD g_gameStreamingBytes;
 // 0x001181d8
 const float g_frameScaleMultiplier = 3.0f;
 extern const char g_gameVendingLibrary[];
@@ -202,39 +234,7 @@ const Scripting::OpcodeInfo g_vehicleAttachTrailerCommand = {0x893, {0x69, 0x69,
 // 0x0011f7cc
 const Scripting::OpcodeInfo g_vehicleDetachTrailerCommand = {0x7ac, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 extern char g_gameFrameNodeError[];
-// 0x0018f6b4
-bool g_gameCustomStreamRead;
-// 0x0018f6b8
-void* g_gameStreamBuffer;
-// 0x001c0444
-void* g_gameCustomModelInfo[32768];
-// 0x001e0444
-DWORD g_gameUseCustomModelInfo;
-// 0x001a0448
-DWORD g_gameCustomModelPrefix[32767];
-// 0x0018e520
-BYTE g_frameKeyCycle;
-// 0x0018e524
-DWORD g_frameKeyCycleTick;
-// 0x0018e528
-DWORD g_frameSampleCount;
-// 0x0018e52c
-DWORD g_frameSampleTick;
-// 0x0018e530
-DWORD g_frameSleepTick;
-// 0x0018e534
-float g_frameScale;
-// 0x0018e538
-IUnknown* g_gameLastReleasedResource;
-// 0x002abe58
-BYTE g_gameLineSphereResult;
 extern float g_gameFarClipDistance;
-// 0x00151950
-char g_gameEightByteName[9] = "SAMP03";
-// 0x0018e53c
-BYTE g_gameTimerOverridden;
-// 0x0018eb98
-DWORD g_gamePreviewPed[488];
 
 #define CALL_GTA_CLEAR_MOUSE_DELTA() __asm { mov edx, 0x541bd0 } __asm { call edx }
 #define CALL_GTA_UPDATE_MOUSE() __asm { mov edx, 0x541dd0 } __asm { call edx }

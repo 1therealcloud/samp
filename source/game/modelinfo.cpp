@@ -11,7 +11,6 @@
 
 // 0x00152ae0
 void** g_gameModelInfoTable = g_gameCustomModelInfo;
-// Original owning type/name unconfirmed; preserve this distinct native entry.
 // 0x00152ae8
 GameModelReferencePatch g_gameModelReferencePatchesUS[707] = {
     {0x0040122a, 0x8b}, {0x00403da4, 0x8b}, {0x00403ecc, 0x8b}, {0x00405cdf, 0x8b}, {0x00405e50, 0x8b}, {0x004063f1, 0x8b}, {0x00406b11, 0x8b}, {0x00407b21, 0x8b},
@@ -196,6 +195,7 @@ GameModelReferencePatch g_gameModelReferencePatchesEU[707] = {
     {0x0156d0c9, 0x8b}, {0x0156d0f6, 0x8b}, {0x0156d126, 0x8b}, {0x015702d8, 0x8b}, {0x01570300, 0x8b}, {0x01570328, 0x8b}, {0x01570350, 0x8b}, {0x01570378, 0x8b},
     {0x015703a0, 0x8b}, {0x01570494, 0x8b}, {0x015704ed, 0x8b},
 };
+// Original owning type/name unconfirmed; preserve this distinct native entry.
 
 // 0x000a7560
 BOOL GamePatchModelInfoReferences()

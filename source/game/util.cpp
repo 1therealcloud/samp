@@ -79,26 +79,26 @@ const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.
 GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
 // 0x001553fc
 GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
-// 0x002a9a40
-int g_rwImageHeight;
 // 0x00155400
 void** g_rwSceneCameraSlot = (void**)0xc1703c;
+// 0x002aae18
+BYTE g_entityCollisionScratch[0x1044];
+// 0x002aae14
+float g_rwQueryAngle;
+// 0x002a9a40
+int g_rwImageHeight;
 // 0x0018f6c0
 DWORD g_playerColors[1000];
 // 0x0015535c
 const CVector g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 
 #pragma bss_seg(".pstate$h")
-// 0x002aae14
-float g_rwQueryAngle;
 #pragma bss_seg()
 
 // 0x001181ac
 extern const float g_objectMutationStep = 0.1f;
 // 0x001181b0
 extern const float g_objectTurnVelocityScale = 0.01f;
-// 0x002aae18
-BYTE g_entityCollisionScratch[0x1044];
 
 
 // GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.

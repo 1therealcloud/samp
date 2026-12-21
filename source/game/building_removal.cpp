@@ -13,10 +13,10 @@
 #if defined(MATCHING)
 #include <math.h>
 #endif
-// 0x00188df8
-BuildingRemovalRecord g_buildingRemovalRecords[1000];
 // 0x0018dc18
 int g_buildingRemovalCount;
+// 0x00188df8
+BuildingRemovalRecord g_buildingRemovalRecords[1000];
 
 // 0x0009ca80
 void GameHideObjectEntity(void* entity)

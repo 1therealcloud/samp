@@ -7,39 +7,43 @@
 #include <stdlib.h>
 #include <tlhelp32.h> // CheckDuplicateD3D9Dlls (legacy)
 
-// 0x0018dc24
-DWORD g_integrityVehicleChecksum;
-// 0x0018dc28
-DWORD g_integrityPedChecksum;
-// 0x0018dc2c
-DWORD g_integrityComparisons;
-// 0x0018dc30
-DWORD g_integrityPending;
-// 0x0018dc34
-BYTE g_integritySuppressCount;
-// 0x0018dc38
-DWORD g_clientStartupMarker;
-// 0x0015548c
-DWORD g_clientIntegrityFrameMarker = 69;
-// 0x002aca78
-DWORD g_clientIntegrityFramePrevious;
-// 0x002aca7c
-DWORD g_clientIntegrityFrameFirst;
-// 0x002aca80
-DWORD g_clientIntegrityFrameCounter;
-// 0x002aca88
-double g_clientTimerPreviousSeconds;
-
-// 0x002aca90
-__int64 g_clientTimerPreviousCounter;
-// 0x002aca98
-DWORD g_clientTimerFlags;
-// 0x002acaa0
-__int64 g_clientTimerFrequency;
-// 0x002acaa8
-DWORD g_clientTimerUsePerformanceCounter;
 // 0x002acaac
 DWORD g_clientTimerFrequencyAttempted;
+// 0x002acaa8
+DWORD g_clientTimerUsePerformanceCounter;
+// 0x002acaa0
+__int64 g_clientTimerFrequency;
+// 0x002aca98
+DWORD g_clientTimerFlags;
+// 0x002aca90
+__int64 g_clientTimerPreviousCounter;
+// 0x002aca88
+double g_clientTimerPreviousSeconds;
+// 0x002aca80
+DWORD g_clientIntegrityFrameCounter;
+// 0x002aca7c
+DWORD g_clientIntegrityFrameFirst;
+// 0x002aca78
+DWORD g_clientIntegrityFramePrevious;
+// 0x0018dc40
+unsigned long g_clientD3D9ImageSize; // CheckDuplicateD3D9Dlls (legacy)
+// 0x0018dc3c
+unsigned long g_clientD3D9BaseEncoded; // CheckDuplicateD3D9Dlls (legacy)
+// 0x0018dc38
+DWORD g_clientStartupMarker;
+// 0x0018dc34
+BYTE g_integritySuppressCount;
+// 0x0018dc30
+DWORD g_integrityPending;
+// 0x0018dc2c
+DWORD g_integrityComparisons;
+// 0x0018dc28
+DWORD g_integrityPedChecksum;
+// 0x0018dc24
+DWORD g_integrityVehicleChecksum;
+// 0x0015548c
+DWORD g_clientIntegrityFrameMarker = 69;
+
 // 0x0011a920
 const double g_clientTimerUnsignedBias = 4294967296.0;
 // 0x0011a928
@@ -47,10 +51,6 @@ extern const double g_pedParachuteOne = 1.0;
 // 0x0011a930
 const double g_clientTimerMillisecondScale = 0.001;
 
-// 0x0018dc3c
-unsigned long g_clientD3D9BaseEncoded; // CheckDuplicateD3D9Dlls (legacy)
-// 0x0018dc40
-unsigned long g_clientD3D9ImageSize; // CheckDuplicateD3D9Dlls (legacy)
 
 // 0x0009d690
 DWORD* GameIntegrityVehicleArray()

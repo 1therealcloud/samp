@@ -8,17 +8,17 @@
 
 // 0x002aca0c
 CConfig* g_pConfig;
-
-// 0x002abe78
-ClientSettings g_clientSettings;
-// 0x002ac7a8
-char g_clientDataDirectory[261];
 // 0x002ac8b0
 char g_clientCacheDirectory[261];
-// 0x002ac498
-char g_clientConfigFilename[520];
+// 0x002ac7a8
+char g_clientDataDirectory[261];
 // 0x002ac6a0
 char g_clientChatFilename[264];
+// 0x002ac498
+char g_clientConfigFilename[520];
+// 0x002abe78
+ClientSettings g_clientSettings;
+
 
 // 0x00065680
 CConfig::~CConfig()

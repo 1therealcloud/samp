@@ -66,34 +66,34 @@ const int g_localActorDamageRpc = 177;
 const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
 // 0x0013c0a0
 DWORD g_localSkipInitialState = 1;
-// 0x00117880
-extern const char g_objectEditGlyphYRotation[4] = "4";
-// 0x00117968
-extern const int g_rpcDamageVehicle = 106;
-// 0x00117950
-extern const char g_objectEditGlyphZRotation[4] = "5";
 // 0x0013c0a4
 DWORD g_localTrainCameraTick = 0xffffffff;
-// 0x001569a8
-CVector g_localSurfPedTurnSpeed;
-// 0x001569b8
-CMatrix g_localSurfPedMatrix;
-// 0x001569f8
-CVector g_localSurfEntitySpeed;
-// 0x00156a08
-CMatrix g_localSurfInverseMatrix;
-// 0x00156a48
-CVector g_localSurfPedSpeed;
-// 0x00156a58
-CMatrix g_localSurfEntityMatrix;
-// 0x00156aa4
-CVector g_localSurfEntityTurnSpeed;
 // 0x0013c0a8
 DWORD g_localOnFootSendRate = 30;
 // 0x0013c0ac
 DWORD g_localInCarSendRate = 30;
 // 0x0013c0b0
 DWORD g_localAimSendRate = 30;
+// 0x00117880
+extern const char g_objectEditGlyphYRotation[4] = "4";
+// 0x00117968
+extern const int g_rpcDamageVehicle = 106;
+// 0x00117950
+extern const char g_objectEditGlyphZRotation[4] = "5";
+// 0x00156aa4
+CVector g_localSurfEntityTurnSpeed;
+// 0x00156a58
+CMatrix g_localSurfEntityMatrix;
+// 0x00156a48
+CVector g_localSurfPedSpeed;
+// 0x00156a08
+CMatrix g_localSurfInverseMatrix;
+// 0x001569f8
+CVector g_localSurfEntitySpeed;
+// 0x001569b8
+CMatrix g_localSurfPedMatrix;
+// 0x001569a8
+CVector g_localSurfPedTurnSpeed;
 
 
 // 0x00004af0

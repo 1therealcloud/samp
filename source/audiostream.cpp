@@ -17,16 +17,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// 0x0016c7cc
-DWORD g_audioStreamHandle;
-// 0x001407b0
-char g_audioStreamAgent[10] = "SA-MP/0.3";
+// 0x0016c7e0
+BYTE g_audioStreamSpatial;
+// 0x0016c7d4
+CVector g_audioStreamPosition;
 // 0x0016c7d0
 BYTE g_audioStreamRadioActive;
+// 0x0016c7cc
+DWORD g_audioStreamHandle;
+// 0x0016c6c8
+char g_audioStreamStationUrl[257];
 // 0x0016c5c0
 char g_audioStreamTitle[257];
+// 0x0016c4b8
+char g_audioStreamUrl[257];
 // 0x0016c3b0
 char g_audioStreamStation[257];
+// 0x001407ba
+BYTE g_audioStreamStopRequested;
+// 0x001407b0
+char g_audioStreamAgent[10] = "SA-MP/0.3";
+// 0x001407bc
+float g_audioStreamRadius = 50.0f;
 // 0x001185d8
 const char g_audioStreamStringFormat[3] = "%s";
 // 0x0011bbf0
@@ -43,20 +55,8 @@ const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
 // 0x0011bc98
 const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
-// 0x001407ba
-BYTE g_audioStreamStopRequested;
-// 0x0016c6c8
-char g_audioStreamStationUrl[257];
 
-// 0x0016c7d4
-CVector g_audioStreamPosition;
-// 0x0016c7e0
-BYTE g_audioStreamSpatial;
-// 0x001407bc
-float g_audioStreamRadius = 50.0f;
 
-// 0x0016c4b8
-char g_audioStreamUrl[257];
 
 #if defined(MATCHING)
 // the original emits an unreferenced this getter here

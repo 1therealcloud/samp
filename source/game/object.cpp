@@ -109,16 +109,16 @@ extern const float g_objectStreamingVehicleMargin = 30.0f;
 extern const float g_objectTurnVelocityScale;
 // 0x001e0498
 void* g_objectSharedMaterialTexture = 0;
+// 0x001e049c
+CVector g_objectAttachmentZeroSpeed = {0, 0, 0};
 // 0x0011ee4c
 extern const Scripting::OpcodeInfo g_objectDestroyCommand = {0x108, "i"};
 // 0x0011ede8
 extern const Scripting::OpcodeInfo g_objectCreateCommand = {0x107, "ifffv"};
-// 0x001e0450
-CMatrix g_objectAttachmentMatrix;
-// 0x001e049c
-CVector g_objectAttachmentZeroSpeed = {0, 0, 0};
 // 0x001e04a8
 BYTE g_objectRenderFlag;
+// 0x001e0450
+CMatrix g_objectAttachmentMatrix;
 
 // 0x000a79a0
 void CObject::Add()

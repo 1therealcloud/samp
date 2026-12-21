@@ -11,12 +11,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// 0x0018de38
-CVector g_debugScriptCameraPosition;
-// 0x0018de44
-CObjectPool* g_debugScriptObjects;
 // 0x0018de48
 WORD g_debugScriptObjectCount;
+// 0x0018de44
+CObjectPool* g_debugScriptObjects;
+// 0x0018de38
+CVector g_debugScriptCameraPosition;
 
 // 0x0009e2f0
 __declspec(naked) char* DebugScript::GetCommandParams(char* line)

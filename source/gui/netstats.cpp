@@ -18,12 +18,12 @@
 
 #include <static_assert.h>
 
-// 0x00163a78
-char g_netStatsLine[1024];
-// 0x00163e78
-char g_netStatsScratch[16384];
 // 0x00167e78
 char g_netStatsDisplay[16384];
+// 0x00163e78
+char g_netStatsScratch[16384];
+// 0x00163a78
+char g_netStatsLine[1024];
 // 0x00156ab0
 DWORD g_netStatsShotCompMode;
 // 0x0011b858

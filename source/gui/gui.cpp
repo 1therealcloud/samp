@@ -20,39 +20,39 @@
 #include <static_assert.h>
 
 extern CDXUTDialog* g_guiScoreboardDialog;
-// 0x002acac0
-CDXUTDialog* g_guiServerDialog;
-// 0x002acac4
-CDXUTDialog* g_guiPanelDialog;
+// 0x002acacc
+IDirect3DSurface9* g_deviceCursorSurface;
 // 0x002acac8
 CDXUTDialog* g_guiDownloadDialog;
-STATIC_ASSERT(sizeof(CDXUTDialog) == 0x1ea);
-// 0x002ac9d8
-CPlayerTags* g_devicePlayerTags;
-// 0x002aca20
-CSpawnScreen* g_deviceSpawnScreen;
-// 0x002ac9ec
-CLabel* g_deviceLabel;
-// 0x002aca34
-CObjectMaterialText* g_deviceMaterialText;
-// 0x002aca18
-BYTE* g_deviceDeathWindow;
-// 0x002aca1c
-CAudioStream* g_renderAudioStream;
-// 0x002ac9f0
-BYTE* g_deviceObjectEdit;
-// 0x002ac9dc
-CScoreboard* g_deviceScoreboard;
-// 0x002acab0
-CDXUTDialogResourceManager* g_deviceDialogResources;
+// 0x002acac4
+CDXUTDialog* g_guiPanelDialog;
+// 0x002acac0
+CDXUTDialog* g_guiServerDialog;
 // 0x002acabc
 CDXUTDialog* g_renderSecondDialog;
 // 0x002acab4
 CDXUTDialog* g_renderFirstDialog;
-// 0x002acacc
-IDirect3DSurface9* g_deviceCursorSurface;
+// 0x002acab0
+CDXUTDialogResourceManager* g_deviceDialogResources;
+// 0x002aca34
+CObjectMaterialText* g_deviceMaterialText;
+// 0x002aca20
+CSpawnScreen* g_deviceSpawnScreen;
+// 0x002aca1c
+CAudioStream* g_renderAudioStream;
+// 0x002aca18
+BYTE* g_deviceDeathWindow;
+// 0x002ac9f0
+BYTE* g_deviceObjectEdit;
+// 0x002ac9ec
+CLabel* g_deviceLabel;
+// 0x002ac9dc
+CScoreboard* g_deviceScoreboard;
+// 0x002ac9d8
+CPlayerTags* g_devicePlayerTags;
 // 0x0016be80
 DWORD g_deviceResetMarker;
+STATIC_ASSERT(sizeof(CDXUTDialog) == 0x1ea);
 extern BYTE g_renderMenuWasVisible;
 extern IUnknown* g_gameLastReleasedResource;
 extern DWORD g_gameDebugStage;

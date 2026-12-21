@@ -43,50 +43,50 @@ const char g_debugRasterSecondFilename[] = "Raster2.bmp";
 const char g_debugRasterDimensionsFormat[] = "Width %u Height: %u Depth: %u";
 // 0x0011f5cc
 const char g_debugRasterFirstFilename[] = "Raster1.bmp";
+// 0x001518d0
+DWORD g_debugHeightmapTileEnd = 900;
 // 0x001518d4
 DWORD g_debugSelectedVehicleModel = 400;
-// 0x0018dd48
-KeyPad* g_debugVehicleKeys;
-// 0x0018dd4c
-CCamera* g_debugVehicleCamera;
-// 0x0018de30
-DWORD g_debugVehicleSelectionActive;
-// 0x0018de34
-CVehicle* g_debugSelectedVehicle;
-// 0x0018ddec
-DWORD g_debugSelectionFlagA;
-// 0x0018ddf0
-DWORD g_debugSelectionFlagB;
+// 0x0018dc1c
+FILE* g_debugPlacementFile = 0;
 // 0x0018dc20
 BYTE g_nativeDebugFlag18DC20 = 0;
 // 0x0018dd50
 float g_debugHeightmapStartX = 0;
 // 0x0018dde4
 float g_debugHeightmapStartY = 0;
-// 0x0018dde8
-DWORD g_gameDebugStage;
 // 0x0018de18
 DWORD g_debugHeightmapStage = 0;
-// 0x0018de28
-DWORD g_debugHeightmapFlagCopy = 0;
-// 0x0018de2c
-FILE* g_debugHeightmapFile = 0;
-// 0x0018dc1c
-FILE* g_debugPlacementFile = 0;
-// 0x001518d0
-DWORD g_debugHeightmapTileEnd = 900;
 // 0x0018de1c
 DWORD g_debugHeightmapFinished = 0;
 // 0x0018de20
 DWORD g_debugHeightmapTilePrepared = 0;
 // 0x0018de24
 DWORD g_debugHeightmapWaitFrames = 0;
+// 0x0018de28
+DWORD g_debugHeightmapFlagCopy = 0;
+// 0x0018de2c
+FILE* g_debugHeightmapFile = 0;
+// 0x002aae10
+void* g_rwImageScratch;
+// 0x0018de34
+CVehicle* g_debugSelectedVehicle;
+// 0x0018de30
+DWORD g_debugVehicleSelectionActive;
+// 0x0018ddf0
+DWORD g_debugSelectionFlagB;
+// 0x0018ddec
+DWORD g_debugSelectionFlagA;
+// 0x0018dde8
+DWORD g_gameDebugStage;
+// 0x0018dd4c
+CCamera* g_debugVehicleCamera;
+// 0x0018dd48
+KeyPad* g_debugVehicleKeys;
 
 
 // Native returns this constant even for a null task; no task dereference.
 #pragma bss_seg(".pstate$g")
-// 0x002aae10
-void* g_rwImageScratch;
 #pragma bss_seg()
 
 

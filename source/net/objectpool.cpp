@@ -10,15 +10,15 @@
 #include <string.h>
 // 0x00156b74
 DWORD g_objectPoolLastTick;
-// 0x00118130
-const float g_objectPoolSecondsPerTick = 0.001f;
-
+// 0x00156b70
+CObject* g_objectPoolRayDebugObject;
 // 0x00156b5c
 GameEntityCollisionShape g_objectPoolRayOrigin;
 // 0x00156b48
 GameEntityCollisionShape g_objectPoolRayEnd;
-// 0x00156b70
-CObject* g_objectPoolRayDebugObject;
+// 0x00118130
+const float g_objectPoolSecondsPerTick = 0.001f;
+
 
 #if !defined(MATCHING)
 // 0x00012670

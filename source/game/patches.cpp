@@ -6,36 +6,36 @@
 
 #include <stdlib.h>
 #include <string.h>
-// 0x002a9278
-DWORD g_gameVehicleControlPatched = 0;
-// 0x002a927c
-DWORD g_gameManualVehicleControl = 0;
 // 0x001546c0
 BYTE g_gamePatchStreamBytes[7] = {0xb8, 0x89, 0x8f, 0x6f, 0x0, 0xff, 0xe0};
 // 0x001546c8
 DWORD g_gamePatchValue1546c8 = 0x469c4000;
 // 0x001546cc
 DWORD g_gamePatchValue1546cc = 0xc69c4000;
+// 0x001546d0
+DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
 // 0x001546f0
 float g_gamePatchValue1546f0 = 2.0f;
 // 0x001546f4
 DWORD g_gamePatchValue1546f4 = 0x461c4000;
-// 0x0018f498
-DWORD g_gameVersionAddressA;
-// 0x0018f49c
-DWORD g_gameVersionAddressB;
-// 0x001e04b0
-DWORD g_gameScanList[40000];
-
-// 0x002075b0
-GamePedModelRecord g_gamePedModels[319];
-// 0x0020ca70
-GameModelRecord32 g_gameModelRecords[20000];
+// 0x002a9278
+DWORD g_gameVehicleControlPatched = 0;
+// 0x002a927c
+DWORD g_gameManualVehicleControl = 0;
 // 0x002a8e70
 BYTE g_gameModelFlags[1024];
+// 0x0020ca70
+GameModelRecord32 g_gameModelRecords[20000];
+// 0x002075b0
+GamePedModelRecord g_gamePedModels[319];
+// 0x001e04b0
+DWORD g_gameScanList[40000];
+// 0x0018f49c
+DWORD g_gameVersionAddressB;
+// 0x0018f498
+DWORD g_gameVersionAddressA;
 
-// 0x001546d0
-DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
+
 
 // Legacy allocation patches; native retains these allocations indefinitely.
 #define patch(a, b) _patch(a, b, sizeof(b))

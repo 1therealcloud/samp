@@ -14,13 +14,13 @@
 #ifdef GetSystemMetrics
 #undef GetSystemMetrics
 #endif
-// 0x0016be84
-DWORD g_clientInputOutsideClick;
 // 0x0016be88
 DWORD g_clientScoreboardOutsideClick;
-
+// 0x0016be84
+DWORD g_clientInputOutsideClick;
 // 0x0016be78
 WNDPROC g_clientPreviousWindowProcedure;
+
 
 // 0x000610d0
 LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
