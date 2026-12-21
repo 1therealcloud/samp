@@ -17,8 +17,6 @@ float* g_aimInternalStats = (float*)0xb79380;
 float* g_aimInternalAspect = (float*)0xc3efa4;
 // 0x001419bc
 float* g_aimInternalZoom = (float*)0xb6f250;
-// 0x0015195c
-BYTE* g_aimInternalCameraMode = (BYTE*)0xb6f1a8;
 // 0x00181e60
 float g_aimLocalZoom = 0;
 // 0x00181e68

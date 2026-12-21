@@ -15,8 +15,6 @@
 
 #include <stdio.h>
 #include <string.h>
-// 0x00151960
-BYTE* g_clientCrashPedContext = (BYTE*)0xb7cd74; // GTA SA virtual address.
 // 0x0015fa68
 CONTEXT* g_clientExceptionContext = 0;
 // 0x0015fa70
