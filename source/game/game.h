@@ -440,7 +440,11 @@ extern const Scripting::OpcodeInfo g_gameLoadModelsCommand;
 // 0x0011e6a0
 extern const Scripting::OpcodeInfo g_gameModelAvailableCommand;
 // 0x0011e618
+#if !defined(MATCHING)
 extern const char g_gameModelTimeoutWarning[41];
+#else
+#define g_gameModelTimeoutWarning "Warning: Model %u wouldn't load in time!"
+#endif
 // 0x000a7630
 void* __stdcall GameGetModelInfo(int model);
 // Observed raw DWORD at model-info +0x1c. No additional null guard is native.
@@ -509,7 +513,11 @@ extern DWORD g_gamePhysicalMegabytes;
 // 0x002a9274
 extern DWORD g_gameStreamingBytes;
 // 0x0011ee84
+#if !defined(MATCHING)
 extern const char g_gameStartupTitle[6];
+#else
+#define g_gameStartupTitle "title"
+#endif
 // 0x0018f388
 extern char g_gameFrameNodeError[256];
 // 0x0018f6b4

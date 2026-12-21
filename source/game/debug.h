@@ -7,7 +7,11 @@
 // 0x000b3cf0
 const char* GameGetTaskName(void* task);
 // 0x0011f56c
+#if !defined(MATCHING)
 extern const char g_taskNoneName[5];
+#else
+#define g_taskNoneName "None"
+#endif
 // 0x000b3ca0
 DWORD GameGetTaskType(void* task);
 // Validates the raw GTA vtable range before calling virtual slot +8.
@@ -36,7 +40,11 @@ extern DWORD g_debugSelectionFlagA;
 // 0x0018ddf0
 extern DWORD g_debugSelectionFlagB;
 // 0x0011c198
+#if !defined(MATCHING)
 extern const char g_debugVehicleTypeFormat[8];
+#else
+#define g_debugVehicleTypeFormat "TYPE_%d"
+#endif
 // 0x0009df10
 void GameRebuildDebugVehicle();
 // Historical public name; the body is the native vehicle selector.
@@ -93,7 +101,11 @@ extern const char g_debugPlacementFilename[];
 // 0x0011e3a8
 extern const char g_debugPlacementFormat[];
 // 0x0011e340
+#if !defined(MATCHING)
 extern const char g_debugEntityPlacementFormat[];
+#else
+#define g_debugEntityPlacementFormat "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n"
+#endif
 // 0x0011d7c0
 #if !defined(MATCHING)
 extern const double g_debugEulerNegativeOne;

@@ -13,8 +13,12 @@
 
 #include <stdio.h>
 #include <string.h>
+#if !defined(MATCHING)
 // 0x0011c198
 const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
+#else
+#define g_debugVehicleTypeFormat "TYPE_%d"
+#endif
 #if !defined(MATCHING)
 // 0x0011d7c0
 const double g_debugEulerNegativeOne = -1.0;
@@ -23,8 +27,12 @@ const double g_debugEulerNegativeOne = -1.0;
 #pragma comment(linker, "/alternatename:?g_debugEulerNegativeOne@@3NB=__real@bff0000000000000")
 #define g_debugEulerNegativeOne (-1.0)
 #endif
+#if !defined(MATCHING)
 // 0x0011e340
 const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
+#else
+#define g_debugEntityPlacementFormat "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n"
+#endif
 #if !defined(MATCHING)
 // 0x0011e368
 const float g_debugPlacementMaxZ = 500.0f;
@@ -51,8 +59,12 @@ const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,
 const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
 // 0x0011e508
 extern const float g_hookCollisionBoundHigh = 3000.0f;
+#if !defined(MATCHING)
 // 0x0011f56c
 const char g_taskNoneName[5] = "None";
+#else
+#define g_taskNoneName "None"
+#endif
 #if !defined(MATCHING)
 // 0x0011f594
 const char g_debugRasterMissingText[] = "No texture!";
