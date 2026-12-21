@@ -44,8 +44,6 @@ extern CRenderPanel* g_renderPanel;
 extern CDialog* g_renderDialog;
 // 0x00140bdc
 GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // GTA SA virtual address.
-// 0x0016be7c
-DWORD g_renderScreenshotRequested = 0;
 // 0x0017e988
 CMatrix g_nametagVehicleMatrix = {0};
 // 0x0017eb08

@@ -47,10 +47,6 @@ const char g_debugRasterFirstFilename[] = "Raster1.bmp";
 DWORD g_debugHeightmapTileEnd = 900;
 // 0x001518d4
 DWORD g_debugSelectedVehicleModel = 400;
-// 0x0018dc1c
-FILE* g_debugPlacementFile = 0;
-// 0x0018dc20
-BYTE g_nativeDebugFlag18DC20 = 0;
 // 0x0018dd48
 KeyPad* g_debugVehicleKeys = 0;
 // 0x0018dd4c

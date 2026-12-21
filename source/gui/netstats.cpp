@@ -18,8 +18,6 @@
 
 #include <static_assert.h>
 
-// 0x00156ab0
-DWORD g_netStatsShotCompMode = 0;
 // 0x00163a78
 char g_netStatsLine[1024] = {0};
 // 0x00163e78

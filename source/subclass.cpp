@@ -20,6 +20,10 @@ WNDPROC g_clientPreviousWindowProcedure = 0;
 // 0x0016be7c
 BYTE g_unused16BE7C[8] = {0};
 #endif
+// 0x0016be7c
+DWORD g_renderScreenshotRequested = 0;
+// 0x0016be80
+DWORD g_deviceResetMarker = 0;
 // 0x0016be84
 DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88

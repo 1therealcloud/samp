@@ -15,10 +15,6 @@
 char g_playerQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
 #endif
 
-// 0x00156ac0
-DWORD g_cachedActivePlayerCount = 0;
-// 0x00156ac4
-DWORD g_activePlayerCountCountdown = 0;
 // 0x00156b84
 DWORD g_playerPoolProcessCount = 0;
 

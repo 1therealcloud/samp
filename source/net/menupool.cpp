@@ -18,6 +18,12 @@ char g_menuItemKeys[24][32] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP
 const int g_menuSelectedRpc = 132;
 // 0x001179c0
 const int g_menuExitedRpc = 140;
+// 0x00156ac0
+DWORD g_cachedActivePlayerCount = 0;
+// 0x00156ac4
+DWORD g_activePlayerCountCountdown = 0;
+// 0x00156ac8
+BYTE g_commandCameraTargetLabels = 0;
 
 // 0x00007b40
 CMenuPool::CMenuPool()

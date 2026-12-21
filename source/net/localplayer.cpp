@@ -102,6 +102,8 @@ BYTE g_unused156A98[12] = {0};
 #endif
 // 0x00156aa4
 CVector g_localSurfEntityTurnSpeed = {0};
+// 0x00156ab0
+DWORD g_netStatsShotCompMode = 0;
 // 0x00117880
 extern const char g_objectEditGlyphYRotation[4] = "4";
 // 0x00117968
