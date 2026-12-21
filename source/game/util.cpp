@@ -87,9 +87,6 @@ const char g_rwMaterialCountText[] = "NumMaterials = %d";
 const float g_quaternionOppositeThreshold = 0.0001f;
 #else
 // the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_quaternionOppositeThreshold@@3MB=__real@38d1b717")
-static const float g_quaternionOppositeThreshold_value = 0.0001f;
-#define g_quaternionOppositeThreshold g_quaternionOppositeThreshold_value
 #endif
 #if !defined(MATCHING)
 #if !defined(MATCHING)
@@ -174,9 +171,6 @@ extern const float g_angleUpperBound = 180.0f;
 extern const float g_angleLowerBound = -180.0f;
 #else
 // the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_angleLowerBound@@3MB=__real@c3340000")
-static const float g_angleLowerBound_value = -180.0f;
-#define g_angleLowerBound g_angleLowerBound_value
 #endif
 #if !defined(MATCHING)
 #if !defined(MATCHING)
@@ -1447,6 +1441,10 @@ float FloatOffset(float first, float second)
 // 0x000b44e0
 __declspec(naked) float __cdecl GameNormalizeAngle(float angle)
 {
+#if defined(MATCHING)
+#undef g_angleLowerBound
+    static const float g_angleLowerBound = -180.0f;
+#endif
     // clang-format off
     // Explicit x87 preserves the native extended ST0 result and unordered comparisons.
     __asm {
@@ -1854,6 +1852,10 @@ float GameVectorDotProduct(const CVector* first, const CVector* second)
 // 0x000b4b60
 __declspec(naked) void GameQuaternionFromVectors(GameQuaternion* out, const CVector* from, const CVector* to)
 {
+#if defined(MATCHING)
+#undef g_quaternionOppositeThreshold
+    static const float g_quaternionOppositeThreshold = 0.0001f;
+#endif
     // clang-format off
     __asm {
         sub esp,0x18

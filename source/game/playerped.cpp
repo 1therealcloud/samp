@@ -231,9 +231,6 @@ const Scripting::OpcodeInfo g_pedDropStuff = {0x70a, "iifffiissi"};
 const float g_pedFloorRayLength = 1.75f;
 #else
 // the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_pedFloorRayLength@@3MB=__real@3fe00000")
-static const float g_pedFloorRayLength_value = 1.75f;
-#define g_pedFloorRayLength g_pedFloorRayLength_value
 #endif
 // 0x0011f328
 const char g_pedDrinkAnimationF[15] = {0x64, 0x6e, 0x6b, 0x5f, 0x73, 0x74, 0x6e, 0x64, 0x46, 0x5f, 0x6c, 0x6f, 0x6f, 0x70, 0x0};
@@ -1069,6 +1066,10 @@ BYTE CPed::GetDeathInfo(WORD* killer)
 // 0x000ac630
 __declspec(naked) void* CPed::GetFloor()
 {
+#if defined(MATCHING)
+#undef g_pedFloorRayLength
+    static const float g_pedFloorRayLength = 1.75f;
+#endif
     // clang-format off
     // Preserve native float spills, x87 stack lifetime and unchecked query output.
     __asm { sub esp,0x50

@@ -733,9 +733,6 @@ const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraA
 const float g_hookCollisionBoundLow = -3000.0f;
 #else
 // the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_hookCollisionBoundLow@@3MB=__real@c53b8000")
-static const float g_hookCollisionBoundLow_value = -3000.0f;
-#define g_hookCollisionBoundLow g_hookCollisionBoundLow_value
 #endif
 #if !defined(MATCHING)
 // 0x0011f5dc
@@ -4712,6 +4709,10 @@ __declspec(naked) void GameHook_000a5650()
 // 0x000a56b0
 __declspec(naked) void GameHook_000a56b0()
 {
+#if defined(MATCHING)
+#undef g_hookCollisionBoundLow
+    static const float g_hookCollisionBoundLow = -3000.0f;
+#endif
     // clang-format off
     __asm {
         push ebp
