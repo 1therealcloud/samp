@@ -381,9 +381,9 @@ struct GameModelReferencePatch
 STATIC_ASSERT(sizeof(GameModelReferencePatch) == 5);
 // Addresses stored in these records are GTA SA virtual addresses.
 // 0x00152ae8
-extern const GameModelReferencePatch g_gameModelReferencePatchesUS[707];
+extern GameModelReferencePatch g_gameModelReferencePatchesUS[707];
 // 0x001538b8
-extern const GameModelReferencePatch g_gameModelReferencePatchesEU[707];
+extern GameModelReferencePatch g_gameModelReferencePatchesEU[707];
 // 0x000a7560
 BOOL GamePatchModelInfoReferences();
 // 0x000a75f0
