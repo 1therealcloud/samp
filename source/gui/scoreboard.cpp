@@ -21,7 +21,12 @@
 const int g_scoreboardNotificationRpc = 23;
 #endif
 // 0x0011c6d4
+#if !defined(MATCHING)
 extern const char g_pedBoneIdFormat[3] = "%d";
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_pedBoneIdFormat@@3QBDB=??_C@_02DPKJAMEF@?$CFd?$AA@")
+#endif
 
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
