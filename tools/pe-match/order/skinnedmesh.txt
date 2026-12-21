@@ -1,0 +1,2 @@
+??0CSkinnedMesh@@QAE@PAUIDirect3DDevice9@@@Z
+??0ID3DXAllocateHierarchy@@QAE@XZ

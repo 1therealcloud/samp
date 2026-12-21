@@ -1,8 +1,3 @@
-#if defined(MATCHING)
-#include <NetworkTypes.h>
-// parity: the original has a second copy of the two unassigned ids right behind this one
-extern DWORD g_parityUnassignedIds[4] = {0xffffffff, 0x0000ffff, 0xffffffff, 0xffffffff};
-#endif
 #include "game/modelfile.h"
 
 #include "game/custommodels.h"

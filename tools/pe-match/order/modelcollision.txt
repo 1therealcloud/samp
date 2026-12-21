@@ -78,4 +78,3 @@
 ?push_back@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@QAEXABUModelCollisionTriangle@@@Z
 ?Split@CModelCollisionNode@@QAEXPAVCModelCollisionFile@@@Z
 ?BuildFaceGroups@CModelCollisionFile@@QAEKXZ
-@after ??_R0?AVlength_error@std@@@8 _UNASSIGNED_PLAYER_ID
