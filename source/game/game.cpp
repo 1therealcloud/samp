@@ -209,8 +209,6 @@ void* g_gameStreamBuffer;
 void* g_gameCustomModelInfo[32768];
 // 0x001e0444
 DWORD g_gameUseCustomModelInfo;
-// 0x00152ae0
-void** g_gameModelInfoTable = g_gameCustomModelInfo;
 // 0x001a0448
 DWORD g_gameCustomModelPrefix[32767];
 // 0x0018e520
