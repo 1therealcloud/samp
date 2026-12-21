@@ -18,8 +18,7 @@
     }
 
 extern const char g_fontMeasureProbe[];
-// 0x002aca2c
-CFonts* g_deviceFonts;
+extern CFonts* g_deviceFonts;
 
 // 0x0006ab40
 CFonts::~CFonts()

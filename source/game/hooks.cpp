@@ -104,20 +104,13 @@ WORD g_hookDamagePlayerId = 0xffff;
 // 0x00151b0c
 WORD g_hookSirenVehicleId = 0xffff;
 
-// 0x002aca70
-DWORD g_hookDisableFog;
-// 0x002aca6c
-DWORD g_hookFogEnabled;
-// 0x002aca5c
-DWORD g_clientRenderValue;
-// 0x002aca58
-DWORD g_clientRenderState;
-// 0x002aca54
-DWORD g_clientRenderCaller;
-// 0x002aca50
-DWORD g_clientPreviousRenderState;
-// 0x002ac9cc
-DWORD g_gameLoopAddress;
+extern DWORD g_hookDisableFog;
+extern DWORD g_hookFogEnabled;
+extern DWORD g_clientRenderValue;
+extern DWORD g_clientRenderState;
+extern DWORD g_clientRenderCaller;
+extern DWORD g_clientPreviousRenderState;
+extern DWORD g_gameLoopAddress;
 // 0x002a9a4c
 float g_gameVehicleDistanceSquared;
 // 0x002a9a48

@@ -30,30 +30,18 @@
 #undef GetSystemMetrics
 #endif
 
-// 0x002acab8
-CDXUTDialog* g_guiScoreboardDialog;
-// 0x002aca48
-BYTE g_renderShowVehicleInfo;
-// 0x002aca30
-BYTE* g_devicePlateManager;
-// 0x002aca08
-CChatBubble* g_renderChatBubble;
-// 0x002aca04
-CHelpDialog* g_renderHelp;
-// 0x002aca00
-CSrvNetStats* g_renderServerNetStats;
-// 0x002ac9fc
-CNetStats* g_renderNetStats;
-// 0x002ac9f8
-CTextDrawSelection* g_renderTextDrawSelection;
-// 0x002ac9f4
-CObjectSelection* g_renderObjectSelection;
-// 0x002ac9e8
-CDownloadWindow* g_renderDownloadWindow;
-// 0x002ac9e4
-CRenderPanel* g_renderPanel;
-// 0x002ac9e0
-CDialog* g_renderDialog;
+extern CDXUTDialog* g_guiScoreboardDialog;
+extern BYTE g_renderShowVehicleInfo;
+extern BYTE* g_devicePlateManager;
+extern CChatBubble* g_renderChatBubble;
+extern CHelpDialog* g_renderHelp;
+extern CSrvNetStats* g_renderServerNetStats;
+extern CNetStats* g_renderNetStats;
+extern CTextDrawSelection* g_renderTextDrawSelection;
+extern CObjectSelection* g_renderObjectSelection;
+extern CDownloadWindow* g_renderDownloadWindow;
+extern CRenderPanel* g_renderPanel;
+extern CDialog* g_renderDialog;
 // 0x001e0494
 BYTE* g_deviceMaterialOverrides;
 // 0x001e0490

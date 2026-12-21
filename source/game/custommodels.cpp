@@ -41,8 +41,7 @@ const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load 
 const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
 
 
-// 0x002aca28
-CCustomModels* g_customModels;
+extern CCustomModels* g_customModels;
 // 0x001e0448
 DWORD g_gameLoadingCustomModel;
 

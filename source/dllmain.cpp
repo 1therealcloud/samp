@@ -14,10 +14,8 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 }
 #endif
 
-// 0x002ac9d4
-CArchiveFS* g_pArchive;
-// 0x002ac9c8
-HMODULE g_clientModule;
+extern CArchiveFS* g_pArchive;
+extern HMODULE g_clientModule;
 
 
 extern DWORD g_clientStartupMarker;

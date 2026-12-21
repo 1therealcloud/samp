@@ -23,34 +23,144 @@
 
 #include <static_assert.h>
 
-// 0x002aca68
-DWORD g_clientSkipGameFrame;
-// 0x002aca64
-DWORD g_clientIntegrityFailed;
-// 0x002aca60
-DWORD g_clientIntegrityFailures;
-// 0x002aca44
-DWORD g_clientNetworkInitialized;
-// 0x002aca40
-DWORD g_clientDeviceInitialized;
-// 0x002aca3c
-CGame* g_pGame;
-// 0x002aca3c
-extern CGame* g_pGame;
-// 0x002aca24
-void* g_pNetGame;
-// 0x002aca14
-CInput* g_pInput;
-// 0x002aca10
-CChat* g_pChat;
-// 0x002ac9c4
-DWORD g_clientQuitStarted;
+// 0x002abe70
+IDirect3DDevice9* g_clientSavedGameDevice = 0;
+// 0x002ac9b8
+int g_gameVersion = 0;
 // 0x002ac9c0
-DWORD g_clientQuitRequested;
+DWORD g_clientQuitRequested = 0;
+// 0x002ac9c4
+DWORD g_clientQuitStarted = 0;
+// 0x002ac9c8
+HMODULE g_clientModule = 0;
+// 0x002ac9cc
+DWORD g_gameLoopAddress = 0;
+// 0x002ac9d0
+IDirect3DDevice9* g_gameD3DDevice = 0;
+// 0x002ac9d4
+CArchiveFS* g_pArchive = 0;
+// 0x002ac9d8
+CPlayerTags* g_devicePlayerTags = 0;
+// 0x002ac9dc
+CScoreboard* g_deviceScoreboard = 0;
+// 0x002ac9e0
+CDialog* g_renderDialog = 0;
+// 0x002ac9e4
+CRenderPanel* g_renderPanel = 0;
+// 0x002ac9e8
+CDownloadWindow* g_renderDownloadWindow = 0;
+// 0x002ac9ec
+CLabel* g_deviceLabel = 0;
+// 0x002ac9f0
+BYTE* g_deviceObjectEdit = 0;
+// 0x002ac9f4
+CObjectSelection* g_renderObjectSelection = 0;
+// 0x002ac9f8
+CTextDrawSelection* g_renderTextDrawSelection = 0;
+// 0x002ac9fc
+CNetStats* g_renderNetStats = 0;
+// 0x002aca00
+CSrvNetStats* g_renderServerNetStats = 0;
+// 0x002aca04
+CHelpDialog* g_renderHelp = 0;
+// 0x002aca08
+CChatBubble* g_renderChatBubble = 0;
+// 0x002aca0c
+CConfig* g_pConfig = 0;
+// 0x002aca10
+CChat* g_pChat = 0;
+// 0x002aca14
+CInput* g_pInput = 0;
+// 0x002aca18
+BYTE* g_deviceDeathWindow = 0;
+// 0x002aca1c
+CAudioStream* g_renderAudioStream = 0;
+// 0x002aca20
+CSpawnScreen* g_deviceSpawnScreen = 0;
+// 0x002aca24
+void* g_pNetGame = 0;
+// 0x002aca28
+CCustomModels* g_customModels = 0;
+// 0x002aca2c
+CFonts* g_deviceFonts = 0;
+// 0x002aca30
+BYTE* g_devicePlateManager = 0;
+// 0x002aca34
+CObjectMaterialText* g_deviceMaterialText = 0;
+// 0x002aca38
+CModelPreview* g_modelPreview = 0;
+// 0x002aca3c
+CGame* g_pGame = 0;
+// 0x002aca40
+DWORD g_clientDeviceInitialized = 0;
+// 0x002aca44
+DWORD g_clientNetworkInitialized = 0;
+// 0x002aca48
+BYTE g_renderShowVehicleInfo = 0;
+// 0x002aca50
+DWORD g_clientPreviousRenderState = 0;
+// 0x002aca54
+DWORD g_clientRenderCaller = 0;
+// 0x002aca58
+DWORD g_clientRenderState = 0;
+// 0x002aca5c
+DWORD g_clientRenderValue = 0;
+// 0x002aca60
+DWORD g_clientIntegrityFailures = 0;
+// 0x002aca64
+DWORD g_clientIntegrityFailed = 0;
+// 0x002aca68
+DWORD g_clientSkipGameFrame = 0;
+// 0x002aca6c
+DWORD g_hookFogEnabled = 0;
+// 0x002aca70
+DWORD g_hookDisableFog = 0;
+// 0x002aca78
+DWORD g_clientIntegrityFramePrevious = 0;
+// 0x002aca7c
+DWORD g_clientIntegrityFrameFirst = 0;
+// 0x002aca80
+DWORD g_clientIntegrityFrameCounter = 0;
+// 0x002aca88
+double g_clientTimerPreviousSeconds = 0;
+// 0x002aca90
+__int64 g_clientTimerPreviousCounter = 0;
+// 0x002aca98
+DWORD g_clientTimerFlags = 0;
+// 0x002acaa0
+__int64 g_clientTimerFrequency = 0;
+// 0x002acaa8
+DWORD g_clientTimerUsePerformanceCounter = 0;
+// 0x002acaac
+DWORD g_clientTimerFrequencyAttempted = 0;
+// 0x002acab0
+CDXUTDialogResourceManager* g_deviceDialogResources = 0;
+// 0x002acab4
+CDXUTDialog* g_renderFirstDialog = 0;
+// 0x002acab8
+CDXUTDialog* g_guiScoreboardDialog = 0;
+// 0x002acabc
+CDXUTDialog* g_renderSecondDialog = 0;
+// 0x002acac0
+CDXUTDialog* g_guiServerDialog = 0;
+// 0x002acac4
+CDXUTDialog* g_guiPanelDialog = 0;
+// 0x002acac8
+CDXUTDialog* g_guiDownloadDialog = 0;
+// 0x002acacc
+IDirect3DSurface9* g_deviceCursorSurface = 0;
+// 0x002ac8b0
+char g_clientCacheDirectory[261];
+// 0x002ac7a8
+char g_clientDataDirectory[261];
+// 0x002ac6a0
+char g_clientChatFilename[264];
+// 0x002ac498
+char g_clientConfigFilename[520];
 // 0x002ac390
 char g_customProxy[261];
-// 0x002abe70
-IDirect3DDevice9* g_clientSavedGameDevice;
+// 0x002abe78
+ClientSettings g_clientSettings;
 
 // Client runtime globals, initialization and frame coordination.
 

@@ -17,8 +17,6 @@
 
 #include <static_assert.h>
 
-// 0x002aca24
-extern void* g_pNetGame;
 
 // 0x0011c310
 extern const int g_inputCommandRpcId = 50;

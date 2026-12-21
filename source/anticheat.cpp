@@ -7,24 +7,15 @@
 #include <stdlib.h>
 #include <tlhelp32.h> // CheckDuplicateD3D9Dlls (legacy)
 
-// 0x002acaac
-DWORD g_clientTimerFrequencyAttempted;
-// 0x002acaa8
-DWORD g_clientTimerUsePerformanceCounter;
-// 0x002acaa0
-__int64 g_clientTimerFrequency;
-// 0x002aca98
-DWORD g_clientTimerFlags;
-// 0x002aca90
-__int64 g_clientTimerPreviousCounter;
-// 0x002aca88
-double g_clientTimerPreviousSeconds;
-// 0x002aca80
-DWORD g_clientIntegrityFrameCounter;
-// 0x002aca7c
-DWORD g_clientIntegrityFrameFirst;
-// 0x002aca78
-DWORD g_clientIntegrityFramePrevious;
+extern DWORD g_clientTimerFrequencyAttempted;
+extern DWORD g_clientTimerUsePerformanceCounter;
+extern __int64 g_clientTimerFrequency;
+extern DWORD g_clientTimerFlags;
+extern __int64 g_clientTimerPreviousCounter;
+extern double g_clientTimerPreviousSeconds;
+extern DWORD g_clientIntegrityFrameCounter;
+extern DWORD g_clientIntegrityFrameFirst;
+extern DWORD g_clientIntegrityFramePrevious;
 // 0x0018dc40
 unsigned long g_clientD3D9ImageSize; // CheckDuplicateD3D9Dlls (legacy)
 // 0x0018dc3c

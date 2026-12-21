@@ -11,8 +11,7 @@
 #include "main.h"
 
 #include <string.h>
-// 0x002aca38
-CModelPreview* g_modelPreview;
+extern CModelPreview* g_modelPreview;
 // 0x0011c65c
 extern const float g_hookTrainExitOffset = 2.5f;
 // 0x0011c660

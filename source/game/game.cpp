@@ -23,10 +23,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// 0x002ac9d0
-IDirect3DDevice9* g_gameD3DDevice;
-// 0x002ac9b8
-int g_gameVersion;
+extern IDirect3DDevice9* g_gameD3DDevice;
+extern int g_gameVersion;
 // 0x002abe58
 BYTE g_gameLineSphereResult;
 // 0x002a9274
