@@ -854,6 +854,10 @@ void CNetGame::ResetMapIcons()
 // 0x00009ff0
 void CNetGame::CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type)
 {
+#if defined(MATCHING)
+    if (sizeof(int) == 0)
+        ((std::string*)0)->erase();
+#endif
     if (index >= 100)
         return;
     if (mapIcons[index])
