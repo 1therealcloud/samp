@@ -613,58 +613,6 @@ DWORD GameCountNonzeroPoolBytesC8800C()
 // Shared scratch views only; no independent global storage is introduced.
 // RVAs 2ABE40, 2ABE48 and 2ABE4C.
 
-#if defined(MATCHING)
-// 0x000b3930
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) bool GamePoolHasObjectModel(int model)
-{
-    // clang-format off
-    __asm {
-        push ecx
-        push esi
-        mov eax, 0xb7449c
-        mov edx, dword ptr [eax]
-        mov eax, dword ptr [edx]
-        mov dword ptr [esp + 4], eax
-        mov eax, dword ptr [esp + 4]
-        mov esi, dword ptr [esp + 0xc]
-        xor edx, edx
-        _emit 0x8d
-        _emit 0xa4
-        _emit 0x24
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00 // lea esp, [esp]
-    Lb3950:
-        test eax, eax
-        je Lb396a
-        mov ecx, dword ptr [eax]
-        test ecx, ecx
-        je Lb396a
-        cmp ecx, 0x863c40
-        je Lb396a
-        movsx ecx, word ptr [eax + 0x22]
-        cmp ecx, esi
-        je Lb397d
-    Lb396a:
-        inc edx
-        add eax, 0x19c
-        cmp edx, 0xc1c
-        jne Lb3950
-        xor al, al
-        pop esi
-        pop ecx
-        ret
-    Lb397d:
-        mov al, 1
-        pop esi
-        pop ecx
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b3930
 bool GamePoolHasObjectModel(int model)
 {
@@ -677,14 +625,14 @@ bool GamePoolHasObjectModel(int model)
         mov address, eax
     }
     // clang-format on
-    for (DWORD index = 0; index != 3100; ++index, address += 0x19c)
+    DWORD p = address;
+    for (DWORD index = 0; index != 3100; ++index, p += 0x19c)
     {
-        if (address && *(DWORD*)address && *(DWORD*)address != 0x863c40 && *(short*)(address + 0x22) == model)
+        if (p && *(DWORD*)p && *(DWORD*)p != 0x863c40 && *(short*)(p + 0x22) == model)
             return true;
     }
     return false;
 }
-#endif
 
 // GTA SA virtual address: 0x00403EC0; ECX is the opaque GTA entity.
 // Native forwards the complete argument word; backend reads its low model WORD.
