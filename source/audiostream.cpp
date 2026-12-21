@@ -96,69 +96,21 @@ BOOL CAudioStream::Reset()
     return FALSE;
 }
 
-#if defined(MATCHING)
 // 0x00065fe0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BOOL CAudioStream::Stop(bool wait)
+// Out of line in samp.dll: Play calls it rather than expanding it.
+__declspec(noinline) BOOL CAudioStream::Stop(bool wait)
 {
-    // clang-format off
-    __asm {
-        cmp byte ptr [ecx], 0
-        je L65fee
-        mov al, byte ptr [g_audioStreamRadioActive]
-        test al, al
-        jne L65ff3
-    L65fee:
-        xor eax, eax
-        ret 4
-    L65ff3:
-        mov al, byte ptr [esp + 4]
-        test al, al
-        mov byte ptr [g_audioStreamStopRequested], 1
-        je L66020
-        push esi
-        mov esi, dword ptr [Sleep]
-        _emit 0x8d
-        _emit 0xa4
-        _emit 0x24
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00 // lea esp, [esp]
-    L66010:
-        mov al, byte ptr [g_audioStreamRadioActive]
-        test al, al
-        je L6601f
-        push 2
-        call esi
-        jmp L66010
-    L6601f:
-        pop esi
-    L66020:
-        mov eax, dword ptr [g_audioStreamHandle]
-        push eax
-        call BASS_StreamFree
-        mov dword ptr [g_audioStreamHandle], 0
-        mov eax, 1
-        ret 4
-    }
-    // clang-format on
-}
-#else
-// 0x00065fe0
-BOOL CAudioStream::Stop(bool wait)
-{
-    if (!initialized || !g_audioStreamRadioActive)
+    if (!initialized)
+        return FALSE;
+    if (!g_audioStreamRadioActive)
         return FALSE;
     g_audioStreamStopRequested = 1;
-    if (wait)
-        while (*(volatile BYTE*)&g_audioStreamRadioActive)
-            Sleep(2);
+    while (wait && g_audioStreamRadioActive)
+        Sleep(2);
     BASS_StreamFree(g_audioStreamHandle);
     g_audioStreamHandle = 0;
     return TRUE;
 }
-#endif
 
 #if defined(MATCHING)
 #define g_audioStreamStringFormat "%s"

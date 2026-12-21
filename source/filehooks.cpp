@@ -49,65 +49,25 @@ BYTE g_unused16C36C[12] = {0};
 // 0x0016c378
 BOOL g_archiveHooksInstalled = 0;
 
-#if defined(MATCHING)
-// 0x00061df0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BOOL ArchiveIsIdeOrIplExtension(const char* extension)
-{
-    // clang-format off
-    __asm {
-        mov ecx, dword ptr [esp + 4]
-        mov al, byte ptr [ecx]
-        and al, 0xdf
-        inc ecx
-        cmp al, 0x49
-        je L61e00
-    L61dfd:
-        xor eax, eax
-        ret
-    L61e00:
-        xor eax, eax
-        mov al, byte ptr [ecx]
-        movsx edx, al
-        or edx, 0x20
-        add edx, 7
-        cmp edx, 0x6b
-        je L61e2f
-        and eax, 0xdf
-        sub eax, 0x11
-        cmp eax, 0x3f
-        jne L61dfd
-        movsx eax, byte ptr [ecx + 1]
-        or eax, 0x20
-        sub eax, 0x6b
-        cmp eax, 1
-        jne L61dfd
-        ret
-    L61e2f:
-        xor eax, eax
-        mov al, byte ptr [ecx + 1]
-        and eax, 0xdf
-        sub eax, 0x45
-        neg eax
-        sbb eax, eax
-        inc eax
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x00061df0
 BOOL ArchiveIsIdeOrIplExtension(const char* extension)
 {
-    if (((BYTE)extension[0] & 0xdf) != 'I')
+    if ((*extension++ & 0xdf) != 'I')
         return FALSE;
-    if (((BYTE)extension[1] & 0xdf) == 'D')
-        return ((BYTE)extension[2] & 0xdf) == 'E';
-    if (((BYTE)extension[1] & 0xdf) == 'P')
-        return ((BYTE)extension[2] & 0xdf) == 'L';
+    BYTE letter = *extension;
+    if (((char)letter | 0x20) + 7 != 'k')
+    {
+        if ((letter & 0xdf) - 0x11 == '?')
+        {
+            if ((extension[1] | 0x20) - 'k' == 1)
+                return TRUE;
+        }
+        return FALSE;
+    }
+    if ((unsigned)((BYTE)extension[1] & 0xdf) - 'E' == 0)
+        return TRUE;
     return FALSE;
 }
-#endif
 
 #if defined(MATCHING)
 // 0x00061e50

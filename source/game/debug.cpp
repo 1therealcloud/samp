@@ -196,12 +196,16 @@ void GameDebugMoveToHeightmapBlock()
 // 0x0009dc80
 float GameDebugGroundHeight(const CVector* position)
 {
+    // Cast a ray from the point straight down to z = -100. (x and y are
+    // copied as raw 32-bit words; the original does the same.)
+    DWORD x = *(const DWORD*)&position->x, y = *(const DWORD*)&position->y;
     CVector end;
-    memcpy(&end, position, 8);
     end.z = -100.0f;
+    *(DWORD*)&end.x = x;
+    *(DWORD*)&end.y = y;
     BYTE collision[52];
-    void* entity;
-    GameProcessLineOfSightRaw(position, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
+    // Native reuses the parameter slot as the hit-entity output.
+    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
     return *(float*)(collision + 8);
 }
 

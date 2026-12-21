@@ -776,49 +776,23 @@ void CVehicle::EnableLights(BYTE enabled)
 
 // 0x001181a0
 
-#if defined(MATCHING)
-// 0x000b79f0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BYTE CVehicle::GetBackendLightsDisabledFlag()
-{
-    // clang-format off
-    __asm {
-        push esi
-        mov esi, ecx
-        mov eax, dword ptr [esi + 0x4c]
-        test eax, eax
-        jne Lb79fe
-    Lb79fa:
-        mov al, 1
-        pop esi
-        ret
-    Lb79fe:
-        mov eax, dword ptr [esi + 0x44]
-        push eax
-        call GamePoolVehicleGetAt
-        test eax, eax
-        je Lb79fa
-        mov ecx, dword ptr [esi + 0x4c]
-        mov al, byte ptr [ecx + 0x4a8]
-        shr al, 3
-        and al, 1
-        pop esi
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b79f0
 BYTE CVehicle::GetBackendLightsDisabledFlag()
 {
-    if (!m_pGameVehicle || !GamePoolVehicleGetAt(m_nHandle))
+    struct VehicleFlags
+    {
+        BYTE low : 3;
+        BYTE lightsDisabled : 1;
+        BYTE high : 4;
+    };
+    if (!m_pGameVehicle)
         return 1;
-    BYTE flags = *((BYTE*)m_pGameVehicle + 0x4a8);
-    flags >>= 3;
-    flags &= 1;
-    return flags;
+    if (!GamePoolVehicleGetAt(m_nHandle))
+        return 1;
+    if (((VehicleFlags*)((BYTE*)m_pGameVehicle + 0x4a8))->lightsDisabled)
+        return 1;
+    return 0;
 }
-#endif
 
 // 0x000b7a20
 void CVehicle::RemovePassengers()

@@ -886,36 +886,37 @@ bool CModelGeometry::ReadMaterials(CModelFileStream* input)
     material = ReadChunk(input);
     if (material->type == 8)
     {
-        DWORD header[3], child[3];
+        DWORD header[3], entry[3];
         material->stream.Read(header, 12);
         if (header[0] == 1)
         {
-            DWORD count = 0;
-            material->stream.Read(&count, 4);
-            materialCount = (int)count;
+            materialCount = material->stream.ReadDword();
             material->stream.Skip(header[1] - 4);
             if (materialCount <= 0 || materialCount >= 256)
             {
-                if (!error)
-                    error = 0xabe9;
+                SetError(0xabe9);
                 return false;
             }
             for (int i = 0; i < materialCount; ++i)
             {
-                material->stream.Read(child, 12);
-                if (child[0] == 7 && !ReadMaterial(&material->stream))
+                material->stream.Read(entry, 12);
+                if (entry[0] == 7)
                 {
-                    if (!error)
-                        error = 0xabe9;
-                    return false;
+                    if (!ReadMaterial(&material->stream))
+                    {
+                        SetError(0xabe9);
+                        return false;
+                    }
                 }
             }
         }
         return true;
     }
-    if (!error)
-        error = 0xabf3;
-    return false;
+    else
+    {
+        SetError(0xabf3);
+        return false;
+    }
 }
 
 // 0x000bd700

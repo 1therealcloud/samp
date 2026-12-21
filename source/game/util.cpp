@@ -516,99 +516,31 @@ void* GamePoolObjectGetArray()
     return array;
 }
 
-#if defined(MATCHING)
-// 0x000b38d0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) DWORD GameCountNonzeroPoolBytesB7449C()
-{
-    // clang-format off
-    __asm {
-        mov ecx, 0xb7449c
-        mov edx, dword ptr [ecx]
-        push esi
-        mov esi, dword ptr [edx + 8]
-        xor eax, eax
-        xor ecx, ecx
-        test esi, esi
-        jle Lb38f3
-        push ebx
-    Lb38e4:
-        mov bl, byte ptr [edx + ecx + 4]
-        test bl, bl
-        jbe Lb38ed
-        inc eax
-    Lb38ed:
-        inc ecx
-        cmp ecx, esi
-        jl Lb38e4
-        pop ebx
-    Lb38f3:
-        pop esi
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b38d0
 DWORD GameCountNonzeroPoolBytesB7449C()
 {
     // GTA SA virtual address: pool global. Bytes are inline at +4, not indirect.
-    BYTE* pool = *(BYTE**)0xb7449c;
-    int capacity = *(int*)(pool + 8);
+    BYTE** pool = (BYTE**)0xb7449c;
     DWORD count = 0;
-    for (int index = 0; index < capacity; ++index)
-        if (pool[index + 4] > 0)
+    int size = *(int*)(*pool + 8);
+    for (int index = 0; index < size; ++index)
+        if ((*pool)[index + 4] > 0)
             ++count;
     return count;
 }
-#endif
 
-#if defined(MATCHING)
-// 0x000b3900
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) DWORD GameCountNonzeroPoolBytesC8800C()
-{
-    // clang-format off
-    __asm {
-        mov ecx, 0xc8800c
-        mov edx, dword ptr [ecx]
-        push esi
-        mov esi, dword ptr [edx + 8]
-        xor eax, eax
-        xor ecx, ecx
-        test esi, esi
-        jle Lb3923
-        push ebx
-    Lb3914:
-        mov bl, byte ptr [edx + ecx + 4]
-        test bl, bl
-        jbe Lb391d
-        inc eax
-    Lb391d:
-        inc ecx
-        cmp ecx, esi
-        jl Lb3914
-        pop ebx
-    Lb3923:
-        pop esi
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b3900
 DWORD GameCountNonzeroPoolBytesC8800C()
 {
     // GTA SA virtual address: pool global. Preserve the same raw inline-byte scan.
-    BYTE* pool = *(BYTE**)0xc8800c;
-    int capacity = *(int*)(pool + 8);
+    BYTE** pool = (BYTE**)0xc8800c;
     DWORD count = 0;
-    for (int index = 0; index < capacity; ++index)
-        if (pool[index + 4] > 0)
+    int size = *(int*)(*pool + 8);
+    for (int index = 0; index < size; ++index)
+        if ((*pool)[index + 4] > 0)
             ++count;
     return count;
 }
-#endif
 
 // Shared scratch views only; no independent global storage is introduced.
 // RVAs 2ABE40, 2ABE48 and 2ABE4C.
@@ -617,18 +549,14 @@ DWORD GameCountNonzeroPoolBytesC8800C()
 bool GamePoolHasObjectModel(int model)
 {
     DWORD address;
-    // clang-format off
-    __asm {
-        mov eax, 0xb7449c
-        mov edx, [eax]
-        mov eax, [edx]
-        mov address, eax
-    }
-    // clang-format on
-    DWORD p = address;
-    for (DWORD index = 0; index != 3100; ++index, p += 0x19c)
+    _asm mov eax, 0xb7449c
+    _asm mov edx, [eax]
+    _asm mov eax, [edx]
+    _asm mov address, eax
+    BYTE* cursor = (BYTE*)address;
+    for (int index = 0; index != 3100; ++index, cursor += 0x19c)
     {
-        if (p && *(DWORD*)p && *(DWORD*)p != 0x863c40 && *(short*)(p + 0x22) == model)
+        if (cursor && *(DWORD*)cursor && *(DWORD*)cursor != 0x863c40 && *(short*)(cursor + 0x22) == model)
             return true;
     }
     return false;
@@ -3535,113 +3463,50 @@ __declspec(naked) void GameGetBackendPositionAndHeading(void* entity, CVector* p
     // clang-format on
 }
 
-#if defined(MATCHING)
-// 0x000b62f0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x14
-        mov eax, dword ptr [ebp + 8]
-        test eax, eax
-        push esi
-        push edi
-        je Lb630e
-        cmp dword ptr [eax], 0x863c40
-        je Lb630e
-        mov eax, dword ptr [eax + 0x18]
-        test eax, eax
-        jne Lb6316
-    Lb630e:
-        xor eax, eax
-        pop edi
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret
-    Lb6316:
-        mov dword ptr [ebp - 0xc], eax
-        cmp dword ptr [g_gameVersion], 1
-        mov dword ptr [ebp - 8], 0
-        mov dword ptr [ebp - 4], 0x734a40
-        mov dword ptr [ebp + 8], 0x7c51a0
-        je Lb633e
-        mov dword ptr [ebp + 8], 0x7c51e0
-    Lb633e:
-        push dword ptr [ebp - 0xc]
-        mov edx, dword ptr [ebp - 4]
-        call edx
-        pop edx
-        mov dword ptr [ebp - 8], eax
-        push dword ptr [ebp + 0x10]
-        push dword ptr [ebp - 8]
-        mov edx, dword ptr [ebp + 8]
-        call edx
-        pop edx
-        pop edx
-        mov dword ptr [ebp - 0x10], eax
-        mov eax, dword ptr [ebp - 8]
-        mov edx, dword ptr [eax + 8]
-        mov dword ptr [ebp - 0x14], edx
-        mov eax, dword ptr [ebp - 0x10]
-        mov esi, dword ptr [ebp - 0x14]
-        mov edi, dword ptr [ebp + 0xc]
-        shl eax, 6
-        add esi, eax
-        mov ecx, 0x10
-        rep movsd
-        pop edi
-        mov eax, 1
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b62f0
 BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
 {
-    if (!entity || *(DWORD*)entity == 0x863c40)
+    if (!entity)
         return FALSE;
-    void* clump = *(void**)((BYTE*)entity + 0x18);
-    if (!clump)
+    if (*(DWORD*)entity == 0x863c40)
         return FALSE;
-    DWORD getter = 0x734a40;
-    BYTE* hierarchy = 0;
-    // GTA SA virtual addresses
-    DWORD indexTarget = 0x7c51a0;
-    if (g_gameVersion != 1)
-        indexTarget = 0x7c51e0;
-    DWORD index;
-    DWORD matrices;
-    // clang-format off
-    __asm {
-        push clump
-        mov edx, getter
-        call edx
-        pop edx
-        mov hierarchy, eax
-        push bone
-        push hierarchy
-        mov edx, indexTarget
-        call edx
-        pop edx
-        pop edx
-        mov index, eax
-        mov eax, hierarchy
-        mov edx, [eax + 8]
-        mov matrices, edx
+    if (!*(DWORD*)((BYTE*)entity + 0x18))
+        return FALSE;
+    DWORD clump = *(DWORD*)((BYTE*)entity + 0x18);
+    DWORD hierarchy = 0;
+    CMatrix* matrices;
+    int index;
+    // GTA SA virtual addresses: the hierarchy of a clump, the index of a bone.
+    DWORD getHierarchy, getIndex;
+    if (g_gameVersion == 1)
+    {
+        getHierarchy = 0x734a40;
+        getIndex = 0x7c51a0;
     }
-    // clang-format on
-    memcpy(out, (BYTE*)matrices + index * 64, 64);
+    else
+    {
+        getHierarchy = 0x734a40;
+        getIndex = 0x7c51e0;
+    }
+    _asm push clump
+    _asm mov edx, getHierarchy
+    _asm call edx
+    _asm pop edx
+    _asm mov hierarchy, eax
+    _asm push bone
+    _asm push hierarchy
+    _asm mov edx, getIndex
+    _asm call edx
+    _asm pop edx
+    _asm pop edx
+    _asm mov index, eax
+    _asm mov eax, hierarchy
+    _asm mov edx, [eax + 8]
+    _asm mov matrices, edx
+    matrices = &matrices[index];
+    memcpy(out, matrices, sizeof(CMatrix));
     return TRUE;
 }
-#endif
 
 // 0x000b6390
 void* __cdecl GameCreateCollisionModel()

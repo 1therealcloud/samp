@@ -2463,183 +2463,33 @@ extern "C" const float real_4f800000;
 // one string with the game copy
 #pragma comment(linker, "/alternatename:_str_aad31e4fbe=??_C@_09GCNACFAF@PARACHUTE?$AA@")
 extern "C" const char str_aad31e4fbe[];
-// 0x000ae3d0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPed::ApplyPackedAnimation(DWORD packed)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x4c
-        mov eax, dword ptr [ecx + 0x2a4]
-        test eax, eax
-        mov dword ptr [esp + 4], ecx
-        je Lae54f
-        cmp dword ptr [eax], 0x863c40
-        je Lae54f
-        mov ecx, dword ptr [eax + 0x18]
-        test ecx, ecx
-        je Lae54f
-        mov eax, dword ptr [esp + 0x50]
-        mov edx, eax
-        shr eax, 0x10
-        push ebx
-        push ebp
-        mov ecx, eax
-        and ecx, 0xff
-        push esi
-        xor ebp, ebp
-        test ecx, ecx
-        mov dword ptr [esp + 0x5c], ecx
-        fild dword ptr [esp + 0x5c]
-        push edi
-        jge Lae425
-        fadd dword ptr [real_4f800000]
-    Lae425:
-        shr eax, 8
-        fstp dword ptr [esp + 0x18]
-        mov bl, al
-        shr eax, 1
-        mov cl, al
-        and cl, 1
-        shr eax, 1
-        mov byte ptr [esp + 0x13], cl
-        mov cl, al
-        and cl, 1
-        shr eax, 1
-        mov byte ptr [esp + 0x12], cl
-        mov cl, al
-        shr eax, 1
-        and cl, 1
-        and al, 3
-        and bl, 1
-        cmp al, 2
-        mov byte ptr [esp + 0x60], cl
-        jne Lae461
-        mov ebp, 1
-        jmp Lae470
-    Lae461:
-        cmp al, 1
-        jne Lae46a
-        or ebp, 0xffffffff
-        jmp Lae470
-    Lae46a:
-        test al, al
-        jne Lae470
-        xor ebp, ebp
-    Lae470:
-        push edx
-        call GameGetAnimationName
-        mov esi, eax
-        xor edx, edx
-        xor eax, eax
-        mov dword ptr [esp + 0x20], edx
-        mov dword ptr [esp + 0x40], eax
-        mov dword ptr [esp + 0x24], edx
-        mov dword ptr [esp + 0x44], eax
-        mov dword ptr [esp + 0x28], edx
-        mov dword ptr [esp + 0x48], eax
-        mov dword ptr [esp + 0x2c], edx
-        mov dword ptr [esp + 0x4c], eax
-        mov dword ptr [esp + 0x30], edx
-        mov dword ptr [esp + 0x50], eax
-        mov dword ptr [esp + 0x34], edx
-        mov dword ptr [esp + 0x54], eax
-        add esp, 4
-        test esi, esi
-        mov dword ptr [esp + 0x34], edx
-        mov dword ptr [esp + 0x54], eax
-        mov dword ptr [esp + 0x38], edx
-        mov dword ptr [esp + 0x58], eax
-        je Lae529
-        push 0x3a
-        push esi
-        call strchr
-        mov edi, eax
-        add esp, 8
-        test edi, edi
-        je Lae529
-        mov ecx, edi
-        sub ecx, esi
-        push ecx
-        lea edx, [esp + 0x20]
-        push esi
-        push edx
-        call strncpy
-        lea eax, [edi + 1]
-        lea edx, [esp + 0x48]
-        add esp, 0xc
-        sub edx, eax
-    Lae4f0:
-        mov cl, byte ptr [eax]
-        mov byte ptr [edx + eax], cl
-        inc eax
-        test cl, cl
-        jne Lae4f0
-        movzx eax, byte ptr [esp + 0x60]
-        movzx ecx, byte ptr [esp + 0x12]
-        movzx edx, byte ptr [esp + 0x13]
-        push ebp
-        push eax
-        push ecx
-        mov ecx, dword ptr [esp + 0x24]
-        push edx
-        movzx eax, bl
-        push eax
-        push ecx
-        mov ecx, dword ptr [esp + 0x2c]
-        lea edx, [esp + 0x34]
-        push edx
-        lea eax, [esp + 0x58]
-        push eax
-        call CPed::ApplyAnimation
-    Lae529:
-        mov edi, offset str_aad31e4fbe
-        lea esi, [esp + 0x1c]
-        mov ecx, 0xa
-        xor edx, edx
-        repe cmpsb
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        jne Lae54f
-        mov ecx, dword ptr [esp + 4]
-        lea eax, [esp + 0x2c]
-        push eax
-        call CPed::ProcessParachuteEvent
-    Lae54f:
-        add esp, 0x4c
-        ret 4
-    }
-    // clang-format on
-}
-#else
+#endif
 // 0x000ae3d0
 void CPed::ApplyPackedAnimation(DWORD packed)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || *(DWORD*)ped == 0x863c40 || !*(void**)(ped + 0x18))
+    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(DWORD*)((BYTE*)m_pGamePed + 0x18))
         return;
+    WORD index = (WORD)packed;
     int time = 0;
-    DWORD bits = packed >> 16;
-    float speed = (float)(bits & 0xff);
-    bits >>= 8;
-    BYTE loop = bits & 1;
-    bits >>= 1;
-    BYTE lockX = bits & 1;
-    bits >>= 1;
-    BYTE lockY = bits & 1;
-    bits >>= 1;
-    BYTE freeze = bits & 1;
-    bits >>= 1;
-    BYTE timeBits = bits & 3;
-    if (timeBits == 2)
+    packed >>= 16;
+    float speed = (float)(packed & 0xff);
+    packed >>= 8;
+    BYTE loop = (BYTE)(packed & 1);
+    packed >>= 1;
+    BYTE lockX = (BYTE)(packed & 1);
+    packed >>= 1;
+    BYTE lockY = (BYTE)(packed & 1);
+    packed >>= 1;
+    BYTE freeze = (BYTE)(packed & 1);
+    packed >>= 1;
+    BYTE direction = (BYTE)(packed & 3);
+    if (direction == 2)
         time = 1;
-    else if (timeBits == 1)
+    else if (direction == 1)
         time = -1;
-    else if (timeBits == 0)
+    else if (direction == 0)
         time = 0;
-    char* combined = GameGetAnimationName((short)packed);
+    char* combined = GameGetAnimationName((short)index);
     char library[32], name[32];
     memset(library, 0, sizeof(library));
     memset(name, 0, sizeof(name));
@@ -2648,6 +2498,7 @@ void CPed::ApplyPackedAnimation(DWORD packed)
         char* separator = strchr(combined, ':');
         if (separator)
         {
+            // Retain native unbounded split/copy behavior; do not add truncation.
             strncpy(library, combined, separator - combined);
             strcpy(name, separator + 1);
             ApplyAnimation(name, library, speed, loop, lockX, lockY, freeze, time);
@@ -2656,7 +2507,6 @@ void CPed::ApplyPackedAnimation(DWORD packed)
     if (!strcmp(library, "PARACHUTE"))
         ProcessParachuteEvent(name);
 }
-#endif
 
 // 0x000ae560
 int CPed::GetBoneId(int bone)
