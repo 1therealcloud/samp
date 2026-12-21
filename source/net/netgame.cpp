@@ -86,7 +86,7 @@ const char g_netDefaultHostName[] = "SA-MP";
 const char g_netClientVersion[] = "0.3.7-R5";
 #endif
 // 0x00117bf8
-int g_netJoinRpc = 25;
+const int g_netJoinRpc = 25;
 
 // 0x00156b2c
 DWORD g_netVehicleProcessCounter;
@@ -100,7 +100,7 @@ const char g_netStartedMessage[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Start
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
 // 0x00117b98
-int g_netPlayersInfoRpc = 155;
+const int g_netPlayersInfoRpc = 155;
 
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
@@ -495,7 +495,7 @@ void CNetGame::UpdatePlayersInfo()
         g_netPlayersInfoTick = GetTickCount();
         RakNet::BitStream stream;
         if (rakClient)
-            rakClient->RPC(&g_netPlayersInfoRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+            rakClient->RPC((int*)&g_netPlayersInfoRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 
@@ -1033,7 +1033,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     output.Write(g_netClientVersion, 8);
 #endif // DL_BUILD
     output.Write(challenge);
-    rakClient->RPC(&g_netJoinRpc, &output, HIGH_PRIORITY, RELIABLE, 0, false);
+    rakClient->RPC((int*)&g_netJoinRpc, &output, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x0000af40

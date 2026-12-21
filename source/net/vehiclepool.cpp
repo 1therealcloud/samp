@@ -20,7 +20,7 @@ const char g_vehiclePoolQueueFullMessage[] = "All vehicle waiting slots are cons
 // 0x001184f8
 const char g_vehiclePoolNotDeletedMessage[] = "Warning: vehicle %u was not deleted";
 // 0x0011851c
-int g_vehiclePoolDestroyRpc = 136;
+const int g_vehiclePoolDestroyRpc = 136;
 
 // 0x0001e470
 void CVehiclePool::UpdateLargestId()
@@ -468,7 +468,7 @@ void CVehiclePool::SendDestroyNotification(WORD id)
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_vehiclePoolDestroyRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_vehiclePoolDestroyRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
         local->m_state.lastVehicle = 0xffff;
     }

@@ -38,6 +38,6 @@ extern const float g_objectSelectionMaxDistance;
 // 0x0011c68c
 extern const char g_objectSelectionLabelFormat[36];
 // 0x00117f28
-extern int g_objectSelectionRpc;
+extern const int g_objectSelectionRpc;
 
 #endif // OBJECTSELECTION_H

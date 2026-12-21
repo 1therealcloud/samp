@@ -204,11 +204,11 @@ extern const char g_customDffCachePattern[];
 // 0x00117c54
 extern const char g_customTxdCachePattern[];
 // 0x00117d60
-extern int g_customRequestDffRpc;
+extern const int g_customRequestDffRpc;
 // 0x00117d5c
-extern int g_customRequestTxdRpc;
+extern const int g_customRequestTxdRpc;
 // 0x00117d64
-extern int g_customRequestsCompleteRpc;
+extern const int g_customRequestsCompleteRpc;
 // 0x00117cd8
 extern const char g_customDeleteDffPattern[];
 // 0x00117ce4

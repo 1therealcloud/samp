@@ -46,12 +46,12 @@ const char g_objectEditGlyphXPosition[4] = "6";
 // 0x0011c344
 const char g_objectEditGlyphScale[4] = "1";
 // 0x0011c310
-extern int g_inputCommandRpcId;
+extern const int g_inputCommandRpcId;
 
 // 0x00117f2c
-int g_objectEditRpc = 117;
+const int g_objectEditRpc = 117;
 // 0x00117f30
-int g_objectEditAttachedRpc = 116;
+const int g_objectEditAttachedRpc = 116;
 
 // 0x00071600
 CObjectEdit::CObjectEdit(IDirect3DDevice9* value)
@@ -473,7 +473,7 @@ void CObjectEdit::SendEditEndNotification(int status)
         float value = rz;
         stream.WriteBits((const BYTE*)&value, 32, true);
     }
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_objectEditRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_objectEditRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072560
@@ -489,7 +489,7 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
     value = *(DWORD*)((BYTE*)this + 0x8a);
     stream.WriteBits((const BYTE*)&value, 32, true);
     stream.Write((const char*)info, 52);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_objectEditAttachedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_objectEditAttachedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072660

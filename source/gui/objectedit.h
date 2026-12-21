@@ -116,9 +116,9 @@ extern const char g_objectEditGlyphScale[4];
 // 0x00118350
 extern const char g_objectEditGlyphSave[4];
 // 0x00117f2c
-extern int g_objectEditRpc;
+extern const int g_objectEditRpc;
 // 0x00117f30
-extern int g_objectEditAttachedRpc;
+extern const int g_objectEditAttachedRpc;
 
 
 #endif // OBJECTEDIT_H

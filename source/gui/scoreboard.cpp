@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 // 0x0011c6d0
-int g_scoreboardNotificationRpc = 23;
+const int g_scoreboardNotificationRpc = 23;
 // 0x0011b3d4
 const char g_scoreboardUnsignedFormat[] = "%u";
 // 0x0011c194
@@ -154,7 +154,7 @@ void CScoreboard::SendNotification()
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_scoreboardNotificationRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_scoreboardNotificationRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Close(true);
 }

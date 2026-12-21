@@ -12,9 +12,9 @@
 #include <static_assert.h>
 
 // 0x001179c4
-int g_menuSelectedRpc = 132;
+const int g_menuSelectedRpc = 132;
 // 0x001179c0
-int g_menuExitedRpc = 140;
+const int g_menuExitedRpc = 140;
 
 // 0x00007b40
 CMenuPool::CMenuPool()
@@ -133,13 +133,13 @@ void CMenuPool::Process()
             pendingClose = 1;
             RakNet::BitStream stream;
             stream.Write(row);
-            client->RPC(&g_menuSelectedRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+            client->RPC((int*)&g_menuSelectedRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
         }
     }
     else if (keys->keys1[15] && !keys->keys2[15])
     {
         pendingClose = 1;
-        client->RPC(&g_menuExitedRpc, (RakNet::BitStream*)0, HIGH_PRIORITY, RELIABLE, 0, false);
+        client->RPC((int*)&g_menuExitedRpc, (RakNet::BitStream*)0, HIGH_PRIORITY, RELIABLE, 0, false);
     }
     else if (pendingClose)
     {

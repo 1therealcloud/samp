@@ -41,6 +41,6 @@ public:
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CTextDrawSelection) == 10);
 // 0x001182f8
-extern int g_textDrawClickRpc;
+extern const int g_textDrawClickRpc;
 
 #endif // TEXTDRAWSELECTION_H

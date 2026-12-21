@@ -91,7 +91,7 @@ BYTE g_renderShowVehicleInfo;
 // 0x00140bdc
 GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // GTA SA virtual address.
 // 0x0011bbd4
-int g_renderMapClickRpc = 119;
+const int g_renderMapClickRpc = 119;
 
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end)
@@ -1520,7 +1520,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
         stream.Write(y);
         float z = g_renderGroundHeight(x, y) + 2.0f;
         stream.Write(z);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_renderMapClickRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_renderMapClickRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 present:
     if (g_clientSettings.debug)

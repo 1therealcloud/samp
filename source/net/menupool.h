@@ -46,8 +46,8 @@ public:
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CMenuPool) == 0x402);
 // 0x001179c4
-extern int g_menuSelectedRpc;
+extern const int g_menuSelectedRpc;
 // 0x001179c0
-extern int g_menuExitedRpc;
+extern const int g_menuExitedRpc;
 
 #endif // MENUPOOL_H

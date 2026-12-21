@@ -317,7 +317,7 @@ STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
 // 0x00156b38
 extern DWORD g_netPlayersInfoTick;
 // 0x00117b98
-extern int g_netPlayersInfoRpc;
+extern const int g_netPlayersInfoRpc;
 // 0x00117a0c
 extern const char g_netConnectingMessage[];
 // 0x00117a64
@@ -361,6 +361,6 @@ extern const char g_netJoiningMessage[];
 // 0x00117bfc
 extern const char g_netClientVersion[];
 // 0x00117bf8
-extern int g_netJoinRpc;
+extern const int g_netJoinRpc;
 
 #endif // NETGAME_H

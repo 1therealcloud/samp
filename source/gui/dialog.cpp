@@ -35,7 +35,7 @@ const float g_dialogNegativeLineScale = -1.5f;
 // 0x0011c724
 const float g_dialogEditPadding = 14.0f;
 // 0x0011c348
-int g_dialogResponseRpcId = 62;
+const int g_dialogResponseRpcId = 62;
 
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)
@@ -906,7 +906,7 @@ void CDialog::Close(char response)
         stream.Write(length);
         if (length)
             stream.Write(reply, length);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_dialogResponseRpcId, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_dialogResponseRpcId, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Hide();
 }

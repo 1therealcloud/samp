@@ -6,7 +6,7 @@
 #include <BitStream.h>
 #include <RakClientInterface.h>
 // 0x001182f8
-int g_textDrawClickRpc = 83;
+const int g_textDrawClickRpc = 83;
 
 // 0x00070d50
 void CTextDrawSelection::ResetTextDraws()
@@ -77,7 +77,7 @@ void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
     stream.Write(unknown08);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(&g_textDrawClickRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_textDrawClickRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00070fc0

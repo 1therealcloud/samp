@@ -88,6 +88,6 @@ extern const float g_dialogLineScale;
 // 0x0011c724
 extern const float g_dialogEditPadding;
 // 0x0011c348
-extern int g_dialogResponseRpcId;
+extern const int g_dialogResponseRpcId;
 
 #endif // DIALOG_H

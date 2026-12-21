@@ -21,7 +21,7 @@
 extern void* g_pNetGame;
 
 // 0x0011c310
-int g_inputCommandRpcId = 50;
+extern const int g_inputCommandRpcId = 50;
 
 // 0x00068e10
 CInput::CInput(IDirect3DDevice9* device)
@@ -220,7 +220,7 @@ void CInput::Send(const char* text)
         int length = (int)strlen(text);
         stream.Write(length);
         stream.Write(text, length);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 

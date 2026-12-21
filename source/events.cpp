@@ -16,7 +16,7 @@
 #include <static_assert.h>
 
 // 0x00117690
-int g_scmEventRpcId = 96;
+const int g_scmEventRpcId = 96;
 // 0x00156988
 DWORD g_scmEventParameters[4];
 
@@ -125,7 +125,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         break;
 
@@ -137,7 +137,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         break;
 
@@ -149,7 +149,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             vehicle = pool->Get(id);
             if (vehicle)
                 vehicle->SetColor((int)param2, (int)param3);
@@ -165,7 +165,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             if (vehicle && vehicle->m_pGameVehicle)
             {
                 if (param2)

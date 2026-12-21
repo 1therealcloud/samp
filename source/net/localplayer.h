@@ -471,15 +471,15 @@ STATIC_ASSERT(offsetof(LocalPlayerState, tiresDamage) == 0x327);
 STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
 // 0x00117950
-extern int g_localWastedRpc;
+extern const int g_localWastedRpc;
 // 0x00117968
-extern int g_localVehicleDamageRpc;
+extern const int g_localVehicleDamageRpc;
 // 0x00117888
 extern const char g_localWorldBoundaryText[];
 // 0x00117854
 extern const Scripting::OpcodeInfo g_localPedCameraCommand;
 // 0x001178b0
-extern int g_localCameraTargetRpc;
+extern const int g_localCameraTargetRpc;
 // 0x00117920
 extern const char g_localCameraTargetObjectText[];
 // 0x001178fc
@@ -495,26 +495,26 @@ extern const char g_localClassSelectionMessage[];
 // 0x00117944
 extern const float g_localQuaternionSyncThreshold;
 // 0x0011787c
-extern int g_localSpawnRequestRpc;
+extern const int g_localSpawnRequestRpc;
 // 0x00117880
-extern int g_localSpawnRpc;
+extern const int g_localSpawnRpc;
 // Skips one SetInitialState call when nonzero.
 // 0x0013c0a0
 extern DWORD g_localSkipInitialState;
 // 0x00117954
-extern int g_localRequestClassRpc;
+extern const int g_localRequestClassRpc;
 // 0x00117958
-extern int g_localInteriorChangeRpc;
+extern const int g_localInteriorChangeRpc;
 // 0x0011795c
-extern int g_localChatRpc;
+extern const int g_localChatRpc;
 // 0x00117960
-extern int g_localEnterVehicleRpc;
+extern const int g_localEnterVehicleRpc;
 // 0x00117964
-extern int g_localExitVehicleRpc;
+extern const int g_localExitVehicleRpc;
 // 0x0011796c
-extern int g_localPlayerDamageRpc;
+extern const int g_localPlayerDamageRpc;
 // 0x00117974
-extern int g_localActorDamageRpc;
+extern const int g_localActorDamageRpc;
 // 0x00117970
 extern const float g_localDamageScale;
 // 0x00117840

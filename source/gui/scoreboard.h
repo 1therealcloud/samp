@@ -62,7 +62,7 @@ STATIC_ASSERT(sizeof(ScoreboardRow) == 45);
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second);
 // 0x0011c6d0
-extern int g_scoreboardNotificationRpc;
+extern const int g_scoreboardNotificationRpc;
 // 0x0011c6d4
 extern const char g_scoreboardSignedFormat[];
 // 0x0011b3d4

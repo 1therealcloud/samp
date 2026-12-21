@@ -31,27 +31,27 @@
 #include <static_assert.h>
 
 // 0x00117950
-int g_localWastedRpc = 53;
+const int g_localWastedRpc = 53;
 // 0x00117880
-int g_localSpawnRpc = 52;
+const int g_localSpawnRpc = 52;
 // 0x0013c0a0
 DWORD g_localSkipInitialState = 1;
 // 0x0011787c
-int g_localSpawnRequestRpc = 129;
+const int g_localSpawnRequestRpc = 129;
 // 0x00117954
-int g_localRequestClassRpc = 128;
+const int g_localRequestClassRpc = 128;
 // 0x00117958
-int g_localInteriorChangeRpc = 118;
+const int g_localInteriorChangeRpc = 118;
 // 0x0011795c
-int g_localChatRpc = 101;
+const int g_localChatRpc = 101;
 // 0x00117960
-int g_localEnterVehicleRpc = 26;
+const int g_localEnterVehicleRpc = 26;
 // 0x00117964
-int g_localExitVehicleRpc = 154;
+const int g_localExitVehicleRpc = 154;
 // 0x0011796c
-int g_localPlayerDamageRpc = 115;
+const int g_localPlayerDamageRpc = 115;
 // 0x00117974
-int g_localActorDamageRpc = 177;
+const int g_localActorDamageRpc = 177;
 // 0x00117840
 const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
 // 0x00117854
@@ -93,9 +93,9 @@ DWORD g_localOnFootSendRate = 30;
 // 0x0013c0ac
 DWORD g_localInCarSendRate = 30;
 // 0x00117968
-int g_localVehicleDamageRpc = 106;
+const int g_localVehicleDamageRpc = 106;
 // 0x001178b0
-int g_localCameraTargetRpc = 168;
+const int g_localCameraTargetRpc = 168;
 // 0x0013c0b0
 DWORD g_localAimSendRate = 30;
 
@@ -919,7 +919,7 @@ DWORD CLocalPlayer::GetSendRate()
 void CLocalPlayer::SendSpawnRequest()
 {
     RakNet::BitStream stream;
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localSpawnRequestRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localSpawnRequestRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00003af0
@@ -1007,7 +1007,7 @@ BOOL CLocalPlayer::Spawn()
     m_state.active = 1;
     m_state.waitingForSpawnReply = 0;
     RakNet::BitStream stream;
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localSpawnRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localSpawnRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     m_state.zoneDisplayTick = GetTickCount() + 1000;
     return TRUE;
 }
@@ -1576,7 +1576,7 @@ void CLocalPlayer::UpdateCameraTarget()
     {
         RakNet::BitStream stream;
         stream.Write((const char*)targets, 8);
-        ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localCameraTargetRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localCameraTargetRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
         memcpy(m_state.cameraTargets, targets, 8);
     }
     m_state.cameraTargetTick = tick();
@@ -1875,7 +1875,7 @@ void CLocalPlayer::WastedNotification()
     BYTE reason = GetPed()->GetDeathInfo(&killer);
     stream.Write(reason);
     stream.Write(killer);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localWastedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localWastedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00005720
@@ -1883,7 +1883,7 @@ void CLocalPlayer::RequestClass(int selection)
 {
     RakNet::BitStream stream;
     stream.Write(selection);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localRequestClassRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localRequestClassRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x000057c0
@@ -1892,7 +1892,7 @@ void CLocalPlayer::SendInteriorChange(BYTE interior)
     ((BYTE*)this)[0x1d3] = interior;
     RakNet::BitStream stream;
     stream.Write(interior);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localInteriorChangeRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localInteriorChangeRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00005860
@@ -1902,7 +1902,7 @@ void CLocalPlayer::Chat(char* text)
     RakNet::BitStream stream;
     stream.Write(length);
     stream.Write(text, length);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localChatRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localChatRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00005920
@@ -1914,7 +1914,7 @@ void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
         flag = 1;
     stream.Write(vehicle);
     stream.Write(flag);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localEnterVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localEnterVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
     CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     CVehicle* object = vehicles->Get(vehicle);
     if (object && object->IsTrainPart())
@@ -1942,7 +1942,7 @@ void CLocalPlayer::ExitVehicle(WORD vehicle)
         if (!object->IsRC())
         {
             stream.Write(vehicle);
-            ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localExitVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localExitVehicleRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
     }
 }
@@ -1996,7 +1996,7 @@ void CLocalPlayer::ProcessVehicleDamage(WORD id)
     BYTE tires = m_state.tiresDamage;
     stream.Write(tires);
     STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE == 8);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localVehicleDamageRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localVehicleDamageRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
 
 // 0x00005e30
@@ -2224,7 +2224,7 @@ void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD
     stream.Write(damage);
     stream.Write(weapon);
     stream.Write(bodyPart);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localPlayerDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localPlayerDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x000067c0
@@ -2237,7 +2237,7 @@ void CLocalPlayer::SendGiveDamage(WORD player, float damage, DWORD weapon, DWORD
     stream.Write(damage);
     stream.Write(weapon);
     stream.Write(bodyPart);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localPlayerDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localPlayerDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x000068d0
@@ -2249,7 +2249,7 @@ void CLocalPlayer::SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD
     stream.Write(damage);
     stream.Write(weapon);
     stream.Write(bodyPart);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC(&g_localActorDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_localActorDamageRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x000069d0

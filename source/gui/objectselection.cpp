@@ -18,7 +18,7 @@ const char g_objectSelectionLabelFormat[36] = "[id: %d, type: %d]\nDistance: %.2
 // 0x0011c6b0
 const float g_objectSelectionMaxDistance = 150.0f;
 // 0x00117f28
-int g_objectSelectionRpc = 27;
+const int g_objectSelectionRpc = 27;
 
 // 0x0006d440
 CObjectSelection::CObjectSelection()
@@ -142,7 +142,7 @@ void CObjectSelection::SendNotification()
     stream.Write(matrix.position.x);
     stream.Write(matrix.position.y);
     stream.Write(matrix.position.z);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC(&g_objectSelectionRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_objectSelectionRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x0006d880
