@@ -29,10 +29,6 @@ struct DialogControlAccess : CDXUTControl
 };
 
 extern const float g_dialogLineScale;
-// 0x0011c304
-const float g_dialogNegativeLineScale = -1.5f;
-// 0x0011c724
-const float g_dialogEditPadding = 14.0f;
 // 0x0011c348
 const int g_dialogResponseRpcId = 62;
 
@@ -93,7 +89,7 @@ void CDialog::Recalc()
         button = dialog->GetButton(20);
         button->SetLocation(width / 2 - buttonWidth / 2, contentHeight - buttonHeight - 5);
     }
-    int editHeight = 14 - (int)(dialog->GetFont(0)->nHeight * g_dialogNegativeLineScale);
+    int editHeight = 14 - (int)(dialog->GetFont(0)->nHeight * (-1.5f));
     input->SetSize(width - 10, editHeight);
     int editFontOffset = (int)(dialog->GetFont(0)->nHeight * g_dialogLineScale);
     input->SetLocation(5, contentHeight - editFontOffset - buttonHeight - 24);
@@ -714,7 +710,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         {
             width = textSize.cx + 40;
             int captionHeight = dialog->GetCaptionHeight();
-            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textSize.cy + buttonHeight + captionHeight + 25;
+            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + 14.0f) + textSize.cy + buttonHeight + captionHeight + 25;
             input->SetVisible(true);
             input->SetEnabled(true);
             input->SetPasswordMode(false);
@@ -727,7 +723,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         {
             width = textSize.cx + 40;
             int captionHeight = dialog->GetCaptionHeight();
-            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + g_dialogEditPadding) + textSize.cy + buttonHeight + captionHeight + 25;
+            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + 14.0f) + textSize.cy + buttonHeight + captionHeight + 25;
             input->SetVisible(true);
             input->SetEnabled(true);
             input->SetPasswordMode(true);

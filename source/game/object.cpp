@@ -95,8 +95,6 @@ STATIC_ASSERT(offsetof(ObjectRwAtomicPrefix, geometry) == 0x18);
 
 // 0x0011edfc
 const Scripting::OpcodeInfo g_objectSetRotationCommand = {0x453, "ifff"};
-// 0x0011ee7c
-extern const float g_objectMotionRotationSentinel = -999.0f;
 // 0x0011e648
 extern const float g_objectDegreesToRadians = 0.01745329238474369f;
 // 0x0011ee24
@@ -109,8 +107,6 @@ extern const float g_objectStreamingNearDistance;
 // 0x00117878
 extern const float g_objectStreamingVehicleMargin = 30.0f;
 extern const float g_objectTurnVelocityScale;
-// 0x0011ee78
-extern const float g_objectNegativeTurnVelocityLimit = -0.001f;
 // 0x001e0498
 void* g_objectSharedMaterialTexture = 0;
 // 0x0011ee4c
@@ -121,8 +117,6 @@ extern const Scripting::OpcodeInfo g_objectCreateCommand = {0x107, "ifffv"};
 CMatrix g_objectAttachmentMatrix;
 // 0x001e049c
 CVector g_objectAttachmentZeroSpeed = {0, 0, 0};
-// 0x0011ee80
-extern const float g_objectRenderDistanceThreshold = 600.0f;
 // 0x001e04a8
 BYTE g_objectRenderFlag;
 
@@ -1479,8 +1473,8 @@ void CObject::Process(float elapsedSeconds)
         turn.y = 0;
         if (turn.z > 0.001f)
             turn.z = 0.001f;
-        else if (turn.z < g_objectNegativeTurnVelocityLimit)
-            turn.z = g_objectNegativeTurnVelocityLimit;
+        else if (turn.z < (-0.001f))
+            turn.z = (-0.001f);
         SetTurnSpeed(turn);
         GetMatrix(&current);
         GameQuaternionSlerp(&interpolatedQuaternion, &startQuaternion, &targetQuaternion, progress);
@@ -1517,7 +1511,7 @@ void CObject::Move(float x, float y, float z, float speed, float rotationX, floa
     targetMatrix.position.z = z;
     moveSpeed = speed;
     motionFlags |= 1;
-    if (rotationX > g_objectMotionRotationSentinel && rotationY > g_objectMotionRotationSentinel && rotationZ > g_objectMotionRotationSentinel)
+    if (rotationX > (-999.0f) && rotationY > (-999.0f) && rotationZ > (-999.0f))
     {
         rotationEnabled = 1;
         float currentX, currentY, currentZ;
@@ -1630,7 +1624,7 @@ void CObject::Draw()
     GameSetupD3DFog(1);
     if (hasMaterials && materials.colorsChanged)
     {
-        if (cameraDistance < g_objectRenderDistanceThreshold)
+        if (cameraDistance < 600.0f)
         {
             SetupLighting();
             GameRwRenderObject(GetRwObject());
@@ -1639,7 +1633,7 @@ void CObject::Draw()
         else
             GameRwRenderObject(GetRwObject());
     }
-    else if (cameraDistance < g_objectRenderDistanceThreshold)
+    else if (cameraDistance < 600.0f)
         Render();
     else
         GameRwRenderObject(GetRwObject());

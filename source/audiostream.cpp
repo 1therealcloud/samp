@@ -29,8 +29,6 @@ char g_audioStreamTitle[257];
 char g_audioStreamStation[257];
 // 0x001185d8
 const char g_audioStreamStringFormat[3] = "%s";
-// 0x0011bbec
-const float g_audioStreamVolumeScale = 7000.0f;
 // 0x0011bbf0
 const char g_audioStreamInfoFormat[8] = "%s - %s";
 // 0x0011bbf8
@@ -39,8 +37,6 @@ const char g_audioStreamTitleMarker[7] = "title=";
 const char g_audioStreamArtistMarker[8] = "artist=";
 // 0x0011bc08
 const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
-// 0x0011bc18
-const float g_audioStreamSpatialVolumeScale = 8000.0f;
 // 0x0011bc54
 const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 // 0x0011bc74
@@ -367,7 +363,7 @@ void __cdecl CAudioStream::Worker(void*)
             {
                 if (g_audioStreamSpatial)
                 {
-                    int baseVolume = (int)(g_pGame->m_pAudio->GetRadioVolume() * g_audioStreamSpatialVolumeScale);
+                    int baseVolume = (int)(g_pGame->m_pAudio->GetRadioVolume() * 8000.0f);
                     int volume = 0;
                     CPed* ped = g_pGame->GetPlayerPed();
                     if (ped)
@@ -380,7 +376,7 @@ void __cdecl CAudioStream::Worker(void*)
                 }
                 else
                 {
-                    BASS_SetConfig(5, (DWORD)(int)(g_pGame->m_pAudio->GetRadioVolume() * g_audioStreamVolumeScale));
+                    BASS_SetConfig(5, (DWORD)(int)(g_pGame->m_pAudio->GetRadioVolume() * 7000.0f));
                 }
             }
             else

@@ -20,10 +20,6 @@ void GameRemoveLodBuildings(float x, float y, float z, float radius);
 void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radius);
 // 0x0009d210
 void GameRemoveBuilding(int model, float x, float y, float z, float radius);
-// 0x0011e338
-extern const float g_buildingRemovalDrop;
-// 0x0011e33c
-extern const float g_buildingLodCoordinateScale;
 // Physical extent up to the native count at RVA 0x0018dc18 is 1000 records.
 // Native publication/search does not enforce a 1000-record bound. Adjacent
 // out-of-range accesses are not proven layout-equivalent in this recovery.

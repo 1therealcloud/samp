@@ -11,10 +11,6 @@
 #include <string.h>
 // 0x0011bcc8
 const float g_chatBubbleHeightLift = 0.2f;
-// 0x0011bccc
-const float g_chatBubbleDistanceBase = 0.065f;
-// 0x0011bcd0
-const float g_chatBubbleLineDistanceScale = 0.0125f;
 
 // 0x00066860
 CChatBubble::CChatBubble()
@@ -84,8 +80,8 @@ void CChatBubble::Draw()
             ped->GetBonePosition(8, &bone);
             CVector position = bone;
             float padding = (int)(entry->rows - 1) * g_pedDrunkShakeScale;
-            float factor = (int)(entry->rows - 1) * g_chatBubbleLineDistanceScale;
-            position.z = (ped->GetDistanceToCamera() * (factor + g_chatBubbleDistanceBase) + padding) + position.z + g_chatBubbleHeightLift;
+            float factor = (int)(entry->rows - 1) * 0.0125f;
+            position.z = (ped->GetDistanceToCamera() * (factor + 0.065f) + padding) + position.z + g_chatBubbleHeightLift;
             g_deviceLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
         }
     }

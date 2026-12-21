@@ -13,22 +13,12 @@
 #include <string.h>
 // 0x002aca38
 CModelPreview* g_modelPreview;
-// 0x0011c654
-const float g_previewPedDistanceScale = -2.25f;
-// 0x0011c658
-const float g_previewBoatDistance = -5.5f;
 // 0x0011c65c
 extern const float g_hookTrainExitOffset = 2.5f;
-// 0x0011c65c
-const float g_previewBoatRadiusScale = 2.5f;
 // 0x0011c660
 extern const float g_entityEulerSign = -1.0f;
-// 0x0011c660
-const float g_previewVehicleDistance = -1.0f;
 // 0x0011c664
 extern const float g_frameScaleNumerator = 50.0f;
-// 0x0011c664
-const float g_previewHeight = 50.0f;
 // 0x0011c668
 const float g_previewObjectDistance = -0.1f;
 // 0x0011c66c
@@ -129,7 +119,7 @@ void* CModelPreview::RenderPed(int model, DWORD background, const CVector* rotat
     if (!raster || !result || !ped)
         return 0;
     // Native special height is DWORD 0x42489999 (the lower neighbour of 50.15f).
-    ped->Teleport(0, zoom * g_previewPedDistanceScale, model != 162 ? 50.05f : 50.149997711181640625f);
+    ped->Teleport(0, zoom * (-2.25f), model != 162 ? 50.05f : 50.149997711181640625f);
     ped->SetModelIndex(model);
     ped->SetCollisionProcessed(FALSE);
     ped->SetCollisionFlag(FALSE);
@@ -178,10 +168,10 @@ void* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* r
         return 0;
     vehicle->SetCollisionProcessed(FALSE);
     vehicle->SetCollisionFlag(FALSE);
-    float distance = (g_previewVehicleDistance - 2.0f * GameGetModelCollisionRadius(model)) * zoom;
+    float distance = ((-1.0f) - 2.0f * GameGetModelCollisionRadius(model)) * zoom;
     if (vehicle->GetSubtype() == 4)
     {
-        distance = g_previewBoatDistance - g_previewBoatRadiusScale * GameGetModelCollisionRadius(model);
+        distance = (-5.5f) - 2.5f * GameGetModelCollisionRadius(model);
     }
     vehicle->Teleport(0, distance, 50.0f);
     if (primary != -1 && secondary != -1)
@@ -247,7 +237,7 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVect
     object->ApplyMatrix(matrix);
     CVector centre;
     object->GetBoundCentre(&centre);
-    float height = g_previewHeight - (centre.z - g_previewHeight);
+    float height = 50.0f - (centre.z - 50.0f);
     object->Teleport(-centre.x, distance, height);
     BOOL changed = FALSE;
     if (!object->GetRwObject())
@@ -552,7 +542,7 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     void* objectFrame = *(void**)((BYTE*)object + 4);
     if (objectFrame)
     {
-        CVector position = {-centre.x, distance, g_previewHeight - centre.z};
+        CVector position = {-centre.x, distance, 50.0f - centre.z};
         GameRwTranslateFrame(objectFrame, &position, 1);
         if (model == 18631)
             GameRwRotateFrame(objectFrame, 2, 180.0f);

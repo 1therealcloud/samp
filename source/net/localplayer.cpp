@@ -60,8 +60,6 @@ const int g_localExitVehicleRpc = 154;
 const int g_localVehicleDamageRpc = 106;
 // 0x0011796c
 const int g_localPlayerDamageRpc = 115;
-// 0x00117970
-const float g_localDamageScale = 0.33f;
 // 0x00117974
 const int g_localActorDamageRpc = 177;
 // 0x00117980
@@ -2215,7 +2213,7 @@ void CLocalPlayer::ProcessSpectating()
 void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart)
 {
     // Native scales and stores the float before constructing the stream.
-    damage *= g_localDamageScale;
+    damage *= 0.33f;
     RakNet::BitStream stream;
     stream.Write(true);
     stream.Write(player);
@@ -2228,7 +2226,7 @@ void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD
 // 0x000067c0
 void CLocalPlayer::SendGiveDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart)
 {
-    damage *= g_localDamageScale;
+    damage *= 0.33f;
     RakNet::BitStream stream;
     stream.Write(false);
     stream.Write(player);

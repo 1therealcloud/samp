@@ -189,8 +189,6 @@ STATIC_ASSERT(offsetof(ObjectMaterialState, text) == 0xf08);
 STATIC_ASSERT(offsetof(ObjectMaterialState, rasterField34) == 0xf48);
 STATIC_ASSERT(offsetof(ObjectMaterialState, renderedText) == 0xf88);
 STATIC_ASSERT(sizeof(CObject) == 0x119c);
-// 0x0011ee80
-extern const float g_objectRenderDistanceThreshold;
 // 0x00118200
 extern const float g_objectStreamingNearDistance;
 // 0x00117878

@@ -13,8 +13,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// 0x0011c6b0
-const float g_objectSelectionMaxDistance = 150.0f;
 // 0x00117f28
 const int g_objectSelectionRpc = 27;
 
@@ -48,7 +46,7 @@ void CObjectSelection::DrawLabels()
     CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
         return;
-    if (!(object->GetDistanceToCamera() <= g_objectSelectionMaxDistance))
+    if (!(object->GetDistanceToCamera() <= 150.0f))
         return;
     CMatrix matrix;
     object->GetMatrix(&matrix);
@@ -117,7 +115,7 @@ void CObjectSelection::Draw()
     CEntity* object = pool->Get(id);
     if (!object)
         return;
-    if (object->GetDistanceToCamera() <= g_objectSelectionMaxDistance)
+    if (object->GetDistanceToCamera() <= 150.0f)
     {
         objectId = id;
         DrawLabels();

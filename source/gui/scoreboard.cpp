@@ -20,10 +20,6 @@
 const int g_scoreboardNotificationRpc = 23;
 // 0x0011c6d4
 extern const char g_pedBoneIdFormat[3] = "%d";
-// 0x0011c194
-const float g_scoreboardHeaderInset = 5.0f;
-// 0x0011c6f4
-const float g_scoreboardIdRight = 56.0f;
 
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
@@ -262,8 +258,8 @@ void CScoreboard::Draw()
     char counter[64];
     sprintf(counter, "Players: %d", count);
     RECT rect;
-    rect.left = (LONG)(x + g_scoreboardHeaderInset);
-    rect.top = (LONG)(y + g_scoreboardHeaderInset);
+    rect.left = (LONG)(x + 5.0f);
+    rect.top = (LONG)(y + 5.0f);
     rect.right = (LONG)(x + width);
     rect.bottom = (LONG)(headerHeight + y);
     // Native reaches this dereference even after the nullable earlier net gates.
@@ -273,7 +269,7 @@ void CScoreboard::Draw()
     rect.right = (LONG)(x + width);
     g_deviceFonts->DrawLittleText(0, counter, rect, 0x120, 0xffbebebe, TRUE);
     rect.left = (LONG)(scale * 10.0f + x);
-    rect.right = (LONG)(scale * g_scoreboardIdRight + x);
+    rect.right = (LONG)(scale * 56.0f + x);
     int header = (int)headerHeight;
     rect.top = (LONG)((header - g_deviceFonts->GetLittleFontHeight() - 3) + y);
     rect.bottom = (LONG)(header + y);

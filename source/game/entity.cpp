@@ -16,8 +16,6 @@
 // 0x001181b8
 extern const float g_entityRadiansToDegrees = 57.2957763671875f;
 extern const float g_entityEulerSign;
-// 0x0011b31c
-extern const float g_entityBoundaryLift = 0.03999999910593033f;
 
 // 0x0011e644
 const float g_entityUnavailableDistance = 100000.0f;
@@ -601,7 +599,7 @@ BOOL CEntity::EnforceWorldBoundries(float positiveX, float negativeX, float posi
             speed.z = 0.1f;
         }
         SetSpeed(speed);
-        matrix.position.z += g_entityBoundaryLift;
+        matrix.position.z += 0.03999999910593033f;
         SetMatrix(matrix);
         return TRUE;
     }
@@ -613,7 +611,7 @@ BOOL CEntity::EnforceWorldBoundries(float positiveX, float negativeX, float posi
             speed.z = 0.1f;
         }
         SetSpeed(speed);
-        matrix.position.z += g_entityBoundaryLift;
+        matrix.position.z += 0.03999999910593033f;
         SetMatrix(matrix);
         return TRUE;
     }
@@ -625,7 +623,7 @@ BOOL CEntity::EnforceWorldBoundries(float positiveX, float negativeX, float posi
             speed.z = 0.1f;
         }
         SetSpeed(speed);
-        matrix.position.z += g_entityBoundaryLift;
+        matrix.position.z += 0.03999999910593033f;
         SetMatrix(matrix);
         return TRUE;
     }
@@ -637,7 +635,7 @@ BOOL CEntity::EnforceWorldBoundries(float positiveX, float negativeX, float posi
             speed.z = 0.1f;
         }
         SetSpeed(speed);
-        matrix.position.z += g_entityBoundaryLift;
+        matrix.position.z += 0.03999999910593033f;
         SetMatrix(matrix);
         return TRUE;
     }

@@ -205,8 +205,6 @@ void __stdcall GameWorldRemove(void* entity);
 extern const float g_entityRadiansToDegrees;
 // 0x0011c660
 extern const float g_entityEulerSign;
-// 0x0011b31c
-extern const float g_entityBoundaryLift;
 // 0x0011e644
 extern const float g_entityUnavailableDistance;
 #endif

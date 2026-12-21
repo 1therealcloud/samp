@@ -13,10 +13,6 @@
 #if defined(MATCHING)
 #include <math.h>
 #endif
-// 0x0011e338
-const float g_buildingRemovalDrop = 2000.0f;
-// 0x0011e33c
-const float g_buildingLodCoordinateScale = 0.25f;
 // 0x00188df8
 BuildingRemovalRecord g_buildingRemovalRecords[1000];
 // 0x0018dc18
@@ -27,10 +23,10 @@ void GameHideObjectEntity(void* entity)
 {
     BYTE* object = (BYTE*)entity;
     object[0x2f] = 1;
-    *(float*)(object + 0xc) -= g_buildingRemovalDrop;
+    *(float*)(object + 0xc) -= 2000.0f;
     BYTE* matrix = *(BYTE**)(object + 0x14);
     if (matrix)
-        *(float*)(matrix + 0x38) -= g_buildingRemovalDrop;
+        *(float*)(matrix + 0x38) -= 2000.0f;
 #if defined(MATCHING)
     // the original emits the double abs inline at the head of this object
     if (sizeof(int) == 0)
@@ -45,10 +41,10 @@ void GameHideBuildingEntity(void* entity)
     if (!building)
         return;
     building[0x2f] = 1;
-    *(float*)(building + 0xc) -= g_buildingRemovalDrop;
+    *(float*)(building + 0xc) -= 2000.0f;
     BYTE* matrix = *(BYTE**)(building + 0x14);
     if (matrix)
-        *(float*)(matrix + 0x38) -= g_buildingRemovalDrop;
+        *(float*)(matrix + 0x38) -= 2000.0f;
 }
 
 // 0x0009cae0
@@ -73,7 +69,7 @@ void GameRemoveLodBuildings(float x, float y, float z, float radius)
     short* record = (short*)0xc73fa0;
     for (int i = 0; i < count; i++, record += 9)
     {
-        if (GameDistanceBetweenPoints(record[0] * g_buildingLodCoordinateScale, record[1] * g_buildingLodCoordinateScale, record[2] * g_buildingLodCoordinateScale, x, y, z) < radius)
+        if (GameDistanceBetweenPoints(record[0] * 0.25f, record[1] * 0.25f, record[2] * 0.25f, x, y, z) < radius)
         {
             record[0] = 0;
             record[1] = 0;

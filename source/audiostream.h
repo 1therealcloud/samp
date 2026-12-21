@@ -73,10 +73,6 @@ extern CVector g_audioStreamPosition;
 extern BYTE g_audioStreamSpatial;
 // 0x001407bc
 extern float g_audioStreamRadius;
-// 0x0011bbec
-extern const float g_audioStreamVolumeScale;
-// 0x0011bc18
-extern const float g_audioStreamSpatialVolumeScale;
 // 0x0011bc98
 extern const char g_audioStreamOffsetFormat[45];
 // 0x0011bc74

@@ -790,10 +790,6 @@ STATIC_ASSERT(sizeof(ModelCollisionTriangleVector) == 16);
 STATIC_ASSERT(sizeof(CModelCollisionNode) == 0x34);
 STATIC_ASSERT(offsetof(CModelCollisionNode, left) == 0x1c);
 STATIC_ASSERT(offsetof(CModelCollisionNode, triangles) == 0x24);
-// 0x0011f8d8
-extern const float g_modelCollisionVertexScale;
-// 0x0011f8dc
-extern const float g_modelCollisionVertexInvScale;
 STATIC_ASSERT(sizeof(CModelFileStream) == 0x17);
 STATIC_ASSERT(sizeof(CModelFileChunk) == 0x23);
 STATIC_ASSERT(sizeof(CTxdFile) == 0x2b);

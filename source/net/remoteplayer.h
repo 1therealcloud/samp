@@ -251,15 +251,9 @@ STATIC_ASSERT(sizeof(RemotePlayerState) == 0x1fd);
 STATIC_ASSERT(sizeof(CRemotePlayer) == 0x1fd);
 // 0x001181e4
 extern const float g_remoteAbsentDistance;
-// 0x001181c8
-extern const float g_remoteAimZoomScale;
-// 0x001181cc
-extern const float g_remoteAimAspectScale;
 // Raw native switch, default1. Other native writers remain unreviewed.
 // 0x0013c4a0
 extern DWORD g_remoteClampTurnSpeed;
-// 0x001181bc
-extern const float g_remoteTurnSpeedMinimum;
 // Raw correction coefficients; native default values, other writers unreviewed.
 // 0x0013c498
 extern float g_remoteOnfootCorrection;
@@ -267,8 +261,6 @@ extern float g_remoteOnfootCorrection;
 extern float g_remoteIncarCorrection;
 // 0x0011797c
 extern const float g_remoteIncarTeleportDistance;
-// 0x00117874
-extern const float g_remoteHeadDistance;
 // 0x00117868
 extern const char g_remoteHeadTask[];
 // 0x00118218
@@ -285,8 +277,6 @@ extern const float g_remoteBulletOffsetMinimum;
 extern const float g_remoteBulletOffsetMaximum;
 // 0x001181dc
 extern const float g_remoteVehicleAxisTeleportDistance;
-// 0x001181d0
-extern const double g_remoteUnoccupiedCorrectionThreshold;
 // 0x001181e0
 extern const float g_remoteTrailerCorrection;
 

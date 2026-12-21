@@ -33,16 +33,6 @@ public:
 STATIC_ASSERT(sizeof(CModelPreview) == 28);
 // 0x002aca38
 extern CModelPreview* g_modelPreview;
-// 0x0011c654
-extern const float g_previewPedDistanceScale;
-// 0x0011c658
-extern const float g_previewBoatDistance;
-// 0x0011c65c
-extern const float g_previewBoatRadiusScale;
-// 0x0011c660
-extern const float g_previewVehicleDistance;
-// 0x0011c664
-extern const float g_previewHeight;
 // 0x0011c668
 extern const float g_previewObjectDistance;
 // 0x0011c66c

@@ -36,10 +36,6 @@ STATIC_ASSERT(sizeof(CChatBubble) == 0x44a20);
 // Mutates the caller buffer; valid length<=512 does not bound resulting length.
 // 0x000171a0
 int FormatChatBubbleText(char* text, int width, int tolerance);
-// 0x0011bcd0
-extern const float g_chatBubbleLineDistanceScale;
-// 0x0011bccc
-extern const float g_chatBubbleDistanceBase;
 // 0x0011bcc8
 extern const float g_chatBubbleHeightLift;
 

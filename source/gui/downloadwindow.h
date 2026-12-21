@@ -77,7 +77,5 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CDownloadWindow) == 0x260);
-// 0x0011b918
-extern const float g_downloadKilobytesPerByte;
 
 #endif // DOWNLOADWINDOW_H

@@ -12,8 +12,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x0011b918
-const float g_downloadKilobytesPerByte = 0.0009765625f;
 
 #if defined(MATCHING)
 // 0x0006a190
@@ -336,7 +334,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
         state[0x97] = 0;
         if (bytes > 0)
         {
-            float speed = (float)bytes * g_downloadKilobytesPerByte;
+            float speed = (float)bytes * 0.0009765625f;
             memcpy(&state[0x97], &speed, 4);
         }
         state[0x96] = 0;

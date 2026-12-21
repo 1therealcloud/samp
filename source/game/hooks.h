@@ -517,8 +517,6 @@ extern float g_hookHudHeight;
 extern BYTE g_hookHudAspectFix;
 // 0x0011c728
 extern const float g_hookHudAspectThreshold;
-// 0x0011eb68
-extern const float g_hookHudScaleNumerator;
 // 0x002aca6c
 extern DWORD g_hookFogEnabled;
 // 0x002aca70

@@ -521,10 +521,6 @@ extern BYTE g_gameLineSphereResult;
 
 // 0x0011e808
 extern const Scripting::OpcodeInfo g_gameReleaseAnimationCommand;
-// 0x0011e8e0
-extern const float g_gameFarClipBase;
-// 0x0011e8dc
-extern const float g_gameFarClipMinimum;
 // 0x0015196c
 extern float g_gameFarClipDistance;
 

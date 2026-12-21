@@ -6,10 +6,6 @@
 
 #include <string.h>
 extern const char g_deathWeaponBackgroundGlyph[];
-// 0x0011c374
-const float g_deathWindowHorizontalFactor = 0.75f;
-// 0x0011c378
-const float g_deathWindowVerticalFactor = 0.3f;
 
 
 // 0x00069580
@@ -282,8 +278,8 @@ void CDeathWindow::Draw()
 {
     RECT rect;
     RECT nickSize;
-    int verticalBase = (int)(*(int*)0xc17048 * g_deathWindowVerticalFactor);
-    int horizontalBase = (int)(*(int*)0xc17044 * g_deathWindowHorizontalFactor);
+    int verticalBase = (int)(*(int*)0xc17048 * 0.3f);
+    int horizontalBase = (int)(*(int*)0xc17044 * 0.75f);
     int totalWidth = weaponWidth + longestNickWidth * 2;
     if (horizontalBase + totalWidth > *(int*)0xc17044)
         horizontalBase = *(int*)0xc17044 - totalWidth;

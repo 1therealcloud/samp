@@ -33,8 +33,6 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CObjectSelection) == 6);
-// 0x0011c6b0
-extern const float g_objectSelectionMaxDistance;
 // 0x00117f28
 extern const int g_objectSelectionRpc;
 

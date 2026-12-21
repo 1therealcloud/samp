@@ -505,8 +505,6 @@ extern const int g_localExitVehicleRpc;
 extern const int g_localPlayerDamageRpc;
 // 0x00117974
 extern const int g_localActorDamageRpc;
-// 0x00117970
-extern const float g_localDamageScale;
 // 0x00117840
 extern const Scripting::OpcodeInfo g_localTrainCameraCommand;
 // 0x0013c0a4

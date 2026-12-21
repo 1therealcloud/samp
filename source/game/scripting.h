@@ -133,12 +133,6 @@ extern const char g_pedUrinationLibrary[9];
 extern const char g_pedUrinationAnimation[10];
 // 0x0011f354
 extern const char g_pedUrinationEffect[10];
-// 0x0011f360
-extern const double g_pedUrinationOffsetY;
-// 0x0011f368
-extern const double g_pedUrinationOffsetZ;
-// 0x0011f370
-extern const double g_pedUrinationDirectionY;
 // 0x0011ef68
 extern const Scripting::OpcodeInfo g_pedWarpDriverCommand;
 // 0x0011eedc

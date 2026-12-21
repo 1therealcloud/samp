@@ -15,8 +15,6 @@ inline IDirect3DDevice9* GameGetCurrentD3DDevice()
 // Raw RenderWare engine callback at slot24; backend observes EBX=C97B24.
 // 0x000c5510
 DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second);
-// 0x0011ee7c
-extern const float g_objectMotionRotationSentinel;
 // 0x001181ac
 extern const float g_objectMutationStep;
 // 0x001181c4

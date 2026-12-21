@@ -125,10 +125,6 @@ const Scripting::OpcodeInfo g_gameCreateWeaponPickupCommand = {0x32b, "iiifffv"}
 const Scripting::OpcodeInfo g_gameCreateMarkerType2Command = {0x570, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e86c
 const Scripting::OpcodeInfo g_gameZoneDisplayCommand = {0x9ba, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
-// 0x0011e8dc
-const float g_gameFarClipMinimum = 700.0f;
-// 0x0011e8e0
-const float g_gameFarClipBase = 1250.0f;
 // 0x0011eaac
 const char g_gameFightELibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x45, 0x0};
 // 0x0011eab4
@@ -990,15 +986,15 @@ void CGame::UpdateFarClippingPlane()
         Scripting::ProcessCommand(&g_gameCurrentInteriorCommand, &interior);
         if ((BYTE)interior == 0)
         {
-            g_gameFarClipDistance = g_gameFarClipBase - ped->matrix->position.z * 2.0f;
-            if (g_gameFarClipDistance < g_gameFarClipMinimum)
-                g_gameFarClipDistance = g_gameFarClipMinimum;
+            g_gameFarClipDistance = 1250.0f - ped->matrix->position.z * 2.0f;
+            if (g_gameFarClipDistance < 700.0f)
+                g_gameFarClipDistance = 700.0f;
         }
         else
             g_gameFarClipDistance = 400.0f;
     }
     else
-        g_gameFarClipDistance = g_gameFarClipBase;
+        g_gameFarClipDistance = 1250.0f;
 }
 
 // 0x000a0d90

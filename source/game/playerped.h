@@ -514,8 +514,6 @@ extern const Scripting::OpcodeInfo g_pedCreatePlayerCommand;
 extern const Scripting::OpcodeInfo g_pedGetPlayerHandleCommand;
 // 0x0011f0e4
 extern const Scripting::OpcodeInfo g_pedCommand03fe;
-// 0x0011f388
-extern const float g_pedSpawnLift;
 
 // 0x0011f094
 extern const Scripting::OpcodeInfo g_pedBehaviorWalkStyleCommand;
@@ -550,32 +548,14 @@ extern const Scripting::OpcodeInfo g_pedBehaviorEffectCommand;
 // 0x0011a928
 extern const double g_pedParachuteOne;
 
-// 0x0011f278
-extern const double g_pedParachuteOpeningSpeed;
 
-// 0x0011f260
-extern const double g_pedDrivebyDistance;
 
-// 0x0011f3a8
-extern const double g_pedStuffOffset1X;
 
-// 0x0011f3b0
-extern const double g_pedStuffOffset1Y;
 
-// 0x0011f3b8
-extern const double g_pedStuffOffset1Z;
 
-// 0x0011f3a0
-extern const double g_pedStuffOffset2Z;
 
-// 0x0011f390
-extern const double g_pedStuffOffset3X;
 
-// 0x0011c988
-extern const double g_pedStuffOffset3Y;
 
-// 0x0011f398
-extern const double g_pedStuffOffset3Z;
 
 // 0x002a9280
 extern char g_pedShoppingName[32];

@@ -17,18 +17,8 @@
 #include <string.h>
 // 0x00117874
 extern const float g_playerTagOuterLeft = 20.0f;
-// 0x00117874
-const float g_remoteHeadDistance = 20.0f;
 // 0x0011797c
 const float g_remoteIncarTeleportDistance = 8.0f;
-// 0x001181bc
-const float g_remoteTurnSpeedMinimum = -0.02f;
-// 0x001181c8
-const float g_remoteAimZoomScale = 0.01587301678955555f;
-// 0x001181cc
-const float g_remoteAimAspectScale = 0.003921568859368563f;
-// 0x001181d0
-const double g_remoteUnoccupiedCorrectionThreshold = 0.05;
 // 0x001181dc
 const float g_remoteVehicleAxisTeleportDistance = 6.0f;
 // 0x001181e0
@@ -88,9 +78,9 @@ void CRemotePlayer::ProcessHead()
     {
         CameraAim* aim = AimStuff::GetPlayerAim(*((BYTE*)m_state.ped + 0x2b0));
         CVector look;
-        look.x = aim->front.x * g_remoteHeadDistance + matrix.position.x;
-        look.y = aim->front.y * g_remoteHeadDistance + matrix.position.y;
-        look.z = aim->front.z * g_remoteHeadDistance + matrix.position.z;
+        look.x = aim->front.x * 20.0f + matrix.position.x;
+        look.y = aim->front.y * 20.0f + matrix.position.y;
+        look.z = aim->front.z * 20.0f + matrix.position.z;
         m_state.lastHeadUpdateTick = now;
         m_state.headDirection.x = look.x - matrix.position.x;
         m_state.headDirection.y = look.y - matrix.position.y;
@@ -481,8 +471,8 @@ void CRemotePlayer::UpdateIncarRotation()
         {
             if (values[i] > g_pedDrunkShakeScale)
                 values[i] = 0.02f;
-            else if (values[i] < g_remoteTurnSpeedMinimum)
-                values[i] = g_remoteTurnSpeedMinimum;
+            else if (values[i] < (-0.02f))
+                values[i] = (-0.02f);
         }
         m_state.vehicle->SetTurnSpeed(turnSpeed);
     }
@@ -566,7 +556,7 @@ void CRemotePlayer::UpdateAim(const void* data)
     aim.sourceBeforeLookBehind.z = sync->position.z;
     m_state.ped->SetAim(&aim);
     m_state.ped->SetAimZ(sync->aimZ);
-    m_state.ped->SetCameraExtZoomAndAspectRatio((float)sync->zoom * g_remoteAimZoomScale, (float)sync->aspect * g_remoteAimAspectScale);
+    m_state.ped->SetCameraExtZoomAndAspectRatio((float)sync->zoom * 0.01587301678955555f, (float)sync->aspect * 0.003921568859368563f);
     DWORD* slot = (DWORD*)m_state.ped->GetCurrentWeaponSlot();
     if (sync->weaponState == 3)
         slot[1] = 2;
@@ -619,11 +609,11 @@ void CRemotePlayer::UpdateUnoccupied(const void* data)
         vehicle->SetTurnSpeed(sync->turnSpeed);
         CVector speed = {0, 0, 0};
         vehicle->GetSpeed(&speed);
-        if (FloatOffset(sync->position.x, matrix.position.x) > g_remoteUnoccupiedCorrectionThreshold)
+        if (FloatOffset(sync->position.x, matrix.position.x) > 0.05)
             speed.x += (sync->position.x - matrix.position.x) * g_remoteIncarCorrection;
-        if (FloatOffset(sync->position.y, matrix.position.y) > g_remoteUnoccupiedCorrectionThreshold)
+        if (FloatOffset(sync->position.y, matrix.position.y) > 0.05)
             speed.y += (sync->position.y - matrix.position.y) * g_remoteIncarCorrection;
-        if (FloatOffset(sync->position.z, matrix.position.z) > g_remoteUnoccupiedCorrectionThreshold)
+        if (FloatOffset(sync->position.z, matrix.position.z) > 0.05)
             speed.z += (sync->position.z - matrix.position.z) * g_remoteIncarCorrection;
         vehicle->SetSpeed(speed);
         vehicle->m_dwRemoteUnoccupiedSync = 1;

@@ -18,10 +18,6 @@ void* g_textDrawTextures[200];
 DWORD g_textDrawTextureUsed[200];
 // 0x00117884
 const float g_textDrawHalf = 0.5f;
-// 0x0011f564
-const float g_textDrawVirtualWidth = 640.0f;
-// 0x0011f568
-const float g_textDrawVirtualHeight = 448.0f;
 
 
 // Native clears usage flags first, then texture words, without releasing them.
@@ -293,8 +289,8 @@ void CTextDraw::Native0B2DA0()
     Font_UnkConv(buffer, -1, -1, -1, -1, -1, -1, buffer);
     if (data.hasKeyCodes)
         Font_UnkConv2(buffer);
-    float posY = screenH - (g_textDrawVirtualHeight - data.format.y) * (screenH * hudY);
-    float posX = screenW - (g_textDrawVirtualWidth - data.format.x) * (screenW * hudX);
+    float posY = screenH - (448.0f - data.format.y) * (screenH * hudY);
+    float posX = screenW - (640.0f - data.format.x) * (screenW * hudX);
     Font_PrintString(posX, posY, buffer);
     Font_SetOutline(0);
     if (data.format.alignRight)

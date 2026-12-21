@@ -136,8 +136,6 @@ extern const float g_hookTrainExitOffset;
 // 0x0011c728
 const float g_hookHudAspectThreshold = 1.6f;
 extern const float g_hookCollisionBoundHigh;
-// 0x0011eb68
-const float g_hookHudScaleNumerator = 0.00221999991f;
 // 0x0011ebe4
 const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
 // 0x0011ec04
@@ -566,7 +564,7 @@ void GamePrepareHudDraw()
     if (g_hookHudAspectFix && g_hookHudWidth / g_hookHudHeight >= g_hookHudAspectThreshold)
     {
         *(DWORD*)0x859524 = 0x3b1e98dd;
-        *(float*)0x859520 = g_hookHudScaleNumerator / (g_hookHudWidth / g_hookHudHeight);
+        *(float*)0x859520 = 0.00221999991f / (g_hookHudWidth / g_hookHudHeight);
     }
 }
 
