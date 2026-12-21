@@ -138,9 +138,17 @@ extern const char g_pedUrinationLibrary[9];
 #define g_pedUrinationLibrary "PAULNMAC"
 #endif
 // 0x0011f378
+#if !defined(MATCHING)
 extern const char g_pedUrinationAnimation[10];
+#else
+#define g_pedUrinationAnimation "PISS_LOOP"
+#endif
 // 0x0011f354
+#if !defined(MATCHING)
 extern const char g_pedUrinationEffect[10];
+#else
+#define g_pedUrinationEffect "PETROLCAN"
+#endif
 // 0x0011ef68
 extern const Scripting::OpcodeInfo g_pedWarpDriverCommand;
 // 0x0011eedc
@@ -152,7 +160,11 @@ extern const char g_pedSmokeLibrary[6];
 #define g_pedSmokeLibrary "GANGS"
 #endif
 // 0x0011f348
+#if !defined(MATCHING)
 extern const char g_pedSmokeAnimation[12];
+#else
+#define g_pedSmokeAnimation "smkcig_prtl"
+#endif
 // 0x0011eae0
 #if !defined(MATCHING)
 extern const char g_pedDrinkLibrary[4];
@@ -160,9 +172,17 @@ extern const char g_pedDrinkLibrary[4];
 #define g_pedDrinkLibrary "BAR"
 #endif
 // 0x0011f338
+#if !defined(MATCHING)
 extern const char g_pedDrinkAnimationM[15];
+#else
+#define g_pedDrinkAnimationM "dnk_stndM_loop"
+#endif
 // 0x0011f328
+#if !defined(MATCHING)
 extern const char g_pedDrinkAnimationF[15];
+#else
+#define g_pedDrinkAnimationF "dnk_stndF_loop"
+#endif
 // 0x0011f224
 extern const Scripting::OpcodeInfo g_pedDrunkShakeCommand;
 #endif
