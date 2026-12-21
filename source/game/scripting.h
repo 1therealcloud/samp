@@ -100,7 +100,11 @@ extern const Scripting::OpcodeInfo g_pedApplyAnimationCommand;
 // 0x0011f0bc
 extern const Scripting::OpcodeInfo g_pedIsPerformingAnimationCommand;
 // 0x0011e324
+#if !defined(MATCHING)
 extern const char g_pedBlockedAnimationLibrary[4];
+#else
+#define g_pedBlockedAnimationLibrary "SEX"
+#endif
 // 0x00154db0
 extern char g_pedDanceLibraries[4][16];
 // 0x00154df0
@@ -108,7 +112,11 @@ extern char g_pedDanceNames[4][16];
 // 0x00154e30
 extern char g_pedDanceMoveTables[3][16][16];
 // 0x00117a39
+#if !defined(MATCHING)
 extern const char g_pedEmptyDanceAnimation[1];
+#else
+#define g_pedEmptyDanceAnimation ""
+#endif
 // 0x0011eec8
 extern const Scripting::OpcodeInfo g_pedSelectInteriorCommand;
 // 0x0011f0f8

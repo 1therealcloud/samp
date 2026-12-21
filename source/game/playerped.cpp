@@ -97,7 +97,11 @@ DWORD g_pedDrunkVehicleTick = 0;
 // 0x00117668
 const float g_pedDrunkSpeedThreshold = 0.05f;
 #endif
+#if !defined(MATCHING)
 extern const char g_pedEmptyDanceAnimation[];
+#else
+#define g_pedEmptyDanceAnimation ""
+#endif
 #if !defined(MATCHING)
 // 0x001181c0
 const float g_pedDrunkShakeScale = 0.02f;
@@ -121,7 +125,11 @@ const double g_pedParachuteZero = 0.0;
 #endif
 extern const char g_pedBoneIdFormat[];
 // 0x0011e324
+#if !defined(MATCHING)
 const char g_pedBlockedAnimationLibrary[4] = {0x53, 0x45, 0x58, 0x0};
+#else
+#define g_pedBlockedAnimationLibrary "SEX"
+#endif
 // 0x0011eacc
 #if !defined(MATCHING)
 const char g_pedUrinationLibrary[9] = {0x50, 0x41, 0x55, 0x4c, 0x4e, 0x4d, 0x41, 0x43, 0x0};

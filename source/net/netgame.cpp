@@ -43,7 +43,11 @@
 // 0x001179c8
 const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x00117a39
+#if !defined(MATCHING)
 extern const char g_pedEmptyDanceAnimation[1] = {0x0};
+#else
+#define g_pedEmptyDanceAnimation ""
+#endif
 #if !defined(MATCHING)
 // 0x00117a39
 const char g_netEmptyShoppingSubsection[] = "";
