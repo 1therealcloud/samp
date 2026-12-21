@@ -278,7 +278,11 @@ bool CDXUTTimer::IsStopped()
 
 
 // 0x00181ac8
+#if defined(MATCHING)
+extern char g_dxutMediaSearchPath[MAX_PATH];
+#else
 char g_dxutMediaSearchPath[MAX_PATH];
+#endif
 
 //--------------------------------------------------------------------------------------
 // Returns pointer to static media search buffer
@@ -2741,6 +2745,9 @@ static LPD3DPERF_SETREGION s_DynamicD3DPERF_SetRegion = NULL;
 static LPD3DPERF_QUERYREPEATFRAME s_DynamicD3DPERF_QueryRepeatFrame = NULL;
 static LPD3DPERF_SETOPTIONS s_DynamicD3DPERF_SetOptions = NULL;
 static LPD3DPERF_GETSTATUS s_DynamicD3DPERF_GetStatus = NULL;
+#if defined(MATCHING)
+char g_dxutMediaSearchPath[MAX_PATH] = {0};
+#endif
 
 // Ensure function pointers are initialized
 static bool DXUT_EnsureD3DAPIs( void )
