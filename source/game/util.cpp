@@ -114,8 +114,6 @@ void* g_rwImageScratch = 0;
 float g_rwQueryAngle = 0;
 // 0x002aae18
 BYTE g_entityCollisionScratch[0x1044] = {0};
-// 0x0015535c
-const CVector g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 
 #pragma bss_seg(".pstate$h")
 #pragma bss_seg()

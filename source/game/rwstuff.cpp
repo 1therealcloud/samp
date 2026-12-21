@@ -4,6 +4,8 @@
 
 #include <string.h>
 
+// 0x0015535c
+CVector g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 // Raw return ABI: stack cleanup POPs intentionally overwrite backend EAX.
 // GTA SA engine slot C97B24, entry+20; slot purpose remains unresolved.
 // Two raw words are passed, and the final popped second word is returned.

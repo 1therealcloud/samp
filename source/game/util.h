@@ -197,7 +197,7 @@ void GameRenderWithSceneRasters();
 // 0x002aae18
 extern BYTE g_entityCollisionScratch[0x1044];
 // 0x0015535c
-extern const CVector g_rwPreviewAxes[3];
+extern CVector g_rwPreviewAxes[3];
 // 0x000b1700
 void* GameRwCreateLight(int type);
 // 0x000b1770
