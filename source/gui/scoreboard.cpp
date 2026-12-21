@@ -623,7 +623,8 @@ void CScoreboard::Draw()
     rect.left = (LONG)(scale * 10.0f + x);
     rect.right = (LONG)(scale * 56.0f + x);
     int header = (int)headerHeight;
-    rect.top = (LONG)((header - g_deviceFonts->GetLittleFontHeight() - 3) + y);
+    float top = (float)(header - g_deviceFonts->GetLittleFontHeight() - 3);
+    rect.top = (LONG)(top + y);
     rect.bottom = (LONG)(header + y);
     g_deviceFonts->DrawLittleText(0, "id", rect, 0x120, 0xff95b0d0, TRUE);
     int advance = (int)(idWidthRatio * width);
