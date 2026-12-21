@@ -94,12 +94,15 @@ STATIC_ASSERT(sizeof(CChatBubble) == 0x44a20);
 
 // Allocation extent and packed manager layout observed in the original constructor.
 STATIC_ASSERT(sizeof(CDXUTDialogResourceManager) == 36);
+// 0x001554a0
+char g_guiDefaultFontFace[] = "Arial";
+
 // 0x000c6a30
 const char* FontGetFace()
 {
     if (g_pConfig && g_pConfig->GetStringValue("fontface"))
         return g_pConfig->GetStringValue("fontface");
-    return "Arial";
+    return g_guiDefaultFontFace;
 }
 
 // 0x000c6a60
