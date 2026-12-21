@@ -1042,78 +1042,28 @@ void CRemotePlayer::ResetData()
 }
 
 // 0x00015d50
-__declspec(naked) float CRemotePlayer::GetDistanceToPlayer(CRemotePlayer* other)
+float CRemotePlayer::GetDistanceToPlayer(CRemotePlayer* other)
 {
-#if defined(MATCHING)
-    static const float g_remoteAbsentDistanceAsm = 10000.0f;
-#endif
-    // clang-format off
-    __asm {
-        mov ecx,dword ptr [ecx+4]
-        sub esp,80h
-        test ecx,ecx
-        jnz have_ped
-        fld g_remoteAbsentDistanceAsm
-        add esp,80h
-        ret 4
-    have_ped:
-        lea eax,[esp]
-        push eax
-        call CEntity::GetMatrix
-        mov edx,dword ptr [esp+84h]
-        lea ecx,[esp+40h]
-        push ecx
-        mov ecx,dword ptr [edx+4]
-        call CEntity::GetMatrix
-        fld dword ptr [esp+38h]
-        fsub dword ptr [esp+78h]
-        fld dword ptr [esp+34h]
-        fsub dword ptr [esp+74h]
-        fld dword ptr [esp+30h]
-        fsub dword ptr [esp+70h]
-        fld st(0)
-        fmul st,st(1)
-        fld st(2)
-        fmul st,st(3)
-        faddp st(1),st
-        fld st(3)
-        fmul st,st(4)
-        faddp st(1),st
-        fsqrt
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        add esp,80h
-        ret 4
-    }
-    // clang-format on
+    if (!m_state.ped)
+        return 10000.0f;
+    CMatrix a, b;
+    m_state.ped->GetMatrix(&a);
+    other->m_state.ped->GetMatrix(&b);
+    float dz = a.position.z - b.position.z;
+    float dy = a.position.y - b.position.y;
+    float dx = a.position.x - b.position.x;
+    return (float)sqrt(dx * dx + dy * dy + dz * dz);
 }
 
 // 0x00015dd0
-__declspec(naked) float CRemotePlayer::GetDistanceToLocalPlayer()
+float CRemotePlayer::GetDistanceToLocalPlayer()
 {
-#if defined(MATCHING)
-    static const float g_remoteAbsentDistanceAsm = 10000.0f;
-#endif
-    // clang-format off
-    __asm {
-        mov eax,ecx
-        mov ecx,dword ptr [eax+4]
-        test ecx,ecx
-        jnz select_entity
-        fld g_remoteAbsentDistanceAsm
-        ret
-    select_entity:
-        cmp byte ptr [eax+1ah],13h
-        jne selected
-        mov eax,dword ptr [eax+8]
-        test eax,eax
-        jz selected
-        mov ecx,eax
-    selected:
-        jmp CEntity::GetDistanceToLocalPlayer
-    }
-    // clang-format on
+    if (!m_state.ped)
+        return 10000.0f;
+    CEntity* entity = m_state.ped;
+    if (m_state.playerState == 0x13 && m_state.vehicle)
+        entity = m_state.vehicle;
+    return entity->GetDistanceToLocalPlayer();
 }
 
 // 0x00015e00
