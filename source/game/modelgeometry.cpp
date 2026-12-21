@@ -880,121 +880,6 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
 }
 #endif
 
-#if defined(MATCHING)
-// 0x000bd5f0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) bool CModelGeometry::ReadMaterials(CModelFileStream* input)
-{
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        sub esp, 0x18
-        push esi
-        push eax
-        mov esi, ecx
-        call CModelGeometry::ReadChunk
-        mov dword ptr [esi + 0x4c], eax
-        cmp dword ptr [eax], 8
-        jne Lbd6da
-        push edi
-        push 0xc
-        lea ecx, [esp + 0xc]
-        push ecx
-        lea ecx, [eax + 0xc]
-        call CModelFileStream::Read
-        cmp dword ptr [esp + 8], 1
-        jne Lbd6b3
-        mov ecx, dword ptr [esi + 0x4c]
-        push 4
-        lea edx, [esp + 0x28]
-        xor edi, edi
-        push edx
-        add ecx, 0xc
-        mov dword ptr [esp + 0x2c], edi
-        call CModelFileStream::Read
-        mov eax, dword ptr [esp + 0x24]
-        mov edx, dword ptr [esp + 0xc]
-        mov dword ptr [esi + 0x54], eax
-        mov eax, dword ptr [esi + 0x4c]
-        mov ecx, dword ptr [eax + 0x10]
-        add eax, 0xc
-        lea edx, [ecx + edx - 4]
-        mov ecx, dword ptr [eax + 8]
-        cmp edx, ecx
-        jae Lbd663
-        mov dword ptr [eax + 4], edx
-        jmp Lbd66a
-    Lbd663:
-        mov dword ptr [eax + 4], ecx
-        mov byte ptr [eax + 0xc], 1
-    Lbd66a:
-        mov eax, dword ptr [esi + 0x54]
-        cmp eax, edi
-        jle Lbd6d5
-        cmp eax, 0x100
-        jge Lbd6d5
-        cmp eax, edi
-        jle Lbd6b3
-        _emit 0x8d
-        _emit 0x64
-        _emit 0x24
-        _emit 0x00 // lea esp, [esp]
-    Lbd680:
-        mov ecx, dword ptr [esi + 0x4c]
-        push 0xc
-        lea eax, [esp + 0x18]
-        push eax
-        add ecx, 0xc
-        call CModelFileStream::Read
-        cmp dword ptr [esp + 0x14], 7
-        jne Lbd6ab
-        mov ecx, dword ptr [esi + 0x4c]
-        add ecx, 0xc
-        push ecx
-        mov ecx, esi
-        call CModelGeometry::ReadMaterial
-        test al, al
-        je Lbd6bd
-    Lbd6ab:
-        mov eax, dword ptr [esi + 0x54]
-        inc edi
-        cmp edi, eax
-        jl Lbd680
-    Lbd6b3:
-        pop edi
-        mov al, 1
-        pop esi
-        add esp, 0x18
-        ret 4
-    Lbd6bd:
-        mov eax, dword ptr [esi + 2]
-        test eax, eax
-    Lbd6c2:
-        jne Lbd6cb
-        mov dword ptr [esi + 2], 0xabe9
-    Lbd6cb:
-        pop edi
-        xor al, al
-        pop esi
-        add esp, 0x18
-        ret 4
-    Lbd6d5:
-        cmp dword ptr [esi + 2], edi
-        jmp Lbd6c2
-    Lbd6da:
-        mov eax, dword ptr [esi + 2]
-        test eax, eax
-        jne Lbd6e8
-        mov dword ptr [esi + 2], 0xabf3
-    Lbd6e8:
-        xor al, al
-        pop esi
-        add esp, 0x18
-        ret 4
-    }
-    // clang-format on
-}
-#else
 // 0x000bd5f0
 bool CModelGeometry::ReadMaterials(CModelFileStream* input)
 {
@@ -1032,7 +917,6 @@ bool CModelGeometry::ReadMaterials(CModelFileStream* input)
         error = 0xabf3;
     return false;
 }
-#endif
 
 // 0x000bd700
 bool CModelGeometry::Read(CModelFileStream* input, WORD version)
