@@ -520,3 +520,7 @@ void CUniBuffer::GetNextItemPos( int nCP, int *pPrior )
     *pPrior = *_ScriptString_pcOutChars( m_Analysis ) - 1;
 }
 
+
+#if defined(MATCHING)
+#include <NetworkTypes.h>
+#endif
