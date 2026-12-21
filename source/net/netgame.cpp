@@ -53,6 +53,8 @@ const char g_netPickupException[] = "s005";
 // 0x00117a34
 const char g_netVehicleException[] = "s004";
 // 0x00117a39
+extern const char g_pedEmptyDanceAnimation[1] = {0x0};
+// 0x00117a39
 const char g_netEmptyShoppingSubsection[] = "";
 // 0x00117a64
 const char g_netEncryptionFailedMessage[] = "Failed to initialize encryption.";
@@ -101,6 +103,8 @@ const char g_netStartedMessage[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Start
 DWORD g_netPlayersInfoTick = 0;
 // 0x00117b98
 const int g_netPlayersInfoRpc = 155;
+// 0x00117b9c
+extern const float g_quaternionMatrixOne = 1.0f;
 
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)

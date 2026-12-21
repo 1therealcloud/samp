@@ -22,14 +22,12 @@
 
 extern "C" void __cdecl _CIasin();
 
-// 0x00117b9c
-const float g_quaternionMatrixOne = 1.0f;
+extern const float g_quaternionMatrixOne;
 // 0x001181a8
 const float g_quaternionMatrixTwo = 2.0f;
 // 0x0011d7c8
 const float g_quaternionEulerNegativeTwo = -2.0f;
-// 0x0011e3a0
-const double g_aimVectorHalfPi = 1.5707963705062866;
+extern const double g_aimVectorHalfPi;
 // 0x0011f3cc
 const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
 // 0x0011f3f0
@@ -97,6 +95,8 @@ float g_rwQueryAngle;
 
 // 0x001181ac
 extern const float g_objectMutationStep = 0.1f;
+// 0x001181b0
+extern const float g_objectTurnVelocityScale = 0.01f;
 // 0x002aae18
 BYTE g_entityCollisionScratch[0x1044];
 // 0x00151b20

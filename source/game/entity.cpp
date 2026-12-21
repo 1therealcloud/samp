@@ -15,8 +15,7 @@
 #endif
 // 0x001181b8
 extern const float g_entityRadiansToDegrees = 57.2957763671875f;
-// 0x0011c660
-extern const float g_entityEulerSign = -1.0f;
+extern const float g_entityEulerSign;
 // 0x0011b31c
 extern const float g_entityBoundaryLift = 0.03999999910593033f;
 

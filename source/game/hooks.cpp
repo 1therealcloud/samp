@@ -132,12 +132,10 @@ float g_hookHudWidth;
 float g_hookHudHeight;
 // 0x00151a6e
 BYTE g_hookHudAspectFix = 1;
-// 0x0011c65c
-const float g_hookTrainExitOffset = 2.5f;
+extern const float g_hookTrainExitOffset;
 // 0x0011c728
 const float g_hookHudAspectThreshold = 1.6f;
-// 0x0011e508
-const float g_hookCollisionBoundHigh = 3000.0f;
+extern const float g_hookCollisionBoundHigh;
 // 0x0011eb68
 const float g_hookHudScaleNumerator = 0.00221999991f;
 // 0x0011ebac

@@ -5,8 +5,7 @@
 #include "render/fontrender.h"
 
 #include <string.h>
-// 0x00118354
-const char g_deathWeaponBackgroundGlyph[2] = "G";
+extern const char g_deathWeaponBackgroundGlyph[];
 // 0x0011c330
 const char g_deathAuxFontFace[9] = "SAMPAUX3";
 // 0x0011c34c

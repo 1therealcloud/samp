@@ -18,6 +18,8 @@
 #include <string.h>
 // 0x0011c6d0
 const int g_scoreboardNotificationRpc = 23;
+// 0x0011c6d4
+extern const char g_pedBoneIdFormat[3] = "%d";
 // 0x0011b3d4
 const char g_scoreboardUnsignedFormat[] = "%u";
 // 0x0011c194

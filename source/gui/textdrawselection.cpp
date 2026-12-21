@@ -5,8 +5,7 @@
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
-// 0x001182f8
-const int g_textDrawClickRpc = 83;
+extern const int g_textDrawClickRpc;
 
 // 0x00070d50
 void CTextDrawSelection::ResetTextDraws()

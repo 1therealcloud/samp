@@ -18,6 +18,8 @@
 // 0x00117868
 const char g_remoteHeadTask[] = "FollowPedSA";
 // 0x00117874
+extern const float g_playerTagOuterLeft = 20.0f;
+// 0x00117874
 const float g_remoteHeadDistance = 20.0f;
 // 0x0011797c
 const float g_remoteIncarTeleportDistance = 8.0f;
@@ -40,6 +42,8 @@ const char g_remoteCarJackedText[] = "~r~Car Jacked~w~!";
 // 0x001181fc
 const float g_remoteBulletOffsetMinimum = -300.0f;
 // 0x00118200
+extern const float g_objectStreamingNearDistance = 300.0f;
+// 0x00118200
 const float g_remoteBulletOffsetMaximum = 300.0f;
 // 0x00118204
 const char g_remoteCarryAnimation[] = "crry_prtial";
@@ -47,6 +51,8 @@ const char g_remoteCarryAnimation[] = "crry_prtial";
 const char g_remoteCarryLibrary[] = "CARRY";
 // 0x00118218
 const char g_remoteVendingAnimation[] = "VEND_EAT_P";
+// 0x00118224
+extern const char g_gameVendingLibrary[8] = {0x56, 0x45, 0x4e, 0x44, 0x49, 0x4e, 0x47, 0x0};
 // 0x00118224
 const char g_remoteVendingLibrary[] = "VENDING";
 

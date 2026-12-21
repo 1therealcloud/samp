@@ -23,12 +23,10 @@
 PlayerTagVertex g_playerTagVertices[12] = {{0, 0, 0, 1, 0xff000000}, {0, 25, 0, 1, 0xff000000}, {100, 25, 0, 1, 0xff000000}, {100, 0, 0, 1, 0xff000000},
                                            {2, 2, 0, 1, 0xff4b0b14}, {2, 18, 0, 1, 0xff4b0b14}, {96, 18, 0, 1, 0xff4b0b14},  {96, 2, 0, 1, 0xff4b0b14},
                                            {2, 2, 0, 1, 0xffb92228}, {2, 18, 0, 1, 0xffb92228}, {96, 18, 0, 1, 0xffb92228},  {96, 2, 0, 1, 0xffb92228}};
-// 0x00117874
-const float g_playerTagOuterLeft = 20.0f;
+extern const float g_playerTagOuterLeft;
 // 0x0011797c
 const float g_playerTagArmourOffset = 8.0f;
-// 0x00118370
-const char g_playerTagStatusFront[2] = "E";
+extern const char g_playerTagStatusFront[];
 // 0x00118388
 const char g_playerTagStatusBack[2] = "C";
 // 0x0011c670

@@ -24,10 +24,8 @@ const float g_vehicleMarkerDistance = 200.0f;
 const float g_vehicleTrainSpeedMaximum = 100.0f;
 // 0x0011e33c
 const float g_vehicleCreationLift = 0.25f;
-// 0x0011f68c
-const Scripting::OpcodeInfo g_vehicleWreckedCommand = {0x119, "i"};
-// 0x0011f704
-const Scripting::OpcodeInfo g_vehicleLockedCommand = {0x519, "ii"};
+extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
+extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
 // 0x0011f7e0
 const char g_vehicleBadCarriageWarning[29] = "Warning: bad train carriages";
 // 0x0011f800

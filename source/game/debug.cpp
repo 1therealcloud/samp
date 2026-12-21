@@ -25,12 +25,16 @@ const float g_debugPlacementMaxZ = 500.0f;
 const float g_debugPlacementMaxDrawDistance = 299.0f;
 // 0x0011e370
 const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
+// 0x0011e3a0
+extern const double g_aimVectorHalfPi = 1.5707963705062866;
 // 0x0011e3a8
 const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
 // 0x0011e3d8
 const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
 // 0x0011e4d8
 const char g_debugHeightmapBlockFormat[] = "HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f";
+// 0x0011e508
+extern const float g_hookCollisionBoundHigh = 3000.0f;
 // 0x0011e50c
 const char g_debugHeightmapFilename[] = "c:\\blocks\\SA2_bos.hmap";
 // 0x0011e524

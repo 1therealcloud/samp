@@ -41,6 +41,8 @@ const Scripting::OpcodeInfo g_rpcPlayerOpcode052cCommand = {0x52c, "ii"};
 // 0x001182c4
 const Scripting::OpcodeInfo g_rpcPlayerOpcode03fdCommand = {0x3fd, "ii"};
 // 0x001182d8
+extern const char g_objectEditGlyphDefault[4] = "0";
+// 0x001182d8
 const int g_rpcUnknown001182D8 = 48;
 // 0x001182dc
 const int g_rpcScrSetActorHealth = 178;
@@ -56,12 +58,18 @@ const int g_rpcScrSetActorAnimation = 173;
 const int g_rpcScrStopObjectCameraCollision = 169;
 // 0x001182f4
 const int g_rpcScrSetObjectMaterial = 84;
+// 0x001182f8
+extern const int g_textDrawClickRpc = 83;
 // 0x001182fc
 const int g_rpcScrInterpolateCamera = 82;
 // 0x00118300
 const int g_rpcScrAttachCameraToObject = 81;
 // 0x00118304
+extern const char g_objectEditGlyphYPosition[4] = "7";
+// 0x00118304
 const int g_rpcScrDeathMessage = 55;
+// 0x00118308
+extern const char g_objectEditGlyphYScale[4] = "A";
 // 0x00118308
 const int g_rpcScrLinkVehicleToInterior = 65;
 // 0x0011830c
@@ -99,7 +107,11 @@ const int g_rpcScrSetPlayerInterior = 156;
 // 0x0011834c
 const int g_rpcScrDisplayGametext = 73;
 // 0x00118350
+extern const char g_objectEditGlyphSave[4] = "H";
+// 0x00118350
 const int g_rpcScrSetPlayerColor = 72;
+// 0x00118354
+extern const char g_deathWeaponBackgroundGlyph[2] = "G";
 // 0x00118354
 const int g_rpcScrRemovePlayerFromVehicle = 71;
 // 0x00118358
@@ -114,6 +126,8 @@ const int g_rpcScrSetPlayerPosition = 12;
 const int g_rpcScrSetPlayerSkin = 153;
 // 0x0011836c
 const int g_rpcScrSetPlayerName = 11;
+// 0x00118370
+extern const char g_playerTagStatusFront[2] = "E";
 // 0x00118370
 const int g_rpcScrSetPlayerTeam = 69;
 // 0x00118374
@@ -132,6 +146,8 @@ const int g_rpcScrSetPlayerArmedWeapon = 67;
 const int g_rpcScrSetPlayerDrunkLevel = 35;
 // 0x00118390
 const int g_rpcScrSetPlayerShopName = 33;
+// 0x00118394
+extern const char g_objectEditGlyphXScale[4] = "9";
 // 0x00118394
 const int g_rpcScrMoveVehicleComponent = 57;
 // 0x00118398
@@ -171,6 +187,8 @@ const int g_rpcScrSetPlayerAmmo = 145;
 // 0x001183dc
 const int g_rpcScrRemovePlayerMapIcon = 144;
 // 0x001183e0
+extern const char g_objectEditGlyphZPosition[4] = "8";
+// 0x001183e0
 const int g_rpcScrSetPlayerMapIcon = 56;
 // 0x001183e4
 const int g_rpcScrPlayCrimeReport = 112;
@@ -186,6 +204,8 @@ const int g_rpcScrSetPlayerWidescreen = 111;
 const int g_rpcScrSetVehicleVelocity = 91;
 // 0x001183fc
 const int g_rpcScrSetPlayerVelocity = 90;
+// 0x00118400
+extern const char g_fontMeasureProbe[2] = "Y";
 // 0x00118400
 const int g_rpcScrSetPlayerFightingStyle = 89;
 // 0x00118404
@@ -228,8 +248,12 @@ const int g_rpcScrDisableVehicleCollisions = 167;
 const char g_rpcWidescreenMessage[] = "Widescreen = %i";
 // 0x0011845c
 const char g_rpcInvalidSkinWarning[] = "Warning: SetPlayerSkin %d isn't a valid ped model.";
+// 0x00118490
+extern const float g_dialogLineScale = 1.5f;
 // 0x00118494
 const char g_rpcLargeTextDrawWarning[] = "Warning: ignoring large TextDraw size=%u";
+// 0x001184c0
+extern const char g_objectEditGlyphZScale[4] = "B";
 // 0x001184c0
 const int g_rpcScrSetPlayerArmor = 66;
 

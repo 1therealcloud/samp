@@ -105,12 +105,10 @@ extern const Scripting::OpcodeInfo g_objectIsAttachedCommand = {0x685, "i"};
 extern const Scripting::OpcodeInfo g_objectAttachVehicleCommand = {0x681, "iiffffff"};
 // 0x0011ee38
 extern const Scripting::OpcodeInfo g_objectAttachObjectCommand = {0x69a, "iiffffff"};
-// 0x00118200
-extern const float g_objectStreamingNearDistance = 300.0f;
+extern const float g_objectStreamingNearDistance;
 // 0x00117878
 extern const float g_objectStreamingVehicleMargin = 30.0f;
-// 0x001181b0
-extern const float g_objectTurnVelocityScale = 0.01f;
+extern const float g_objectTurnVelocityScale;
 // 0x0011ee78
 extern const float g_objectNegativeTurnVelocityLimit = -0.001f;
 // 0x001e0498

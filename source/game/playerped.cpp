@@ -55,16 +55,13 @@ BYTE g_gamePlayerControllerState[210][16];
 void* g_pedCommandTaskSnapshot;
 // 0x00117668
 const float g_pedDrunkSpeedThreshold = 0.05f;
-// 0x00117a39
-const char g_pedEmptyDanceAnimation[1] = {0x0};
+extern const char g_pedEmptyDanceAnimation[];
 // 0x001181c0
 const float g_pedDrunkShakeScale = 0.02f;
-// 0x0011a928
-const double g_pedParachuteOne = 1.0;
+extern const double g_pedParachuteOne;
 // 0x0011ae68
 const double g_pedParachuteZero = 0.0;
-// 0x0011c6d4
-const char g_pedBoneIdFormat[3] = "%d";
+extern const char g_pedBoneIdFormat[];
 // 0x0011c988
 const double g_pedStuffOffset3Y = 0.10000000149011612;
 // 0x0011e324

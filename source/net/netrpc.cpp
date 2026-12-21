@@ -30,8 +30,7 @@
 #include <string.h>
 // 0x0013c0b4
 DWORD g_rpcInitValue13C0B4 = 2;
-// 0x00117968
-const int g_rpcDamageVehicle = 106;
+extern const int g_rpcDamageVehicle;
 // 0x00117f04
 const int g_rpcScrFinishedDownloading = 185;
 // 0x00117f08

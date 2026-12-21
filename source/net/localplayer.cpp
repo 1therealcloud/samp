@@ -38,6 +38,8 @@ const int g_localSpawnRpc = 52;
 DWORD g_localSkipInitialState = 1;
 // 0x0011787c
 const int g_localSpawnRequestRpc = 129;
+// 0x00117880
+extern const char g_objectEditGlyphYRotation[4] = "4";
 // 0x00117954
 const int g_localRequestClassRpc = 128;
 // 0x00117958
@@ -48,6 +50,8 @@ const int g_localChatRpc = 101;
 const int g_localEnterVehicleRpc = 26;
 // 0x00117964
 const int g_localExitVehicleRpc = 154;
+// 0x00117968
+extern const int g_rpcDamageVehicle = 106;
 // 0x0011796c
 const int g_localPlayerDamageRpc = 115;
 // 0x00117974
@@ -68,6 +72,8 @@ const char g_localCameraTargetVehicleText[] = "CAMERA_TARGET_TYPE_VEHICLE: ID(%u
 const char g_localCameraTargetObjectText[] = "CAMERA_TARGET_TYPE_OBJECT: ID(%u)";
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
+// 0x00117950
+extern const char g_objectEditGlyphZRotation[4] = "5";
 // 0x00117970
 const float g_localDamageScale = 0.33f;
 // 0x00117980

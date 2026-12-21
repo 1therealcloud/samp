@@ -28,8 +28,7 @@ struct DialogControlAccess : CDXUTControl
     using CDXUTControl::UpdateRects;
 };
 
-// 0x00118490
-const float g_dialogLineScale = 1.5f;
+extern const float g_dialogLineScale;
 // 0x0011c304
 const float g_dialogNegativeLineScale = -1.5f;
 // 0x0011c724

@@ -18,9 +18,15 @@ const float g_previewPedDistanceScale = -2.25f;
 // 0x0011c658
 const float g_previewBoatDistance = -5.5f;
 // 0x0011c65c
+extern const float g_hookTrainExitOffset = 2.5f;
+// 0x0011c65c
 const float g_previewBoatRadiusScale = 2.5f;
 // 0x0011c660
+extern const float g_entityEulerSign = -1.0f;
+// 0x0011c660
 const float g_previewVehicleDistance = -1.0f;
+// 0x0011c664
+extern const float g_frameScaleNumerator = 50.0f;
 // 0x0011c664
 const float g_previewHeight = 50.0f;
 // 0x0011c668

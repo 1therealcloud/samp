@@ -17,8 +17,7 @@
         p = 0;                                                                                                                                                                     \
     }
 
-// 0x00118400
-const char g_fontMeasureProbe[2] = "Y";
+extern const char g_fontMeasureProbe[];
 // 0x002aca2c
 CFonts* g_deviceFonts;
 

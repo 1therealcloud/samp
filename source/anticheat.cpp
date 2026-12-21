@@ -40,6 +40,8 @@ DWORD g_clientTimerUsePerformanceCounter;
 DWORD g_clientTimerFrequencyAttempted;
 // 0x0011a920
 const double g_clientTimerUnsignedBias = 4294967296.0;
+// 0x0011a928
+extern const double g_pedParachuteOne = 1.0;
 // 0x0011a930
 const double g_clientTimerMillisecondScale = 0.001;
 
