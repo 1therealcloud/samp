@@ -1,1 +1,0 @@
-@after ?Clear@?$CModelArray@PAUCModelGeometry@@@@QAEXXZ ?GetObjectLastHour@CCustomModels@@QAEEH@Z

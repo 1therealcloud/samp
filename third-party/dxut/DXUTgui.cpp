@@ -2168,6 +2168,29 @@ HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
 
 
 //--------------------------------------------------------------------------------------
+CDXUTComboBox::CDXUTComboBox( CDXUTDialog *pDialog ) :
+    m_ScrollBar( pDialog )
+{
+    m_Type = DXUT_CONTROL_COMBOBOX;
+    m_pDialog = pDialog;
+
+    m_nDropHeight = 100;
+
+    m_nSBWidth = 16;
+    m_bOpened = false;
+    m_iSelected = -1;
+    m_iFocused = -1;
+}
+
+
+//--------------------------------------------------------------------------------------
+CDXUTComboBox::~CDXUTComboBox()
+{
+    RemoveAllItems();
+}
+
+
+//--------------------------------------------------------------------------------------
 CDXUTSlider::CDXUTSlider( CDXUTDialog *pDialog )
 {
     m_Type = DXUT_CONTROL_SLIDER;
@@ -7724,27 +7747,6 @@ HRESULT CDXUTDialog::AddComboBox( int ID, int x, int y, int width, int height, U
 }
 
 
-//--------------------------------------------------------------------------------------
-CDXUTComboBox::CDXUTComboBox( CDXUTDialog *pDialog ) :
-    m_ScrollBar( pDialog )
-{
-    m_Type = DXUT_CONTROL_COMBOBOX;
-    m_pDialog = pDialog;
-
-    m_nDropHeight = 100;
-
-    m_nSBWidth = 16;
-    m_bOpened = false;
-    m_iSelected = -1;
-    m_iFocused = -1;
-}
-
-
-//--------------------------------------------------------------------------------------
-CDXUTComboBox::~CDXUTComboBox()
-{
-    RemoveAllItems();
-}
 
 
 #include "gui/chatwindow.h"

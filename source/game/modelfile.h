@@ -643,7 +643,7 @@ struct CDffFile
             if (geometry)
                 delete geometry;
         }
-        geometries.Resize(0);
+        geometries.Clear();
     }
     // Native dereferences every indexed geometry without a null check.
     // 0x000bbc80

@@ -1,3 +1,2 @@
 @after ?SetBuffer@CModelFileChunk@@QAEXPAEK@Z ??0CModelFileChunk@@QAE@XZ
 @after ?UpdateLength@CModelFileChunk@@QAEXXZ ??_GCModelFileChunk@@QAEPAXI@Z
-@after ?Insert@?$CModelArray@PAUCModelGeometry@@@@QAEKPAUCModelGeometry@@@Z ?RebuildGeometryList@CDffFile@@QAE_NXZ

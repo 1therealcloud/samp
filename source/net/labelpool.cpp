@@ -9,9 +9,9 @@
 #include <string.h>
 
 #if defined(MATCHING)
-// the original's merged 0.05f literal sits with the first user
-// 0x00117668
-const float g_pedDrunkSpeedThreshold = 0.05f;
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_pedDrunkSpeedThreshold@@3MB=__real@3d4ccccd")
+#define g_pedDrunkSpeedThreshold (0.05f)
 #endif
 
 // 0x00001190

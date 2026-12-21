@@ -1,9 +1,9 @@
 @after ??0const_iterator@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@QAE@PAUModelCollisionTriangle@@@Z ?max_size@?$allocator@UModelCollisionTriangle@@@std@@QBEIXZ
 @after ??$_Allocate@D@std@@YAPADIPAD@Z ?Resize@?$CModelArray@PAUModelCollisionSphere@@@@QAE_NK@Z
-@after ??$fill@PAUModelCollisionTriangle@@U1@@std@@YAXPAUModelCollisionTriangle@@0ABU1@@Z ??$_Allocate@D@std@@YAPADIPAD@Z
-@after ??$_Allocate@UModelCollisionTriangle@@@std@@YAPAUModelCollisionTriangle@@IPAU1@@Z ??$fill@PAUModelCollisionTriangle@@U1@@std@@YAXPAUModelCollisionTriangle@@0ABU1@@Z
 @after ?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXI@Z ?max_size@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@QBEIXZ
 @after ??0iterator@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@QAE@PAUModelCollisionTriangle@@@Z ?allocate@?$allocator@UModelCollisionTriangle@@@std@@QAEPAUModelCollisionTriangle@@I@Z
+@after ?Insert@?$CModelArray@PAUModelCollisionBox@@@@QAEKPAUModelCollisionBox@@@Z ?allocate@?$allocator@D@std@@QAEPADI@Z
+@after ?Insert@?$CModelArray@PAUModelCollisionSphere@@@@QAEKPAUModelCollisionSphere@@@Z ?Insert@?$CModelArray@PAUModelCollisionBox@@@@QAEKPAUModelCollisionBox@@@Z
 @after ?AddBox@CModelCollisionFile@@QAEKPAUModelCollisionBox@@@Z ?AddSphere@CModelCollisionFile@@QAEKPAUModelCollisionSphere@@@Z
 @after ??A?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@QAEAAUModelCollisionTriangle@@I@Z ?BuildBoxFromGeometry@CModelCollisionFile@@QAEKPBUCModelGeometry@@@Z
 @after ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ ??$_Destroy_range@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@YAXPAUModelCollisionTriangle@@0AAV?$allocator@UModelCollisionTriangle@@@0@@Z
