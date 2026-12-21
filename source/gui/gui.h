@@ -130,6 +130,9 @@ typedef float(__cdecl* GroundHeightFunction)(float x, float y);
 extern GroundHeightFunction g_renderGroundHeight;
 // 0x0011bbd4
 extern const int g_renderMapClickRpc;
+#if defined(MATCHING)
+#define g_renderMapClickRpc (*(const int*)"w")
+#endif
 // 0x00073f10
 void ClientProcessMenuTransition();
 // 0x000a0280

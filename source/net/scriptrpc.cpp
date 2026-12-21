@@ -28,8 +28,10 @@
 #include <StringCompressor.h>
 
 #include <string.h>
+#if !defined(MATCHING)
 // 0x00117694
 const int g_rpcScrDestroyObject = 47;
+#endif
 // 0x00118274
 const Scripting::OpcodeInfo g_rpcWidescreenCommand = {0x2a3, "i"};
 // 0x00118288
@@ -42,214 +44,402 @@ const Scripting::OpcodeInfo g_rpcPlayerOpcode052cCommand = {0x52c, "ii"};
 const Scripting::OpcodeInfo g_rpcPlayerOpcode03fdCommand = {0x3fd, "ii"};
 // 0x001182d8
 extern const char g_objectEditGlyphDefault[4] = "0";
+#if !defined(MATCHING)
 // 0x001182d8
 const int g_rpcUnknown001182D8 = 48;
+#endif
+#if !defined(MATCHING)
 // 0x001182dc
 const int g_rpcScrSetActorHealth = 178;
+#endif
+#if !defined(MATCHING)
 // 0x001182e0
 const int g_rpcScrSetActorPosition = 176;
+#endif
+#if !defined(MATCHING)
 // 0x001182e4
 const int g_rpcScrSetActorRotation = 175;
+#endif
+#if !defined(MATCHING)
 // 0x001182e8
 const int g_rpcScrClearActorAnimations = 174;
+#endif
+#if !defined(MATCHING)
 // 0x001182ec
 const int g_rpcScrSetActorAnimation = 173;
+#endif
+#if !defined(MATCHING)
 // 0x001182f0
 const int g_rpcScrStopObjectCameraCollision = 169;
+#endif
+#if !defined(MATCHING)
 // 0x001182f4
 const int g_rpcScrSetObjectMaterial = 84;
+#endif
+#if !defined(MATCHING)
 // 0x001182f8
 extern const int g_textDrawClickRpc = 83;
+#endif
+#if !defined(MATCHING)
 // 0x001182fc
 const int g_rpcScrInterpolateCamera = 82;
+#endif
+#if !defined(MATCHING)
 // 0x00118300
 const int g_rpcScrAttachCameraToObject = 81;
+#endif
 // 0x00118304
 extern const char g_objectEditGlyphYPosition[4] = "7";
+#if !defined(MATCHING)
 // 0x00118304
 const int g_rpcScrDeathMessage = 55;
+#endif
 // 0x00118308
 extern const char g_objectEditGlyphYScale[4] = "A";
+#if !defined(MATCHING)
 // 0x00118308
 const int g_rpcScrLinkVehicleToInterior = 65;
+#endif
+#if !defined(MATCHING)
 // 0x0011830c
 const int g_rpcUnknown0011830C = 64;
+#endif
+#if !defined(MATCHING)
 // 0x00118310
 const int g_rpcScrGivePlayerWeapon = 22;
+#endif
+#if !defined(MATCHING)
 // 0x00118314
 const int g_rpcScrResetPlayerWeapons = 21;
+#endif
+#if !defined(MATCHING)
 // 0x00118318
 const int g_rpcScrResetPlayerMoney = 20;
+#endif
+#if !defined(MATCHING)
 // 0x0011831c
 const int g_rpcScrSetPlayerFacingAngle = 19;
+#endif
+#if !defined(MATCHING)
 // 0x00118320
 const int g_rpcScrGivePlayerMoney = 18;
+#endif
+#if !defined(MATCHING)
 // 0x00118324
 const int g_rpcScrSetPlayerWorldBounds = 17;
+#endif
+#if !defined(MATCHING)
 // 0x00118328
 const int g_rpcScrPlaySound = 16;
+#endif
+#if !defined(MATCHING)
 // 0x0011832c
 const int g_rpcScrTogglePlayerControllable = 15;
+#endif
+#if !defined(MATCHING)
 // 0x00118330
 const int g_rpcScrSetCameraBehindPlayer = 162;
+#endif
+#if !defined(MATCHING)
 // 0x00118334
 const int g_rpcScrSetVehicleParamsForPlayer = 161;
+#endif
+#if !defined(MATCHING)
 // 0x00118338
 const int g_rpcScrSetVehicleZAngle = 160;
+#endif
+#if !defined(MATCHING)
 // 0x0011833c
 const int g_rpcScrSetVehiclePosition = 159;
+#endif
+#if !defined(MATCHING)
 // 0x00118340
 const int g_rpcScrSetPlayerCameraLookAt = 158;
+#endif
+#if !defined(MATCHING)
 // 0x00118344
 const int g_rpcScrSetPlayerCameraPosition = 157;
+#endif
+#if !defined(MATCHING)
 // 0x00118348
 const int g_rpcScrSetPlayerInterior = 156;
+#endif
+#if !defined(MATCHING)
 // 0x0011834c
 const int g_rpcScrDisplayGametext = 73;
+#endif
 // 0x00118350
 extern const char g_objectEditGlyphSave[4] = "H";
+#if !defined(MATCHING)
 // 0x00118350
 const int g_rpcScrSetPlayerColor = 72;
+#endif
 // 0x00118354
 extern const char g_deathWeaponBackgroundGlyph[2] = "G";
+#if !defined(MATCHING)
 // 0x00118354
 const int g_rpcScrRemovePlayerFromVehicle = 71;
+#endif
+#if !defined(MATCHING)
 // 0x00118358
 const int g_rpcScrPutPlayerInVehicle = 70;
+#endif
+#if !defined(MATCHING)
 // 0x0011835c
 const int g_rpcScrSetPlayerHealth = 14;
+#endif
+#if !defined(MATCHING)
 // 0x00118360
 const int g_rpcScrSetPlayerPositionFindZ = 13;
+#endif
+#if !defined(MATCHING)
 // 0x00118364
 const int g_rpcScrSetPlayerPosition = 12;
+#endif
+#if !defined(MATCHING)
 // 0x00118368
 const int g_rpcScrSetPlayerSkin = 153;
+#endif
+#if !defined(MATCHING)
 // 0x0011836c
 const int g_rpcScrSetPlayerName = 11;
+#endif
 // 0x00118370
 extern const char g_playerTagStatusFront[2] = "E";
+#if !defined(MATCHING)
 // 0x00118370
 const int g_rpcScrSetPlayerTeam = 69;
+#endif
+#if !defined(MATCHING)
 // 0x00118374
 const int g_rpcScrSetSpawnInfo = 68;
+#endif
+#if !defined(MATCHING)
 // 0x00118378
 const int g_rpcScrRemoveBuildingForPlayer = 43;
+#endif
+#if !defined(MATCHING)
 // 0x0011837c
 const int g_rpcScrStopAudioStream = 42;
+#endif
+#if !defined(MATCHING)
 // 0x00118380
 const int g_rpcScrPlayAudioStream = 41;
+#endif
+#if !defined(MATCHING)
 // 0x00118384
 const int g_rpcScrSetPlayerAttachedObject = 113;
+#endif
+#if !defined(MATCHING)
 // 0x00118388
 const int g_rpcScrSetPlayerArmedWeapon = 67;
+#endif
+#if !defined(MATCHING)
 // 0x0011838c
 const int g_rpcScrSetPlayerDrunkLevel = 35;
+#endif
+#if !defined(MATCHING)
 // 0x00118390
 const int g_rpcScrSetPlayerShopName = 33;
+#endif
 // 0x00118394
 extern const char g_objectEditGlyphXScale[4] = "9";
+#if !defined(MATCHING)
 // 0x00118394
 const int g_rpcScrMoveVehicleComponent = 57;
+#endif
+#if !defined(MATCHING)
 // 0x00118398
 const int g_rpcScrPlayerSpectateVehicle = 127;
+#endif
+#if !defined(MATCHING)
 // 0x0011839c
 const int g_rpcScrPlayerSpectatePlayer = 126;
+#endif
+#if !defined(MATCHING)
 // 0x001183a0
 const int g_rpcUnknown001183A0 = 125;
+#endif
+#if !defined(MATCHING)
 // 0x001183a4
 const int g_rpcScrTogglePlayerSpectating = 124;
+#endif
+#if !defined(MATCHING)
 // 0x001183a8
 const int g_rpcScrSetNumberPlate = 123;
+#endif
+#if !defined(MATCHING)
 // 0x001183ac
 const int g_rpcScrStopObject = 122;
+#endif
+#if !defined(MATCHING)
 // 0x001183b0
 const int g_rpcScrMoveObject = 99;
+#endif
+#if !defined(MATCHING)
 // 0x001183b4
 const int g_rpcScrShowPlayerNametagForPlayer = 80;
+#endif
+#if !defined(MATCHING)
 // 0x001183b8
 const int g_rpcScrCreateExplosion = 79;
+#endif
+#if !defined(MATCHING)
 // 0x001183bc
 const int g_rpcScrSetObjectRotation = 46;
+#endif
+#if !defined(MATCHING)
 // 0x001183c0
 const int g_rpcScrSetObjectPosition = 45;
+#endif
+#if !defined(MATCHING)
 // 0x001183c4
 const int g_rpcScrCreateObject = 44;
+#endif
+#if !defined(MATCHING)
 // 0x001183c8
 const int g_rpcScrDetachTrailerFromVehicle = 149;
+#endif
+#if !defined(MATCHING)
 // 0x001183cc
 const int g_rpcScrAttachTrailerToVehicle = 148;
+#endif
+#if !defined(MATCHING)
 // 0x001183d0
 const int g_rpcScrSetVehicleHealth = 147;
+#endif
+#if !defined(MATCHING)
 // 0x001183d4
 const int g_rpcScrSetGravity = 146;
+#endif
+#if !defined(MATCHING)
 // 0x001183d8
 const int g_rpcScrSetPlayerAmmo = 145;
+#endif
+#if !defined(MATCHING)
 // 0x001183dc
 const int g_rpcScrRemovePlayerMapIcon = 144;
+#endif
 // 0x001183e0
 extern const char g_objectEditGlyphZPosition[4] = "8";
+#if !defined(MATCHING)
 // 0x001183e0
 const int g_rpcScrSetPlayerMapIcon = 56;
+#endif
+#if !defined(MATCHING)
 // 0x001183e4
 const int g_rpcScrPlayCrimeReport = 112;
+#endif
+#if !defined(MATCHING)
 // 0x001183e8
 const int g_rpcUnknown001183E8 = 150;
+#endif
+#if !defined(MATCHING)
 // 0x001183ec
 const int g_rpcUnknown001183EC = 92;
+#endif
+#if !defined(MATCHING)
 // 0x001183f0
 const int g_rpcScrSetVehicleTires = 98;
+#endif
+#if !defined(MATCHING)
 // 0x001183f4
 const int g_rpcScrSetPlayerWidescreen = 111;
+#endif
+#if !defined(MATCHING)
 // 0x001183f8
 const int g_rpcScrSetVehicleVelocity = 91;
+#endif
+#if !defined(MATCHING)
 // 0x001183fc
 const int g_rpcScrSetPlayerVelocity = 90;
+#endif
 // 0x00118400
 extern const char g_fontMeasureProbe[2] = "Y";
+#if !defined(MATCHING)
 // 0x00118400
 const int g_rpcScrSetPlayerFightingStyle = 89;
+#endif
+#if !defined(MATCHING)
 // 0x00118404
 const int g_rpcScrEnableStuntBonusForPlayer = 104;
+#endif
+#if !defined(MATCHING)
 // 0x00118408
 const int g_rpcScrSetPlayerSpecialAction = 88;
+#endif
+#if !defined(MATCHING)
 // 0x0011840c
 const int g_rpcScrClearAnimations = 87;
+#endif
+#if !defined(MATCHING)
 // 0x00118410
 const int g_rpcScrApplyAnimation = 86;
+#endif
+#if !defined(MATCHING)
 // 0x00118414
 const int g_rpcScrGangZoneStopFlash = 85;
+#endif
+#if !defined(MATCHING)
 // 0x00118418
 const int g_rpcScrGangZoneFlash = 121;
+#endif
+#if !defined(MATCHING)
 // 0x0011841c
 const int g_rpcScrGangZoneDestroy = 120;
+#endif
+#if !defined(MATCHING)
 // 0x00118420
 const int g_rpcScrGangZoneCreate = 108;
+#endif
+#if !defined(MATCHING)
 // 0x00118424
 const int g_rpcScrTextDrawSetString = 105;
+#endif
+#if !defined(MATCHING)
 // 0x00118428
 const int g_rpcScrHideTextDrawForPlayer = 135;
+#endif
+#if !defined(MATCHING)
 // 0x0011842c
 const int g_rpcScrShowTextDraw = 134;
+#endif
+#if !defined(MATCHING)
 // 0x00118430
 const int g_rpcScrSetPlayerWantedLevel = 133;
+#endif
+#if !defined(MATCHING)
 // 0x00118434
 const int g_rpcScrHideMenu = 78;
+#endif
+#if !defined(MATCHING)
 // 0x00118438
 const int g_rpcScrShowMenu = 77;
+#endif
+#if !defined(MATCHING)
 // 0x0011843c
 const int g_rpcScrInitMenu = 76;
+#endif
+#if !defined(MATCHING)
 // 0x00118440
 const int g_rpcScrAttachObjectToPlayer = 75;
+#endif
+#if !defined(MATCHING)
 // 0x00118444
 const int g_rpcScrForceClassSelection = 74;
+#endif
+#if !defined(MATCHING)
 // 0x00118448
 const int g_rpcScrDisableVehicleCollisions = 167;
+#endif
 // 0x00118490
 extern const float g_dialogLineScale = 1.5f;
 // 0x001184c0
 extern const char g_objectEditGlyphZScale[4] = "B";
+#if !defined(MATCHING)
 // 0x001184c0
 const int g_rpcScrSetPlayerArmor = 66;
+#endif
 
 // 0x00017860
 void ScrEnableStuntBonusForPlayer(RPCParameters* parameters)

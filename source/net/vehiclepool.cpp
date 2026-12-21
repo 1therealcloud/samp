@@ -15,8 +15,10 @@
 #include <RakClientInterface.h>
 
 #include <string.h>
+#if !defined(MATCHING)
 // 0x0011851c
 const int g_vehiclePoolDestroyRpc = 136;
+#endif
 
 // 0x0001e470
 void CVehiclePool::UpdateLargestId()

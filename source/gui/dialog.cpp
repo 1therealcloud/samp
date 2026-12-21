@@ -29,8 +29,10 @@ struct DialogControlAccess : CDXUTControl
 };
 
 extern const float g_dialogLineScale;
+#if !defined(MATCHING)
 // 0x0011c348
 const int g_dialogResponseRpcId = 62;
+#endif
 
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)

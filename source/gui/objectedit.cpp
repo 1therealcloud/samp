@@ -39,12 +39,20 @@ const char g_objectEditGlyphXPosition[4] = "6";
 // 0x0011c344
 const char g_objectEditGlyphScale[4] = "1";
 // 0x0011c310
+#if !defined(MATCHING)
 extern const int g_inputCommandRpcId;
+#else
+#define g_inputCommandRpcId (*(const int*)"2")
+#endif
 
+#if !defined(MATCHING)
 // 0x00117f2c
 const int g_objectEditRpc = 117;
+#endif
+#if !defined(MATCHING)
 // 0x00117f30
 const int g_objectEditAttachedRpc = 116;
+#endif
 
 // 0x00071600
 CObjectEdit::CObjectEdit(IDirect3DDevice9* value)

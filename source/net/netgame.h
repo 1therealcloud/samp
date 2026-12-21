@@ -318,6 +318,9 @@ STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
 extern DWORD g_netPlayersInfoTick;
 // 0x00117b98
 extern const int g_netPlayersInfoRpc;
+#if defined(MATCHING)
+#define g_netPlayersInfoRpc (*(const int*)"\x9b")
+#endif
 // 0x00156b2c
 extern DWORD g_netVehicleProcessCounter;
 // 0x00156b30
@@ -326,5 +329,8 @@ extern DWORD g_netPickupProcessCounter;
 extern const char g_netEmptyShoppingSubsection[];
 // 0x00117bf8
 extern const int g_netJoinRpc;
+#if defined(MATCHING)
+#define g_netJoinRpc (*(const int*)"\x19")
+#endif
 
 #endif // NETGAME_H

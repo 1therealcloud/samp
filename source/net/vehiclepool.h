@@ -131,5 +131,8 @@ STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, health) == 0x18);
 STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, siren) == 0x27);
 // 0x0011851c
 extern const int g_vehiclePoolDestroyRpc;
+#if defined(MATCHING)
+#define g_vehiclePoolDestroyRpc (*(const int*)"\x88")
+#endif
 
 #endif // VEHICLEPOOL_H

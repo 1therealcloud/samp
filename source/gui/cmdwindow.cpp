@@ -18,8 +18,12 @@
 #include <static_assert.h>
 
 
+#if !defined(MATCHING)
 // 0x0011c310
 extern const int g_inputCommandRpcId = 50;
+#else
+#define g_inputCommandRpcId (*(const int*)"2")
+#endif
 
 // 0x00068e10
 CInput::CInput(IDirect3DDevice9* device)

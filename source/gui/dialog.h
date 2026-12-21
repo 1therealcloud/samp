@@ -85,5 +85,8 @@ extern const float g_dialogLineScale;
 
 // 0x0011c348
 extern const int g_dialogResponseRpcId;
+#if defined(MATCHING)
+#define g_dialogResponseRpcId (*(const int*)"\x3e")
+#endif
 
 #endif // DIALOG_H

@@ -123,8 +123,14 @@ extern const char g_objectEditGlyphScale[4];
 extern const char g_objectEditGlyphSave[4];
 // 0x00117f2c
 extern const int g_objectEditRpc;
+#if defined(MATCHING)
+#define g_objectEditRpc (*(const int*)"u")
+#endif
 // 0x00117f30
 extern const int g_objectEditAttachedRpc;
+#if defined(MATCHING)
+#define g_objectEditAttachedRpc (*(const int*)"t")
+#endif
 
 
 #endif // OBJECTEDIT_H

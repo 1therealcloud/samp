@@ -47,12 +47,18 @@ CCustomModels* g_customDownloadManager = 0;
 
 #if defined(DL_BUILD)
 #endif // DL_BUILD
+#if !defined(MATCHING)
 // 0x00117d60
 const int g_customRequestDffRpc = 181;
+#endif
+#if !defined(MATCHING)
 // 0x00117d5c
 const int g_customRequestTxdRpc = 182;
+#endif
+#if !defined(MATCHING)
 // 0x00117d64
 const int g_customRequestsCompleteRpc = 184;
+#endif
 
 // 0x0000b990
 void CCustomModels::ClearTransferStorage()

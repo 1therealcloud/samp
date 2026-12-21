@@ -12,6 +12,11 @@
 
 #if defined(MATCHING)
 #include <math.h>
+#if defined(MATCHING)
+// asm takes the address of the pooled "w" the rpc id shares
+#undef g_renderMapClickRpc
+#pragma comment(linker, "/alternatename:?g_renderMapClickRpc@@3HB=??_C@_01NOFIACDB@w?$AA@")
+#endif
 #endif
 // 0x00188df8
 BuildingRemovalRecord g_buildingRemovalRecords[1000] = {0};

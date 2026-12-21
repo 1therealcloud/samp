@@ -51,8 +51,10 @@ const char g_netEmptyShoppingSubsection[] = "";
 // 0x000E5B8C (0.3.7-r5 samp.dll)
 const char "0.3.DL-R1"[] = "0.3.7-R5";
 #endif
+#if !defined(MATCHING)
 // 0x00117bf8
 const int g_netJoinRpc = 25;
+#endif
 
 // 0x00156b2c
 DWORD g_netVehicleProcessCounter = 0;
@@ -73,8 +75,10 @@ BYTE g_unused156B3C[8] = {0};
 // 0x000E596C (0.3.7-r5 samp.dll)
 const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
 #endif // DL_BUILD
+#if !defined(MATCHING)
 // 0x00117b98
 const int g_netPlayersInfoRpc = 155;
+#endif
 // 0x00117b9c
 extern const float g_quaternionMatrixOne = 1.0f;
 

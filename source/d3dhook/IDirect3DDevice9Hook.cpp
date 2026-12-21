@@ -92,8 +92,10 @@ extern void* g_devicePlateTexture;
 extern CAudioStream* g_renderAudioStream;
 extern CDXUTDialog* g_renderFirstDialog;
 extern CDXUTDialog* g_renderSecondDialog;
+#if !defined(MATCHING)
 // 0x0011bbd4
 const int g_renderMapClickRpc = 119;
+#endif
 
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end)

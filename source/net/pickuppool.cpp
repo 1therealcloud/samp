@@ -17,10 +17,14 @@
 const Scripting::OpcodeInfo g_pickupCollectedCommand = {0x214, "i"};
 // 0x00118158
 const Scripting::OpcodeInfo g_pickupDestroyCommand = {0x215, "i"};
+#if !defined(MATCHING)
 // 0x0011816c
 const int g_pickupCollectedRpc = 131;
+#endif
+#if !defined(MATCHING)
 // 0x00118170
 const int g_weaponPickupCollectedRpc = 97;
+#endif
 
 
 // 0x00013080

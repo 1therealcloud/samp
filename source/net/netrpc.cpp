@@ -31,84 +31,162 @@
 #if !defined(MATCHING)
 extern const int g_rpcDamageVehicle;
 #endif
+#if !defined(MATCHING)
 // 0x00117f04
 const int g_rpcScrFinishedDownloading = 185;
+#endif
+#if !defined(MATCHING)
 // 0x00117f08
 const int g_rpcScrModelFile = 183;
+#endif
+#if !defined(MATCHING)
 // 0x00117f0c
 const int g_rpcScrCustomModelsReset = 180;
+#endif
+#if !defined(MATCHING)
 // 0x00117f10
 const int g_rpcScrModelInfo = 179;
+#endif
+#if !defined(MATCHING)
 // 0x00117f14
 const int g_rpcScrDestroyActor = 172;
+#endif
+#if !defined(MATCHING)
 // 0x00117f18
 const int g_rpcScrCreateActor = 171;
+#endif
+#if !defined(MATCHING)
 // 0x00117f1c
 const int g_rpcClientCheck = 103;
+#endif
+#if !defined(MATCHING)
 // 0x00117f20
 const int g_rpcScrUpdateCameraTarget = 170;
+#endif
+#if !defined(MATCHING)
 // 0x00117f24
 const int g_rpcScrCancelEdit = 28;
+#endif
+#if !defined(MATCHING)
 // 0x00117f34
 const int g_rpcScrToggleClock = 30;
+#endif
+#if !defined(MATCHING)
 // 0x00117f38
 const int g_rpcScrSetPlayerTime = 29;
+#endif
+#if !defined(MATCHING)
 // 0x00117f3c
 const int g_rpcScrSetWeather = 152;
+#endif
+#if !defined(MATCHING)
 // 0x00117f40
 const int g_rpcScrDestroyWeaponPickup = 151;
+#endif
+#if !defined(MATCHING)
 // 0x00117f44
 const int g_rpcScrDestroyPickup = 63;
+#endif
+#if !defined(MATCHING)
 // 0x00117f48
 const int g_rpcScrCreatePickup = 95;
+#endif
+#if !defined(MATCHING)
 // 0x00117f4c
 const int g_rpcScrSetWorldTime = 94;
+#endif
+#if !defined(MATCHING)
 // 0x00117f50
 const int g_rpcScrClientMessage = 93;
+#endif
+#if !defined(MATCHING)
 // 0x00117f54
 const int g_rpcConnectionRejected = 130;
+#endif
+#if !defined(MATCHING)
 // 0x00117f58
 const int g_rpcScrGamemodeRestart = 40;
+#endif
+#if !defined(MATCHING)
 // 0x00117f5c
 const int g_rpcSrvNetStats = 102;
+#endif
+#if !defined(MATCHING)
 // 0x00117f60
 const int g_rpcScrDisableRaceCheckpoint = 39;
+#endif
+#if !defined(MATCHING)
 // 0x00117f64
 const int g_rpcScrSetRaceCheckpoint = 38;
+#endif
+#if !defined(MATCHING)
 // 0x00117f68
 const int g_rpcScrDisableCheckpoint = 37;
+#endif
+#if !defined(MATCHING)
 // 0x00117f6c
 const int g_rpcScrSetCheckpoint = 107;
+#endif
+#if !defined(MATCHING)
 // 0x00117f70
 const int g_rpcScrInitGame = 139;
+#endif
+#if !defined(MATCHING)
 // 0x00117f74
 const int g_rpcScrServerQuit = 138;
+#endif
+#if !defined(MATCHING)
 // 0x00117f78
 const int g_rpcScrServerJoin = 137;
+#endif
+#if !defined(MATCHING)
 // 0x00117f7c
 const int g_rpcScrShowDialog = 61;
+#endif
+#if !defined(MATCHING)
 // 0x00117f80
 const int g_rpcScrChatBubble = 59;
+#endif
+#if !defined(MATCHING)
 // 0x00117f84
 const int g_rpcScrDestroy3DTextLabel = 58;
+#endif
+#if !defined(MATCHING)
 // 0x00117f88
 const int g_rpcScrCreate3DTextLabel = 36;
+#endif
+#if !defined(MATCHING)
 // 0x00117f8c
 const int g_rpcScrSetPlayerSkillLevel = 34;
+#endif
+#if !defined(MATCHING)
 // 0x00117f90
 const int g_rpcScrSetVehicleParamsEx = 24;
+#endif
+#if !defined(MATCHING)
 // 0x00117f94
 const int g_rpcScrWorldVehicleRemove = 165;
+#endif
+#if !defined(MATCHING)
 // 0x00117f98
 const int g_rpcScrWorldVehicleAdd = 164;
+#endif
+#if !defined(MATCHING)
 // 0x00117f9c
 const int g_rpcScrWorldPlayerRemove = 163;
+#endif
+#if !defined(MATCHING)
 // 0x00117fa0
 const int g_rpcScrWorldPlayerDeath = 166;
+#endif
+#if !defined(MATCHING)
 // 0x00117fa4
 const int g_rpcScrWorldPlayerAdd = 32;
+#endif
+#if !defined(MATCHING)
 // 0x00117fa8
 const int g_rpcScrSetIngameTimer = 60;
+#endif
 #if defined(DL_BUILD)
 #endif // DL_BUILD
 

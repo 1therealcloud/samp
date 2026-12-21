@@ -15,8 +15,10 @@
 
 #include <static_assert.h>
 
+#if !defined(MATCHING)
 // 0x00117690
 const int g_scmEventRpcId = 96;
+#endif
 // 0x00156980
 CPed* g_driverPed = 0;
 #if defined(MATCHING)
