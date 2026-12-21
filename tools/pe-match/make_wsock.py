@@ -20,8 +20,10 @@ while offset + 60 <= len(archive):
     if archive[member:member + 4] == b"\0\0\xff\xff":
         # IMPORT_OBJECT_NAME_UNDECORATE keeps the x86 stdcall linker symbol
         # and strips its decoration from the name the Windows loader sees.
+        # ordinal imports (NONAME) stay as they are, like the original
         flags = struct.unpack_from("<H", archive, member + 18)[0]
-        struct.pack_into("<H", archive, member + 18, (flags & 3) | (3 << 2))
+        if (flags >> 2) & 7:
+            struct.pack_into("<H", archive, member + 18, (flags & 3) | (3 << 2))
         count += 1
 assert count == 25
 output.write_bytes(archive)
