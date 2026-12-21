@@ -18,8 +18,7 @@ extern const float g_hookTrainExitOffset = 2.5f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_hookTrainExitOffset@@3MB=__real@40200000")
-static const float g_hookTrainExitOffset_value = 2.5f;
-#define g_hookTrainExitOffset g_hookTrainExitOffset_value
+#define g_hookTrainExitOffset (2.5f)
 #endif
 #if !defined(MATCHING)
 // 0x0011c660
@@ -27,8 +26,7 @@ extern const float g_entityEulerSign = -1.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_entityEulerSign@@3MB=__real@bf800000")
-static const float g_entityEulerSign_value = -1.0f;
-#define g_entityEulerSign g_entityEulerSign_value
+#define g_entityEulerSign (-1.0f)
 #endif
 #if !defined(MATCHING)
 // 0x0011c664
@@ -36,8 +34,7 @@ extern const float g_frameScaleNumerator = 50.0f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_frameScaleNumerator@@3MB=__real@42480000")
-static const float g_frameScaleNumerator_value = 50.0f;
-#define g_frameScaleNumerator g_frameScaleNumerator_value
+#define g_frameScaleNumerator (50.0f)
 #endif
 #if !defined(MATCHING)
 // 0x0011c668
@@ -45,8 +42,7 @@ const float g_previewObjectDistance = -0.1f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_previewObjectDistance@@3MB=__real@bdcccccd")
-static const float g_previewObjectDistance_value = -0.1f;
-#define g_previewObjectDistance g_previewObjectDistance_value
+#define g_previewObjectDistance (-0.1f)
 #endif
 #if !defined(MATCHING)
 // 0x0011c66c
@@ -54,10 +50,19 @@ const float g_previewObjectRadiusScale = 2.25f;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_previewObjectRadiusScale@@3MB=__real@40100000")
-static const float g_previewObjectRadiusScale_value = 2.25f;
-#define g_previewObjectRadiusScale g_previewObjectRadiusScale_value
+#define g_previewObjectRadiusScale (2.25f)
 #endif
 
+#if defined(MATCHING)
+// asm takes these by address
+#pragma comment(linker, "/alternatename:?g_previewObjectDistanceAsm@@3MB=__real@bdcccccd")
+extern const float g_previewObjectDistanceAsm;
+#pragma comment(linker, "/alternatename:?g_previewObjectRadiusScaleAsm@@3MB=__real@40100000")
+extern const float g_previewObjectRadiusScaleAsm;
+#else
+#define g_previewObjectDistanceAsm g_previewObjectDistance
+#define g_previewObjectRadiusScaleAsm g_previewObjectRadiusScale
+#endif
 // 0x0006c700
 CModelPreview::CModelPreview()
 {
@@ -389,10 +394,10 @@ __declspec(naked) void* CModelPreview::RenderObject(int model, DWORD background,
     L6c4df:
         push esi
         call GameGetModelCollisionRadius
-        fmul dword ptr [g_previewObjectRadiusScale]
+        fmul dword ptr [g_previewObjectRadiusScaleAsm]
         lea eax, [esp + 0x1c]
         push eax
-        fsubr dword ptr [g_previewObjectDistance]
+        fsubr dword ptr [g_previewObjectDistanceAsm]
         push esi
         mov dword ptr [esp + 0x24], 0
         fmul dword ptr [esp + 0x4c]
