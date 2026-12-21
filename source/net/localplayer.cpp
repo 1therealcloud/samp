@@ -88,8 +88,10 @@ const int g_localPlayerDamageRpc = 115;
 // 0x00117974
 const int g_localActorDamageRpc = 177;
 #endif
+#if !defined(MATCHING)
 // 0x00117980
 const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
+#endif
 // 0x0013c0a0
 DWORD g_localSkipInitialState = 1;
 // 0x0013c0a4
@@ -1280,11 +1282,11 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
 }
 
 #if defined(MATCHING)
-static const DWORD real_428c0000 = 0x428c0000;
 // 0x00004300
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) bool CLocalPlayer::GetCameraTarget(WORD* targets)
 {
+    static const DWORD real_428c0000 = 0x428c0000;
     // clang-format off
     __asm {
         sub esp, 0x50
@@ -2386,14 +2388,11 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
 }
 
 #if defined(MATCHING)
-#ifndef STUB_real_42b40000
-#define STUB_real_42b40000
-static const DWORD real_42b40000 = 0x42b40000;
-#endif
 // 0x00006c10
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
 {
+    static const DWORD real_42b40000 = 0x42b40000;
     // clang-format off
     __asm {
         sub esp, 0xc
@@ -2809,11 +2808,17 @@ void CLocalPlayer::SendIncarData()
 }
 
 #if defined(MATCHING)
-static const DWORD real_00000000 = 0x00000000;
+// the original only has the pooled 0.0f literal
+extern "C" const DWORD real_00000000;
+#pragma comment(linker, "/alternatename:_real_00000000=__real@00000000")
+#endif
+#if defined(MATCHING)
 // 0x000072d0
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) BOOL CLocalPlayer::Process()
 {
+    // 0x00117980
+    static const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
     // clang-format off
     __asm {
         sub esp, 0x10
