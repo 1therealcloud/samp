@@ -99,10 +99,6 @@ extern const float g_objectMutationStep = 0.1f;
 extern const float g_objectTurnVelocityScale = 0.01f;
 // 0x002aae18
 BYTE g_entityCollisionScratch[0x1044];
-// 0x00151b20
-DWORD g_playerDefaultColors[1000] = {
-#include "game/player_color_values.inc"
-};
 
 
 // GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.

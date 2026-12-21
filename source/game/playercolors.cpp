@@ -3,6 +3,11 @@
 
 #include <string.h>
 
+// 0x00151b20
+DWORD g_playerDefaultColors[1000] = {
+#include "game/player_color_values.inc"
+};
+
 // 0x000a6f50
 void __stdcall PlayerColors::Set(DWORD index, DWORD color)
 {
