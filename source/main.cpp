@@ -35,16 +35,8 @@ extern const double g_clientTimerUnsignedBias;
 
 // 0x002abe70
 IDirect3DDevice9* g_clientSavedGameDevice = 0;
-#if defined(MATCHING)
-// 0x002abe74
-BYTE g_unused2ABE74[4] = {0};
-#endif
 // 0x002abe78
 ClientSettings g_clientSettings = {0};
-#if defined(MATCHING)
-// 0x002ac38c
-BYTE g_unused2AC38C[4] = {0};
-#endif
 // 0x002ac390
 char g_customProxy[261] = {0};
 // 0x002ac498
@@ -59,7 +51,7 @@ char g_clientCacheDirectory[261] = {0};
 int g_gameVersion = 0;
 #if defined(MATCHING)
 // 0x002ac9bc
-BYTE g_unused2AC9BC[4] = {0};
+BOOL bGameModded = FALSE;
 #endif
 // 0x002ac9c0
 DWORD g_clientQuitRequested = 0;
@@ -133,7 +125,7 @@ DWORD g_clientNetworkInitialized = 0;
 BYTE g_renderShowVehicleInfo = 0;
 #if defined(MATCHING)
 // 0x002aca4c
-BYTE g_unused2ACA4C[4] = {0};
+DWORD g_unused2ACA4C = 0;
 #endif
 // 0x002aca50
 DWORD g_clientPreviousRenderState = 0;
@@ -155,7 +147,7 @@ DWORD g_hookFogEnabled = 0;
 DWORD g_hookDisableFog = 0;
 #if defined(MATCHING)
 // 0x002aca74
-BYTE g_unused2ACA74[4] = {0};
+DWORD g_unused2ACA74 = 0;
 #endif
 // 0x002aca78
 DWORD g_clientIntegrityFramePrevious = 0;
@@ -163,10 +155,6 @@ DWORD g_clientIntegrityFramePrevious = 0;
 DWORD g_clientIntegrityFrameFirst = 0;
 // 0x002aca80
 DWORD g_clientIntegrityFrameCounter = 0;
-#if defined(MATCHING)
-// 0x002aca84
-BYTE g_unused2ACA84[4] = {0};
-#endif
 // 0x002aca88
 double g_clientTimerPreviousSeconds = 0;
 // 0x002aca90

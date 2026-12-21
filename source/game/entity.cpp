@@ -60,7 +60,9 @@ GameEntityCollisionShape g_entityCollisionShapeB = {0};
 GameEntityCollisionShape g_entityCollisionShapeA = {0};
 #if defined(MATCHING)
 // 0x0018de74
-BYTE g_unused18DE74[8] = {0};
+DWORD g_unused18DE74 = 0;
+// 0x0018de78
+DWORD g_unused18DE78 = 0;
 #endif
 // 0x0018de7c
 void* g_entityCollisionEntity = 0;

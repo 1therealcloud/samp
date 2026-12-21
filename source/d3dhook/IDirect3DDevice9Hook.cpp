@@ -48,7 +48,7 @@ GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // G
 CMatrix g_nametagVehicleMatrix = {0};
 #if defined(MATCHING)
 // 0x0017e9c8
-BYTE g_unused17E9C8[320] = {0};
+CMatrix g_nametagUnusedMatrices[5] = {0};
 #endif
 // 0x0017eb08
 char g_nametagName[128] = {0};
@@ -56,23 +56,21 @@ char g_nametagName[128] = {0};
 CMatrix g_nametagLocalMatrix = {0};
 #if defined(MATCHING)
 // 0x0017ebc8
-BYTE g_unused17EBC8[4] = {0};
+DWORD g_unused17EBC8 = 0;
 #endif
 // 0x0017ebcc
 CVector g_nametagBone = {0};
 #if defined(MATCHING)
 // 0x0017ebd8
-BYTE g_unused17EBD8[4] = {0};
-#endif
-#if defined(MATCHING)
+DWORD g_unused17EBD8 = 0;
 // 0x0017ebdc
-BYTE g_unused17EBDC[4] = {0};
+DWORD g_unused17EBDC = 0;
 #endif
 // 0x0017ebe0
 BYTE g_renderMenuWasVisible = 0;
 #if defined(MATCHING)
 // 0x0017ebe4
-BYTE g_unused17EBE4[12] = {0};
+CVector g_nametagUnusedVector = {0};
 #endif
 // 0x0017ebf0
 DWORD g_deviceMaterialIndex = 0;

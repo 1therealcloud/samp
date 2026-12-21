@@ -26,7 +26,11 @@ DWORD g_clientInputOutsideClick = 0;
 DWORD g_clientScoreboardOutsideClick = 0;
 #if defined(MATCHING)
 // 0x0016be8c
-BYTE g_unused16BE8C[12] = {0};
+DWORD g_unused16BE8C = 0;
+// 0x0016be90
+DWORD g_unused16BE90 = 0;
+// 0x0016be94
+DWORD g_unused16BE94 = 0;
 #endif
 
 

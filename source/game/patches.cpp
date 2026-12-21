@@ -20,7 +20,7 @@ DWORD g_gamePatchValue1546cc = 0xc69c4000;
 DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
 #if defined(MATCHING)
 // 0x001546ec
-BYTE g_unused1546EC[4] = {0x29, 0x5c, 0x0f, 0x3e};
+float g_gamePatchUnusedScale = 0.14f;
 #endif
 // 0x001546f0
 float g_gamePatchValue1546f0 = 2.0f;

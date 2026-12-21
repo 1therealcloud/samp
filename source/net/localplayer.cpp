@@ -121,23 +121,15 @@ CVector g_localSurfPedTurnSpeed = {0};
 CMatrix g_localSurfPedMatrix = {0};
 // 0x001569f8
 CVector g_localSurfEntitySpeed = {0};
-#if defined(MATCHING)
-// 0x00156a04
-BYTE g_unused156A04[4] = {0};
-#endif
 // 0x00156a08
 CMatrix g_localSurfInverseMatrix = {0};
 // 0x00156a48
 CVector g_localSurfPedSpeed = {0};
-#if defined(MATCHING)
-// 0x00156a54
-BYTE g_unused156A54[4] = {0};
-#endif
 // 0x00156a58
 CMatrix g_localSurfEntityMatrix = {0};
 #if defined(MATCHING)
 // 0x00156a98
-BYTE g_unused156A98[12] = {0};
+CVector g_localSurfUnusedVector = {0};
 #endif
 // 0x00156aa4
 CVector g_localSurfEntityTurnSpeed = {0};
@@ -145,7 +137,11 @@ CVector g_localSurfEntityTurnSpeed = {0};
 DWORD g_netStatsShotCompMode = 0;
 #if defined(MATCHING)
 // 0x00156ab4
-BYTE g_unused156AB4[12] = {0};
+DWORD g_unused156AB4 = 0;
+// 0x00156ab8
+DWORD g_unused156AB8 = 0;
+// 0x00156abc
+DWORD g_unused156ABC = 0;
 #endif
 #if !defined(MATCHING)
 // 0x00117880

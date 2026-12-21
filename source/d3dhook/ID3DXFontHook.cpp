@@ -58,7 +58,11 @@ static CFontColorSprite g_fontColorSprite;
 D3DCOLOR g_fontGlyphColor = 0;
 #if defined(MATCHING)
 // 0x00174d24
-BYTE g_unused174D24[12] = {0};
+DWORD g_unused174D24 = 0;
+// 0x00174d28
+DWORD g_unused174D28 = 0;
+// 0x00174d2c
+DWORD g_unused174D2C = 0;
 #endif
 // 0x00174d30
 ID3DXSprite* g_fontRealSprite = 0;
@@ -68,7 +72,7 @@ int g_fontGlyphCursor = 0;
 wchar_t g_fontWideText[20000] = {0};
 #if defined(MATCHING)
 // 0x0017e978
-BYTE g_unused17E978[4] = {0};
+DWORD g_unused17E978 = 0;
 #endif
 // 0x0017e97c
 char* g_fontOriginalText = 0;

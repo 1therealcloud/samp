@@ -24,7 +24,7 @@ BOOL g_archiveRecordUsed[50] = {0};
 ArchiveFileRecord g_archiveOpenRecords[50] = {0};
 #if defined(MATCHING)
 // 0x0016c348
-BYTE g_unused16C348[4] = {0};
+DWORD g_unused16C348 = 0;
 #endif
 // 0x0016c34c
 BYTE* g_archiveRealGetFileSize = 0;
@@ -44,7 +44,11 @@ BYTE* g_archiveRealGetFileType = 0;
 BYTE* g_archiveRealShowCursor = 0;
 #if defined(MATCHING)
 // 0x0016c36c
-BYTE g_unused16C36C[12] = {0};
+DWORD g_unused16C36C = 0;
+// 0x0016c370
+DWORD g_unused16C370 = 0;
+// 0x0016c374
+DWORD g_unused16C374 = 0;
 #endif
 // 0x0016c378
 BOOL g_archiveHooksInstalled = 0;

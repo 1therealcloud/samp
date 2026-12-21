@@ -41,7 +41,13 @@ CVector g_audioStreamPosition = {0};
 BYTE g_audioStreamSpatial = 0;
 #if defined(MATCHING)
 // 0x0016c7e4
-BYTE g_unused16C7E4[16] = {0};
+DWORD g_unused16C7E4 = 0;
+// 0x0016c7e8
+DWORD g_unused16C7E8 = 0;
+// 0x0016c7ec
+DWORD g_unused16C7EC = 0;
+// 0x0016c7f0
+DWORD g_unused16C7F0 = 0;
 #endif
 #if !defined(MATCHING)
 // 0x001185d8

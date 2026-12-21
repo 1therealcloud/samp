@@ -73,7 +73,7 @@ DWORD g_netVehicleProcessCounter = 0;
 DWORD g_netPickupProcessCounter = 0;
 #if defined(MATCHING)
 // 0x00156b34
-BYTE g_unused156B34[4] = {0};
+DWORD g_unused156B34 = 0;
 #endif
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;

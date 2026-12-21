@@ -23,7 +23,7 @@ const int g_scmEventRpcId = 96;
 CPed* g_driverPed = 0;
 #if defined(MATCHING)
 // 0x00156984
-BYTE g_unused156984[4] = {0};
+DWORD g_unused156984 = 0;
 #endif
 // 0x00156988
 DWORD g_scmEventParameters[4] = {0};

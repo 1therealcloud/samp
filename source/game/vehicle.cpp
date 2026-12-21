@@ -80,7 +80,7 @@ void* g_vehicleTrainCursor = 0;
 DWORD g_vehicleLastCreatedHandle = 0;
 #if defined(MATCHING)
 // 0x002abe6c
-BYTE g_unused2ABE6C[4] = {0};
+DWORD dwNumVehicles = 0;
 #endif
 #if !defined(MATCHING)
 // 0x0011812c

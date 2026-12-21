@@ -18,7 +18,11 @@ CObject* g_objectPoolRayDebugObject = 0;
 DWORD g_objectPoolLastTick = 0;
 #if defined(MATCHING)
 // 0x00156b78
-BYTE g_unused156B78[12] = {0};
+DWORD g_unused156B78 = 0;
+// 0x00156b7c
+DWORD g_unused156B7C = 0;
+// 0x00156b80
+DWORD g_unused156B80 = 0;
 #endif
 #if !defined(MATCHING)
 // 0x00118130
