@@ -44,6 +44,10 @@ CVector g_nametagDrawPosition;
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 // 0x0011c7b8
 const char g_nametagNameFormat[8] = "%s (%d)";
+// 0x0011c7c0
+const char g_screenshotFailureMessage[] = "Unable to save screenshot.";
+// 0x0011c7dc
+const char g_screenshotTakenMessage[] = "Screenshot Taken - sa-mp-%03i.png";
 // 0x0017ec00
 D3DMATRIX g_deviceViewMatrix;
 // 0x0017ec40

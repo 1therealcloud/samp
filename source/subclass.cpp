@@ -20,10 +20,6 @@ DWORD g_clientInputOutsideClick;
 DWORD g_clientScoreboardOutsideClick;
 // 0x0011b928
 const char g_screenshotFilenamePattern[] = "\\screens\\sa-mp-%03i.png";
-// 0x0011c7c0
-const char g_screenshotFailureMessage[] = "Unable to save screenshot.";
-// 0x0011c7dc
-const char g_screenshotTakenMessage[] = "Screenshot Taken - sa-mp-%03i.png";
 
 // 0x0016be78
 WNDPROC g_clientPreviousWindowProcedure;
