@@ -443,7 +443,7 @@ DWORD g_hookCapture0018F48C = 0;
 DWORD g_hookCapture0018F490 = 0;
 #if defined(MATCHING)
 // 0x0018f494
-BYTE g_unused18F494[20] = {0};
+BYTE g_unused18F494[4] = {0};
 #endif
 // 0x0018f498
 DWORD g_gameVersionAddressA = 0;
@@ -663,10 +663,6 @@ DWORD g_hookCapture0018F658 = 0;
 DWORD g_hookCapture0018F65C = 0;
 // 0x0018f660
 DWORD g_hookCapture0018F660 = 0;
-#if defined(MATCHING)
-// 0x0018f664
-BYTE g_unused18F664[8] = {0};
-#endif
 // 0x0018f664
 CPed* g_pedFiringContext = 0;
 // 0x0018f668
