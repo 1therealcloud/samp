@@ -17,8 +17,11 @@
 #include <string.h>
 #if defined(MATCHING)
 // asm takes these by address
-#undef g_frameScaleMultiplier
-extern const float g_frameScaleMultiplier;
+#pragma comment(linker, "/alternatename:?g_frameScaleMultiplierAsm@@3MB=__real@40400000")
+extern const float g_frameScaleMultiplierAsm;
+#define g_frameScaleMultiplier (3.0f)
+#pragma comment(linker, "/alternatename:?g_remoteVehicleAxisTeleportDistanceAsm@@3MB=__real@40c00000")
+extern const float g_remoteVehicleAxisTeleportDistanceAsm;
 #undef g_textDrawHalf
 extern const float g_textDrawHalf;
 #endif
@@ -697,7 +700,6 @@ void CRemotePlayer::UpdateUnoccupied(const void* data)
 __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
 {
 #if defined(MATCHING)
-    static const float g_remoteVehicleAxisTeleportDistanceAsm = 6.0f;
     static const float g_remoteTrailerCorrectionAsm = 0.025f;
 #endif
     // clang-format off
@@ -816,7 +818,7 @@ __declspec(naked) void CRemotePlayer::UpdateTrailer(const void* data)
         push ecx
         push edx
         call FloatOffset
-        fcomp dword ptr [g_frameScaleMultiplier]
+        fcomp dword ptr [g_frameScaleMultiplierAsm]
         add esp, 8
         fnstsw ax
         test ah, 0x41

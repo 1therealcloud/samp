@@ -63,8 +63,12 @@ IUnknown* g_gameLastReleasedResource = 0;
 BYTE g_gameTimerOverridden = 0;
 
 
+#if !defined(MATCHING)
 // 0x001181d8
 const float g_frameScaleMultiplier = 3.0f;
+#else
+#define g_frameScaleMultiplier (3.0f)
+#endif
 #if !defined(MATCHING)
 extern const char g_gameVendingLibrary[];
 #else
