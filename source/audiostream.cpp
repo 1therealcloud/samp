@@ -43,6 +43,7 @@ BYTE g_audioStreamSpatial = 0;
 // 0x0016c7e4
 BYTE g_unused16C7E4[16] = {0};
 #endif
+#if !defined(MATCHING)
 // 0x001185d8
 const char g_audioStreamStringFormat[3] = "%s";
 // 0x0011bbf0
@@ -59,6 +60,7 @@ const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
 // 0x0011bc98
 const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
+#endif
 
 
 
@@ -163,6 +165,9 @@ BOOL CAudioStream::Stop(bool wait)
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void CAudioStream::ReadMetadata()
 {
+    static const char g_audioStreamTitleMarker[7] = "title=";
+    static const char g_audioStreamArtistMarker[8] = "artist=";
+    static const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
     // clang-format off
     __asm {
         push esi
@@ -321,6 +326,13 @@ void CAudioStream::ReadMetadata()
     else if (title)
         _snprintf(g_audioStreamTitle, 256, g_audioStreamStringFormat, title);
 }
+#endif
+#if defined(MATCHING)
+// the c code below uses the pooled literals, the asm above takes them by these names
+#define g_audioStreamStringFormat "%s"
+#define g_audioStreamInfoFormat "%s - %s"
+#pragma comment(linker, "/alternatename:?g_audioStreamStringFormat@@3QBDB=??_C@_02DKCKIIND@?$CFs?$AA@")
+#pragma comment(linker, "/alternatename:?g_audioStreamInfoFormat@@3QBDB=??_C@_07FCJAGJJB@?$CFs?5?9?5?$CFs?$AA@")
 #endif
 
 // 0x00066170
@@ -496,6 +508,11 @@ void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void CAudioStream::Update3D()
 {
+#if defined(MATCHING)
+    static const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
+    static const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
+    static const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
+#endif
     // clang-format off
     __asm {
         mov ecx, dword ptr [g_pGame]
