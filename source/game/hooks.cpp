@@ -413,6 +413,12 @@ DWORD g_hookCapture0018F490 = 0;
 // 0x0018f494
 BYTE g_unused18F494[20] = {0};
 #endif
+// 0x0018f498
+DWORD g_gameVersionAddressA = 0;
+// 0x0018f49c
+DWORD g_gameVersionAddressB = 0;
+// 0x0018f4a4
+DWORD g_pedVehicleEntryFlag = 0;
 // 0x0018f4a8
 DWORD g_hookIgnoreNextExit = 0;
 // 0x0018f4ac
@@ -651,12 +657,6 @@ DWORD g_hookAudioSavedState = 0;
 DWORD g_hookAudioArgument0 = 0;
 // 0x0018f6b0
 DWORD g_hookAudioArgument1 = 0;
-// 0x002a9a44
-int g_gameVehicleModel = 0;
-// 0x002a9a48
-DWORD g_gameLinkedVehicle = 0;
-// 0x002a9a4c
-float g_gameVehicleDistanceSquared = 0;
 
 extern DWORD g_hookDisableFog;
 extern DWORD g_hookFogEnabled;
@@ -685,6 +685,10 @@ const BYTE g_hookPedRestoreA[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 const BYTE g_hookPedRestoreB[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 // 0x00151a90
 const BYTE g_hookPedRemoteRestore[5] = {0xe8, 0x17, 0x88, 0xff, 0xff};
+// 0x0018f6b4
+bool g_gameCustomStreamRead = 0;
+// 0x0018f6b8
+void* g_gameStreamBuffer = 0;
 
 // GTA CWeather::Update adapter. No native caller has been established.
 

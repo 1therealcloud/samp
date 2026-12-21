@@ -18,6 +18,12 @@
 GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBackend)0x419f00; // GTA SA virtual address.
 // 0x00155408
 void** g_entityCollisionContextSlot = (void**)0x9655cc; // GTA SA virtual address.
+// 0x002abe58
+BYTE g_gameLineSphereResult = 0;
+// 0x002abe5c
+void* g_entityCollisionSavedContext = 0;
+// 0x002abe60
+BYTE g_entityCollisionResult = 0;
 // 0x002abe64
 void* g_vehicleTrainCursor = 0;
 // 0x002abe68

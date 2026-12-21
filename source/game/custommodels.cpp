@@ -44,8 +44,6 @@ const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
 extern CCustomModels* g_customModels;
 // 0x00156b44
 CCustomModels* g_customDownloadManager = 0;
-// 0x001e0448
-DWORD g_gameLoadingCustomModel = 0;
 
 #if defined(DL_BUILD)
 #endif // DL_BUILD

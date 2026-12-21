@@ -28,10 +28,6 @@ BYTE g_unused18DE60[28] = {0};
 #endif
 // 0x0018de7c
 void* g_entityCollisionEntity = 0;
-// 0x002abe5c
-void* g_entityCollisionSavedContext = 0;
-// 0x002abe60
-BYTE g_entityCollisionResult = 0;
 
 // 0x0009e950
 void CEntity::GetMatrix(CMatrix* matrix)

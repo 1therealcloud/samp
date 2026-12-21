@@ -11,6 +11,8 @@ DWORD g_playerDefaultColors[1000] = {
 #include "game/player_color_values.inc"
 };
 
+// 0x0018f6c0
+DWORD g_playerColors[1000] = {0};
 // 0x000a6f50
 void __stdcall PlayerColors::Set(DWORD index, DWORD color)
 {

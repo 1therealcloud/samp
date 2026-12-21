@@ -22,10 +22,6 @@ BYTE g_unused1546EC[4] = {0x29, 0x5c, 0x0f, 0x3e};
 float g_gamePatchValue1546f0 = 2.0f;
 // 0x001546f4
 DWORD g_gamePatchValue1546f4 = 0x461c4000;
-// 0x0018f498
-DWORD g_gameVersionAddressA = 0;
-// 0x0018f49c
-DWORD g_gameVersionAddressB = 0;
 // 0x001e04b0
 DWORD g_gameScanList[40000] = {0};
 // 0x002075b0

@@ -88,10 +88,28 @@ BYTE g_unused1553D8[36] = {0x00, 0x00, 0x80, 0x3f, 0x00, 0x00, 0x00, 0x00, 0x00,
 GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
 // 0x00155400
 void** g_rwSceneCameraSlot = (void**)0xc1703c;
-// 0x0018f6c0
-DWORD g_playerColors[1000] = {0};
 // 0x002a9a40
 int g_rwImageHeight = 0;
+// 0x002a9a44
+int g_gameVehicleModel = 0;
+// 0x002a9a48
+DWORD g_gameLinkedVehicle = 0;
+// 0x002a9a4c
+float g_gameVehicleDistanceSquared = 0;
+// 0x002a9a50
+DWORD g_gamePlayerFlags[210] = {0};
+// 0x002a9d98
+DWORD g_gamePlayerTableUnknown2A9D98[2] = {0};
+// 0x002a9da0
+DWORD g_gameLocalPedMatrix = 0;
+// 0x002a9da4
+DWORD g_gameVehicleMatrix = 0;
+// 0x002a9da8
+void* g_gamePlayerPeds[210] = {0};
+// 0x002aa0f0
+BYTE g_gamePlayerControllerState[210][16] = {0};
+// 0x002aae10
+void* g_rwImageScratch = 0;
 // 0x002aae14
 float g_rwQueryAngle = 0;
 // 0x002aae18

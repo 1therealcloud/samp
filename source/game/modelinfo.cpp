@@ -14,6 +14,14 @@
 
 // 0x00152ae0
 void** g_gameModelInfoTable = g_gameCustomModelInfo;
+// 0x001a0448
+DWORD g_gameCustomModelPrefix[32767] = {0};
+// 0x001c0444
+void* g_gameCustomModelInfo[32768] = {0};
+// 0x001e0444
+DWORD g_gameUseCustomModelInfo = 0;
+// 0x001e0448
+DWORD g_gameLoadingCustomModel = 0;
 // 0x00152ae8
 GameModelReferencePatch g_gameModelReferencePatchesUS[707] = {
     {0x0040122a, 0x8b}, {0x00403da4, 0x8b}, {0x00403ecc, 0x8b}, {0x00405cdf, 0x8b}, {0x00405e50, 0x8b}, {0x004063f1, 0x8b}, {0x00406b11, 0x8b}, {0x00407b21, 0x8b},

@@ -85,8 +85,6 @@ FILE* g_debugHeightmapFile = 0;
 DWORD g_debugVehicleSelectionActive = 0;
 // 0x0018de34
 CVehicle* g_debugSelectedVehicle = 0;
-// 0x002aae10
-void* g_rwImageScratch = 0;
 
 
 // Native returns this constant even for a null task; no task dereference.
