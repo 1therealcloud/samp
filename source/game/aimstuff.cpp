@@ -1,3 +1,6 @@
+#if defined(MATCHING)
+#include <NetworkTypes.h>
+#endif
 #include "game/aimstuff.h"
 
 #include "game/util.h"

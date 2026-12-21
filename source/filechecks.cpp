@@ -1,3 +1,6 @@
+#if defined(MATCHING)
+#define MATCHING_NO_NETWORK_IDS
+#endif
 #include "filechecks.h"
 
 #include "main.h"

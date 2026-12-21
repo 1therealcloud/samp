@@ -1,3 +1,6 @@
+#if defined(MATCHING)
+#define MATCHING_NO_NETWORK_IDS
+#endif
 #include "game/util.h"
 
 #include "game/custommodels.h"

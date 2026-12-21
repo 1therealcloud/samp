@@ -1,3 +1,6 @@
+#if defined(MATCHING)
+#define MATCHING_NO_NETWORK_IDS
+#endif
 #include "filehooks.h"
 
 #include "archive/ArchiveFS.h"
