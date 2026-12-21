@@ -11,6 +11,9 @@
 
 #include <static_assert.h>
 
+// 0x0013c0c8
+char g_menuItemKeys[24][32] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
+                                            "SAMP006", "SAMP106", "SAMP007", "SAMP107", "SAMP008", "SAMP108", "SAMP009", "SAMP109", "SAMP010", "SAMP110", "SAMP011", "SAMP111"};
 // 0x001179c4
 const int g_menuSelectedRpc = 132;
 // 0x001179c0

@@ -10,6 +10,11 @@
 #include "net/remoteplayer.h"
 
 #include <string.h>
+#if defined(MATCHING)
+// 0x0013c428
+char g_playerQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
+#endif
+
 // 0x00156ac0
 DWORD g_cachedActivePlayerCount = 0;
 // 0x00156ac4
