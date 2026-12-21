@@ -1441,31 +1441,13 @@ float FloatOffset(float first, float second)
 }
 
 // 0x000b44e0
-__declspec(naked) float __cdecl GameNormalizeAngle(float angle)
+float __cdecl GameNormalizeAngle(float angle)
 {
-#if defined(MATCHING)
-#undef g_angleLowerBound
-    static const float g_angleLowerBound = -180.0f;
-#endif
-    // clang-format off
-    // Explicit x87 preserves the native extended ST0 result and unordered comparisons.
-    __asm {
-        fld dword ptr [esp+4]
-        fcom g_angleUpperBoundAsm
-        fnstsw ax
-        test ah,41h
-        jnz lower
-        fsub g_anglePeriodAsm
-    lower:
-        fcom g_angleLowerBound
-        fnstsw ax
-        test ah,5
-        jp done
-        fadd g_anglePeriodAsm
-    done:
-        ret
-    }
-    // clang-format on
+    if (angle > 180.0f)
+        angle -= 360.0f;
+    if (angle < -180.0f)
+        angle += 360.0f;
+    return angle;
 }
 
 // dy squared plus dx squared, no intermediate float spill.
