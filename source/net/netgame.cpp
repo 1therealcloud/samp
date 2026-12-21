@@ -498,7 +498,7 @@ void CNetGame::UpdatePlayersInfo()
 // 0x00009730
 void CNetGame::Packet_UnoccupiedSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -516,7 +516,7 @@ void CNetGame::Packet_UnoccupiedSync(Packet* packet)
 // 0x00009830
 void CNetGame::Packet_BulletSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
@@ -535,7 +535,7 @@ void CNetGame::Packet_BulletSync(Packet* packet)
 // 0x00009930
 void CNetGame::Packet_AimSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -552,7 +552,7 @@ void CNetGame::Packet_AimSync(Packet* packet)
 // 0x00009a20
 void CNetGame::Packet_PassengerSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -569,7 +569,7 @@ void CNetGame::Packet_PassengerSync(Packet* packet)
 // 0x00009b10
 void CNetGame::Packet_TrailerSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
@@ -660,7 +660,7 @@ extern "C" void fn_15b4ed7389();
 extern "C" void fn_1fc908ae3b();
 #pragma comment(linker, "/alternatename:_fn_1fc908ae3b=?Read@BitStream@RakNet@@QAE_NPADH@Z")
 extern "C" void fn_71cbf694c5();
-#pragma comment(linker, "/alternatename:_fn_71cbf694c5=??0BitStream@RakNet@@QAE@PAEI_N@Z")
+#pragma comment(linker, "/alternatename:_fn_71cbf694c5=??0BitStream@RakNet@@QAE@PADI_N@Z")
 extern "C" void fn_b84e6faa19();
 #pragma comment(linker, "/alternatename:_fn_b84e6faa19=??1BitStream@RakNet@@QAE@XZ")
 extern "C" void fn_eca8bc8aa6();
@@ -919,7 +919,7 @@ La6bd:
     // c version, never run: keeps the inline helpers it references emitted
     if (0)
     {
-        RakNet::BitStream stream(packet->data, (int)packet->length, false);
+        RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
         BYTE packetId = 0;
         bool animation = false, surfing = false;
         if (gameState != StateConnected)
@@ -988,7 +988,7 @@ La6bd:
 // 0x0000a420
 void CNetGame::Packet_OnfootSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     bool animation = false, surfing = false;
     if (gameState != StateConnected)
@@ -1310,7 +1310,7 @@ La996:
     // c version, never run: keeps the inline helpers it references emitted
     if (0)
     {
-        RakNet::BitStream stream(packet->data, (int)packet->length, false);
+        RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
         BYTE weapon = 0;
         BYTE packetId = 0;
         if (gameState != StateConnected)
@@ -1375,7 +1375,7 @@ La996:
 // 0x0000a6f0
 void CNetGame::Packet_IncarSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE weapon = 0;
     BYTE packetId = 0;
     if (gameState != StateConnected)
@@ -1439,7 +1439,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
 // 0x00009c00
 void CNetGame::Packet_MarkersSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
@@ -1474,7 +1474,7 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
 // 0x00009df0
 void CNetGame::Packet_AuthKey(Packet* packet)
 {
-    RakNet::BitStream input(packet->data, (int)packet->length, false);
+    RakNet::BitStream input((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState < 1 || gameState > 6)
         return;
@@ -1697,7 +1697,7 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
 // 0x0000aa60
 void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
 {
-    RakNet::BitStream input(packet->data, (int)packet->length, true);
+    RakNet::BitStream input((char*)packet->data, (int)packet->length, true);
     char serial[101];
     memset(serial, 0, sizeof(serial));
     BYTE packetId = 0;

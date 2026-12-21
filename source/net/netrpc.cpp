@@ -210,7 +210,7 @@ void SrvNetStats(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     stream.Read((char*)g_srvNetStatsHistory, 0x128);
 }
 
@@ -234,7 +234,7 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
     if (!pool)
         return;
@@ -290,7 +290,7 @@ void EnterEditObject(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     if (g_renderTextDrawSelection && g_renderTextDrawSelection->IsEnabled())
         g_renderTextDrawSelection->Disable();
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
@@ -305,7 +305,7 @@ void ScrCancelEdit(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
@@ -318,7 +318,7 @@ void ScrUpdateCameraTarget(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     bool enabled = false;
     stream.Read(enabled);
     if (g_pNetGame)
@@ -346,7 +346,7 @@ extern "C" void fn_1fc908ae3b();
 extern "C" void* fn_6bb765ddf4;
 #pragma comment(linker, "/alternatename:_fn_6bb765ddf4=?g_pNetGame@@3PAXA")
 extern "C" void fn_71cbf694c5();
-#pragma comment(linker, "/alternatename:_fn_71cbf694c5=??0BitStream@RakNet@@QAE@PAEI_N@Z")
+#pragma comment(linker, "/alternatename:_fn_71cbf694c5=??0BitStream@RakNet@@QAE@PADI_N@Z")
 extern "C" void fn_b84e6faa19();
 #pragma comment(linker, "/alternatename:_fn_b84e6faa19=??1BitStream@RakNet@@QAE@XZ")
 __declspec(naked) void ScrCreateActor(RPCParameters* parameters)
@@ -427,7 +427,7 @@ Lea0e:
     {
         unsigned char* input = parameters->input;
         const int bits = (int)parameters->numberOfBitsOfData;
-        RakNet::BitStream stream(input, bits / 8 + 1, false);
+        RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
         CActorPool* pool = ((CNetGame*)g_pNetGame)->GetActorPool();
         if (pool)
         {
@@ -462,7 +462,7 @@ void ScrCreateActor(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CActorPool* pool = ((CNetGame*)g_pNetGame)->GetActorPool();
     if (pool)
     {
@@ -523,7 +523,7 @@ void ScrCustomModelsReset(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CCustomModels* models = g_customModels;
     if (models)
     {
@@ -537,7 +537,7 @@ void ScrCustomModelsComplete(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     if (g_customModels)
         g_customModels->RequestStop();
 }
@@ -606,7 +606,7 @@ void ScrSetWorldTime(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE hour;
     stream.Read(hour);
     ((CNetGame*)g_pNetGame)->settings->worldHour = hour;
@@ -617,7 +617,7 @@ void ScrClientMessage(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     char text[256];
     memset(text, 0, sizeof(text));
     DWORD color, length;
@@ -635,7 +635,7 @@ void ScrCreatePickup(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     int id;
     Pickup pickup;
     stream.Read(id);
@@ -650,7 +650,7 @@ void ScrDestroyPickup(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     int id;
     stream.Read(id);
     CPickupPool* pool = ((CNetGame*)g_pNetGame)->GetPickupPool();
@@ -663,7 +663,7 @@ void ScrDestroyWeaponPickup(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE owner;
     stream.Read(owner);
     ((CNetGame*)g_pNetGame)->GetPickupPool()->DeleteWeapon(owner);
@@ -674,7 +674,7 @@ void ScmEvent(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD player;
     DWORD eventType, vehicle, param2, param3;
     stream.Read(player);
@@ -690,7 +690,7 @@ void ScrSetWeather(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE weather;
     stream.Read(weather);
     ((CNetGame*)g_pNetGame)->settings->weather = weather;
@@ -702,7 +702,7 @@ void ScrSetPlayerTime(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE hour, minute;
     stream.Read(hour);
     stream.Read(minute);
@@ -716,7 +716,7 @@ void ScrToggleClock(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     bool enabled;
     stream.Read((BYTE&)enabled);
     g_pGame->EnableClock(enabled);
@@ -735,7 +735,7 @@ void ScrSetPlayerSkillLevel(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD player, value;
     int skill;
     stream.Read(player);
@@ -764,7 +764,7 @@ void ScrCreate3DTextLabel(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CLabelPool* pool = ((CNetGame*)g_pNetGame)->GetLabelPool();
     if (pool)
     {
@@ -795,7 +795,7 @@ void ScrDestroy3DTextLabel(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CLabelPool* pool = ((CNetGame*)g_pNetGame)->GetLabelPool();
     if (!pool)
         return;
@@ -810,7 +810,7 @@ void ScrChatBubble(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     if (!g_pNetGame)
         return;
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
@@ -842,7 +842,7 @@ void ScrShowDialog(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     char title[257];
     memset(title, 0, sizeof(title));
     char button1[257];
@@ -885,7 +885,7 @@ void ScrServerJoin(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     char name[256];
     WORD player;
@@ -915,7 +915,7 @@ void ScrServerQuit(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     WORD player;
     BYTE reason;
@@ -929,7 +929,7 @@ void ScrSetIngameTimer(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     DWORD timer = 0;
     stream.Read(timer);
     g_pGame->SetTimer(timer);
@@ -940,7 +940,7 @@ void RequestClass(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE outcome = 0;
     CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
     BYTE info[LocalSpawnInfoWireSize];
@@ -961,7 +961,7 @@ void RequestSpawn(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     BYTE outcome = 0;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     stream.Read(outcome);
     CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
     if (outcome == 2 || (outcome && local->m_state.waitingForSpawnReply))
@@ -975,7 +975,7 @@ void ScrSetCheckpoint(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     float x, y, z, radius;
     stream.Read(x);
     stream.Read(y);
@@ -992,7 +992,7 @@ void ScrSetRaceCheckpoint(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     float x, y, z;
     BYTE type;
     CVector position, next;
@@ -1019,7 +1019,7 @@ void UpdateScoresPingsIps(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     unsigned bytes = (int)parameters->numberOfBitsOfData / 8;
-    RakNet::BitStream stream(input, bytes + 1, false);
+    RakNet::BitStream stream((char*)input, bytes + 1, false);
     if (bytes)
     {
         unsigned count = bytes / 10;
@@ -1048,7 +1048,7 @@ void ConnectionRejected(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE reason;
     stream.Read(reason);
     if (reason == 1)
@@ -1073,7 +1073,7 @@ void ScrInitGame(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     DWORD mode = 0;
     WORD player;
@@ -1389,7 +1389,7 @@ L10beb:
     {
         unsigned char* input = parameters->input;
         const int bits = (int)parameters->numberOfBitsOfData;
-        RakNet::BitStream stream(input, bits / 8 + 1, false);
+        RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
         CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
         WORD id;
         BYTE style = 4;
@@ -1443,7 +1443,7 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     WORD id;
     BYTE style = 4;
@@ -1496,7 +1496,7 @@ void ScrWorldPlayerDeath(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     WORD player;
     stream.Read(player);
@@ -1509,7 +1509,7 @@ void ScrWorldPlayerRemove(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     DWORD player = 0;
     CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
     stream.Read((WORD&)player);
@@ -1527,7 +1527,7 @@ void ScrWorldVehicleRemove(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     if (!vehicles)
         return;
     WORD id;
@@ -1585,7 +1585,7 @@ void DamageVehicle(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD id;
     DWORD panels, doors;
     BYTE lights, tires;
@@ -1608,7 +1608,7 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     if (!((CNetGame*)g_pNetGame)->GetVehiclePool())
         return;
     WORD id;
@@ -1714,7 +1714,7 @@ void EnterVehicle(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD player;
     DWORD vehicle = 0;
     BYTE passenger = 0;
@@ -1734,7 +1734,7 @@ void ExitVehicle(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD player;
     DWORD vehicle = 0;
     stream.Read(player);
@@ -1753,7 +1753,7 @@ void EditAttachedObject(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     int index = 0;
     stream.Read(index);
     if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
@@ -1766,7 +1766,7 @@ void EditObject(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     bool playerObject = false;
     WORD id = 0xffff;
     stream.Read(playerObject);
@@ -1796,7 +1796,7 @@ void ClientCheck(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE type = 0;
     DWORD offset = 0;
     DWORD length = 0;
@@ -1904,7 +1904,7 @@ void ScrDestroyActor(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CActorPool* pool = ((CNetGame*)g_pNetGame)->GetActorPool();
     if (!pool)
         return;
@@ -1918,7 +1918,7 @@ void ScrCustomModelRecord(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE record[94];
     memset(record, 0, sizeof(record));
     DWORD index = 0, count = 0;
@@ -1951,7 +1951,7 @@ void ScrCustomModelDownload(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     char url[257];
     memset(url, 0, sizeof(url));
     BYTE status = 0;
@@ -2002,7 +2002,7 @@ void Chat(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
-    RakNet::BitStream stream(input, bits / 8 + 1, false);
+    RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD player;
     BYTE length;
     if (((CNetGame*)g_pNetGame)->gameState != CNetGame::StateConnected)

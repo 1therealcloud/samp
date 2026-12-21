@@ -314,27 +314,27 @@ __declspec(naked) WORD CObjectPool::FindInRay(float maxDistance, const CVector* 
         mov edx, dword ptr [esp + 0x2c]
         mov dword ptr [esp + 0x20], eax
         mov eax, dword ptr [esp + 0x30]
-        mov dword ptr [g_objectPoolRayEnd], edx
+        mov dword ptr [g_objectPoolRayOrigin], edx
         mov edx, dword ptr [esp + 0x34]
-        mov dword ptr [g_objectPoolRayEnd+4], eax
-        mov dword ptr [g_objectPoolRayEnd+8], edx
+        mov dword ptr [g_objectPoolRayOrigin+4], eax
+        mov dword ptr [g_objectPoolRayOrigin+8], edx
         mov edx, dword ptr [esp + 0x3c]
         mov dword ptr [esp + 0x38], 0x3e800000
         mov eax, dword ptr [esp + 0x38]
-        mov dword ptr [g_objectPoolRayEnd+12], eax
+        mov dword ptr [g_objectPoolRayOrigin+12], eax
         mov eax, dword ptr [esp + 0x18]
-        mov dword ptr [g_objectPoolRayEnd+16], edx
+        mov dword ptr [g_objectPoolRayOrigin+16], edx
         mov edx, dword ptr [esp + 0x1c]
-        mov dword ptr [g_objectPoolRayEnd+4], eax
+        mov dword ptr [g_objectPoolRayEnd], eax
         mov eax, dword ptr [esp + 0x20]
-        mov dword ptr [g_objectPoolRayOrigin], edx
+        mov dword ptr [g_objectPoolRayEnd+4], edx
         mov dword ptr [esp + 0x24], 0x3e800000
         mov edx, dword ptr [esp + 0x24]
-        mov dword ptr [g_objectPoolRayOrigin+4], eax
+        mov dword ptr [g_objectPoolRayEnd+8], eax
         mov eax, dword ptr [esp + 0x28]
-        mov dword ptr [g_objectPoolRayOrigin+8], edx
+        mov dword ptr [g_objectPoolRayEnd+12], edx
         mov edx, dword ptr [esp + 0x44]
-        mov dword ptr [g_objectPoolRayOrigin+12], eax
+        mov dword ptr [g_objectPoolRayEnd+16], eax
         mov dword ptr [esp + 0x44], edx
         cmp dword ptr [ecx], 0
         mov eax, 0xffff

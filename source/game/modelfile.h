@@ -219,14 +219,14 @@ struct CModelFileChunk
         version = 0x1803;
     }
     // 0x000bb0e0
+#if defined(MATCHING)
+    void SetBuffer(BYTE* buffer, DWORD size);
+#else
     void SetBuffer(BYTE* buffer, DWORD size)
     {
-#if defined(MATCHING)
-        MODELFILE_STREAM_SET_BUFFER(stream, buffer, size);
-#else
         stream.SetBuffer(buffer, size);
-#endif
     }
+#endif
     // 0x000bb100
     void UpdateLength()
     {

@@ -254,3 +254,4 @@
 ??$FromStringBase@D@?$UInt@$0GE@@ttmath@@AAEIPBDIPAPBDPA_N@Z
 ?FromString@?$UInt@$0GE@@ttmath@@QAEIPBDIPAPBDPA_N@Z
 ?NetGenerateGpci@@YAXPADPBDK@Z
+@drop ?id@?$num_put@DV?$ostreambuf_iterator@DU?$char_traits@D@std@@@std@@@std@@2V0locale@2@A

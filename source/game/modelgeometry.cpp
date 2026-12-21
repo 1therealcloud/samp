@@ -999,8 +999,8 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
         return false;
     }
     input->Read(sphere, 16);
-    hasVertices = input->ReadDword();
-    hasNormals = input->ReadDword();
+    hasVertices = input->ReadDwordOutOfLine();
+    hasNormals = input->ReadDwordOutOfLine();
     if (hasVertices)
     {
         vertices = calloc(vertexCount, 12);

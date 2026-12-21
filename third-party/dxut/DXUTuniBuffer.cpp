@@ -5,6 +5,7 @@
 //--------------------------------------------------------------------------------------
 #include "dxstdafx.h"
 #include "DXUTgui.h"
+#include <new>
 #undef min // use __min instead
 #undef max // use __max instead
 
@@ -99,13 +100,13 @@ bool CUniBuffer::SetBufferSize( int nNewSize )
     if( nAllocateSize > DXUT_MAX_EDITBOXLENGTH )
         nAllocateSize = DXUT_MAX_EDITBOXLENGTH;
 
-    WCHAR *pTempBuffer = new WCHAR[nAllocateSize];
+    WCHAR *pTempBuffer = (WCHAR*)::operator new[](nAllocateSize * sizeof(WCHAR));
     if( !pTempBuffer )
         return false;
     if( m_pwszBuffer )
     {
         CopyMemory( pTempBuffer, m_pwszBuffer, m_nBufferSize * sizeof(WCHAR) );
-        delete[] m_pwszBuffer;
+        ::operator delete[](m_pwszBuffer);
     }
     else
     {
@@ -195,7 +196,7 @@ CUniBuffer::CUniBuffer( int nInitialSize )
 // 0x0009b440
 CUniBuffer::~CUniBuffer()
 {
-    delete[] m_pwszBuffer;
+    ::operator delete[](m_pwszBuffer);
     if( m_Analysis )
         _ScriptStringFree( &m_Analysis );
 }

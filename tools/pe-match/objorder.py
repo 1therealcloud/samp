@@ -1,6 +1,8 @@
 """Reorder the .text COMDATs of an object: objorder.py file.obj order.txt
 
-The order file lists function symbols, one per line. The linker lays sections out by section
+The order file lists function symbols, one per line. "@after X Y" moves the section that holds X
+behind the one that holds Y (and behind the eh tables of Y). "@drop X" keeps the section of X out of
+the link (IMAGE_SCN_LNK_REMOVE). The linker lays sections out by section
 number, so only section headers move; code and relocations stay as the compiler wrote them."""
 from pathlib import Path
 import struct
@@ -38,8 +40,9 @@ class Obj:
         return self.secs[n - 1][:8].rstrip(b'\0') == b'.text'
 
 
-def reorder(path, names):
+def reorder(path, lines):
     o = Obj(path)
+    names = [l for l in lines if l[0] != '@']
     rank = {n: i for i, n in enumerate(names)}
     slots = [n for n in range(1, o.nsec + 1) if o.is_text(n) and o.owner.get(n) in rank]
     missing = set(rank) - {o.owner[n] for n in slots}
@@ -61,6 +64,21 @@ def reorder(path, names):
         n = want.get(n, n)
         order += [n] + late.pop(n, [])
         done.add(n)
+    where = {}
+    for name, val, sec, cls, aux in o.syms.values():
+        if sec > 0:
+            where.setdefault(name, sec)
+    for line in lines:
+        if line.startswith('@drop '):
+            x = where[line.split()[1]]
+            o.secs[x - 1] = o.secs[x - 1][:36] + struct.pack('<I', struct.unpack_from('<I', o.secs[x - 1], 36)[0] | 0x800)
+        elif line.startswith('@after '):
+            _, x, y = line.split()
+            x, y = where[x], where[y]
+            block = [x] + sorted(k for k, (parent, _) in follow.items() if parent == x)
+            order = [k for k in order if k not in block]
+            tail = max(order.index(k) for k in [y] + [k for k, (parent, _) in follow.items() if parent == y and k in order])
+            order[tail + 1:tail + 1] = block
     assert sorted(order) == list(range(1, o.nsec + 1))
     new = {old: i + 1 for i, old in enumerate(order)}
     for old, n in new.items():

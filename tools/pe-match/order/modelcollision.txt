@@ -65,8 +65,8 @@
 ??0length_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z
 ??_Glength_error@std@@UAEPAXI@Z
 ??1length_error@std@@UAE@XZ
-?_Tidy@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@IAEXXZ
 ??1?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@QAE@XZ
+?_Tidy@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@IAEXXZ
 ??1CModelCollisionNode@@QAE@XZ
 ?_Xlen@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@IBEXXZ
 ??0length_error@std@@QAE@ABV01@@Z
@@ -78,3 +78,4 @@
 ?push_back@?$vector@UModelCollisionTriangle@@V?$allocator@UModelCollisionTriangle@@@std@@@std@@QAEXABUModelCollisionTriangle@@@Z
 ?Split@CModelCollisionNode@@QAEXPAVCModelCollisionFile@@@Z
 ?BuildFaceGroups@CModelCollisionFile@@QAEKXZ
+@after ??_R0?AVlength_error@std@@@8 _UNASSIGNED_PLAYER_ID

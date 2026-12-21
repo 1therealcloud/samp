@@ -1,0 +1,2 @@
+@after _SpectatingEhHandlers ?UpdateWeapons@CLocalPlayer@@QAEXXZ
+@after ?g_SpectatingEhInfo@?1??SpectatingEhHandlers@@9@4QBKB ?UpdateWeapons@CLocalPlayer@@QAEXXZ

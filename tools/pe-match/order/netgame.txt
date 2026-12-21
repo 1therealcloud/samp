@@ -108,3 +108,7 @@ _sqrtf
 ??4?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV01@PBD@Z
 ?SetLocalPlayerName@CPlayerPool@@QAEXPBD@Z
 ??0CNetGame@@QAE@PBDH00@Z
+@after ?g_IncarSyncEhInfo@?1??IncarSyncEhHandlers@@9@4QBKB ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
+@after _IncarSyncEhHandlers ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
+@after ?g_OnfootSyncEhInfo@?1??OnfootSyncEhHandlers@@9@4QBKB ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
+@after _OnfootSyncEhHandlers ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z

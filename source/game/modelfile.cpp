@@ -10,6 +10,27 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
+
+#if defined(MATCHING)
+// asm stub: the c version in the header compiles to a different register order
+// 0x000bb0e0
+// clang-format off
+__declspec(naked) void CModelFileChunk::SetBuffer(BYTE*, DWORD)
+{
+    __asm {
+        mov eax, [esp + 4]
+        xor edx, edx
+        mov [ecx + 0xc], eax
+        mov eax, [esp + 8]
+        mov [ecx + 0x14], eax
+        mov [ecx + 0x10], edx
+        mov [ecx + 0x18], dl
+        mov [ecx + 0x19], dl
+        ret 8
+    }
+}
+// clang-format on
+#endif
 // 0x00117884
 #if !defined(MATCHING)
 extern const float g_textDrawHalf;
@@ -29,7 +50,11 @@ CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)
     chunk->length = input->ReadDword();
     chunk->build = input->ReadWord();
     chunk->version = input->ReadWord();
+#if defined(MATCHING)
+    MODELFILE_STREAM_SET_BUFFER(chunk->stream, input->data + input->position, chunk->length);
+#else
     chunk->SetBuffer(input->data + input->position, chunk->length);
+#endif
     input->Skip(chunk->length);
     return chunk;
 }
