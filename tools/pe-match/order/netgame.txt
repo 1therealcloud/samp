@@ -1,11 +1,6 @@
+@after ?deallocate@?$allocator@D@std@@QAEXPADI@Z ?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADXZ
 @after ?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ ?deallocate@?$allocator@D@std@@QAEXPADI@Z
-@after ?_Inside@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAE_NPBD@Z ?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ
 @after ??$Read@F@BitStream@RakNet@@QAE_NAAF@Z ??$Write@H@BitStream@RakNet@@QAEXH@Z
-@after ?_Eos@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXI@Z ?allocate@?$allocator@D@std@@QAEPADI@Z
-@after ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEX_NI@Z ?Packet_ConnectionSucceeded@CNetGame@@QAEXPAUPacket@@@Z
-@after ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z ?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEX_NI@Z
-@after ?_Copy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEXII@Z ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@II@Z
-@after ?Process@CNetGame@@QAEXXZ ?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAE_NI_N@Z
 @after ?g_IncarSyncEhInfo@?1??IncarSyncEhHandlers@@9@4QBKB ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
 @after _IncarSyncEhHandlers ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
 @after ?g_OnfootSyncEhInfo@?1??OnfootSyncEhHandlers@@9@4QBKB ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z

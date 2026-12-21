@@ -288,6 +288,109 @@ void CNetGame::InitializeGameLogic()
     *(DWORD*)&settings->worldBounds[3] = 0xc69c4000;
 }
 
+// 0x0000b290
+void CNetGame::Process()
+{
+    ClientGetFrameElapsed();
+    DWORD start = ClientIntegrityFrame(1);
+    UpdateNetwork();
+    CNetGameSettings* settings = this->settings;
+    if (settings->holdWorldTime)
+        g_pGame->SetWorldTime(settings->worldHour, settings->worldMinute);
+    g_pGame->LoadAnimationsAndModels();
+    if (gameState == StateConnected)
+    {
+        if (g_customModels && !g_customModels->GetStopFlag())
+        {
+            g_customModels->Process();
+            ProcessCustomModelWait();
+        }
+        else
+        {
+            if (g_renderDownloadWindow && g_renderDownloadWindow->IsShown())
+                g_renderDownloadWindow->Hide();
+            ProcessPools();
+        }
+    }
+    else
+        SpawnScreen();
+    if (gameState == StateWaitingToConnect)
+        Connect();
+    if ((int)(ClientIntegrityFrame(0) - start) < 1 && GameIntegrityMismatch(69, 1, 6, 12, 17, 2, 50) != 69)
+        exit(0);
+    if (g_clientIntegrityFrameMarker == 69 && GameIntegrityMismatch(77, 1, 6, 12, 17, 2, 50) != 69)
+        exit(0);
+}
+
+// 0x0000af40
+void CNetGame::UpdateNetwork()
+{
+    Packet* packet = rakClient->Receive();
+    while (packet)
+    {
+        BYTE id = GetPacketID(packet);
+        switch (id)
+        {
+            case 207:
+                Packet_OnfootSync(packet);
+                break;
+            case 200:
+                Packet_IncarSync(packet);
+                break;
+            case 211:
+                Packet_PassengerSync(packet);
+                break;
+            case 206:
+                Packet_BulletSync(packet);
+                break;
+            case 203:
+                Packet_AimSync(packet);
+                break;
+            case 210:
+                Packet_TrailerSync(packet);
+                break;
+            case 209:
+                Packet_UnoccupiedSync(packet);
+                break;
+            case 208:
+                Packet_MarkersSync(packet);
+                break;
+            case 12:
+                Packet_AuthKey(packet);
+                break;
+            case 38:
+                Packet_ModifiedPacket(packet);
+                break;
+            case 36:
+                Packet_ConnectionBanned(packet);
+                break;
+            case 35:
+                Packet_RSAPublicKeyMismatch(packet);
+                break;
+            case 31:
+                Packet_NoFreeIncomingConnections(packet);
+                break;
+            case 32:
+                Packet_DisconnectionNotification(packet);
+                break;
+            case 33:
+                Packet_ConnectionLost(packet);
+                break;
+            case 37:
+                Packet_InvalidPassword(packet);
+                break;
+            case 29:
+                Packet_ConnectionAttemptFailed(packet);
+                break;
+            case 34:
+                Packet_ConnectionSucceeded(packet);
+                break;
+        }
+        rakClient->DeallocatePacket(packet);
+        packet = rakClient->Receive();
+    }
+}
+
 // 0x00008630
 void CNetGame::Connect()
 {
@@ -1733,107 +1836,4 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
 #endif // DL_BUILD
     output.Write(challenge);
     rakClient->RPC((int*)&g_netJoinRpc, &output, HIGH_PRIORITY, RELIABLE, 0, false);
-}
-
-// 0x0000af40
-void CNetGame::UpdateNetwork()
-{
-    Packet* packet = rakClient->Receive();
-    while (packet)
-    {
-        BYTE id = GetPacketID(packet);
-        switch (id)
-        {
-            case 207:
-                Packet_OnfootSync(packet);
-                break;
-            case 200:
-                Packet_IncarSync(packet);
-                break;
-            case 211:
-                Packet_PassengerSync(packet);
-                break;
-            case 206:
-                Packet_BulletSync(packet);
-                break;
-            case 203:
-                Packet_AimSync(packet);
-                break;
-            case 210:
-                Packet_TrailerSync(packet);
-                break;
-            case 209:
-                Packet_UnoccupiedSync(packet);
-                break;
-            case 208:
-                Packet_MarkersSync(packet);
-                break;
-            case 12:
-                Packet_AuthKey(packet);
-                break;
-            case 38:
-                Packet_ModifiedPacket(packet);
-                break;
-            case 36:
-                Packet_ConnectionBanned(packet);
-                break;
-            case 35:
-                Packet_RSAPublicKeyMismatch(packet);
-                break;
-            case 31:
-                Packet_NoFreeIncomingConnections(packet);
-                break;
-            case 32:
-                Packet_DisconnectionNotification(packet);
-                break;
-            case 33:
-                Packet_ConnectionLost(packet);
-                break;
-            case 37:
-                Packet_InvalidPassword(packet);
-                break;
-            case 29:
-                Packet_ConnectionAttemptFailed(packet);
-                break;
-            case 34:
-                Packet_ConnectionSucceeded(packet);
-                break;
-        }
-        rakClient->DeallocatePacket(packet);
-        packet = rakClient->Receive();
-    }
-}
-
-// 0x0000b290
-void CNetGame::Process()
-{
-    ClientGetFrameElapsed();
-    DWORD start = ClientIntegrityFrame(1);
-    UpdateNetwork();
-    CNetGameSettings* settings = this->settings;
-    if (settings->holdWorldTime)
-        g_pGame->SetWorldTime(settings->worldHour, settings->worldMinute);
-    g_pGame->LoadAnimationsAndModels();
-    if (gameState == StateConnected)
-    {
-        if (g_customModels && !g_customModels->GetStopFlag())
-        {
-            g_customModels->Process();
-            ProcessCustomModelWait();
-        }
-        else
-        {
-            if (g_renderDownloadWindow && g_renderDownloadWindow->IsShown())
-                g_renderDownloadWindow->Hide();
-            ProcessPools();
-        }
-    }
-    else
-        SpawnScreen();
-    if (gameState == StateWaitingToConnect)
-        Connect();
-    if ((int)(ClientIntegrityFrame(0) - start) < 1 && GameIntegrityMismatch(69, 1, 6, 12, 17, 2, 50) != 69)
-        exit(0);
-    if (g_clientIntegrityFrameMarker == 69 && GameIntegrityMismatch(77, 1, 6, 12, 17, 2, 50) != 69)
-        exit(0);
 }
