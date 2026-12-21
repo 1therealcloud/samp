@@ -318,48 +318,12 @@ STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
 extern DWORD g_netPlayersInfoTick;
 // 0x00117b98
 extern const int g_netPlayersInfoRpc;
-// 0x00117a0c
-extern const char g_netConnectingMessage[];
-// 0x00117a64
-extern const char g_netEncryptionFailedMessage[];
-// 0x00117a88
-extern const char g_netConnectionBannedMessage[];
-// 0x00117aac
-extern const char g_netConnectionAcceptedMessage[];
-// 0x00117ad0
-extern const char g_netServerFullMessage[];
-// 0x00117b28
-extern const char g_netNoResponseMessage[];
-// 0x001179dc
-extern const char g_netStartedMessage[];
-// 0x00117c28
-extern const char g_netDefaultHostName[];
-// 0x00117b6c
-extern const char g_netNoNameTagStatusOption[];
-// 0x00117af0
-extern const char g_netDisconnectedMessage[];
-// 0x00117bac
-extern const char g_netRestartingMessage[];
 // 0x00156b2c
 extern DWORD g_netVehicleProcessCounter;
 // 0x00156b30
 extern DWORD g_netPickupProcessCounter;
-// 0x00117a34
-extern const char g_netVehicleException[];
-// 0x00117a2c
-extern const char g_netPickupException[];
-// 0x00117a24
-extern const char g_netMenuException[];
 // 0x00117a39
 extern const char g_netEmptyShoppingSubsection[];
-// 0x00117b10
-extern const char g_netInvalidPasswordMessage[];
-// 0x00117bc8
-extern const char g_netConnectionLostMessage[];
-// 0x00117c08
-extern const char g_netJoiningMessage[];
-// 0x00117bfc
-extern const char g_netClientVersion[];
 // 0x00117bf8
 extern const int g_netJoinRpc;
 

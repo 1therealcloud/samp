@@ -42,50 +42,14 @@
 
 // 0x001179c8
 const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
-// 0x001179dc
-const char g_netStartedMessage[] = "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started";
-// 0x00117a0c
-const char g_netConnectingMessage[] = "Connecting to %s:%d...";
-// 0x00117a24
-const char g_netMenuException[] = "s006";
-// 0x00117a2c
-const char g_netPickupException[] = "s005";
-// 0x00117a34
-const char g_netVehicleException[] = "s004";
 // 0x00117a39
 extern const char g_pedEmptyDanceAnimation[1] = {0x0};
 // 0x00117a39
 const char g_netEmptyShoppingSubsection[] = "";
-// 0x00117a64
-const char g_netEncryptionFailedMessage[] = "Failed to initialize encryption.";
-// 0x00117a88
-const char g_netConnectionBannedMessage[] = "You are banned from this server.";
-// 0x00117aac
-const char g_netConnectionAcceptedMessage[] = "Server has accepted the connection.";
-// 0x00117ad0
-const char g_netServerFullMessage[] = "The server is full. Retrying...";
-// 0x00117af0
-const char g_netDisconnectedMessage[] = "Server closed the connection.";
-// 0x00117b10
-const char g_netInvalidPasswordMessage[] = "Wrong server password.";
-// 0x00117b28
-const char g_netNoResponseMessage[] = "The server didn't respond. Retrying..";
-// 0x00117b6c
-const char g_netNoNameTagStatusOption[] = "nonametagstatus";
-// 0x00117bac
-const char g_netRestartingMessage[] = "The server is restarting..";
-// 0x00117bc8
-const char g_netConnectionLostMessage[] = "Lost connection to the server. Reconnecting..";
-// 0x00117bfc
-const char g_netClientVersion[] = "0.3.DL-R1";
-// 0x00117c08
-const char g_netJoiningMessage[] = "Connected. Joining the game...";
-// 0x00117c28
-const char g_netDefaultHostName[] = "SA-MP";
 #if defined(DL_BUILD)
 #else
 // 0x000E5B8C (0.3.7-r5 samp.dll)
-const char g_netClientVersion[] = "0.3.7-R5";
+const char "0.3.DL-R1"[] = "0.3.7-R5";
 #endif
 // 0x00117bf8
 const int g_netJoinRpc = 25;
@@ -97,7 +61,7 @@ DWORD g_netPickupProcessCounter;
 #if defined(DL_BUILD)
 #else  // DL_BUILD
 // 0x000E596C (0.3.7-r5 samp.dll)
-const char g_netStartedMessage[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
+const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
 #endif // DL_BUILD
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
@@ -112,7 +76,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     settings = (CNetGameSettings*)calloc(1, sizeof(CNetGameSettings));
     memset(hostName, 0, 256);
     memset(hostOrIp, 0, 256);
-    memcpy(hostName, g_netDefaultHostName, 6);
+    memcpy(hostName, "SA-MP", 6);
     strncpy(hostOrIp, host, 257);
     serverPort = port;
     rakClient = RakNetworkFactory::GetRakClientInterface();
@@ -148,7 +112,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     settings->weather = 1;
     *(DWORD*)&settings->gravity = 0x3c03126f;
     showNameTagStatus = 1;
-    if (g_pConfig && g_pConfig->GetIntValue(g_netNoNameTagStatusOption))
+    if (g_pConfig && g_pConfig->GetIntValue("nonametagstatus"))
         showNameTagStatus = 0;
     disableVehicleCollisions = 0;
     updateCameraTarget = 0;
@@ -157,7 +121,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     lanMode = 0;
     modelWaitActive = 0;
     if (g_pChat)
-        g_pChat->AddDebugMessage(g_netStartedMessage);
+        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
 }
 
 // 0x00008230
@@ -188,7 +152,7 @@ void CNetGame::InitializePools()
 void CNetGame::InitialNotification()
 {
     if (g_pChat)
-        g_pChat->AddDebugMessage(g_netStartedMessage);
+        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
 }
 
 // 0x00009570
@@ -311,7 +275,7 @@ void CNetGame::Connect()
     if (tick() - lastConnectAttempt > 3000)
     {
         if (g_pChat)
-            g_pChat->AddDebugMessage(g_netConnectingMessage, hostOrIp, serverPort);
+            g_pChat->AddDebugMessage("Connecting to %s:%d...", hostOrIp, serverPort);
         rakClient->Connect(hostOrIp, (WORD)serverPort, 0, 0, 2);
         lastConnectAttempt = tick();
         SetGameState(StateConnecting);
@@ -376,7 +340,7 @@ void CNetGame::ProcessPools()
         {
             GetVehiclePool()->Process();
         }
-        __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_netVehicleException))
+        __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s004"))
         {
             // Native continues to the counter reset after a handled error.
         }
@@ -390,7 +354,7 @@ void CNetGame::ProcessPools()
         {
             GetPickupPool()->Process();
         }
-        __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_netPickupException))
+        __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s005"))
         {
             // Native continues to the counter reset after a handled error.
         }
@@ -404,7 +368,7 @@ void CNetGame::ProcessPools()
         {
             GetMenuPool()->Process();
         }
-        __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_netMenuException))
+        __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s006"))
         {
             // Native menu handler returns without additional cleanup.
         }
@@ -415,27 +379,27 @@ void CNetGame::ProcessPools()
 inline void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage(g_netEncryptionFailedMessage);
+    g_pChat->AddDebugMessage("Failed to initialize encryption.");
 }
 
 // 0x00008a60
 inline void CNetGame::Packet_ConnectionBanned(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage(g_netConnectionBannedMessage);
+    g_pChat->AddDebugMessage("You are banned from this server.");
 }
 
 // 0x00008a80
 void CNetGame::Packet_ConnectionRequestAccepted(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage(g_netConnectionAcceptedMessage);
+    g_pChat->AddDebugMessage("Server has accepted the connection.");
 }
 // 0x00008aa0
 inline void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage(g_netServerFullMessage);
+    g_pChat->AddDebugMessage("The server is full. Retrying...");
     SetGameState(StateWaitingToConnect);
 }
 
@@ -443,7 +407,7 @@ inline void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage(g_netDisconnectedMessage);
+    g_pChat->AddDebugMessage("Server closed the connection.");
     if (g_renderAudioStream)
         g_renderAudioStream->Stop(true);
     rakClient->Disconnect(2000, 0);
@@ -455,7 +419,7 @@ STATIC_ASSERT(offsetof(Packet, data) == 16);
 inline void CNetGame::Packet_InvalidPassword(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage(g_netInvalidPasswordMessage);
+    g_pChat->AddDebugMessage("Wrong server password.");
     rakClient->Disconnect(0, 0);
 }
 
@@ -468,7 +432,7 @@ void CNetGame::Packet_ModifiedPacket(Packet* packet)
 inline void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage(g_netNoResponseMessage);
+    g_pChat->AddDebugMessage("The server didn't respond. Retrying..");
     SetGameState(StateWaitingToConnect);
 }
 
@@ -654,7 +618,7 @@ void CNetGame::ShutdownForRestart()
     g_pGame->SetWorldGravity(settings->gravity);
     g_pGame->SetWantedLevel(0);
     g_pGame->EnableClock(false);
-    g_pChat->AddInfoMessage(g_netRestartingMessage);
+    g_pChat->AddInfoMessage("The server is restarting..");
 }
 
 // 0x0000a420
@@ -974,7 +938,7 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
     RakClientInterface* client = rakClient;
     if (client)
         client->Disconnect(0, 0);
-    g_pChat->AddDebugMessage(g_netConnectionLostMessage);
+    g_pChat->AddDebugMessage("Lost connection to the server. Reconnecting..");
     ShutdownForRestart();
     if (pools->players)
         for (DWORD i = 0; i != 1004; ++i)
@@ -1009,7 +973,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     challenge ^= 4057; // 0xfd9
 #endif                 // DL_BUILD
     if (g_pChat)
-        g_pChat->AddDebugMessage(g_netJoiningMessage);
+        g_pChat->AddDebugMessage("Connected. Joining the game...");
     SetGameState(StateAwaitingInit);
 #if defined(DL_BUILD)
     int version = 4062; // 0xfde
@@ -1031,10 +995,10 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     output.Write(serial, serialLength);
 #if defined(DL_BUILD)
     output.Write((BYTE)9);
-    output.Write(g_netClientVersion, 9);
+    output.Write("0.3.DL-R1", 9);
 #else  // DL_BUILD
     output.Write((BYTE)8);
-    output.Write(g_netClientVersion, 8);
+    output.Write("0.3.DL-R1", 8);
 #endif // DL_BUILD
     output.Write(challenge);
     rakClient->RPC((int*)&g_netJoinRpc, &output, HIGH_PRIORITY, RELIABLE, 0, false);
