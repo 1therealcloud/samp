@@ -50,7 +50,12 @@ extern const float g_playerTagArmourOffsetAsm;
 #endif
 extern const char g_playerTagStatusFront[];
 // 0x00118388
+#if !defined(MATCHING)
 const char g_playerTagStatusBack[2] = "C";
+#else
+// the asm takes the pooled literal by address
+#pragma comment(linker, "/alternatename:?g_playerTagStatusBack@@3QBDB=??_C@_01GFHCPBMG@C?$AA@")
+#endif
 #if !defined(MATCHING)
 // 0x0011c670
 const float g_playerTagDistanceHeight = 0.0475f;
