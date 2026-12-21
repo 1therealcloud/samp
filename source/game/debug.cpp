@@ -193,43 +193,6 @@ void GameDebugMoveToHeightmapBlock()
     ped->Teleport(g_debugHeightmapStartX + g_vehicleTrainSpeedMaximum, g_debugHeightmapStartY - g_vehicleTrainSpeedMaximum, 540.0f);
 }
 
-#if defined(MATCHING)
-// 0x0009dc80
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) float GameDebugGroundHeight(const CVector* position)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x40
-        mov eax, dword ptr [esp + 0x44]
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [eax + 4]
-        push 0
-        push 0
-        push 1
-        push 1
-        push 1
-        push 0
-        push 0
-        mov dword ptr [esp + 0x1c], ecx
-        push 1
-        lea ecx, [esp + 0x64]
-        push ecx
-        mov dword ptr [esp + 0x28], edx
-        lea edx, [esp + 0x30]
-        push edx
-        lea ecx, [esp + 0x28]
-        push ecx
-        push eax
-        mov dword ptr [esp + 0x38], 0xc2c80000
-        call GameProcessLineOfSightRaw
-        fld dword ptr [esp + 0x44]
-        add esp, 0x70
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x0009dc80
 float GameDebugGroundHeight(const CVector* position)
 {
@@ -237,10 +200,10 @@ float GameDebugGroundHeight(const CVector* position)
     memcpy(&end, position, 8);
     end.z = -100.0f;
     BYTE collision[52];
-    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
+    void* entity;
+    GameProcessLineOfSightRaw(position, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
     return *(float*)(collision + 8);
 }
-#endif
 
 // 0x0009dcd0
 void GameDebugWriteHeightmap()
