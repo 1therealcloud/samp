@@ -82,12 +82,24 @@ CVector g_localSurfPedTurnSpeed;
 CMatrix g_localSurfPedMatrix;
 // 0x001569f8
 CVector g_localSurfEntitySpeed;
+#if defined(MATCHING)
+// 0x00156a04
+BYTE g_unused156A04[4] = {0};
+#endif
 // 0x00156a08
 CMatrix g_localSurfInverseMatrix;
 // 0x00156a48
 CVector g_localSurfPedSpeed;
+#if defined(MATCHING)
+// 0x00156a54
+BYTE g_unused156A54[4] = {0};
+#endif
 // 0x00156a58
 CMatrix g_localSurfEntityMatrix;
+#if defined(MATCHING)
+// 0x00156a98
+BYTE g_unused156A98[12] = {0};
+#endif
 // 0x00156aa4
 CVector g_localSurfEntityTurnSpeed;
 // 0x00117880

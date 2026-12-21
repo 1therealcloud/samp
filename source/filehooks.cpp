@@ -15,6 +15,10 @@ DWORD g_archiveNextHandle = 0xff000001;
 BOOL g_archiveRecordUsed[50] = {0};
 // 0x0016bf60
 ArchiveFileRecord g_archiveOpenRecords[50] = {0};
+#if defined(MATCHING)
+// 0x0016c348
+BYTE g_unused16C348[4] = {0};
+#endif
 // 0x0016c34c
 BYTE* g_archiveRealGetFileSize = 0;
 // 0x0016c350
@@ -31,6 +35,10 @@ BYTE* g_archiveRealCloseHandle = 0;
 BYTE* g_archiveRealGetFileType = 0;
 // 0x0016c368
 BYTE* g_archiveRealShowCursor = 0;
+#if defined(MATCHING)
+// 0x0016c36c
+BYTE g_unused16C36C[12] = {0};
+#endif
 // 0x0016c378
 BOOL g_archiveHooksInstalled = 0;
 

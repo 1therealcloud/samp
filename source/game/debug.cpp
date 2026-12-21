@@ -65,6 +65,10 @@ DWORD g_gameDebugStage = 0;
 DWORD g_debugSelectionFlagA = 0;
 // 0x0018ddf0
 DWORD g_debugSelectionFlagB = 0;
+#if defined(MATCHING)
+// 0x0018ddf4
+BYTE g_unused18DDF4[36] = {0};
+#endif
 // 0x0018de18
 DWORD g_debugHeightmapStage = 0;
 // 0x0018de1c

@@ -52,10 +52,22 @@ CMatrix g_nametagVehicleMatrix;
 char g_nametagName[128] = {0};
 // 0x0017eb88
 CMatrix g_nametagLocalMatrix;
+#if defined(MATCHING)
+// 0x0017ebc8
+BYTE g_unused17EBC8[4] = {0};
+#endif
 // 0x0017ebcc
 CVector g_nametagBone;
+#if defined(MATCHING)
+// 0x0017ebdc
+BYTE g_unused17EBDC[4] = {0};
+#endif
 // 0x0017ebe0
 BYTE g_renderMenuWasVisible = 0;
+#if defined(MATCHING)
+// 0x0017ebe4
+BYTE g_unused17EBE4[12] = {0};
+#endif
 // 0x0017ebf0
 DWORD g_deviceMaterialIndex = 0;
 // 0x0017ebf4

@@ -109,6 +109,10 @@ extern const float g_objectStreamingVehicleMargin = 30.0f;
 extern const float g_objectTurnVelocityScale;
 // 0x001e0450
 CMatrix g_objectAttachmentMatrix;
+#if defined(MATCHING)
+// 0x001e0490
+BYTE g_unused1E0490[8] = {0};
+#endif
 // 0x001e0498
 void* g_objectSharedMaterialTexture = 0;
 // 0x001e049c

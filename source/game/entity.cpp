@@ -26,6 +26,10 @@ GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBacken
 void** g_entityCollisionContextSlot = (void**)0x9655cc; // GTA SA virtual address.
 // 0x0018de4c
 GameEntityCollisionShape g_entityCollisionShapeB;
+#if defined(MATCHING)
+// 0x0018de60
+BYTE g_unused18DE60[28] = {0};
+#endif
 // 0x0018de7c
 void* g_entityCollisionEntity = 0;
 // 0x002abe5c

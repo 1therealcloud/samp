@@ -16,6 +16,10 @@
 #endif
 // 0x0016be78
 WNDPROC g_clientPreviousWindowProcedure = 0;
+#if defined(MATCHING)
+// 0x0016be7c
+BYTE g_unused16BE7C[8] = {0};
+#endif
 // 0x0016be84
 DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88

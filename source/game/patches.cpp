@@ -14,6 +14,10 @@ DWORD g_gamePatchValue1546c8 = 0x469c4000;
 DWORD g_gamePatchValue1546cc = 0xc69c4000;
 // 0x001546d0
 DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
+#if defined(MATCHING)
+// 0x001546ec
+BYTE g_unused1546EC[4] = {0x29, 0x5c, 0x0f, 0x3e};
+#endif
 // 0x001546f0
 float g_gamePatchValue1546f0 = 2.0f;
 // 0x001546f4
@@ -30,6 +34,10 @@ GamePedModelRecord g_gamePedModels[319] = {0};
 GameModelRecord32 g_gameModelRecords[20000] = {0};
 // 0x002a8e70
 BYTE g_gameModelFlags[1024] = {0};
+#if defined(MATCHING)
+// 0x002a9270
+BYTE g_unused2A9270[8] = {0};
+#endif
 // 0x002a9278
 DWORD g_gameVehicleControlPatched = 0;
 // 0x002a927c
