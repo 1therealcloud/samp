@@ -30,38 +30,20 @@
 
 #include <static_assert.h>
 
-// 0x00117950
-const int g_localWastedRpc = 53;
-// 0x00117880
-const int g_localSpawnRpc = 52;
-// 0x0013c0a0
-DWORD g_localSkipInitialState = 1;
-// 0x0011787c
-const int g_localSpawnRequestRpc = 129;
-// 0x00117880
-extern const char g_objectEditGlyphYRotation[4] = "4";
-// 0x00117954
-const int g_localRequestClassRpc = 128;
-// 0x00117958
-const int g_localInteriorChangeRpc = 118;
-// 0x0011795c
-const int g_localChatRpc = 101;
-// 0x00117960
-const int g_localEnterVehicleRpc = 26;
-// 0x00117964
-const int g_localExitVehicleRpc = 154;
-// 0x00117968
-extern const int g_rpcDamageVehicle = 106;
-// 0x0011796c
-const int g_localPlayerDamageRpc = 115;
-// 0x00117974
-const int g_localActorDamageRpc = 177;
 // 0x00117840
 const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
 // 0x00117854
 const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
+// 0x00117868
+const char g_remoteHeadTask[] = "FollowPedSA";
+// 0x0011787c
+const int g_localSpawnRequestRpc = 129;
+// 0x00117880
+const int g_localSpawnRpc = 52;
 // 0x00117888
 const char g_localWorldBoundaryText[] = "Stay within the ~r~world boundries";
+// 0x001178b0
+const int g_localCameraTargetRpc = 168;
 // 0x001178b4
 const char g_localCameraTargetActorText[] = "CAMERA_TARGET_TYPE_ACTOR: ID(%u)";
 // 0x001178d8
@@ -73,11 +55,35 @@ const char g_localCameraTargetObjectText[] = "CAMERA_TARGET_TYPE_OBJECT: ID(%u)"
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
 // 0x00117950
-extern const char g_objectEditGlyphZRotation[4] = "5";
+const int g_localWastedRpc = 53;
+// 0x00117954
+const int g_localRequestClassRpc = 128;
+// 0x00117958
+const int g_localInteriorChangeRpc = 118;
+// 0x0011795c
+const int g_localChatRpc = 101;
+// 0x00117960
+const int g_localEnterVehicleRpc = 26;
+// 0x00117964
+const int g_localExitVehicleRpc = 154;
+// 0x00117968
+const int g_localVehicleDamageRpc = 106;
+// 0x0011796c
+const int g_localPlayerDamageRpc = 115;
 // 0x00117970
 const float g_localDamageScale = 0.33f;
+// 0x00117974
+const int g_localActorDamageRpc = 177;
 // 0x00117980
 const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
+// 0x0013c0a0
+DWORD g_localSkipInitialState = 1;
+// 0x00117880
+extern const char g_objectEditGlyphYRotation[4] = "4";
+// 0x00117968
+extern const int g_rpcDamageVehicle = 106;
+// 0x00117950
+extern const char g_objectEditGlyphZRotation[4] = "5";
 // 0x0013c0a4
 DWORD g_localTrainCameraTick = 0xffffffff;
 // 0x001569a8
@@ -98,10 +104,6 @@ CVector g_localSurfEntityTurnSpeed;
 DWORD g_localOnFootSendRate = 30;
 // 0x0013c0ac
 DWORD g_localInCarSendRate = 30;
-// 0x00117968
-const int g_localVehicleDamageRpc = 106;
-// 0x001178b0
-const int g_localCameraTargetRpc = 168;
 // 0x0013c0b0
 DWORD g_localAimSendRate = 30;
 

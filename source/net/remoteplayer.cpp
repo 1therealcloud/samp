@@ -15,8 +15,6 @@
 #include "net/vehiclepool.h"
 
 #include <string.h>
-// 0x00117868
-const char g_remoteHeadTask[] = "FollowPedSA";
 // 0x00117874
 extern const float g_playerTagOuterLeft = 20.0f;
 // 0x00117874
