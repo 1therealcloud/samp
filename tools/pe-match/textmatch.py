@@ -115,10 +115,10 @@ def main():
         body, wild = ps[k][1], ps[k][2]
         if len(body) < a.min:
             continue
-        for m in regex(body, wild).finditer(text):
-            if not any(claimed[m.start():m.end()]):
-                claim(k, m.start())
-                break
+        # several candidates (wildcards): our own address wins, else the first
+        hits = [m.start() for m in regex(body, wild).finditer(text) if not any(claimed[m.start():m.end()])]
+        if hits:
+            claim(k, ps[k][0] - rs if ps[k][0] - rs in hits else hits[0])
     # then neighbours: pieces next to a placed one, at the same distance
     def neighbours():
         changed = True
