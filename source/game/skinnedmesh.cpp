@@ -34,6 +34,9 @@ CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice) : device(inputDevice)
     mesh = 0;
 }
 
+// 0x000b9340
+inline CSkinHierarchyAllocator::CSkinHierarchyAllocator() {}
+
 // 0x000b8c30
 void CSkinnedMesh::SetupBonePointers(SkinFrame* frame, const D3DXMATRIX* parent)
 {

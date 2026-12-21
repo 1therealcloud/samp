@@ -1,8 +1,1 @@
-?Resize@?$CModelArray@PAUCustomModelRecord@@@@QAE_NK@Z
-?Resize@?$CModelArray@PAX@@QAE_NK@Z
-?Resize@?$CModelArray@PAE@@QAE_NK@Z
-?Resize@?$CModelArray@PAUCModelGeometry@@@@QAE_NK@Z
-?Clear@?$CModelArray@PAUCModelGeometry@@@@QAEXXZ
-?Clear@?$CModelArray@PAUCustomModelRecord@@@@QAEXXZ
-?Clear@?$CModelArray@PAX@@QAEXXZ
-?Clear@?$CModelArray@PAE@@QAEXXZ
+@after ?Clear@?$CModelArray@PAUCModelGeometry@@@@QAEXXZ ?GetObjectLastHour@CCustomModels@@QAEEH@Z

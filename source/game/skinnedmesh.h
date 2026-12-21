@@ -27,7 +27,7 @@ class CSkinHierarchyAllocator : public ID3DXAllocateHierarchy
 {
 public:
     // 0x000b9340
-    CSkinHierarchyAllocator() {}
+    CSkinHierarchyAllocator();
     // 0x000b8ad0
     HRESULT __stdcall CreateFrame(LPCSTR name, D3DXFRAME** out);
     // Native does not validate mesh type, allocation or mesh/skin API results.
