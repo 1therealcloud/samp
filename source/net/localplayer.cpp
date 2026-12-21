@@ -74,6 +74,8 @@ DWORD g_localOnFootSendRate = 30;
 DWORD g_localInCarSendRate = 30;
 // 0x0013c0b0
 DWORD g_localAimSendRate = 30;
+// 0x0013c0b4
+DWORD g_rpcInitValue13C0B4 = 2;
 // 0x001569a8
 CVector g_localSurfPedTurnSpeed;
 // 0x001569b8
