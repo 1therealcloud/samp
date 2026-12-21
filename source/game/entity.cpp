@@ -13,12 +13,26 @@
 #if defined(MATCHING)
 #include "net/localplayer.h"
 #endif
+#if !defined(MATCHING)
 // 0x001181b8
 extern const float g_entityRadiansToDegrees = 57.2957763671875f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_entityRadiansToDegrees@@3MB=__real@42652ee0")
+static const float g_entityRadiansToDegrees_value = 57.2957763671875f;
+#define g_entityRadiansToDegrees g_entityRadiansToDegrees_value
+#endif
 extern const float g_entityEulerSign;
 
+#if !defined(MATCHING)
 // 0x0011e644
 const float g_entityUnavailableDistance = 100000.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_entityUnavailableDistance@@3MB=__real@47c35000")
+static const float g_entityUnavailableDistance_value = 100000.0f;
+#define g_entityUnavailableDistance g_entityUnavailableDistance_value
+#endif
 // 0x0018de4c
 GameEntityCollisionShape g_entityCollisionShapeB = {0};
 // 0x0018de60

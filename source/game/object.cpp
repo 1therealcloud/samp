@@ -104,8 +104,15 @@ extern const Scripting::OpcodeInfo g_objectAttachVehicleCommand = {0x681, "iifff
 // 0x0011ee38
 extern const Scripting::OpcodeInfo g_objectAttachObjectCommand = {0x69a, "iiffffff"};
 extern const float g_objectStreamingNearDistance;
+#if !defined(MATCHING)
 // 0x00117878
 extern const float g_objectStreamingVehicleMargin = 30.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectStreamingVehicleMargin@@3MB=__real@41f00000")
+static const float g_objectStreamingVehicleMargin_value = 30.0f;
+#define g_objectStreamingVehicleMargin g_objectStreamingVehicleMargin_value
+#endif
 extern const float g_objectTurnVelocityScale;
 // 0x00154698
 DWORD g_commandObjectLighting = 1;

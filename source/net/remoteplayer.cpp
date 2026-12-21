@@ -15,10 +15,24 @@
 #include "net/vehiclepool.h"
 
 #include <string.h>
+#if !defined(MATCHING)
 // 0x00117874
 extern const float g_playerTagOuterLeft = 20.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagOuterLeft@@3MB=__real@41a00000")
+static const float g_playerTagOuterLeft_value = 20.0f;
+#define g_playerTagOuterLeft g_playerTagOuterLeft_value
+#endif
+#if !defined(MATCHING)
 // 0x0011797c
 const float g_remoteIncarTeleportDistance = 8.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_remoteIncarTeleportDistance@@3MB=__real@41000000")
+static const float g_remoteIncarTeleportDistance_value = 8.0f;
+#define g_remoteIncarTeleportDistance g_remoteIncarTeleportDistance_value
+#endif
 // 0x001181dc
 const float g_remoteVehicleAxisTeleportDistance = 6.0f;
 // 0x001181e0

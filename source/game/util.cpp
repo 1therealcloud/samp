@@ -26,10 +26,24 @@
 extern "C" void __cdecl _CIasin();
 
 extern const float g_quaternionMatrixOne;
+#if !defined(MATCHING)
 // 0x001181a8
 const float g_quaternionMatrixTwo = 2.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_quaternionMatrixTwo@@3MB=__real@40000000")
+static const float g_quaternionMatrixTwo_value = 2.0f;
+#define g_quaternionMatrixTwo g_quaternionMatrixTwo_value
+#endif
+#if !defined(MATCHING)
 // 0x0011d7c8
 const float g_quaternionEulerNegativeTwo = -2.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_quaternionEulerNegativeTwo@@3MB=__real@c0000000")
+static const float g_quaternionEulerNegativeTwo_value = -2.0f;
+#define g_quaternionEulerNegativeTwo g_quaternionEulerNegativeTwo_value
+#endif
 extern const double g_aimVectorHalfPi;
 // 0x0011f3cc
 const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
@@ -39,10 +53,24 @@ const char g_rwMaterialNameText[] = "Material Index: %d TextureName: %s";
 const char g_rwMaterialCountText[] = "NumMaterials = %d";
 // 0x0011f588
 const float g_quaternionOppositeThreshold = 0.0001f;
+#if !defined(MATCHING)
 // 0x0011f58c
 const float g_headingInverseHalfTurn = 0.0055555556900799274f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_headingInverseHalfTurn@@3MB=__real@3bb60b61")
+static const float g_headingInverseHalfTurn_value = 0.0055555556900799274f;
+#define g_headingInverseHalfTurn g_headingInverseHalfTurn_value
+#endif
+#if !defined(MATCHING)
 // 0x0011f590
 const float g_headingPi = 3.1415927410125732f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_headingPi@@3MB=__real@40490fdb")
+static const float g_headingPi_value = 3.1415927410125732f;
+#define g_headingPi g_headingPi_value
+#endif
 
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 #define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
@@ -65,16 +93,44 @@ STATIC_ASSERT(offsetof(CVector, x) == offsetof(D3DXVECTOR3, x));
 STATIC_ASSERT(offsetof(CVector, y) == offsetof(D3DXVECTOR3, y));
 STATIC_ASSERT(offsetof(CVector, z) == offsetof(D3DXVECTOR3, z));
 
+#if !defined(MATCHING)
 // 0x001181c4
 extern const float g_objectRotationFactor = 10.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectRotationFactor@@3MB=__real@41200000")
+static const float g_objectRotationFactor_value = 10.0f;
+#define g_objectRotationFactor g_objectRotationFactor_value
+#endif
+#if !defined(MATCHING)
 // 0x0011f578
 extern const float g_angleUpperBound = 180.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_angleUpperBound@@3MB=__real@43340000")
+static const float g_angleUpperBound_value = 180.0f;
+#define g_angleUpperBound g_angleUpperBound_value
+#endif
 // 0x0011f574
 extern const float g_angleLowerBound = -180.0f;
+#if !defined(MATCHING)
 // 0x001181b4
 extern const float g_anglePeriod = 360.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_anglePeriod@@3MB=__real@43b40000")
+static const float g_anglePeriod_value = 360.0f;
+#define g_anglePeriod g_anglePeriod_value
+#endif
+#if !defined(MATCHING)
 // 0x001179b0
 extern const float g_objectScaleLowerBound = 0.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
+static const float g_objectScaleLowerBound_value = 0.0f;
+#define g_objectScaleLowerBound g_objectScaleLowerBound_value
+#endif
 // 0x001553d8
 const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
 
@@ -118,10 +174,24 @@ BYTE g_entityCollisionScratch[0x1040] = {0};
 #pragma bss_seg(".pstate$h")
 #pragma bss_seg()
 
+#if !defined(MATCHING)
 // 0x001181ac
 extern const float g_objectMutationStep = 0.1f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectMutationStep@@3MB=__real@3dcccccd")
+static const float g_objectMutationStep_value = 0.1f;
+#define g_objectMutationStep g_objectMutationStep_value
+#endif
+#if !defined(MATCHING)
 // 0x001181b0
 extern const float g_objectTurnVelocityScale = 0.01f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectTurnVelocityScale@@3MB=__real@3c23d70a")
+static const float g_objectTurnVelocityScale_value = 0.01f;
+#define g_objectTurnVelocityScale g_objectTurnVelocityScale_value
+#endif
 
 
 // GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.

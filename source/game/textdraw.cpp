@@ -16,8 +16,15 @@
 void* g_textDrawTextures[200] = {0};
 // 0x002a9720
 DWORD g_textDrawTextureUsed[200] = {0};
+#if !defined(MATCHING)
 // 0x00117884
 const float g_textDrawHalf = 0.5f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_textDrawHalf@@3MB=__real@3f000000")
+static const float g_textDrawHalf_value = 0.5f;
+#define g_textDrawHalf g_textDrawHalf_value
+#endif
 
 
 // Native clears usage flags first, then texture words, without releasing them.

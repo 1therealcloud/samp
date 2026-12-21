@@ -49,12 +49,33 @@ BYTE g_unused18DCF8[60] = {0};
 BYTE g_unused18DD34[20] = {0};
 #endif
 
+#if !defined(MATCHING)
 // 0x0011a920
 const double g_clientTimerUnsignedBias = 4294967296.0;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_clientTimerUnsignedBias@@3NB=__real@41f0000000000000")
+static const double g_clientTimerUnsignedBias_value = 4294967296.0;
+#define g_clientTimerUnsignedBias g_clientTimerUnsignedBias_value
+#endif
+#if !defined(MATCHING)
 // 0x0011a928
 extern const double g_pedParachuteOne = 1.0;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_pedParachuteOne@@3NB=__real@3ff0000000000000")
+static const double g_pedParachuteOne_value = 1.0;
+#define g_pedParachuteOne g_pedParachuteOne_value
+#endif
+#if !defined(MATCHING)
 // 0x0011a930
 const double g_clientTimerMillisecondScale = 0.001;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_clientTimerMillisecondScale@@3NB=__real@3f50624dd2f1a9fc")
+static const double g_clientTimerMillisecondScale_value = 0.001;
+#define g_clientTimerMillisecondScale g_clientTimerMillisecondScale_value
+#endif
 
 
 // 0x0009d690

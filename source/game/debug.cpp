@@ -15,8 +15,15 @@
 #include <string.h>
 // 0x0011c198
 const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
+#if !defined(MATCHING)
 // 0x0011d7c0
 const double g_debugEulerNegativeOne = -1.0;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_debugEulerNegativeOne@@3NB=__real@bff0000000000000")
+static const double g_debugEulerNegativeOne_value = -1.0;
+#define g_debugEulerNegativeOne g_debugEulerNegativeOne_value
+#endif
 // 0x0011e340
 const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
 // 0x0011e368

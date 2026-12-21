@@ -24,8 +24,15 @@ PlayerTagVertex g_playerTagVertices[12] = {{0, 0, 0, 1, 0xff000000}, {0, 25, 0, 
                                            {2, 2, 0, 1, 0xff4b0b14}, {2, 18, 0, 1, 0xff4b0b14}, {96, 18, 0, 1, 0xff4b0b14},  {96, 2, 0, 1, 0xff4b0b14},
                                            {2, 2, 0, 1, 0xffb92228}, {2, 18, 0, 1, 0xffb92228}, {96, 18, 0, 1, 0xffb92228},  {96, 2, 0, 1, 0xffb92228}};
 extern const float g_playerTagOuterLeft;
+#if !defined(MATCHING)
 // 0x0011797c
 const float g_playerTagArmourOffset = 8.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagArmourOffset@@3MB=__real@41000000")
+static const float g_playerTagArmourOffset_value = 8.0f;
+#define g_playerTagArmourOffset g_playerTagArmourOffset_value
+#endif
 extern const char g_playerTagStatusFront[];
 // 0x00118388
 const char g_playerTagStatusBack[2] = "C";

@@ -12,14 +12,42 @@
 
 #include <string.h>
 extern CModelPreview* g_modelPreview;
+#if !defined(MATCHING)
 // 0x0011c65c
 extern const float g_hookTrainExitOffset = 2.5f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_hookTrainExitOffset@@3MB=__real@40200000")
+static const float g_hookTrainExitOffset_value = 2.5f;
+#define g_hookTrainExitOffset g_hookTrainExitOffset_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c660
 extern const float g_entityEulerSign = -1.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_entityEulerSign@@3MB=__real@bf800000")
+static const float g_entityEulerSign_value = -1.0f;
+#define g_entityEulerSign g_entityEulerSign_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c664
 extern const float g_frameScaleNumerator = 50.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_frameScaleNumerator@@3MB=__real@42480000")
+static const float g_frameScaleNumerator_value = 50.0f;
+#define g_frameScaleNumerator g_frameScaleNumerator_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c668
 const float g_previewObjectDistance = -0.1f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_previewObjectDistance@@3MB=__real@bdcccccd")
+static const float g_previewObjectDistance_value = -0.1f;
+#define g_previewObjectDistance g_previewObjectDistance_value
+#endif
 // 0x0011c66c
 const float g_previewObjectRadiusScale = 2.25f;
 

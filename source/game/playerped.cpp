@@ -87,11 +87,25 @@ DWORD g_pedDrunkVehicleTick = 0;
 const float g_pedDrunkSpeedThreshold = 0.05f;
 #endif
 extern const char g_pedEmptyDanceAnimation[];
+#if !defined(MATCHING)
 // 0x001181c0
 const float g_pedDrunkShakeScale = 0.02f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_pedDrunkShakeScale@@3MB=__real@3ca3d70a")
+static const float g_pedDrunkShakeScale_value = 0.02f;
+#define g_pedDrunkShakeScale g_pedDrunkShakeScale_value
+#endif
 extern const double g_pedParachuteOne;
+#if !defined(MATCHING)
 // 0x0011ae68
 const double g_pedParachuteZero = 0.0;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_pedParachuteZero@@3NB=__real@0000000000000000")
+static const double g_pedParachuteZero_value = 0.0;
+#define g_pedParachuteZero g_pedParachuteZero_value
+#endif
 extern const char g_pedBoneIdFormat[];
 // 0x0011e324
 const char g_pedBlockedAnimationLibrary[4] = {0x53, 0x45, 0x58, 0x0};

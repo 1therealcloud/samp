@@ -79,8 +79,15 @@ const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP 
 // 0x00117b98
 const int g_netPlayersInfoRpc = 155;
 #endif
+#if !defined(MATCHING)
 // 0x00117b9c
 extern const float g_quaternionMatrixOne = 1.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_quaternionMatrixOne@@3MB=__real@3f800000")
+static const float g_quaternionMatrixOne_value = 1.0f;
+#define g_quaternionMatrixOne g_quaternionMatrixOne_value
+#endif
 
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)

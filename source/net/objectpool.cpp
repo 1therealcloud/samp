@@ -20,8 +20,15 @@ DWORD g_objectPoolLastTick = 0;
 // 0x00156b78
 BYTE g_unused156B78[12] = {0};
 #endif
+#if !defined(MATCHING)
 // 0x00118130
 const float g_objectPoolSecondsPerTick = 0.001f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectPoolSecondsPerTick@@3MB=__real@3a83126f")
+static const float g_objectPoolSecondsPerTick_value = 0.001f;
+#define g_objectPoolSecondsPerTick g_objectPoolSecondsPerTick_value
+#endif
 
 
 #if !defined(MATCHING)
