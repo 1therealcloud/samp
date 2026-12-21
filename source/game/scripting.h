@@ -132,7 +132,11 @@ extern const Scripting::OpcodeInfo g_pedCreateUrinationEffectCommand;
 // 0x0011f210
 extern const Scripting::OpcodeInfo g_pedStartUrinationEffectCommand;
 // 0x0011eacc
+#if !defined(MATCHING)
 extern const char g_pedUrinationLibrary[9];
+#else
+#define g_pedUrinationLibrary "PAULNMAC"
+#endif
 // 0x0011f378
 extern const char g_pedUrinationAnimation[10];
 // 0x0011f354
@@ -142,11 +146,19 @@ extern const Scripting::OpcodeInfo g_pedWarpDriverCommand;
 // 0x0011eedc
 extern const Scripting::OpcodeInfo g_pedTrainCameraCommand;
 // 0x0011ead8
+#if !defined(MATCHING)
 extern const char g_pedSmokeLibrary[6];
+#else
+#define g_pedSmokeLibrary "GANGS"
+#endif
 // 0x0011f348
 extern const char g_pedSmokeAnimation[12];
 // 0x0011eae0
+#if !defined(MATCHING)
 extern const char g_pedDrinkLibrary[4];
+#else
+#define g_pedDrinkLibrary "BAR"
+#endif
 // 0x0011f338
 extern const char g_pedDrinkAnimationM[15];
 // 0x0011f328
@@ -280,16 +292,36 @@ extern const Scripting::OpcodeInfo g_gameCreatePickupCommand;
 // 0x0011e7a4
 extern const Scripting::OpcodeInfo g_gameReleaseModelCommand;
 // 0x0011eae4
+#if !defined(MATCHING)
 extern const char g_gameParachuteLibrary[10];
+#else
+#define g_gameParachuteLibrary "PARACHUTE"
+#endif
 // 0x00118224
 extern const char g_gameVendingLibrary[8];
 // 0x0011eac4
+#if !defined(MATCHING)
 extern const char g_gameFightBLibrary[8];
+#else
+#define g_gameFightBLibrary "FIGHT_B"
+#endif
 // 0x0011eabc
+#if !defined(MATCHING)
 extern const char g_gameFightCLibrary[8];
+#else
+#define g_gameFightCLibrary "FIGHT_C"
+#endif
 // 0x0011eab4
+#if !defined(MATCHING)
 extern const char g_gameFightDLibrary[8];
+#else
+#define g_gameFightDLibrary "FIGHT_D"
+#endif
 // 0x0011eaac
+#if !defined(MATCHING)
 extern const char g_gameFightELibrary[8];
+#else
+#define g_gameFightELibrary "FIGHT_E"
+#endif
 
 #endif // SCRIPTING_H
