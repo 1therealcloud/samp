@@ -72,7 +72,10 @@ const float g_frameScaleMultiplier = 3.0f;
 #if !defined(MATCHING)
 extern const char g_gameVendingLibrary[];
 #else
-#define g_gameVendingLibrary "VENDING"
+// parity: pooled with the copy in CRemotePlayer::Process, 0x24 past its 300.0f
+extern "C" const char parity_vending_anchor[];
+#pragma comment(linker, "/alternatename:_parity_vending_anchor=__real@43960000")
+#define g_gameVendingLibrary (parity_vending_anchor + 0x24)
 #endif
 #if !defined(MATCHING)
 extern const float g_frameScaleNumerator;
