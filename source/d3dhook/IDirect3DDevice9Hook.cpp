@@ -86,10 +86,6 @@ D3DMATRIX g_deviceProjectionMatrix = {0};
 D3DMATRIX g_deviceWorldMatrix = {0};
 // 0x0011c7a4
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
-// 0x0011c7b8
-#if !defined(MATCHING)
-const char g_nametagNameFormat[8] = "%s (%d)";
-#endif
 extern void* g_devicePlateTexture;
 extern CAudioStream* g_renderAudioStream;
 extern CDXUTDialog* g_renderFirstDialog;
@@ -1004,205 +1000,6 @@ HRESULT __stdcall IDirect3DDevice9Hook::CreateQuery(D3DQUERYTYPE Type, IDirect3D
     return g_gameD3DDevice->CreateQuery(Type, ppQuery);
 }
 
-#if defined(MATCHING)
-// 0x00074dc0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void ClientDrawLabels()
-{
-#if defined(MATCHING)
-    static const char g_nametagNameFormat[] = "%s (%d)";
-#endif
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        and esp, 0xfffffff8
-        sub esp, 8
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        push ebx
-        push ebp
-        push esi
-        push edi
-        je L75032
-        mov eax, dword ptr [eax + 0x3d5]
-        mov cl, byte ptr [eax + 0x38]
-        test cl, cl
-        je L75032
-        mov ecx, dword ptr [g_devicePlayerTags]
-        call CPlayerTags::BeginLabel
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [g_pGame]
-        mov ebx, dword ptr [edx + 8]
-        push offset g_nametagLocalMatrix
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CEntity::GetMatrix
-        mov eax, dword ptr [ebx + 0x22]
-        xor edi, edi
-        test eax, eax
-        mov dword ptr [esp + 0x14], eax
-        jl L75027
-        _emit 0x8d
-        _emit 0x49
-        _emit 0x00 // lea ecx, [ecx]
-    L74e30:
-        cmp di, 0x3ec
-        jae L7501a
-        movzx eax, di
-        mov ecx, dword ptr [ebx + eax*4 + 0xfd6]
-        cmp ecx, 1
-        lea eax, [ebx + eax*4]
-        jne L7501a
-        mov eax, dword ptr [eax + 0x26]
-        test eax, eax
-        je L7501a
-        mov esi, dword ptr [eax + 8]
-        test esi, esi
-        je L7501a
-        mov ebp, dword ptr [esi + 4]
-        test ebp, ebp
-        je L7501a
-        mov al, byte ptr [esi + 0x1a]
-        test al, al
-        je L7501a
-        mov eax, dword ptr [esi + 0x10]
-        test eax, eax
-        je L7501a
-        mov ecx, ebp
-        call CEntity::GetDistanceToCamera
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3d5]
-        fcomp dword ptr [edx + 0x27]
-        fnstsw ax
-        test ah, 0x41
-        jp L7501a
-        cmp byte ptr [esi + 0x1a], 0x13
-        jne L74ef0
-        mov ecx, dword ptr [esi + 8]
-        test ecx, ecx
-        je L74ef0
-        call CVehicle::IsRC
-        test eax, eax
-        je L74ef0
-        mov ecx, dword ptr [esi + 8]
-        push offset g_nametagVehicleMatrix
-        call CEntity::GetMatrix
-        mov eax, dword ptr [g_nametagVehicleMatrix+48]
-        mov ecx, dword ptr [g_nametagVehicleMatrix+52]
-        mov edx, dword ptr [g_nametagVehicleMatrix+56]
-        mov dword ptr [g_nametagBone], eax
-        mov dword ptr [g_nametagBone+4], ecx
-        mov dword ptr [g_nametagBone+8], edx
-        jmp L74f1e
-    L74ef0:
-        mov ecx, ebp
-        call CEntity::DoesExist
-        test eax, eax
-        je L7501a
-        xor eax, eax
-        mov dword ptr [g_nametagBone], eax
-        push offset g_nametagBone
-        mov dword ptr [g_nametagBone+4], eax
-        push 8
-        mov ecx, ebp
-        mov dword ptr [g_nametagBone+8], eax
-        call CPed::GetBonePosition
-    L74f1e:
-        mov ecx, dword ptr [g_nametagBone]
-        mov edx, dword ptr [g_nametagBone+4]
-        mov eax, dword ptr [g_nametagBone+8]
-        mov dword ptr [g_nametagDrawPosition], ecx
-        mov dword ptr [g_nametagDrawPosition+4], edx
-        mov dword ptr [g_nametagDrawPosition+8], eax
-        call AimStuff::GetInternalAim
-        mov edx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [edx + 0x3d5]
-        xor ecx, ecx
-        cmp byte ptr [edx + 0x2f], cl
-        je L74fa3
-        fld dword ptr [eax + 0x14]
-        push ecx
-        push 1
-        push ecx
-        push ecx
-        push 1
-        sub esp, 0x30
-        fstp qword ptr [esp + 0x28]
-        fld dword ptr [eax + 0x10]
-        fstp qword ptr [esp + 0x20]
-        fld dword ptr [eax + 0xc]
-        fstp qword ptr [esp + 0x18]
-        fld dword ptr [g_nametagDrawPosition+8]
-        fstp qword ptr [esp + 0x10]
-        fld dword ptr [g_nametagDrawPosition+4]
-        fstp qword ptr [esp + 8]
-        fld dword ptr [g_nametagDrawPosition]
-        fstp qword ptr [esp]
-        push offset g_nametagLineOfSightCommand
-        call Scripting::ProcessCommand
-        add esp, 0x48
-        mov ecx, eax
-    L74fa3:
-        mov eax, dword ptr [g_pNetGame]
-        mov edx, dword ptr [eax + 0x3d5]
-        mov al, byte ptr [edx + 0x2f]
-        test al, al
-        je L74fb9
-        test ecx, ecx
-        je L7501a
-    L74fb9:
-        push edi
-        push edi
-        mov ecx, ebx
-        call CPlayerPool::GetName
-        push eax
-        push offset g_nametagNameFormat
-        push offset g_nametagName
-        call sprintf
-        mov eax, dword ptr [esi + 0x1c]
-        add esp, 0x10
-        test eax, eax
-        jne L7501a
-        mov ecx, esi
-        call CRemotePlayer::GetStatus
-        push eax
-        mov eax, dword ptr [g_pNetGame]
-        xor ecx, ecx
-        mov cl, byte ptr [eax + 0x234]
-        push ecx
-        mov ecx, ebp
-        call CEntity::GetDistanceToCamera
-        push ecx
-        mov ecx, esi
-        fstp dword ptr [esp]
-        call CRemotePlayer::GetColorAsARGB
-        mov ecx, dword ptr [g_devicePlayerTags]
-        push eax
-        push offset g_nametagName
-        push offset g_nametagDrawPosition
-        call CPlayerTags::DrawLabel
-    L7501a:
-        mov eax, dword ptr [esp + 0x14]
-        inc edi
-        cmp edi, eax
-        jle L74e30
-    L75027:
-        mov ecx, dword ptr [g_devicePlayerTags]
-        call CPlayerTags::EndLabel
-    L75032:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x00074dc0
 void ClientDrawLabels()
 {
@@ -1215,7 +1012,8 @@ void ClientDrawLabels()
     int highest = players->GetLargestId();
     for (int i = 0; i <= highest; i++)
     {
-        WORD id = (WORD)i;
+        int t11 = (WORD)i;
+        WORD id = t11;
         if (players->IsConnected(id) != 1)
             continue;
         CPlayerInfo* info = players->players[id];
@@ -1241,15 +1039,17 @@ void ClientDrawLabels()
             memset(&g_nametagBone, 0, 12);
             ped->GetBonePosition(8, &g_nametagBone);
         }
-        memcpy(&g_nametagDrawPosition, &g_nametagBone, 12);
+        g_nametagDrawPosition.x = g_nametagBone.x;
+        g_nametagDrawPosition.y = g_nametagBone.y;
+        g_nametagDrawPosition.z = g_nametagBone.z;
         CameraAim* aim = AimStuff::GetInternalAim();
-        DWORD visible = 0;
+        int visible = 0;
         if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
             visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
         if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
             continue;
-        sprintf(g_nametagName, g_nametagNameFormat, players->GetName(id), i);
+        sprintf(g_nametagName, "%s (%d)", players->GetName(id), i);
         if (remote->m_state.rawFlag1c)
             continue;
         g_devicePlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetColorAsARGB(), ped->GetDistanceToCamera(),
@@ -1257,7 +1057,6 @@ void ClientDrawLabels()
     }
     g_devicePlayerTags->EndLabel();
 }
-#endif
 
 // 0x00075040
 #if defined(MATCHING)

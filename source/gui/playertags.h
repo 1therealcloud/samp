@@ -61,7 +61,6 @@ extern CVector g_nametagDrawPosition;
 // 0x0011c7a4
 extern const Scripting::OpcodeInfo g_nametagLineOfSightCommand;
 // 0x0011c7b8
-extern const char g_nametagNameFormat[8];
 // 0x00074dc0
 void ClientDrawLabels();
 // 0x00073cb0
