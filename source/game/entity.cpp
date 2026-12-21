@@ -28,6 +28,10 @@ BYTE g_unused18DE60[28] = {0};
 #endif
 // 0x0018de7c
 void* g_entityCollisionEntity = 0;
+#if defined(MATCHING)
+// 0x0018de80
+BYTE g_unused18DE80[840] = {0};
+#endif
 
 // 0x0009e950
 void CEntity::GetMatrix(CMatrix* matrix)

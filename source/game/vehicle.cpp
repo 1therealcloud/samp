@@ -28,6 +28,10 @@ BYTE g_entityCollisionResult = 0;
 void* g_vehicleTrainCursor = 0;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle = 0;
+#if defined(MATCHING)
+// 0x002abe6c
+BYTE g_unused2ABE6C[4] = {0};
+#endif
 // 0x0011812c
 const float g_vehicleMarkerDistance = 200.0f;
 // 0x001181a4

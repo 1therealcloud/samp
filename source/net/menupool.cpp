@@ -24,6 +24,10 @@ DWORD g_cachedActivePlayerCount = 0;
 DWORD g_activePlayerCountCountdown = 0;
 // 0x00156ac8
 BYTE g_commandCameraTargetLabels = 0;
+#if defined(MATCHING)
+// 0x00156acc
+BYTE g_unused156ACC[96] = {0};
+#endif
 
 // 0x00007b40
 CMenuPool::CMenuPool()

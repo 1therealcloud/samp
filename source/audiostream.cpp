@@ -39,6 +39,10 @@ BYTE g_audioStreamRadioActive = 0;
 CVector g_audioStreamPosition = {0};
 // 0x0016c7e0
 BYTE g_audioStreamSpatial = 0;
+#if defined(MATCHING)
+// 0x0016c7e8
+BYTE g_unused16C7E8[16] = {0};
+#endif
 // 0x001185d8
 const char g_audioStreamStringFormat[3] = "%s";
 // 0x0011bbf0

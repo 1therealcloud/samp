@@ -104,6 +104,10 @@ BYTE g_unused156A98[12] = {0};
 CVector g_localSurfEntityTurnSpeed = {0};
 // 0x00156ab0
 DWORD g_netStatsShotCompMode = 0;
+#if defined(MATCHING)
+// 0x00156ab4
+BYTE g_unused156AB4[12] = {0};
+#endif
 // 0x00117880
 extern const char g_objectEditGlyphYRotation[4] = "4";
 // 0x00117968

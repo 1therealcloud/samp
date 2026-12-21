@@ -689,6 +689,10 @@ const BYTE g_hookPedRemoteRestore[5] = {0xe8, 0x17, 0x88, 0xff, 0xff};
 bool g_gameCustomStreamRead = 0;
 // 0x0018f6b8
 void* g_gameStreamBuffer = 0;
+#if defined(MATCHING)
+// 0x0018f6bc
+BYTE g_unused18F6BC[4] = {0};
+#endif
 
 // GTA CWeather::Update adapter. No native caller has been established.
 

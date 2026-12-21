@@ -28,6 +28,10 @@ DWORD g_deviceResetMarker = 0;
 DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88
 DWORD g_clientScoreboardOutsideClick = 0;
+#if defined(MATCHING)
+// 0x0016be90
+BYTE g_unused16BE90[8] = {0};
+#endif
 
 
 // 0x000610d0

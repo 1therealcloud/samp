@@ -64,6 +64,10 @@ BYTE g_unused156B34[4] = {0};
 #endif
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
+#if defined(MATCHING)
+// 0x00156b3c
+BYTE g_unused156B3C[8] = {0};
+#endif
 #if defined(DL_BUILD)
 #else  // DL_BUILD
 // 0x000E596C (0.3.7-r5 samp.dll)

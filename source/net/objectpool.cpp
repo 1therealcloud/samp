@@ -16,6 +16,10 @@ GameEntityCollisionShape g_objectPoolRayOrigin = {0};
 CObject* g_objectPoolRayDebugObject = 0;
 // 0x00156b74
 DWORD g_objectPoolLastTick = 0;
+#if defined(MATCHING)
+// 0x00156b78
+BYTE g_unused156B78[12] = {0};
+#endif
 // 0x00118130
 const float g_objectPoolSecondsPerTick = 0.001f;
 
