@@ -400,150 +400,6 @@ void CCustomModels::SetExpectedRecordCount(DWORD count)
     }
 }
 
-#if defined(MATCHING)
-extern "C" void _chkstk();
-// 0x0000d070
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, const void* data, DWORD length)
-{
-    // clang-format off
-    __asm {
-        mov eax, 0x100c
-        call _chkstk
-        mov eax, dword ptr [esp + 0x1014]
-        push ebp
-        mov ebp, ecx
-        mov ecx, 0x1000
-        cmp eax, ecx
-        mov byte ptr [esp + 4], 0x5d
-        mov byte ptr [esp + 5], 0
-        mov byte ptr [esp + 6], 0
-        mov byte ptr [esp + 7], 1
-        mov byte ptr [esp + 8], 0
-        mov dword ptr [esp + 0xc], ecx
-        ja Ld1a8
-        mov eax, dword ptr [ebp + 0x1340]
-        mov edx, dword ptr [esp + 0x1020]
-        push ebx
-        lea ebx, [ebp + 0x1340]
-        push esi
-        lea esi, [eax + edx]
-        cmp esi, ecx
-        ja Ld1a6
-        mov esi, dword ptr [esp + 0x1024]
-        push edi
-        lea edi, [eax + ebp + 0x340]
-        mov ecx, edx
-        mov eax, ecx
-        shr ecx, 2
-        rep movsd
-        mov ecx, eax
-        mov al, byte ptr [esp + 0x1020]
-        and ecx, 3
-        rep movsb
-        mov esi, dword ptr [ebx]
-        add esi, edx
-        cmp al, 2
-        mov dword ptr [ebx], esi
-        pop edi
-        jne Ld192
-        push 5
-        lea ecx, [esp + 0x10]
-        push ecx
-        push ebx
-        lea edx, [ebp + 0x340]
-        push edx
-        lea eax, [esp + 0x24]
-        push eax
-        lea ecx, [esp + 0x2c]
-        push ecx
-        call LzmaUncompress
-        test eax, eax
-        je Ld14c
-        cmp eax, 6
-        je Ld14c
-        push 0
-        push 0x1389
-        push 0
-        mov ecx, ebp
-        call CCustomModels::AbortDownload
-        pop esi
-        mov dword ptr [ebx], 0
-        pop ebx
-        pop ebp
-        add esp, 0x100c
-        ret 0x10
-    Ld14c:
-        mov esi, dword ptr [esp + 0x1020]
-        push esi
-        lea edx, [esp + 0x1c]
-        push edx
-        push 0
-        mov ecx, ebp
-        call CCustomModels::WriteDownload
-        mov edx, dword ptr [ebp + 0x2065]
-        mov eax, dword ptr [ebx]
-        mov ecx, dword ptr [ebp + 0x2069]
-        add edx, esi
-        pop esi
-        add ecx, eax
-        mov dword ptr [ebx], 0
-        pop ebx
-        mov dword ptr [ebp + 0x2065], edx
-        mov dword ptr [ebp + 0x2069], ecx
-        pop ebp
-        add esp, 0x100c
-        ret 0x10
-    Ld192:
-        cmp al, 1
-        je Ld1a6
-        push 0
-        push 0x138a
-        push 0
-        mov ecx, ebp
-        call CCustomModels::AbortDownload
-    Ld1a6:
-        pop esi
-        pop ebx
-    Ld1a8:
-        pop ebp
-        add esp, 0x100c
-        ret 0x10
-    }
-    // clang-format on
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        BYTE properties[5] = {0x5d, 0, 0, 1, 0}, output[4096];
-        DWORD outputLength = 4096;
-        if (unpackedLength > 4096)
-            goto c_end;
-        DWORD& compressed = *(DWORD*)(nativeState + 0x1338);
-        if (compressed + length > 4096)
-            goto c_end;
-        memcpy(nativeState + 0x338 + compressed, data, length);
-        compressed += length;
-        if (stage == 2)
-        {
-            int result = LzmaUncompress(output, (size_t*)&outputLength, nativeState + 0x338, (size_t*)&compressed, properties, 5);
-            if (result != 0 && result != 6)
-            {
-                AbortDownload(0, 5001, 0);
-                compressed = 0;
-                goto c_end;
-            }
-            WriteDownload(0, output, unpackedLength);
-            DWORD packed = compressed;
-            compressed = 0;
-            *(DWORD*)(nativeState + 0x205d) += unpackedLength;
-            *(DWORD*)(nativeState + 0x2061) += packed;
-        }
-        else if (stage != 1)
-            AbortDownload(0, 5002, 0);
-    c_end:;
-    }
-}
-#else
 // 0x0000d070
 void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, const void* data, DWORD length)
 {
@@ -566,15 +422,13 @@ void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, con
             return;
         }
         WriteDownload(0, output, unpackedLength);
-        DWORD packed = compressed;
-        compressed = 0;
         *(DWORD*)(nativeState + 0x205d) += unpackedLength;
-        *(DWORD*)(nativeState + 0x2061) += packed;
+        *(DWORD*)(nativeState + 0x2061) += *(DWORD*)(nativeState + 0x1338);
+        *(DWORD*)(nativeState + 0x1338) = 0;
     }
     else if (stage != 1)
         AbortDownload(0, 5002, 0);
 }
-#endif
 
 // 0x0000d1c0
 BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
