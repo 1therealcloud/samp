@@ -26,8 +26,7 @@ const float g_vehicleTrainSpeedMaximum = 100.0f;
 const float g_vehicleCreationLift = 0.25f;
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
-// 0x0018f5dc
-DWORD g_vehicleDetachingTrailer;
+extern DWORD g_vehicleDetachingTrailer;
 
 const float g_vehicleTrainSpeedMinimum = -100.0f;
 

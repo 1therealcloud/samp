@@ -20,5 +20,4 @@ HMODULE g_clientModule;
 // 0x002ac9d4
 CArchiveFS* g_pArchive;
 
-// 0x0018dc38
-DWORD g_clientStartupMarker;
+extern DWORD g_clientStartupMarker;

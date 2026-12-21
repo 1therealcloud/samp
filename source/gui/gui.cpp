@@ -19,8 +19,7 @@
 
 #include <static_assert.h>
 
-// 0x002acab8
-CDXUTDialog* g_guiScoreboardDialog;
+extern CDXUTDialog* g_guiScoreboardDialog;
 // 0x002acac0
 CDXUTDialog* g_guiServerDialog;
 // 0x002acac4
@@ -38,24 +37,26 @@ CLabel* g_deviceLabel;
 CObjectMaterialText* g_deviceMaterialText;
 // 0x002aca18
 BYTE* g_deviceDeathWindow;
+// 0x002aca1c
+CAudioStream* g_renderAudioStream;
 // 0x002ac9f0
 BYTE* g_deviceObjectEdit;
 // 0x002ac9dc
 CScoreboard* g_deviceScoreboard;
 // 0x002acab0
 CDXUTDialogResourceManager* g_deviceDialogResources;
+// 0x002acabc
+CDXUTDialog* g_renderSecondDialog;
+// 0x002acab4
+CDXUTDialog* g_renderFirstDialog;
 // 0x002acacc
 IDirect3DSurface9* g_deviceCursorSurface;
 // 0x0016be80
 DWORD g_deviceResetMarker;
-// 0x0017ebe0
-BYTE g_renderMenuWasVisible;
-// 0x0018e538
-IUnknown* g_gameLastReleasedResource;
-// 0x0018dde8
-DWORD g_gameDebugStage;
-// 0x0018e1d0
-HWND g_gameInputCooperativeWindow;
+extern BYTE g_renderMenuWasVisible;
+extern IUnknown* g_gameLastReleasedResource;
+extern DWORD g_gameDebugStage;
+extern HWND g_gameInputCooperativeWindow;
 
 // 0x000c6950
 int FontGetHeight()

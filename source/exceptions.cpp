@@ -21,8 +21,7 @@ CONTEXT* g_clientExceptionContext;
 char g_clientCrashText[16384];
 // 0x00151960
 BYTE* g_clientCrashPedContext = (BYTE*)0xb7cd74; // GTA SA virtual address.
-// 0x0018f584
-WORD g_clientCrashLastRenderedObject;
+extern WORD g_clientCrashLastRenderedObject;
 
 // 0x0005fc20
 void ClientDumpNetworkState(char* text)

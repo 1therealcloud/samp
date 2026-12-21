@@ -112,6 +112,8 @@ DWORD g_hookFreedBuffer;
 DWORD g_hookKeepBuffer = 1;
 // 0x0018f560
 DWORD g_hookCachedBuffer;
+// 0x0018f564
+void* g_devicePlateTexture;
 // 0x00151abc
 DWORD g_hookAllocateFunction = 0x7fb270;
 // 0x0018f570
@@ -124,6 +126,8 @@ BYTE g_hookRenderRestore[3] = {0xff, 0x52, 0x20};
 DWORD g_hookSavedFontA;
 // 0x0018f5d8
 DWORD g_hookSavedFontB;
+// 0x0018f5dc
+DWORD g_vehicleDetachingTrailer;
 // 0x0018f508
 DWORD g_hookHudScaleY;
 // 0x0018f50c
@@ -208,6 +212,8 @@ DWORD g_hookAudioArgument1;
 CObjectPool* g_debugObjectPool;
 // 0x00151964
 WORD* g_hookCameraModeWord = (WORD*)0xb6f858;
+// 0x0015196c
+float g_gameFarClipDistance = 1400.0f;
 // 0x0018f4ac
 BYTE g_hookSavedPlayer;
 // 0x0018f4b4
@@ -292,6 +298,8 @@ DWORD g_hookObjectDrawBackend;
 CObject* g_hookObjectDrawWrapper;
 // 0x0018f580
 DWORD g_hookMaterialReturn;
+// 0x0018f584
+WORD g_clientCrashLastRenderedObject;
 // 0x0018f574
 DWORD g_hookMaterialBackend;
 // 0x0018f57c
@@ -450,6 +458,8 @@ DWORD g_hookCapture0018F35C;
 DWORD g_hookCapture0018F364;
 // 0x0018f380
 DWORD g_hookCapture0018F380;
+// 0x0018f388
+char g_gameFrameNodeError[256];
 // 0x0018f48c
 DWORD g_hookCapture0018F48C;
 // 0x0018f490

@@ -63,6 +63,8 @@ BYTE g_nativeDebugFlag18DC20 = 0;
 float g_debugHeightmapStartX = 0;
 // 0x0018dde4
 float g_debugHeightmapStartY = 0;
+// 0x0018dde8
+DWORD g_gameDebugStage;
 // 0x0018de18
 DWORD g_debugHeightmapStage = 0;
 // 0x0018de28

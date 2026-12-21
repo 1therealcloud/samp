@@ -41,6 +41,8 @@ BYTE g_gameMouseCallUS[5] = {0xe8, 0xb4, 0x7a, 0x20, 0x00};
 
 // 0x0018e1cc
 char* g_gameTextBuffer;
+// 0x0018e1d0
+HWND g_gameInputCooperativeWindow;
 // 0x002a9270
 DWORD g_gamePhysicalMegabytes;
 // 0x002a9274
@@ -199,8 +201,7 @@ const Scripting::OpcodeInfo g_vehicleChangeInteriorCommand = {0x840, {0x69, 0x69
 const Scripting::OpcodeInfo g_vehicleAttachTrailerCommand = {0x893, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f7cc
 const Scripting::OpcodeInfo g_vehicleDetachTrailerCommand = {0x7ac, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
-// 0x0018f388
-char g_gameFrameNodeError[256];
+extern char g_gameFrameNodeError[];
 // 0x0018f6b4
 bool g_gameCustomStreamRead;
 // 0x0018f6b8
@@ -223,10 +224,11 @@ DWORD g_frameSampleTick;
 DWORD g_frameSleepTick;
 // 0x0018e534
 float g_frameScale;
+// 0x0018e538
+IUnknown* g_gameLastReleasedResource;
 // 0x002abe58
 BYTE g_gameLineSphereResult;
-// 0x0015196c
-float g_gameFarClipDistance = 1400.0f;
+extern float g_gameFarClipDistance;
 // 0x00151950
 char g_gameEightByteName[9] = "SAMP03";
 // 0x0018e53c

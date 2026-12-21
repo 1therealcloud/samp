@@ -35,6 +35,8 @@ CInput* g_pInput;
 CChat* g_pChat;
 // 0x002aca24
 void* g_pNetGame;
+// 0x002aca3c
+extern CGame* g_pGame;
 
 // 0x002abe70
 IDirect3DDevice9* g_clientSavedGameDevice;

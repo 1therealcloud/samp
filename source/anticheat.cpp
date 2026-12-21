@@ -17,6 +17,8 @@ DWORD g_integrityComparisons;
 DWORD g_integrityPending;
 // 0x0018dc34
 BYTE g_integritySuppressCount;
+// 0x0018dc38
+DWORD g_clientStartupMarker;
 // 0x0015548c
 DWORD g_clientIntegrityFrameMarker = 69;
 // 0x002aca78

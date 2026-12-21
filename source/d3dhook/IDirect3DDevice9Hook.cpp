@@ -38,6 +38,8 @@ char g_nametagName[128];
 CMatrix g_nametagLocalMatrix;
 // 0x0017ebcc
 CVector g_nametagBone;
+// 0x0017ebe0
+BYTE g_renderMenuWasVisible;
 // 0x0017ebf4
 CVector g_nametagDrawPosition;
 // 0x0011c7a4
@@ -56,12 +58,10 @@ BOOL g_deviceMaterialOverrideEnabled;
 BYTE* g_deviceMaterialOverrides;
 // 0x0017ebf0
 DWORD g_deviceMaterialIndex;
-// 0x0018f564
-void* g_devicePlateTexture;
+extern void* g_devicePlateTexture;
 // 0x002aca30
 BYTE* g_devicePlateManager;
-// 0x002aca1c
-CAudioStream* g_renderAudioStream;
+extern CAudioStream* g_renderAudioStream;
 // 0x002aca08
 CChatBubble* g_renderChatBubble;
 // 0x002ac9e0
@@ -80,14 +80,14 @@ CNetStats* g_renderNetStats;
 CSrvNetStats* g_renderServerNetStats;
 // 0x002aca04
 CHelpDialog* g_renderHelp;
-// 0x002acab4
-CDXUTDialog* g_renderFirstDialog;
-// 0x002acabc
-CDXUTDialog* g_renderSecondDialog;
+extern CDXUTDialog* g_renderFirstDialog;
+extern CDXUTDialog* g_renderSecondDialog;
 // 0x0016be7c
 DWORD g_renderScreenshotRequested;
 // 0x002aca48
 BYTE g_renderShowVehicleInfo;
+// 0x002acab8
+CDXUTDialog* g_guiScoreboardDialog;
 // 0x00140bdc
 GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // GTA SA virtual address.
 // 0x0011bbd4

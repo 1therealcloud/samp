@@ -17,7 +17,6 @@
 // Reconstructed from 0.3.DL-R1 machine code; 0.2x is structural context only.
 // Build with the pinned VC++ 2003 flags. See analysis/chat-build-v51-O2-Ob2.json.
 #include "gui/chatwindow.h"
-// 0x002aca3c
 extern CGame* g_pGame;
 // 0x002aca14
 extern CInput* g_pInput;
