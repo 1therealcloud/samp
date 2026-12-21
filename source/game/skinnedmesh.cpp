@@ -25,6 +25,7 @@ extern const float g_objectScaleLowerBound;
 DWORD g_unused15541C = 0xb7cd74;
 #endif
 
+#if !defined(MATCHING)
 // 0x0011c92c
 const char g_skinTexturePathFormat[] = "%s%s";
 // 0x0011f838
@@ -33,6 +34,10 @@ const char g_skinTextureLoaded[] = "LOADED texture: %s";
 const char g_skinTextureFailed[] = "FAILED texture: %s";
 // 0x0011f860
 const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
+#else
+#pragma comment(linker, "/alternatename:?g_skinTexturePathFormat@@3QBDB=??_C@_04HDOCAJNK@?$CFs?$CFs?$AA@")
+extern const char g_skinTexturePathFormat[];
+#endif
 
 #if defined(MATCHING)
 // the original emits two unreferenced this getters in this object
@@ -141,6 +146,11 @@ extern "C" void fn_a1d09f8b32();
 __declspec(naked) HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, const D3DXMESHDATA* mesh, const D3DXMATERIAL* materials, const D3DXEFFECTINSTANCE* effects,
                                                                DWORD materialCount, const DWORD* adjacency, ID3DXSkinInfo* skin, D3DXMESHCONTAINER** out)
 {
+#if defined(MATCHING)
+    static const char g_skinTextureLoaded[] = "LOADED texture: %s";
+    static const char g_skinTextureFailed[] = "FAILED texture: %s";
+    static const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
+#endif
     // clang-format off
     __asm {
         push ebp

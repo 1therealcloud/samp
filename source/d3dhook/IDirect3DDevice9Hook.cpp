@@ -87,7 +87,9 @@ D3DMATRIX g_deviceWorldMatrix = {0};
 // 0x0011c7a4
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 // 0x0011c7b8
+#if !defined(MATCHING)
 const char g_nametagNameFormat[8] = "%s (%d)";
+#endif
 extern void* g_devicePlateTexture;
 extern CAudioStream* g_renderAudioStream;
 extern CDXUTDialog* g_renderFirstDialog;
@@ -1117,6 +1119,9 @@ HRESULT __stdcall IDirect3DDevice9Hook::CreateQuery(D3DQUERYTYPE Type, IDirect3D
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void ClientDrawLabels()
 {
+#if defined(MATCHING)
+    static const char g_nametagNameFormat[] = "%s (%d)";
+#endif
     // clang-format off
     __asm {
         push ebp

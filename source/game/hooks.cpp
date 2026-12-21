@@ -725,9 +725,13 @@ const float g_hookHudAspectThreshold = 1.6f;
 #endif
 extern const float g_hookCollisionBoundHigh;
 // 0x0011ebe4
+#if !defined(MATCHING)
 const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
+#endif
 // 0x0011ec04
+#if !defined(MATCHING)
 const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f";
+#endif
 #if !defined(MATCHING)
 // 0x0011ec3c
 const float g_hookCollisionBoundLow = -3000.0f;
@@ -2405,6 +2409,9 @@ __declspec(naked) void GameHook_000a3b90()
 // 0x000a3bc0
 __declspec(naked) void GameHook_000a3bc0()
 {
+#if defined(MATCHING)
+    static const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
+#endif
     // clang-format off
     __asm {
         mov eax, dword ptr [esp + 4]
@@ -4367,6 +4374,9 @@ __declspec(naked) void GameHook_000a5290()
 // 0x000a52d0
 __declspec(naked) void GameHook_000a52d0()
 {
+#if defined(MATCHING)
+    static const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f";
+#endif
     // clang-format off
     __asm {
         mov dword ptr [g_hookCapture0018F660], ecx
