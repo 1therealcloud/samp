@@ -161,135 +161,12 @@ BOOL CAudioStream::Stop(bool wait)
 #endif
 
 #if defined(MATCHING)
-// 0x00066040
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CAudioStream::ReadMetadata()
-{
-    static const char g_audioStreamTitleMarker[7] = "title=";
-    static const char g_audioStreamArtistMarker[8] = "artist=";
-    static const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
-    // clang-format off
-    __asm {
-        push esi
-        push edi
-        xor eax, eax
-        mov ecx, 0x40
-        mov edi, offset g_audioStreamTitle
-        rep stosd
-        stosb
-        mov eax, dword ptr [g_audioStreamHandle]
-        push 5
-        push eax
-        call BASS_ChannelGetTags
-        test eax, eax
-        je L660b0
-        push offset g_audioStreamIcyTitleMarker
-        push eax
-        call strstr
-        add esp, 8
-        test eax, eax
-        je L66160
-        add eax, 0xd
-        push eax
-        call strdup
-        mov esi, eax
-        push 0x3b
-        push esi
-        call strchr
-        push esi
-        push offset g_audioStreamStringFormat
-        push 0x100
-        push offset g_audioStreamTitle
-        mov byte ptr [eax - 1], 0
-        call _snprintf
-        push esi
-        call free
-        add esp, 0x20
-        pop edi
-        pop esi
-        ret
-    L660b0:
-        mov ecx, dword ptr [g_audioStreamHandle]
-        push 2
-        push ecx
-        call BASS_ChannelGetTags
-        test eax, eax
-        je L66160
-        mov cl, byte ptr [eax]
-        push ebx
-        xor ebx, ebx
-        xor edi, edi
-        test cl, cl
-        mov esi, eax
-        je L6615f
-    L660d7:
-        push 7
-        push offset g_audioStreamArtistMarker
-        push esi
-        call _strnicmp
-        add esp, 0xc
-        test eax, eax
-        jne L660ee
-        lea ebx, [esi + 7]
-    L660ee:
-        push 6
-        push offset g_audioStreamTitleMarker
-        push esi
-        call _strnicmp
-        add esp, 0xc
-        test eax, eax
-        jne L66105
-        lea edi, [esi + 6]
-    L66105:
-        mov eax, esi
-        lea edx, [eax + 1]
-        _emit 0x8d
-        _emit 0x9b
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00 // lea ebx, [ebx]
-    L66110:
-        mov cl, byte ptr [eax]
-        inc eax
-        test cl, cl
-        jne L66110
-        sub eax, edx
-        lea esi, [esi + eax + 1]
-        cmp byte ptr [esi], 0
-        jne L660d7
-        test ebx, ebx
-        je L66143
-        push edi
-        push ebx
-        push offset g_audioStreamInfoFormat
-        push 0x100
-        push offset g_audioStreamTitle
-        call _snprintf
-        add esp, 0x14
-        pop ebx
-        pop edi
-        pop esi
-        ret
-    L66143:
-        test edi, edi
-        je L6615f
-        push edi
-        push offset g_audioStreamStringFormat
-        push 0x100
-        push offset g_audioStreamTitle
-        call _snprintf
-        add esp, 0x10
-    L6615f:
-        pop ebx
-    L66160:
-        pop edi
-        pop esi
-        ret
-    }
-    // clang-format on
-}
-#else
+#define g_audioStreamStringFormat "%s"
+#define g_audioStreamInfoFormat "%s - %s"
+#define g_audioStreamTitleMarker "title="
+#define g_audioStreamArtistMarker "artist="
+#define g_audioStreamIcyTitleMarker "StreamTitle='"
+#endif
 // 0x00066040
 void CAudioStream::ReadMetadata()
 {
@@ -309,31 +186,22 @@ void CAudioStream::ReadMetadata()
         }
         return;
     }
-    tags = BASS_ChannelGetTags(g_audioStreamHandle, 2);
-    if (!tags)
+    const char* list = BASS_ChannelGetTags(g_audioStreamHandle, 2);
+    if (!list)
         return;
     const char *artist = 0, *title = 0;
-    while (*tags)
+    for (const char* tag = list; *tag; tag += strlen(tag) + 1)
     {
-        if (!_strnicmp(tags, g_audioStreamArtistMarker, 7))
-            artist = tags + 7;
-        if (!_strnicmp(tags, g_audioStreamTitleMarker, 6))
-            title = tags + 6;
-        tags += strlen(tags) + 1;
+        if (!_strnicmp(tag, g_audioStreamArtistMarker, 7))
+            artist = tag + 7;
+        if (!_strnicmp(tag, g_audioStreamTitleMarker, 6))
+            title = tag + 6;
     }
     if (artist)
         _snprintf(g_audioStreamTitle, 256, g_audioStreamInfoFormat, artist, title);
     else if (title)
         _snprintf(g_audioStreamTitle, 256, g_audioStreamStringFormat, title);
 }
-#endif
-#if defined(MATCHING)
-// the c code below uses the pooled literals, the asm above takes them by these names
-#define g_audioStreamStringFormat "%s"
-#define g_audioStreamInfoFormat "%s - %s"
-#pragma comment(linker, "/alternatename:?g_audioStreamStringFormat@@3QBDB=??_C@_02DKCKIIND@?$CFs?$AA@")
-#pragma comment(linker, "/alternatename:?g_audioStreamInfoFormat@@3QBDB=??_C@_07FCJAGJJB@?$CFs?5?9?5?$CFs?$AA@")
-#endif
 
 // 0x00066170
 void CALLBACK CAudioStream::MetadataSync(DWORD, DWORD, DWORD, void*)
