@@ -29,19 +29,57 @@
 #include <sys/stat.h>
 
 #include <static_assert.h>
-
+// 0x00117c30
+const char g_customServerCachePattern[] = "%s\\%s.%d";
+// 0x00117c3c
+const char g_customLocalCachePattern[] = "%s\\local";
+// 0x00117c48
+const char g_customDffCachePattern[] = "%s/0x%X.dff";
+// 0x00117c54
+const char g_customTxdCachePattern[] = "%s/0x%X.txd";
+// 0x00117c60
+const char g_customTxdCountError[] = "[warning] Too many textures in 0x%X.txd. (%u) Deleting..";
+// 0x00117c9c
+const char g_customTxdVerifyError[] = "[warning] Could not verify 0x%X.txd. Error(%d) Deleting..";
 // 0x00117cd8
 const char g_customDeleteDffPattern[] = "%s\\0x%X.dff";
 // 0x00117ce4
 const char g_customDeleteTxdPattern[] = "%s\\0x%X.txd";
 // 0x00117cf0
 const char g_customDeleteTempPattern[] = "%s\\%s";
-// 0x00117d24
-const char g_customFindTempPattern[] = "%s/*.temp";
-// 0x00117d18
-const char g_customFindDffPattern[] = "%s/*.dff";
+// 0x00117cfc
+const char g_customTemporaryPathPattern[] = "%s/%05d_%X.temp";
 // 0x00117d0c
 const char g_customFindTxdPattern[] = "%s/*.txd";
+// 0x00117d18
+const char g_customFindDffPattern[] = "%s/*.dff";
+// 0x00117d24
+const char g_customFindTempPattern[] = "%s/*.temp";
+// 0x00117d30
+const char g_customDownloadWriteMode[] = "wb";
+// 0x00117d34
+const char g_customFillDownloadError[] = "Can't fill download info for CRC: 0x%X";
+// 0x00117d68
+const char g_customDffParseError[] = "[warning] Could not validate 0x%X.dff. Error(%d:0x%X) Deleting..";
+// 0x00117dac
+const char g_customDffVerifyError[] = "[warning] Could not validate 0x%X.dff. Error(%d) Deleting..";
+// 0x00117de8
+const char g_customDownloadCrcError[] = "[error] file 0x%X bad checksum (0x%X). Deleting..";
+// 0x00117e1c
+const char g_customDownloadSizeError[] = "[error] file 0x%X bad length got:%u expected:%u. Deleting..";
+// 0x00117e58
+const char g_customUserAgent[] = "SAMP/0.3";
+// 0x00117e64
+const char g_customNoFreeWorkerError[] = "[error] AddURLRequest: No free slots!";
+// 0x00117e8c
+const char g_customUrlLogFormat[] = "[url 0x%X]: %s";
+// 0x00117e9c
+const char g_customLogUrlsOption[] = "logurls";
+// 0x00117ea4
+const char g_customUrlOpenError[] = "DownloadRedirect: Can't open temp file for writing!";
+// 0x00117ed8
+const char g_customUrlInfoError[] = "DownloadRedirect: Can't fill download info!";
+
 
 // 0x002aca28
 CCustomModels* g_customModels;
@@ -233,48 +271,18 @@ GameModelReferencePatch g_gameModelReferencePatchesEU[707] = {
     {0x0156d0c9, 0x8b}, {0x0156d0f6, 0x8b}, {0x0156d126, 0x8b}, {0x015702d8, 0x8b}, {0x01570300, 0x8b}, {0x01570328, 0x8b}, {0x01570350, 0x8b}, {0x01570378, 0x8b},
     {0x015703a0, 0x8b}, {0x01570494, 0x8b}, {0x015704ed, 0x8b},
 };
-// 0x00117c30
-const char g_customServerCachePattern[] = "%s\\%s.%d";
-// 0x00117c3c
-const char g_customLocalCachePattern[] = "%s\\local";
 // 0x0011edc8
 const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
 // 0x0011ed9c
 const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load col.";
 // 0x0011ed68
 const char g_customCollisionAllocationFailed[] = "[Error] model loader failed to allocated a new col.";
-// 0x00117e1c
-const char g_customDownloadSizeError[] = "[error] file 0x%X bad length got:%u expected:%u. Deleting..";
-// 0x00117de8
-const char g_customDownloadCrcError[] = "[error] file 0x%X bad checksum (0x%X). Deleting..";
 #if defined(DL_BUILD)
-// 0x00117e58
-const char g_customUserAgent[] = "SAMP/0.3";
 #endif // DL_BUILD
-// 0x00117e9c
-const char g_customLogUrlsOption[] = "logurls";
-// 0x00117e8c
-const char g_customUrlLogFormat[] = "[url 0x%X]: %s";
-// 0x00117e64
-const char g_customNoFreeWorkerError[] = "[error] AddURLRequest: No free slots!";
-// 0x00117ed8
-const char g_customUrlInfoError[] = "DownloadRedirect: Can't fill download info!";
-// 0x00117ea4
-const char g_customUrlOpenError[] = "DownloadRedirect: Can't open temp file for writing!";
 // 0x00156b44
 CCustomModels* g_customDownloadManager;
-// 0x00117cfc
-const char g_customTemporaryPathPattern[] = "%s/%05d_%X.temp";
-// 0x00117d30
-const char g_customDownloadWriteMode[] = "wb";
 // 0x00118e1c
 const char g_customDownloadReadMode[] = "rb";
-// 0x00117d34
-const char g_customFillDownloadError[] = "Can't fill download info for CRC: 0x%X";
-// 0x00117c48
-const char g_customDffCachePattern[] = "%s/0x%X.dff";
-// 0x00117c54
-const char g_customTxdCachePattern[] = "%s/0x%X.txd";
 // 0x00117d60
 int g_customRequestDffRpc = 181;
 // 0x00117d5c

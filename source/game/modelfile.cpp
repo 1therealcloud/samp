@@ -10,14 +10,6 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
-// 0x00117c9c
-const char g_customTxdVerifyError[] = "[warning] Could not verify 0x%X.txd. Error(%d) Deleting..";
-// 0x00117c60
-const char g_customTxdCountError[] = "[warning] Too many textures in 0x%X.txd. (%u) Deleting..";
-// 0x00117dac
-const char g_customDffVerifyError[] = "[warning] Could not validate 0x%X.dff. Error(%d) Deleting..";
-// 0x00117d68
-const char g_customDffParseError[] = "[warning] Could not validate 0x%X.dff. Error(%d:0x%X) Deleting..";
 // 0x00117884
 extern const float g_textDrawHalf;
 
