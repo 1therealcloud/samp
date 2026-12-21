@@ -105,8 +105,14 @@ extern const Scripting::OpcodeInfo g_objectIsAttachedCommand = {0x685, "i"};
 extern const Scripting::OpcodeInfo g_objectAttachObjectCommand = {0x69a, "iiffffff"};
 // 0x0011ee4c
 extern const Scripting::OpcodeInfo g_objectDestroyCommand = {0x108, "i"};
+#if !defined(MATCHING)
 // 0x0011e648
 extern const float g_objectDegreesToRadians = 0.01745329238474369f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectDegreesToRadians@@3MB=__real@3c8efa35")
+#define g_objectDegreesToRadians 0.01745329238474369f
+#endif
 #if !defined(MATCHING)
 extern const float g_objectStreamingNearDistance;
 #else

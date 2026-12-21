@@ -850,97 +850,30 @@ DWORD CEntity::GetRwObjectWord38()
 
 // Native x87 precision/spill boundaries and repeated backend loads are significant.
 // 0x0009f630
-__declspec(naked) void CEntity::SetEulerRotation(float x, float y, float z)
+void CEntity::SetEulerRotation(float x, float y, float z)
 {
-    // clang-format off
-    __asm {
-        fld dword ptr [esp + 4]
-        mov eax, dword ptr [ecx + 0x40]
-        fmul g_objectDegreesToRadians
-        mov edx, dword ptr [eax + 0x14]
-        fld dword ptr [esp + 8]
-        fmul g_objectDegreesToRadians
-        fstp dword ptr [esp + 8]
-        fld dword ptr [esp + 0xc]
-        fmul g_objectDegreesToRadians
-        fstp dword ptr [esp + 0xc]
-        fld st(0)
-        fcos
-        fstp dword ptr [esp + 4]
-        fsin
-        fld dword ptr [esp + 8]
-        fcos
-        fld dword ptr [esp + 8]
-        fsin
-        fld dword ptr [esp + 0xc]
-        fcos
-        fld dword ptr [esp + 0xc]
-        fsin
-        fst dword ptr [esp + 8]
-        fmul st,st(4)
-        fld st(1)
-        fmul st,st(5)
-        fstp dword ptr [esp + 0xc]
-        fld st(1)
-        fmul st,st(4)
-        fld st(1)
-        fmul st,st(4)
-        fsubp st(1),st
-        fstp dword ptr [edx]
-        mov eax, dword ptr [ecx + 0x40]
-        fld dword ptr [esp + 0xc]
-        mov edx, dword ptr [eax + 0x14]
-        fmul st,st(3)
-        fld dword ptr [esp + 8]
-        fmul st,st(5)
-        faddp st(1),st
-        fstp dword ptr [edx + 4]
-        mov eax, dword ptr [ecx + 0x40]
-        mov edx, dword ptr [eax + 0x14]
-        fld st(2)
-        fmul dword ptr [esp + 4]
-        fchs
-        fstp dword ptr [edx + 8]
-        mov eax, dword ptr [ecx + 0x40]
-        fld dword ptr [esp + 8]
-        mov edx, dword ptr [eax + 0x14]
-        fmul dword ptr [esp + 4]
-        fchs
-        fstp dword ptr [edx + 0x10]
-        mov eax, dword ptr [ecx + 0x40]
-        mov edx, dword ptr [eax + 0x14]
-        fld st(1)
-        fmul dword ptr [esp + 4]
-        fstp dword ptr [edx + 0x14]
-        mov eax, dword ptr [ecx + 0x40]
-        mov edx, dword ptr [eax + 0x14]
-        fxch st(4)
-        fstp dword ptr [edx + 0x18]
-        fxch st(3)
-        fmul st,st(2)
-        fxch st(3)
-        fmul st,st(1)
-        faddp st(3),st
-        mov eax, dword ptr [ecx + 0x40]
-        fxch st(2)
-        mov edx, dword ptr [eax + 0x14]
-        fstp dword ptr [edx + 0x20]
-        mov eax, dword ptr [ecx + 0x40]
-        fld dword ptr [esp + 8]
-        mov edx, dword ptr [eax + 0x14]
-        fmul st,st(2)
-        fld dword ptr [esp + 0xc]
-        fmul st,st(2)
-        fsubp st(1),st
-        fstp dword ptr [edx + 0x24]
-        mov eax, dword ptr [ecx + 0x40]
-        mov ecx, dword ptr [eax + 0x14]
-        fstp st(1)
-        fmul dword ptr [esp + 4]
-        fstp dword ptr [ecx + 0x28]
-        ret 0xc
-    }
-    // clang-format on
+    x *= 0.01745329238474369f;
+    y *= 0.01745329238474369f;
+    z *= 0.01745329238474369f;
+    float cx = (float)cos(x);
+    float sx = (float)sin(x);
+    float cy = (float)cos(y);
+    float sy = (float)sin(y);
+    float cz = (float)cos(z);
+    float sz = (float)sin(z);
+    float szsx = sz * sx;
+    float czsx = cz * sx;
+#define EULER_MATRIX ((float*)*(BYTE**)((BYTE*)m_pGameEntity + 0x14))
+    EULER_MATRIX[0] = cz * cy - szsx * sy;
+    EULER_MATRIX[1] = czsx * sy + sz * cy;
+    EULER_MATRIX[2] = -(sy * cx);
+    EULER_MATRIX[4] = -(sz * cx);
+    EULER_MATRIX[5] = cz * cx;
+    EULER_MATRIX[6] = sx;
+    EULER_MATRIX[8] = szsx * cy + cz * sy;
+    EULER_MATRIX[9] = sz * sy - czsx * cy;
+    EULER_MATRIX[10] = cy * cx;
+#undef EULER_MATRIX
 }
 
 // 0x0009f730
