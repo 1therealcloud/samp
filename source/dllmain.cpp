@@ -6,6 +6,9 @@
 #include <process.h>
 #include <string.h>
 
+// 0x0015548c
+DWORD g_clientIntegrityFrameMarker = 69;
+
 #if !defined(MATCHING)
 // standard CRT integration adapter
 extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)

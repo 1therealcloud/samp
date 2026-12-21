@@ -16,8 +16,6 @@ extern double g_clientTimerPreviousSeconds;
 extern DWORD g_clientIntegrityFrameCounter;
 extern DWORD g_clientIntegrityFrameFirst;
 extern DWORD g_clientIntegrityFramePrevious;
-// 0x0015548c
-DWORD g_clientIntegrityFrameMarker = 69;
 // 0x0018dc24
 DWORD g_integrityVehicleChecksum = 0;
 // 0x0018dc28
