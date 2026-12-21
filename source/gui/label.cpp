@@ -1,3 +1,6 @@
+#if defined(MATCHING)
+#include <NetworkTypes.h>
+#endif
 #include "gui/label.h"
 
 #include "d3dhook/IDirect3DDevice9Hook.h"
