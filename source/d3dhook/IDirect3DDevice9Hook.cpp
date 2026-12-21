@@ -78,10 +78,6 @@ D3DMATRIX g_deviceViewMatrix = {0};
 D3DMATRIX g_deviceProjectionMatrix = {0};
 // 0x0017ec80
 D3DMATRIX g_deviceWorldMatrix = {0};
-// 0x001e0490
-BOOL g_deviceMaterialOverrideEnabled = 0;
-// 0x001e0494
-BYTE* g_deviceMaterialOverrides = 0;
 // 0x0011c7a4
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 // 0x0011c7b8

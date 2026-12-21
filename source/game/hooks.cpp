@@ -357,6 +357,8 @@ DWORD g_hookAnimationLocalClump = 0;
 DWORD g_hookCapture0018EB8C = 0;
 // 0x0018eb90
 DWORD g_hookAnimationPed = 0;
+// 0x0018eb98
+DWORD g_gamePreviewPed[488] = {0};
 // 0x0018f338
 DWORD g_hookCapture0018F338 = 0;
 // 0x0018f33c
@@ -623,6 +625,10 @@ DWORD g_hookCapture0018F660 = 0;
 // 0x0018f664
 BYTE g_unused18F664[8] = {0};
 #endif
+// 0x0018f664
+CPed* g_pedFiringContext = 0;
+// 0x0018f668
+void* g_pedFiringData = 0;
 // 0x0018f66c
 DWORD g_hookShotArguments[8] = {0};
 // 0x0018f68c

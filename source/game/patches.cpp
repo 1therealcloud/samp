@@ -34,6 +34,10 @@ GamePedModelRecord g_gamePedModels[319] = {0};
 GameModelRecord32 g_gameModelRecords[20000] = {0};
 // 0x002a8e70
 BYTE g_gameModelFlags[1024] = {0};
+// 0x002a9270
+DWORD g_gamePhysicalMegabytes = 0;
+// 0x002a9274
+DWORD g_gameStreamingBytes = 0;
 // 0x002a9278
 DWORD g_gameVehicleControlPatched = 0;
 // 0x002a927c

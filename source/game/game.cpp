@@ -55,8 +55,6 @@ float g_frameScale = 0;
 IUnknown* g_gameLastReleasedResource = 0;
 // 0x0018e53c
 BYTE g_gameTimerOverridden = 0;
-// 0x0018eb98
-DWORD g_gamePreviewPed[488] = {0};
 // 0x0018f6b4
 bool g_gameCustomStreamRead = 0;
 // 0x0018f6b8
@@ -67,10 +65,6 @@ DWORD g_gameCustomModelPrefix[32767] = {0};
 void* g_gameCustomModelInfo[32768] = {0};
 // 0x001e0444
 DWORD g_gameUseCustomModelInfo = 0;
-// 0x002a9270
-DWORD g_gamePhysicalMegabytes = 0;
-// 0x002a9274
-DWORD g_gameStreamingBytes = 0;
 // 0x002abe58
 BYTE g_gameLineSphereResult = 0;
 
