@@ -19,18 +19,45 @@ extern const float g_entityEulerSign;
 
 // 0x0011e644
 const float g_entityUnavailableDistance = 100000.0f;
-GameEntityCollisionShape g_entityCollisionShapeA;
 // 0x0018de4c
 GameEntityCollisionShape g_entityCollisionShapeB = {0};
-#if defined(MATCHING)
 // 0x0018de60
-BYTE g_unused18DE60[28] = {0};
+GameEntityCollisionShape g_entityCollisionShapeA = {0};
+#if defined(MATCHING)
+// 0x0018de74
+BYTE g_unused18DE74[8] = {0};
 #endif
 // 0x0018de7c
 void* g_entityCollisionEntity = 0;
 #if defined(MATCHING)
 // 0x0018de80
-BYTE g_unused18DE80[840] = {0};
+BYTE g_unused18DE80[60] = {0};
+// 0x0018debc
+BYTE g_unused18DEBC[60] = {0};
+// 0x0018def8
+BYTE g_unused18DEF8[60] = {0};
+// 0x0018df34
+BYTE g_unused18DF34[60] = {0};
+// 0x0018df70
+BYTE g_unused18DF70[60] = {0};
+// 0x0018dfac
+BYTE g_unused18DFAC[60] = {0};
+// 0x0018dfe8
+BYTE g_unused18DFE8[60] = {0};
+// 0x0018e024
+BYTE g_unused18E024[60] = {0};
+// 0x0018e060
+BYTE g_unused18E060[60] = {0};
+// 0x0018e09c
+BYTE g_unused18E09C[60] = {0};
+// 0x0018e0d8
+BYTE g_unused18E0D8[60] = {0};
+// 0x0018e114
+BYTE g_unused18E114[60] = {0};
+// 0x0018e150
+BYTE g_unused18E150[60] = {0};
+// 0x0018e18c
+BYTE g_unused18E18C[60] = {0};
 #endif
 
 // 0x0009e950
