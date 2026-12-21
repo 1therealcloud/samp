@@ -1,8 +1,7 @@
 """Reorder the .text COMDATs of an object: objorder.py file.obj order.txt
 
 The order file lists function symbols, one per line. "@after X Y" moves the section that holds X
-behind the one that holds Y (and behind the eh tables of Y). "@drop X" keeps the section of X out of
-the link (IMAGE_SCN_LNK_REMOVE). The linker lays sections out by section
+behind the one that holds Y (and behind the eh tables of Y). The linker lays sections out by section
 number, so only section headers move; code and relocations stay as the compiler wrote them."""
 from pathlib import Path
 import struct
@@ -69,10 +68,7 @@ def reorder(path, lines):
         if sec > 0:
             where.setdefault(name, sec)
     for line in lines:
-        if line.startswith('@drop '):
-            x = where[line.split()[1]]
-            o.secs[x - 1] = o.secs[x - 1][:36] + struct.pack('<I', struct.unpack_from('<I', o.secs[x - 1], 36)[0] | 0x800)
-        elif line.startswith('@after '):
+        if line.startswith('@after '):
             _, x, y = line.split()
             x, y = where[x], where[y]
             block = [x] + sorted(k for k, (parent, _) in follow.items() if parent == x)
