@@ -28,7 +28,11 @@ struct DialogControlAccess : CDXUTControl
     using CDXUTControl::UpdateRects;
 };
 
+#if !defined(MATCHING)
 extern const float g_dialogLineScale;
+#else
+#define g_dialogLineScale 1.5f
+#endif
 #if !defined(MATCHING)
 // 0x0011c348
 const int g_dialogResponseRpcId = 62;

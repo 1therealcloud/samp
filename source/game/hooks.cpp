@@ -28,6 +28,17 @@
 
 #include <stdlib.h>
 #include <string.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_frameScaleNumerator
+extern const float g_frameScaleNumerator;
+#undef g_hookCollisionBoundHigh
+extern const float g_hookCollisionBoundHigh;
+#undef g_objectScaleLowerBound
+extern const float g_objectScaleLowerBound;
+#undef g_objectStreamingNearDistance
+extern const float g_objectStreamingNearDistance;
+#endif
 
 // 0x00151950
 char g_gameEightByteName[9] = "SAMP03";
@@ -699,18 +710,43 @@ extern DWORD g_clientRenderState;
 extern DWORD g_clientRenderCaller;
 extern DWORD g_clientPreviousRenderState;
 extern DWORD g_gameLoopAddress;
+#if !defined(MATCHING)
 extern const float g_hookTrainExitOffset;
+#else
+#define g_hookTrainExitOffset 2.5f
+#endif
+#if !defined(MATCHING)
 // 0x0011c728
 const float g_hookHudAspectThreshold = 1.6f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_hookHudAspectThreshold@@3MB=__real@3fcccccd")
+static const float g_hookHudAspectThreshold_value = 1.6f;
+#define g_hookHudAspectThreshold g_hookHudAspectThreshold_value
+#endif
 extern const float g_hookCollisionBoundHigh;
 // 0x0011ebe4
 const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
 // 0x0011ec04
 const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f";
+#if !defined(MATCHING)
 // 0x0011ec3c
 const float g_hookCollisionBoundLow = -3000.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_hookCollisionBoundLow@@3MB=__real@c53b8000")
+static const float g_hookCollisionBoundLow_value = -3000.0f;
+#define g_hookCollisionBoundLow g_hookCollisionBoundLow_value
+#endif
+#if !defined(MATCHING)
 // 0x0011f5dc
 const float g_gameStreamingDistanceSquared = 40000.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_gameStreamingDistanceSquared@@3MB=__real@471c4000")
+static const float g_gameStreamingDistanceSquared_value = 40000.0f;
+#define g_gameStreamingDistanceSquared g_gameStreamingDistanceSquared_value
+#endif
 // 0x00151a70
 const BYTE g_hookPedRestoreA[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 // 0x00151a88

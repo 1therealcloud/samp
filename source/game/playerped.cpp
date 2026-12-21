@@ -29,6 +29,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_anglePeriod
+extern const float g_anglePeriod;
+#undef g_entityRadiansToDegrees
+extern const float g_entityRadiansToDegrees;
+#undef g_objectScaleLowerBound
+extern const float g_objectScaleLowerBound;
+#undef g_vehicleCreationLift
+extern const float g_vehicleCreationLift;
+#endif
 // Linker orders these BSS subsections by suffix, preserving native adjacency.
 #pragma bss_seg(".pstate$a")
 // 0x00154db0
@@ -96,7 +107,11 @@ const float g_pedDrunkShakeScale = 0.02f;
 static const float g_pedDrunkShakeScale_value = 0.02f;
 #define g_pedDrunkShakeScale g_pedDrunkShakeScale_value
 #endif
+#if !defined(MATCHING)
 extern const double g_pedParachuteOne;
+#else
+#define g_pedParachuteOne 1.0
+#endif
 #if !defined(MATCHING)
 // 0x0011ae68
 const double g_pedParachuteZero = 0.0;
@@ -213,8 +228,15 @@ const Scripting::OpcodeInfo g_pedStartUrinationEffectCommand = {0x64c, {0x69, 0x
 const Scripting::OpcodeInfo g_pedDrunkShakeCommand = {0x52c, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f238
 const Scripting::OpcodeInfo g_pedDropStuff = {0x70a, "iifffiissi"};
+#if !defined(MATCHING)
 // 0x0011f258
 const float g_pedFloorRayLength = 1.75f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_pedFloorRayLength@@3MB=__real@3fe00000")
+static const float g_pedFloorRayLength_value = 1.75f;
+#define g_pedFloorRayLength g_pedFloorRayLength_value
+#endif
 // 0x0011f328
 const char g_pedDrinkAnimationF[15] = {0x64, 0x6e, 0x6b, 0x5f, 0x73, 0x74, 0x6e, 0x64, 0x46, 0x5f, 0x6c, 0x6f, 0x6f, 0x70, 0x0};
 // 0x0011f338

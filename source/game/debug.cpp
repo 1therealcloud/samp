@@ -26,10 +26,24 @@ static const double g_debugEulerNegativeOne_value = -1.0;
 #endif
 // 0x0011e340
 const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
+#if !defined(MATCHING)
 // 0x0011e368
 const float g_debugPlacementMaxZ = 500.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_debugPlacementMaxZ@@3MB=__real@43fa0000")
+static const float g_debugPlacementMaxZ_value = 500.0f;
+#define g_debugPlacementMaxZ g_debugPlacementMaxZ_value
+#endif
+#if !defined(MATCHING)
 // 0x0011e36c
 const float g_debugPlacementMaxDrawDistance = 299.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_debugPlacementMaxDrawDistance@@3MB=__real@43958000")
+static const float g_debugPlacementMaxDrawDistance_value = 299.0f;
+#define g_debugPlacementMaxDrawDistance g_debugPlacementMaxDrawDistance_value
+#endif
 // 0x0011e370
 const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
 // 0x0011e3a0

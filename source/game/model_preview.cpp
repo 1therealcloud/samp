@@ -48,8 +48,15 @@ const float g_previewObjectDistance = -0.1f;
 static const float g_previewObjectDistance_value = -0.1f;
 #define g_previewObjectDistance g_previewObjectDistance_value
 #endif
+#if !defined(MATCHING)
 // 0x0011c66c
 const float g_previewObjectRadiusScale = 2.25f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_previewObjectRadiusScale@@3MB=__real@40100000")
+static const float g_previewObjectRadiusScale_value = 2.25f;
+#define g_previewObjectRadiusScale g_previewObjectRadiusScale_value
+#endif
 
 // 0x0006c700
 CModelPreview::CModelPreview()

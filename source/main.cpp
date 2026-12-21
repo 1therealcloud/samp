@@ -25,6 +25,13 @@
 #include <string.h>
 
 #include <static_assert.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_clientTimerMillisecondScale
+extern const double g_clientTimerMillisecondScale;
+#undef g_clientTimerUnsignedBias
+extern const double g_clientTimerUnsignedBias;
+#endif
 
 // 0x002abe70
 IDirect3DDevice9* g_clientSavedGameDevice = 0;

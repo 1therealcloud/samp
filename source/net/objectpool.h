@@ -132,6 +132,10 @@ void DrawObjectPoolCollisionDebug();
 // 0x00156b74
 extern DWORD g_objectPoolLastTick;
 // 0x00118130
+#if !defined(MATCHING)
 extern const float g_objectPoolSecondsPerTick;
+#else
+#define g_objectPoolSecondsPerTick 0.001f
+#endif
 
 #endif // OBJECTPOOL_H

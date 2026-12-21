@@ -12,6 +12,17 @@
 
 #if defined(MATCHING)
 #include "net/localplayer.h"
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_chatBubbleHeightLift
+extern const float g_chatBubbleHeightLift;
+#undef g_entityEulerSign
+extern const float g_entityEulerSign;
+#undef g_objectDegreesToRadians
+extern const float g_objectDegreesToRadians;
+#undef g_objectScaleLowerBound
+extern const float g_objectScaleLowerBound;
+#endif
 #endif
 #if !defined(MATCHING)
 // 0x001181b8

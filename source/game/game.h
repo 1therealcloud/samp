@@ -531,7 +531,11 @@ extern float g_frameScale;
 // 0x001181d8
 extern const float g_frameScaleMultiplier;
 // 0x0011c664
+#if !defined(MATCHING)
 extern const float g_frameScaleNumerator;
+#else
+#define g_frameScaleNumerator 50.0f
+#endif
 // 0x000b5d10
 void GameSetVideoMode(DWORD mode);
 

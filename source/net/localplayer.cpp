@@ -29,6 +29,11 @@
 #include <string.h>
 
 #include <static_assert.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_objectStreamingVehicleMargin
+extern const float g_objectStreamingVehicleMargin;
+#endif
 
 // 0x00117840
 const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};

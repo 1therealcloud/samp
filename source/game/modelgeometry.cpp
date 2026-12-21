@@ -10,7 +10,11 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(MATCHING)
 extern const float g_textDrawHalf;
+#else
+#define g_textDrawHalf 0.5f
+#endif
 extern "C" __int64 __cdecl _ftol2();
 
 #if !defined(MATCHING)

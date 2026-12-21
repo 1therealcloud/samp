@@ -13,6 +13,15 @@
 #if defined(MATCHING)
 #include <math.h>
 #if defined(MATCHING)
+// asm takes these by address
+#undef g_aimVectorHalfPi
+extern const double g_aimVectorHalfPi;
+#undef g_pedParachuteOne
+extern const double g_pedParachuteOne;
+#undef g_pedParachuteZero
+extern const double g_pedParachuteZero;
+#endif
+#if defined(MATCHING)
 // asm takes the address of the pooled "w" the rpc id shares
 #undef g_renderMapClickRpc
 #pragma comment(linker, "/alternatename:?g_renderMapClickRpc@@3HB=??_C@_01NOFIACDB@w?$AA@")

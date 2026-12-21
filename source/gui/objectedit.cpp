@@ -18,6 +18,11 @@
 
 #if defined(MATCHING)
 #include <math.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_quaternionMatrixOne
+extern const float g_quaternionMatrixOne;
+#endif
 #endif
 #if !defined(MATCHING)
 extern const char g_objectEditGlyphYRotation[];

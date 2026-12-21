@@ -19,6 +19,15 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_objectScaleLowerBound
+extern const float g_objectScaleLowerBound;
+#undef g_playerTagOuterLeft
+extern const float g_playerTagOuterLeft;
+#undef g_quaternionMatrixOne
+extern const float g_quaternionMatrixOne;
+#endif
 // 0x00140878
 PlayerTagVertex g_playerTagVertices[12] = {{0, 0, 0, 1, 0xff000000}, {0, 25, 0, 1, 0xff000000}, {100, 25, 0, 1, 0xff000000}, {100, 0, 0, 1, 0xff000000},
                                            {2, 2, 0, 1, 0xff4b0b14}, {2, 18, 0, 1, 0xff4b0b14}, {96, 18, 0, 1, 0xff4b0b14},  {96, 2, 0, 1, 0xff4b0b14},
@@ -36,20 +45,69 @@ static const float g_playerTagArmourOffset_value = 8.0f;
 extern const char g_playerTagStatusFront[];
 // 0x00118388
 const char g_playerTagStatusBack[2] = "C";
+#if !defined(MATCHING)
 // 0x0011c670
 const float g_playerTagDistanceHeight = 0.0475f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagDistanceHeight@@3MB=__real@3d428f5c")
+static const float g_playerTagDistanceHeight_value = 0.0475f;
+#define g_playerTagDistanceHeight g_playerTagDistanceHeight_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c674
 const float g_playerTagFillScale = 0.38461539149284363f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagFillScale@@3MB=__real@3ec4ec4f")
+static const float g_playerTagFillScale_value = 0.38461539149284363f;
+#define g_playerTagFillScale g_playerTagFillScale_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c678
 const float g_playerTagInnerBottom = 23.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagInnerBottom@@3MB=__real@41b80000")
+static const float g_playerTagInnerBottom_value = 23.0f;
+#define g_playerTagInnerBottom g_playerTagInnerBottom_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c67c
 const float g_playerTagHalfWidth = 19.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagHalfWidth@@3MB=__real@41980000")
+static const float g_playerTagHalfWidth_value = 19.0f;
+#define g_playerTagHalfWidth g_playerTagHalfWidth_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c680
 const float g_playerTagOuterRight = 21.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagOuterRight@@3MB=__real@41a80000")
+static const float g_playerTagOuterRight_value = 21.0f;
+#define g_playerTagOuterRight g_playerTagOuterRight_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c684
 const float g_playerTagOuterBottom = 24.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagOuterBottom@@3MB=__real@41c00000")
+static const float g_playerTagOuterBottom_value = 24.0f;
+#define g_playerTagOuterBottom g_playerTagOuterBottom_value
+#endif
+#if !defined(MATCHING)
 // 0x0011c688
 const float g_playerTagOuterTop = 18.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_playerTagOuterTop@@3MB=__real@41900000")
+static const float g_playerTagOuterTop_value = 18.0f;
+#define g_playerTagOuterTop g_playerTagOuterTop_value
+#endif
 
 // 0x0006c730
 CPlayerTags::CPlayerTags(IDirect3DDevice9* value)

@@ -86,7 +86,11 @@ extern const Scripting::OpcodeInfo g_pedArrowColorCommand;
 // 0x0011f184
 extern const Scripting::OpcodeInfo g_pedArrowModeCommand;
 // 0x0011ae68
+#if !defined(MATCHING)
 extern const double g_pedParachuteZero;
+#else
+#define g_pedParachuteZero 0.0
+#endif
 // 0x0011f1e8
 extern const Scripting::OpcodeInfo g_pedStopUrinationEffectCommand;
 // 0x0011f008

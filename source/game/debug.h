@@ -95,11 +95,23 @@ extern const char g_debugPlacementFormat[];
 // 0x0011e340
 extern const char g_debugEntityPlacementFormat[];
 // 0x0011d7c0
+#if !defined(MATCHING)
 extern const double g_debugEulerNegativeOne;
+#else
+#define g_debugEulerNegativeOne -1.0
+#endif
 // 0x0011e36c
+#if !defined(MATCHING)
 extern const float g_debugPlacementMaxDrawDistance;
+#else
+#define g_debugPlacementMaxDrawDistance 299.0f
+#endif
 // 0x0011e368
+#if !defined(MATCHING)
 extern const float g_debugPlacementMaxZ;
+#else
+#define g_debugPlacementMaxZ 500.0f
+#endif
 // Raw GTA backend entity; not a SA-MP CEntity wrapper pointer.
 // 0x0009ce60
 void GameDebugWriteEntityPlacement(void* entity, FILE* file);

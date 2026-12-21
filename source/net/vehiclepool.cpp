@@ -15,6 +15,13 @@
 #include <RakClientInterface.h>
 
 #include <string.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_objectScaleLowerBound
+extern const float g_objectScaleLowerBound;
+#undef g_vehicleMarkerDistance
+extern const float g_vehicleMarkerDistance;
+#endif
 #if !defined(MATCHING)
 // 0x0011851c
 const int g_vehiclePoolDestroyRpc = 136;

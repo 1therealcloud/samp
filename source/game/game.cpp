@@ -66,7 +66,11 @@ BYTE g_gameTimerOverridden = 0;
 // 0x001181d8
 const float g_frameScaleMultiplier = 3.0f;
 extern const char g_gameVendingLibrary[];
+#if !defined(MATCHING)
 extern const float g_frameScaleNumerator;
+#else
+#define g_frameScaleNumerator 50.0f
+#endif
 // 0x0011e410
 const Scripting::OpcodeInfo g_cameraFade = {0x16a, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e424

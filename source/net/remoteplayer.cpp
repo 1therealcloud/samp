@@ -15,6 +15,13 @@
 #include "net/vehiclepool.h"
 
 #include <string.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_frameScaleMultiplier
+extern const float g_frameScaleMultiplier;
+#undef g_textDrawHalf
+extern const float g_textDrawHalf;
+#endif
 #if !defined(MATCHING)
 // 0x00117874
 extern const float g_playerTagOuterLeft = 20.0f;
@@ -33,18 +40,60 @@ const float g_remoteIncarTeleportDistance = 8.0f;
 static const float g_remoteIncarTeleportDistance_value = 8.0f;
 #define g_remoteIncarTeleportDistance g_remoteIncarTeleportDistance_value
 #endif
+#if !defined(MATCHING)
 // 0x001181dc
 const float g_remoteVehicleAxisTeleportDistance = 6.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_remoteVehicleAxisTeleportDistance@@3MB=__real@40c00000")
+static const float g_remoteVehicleAxisTeleportDistance_value = 6.0f;
+#define g_remoteVehicleAxisTeleportDistance g_remoteVehicleAxisTeleportDistance_value
+#endif
+#if !defined(MATCHING)
 // 0x001181e0
 const float g_remoteTrailerCorrection = 0.025f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_remoteTrailerCorrection@@3MB=__real@3ccccccd")
+static const float g_remoteTrailerCorrection_value = 0.025f;
+#define g_remoteTrailerCorrection g_remoteTrailerCorrection_value
+#endif
+#if !defined(MATCHING)
 // 0x001181e4
 const float g_remoteAbsentDistance = 10000.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_remoteAbsentDistance@@3MB=__real@461c4000")
+static const float g_remoteAbsentDistance_value = 10000.0f;
+#define g_remoteAbsentDistance g_remoteAbsentDistance_value
+#endif
+#if !defined(MATCHING)
 // 0x001181fc
 const float g_remoteBulletOffsetMinimum = -300.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_remoteBulletOffsetMinimum@@3MB=__real@c3960000")
+static const float g_remoteBulletOffsetMinimum_value = -300.0f;
+#define g_remoteBulletOffsetMinimum g_remoteBulletOffsetMinimum_value
+#endif
+#if !defined(MATCHING)
 // 0x00118200
 extern const float g_objectStreamingNearDistance = 300.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_objectStreamingNearDistance@@3MB=__real@43960000")
+static const float g_objectStreamingNearDistance_value = 300.0f;
+#define g_objectStreamingNearDistance g_objectStreamingNearDistance_value
+#endif
+#if !defined(MATCHING)
 // 0x00118200
 const float g_remoteBulletOffsetMaximum = 300.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_remoteBulletOffsetMaximum@@3MB=__real@43960000")
+static const float g_remoteBulletOffsetMaximum_value = 300.0f;
+#define g_remoteBulletOffsetMaximum g_remoteBulletOffsetMaximum_value
+#endif
 // 0x00118204
 const char g_remoteCarryAnimation[] = "crry_prtial";
 // 0x00118210

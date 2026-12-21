@@ -8,6 +8,17 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
+#if defined(MATCHING)
+// asm takes these by address
+#undef g_anglePeriod
+extern const float g_anglePeriod;
+#undef g_entityRadiansToDegrees
+extern const float g_entityRadiansToDegrees;
+#undef g_objectDegreesToRadians
+extern const float g_objectDegreesToRadians;
+#undef g_objectScaleLowerBound
+extern const float g_objectScaleLowerBound;
+#endif
 
 #if defined(MATCHING)
 // 0x0015541c

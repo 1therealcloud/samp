@@ -16,17 +16,41 @@ inline IDirect3DDevice9* GameGetCurrentD3DDevice()
 // 0x000c5510
 DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second);
 // 0x001181ac
+#if !defined(MATCHING)
 extern const float g_objectMutationStep;
+#else
+#define g_objectMutationStep 0.1f
+#endif
 // 0x001181c4
+#if !defined(MATCHING)
 extern const float g_objectRotationFactor;
+#else
+#define g_objectRotationFactor 10.0f
+#endif
 // 0x0011f578
+#if !defined(MATCHING)
 extern const float g_angleUpperBound;
+#else
+#define g_angleUpperBound 180.0f
+#endif
 // 0x0011f574
+#if !defined(MATCHING)
 extern const float g_angleLowerBound;
+#else
+#define g_angleLowerBound -180.0f
+#endif
 // 0x001181b4
+#if !defined(MATCHING)
 extern const float g_anglePeriod;
+#else
+#define g_anglePeriod 360.0f
+#endif
 // 0x001179b0
+#if !defined(MATCHING)
 extern const float g_objectScaleLowerBound;
+#else
+#define g_objectScaleLowerBound 0.0f
+#endif
 // Native ST0 retains extended precision until the caller chooses its store.
 // 0x000b44e0
 float __cdecl GameNormalizeAngle(float angle);
@@ -79,9 +103,17 @@ extern GameRwPointTransformBackend g_rwPointTransformBackend;
 // 0x001553fc
 extern GameRwAxisRotateBackend g_rwAxisRotateBackend;
 // 0x0011f58c
+#if !defined(MATCHING)
 extern const float g_headingInverseHalfTurn;
+#else
+#define g_headingInverseHalfTurn 0.0055555556900799274f
+#endif
 // 0x0011f590
+#if !defined(MATCHING)
 extern const float g_headingPi;
+#else
+#define g_headingPi 3.1415927410125732f
+#endif
 // 0x000b5210
 CVector* GameTransformRwVector(CVector* out, const CVector* vector, const CMatrix* matrix);
 // 0x000b5230
@@ -313,9 +345,17 @@ void* GameRwGetClumpWord8Minus64(void* clump, int index);
 
 // Shared original float storage, already defined by textdraw/dialog units.
 // 0x00117884
+#if !defined(MATCHING)
 extern const float g_textDrawHalf;
+#else
+#define g_textDrawHalf 0.5f
+#endif
 // 0x00118490
+#if !defined(MATCHING)
 extern const float g_dialogLineScale;
+#else
+#define g_dialogLineScale 1.5f
+#endif
 // Native Newton approximation, not CRT sqrt; preserves signed bit shift and x87.
 // 0x000b55a0
 float GameApproximateSqrt(float value);

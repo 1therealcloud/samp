@@ -190,12 +190,24 @@ STATIC_ASSERT(offsetof(ObjectMaterialState, rasterField34) == 0xf48);
 STATIC_ASSERT(offsetof(ObjectMaterialState, renderedText) == 0xf88);
 STATIC_ASSERT(sizeof(CObject) == 0x119c);
 // 0x00118200
+#if !defined(MATCHING)
 extern const float g_objectStreamingNearDistance;
+#else
+#define g_objectStreamingNearDistance 300.0f
+#endif
 // 0x00117878
+#if !defined(MATCHING)
 extern const float g_objectStreamingVehicleMargin;
+#else
+#define g_objectStreamingVehicleMargin 30.0f
+#endif
 // Shared native0.01 constant, also used by remote movement gates.
 // 0x001181b0
+#if !defined(MATCHING)
 extern const float g_objectTurnVelocityScale;
+#else
+#define g_objectTurnVelocityScale 0.01f
+#endif
 // 0x001e04a8
 extern BYTE g_objectRenderFlag;
 // 0x001e0450

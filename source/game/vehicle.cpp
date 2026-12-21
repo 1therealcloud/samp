@@ -64,7 +64,14 @@ extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
 extern DWORD g_vehicleDetachingTrailer;
 
 
+#if !defined(MATCHING)
 const float g_vehicleTrainSpeedMinimum = -100.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_vehicleTrainSpeedMinimum@@3MB=__real@c2c80000")
+static const float g_vehicleTrainSpeedMinimum_value = -100.0f;
+#define g_vehicleTrainSpeedMinimum g_vehicleTrainSpeedMinimum_value
+#endif
 
 // 0x000b6bd0
 void CVehicle::ChangeInterior(int interior)
