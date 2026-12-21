@@ -107,6 +107,8 @@ extern const float g_objectStreamingNearDistance;
 // 0x00117878
 extern const float g_objectStreamingVehicleMargin = 30.0f;
 extern const float g_objectTurnVelocityScale;
+// 0x00154698
+DWORD g_commandObjectLighting = 1;
 // 0x001e0450
 CMatrix g_objectAttachmentMatrix = {0};
 // 0x001e0490
