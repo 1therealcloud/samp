@@ -54,17 +54,17 @@ const char "0.3.DL-R1"[] = "0.3.7-R5";
 // 0x00117bf8
 const int g_netJoinRpc = 25;
 
-// 0x00156b30
-DWORD g_netPickupProcessCounter;
 // 0x00156b2c
-DWORD g_netVehicleProcessCounter;
+DWORD g_netVehicleProcessCounter = 0;
+// 0x00156b30
+DWORD g_netPickupProcessCounter = 0;
+// 0x00156b38
+DWORD g_netPlayersInfoTick = 0;
 #if defined(DL_BUILD)
 #else  // DL_BUILD
 // 0x000E596C (0.3.7-r5 samp.dll)
 const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
 #endif // DL_BUILD
-// 0x00156b38
-DWORD g_netPlayersInfoTick = 0;
 // 0x00117b98
 const int g_netPlayersInfoRpc = 155;
 // 0x00117b9c

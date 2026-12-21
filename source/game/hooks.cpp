@@ -103,6 +103,388 @@ WORD g_hookRestore5543DC = 0x4774;
 WORD g_hookDamagePlayerId = 0xffff;
 // 0x00151b0c
 WORD g_hookSirenVehicleId = 0xffff;
+// 0x0018e540
+DWORD g_hookCapture0018E540 = 0;
+// 0x0018e544
+DWORD g_hookCapture0018E544 = 0;
+// 0x0018e548
+DWORD g_hookCapture0018E548 = 0;
+// 0x0018e54c
+DWORD g_hookCapture0018E54C = 0;
+// 0x0018e550
+DWORD g_hookExitTask = 0;
+// 0x0018e560
+DWORD g_hookCollisionPed = 0;
+// 0x0018e564
+DWORD g_hookCapture0018E564 = 0;
+// 0x0018e568
+WORD g_hookEventVehicleId = 0;
+// 0x0018e56c
+GameEntityCollisionShape g_hookCollisionSecond;
+// 0x0018e580
+DWORD g_hookTrailerBackend = 0;
+// 0x0018e584
+DWORD g_hookAnimationClump = 0;
+// 0x0018e588
+DWORD g_hookCapture0018E588 = 0;
+// 0x0018e58c
+DWORD g_hookCapture0018E58C = 0;
+// 0x0018e590
+PedBulletData g_hookBulletHitData;
+// 0x0018e5bc
+DWORD g_hookQuitDeadline = 0;
+// 0x0018e5c4
+DWORD g_hookCapture0018E5C4 = 0;
+// 0x0018e5c8
+WORD g_hookSavedCameraModeWord = 0;
+// 0x0018e5cc
+DWORD g_hookMenuTextResult = 0;
+// 0x0018e5d4
+CVehiclePool* g_hookEventVehiclePool = 0;
+// 0x0018e5d8
+DWORD g_hookCapture0018E5D8 = 0;
+// 0x0018e7e4
+DWORD g_hookCapture0018E7E4 = 0;
+// 0x0018e7e8
+DWORD g_hookCapture0018E7E8 = 0;
+// 0x0018e7ec
+DWORD g_hookCapture0018E7EC = 0;
+// 0x0018e7f0
+WORD g_hookTrailerId = 0;
+// 0x0018e7f4
+CRemotePlayer* g_hookSurfingRemote = 0;
+// 0x0018e7f8
+DWORD g_hookPickupBackend = 0;
+// 0x0018e7fc
+CVehiclePool* g_hookTrailerPool = 0;
+// 0x0018e800
+CVector g_hookAimRayTarget;
+// 0x0018e80c
+DWORD g_hookCapture0018E80C = 0;
+// 0x0018e810
+DWORD g_hookVehicleProcess = 0;
+// 0x0018e814
+DWORD g_hookCapture0018E814 = 0;
+// 0x0018e818
+DWORD g_hookCapture0018E818 = 0;
+// 0x0018e81c
+CVehicle* g_hookEnterVehicle = 0;
+// 0x0018e824
+CRemotePlayer* g_hookFaultRemotePlayer = 0;
+// 0x0018e828
+CMatrix g_hookBulletInverseMatrix;
+// 0x0018e868
+CVehicle* g_hookExitVehicle = 0;
+// 0x0018e86c
+DWORD g_hookCapture0018E86C = 0;
+// 0x0018e874
+DWORD g_hookCapture0018E874 = 0;
+// 0x0018e878
+CMatrix g_hookAimOffsetMatrix;
+// 0x0018e8b8
+DWORD g_hookRecordReturn18E8B8 = 0;
+// 0x0018e8c0
+DWORD g_hookPedControlField540 = 0;
+// 0x0018e8c8
+DWORD g_hookCapture0018E8C8 = 0;
+// 0x0018e8cc
+DWORD g_hookVehicleLeanTarget = 0;
+// 0x0018e8d0
+DWORD g_hookControlVehicle = 0;
+// 0x0018e8d4
+DWORD g_hookCapture0018E8D4 = 0;
+// 0x0018e8e0
+DWORD g_hookSavedMatrix[16] = {0};
+// 0x0018e924
+DWORD g_hookCapture0018E924 = 0;
+// 0x0018e928
+DWORD g_hookCapture0018E928 = 0;
+// 0x0018e92c
+DWORD g_hookCapture0018E92C = 0;
+// 0x0018e934
+DWORD g_hookVehicleKeys = 0;
+// 0x0018e938
+BYTE g_hookVehicleStatus = 0;
+// 0x0018ea40
+CVector g_hookAimRayOrigin;
+// 0x0018ea54
+DWORD g_hookVehicleVtable = 0;
+// 0x0018ea58
+BYTE g_hookSavedCameraMode = 0;
+// 0x0018ea60
+CMatrix g_hookBulletOrthoMatrix;
+// 0x0018eaa0
+DWORD g_hookCapture0018EAA0 = 0;
+// 0x0018eaa4
+DWORD g_hookCapture0018EAA4 = 0;
+// 0x0018eaa8
+DWORD g_hookCapture0018EAA8 = 0;
+// 0x0018eaac
+DWORD g_hookCapture0018EAAC = 0;
+// 0x0018eab0
+DWORD g_hookCapture0018EAB0 = 0;
+// 0x0018eab4
+DWORD g_hookSavedSpeed[3] = {0};
+// 0x0018eac0
+GameEntityCollisionShape g_hookCollisionFirst;
+// 0x0018ead8
+CMatrix g_hookMountedMatrix;
+// 0x0018eb18
+CLocalPlayer* g_hookEventLocalPlayer = 0;
+// 0x0018eb1c
+DWORD g_hookCapture0018EB1C = 0;
+// 0x0018eb20
+DWORD g_hookVehicleLean = 0;
+// 0x0018eb24
+DWORD g_hookHornVehicle = 0;
+// 0x0018eb2c
+DWORD g_hookRandomReturn = 0;
+// 0x0018eb30
+CMatrix g_hookExitMatrix;
+// 0x0018eb70
+DWORD g_hookCapture0018EB70 = 0;
+// 0x0018eb74
+DWORD g_hookCapture0018EB74 = 0;
+// 0x0018eb78
+DWORD g_hookCapture0018EB78 = 0;
+// 0x0018eb7c
+CVector g_hookAdjustedShotPoint;
+// 0x0018eb88
+DWORD g_hookAnimationLocalClump = 0;
+// 0x0018eb8c
+DWORD g_hookCapture0018EB8C = 0;
+// 0x0018eb90
+DWORD g_hookAnimationPed = 0;
+// 0x0018f338
+DWORD g_hookCapture0018F338 = 0;
+// 0x0018f33c
+DWORD g_hookCapture0018F33C = 0;
+// 0x0018f340
+DWORD g_hookCapture0018F340 = 0;
+// 0x0018f344
+DWORD g_hookCapture0018F344 = 0;
+// 0x0018f348
+DWORD g_hookCapture0018F348 = 0;
+// 0x0018f34c
+DWORD g_hookCapture0018F34C = 0;
+// 0x0018f350
+DWORD g_hookCapture0018F350 = 0;
+// 0x0018f354
+DWORD g_hookCapture0018F354 = 0;
+// 0x0018f358
+DWORD g_hookCapture0018F358 = 0;
+// 0x0018f35c
+DWORD g_hookCapture0018F35C = 0;
+// 0x0018f360
+DWORD g_hookCapture0018F360 = 0;
+// 0x0018f364
+DWORD g_hookCapture0018F364 = 0;
+// 0x0018f368
+DWORD g_hookCapture0018F368 = 0;
+// 0x0018f378
+CPlayerPool* g_hookFaultPlayerPool = 0;
+// 0x0018f37c
+DWORD g_hookCapture0018F37C = 0;
+// 0x0018f380
+DWORD g_hookCapture0018F380 = 0;
+// 0x0018f388
+char g_gameFrameNodeError[256] = {0};
+// 0x0018f48c
+DWORD g_hookCapture0018F48C = 0;
+// 0x0018f490
+DWORD g_hookCapture0018F490 = 0;
+// 0x0018f4a8
+DWORD g_hookIgnoreNextExit = 0;
+// 0x0018f4ac
+BYTE g_hookSavedPlayer = 0;
+// 0x0018f4b0
+DWORD g_hookCameraPed = 0;
+// 0x0018f4b4
+BYTE g_hookPlayerIndex = 0;
+// 0x0018f4c0
+DWORD g_hookPedControlThis = 0;
+// 0x0018f4c4
+DWORD g_hookAnimationReturn = 0;
+// 0x0018f4c8
+DWORD g_hookRadarIndex = 0;
+// 0x0018f4cc
+DWORD g_hookCheatFunction = 0;
+// 0x0018f4d0
+DWORD g_hookGate18F4D0 = 0;
+// 0x0018f4ec
+DWORD g_hookAnimationType = 0;
+// 0x0018f4f0
+DWORD g_hookQueuedAnimationGroup = 0;
+// 0x0018f4f4
+DWORD g_hookQueuedAnimationId = 0;
+// 0x0018f4f8
+DWORD g_hookQueuedAnimationBlend = 0;
+// 0x0018f504
+DWORD g_hookHudScaleX = 0;
+// 0x0018f508
+DWORD g_hookHudScaleY = 0;
+// 0x0018f50c
+float g_hookHudWidth = 0;
+// 0x0018f510
+float g_hookHudHeight = 0;
+// 0x0018f51c
+DWORD g_hookWeaponResult = 0;
+// 0x0018f520
+DWORD g_hookRestoreSkills = 0;
+// 0x0018f524
+DWORD g_hookLocalPedControl = 0;
+// 0x0018f528
+DWORD g_hookRestoreKeys = 0;
+// 0x0018f52c
+DWORD g_hookHornArgument = 0;
+// 0x0018f530
+DWORD g_hookHornThis = 0;
+// 0x0018f534
+BYTE g_hookHornStatus = 0;
+// 0x0018f538
+DWORD g_hookDamageResponse = 0;
+// 0x0018f53c
+DWORD g_hookDamagePed = 0;
+// 0x0018f540
+DWORD g_hookRenderEsi = 0;
+// 0x0018f544
+DWORD g_hookRenderEbx = 0;
+// 0x0018f548
+DWORD g_hookAnimationGroup = 0;
+// 0x0018f54c
+DWORD g_hookAnimationId = 0;
+// 0x0018f550
+DWORD g_hookAnimationBlend = 0;
+// 0x0018f558
+DWORD g_hookCapture0018F558 = 0;
+// 0x0018f55c
+DWORD g_hookCapture0018F55C = 0;
+// 0x0018f560
+DWORD g_hookCachedBuffer = 0;
+// 0x0018f564
+void* g_devicePlateTexture = 0;
+// 0x0018f568
+DWORD g_hookFreedBuffer = 0;
+// 0x0018f56c
+DWORD g_gameHookFarClipReturn = 0;
+// 0x0018f570
+DWORD g_hookSavedEsi = 0;
+// 0x0018f574
+DWORD g_hookMaterialBackend = 0;
+// 0x0018f578
+CObject* g_hookObjectDrawWrapper = 0;
+// 0x0018f57c
+CPlayerPool* g_hookMaterialPlayerPool = 0;
+// 0x0018f580
+DWORD g_hookMaterialReturn = 0;
+// 0x0018f584
+WORD g_clientCrashLastRenderedObject = 0;
+// 0x0018f594
+DWORD g_hookCapture0018F594 = 0;
+// 0x0018f598
+DWORD g_hookCapture0018F598 = 0;
+// 0x0018f59c
+DWORD g_hookCapture0018F59C = 0;
+// 0x0018f5a0
+DWORD g_hookCapture0018F5A0 = 0;
+// 0x0018f5a4
+DWORD g_hookSurfingIndex = 0;
+// 0x0018f5a8
+CVector g_hookPassengerCameraPosition;
+// 0x0018f5b4
+DWORD g_hookMarker = 0;
+// 0x0018f5b8
+DWORD g_hookMarkerArgument = 0;
+// 0x0018f5bc
+DWORD g_hookSuppressAllMarkers = 0;
+// 0x0018f5c4
+DWORD g_hookRenderReturn = 0;
+// 0x0018f5c8
+DWORD g_hookRecordEcx18F5C8 = 0;
+// 0x0018f5cc
+DWORD g_hookRenderObject = 0;
+// 0x0018f5d4
+DWORD g_hookSavedFontA = 0;
+// 0x0018f5d8
+DWORD g_hookSavedFontB = 0;
+// 0x0018f5dc
+DWORD g_vehicleDetachingTrailer = 0;
+// 0x0018f5e0
+CVehicle* g_hookTrailerVehicle = 0;
+// 0x0018f5e4
+DWORD g_hookCapture0018F5E4 = 0;
+// 0x0018f5f8
+DWORD g_hookObjectBackend = 0;
+// 0x0018f5fc
+CObject* g_hookObjectRotationWrapper = 0;
+// 0x0018f600
+DWORD g_hookObjectSavedStack = 0;
+// 0x0018f604
+DWORD g_hookObjectResult = 0;
+// 0x0018f608
+DWORD g_hookCapture0018F608 = 0;
+// 0x0018f60c
+DWORD g_hookCapture0018F60C = 0;
+// 0x0018f610
+DWORD g_hookCapture0018F610 = 0;
+// 0x0018f614
+CObjectPool* g_hookObjectDrawPool = 0;
+// 0x0018f618
+DWORD g_hookObjectDrawBackend = 0;
+// 0x0018f624
+CPlayerPool* g_hookDamagePlayerPool = 0;
+// 0x0018f628
+DWORD g_hookVehicleDamageAttacker = 0;
+// 0x0018f62c
+DWORD g_hookVehicleDamageReceiver = 0;
+// 0x0018f630
+DWORD g_hookVehicleDamageWord = 0;
+// 0x0018f634
+DWORD g_hookVehicleDamageBlocked = 0;
+// 0x0018f638
+DWORD g_hookVehicleDamageReturn = 0;
+// 0x0018f63c
+DWORD g_hookPedQueryThis = 0;
+// 0x0018f640
+DWORD g_hookPedQueryPed = 0;
+// 0x0018f644
+void* g_hookBulletHitEntity = 0;
+// 0x0018f648
+DWORD g_hookShotLineResult = 0;
+// 0x0018f658
+DWORD g_hookCapture0018F658 = 0;
+// 0x0018f65c
+DWORD g_hookCapture0018F65C = 0;
+// 0x0018f660
+DWORD g_hookCapture0018F660 = 0;
+// 0x0018f66c
+DWORD g_hookShotArguments[8] = {0};
+// 0x0018f68c
+BYTE g_hookCollisionResult = 0;
+// 0x0018f690
+DWORD g_hookContactThis = 0;
+// 0x0018f694
+DWORD g_hookContactOther = 0;
+// 0x0018f698
+DWORD g_hookContactReturn = 0;
+// 0x0018f69c
+DWORD g_hookSirenVehicle = 0;
+// 0x0018f6a0
+BYTE g_hookSirenResult = 0;
+// 0x0018f6a4
+DWORD g_hookSirenOnce = 0;
+// 0x0018f6a8
+DWORD g_hookAudioSavedState = 0;
+// 0x0018f6ac
+DWORD g_hookAudioArgument0 = 0;
+// 0x0018f6b0
+DWORD g_hookAudioArgument1 = 0;
+// 0x002a9a44
+int g_gameVehicleModel = 0;
+// 0x002a9a48
+DWORD g_gameLinkedVehicle = 0;
+// 0x002a9a4c
+float g_gameVehicleDistanceSquared = 0;
 
 extern DWORD g_hookDisableFog;
 extern DWORD g_hookFogEnabled;
@@ -111,388 +493,6 @@ extern DWORD g_clientRenderState;
 extern DWORD g_clientRenderCaller;
 extern DWORD g_clientPreviousRenderState;
 extern DWORD g_gameLoopAddress;
-// 0x002a9a4c
-float g_gameVehicleDistanceSquared;
-// 0x002a9a48
-DWORD g_gameLinkedVehicle;
-// 0x002a9a44
-int g_gameVehicleModel;
-// 0x0018f6b0
-DWORD g_hookAudioArgument1;
-// 0x0018f6ac
-DWORD g_hookAudioArgument0;
-// 0x0018f6a8
-DWORD g_hookAudioSavedState;
-// 0x0018f6a4
-DWORD g_hookSirenOnce;
-// 0x0018f6a0
-BYTE g_hookSirenResult;
-// 0x0018f69c
-DWORD g_hookSirenVehicle;
-// 0x0018f698
-DWORD g_hookContactReturn;
-// 0x0018f694
-DWORD g_hookContactOther;
-// 0x0018f690
-DWORD g_hookContactThis;
-// 0x0018f68c
-BYTE g_hookCollisionResult;
-// 0x0018f66c
-DWORD g_hookShotArguments[8];
-// 0x0018f660
-DWORD g_hookCapture0018F660;
-// 0x0018f65c
-DWORD g_hookCapture0018F65C;
-// 0x0018f658
-DWORD g_hookCapture0018F658;
-// 0x0018f648
-DWORD g_hookShotLineResult;
-// 0x0018f644
-void* g_hookBulletHitEntity;
-// 0x0018f640
-DWORD g_hookPedQueryPed;
-// 0x0018f63c
-DWORD g_hookPedQueryThis;
-// 0x0018f638
-DWORD g_hookVehicleDamageReturn;
-// 0x0018f634
-DWORD g_hookVehicleDamageBlocked;
-// 0x0018f630
-DWORD g_hookVehicleDamageWord;
-// 0x0018f62c
-DWORD g_hookVehicleDamageReceiver;
-// 0x0018f628
-DWORD g_hookVehicleDamageAttacker;
-// 0x0018f624
-CPlayerPool* g_hookDamagePlayerPool;
-// 0x0018f618
-DWORD g_hookObjectDrawBackend;
-// 0x0018f614
-CObjectPool* g_hookObjectDrawPool;
-// 0x0018f610
-DWORD g_hookCapture0018F610;
-// 0x0018f60c
-DWORD g_hookCapture0018F60C;
-// 0x0018f608
-DWORD g_hookCapture0018F608;
-// 0x0018f604
-DWORD g_hookObjectResult;
-// 0x0018f600
-DWORD g_hookObjectSavedStack;
-// 0x0018f5fc
-CObject* g_hookObjectRotationWrapper;
-// 0x0018f5f8
-DWORD g_hookObjectBackend;
-// 0x0018f5e4
-DWORD g_hookCapture0018F5E4;
-// 0x0018f5e0
-CVehicle* g_hookTrailerVehicle;
-// 0x0018f5dc
-DWORD g_vehicleDetachingTrailer;
-// 0x0018f5d8
-DWORD g_hookSavedFontB;
-// 0x0018f5d4
-DWORD g_hookSavedFontA;
-// 0x0018f5cc
-DWORD g_hookRenderObject;
-// 0x0018f5c8
-DWORD g_hookRecordEcx18F5C8;
-// 0x0018f5c4
-DWORD g_hookRenderReturn;
-// 0x0018f5bc
-DWORD g_hookSuppressAllMarkers;
-// 0x0018f5b8
-DWORD g_hookMarkerArgument;
-// 0x0018f5b4
-DWORD g_hookMarker;
-// 0x0018f5a8
-CVector g_hookPassengerCameraPosition;
-// 0x0018f5a4
-DWORD g_hookSurfingIndex;
-// 0x0018f5a0
-DWORD g_hookCapture0018F5A0;
-// 0x0018f59c
-DWORD g_hookCapture0018F59C;
-// 0x0018f598
-DWORD g_hookCapture0018F598;
-// 0x0018f594
-DWORD g_hookCapture0018F594;
-// 0x0018f584
-WORD g_clientCrashLastRenderedObject;
-// 0x0018f580
-DWORD g_hookMaterialReturn;
-// 0x0018f57c
-CPlayerPool* g_hookMaterialPlayerPool;
-// 0x0018f578
-CObject* g_hookObjectDrawWrapper;
-// 0x0018f574
-DWORD g_hookMaterialBackend;
-// 0x0018f570
-DWORD g_hookSavedEsi;
-// 0x0018f56c
-DWORD g_gameHookFarClipReturn;
-// 0x0018f568
-DWORD g_hookFreedBuffer;
-// 0x0018f564
-void* g_devicePlateTexture;
-// 0x0018f560
-DWORD g_hookCachedBuffer;
-// 0x0018f55c
-DWORD g_hookCapture0018F55C;
-// 0x0018f558
-DWORD g_hookCapture0018F558;
-// 0x0018f550
-DWORD g_hookAnimationBlend;
-// 0x0018f54c
-DWORD g_hookAnimationId;
-// 0x0018f548
-DWORD g_hookAnimationGroup;
-// 0x0018f544
-DWORD g_hookRenderEbx;
-// 0x0018f540
-DWORD g_hookRenderEsi;
-// 0x0018f53c
-DWORD g_hookDamagePed;
-// 0x0018f538
-DWORD g_hookDamageResponse;
-// 0x0018f534
-BYTE g_hookHornStatus;
-// 0x0018f530
-DWORD g_hookHornThis;
-// 0x0018f52c
-DWORD g_hookHornArgument;
-// 0x0018f528
-DWORD g_hookRestoreKeys;
-// 0x0018f524
-DWORD g_hookLocalPedControl;
-// 0x0018f520
-DWORD g_hookRestoreSkills;
-// 0x0018f51c
-DWORD g_hookWeaponResult;
-// 0x0018f510
-float g_hookHudHeight;
-// 0x0018f50c
-float g_hookHudWidth;
-// 0x0018f508
-DWORD g_hookHudScaleY;
-// 0x0018f504
-DWORD g_hookHudScaleX;
-// 0x0018f4f8
-DWORD g_hookQueuedAnimationBlend;
-// 0x0018f4f4
-DWORD g_hookQueuedAnimationId;
-// 0x0018f4f0
-DWORD g_hookQueuedAnimationGroup;
-// 0x0018f4ec
-DWORD g_hookAnimationType;
-// 0x0018f4d0
-DWORD g_hookGate18F4D0;
-// 0x0018f4cc
-DWORD g_hookCheatFunction;
-// 0x0018f4c8
-DWORD g_hookRadarIndex;
-// 0x0018f4c4
-DWORD g_hookAnimationReturn;
-// 0x0018f4c0
-DWORD g_hookPedControlThis;
-// 0x0018f4b4
-BYTE g_hookPlayerIndex;
-// 0x0018f4b0
-DWORD g_hookCameraPed;
-// 0x0018f4ac
-BYTE g_hookSavedPlayer;
-// 0x0018f4a8
-DWORD g_hookIgnoreNextExit;
-// 0x0018f490
-DWORD g_hookCapture0018F490;
-// 0x0018f48c
-DWORD g_hookCapture0018F48C;
-// 0x0018f388
-char g_gameFrameNodeError[256];
-// 0x0018f380
-DWORD g_hookCapture0018F380;
-// 0x0018f37c
-DWORD g_hookCapture0018F37C;
-// 0x0018f378
-CPlayerPool* g_hookFaultPlayerPool;
-// 0x0018f368
-DWORD g_hookCapture0018F368;
-// 0x0018f364
-DWORD g_hookCapture0018F364;
-// 0x0018f360
-DWORD g_hookCapture0018F360;
-// 0x0018f35c
-DWORD g_hookCapture0018F35C;
-// 0x0018f358
-DWORD g_hookCapture0018F358;
-// 0x0018f354
-DWORD g_hookCapture0018F354;
-// 0x0018f350
-DWORD g_hookCapture0018F350;
-// 0x0018f34c
-DWORD g_hookCapture0018F34C;
-// 0x0018f348
-DWORD g_hookCapture0018F348;
-// 0x0018f344
-DWORD g_hookCapture0018F344;
-// 0x0018f340
-DWORD g_hookCapture0018F340;
-// 0x0018f33c
-DWORD g_hookCapture0018F33C;
-// 0x0018f338
-DWORD g_hookCapture0018F338;
-// 0x0018eb90
-DWORD g_hookAnimationPed;
-// 0x0018eb8c
-DWORD g_hookCapture0018EB8C;
-// 0x0018eb88
-DWORD g_hookAnimationLocalClump;
-// 0x0018eb7c
-CVector g_hookAdjustedShotPoint;
-// 0x0018eb78
-DWORD g_hookCapture0018EB78;
-// 0x0018eb74
-DWORD g_hookCapture0018EB74;
-// 0x0018eb70
-DWORD g_hookCapture0018EB70;
-// 0x0018eb30
-CMatrix g_hookExitMatrix;
-// 0x0018eb2c
-DWORD g_hookRandomReturn;
-// 0x0018eb24
-DWORD g_hookHornVehicle;
-// 0x0018eb20
-DWORD g_hookVehicleLean;
-// 0x0018eb1c
-DWORD g_hookCapture0018EB1C;
-// 0x0018eb18
-CLocalPlayer* g_hookEventLocalPlayer;
-// 0x0018ead8
-CMatrix g_hookMountedMatrix;
-// 0x0018eac0
-GameEntityCollisionShape g_hookCollisionFirst;
-// 0x0018eab4
-DWORD g_hookSavedSpeed[3];
-// 0x0018eab0
-DWORD g_hookCapture0018EAB0;
-// 0x0018eaac
-DWORD g_hookCapture0018EAAC;
-// 0x0018eaa8
-DWORD g_hookCapture0018EAA8;
-// 0x0018eaa4
-DWORD g_hookCapture0018EAA4;
-// 0x0018eaa0
-DWORD g_hookCapture0018EAA0;
-// 0x0018ea60
-CMatrix g_hookBulletOrthoMatrix;
-// 0x0018ea58
-BYTE g_hookSavedCameraMode;
-// 0x0018ea54
-DWORD g_hookVehicleVtable;
-// 0x0018ea40
-CVector g_hookAimRayOrigin;
-// 0x0018e938
-BYTE g_hookVehicleStatus;
-// 0x0018e934
-DWORD g_hookVehicleKeys;
-// 0x0018e92c
-DWORD g_hookCapture0018E92C;
-// 0x0018e928
-DWORD g_hookCapture0018E928;
-// 0x0018e924
-DWORD g_hookCapture0018E924;
-// 0x0018e8e0
-DWORD g_hookSavedMatrix[16];
-// 0x0018e8d4
-DWORD g_hookCapture0018E8D4;
-// 0x0018e8d0
-DWORD g_hookControlVehicle;
-// 0x0018e8cc
-DWORD g_hookVehicleLeanTarget;
-// 0x0018e8c8
-DWORD g_hookCapture0018E8C8;
-// 0x0018e8c0
-DWORD g_hookPedControlField540;
-// 0x0018e8b8
-DWORD g_hookRecordReturn18E8B8;
-// 0x0018e878
-CMatrix g_hookAimOffsetMatrix;
-// 0x0018e874
-DWORD g_hookCapture0018E874;
-// 0x0018e86c
-DWORD g_hookCapture0018E86C;
-// 0x0018e868
-CVehicle* g_hookExitVehicle;
-// 0x0018e828
-CMatrix g_hookBulletInverseMatrix;
-// 0x0018e824
-CRemotePlayer* g_hookFaultRemotePlayer;
-// 0x0018e81c
-CVehicle* g_hookEnterVehicle;
-// 0x0018e818
-DWORD g_hookCapture0018E818;
-// 0x0018e814
-DWORD g_hookCapture0018E814;
-// 0x0018e810
-DWORD g_hookVehicleProcess;
-// 0x0018e80c
-DWORD g_hookCapture0018E80C;
-// 0x0018e800
-CVector g_hookAimRayTarget;
-// 0x0018e7fc
-CVehiclePool* g_hookTrailerPool;
-// 0x0018e7f8
-DWORD g_hookPickupBackend;
-// 0x0018e7f4
-CRemotePlayer* g_hookSurfingRemote;
-// 0x0018e7f0
-WORD g_hookTrailerId;
-// 0x0018e7ec
-DWORD g_hookCapture0018E7EC;
-// 0x0018e7e8
-DWORD g_hookCapture0018E7E8;
-// 0x0018e7e4
-DWORD g_hookCapture0018E7E4;
-// 0x0018e5d8
-DWORD g_hookCapture0018E5D8;
-// 0x0018e5d4
-CVehiclePool* g_hookEventVehiclePool;
-// 0x0018e5cc
-DWORD g_hookMenuTextResult;
-// 0x0018e5c8
-WORD g_hookSavedCameraModeWord;
-// 0x0018e5c4
-DWORD g_hookCapture0018E5C4;
-// 0x0018e5bc
-DWORD g_hookQuitDeadline;
-// 0x0018e590
-PedBulletData g_hookBulletHitData;
-// 0x0018e58c
-DWORD g_hookCapture0018E58C;
-// 0x0018e588
-DWORD g_hookCapture0018E588;
-// 0x0018e584
-DWORD g_hookAnimationClump;
-// 0x0018e580
-DWORD g_hookTrailerBackend;
-// 0x0018e56c
-GameEntityCollisionShape g_hookCollisionSecond;
-// 0x0018e568
-WORD g_hookEventVehicleId;
-// 0x0018e564
-DWORD g_hookCapture0018E564;
-// 0x0018e560
-DWORD g_hookCollisionPed;
-// 0x0018e550
-DWORD g_hookExitTask;
-// 0x0018e54c
-DWORD g_hookCapture0018E54C;
-// 0x0018e548
-DWORD g_hookCapture0018E548;
-// 0x0018e544
-DWORD g_hookCapture0018E544;
-// 0x0018e540
-DWORD g_hookCapture0018E540;
 extern const float g_hookTrainExitOffset;
 // 0x0011c728
 const float g_hookHudAspectThreshold = 1.6f;

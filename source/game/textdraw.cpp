@@ -12,10 +12,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x002a9720
-DWORD g_textDrawTextureUsed[200];
 // 0x002a9400
-void* g_textDrawTextures[200];
+void* g_textDrawTextures[200] = {0};
+// 0x002a9720
+DWORD g_textDrawTextureUsed[200] = {0};
 // 0x00117884
 const float g_textDrawHalf = 0.5f;
 

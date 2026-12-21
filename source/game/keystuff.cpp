@@ -7,14 +7,14 @@ KeyPad* g_keysInternal = (KeyPad*)0xb73458;
 BYTE* g_keysDriveLeft = (BYTE*)0xb6f1a4;
 // 0x00152ac8
 BYTE* g_keysDriveRight = (BYTE*)0xb6f1a5;
-// 0x001a0441
-BYTE g_keysSavedDriveRight;
-// 0x001a0440
-BYTE g_keysSavedDriveLeft;
-// 0x00190798
-KeyPad g_keysPlayers[210];
 // 0x00190660
 KeyPad g_keysLocal;
+// 0x00190798
+KeyPad g_keysPlayers[210] = {0};
+// 0x001a0440
+BYTE g_keysSavedDriveLeft = 0;
+// 0x001a0441
+BYTE g_keysSavedDriveRight = 0;
 // 0x000a6fe0
 void KeyStuff::Initialize()
 {

@@ -28,10 +28,10 @@ const Scripting::OpcodeInfo g_commandGetVehicleAngle = {0x174, "iv"};
 const Scripting::OpcodeInfo g_commandGetInterior = {0x77e, "v"};
 // 0x0011bdf8
 const Scripting::OpcodeInfo g_commandGetActorAngle = {0x172, "iv"};
-// 0x00156ac8
-BYTE g_commandCameraTargetLabels;
 // 0x00154698
 DWORD g_commandObjectLighting = 1;
+// 0x00156ac8
+BYTE g_commandCameraTargetLabels = 0;
 
 // 0x00067f50
 void Commands::Default(char* params)

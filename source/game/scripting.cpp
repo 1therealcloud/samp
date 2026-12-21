@@ -5,19 +5,19 @@
 
 #include <stdarg.h>
 #include <string.h>
-// 0x002a93f8
-BOOL g_scriptLocalDebug;
-// 0x002a93f4
-DWORD g_scriptLastOpcode;
-// 0x002a93f0
-CRunningScript* g_scriptThread;
-// 0x002a92f0
-BYTE g_scriptBuffer[256];
-// 0x002a92a8
-DWORD* g_scriptVariables[18];
-
 // 0x00155390
 FARPROC g_scriptProcessOneCommand = (FARPROC)0x469eb0;
+// 0x002a92a8
+DWORD* g_scriptVariables[18] = {0};
+// 0x002a92f0
+BYTE g_scriptBuffer[256] = {0};
+// 0x002a93f0
+CRunningScript* g_scriptThread = 0;
+// 0x002a93f4
+DWORD g_scriptLastOpcode = 0;
+// 0x002a93f8
+BOOL g_scriptLocalDebug = 0;
+
 
 // 0x000b1ed0
 __declspec(naked) DWORD Scripting::ExecBuffer()

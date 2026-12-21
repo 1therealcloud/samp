@@ -16,24 +16,24 @@ extern double g_clientTimerPreviousSeconds;
 extern DWORD g_clientIntegrityFrameCounter;
 extern DWORD g_clientIntegrityFrameFirst;
 extern DWORD g_clientIntegrityFramePrevious;
-// 0x0018dc40
-unsigned long g_clientD3D9ImageSize; // CheckDuplicateD3D9Dlls (legacy)
-// 0x0018dc3c
-unsigned long g_clientD3D9BaseEncoded; // CheckDuplicateD3D9Dlls (legacy)
-// 0x0018dc38
-DWORD g_clientStartupMarker;
-// 0x0018dc34
-BYTE g_integritySuppressCount;
-// 0x0018dc30
-DWORD g_integrityPending;
-// 0x0018dc2c
-DWORD g_integrityComparisons;
-// 0x0018dc28
-DWORD g_integrityPedChecksum;
-// 0x0018dc24
-DWORD g_integrityVehicleChecksum;
 // 0x0015548c
 DWORD g_clientIntegrityFrameMarker = 69;
+// 0x0018dc24
+DWORD g_integrityVehicleChecksum = 0;
+// 0x0018dc28
+DWORD g_integrityPedChecksum = 0;
+// 0x0018dc2c
+DWORD g_integrityComparisons = 0;
+// 0x0018dc30
+DWORD g_integrityPending = 0;
+// 0x0018dc34
+BYTE g_integritySuppressCount = 0;
+// 0x0018dc38
+DWORD g_clientStartupMarker = 0;
+// 0x0018dc3c
+unsigned long g_clientD3D9BaseEncoded = 0; // CheckDuplicateD3D9Dlls (legacy)
+// 0x0018dc40
+unsigned long g_clientD3D9ImageSize = 0; // CheckDuplicateD3D9Dlls (legacy)
 
 // 0x0011a920
 const double g_clientTimerUnsignedBias = 4294967296.0;

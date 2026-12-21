@@ -15,14 +15,14 @@
 
 #include <stdio.h>
 #include <string.h>
-// 0x00163a70
-int g_gameExceptionCount;
-// 0x0015fa70
-char g_clientCrashText[16384];
-// 0x0015fa68
-CONTEXT* g_clientExceptionContext;
 // 0x00151960
 BYTE* g_clientCrashPedContext = (BYTE*)0xb7cd74; // GTA SA virtual address.
+// 0x0015fa68
+CONTEXT* g_clientExceptionContext = 0;
+// 0x0015fa70
+char g_clientCrashText[16384] = {0};
+// 0x00163a70
+int g_gameExceptionCount = 0;
 extern WORD g_clientCrashLastRenderedObject;
 
 // 0x0005fc20

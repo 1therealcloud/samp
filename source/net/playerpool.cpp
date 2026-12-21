@@ -10,13 +10,13 @@
 #include "net/remoteplayer.h"
 
 #include <string.h>
-// 0x00156b84
-DWORD g_playerPoolProcessCount;
-
 // 0x00156ac0
 DWORD g_cachedActivePlayerCount = 0;
 // 0x00156ac4
 DWORD g_activePlayerCountCountdown = 0;
+// 0x00156b84
+DWORD g_playerPoolProcessCount = 0;
+
 
 // 0x00013630
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)

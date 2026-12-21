@@ -36,7 +36,7 @@ extern CLabel* g_deviceLabel;
 extern CScoreboard* g_deviceScoreboard;
 extern CPlayerTags* g_devicePlayerTags;
 // 0x0016be80
-DWORD g_deviceResetMarker;
+DWORD g_deviceResetMarker = 0;
 STATIC_ASSERT(sizeof(CDXUTDialog) == 0x1ea);
 extern BYTE g_renderMenuWasVisible;
 extern IUnknown* g_gameLastReleasedResource;

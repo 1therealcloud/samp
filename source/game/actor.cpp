@@ -22,7 +22,7 @@ const Scripting::OpcodeInfo g_actorAnimationCommand = {0x812, "issfiiiii"};
 // 0x0011e2f8
 const Scripting::OpcodeInfo g_actorTaskFlagsCommand = {0x60b, "ii"};
 // 0x00181e5c
-void* g_actorTaskBackend;
+void* g_actorTaskBackend = 0;
 
 // 0x0009bd30
 CActor::CActor(int model, float x, float y, float z, float heading)

@@ -18,14 +18,14 @@
 
 #include <static_assert.h>
 
-// 0x00167e78
-char g_netStatsDisplay[16384];
-// 0x00163e78
-char g_netStatsScratch[16384];
-// 0x00163a78
-char g_netStatsLine[1024];
 // 0x00156ab0
-DWORD g_netStatsShotCompMode;
+DWORD g_netStatsShotCompMode = 0;
+// 0x00163a78
+char g_netStatsLine[1024] = {0};
+// 0x00163e78
+char g_netStatsScratch[16384] = {0};
+// 0x00167e78
+char g_netStatsDisplay[16384] = {0};
 // 0x0011b858
 const char g_netStatsModelsFormat[140] =
     "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n";

@@ -42,32 +42,34 @@ extern CObjectSelection* g_renderObjectSelection;
 extern CDownloadWindow* g_renderDownloadWindow;
 extern CRenderPanel* g_renderPanel;
 extern CDialog* g_renderDialog;
-// 0x001e0494
-BYTE* g_deviceMaterialOverrides;
-// 0x001e0490
-BOOL g_deviceMaterialOverrideEnabled;
-// 0x0017ec80
-D3DMATRIX g_deviceWorldMatrix;
-// 0x0017ec40
-D3DMATRIX g_deviceProjectionMatrix;
-// 0x0017ec00
-D3DMATRIX g_deviceViewMatrix;
-// 0x0017ebf4
-CVector g_nametagDrawPosition;
-// 0x0017ebf0
-DWORD g_deviceMaterialIndex;
-// 0x0017ebe0
-BYTE g_renderMenuWasVisible;
-// 0x0017ebcc
-CVector g_nametagBone;
-// 0x0017eb88
-CMatrix g_nametagLocalMatrix;
-// 0x0017eb08
-char g_nametagName[128];
+// 0x00140bdc
+GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // GTA SA virtual address.
+// 0x0016be7c
+DWORD g_renderScreenshotRequested = 0;
 // 0x0017e988
 CMatrix g_nametagVehicleMatrix;
-// 0x0016be7c
-DWORD g_renderScreenshotRequested;
+// 0x0017eb08
+char g_nametagName[128] = {0};
+// 0x0017eb88
+CMatrix g_nametagLocalMatrix;
+// 0x0017ebcc
+CVector g_nametagBone;
+// 0x0017ebe0
+BYTE g_renderMenuWasVisible = 0;
+// 0x0017ebf0
+DWORD g_deviceMaterialIndex = 0;
+// 0x0017ebf4
+CVector g_nametagDrawPosition;
+// 0x0017ec00
+D3DMATRIX g_deviceViewMatrix;
+// 0x0017ec40
+D3DMATRIX g_deviceProjectionMatrix;
+// 0x0017ec80
+D3DMATRIX g_deviceWorldMatrix;
+// 0x001e0490
+BOOL g_deviceMaterialOverrideEnabled = 0;
+// 0x001e0494
+BYTE* g_deviceMaterialOverrides = 0;
 // 0x0011c7a4
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 // 0x0011c7b8
@@ -76,8 +78,6 @@ extern void* g_devicePlateTexture;
 extern CAudioStream* g_renderAudioStream;
 extern CDXUTDialog* g_renderFirstDialog;
 extern CDXUTDialog* g_renderSecondDialog;
-// 0x00140bdc
-GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // GTA SA virtual address.
 // 0x0011bbd4
 const int g_renderMapClickRpc = 119;
 

@@ -25,6 +25,18 @@
 
 // 0x002abe70
 IDirect3DDevice9* g_clientSavedGameDevice = 0;
+// 0x002abe78
+ClientSettings g_clientSettings;
+// 0x002ac390
+char g_customProxy[261] = {0};
+// 0x002ac498
+char g_clientConfigFilename[520] = {0};
+// 0x002ac6a0
+char g_clientChatFilename[264] = {0};
+// 0x002ac7a8
+char g_clientDataDirectory[261] = {0};
+// 0x002ac8b0
+char g_clientCacheDirectory[261] = {0};
 // 0x002ac9b8
 int g_gameVersion = 0;
 // 0x002ac9c0
@@ -149,18 +161,6 @@ CDXUTDialog* g_guiPanelDialog = 0;
 CDXUTDialog* g_guiDownloadDialog = 0;
 // 0x002acacc
 IDirect3DSurface9* g_deviceCursorSurface = 0;
-// 0x002ac8b0
-char g_clientCacheDirectory[261];
-// 0x002ac7a8
-char g_clientDataDirectory[261];
-// 0x002ac6a0
-char g_clientChatFilename[264];
-// 0x002ac498
-char g_clientConfigFilename[520];
-// 0x002ac390
-char g_customProxy[261];
-// 0x002abe78
-ClientSettings g_clientSettings;
 
 // Client runtime globals, initialization and frame coordination.
 

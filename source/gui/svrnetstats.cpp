@@ -3,7 +3,7 @@
 
 #include <string.h>
 // 0x0016c7f8
-DWORD g_srvNetStatsHistory[74];
+DWORD g_srvNetStatsHistory[74] = {0};
 // 0x00070cc0
 CSrvNetStats::CSrvNetStats(IDirect3DDevice9* device)
 {

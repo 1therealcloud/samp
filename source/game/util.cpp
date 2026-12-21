@@ -81,14 +81,14 @@ GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBac
 GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
 // 0x00155400
 void** g_rwSceneCameraSlot = (void**)0xc1703c;
-// 0x002aae18
-BYTE g_entityCollisionScratch[0x1044];
-// 0x002aae14
-float g_rwQueryAngle;
-// 0x002a9a40
-int g_rwImageHeight;
 // 0x0018f6c0
-DWORD g_playerColors[1000];
+DWORD g_playerColors[1000] = {0};
+// 0x002a9a40
+int g_rwImageHeight = 0;
+// 0x002aae14
+float g_rwQueryAngle = 0;
+// 0x002aae18
+BYTE g_entityCollisionScratch[0x1044] = {0};
 // 0x0015535c
 const CVector g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 

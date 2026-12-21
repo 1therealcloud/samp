@@ -19,24 +19,24 @@ float* g_aimInternalAspect = (float*)0xc3efa4;
 float* g_aimInternalZoom = (float*)0xb6f250;
 // 0x0015195c
 BYTE* g_aimInternalCameraMode = (BYTE*)0xb6f1a8;
-// 0x00184d90
-float g_aimPlayerSkills[210][11];
-// 0x00184a48
-float g_aimPlayerAspect[210];
-// 0x00184a1c
-float g_aimLocalSkills[11];
-// 0x00184a18
-float g_aimLocalAspect;
-// 0x001822b8
-CameraAim g_aimPlayers[210];
+// 0x00181e60
+float g_aimLocalZoom = 0;
+// 0x00181e68
+BYTE g_aimPlayerCameraMode[210] = {0};
+// 0x00181f40
+float g_aimPlayerZoom[210] = {0};
 // 0x00182288
 CameraAim g_aimLocal;
-// 0x00181f40
-float g_aimPlayerZoom[210];
-// 0x00181e68
-BYTE g_aimPlayerCameraMode[210];
-// 0x00181e60
-float g_aimLocalZoom;
+// 0x001822b8
+CameraAim g_aimPlayers[210] = {0};
+// 0x00184a18
+float g_aimLocalAspect = 0;
+// 0x00184a1c
+float g_aimLocalSkills[11] = {0};
+// 0x00184a48
+float g_aimPlayerAspect[210] = {0};
+// 0x00184d90
+float g_aimPlayerSkills[210][11] = {0};
 // 0x0009c240
 void __stdcall AimStuff::UpdateCamera()
 {

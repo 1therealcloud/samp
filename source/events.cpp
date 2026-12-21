@@ -17,14 +17,14 @@
 
 // 0x00117690
 const int g_scmEventRpcId = 96;
-// 0x0015699c
-void* g_driverScriptThread;
-// 0x00156998
-BOOL g_driverCompareFlag;
-// 0x00156988
-DWORD g_scmEventParameters[4];
 // 0x00156980
-CPed* g_driverPed;
+CPed* g_driverPed = 0;
+// 0x00156988
+DWORD g_scmEventParameters[4] = {0};
+// 0x00156998
+BOOL g_driverCompareFlag = 0;
+// 0x0015699c
+void* g_driverScriptThread = 0;
 
 
 // 0x00001aa0

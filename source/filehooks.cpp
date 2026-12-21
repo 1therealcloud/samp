@@ -9,30 +9,30 @@
 
 #include <ctype.h>
 #include <string.h>
-// 0x0016c378
-BOOL g_archiveHooksInstalled;
-// 0x0016c368
-BYTE* g_archiveRealShowCursor;
-// 0x0016c364
-BYTE* g_archiveRealGetFileType;
-// 0x0016c360
-BYTE* g_archiveRealCloseHandle;
-// 0x0016c35c
-BYTE* g_archiveRealReadFile;
-// 0x0016c358
-BYTE* g_archiveRealCreateFileAValidation;
-// 0x0016c354
-BYTE* g_archiveRealCreateFileA;
-// 0x0016c350
-BYTE* g_archiveRealSetFilePointer;
-// 0x0016c34c
-BYTE* g_archiveRealGetFileSize;
-// 0x0016bf60
-ArchiveFileRecord g_archiveOpenRecords[50];
-// 0x0016be98
-BOOL g_archiveRecordUsed[50];
 // 0x00140338
 DWORD g_archiveNextHandle = 0xff000001;
+// 0x0016be98
+BOOL g_archiveRecordUsed[50] = {0};
+// 0x0016bf60
+ArchiveFileRecord g_archiveOpenRecords[50] = {0};
+// 0x0016c34c
+BYTE* g_archiveRealGetFileSize = 0;
+// 0x0016c350
+BYTE* g_archiveRealSetFilePointer = 0;
+// 0x0016c354
+BYTE* g_archiveRealCreateFileA = 0;
+// 0x0016c358
+BYTE* g_archiveRealCreateFileAValidation = 0;
+// 0x0016c35c
+BYTE* g_archiveRealReadFile = 0;
+// 0x0016c360
+BYTE* g_archiveRealCloseHandle = 0;
+// 0x0016c364
+BYTE* g_archiveRealGetFileType = 0;
+// 0x0016c368
+BYTE* g_archiveRealShowCursor = 0;
+// 0x0016c378
+BOOL g_archiveHooksInstalled = 0;
 
 #if defined(MATCHING)
 // 0x00061df0

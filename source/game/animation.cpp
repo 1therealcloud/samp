@@ -9,7 +9,7 @@ char g_animationNames[1812][36] = {
 #include "game/animation_names.inc"
 };
 // 0x001871a8
-DWORD g_animationKeys[1812];
+DWORD g_animationKeys[1812] = {0};
 // 0x0009c870
 WORD GameFindAnimation(const char* library, const char* name)
 {

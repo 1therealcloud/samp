@@ -20,18 +20,18 @@ extern const float g_entityEulerSign;
 // 0x0011e644
 const float g_entityUnavailableDistance = 100000.0f;
 GameEntityCollisionShape g_entityCollisionShapeA;
-// 0x002abe60
-BYTE g_entityCollisionResult;
-// 0x002abe5c
-void* g_entityCollisionSavedContext;
-// 0x0018de7c
-void* g_entityCollisionEntity;
-// 0x0018de4c
-GameEntityCollisionShape g_entityCollisionShapeB;
 // 0x00155404
 GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBackend)0x419f00; // GTA SA virtual address.
 // 0x00155408
 void** g_entityCollisionContextSlot = (void**)0x9655cc; // GTA SA virtual address.
+// 0x0018de4c
+GameEntityCollisionShape g_entityCollisionShapeB;
+// 0x0018de7c
+void* g_entityCollisionEntity = 0;
+// 0x002abe5c
+void* g_entityCollisionSavedContext = 0;
+// 0x002abe60
+BYTE g_entityCollisionResult = 0;
 
 // 0x0009e950
 void CEntity::GetMatrix(CMatrix* matrix)
