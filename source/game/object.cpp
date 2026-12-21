@@ -387,11 +387,11 @@ BOOL CObject::IsMoving()
 }
 
 #if defined(MATCHING)
-static const char str_e71a3f46a4[] = "blanktex";
 // 0x000a8120
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void CObject::SetMaterial(int model, int index, const char* dictionary, const char* texture, DWORD color)
 {
+    static const char str_e71a3f46a4[] = "blanktex";
     // clang-format off
     __asm {
         push ebx
