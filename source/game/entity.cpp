@@ -52,6 +52,8 @@ extern const float g_entityUnavailableDistanceAsm;
 #define g_entityRadiansToDegreesAsm g_entityRadiansToDegrees
 #define g_entityUnavailableDistanceAsm g_entityUnavailableDistance
 #endif
+// 0x0011e604
+const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0018de4c
 GameEntityCollisionShape g_entityCollisionShapeB = {0};
 // 0x0018de60
