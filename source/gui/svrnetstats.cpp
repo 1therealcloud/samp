@@ -4,6 +4,10 @@
 #include <string.h>
 // 0x0016c7f8
 DWORD g_srvNetStatsHistory[74] = {0};
+#if defined(MATCHING)
+// 0x0016c920
+BYTE g_unused16C920[0x8400] = {0};
+#endif
 // 0x00070cc0
 CSrvNetStats::CSrvNetStats(IDirect3DDevice9* device)
 {
