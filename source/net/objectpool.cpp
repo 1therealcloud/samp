@@ -16,20 +16,10 @@ GameEntityCollisionShape g_objectPoolRayOrigin = {0};
 CObject* g_objectPoolRayDebugObject = 0;
 // 0x00156b74
 DWORD g_objectPoolLastTick = 0;
-#if defined(MATCHING)
-// 0x00156b78
-BYTE g_unused156B78[12] = {0};
-#endif
-#if !defined(MATCHING)
 // 0x00118130
 const float g_objectPoolSecondsPerTick = 0.001f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectPoolSecondsPerTick@@3MB=__real@3a83126f")
-#endif
 
 
-#if !defined(MATCHING)
 // 0x00012670
 int CObjectPool::GetLargestId()
 {
@@ -43,7 +33,6 @@ DWORD CObjectPool::IsActive(WORD id)
         return 0;
     return *(DWORD*)((BYTE*)this + 4 + id * 4);
 }
-#endif
 
 // 0x000126a0
 void CObjectPool::UpdateLargestId()
@@ -53,11 +42,6 @@ void CObjectPool::UpdateLargestId()
         if (active[i])
             largest = i;
     largestId = largest;
-#if defined(MATCHING)
-    // the original emits both inline getters at the head of this object
-    if (sizeof(int) == 0)
-        IsActive((WORD)GetLargestId());
-#endif
 }
 
 // 0x00012700
@@ -288,158 +272,6 @@ bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, con
     return false;
 }
 
-#if defined(MATCHING)
-// 0x00012d70
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVector* end)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x3c
-        push edi
-        mov dword ptr [esp + 8], ecx
-        mov edi, dword ptr [esp + 0x48]
-        mov eax, dword ptr [edi]
-        mov edx, dword ptr [edi + 4]
-        mov dword ptr [esp + 0x2c], eax
-        mov eax, dword ptr [edi + 8]
-        mov dword ptr [esp + 0x34], eax
-        mov eax, dword ptr [esp + 0x4c]
-        mov dword ptr [esp + 0x30], edx
-        mov edx, dword ptr [eax]
-        mov dword ptr [esp + 0x18], edx
-        mov edx, dword ptr [eax + 4]
-        mov eax, dword ptr [eax + 8]
-        mov dword ptr [esp + 0x1c], edx
-        mov edx, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0x20], eax
-        mov eax, dword ptr [esp + 0x30]
-        mov dword ptr [g_objectPoolRayEnd], edx
-        mov edx, dword ptr [esp + 0x34]
-        mov dword ptr [g_objectPoolRayEnd+4], eax
-        mov dword ptr [g_objectPoolRayEnd+8], edx
-        mov edx, dword ptr [esp + 0x3c]
-        mov dword ptr [esp + 0x38], 0x3e800000
-        mov eax, dword ptr [esp + 0x38]
-        mov dword ptr [g_objectPoolRayEnd+12], eax
-        mov eax, dword ptr [esp + 0x18]
-        mov dword ptr [g_objectPoolRayEnd+16], edx
-        mov edx, dword ptr [esp + 0x1c]
-        mov dword ptr [g_objectPoolRayEnd+4], eax
-        mov eax, dword ptr [esp + 0x20]
-        mov dword ptr [g_objectPoolRayOrigin], edx
-        mov dword ptr [esp + 0x24], 0x3e800000
-        mov edx, dword ptr [esp + 0x24]
-        mov dword ptr [g_objectPoolRayOrigin+4], eax
-        mov eax, dword ptr [esp + 0x28]
-        mov dword ptr [g_objectPoolRayOrigin+8], edx
-        mov edx, dword ptr [esp + 0x44]
-        mov dword ptr [g_objectPoolRayOrigin+12], eax
-        mov dword ptr [esp + 0x44], edx
-        cmp dword ptr [ecx], 0
-        mov eax, 0xffff
-        mov dword ptr [esp + 4], eax
-        mov dword ptr [esp + 0x48], 0
-        jl L12f3c
-        push ebx
-        push ebp
-        push esi
-        lea ebp, [ecx + 0x20d4]
-    L12e42:
-        mov eax, dword ptr [ebp - 0x20d0]
-        test eax, eax
-        je L12f1a
-        mov eax, dword ptr [edi + 8]
-        mov ecx, dword ptr [edi + 4]
-        mov esi, dword ptr [ebp]
-        mov edx, dword ptr [edi]
-        push eax
-        push ecx
-        push edx
-        mov ecx, esi
-        call CEntity::GetDistanceToPoint
-        fstp dword ptr [esp + 0x58]
-        test esi, esi
-        je L12f1a
-        mov ecx, esi
-        call CObject::IsAdded
-        test eax, eax
-        je L12f1a
-        mov ecx, esi
-        call CEntity::GetModelIndex
-        cmp eax, 0x4b64
-        je L12f1a
-        fld dword ptr [esp + 0x58]
-        fcomp dword ptr [esp + 0x50]
-        fnstsw ax
-        test ah, 5
-        jp L12f1a
-        mov ecx, esi
-        call CEntity::GetModelIndex
-        push eax
-        call GameGetModelCollision
-        mov ebx, eax
-        test ebx, ebx
-        je L12f1a
-        mov ecx, esi
-        call CEntity::GetCollisionFlag
-        test eax, eax
-        je L12edb
-        mov eax, dword ptr [ebx + 0x2c]
-        test eax, eax
-        je L12edb
-        push 0
-        lea eax, [esp + 0x28]
-        push eax
-        lea ecx, [esp + 0x40]
-        push ecx
-        mov ecx, esi
-        call CEntity::TestCollisionShapes
-        jmp L12f06
-    L12edb:
-        lea edx, [esp + 0x18]
-        push edx
-        mov ecx, esi
-        call CEntity::GetBoundCentre
-        mov ecx, dword ptr [esi + 0x40]
-        push 1
-        push 0x3f800000
-        lea eax, [esp + 0x20]
-        push eax
-        push ecx
-        lea edx, [esp + 0x34]
-        push edx
-        lea eax, [esp + 0x4c]
-        push eax
-        call GameTestEntityLineSphere
-    L12f06:
-        test al, al
-        je L12f1a
-        mov ecx, dword ptr [esp + 0x58]
-        mov edx, dword ptr [esp + 0x54]
-        mov dword ptr [esp + 0x50], ecx
-        mov dword ptr [esp + 0x10], edx
-    L12f1a:
-        mov eax, dword ptr [esp + 0x54]
-        mov ecx, dword ptr [esp + 0x14]
-        mov edx, dword ptr [ecx]
-        inc eax
-        add ebp, 4
-        cmp eax, edx
-        mov dword ptr [esp + 0x54], eax
-        jle L12e42
-        mov ax, word ptr [esp + 0x10]
-        pop esi
-        pop ebp
-        pop ebx
-    L12f3c:
-        pop edi
-        add esp, 0x3c
-        ret 0xc
-    }
-    // clang-format on
-}
-#else
 // 0x00012d70
 WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVector* end)
 {
@@ -501,7 +333,6 @@ WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVec
         }
     return selected;
 }
-#endif
 
 // 0x00012f50
 void DrawObjectPoolCollisionDebug()

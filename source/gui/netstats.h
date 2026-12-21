@@ -29,8 +29,6 @@ extern char g_netStatsDisplay[16384];
 // 0x00156ab0
 extern DWORD g_netStatsShotCompMode;
 // 0x0011b858
-#if !defined(MATCHING)
 extern const char g_netStatsModelsFormat[140];
-#endif
 
 #endif // NETSTATS_H

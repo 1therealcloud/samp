@@ -11,15 +11,10 @@
 
 // 0x00152ae0
 void** g_gameModelInfoTable = g_gameCustomModelInfo;
-#if defined(MATCHING)
-// 0x001a0448
-GameModelBankStorage g_gameModelBankStorage = {0};
-#else
 // 0x001a0448
 DWORD g_gameCustomModelPrefix[32767] = {0};
 // 0x001c0444
 void* g_gameCustomModelInfo[32768] = {0};
-#endif
 // 0x001e0444
 DWORD g_gameUseCustomModelInfo = 0;
 // 0x001e0448
@@ -248,13 +243,8 @@ BOOL GamePatchModelInfoReferences()
 // 0x000a75f0
 BOOL GameInitializeCustomModelInfo()
 {
-#if defined(MATCHING)
-    // native clears both banks with one memset over the adjacent arrays
-    memset(g_gameCustomModelPrefix, 0, 0xffff * 4);
-#else
     memset(g_gameCustomModelPrefix, 0, sizeof(g_gameCustomModelPrefix));
     memset(g_gameCustomModelInfo, 0, sizeof(g_gameCustomModelInfo));
-#endif
     // GTA SA virtual address: original model-info array 0x00a9b0c8, exactly 20000 entries
     memcpy(g_gameModelInfoTable, (const void*)0xa9b0c8, 20000 * 4);
     GamePatchModelInfoReferences();

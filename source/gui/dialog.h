@@ -81,16 +81,9 @@ STATIC_ASSERT(offsetof(CDialog, serverSide) == 0x81);
 STATIC_ASSERT(offsetof(CDialog, columnTitles) == 0x89);
 STATIC_ASSERT(offsetof(CDialog, columnWidths) == 0x28d);
 // 0x00118490
-#if !defined(MATCHING)
 extern const float g_dialogLineScale;
-#else
-#define g_dialogLineScale 1.5f
-#endif
 
 // 0x0011c348
 extern const int g_dialogResponseRpcId;
-#if defined(MATCHING)
-#define g_dialogResponseRpcId (*(const int*)"\x3e")
-#endif
 
 #endif // DIALOG_H

@@ -10,26 +10,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#if defined(MATCHING)
-#include <math.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_aimVectorHalfPi
-extern const double g_aimVectorHalfPi;
-#undef g_pedParachuteOne
-extern const double g_pedParachuteOne;
-#undef g_pedParachuteZero
-extern const double g_pedParachuteZero;
-#endif
-#if defined(MATCHING)
-// asm takes the address of the pooled "w" the rpc id shares
-#undef g_renderMapClickRpc
-#pragma comment(linker, "/alternatename:?g_renderMapClickRpc@@3HB=??_C@_01NOFIACDB@w?$AA@")
-#endif
-#endif
-#if defined(MATCHING)
-#define g_debugAllBuildingsFilename "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt"
-#endif
 // 0x00188df8
 BuildingRemovalRecord g_buildingRemovalRecords[1000] = {0};
 // 0x0018dc18
@@ -44,11 +24,6 @@ void GameHideObjectEntity(void* entity)
     BYTE* matrix = *(BYTE**)(object + 0x14);
     if (matrix)
         *(float*)(matrix + 0x38) -= 2000.0f;
-#if defined(MATCHING)
-    // the original emits the double abs inline at the head of this object
-    if (sizeof(int) == 0)
-        abs(0.0);
-#endif
 }
 
 // 0x0009cab0
@@ -248,112 +223,6 @@ void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double*
     *yaw = atan2(2.0 * (x * y + z * w), 1.0 - 2.0 * (z * z + yy));
 }
 
-#if defined(MATCHING)
-#ifndef STUB_real_bff0000000000000
-#define STUB_real_bff0000000000000
-#pragma comment(linker, "/alternatename:_real_bff0000000000000=__real@bff0000000000000")
-extern "C" const double real_bff0000000000000;
-#endif
-extern "C" const float real_42652ee0;
-#pragma comment(linker, "/alternatename:_real_42652ee0=__real@42652ee0")
-// 0x0009d100
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
-{
-#if defined(MATCHING)
-    static const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
-    static const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
-#endif
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        and esp, 0xfffffff8
-        sub esp, 0x24
-        mov eax, dword ptr [g_debugPlacementFile]
-        test eax, eax
-        push esi
-        jne L9d132
-        push offset g_renderMapClickRpc
-        push offset g_debugPlacementFilename
-        call fopen
-        add esp, 8
-        test eax, eax
-        mov dword ptr [g_debugPlacementFile], eax
-        je L9d1ff
-    L9d132:
-        mov esi, dword ptr [ebp + 8]
-        fld dword ptr [esi + 0xc]
-        lea eax, [esp + 8]
-        fld dword ptr [esi + 0x10]
-        push eax
-        fld dword ptr [esi + 0x14]
-        lea ecx, [esp + 0x14]
-        fld dword ptr [esi + 0x18]
-        push ecx
-        lea edx, [esp + 0x20]
-        push edx
-        sub esp, 0x20
-        fstp qword ptr [esp + 0x18]
-        fstp qword ptr [esp + 0x10]
-        fstp qword ptr [esp + 8]
-        fstp qword ptr [esp]
-        call GameQuaternionDoubleToEuler
-        fld qword ptr [esp + 0x34]
-        mov eax, dword ptr [esi + 0x1c]
-        fmul qword ptr [real_bff0000000000000]
-        add esp, 0x2c
-        push eax
-        fstp dword ptr [esp + 0x24]
-        call GameGetModelInfo
-        push eax
-        call GameGetModelDrawDistance
-        fstp dword ptr [esp + 8]
-        mov ecx, dword ptr [esi + 0x1c]
-        push ecx
-        call GameGetModelFlagsWord
-        mov edx, dword ptr [esi + 0x24]
-        xor ecx, ecx
-        test edx, edx
-        jl L9d1a2
-        mov ecx, 1
-    L9d1a2:
-        fld dword ptr [esp + 8]
-        movzx edx, ax
-        push edx
-        mov eax, dword ptr [esi + 0x1c]
-        push ecx
-        sub esp, 0x38
-        mov ecx, dword ptr [g_debugPlacementFile]
-        fstp qword ptr [esp + 0x30]
-        fld dword ptr [esp + 0x60]
-        fmul dword ptr [real_42652ee0]
-        fstp qword ptr [esp + 0x28]
-        fld qword ptr [g_pedParachuteZero]
-        fstp qword ptr [esp + 0x20]
-        fld qword ptr [g_pedParachuteZero]
-        fstp qword ptr [esp + 0x18]
-        fld dword ptr [esi + 8]
-        fstp qword ptr [esp + 0x10]
-        fld dword ptr [esi + 4]
-        fstp qword ptr [esp + 8]
-        fld dword ptr [esi]
-        fstp qword ptr [esp]
-        push eax
-        push offset g_debugPlacementFormat
-        push ecx
-        call fprintf
-        add esp, 0x4c
-    L9d1ff:
-        xor eax, eax
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x0009d100
 int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 {
@@ -389,7 +258,6 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
             (double)distance, nonnegative, (DWORD)flags);
     return 0;
 }
-#endif
 
 // 0x0009d210
 void GameRemoveBuilding(int model, float x, float y, float z, float radius)

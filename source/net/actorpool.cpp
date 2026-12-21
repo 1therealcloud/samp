@@ -43,14 +43,6 @@ BOOL CActorPool::Delete(WORD id)
     return TRUE;
 }
 
-#if defined(MATCHING)
-// the original has an empty two-argument function here, called from nothing
-// 0x00001760
-void __stdcall ActorPoolUnused(int, int)
-{
-}
-#endif
-
 // 0x00001770
 WORD CActorPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue)
 {

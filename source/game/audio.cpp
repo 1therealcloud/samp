@@ -1,6 +1,3 @@
-#if defined(MATCHING)
-#include <NetworkTypes.h>
-#endif
 #include "game/audio.h"
 
 #include "game/scripting.h"
@@ -135,26 +132,3 @@ bool CAudio::IsOutdoorAmbienceTrackDisabled()
 {
     return m_bOutdoorAmbienceTrackDisabled;
 }
-
-#if defined(MATCHING)
-#include "net/localplayer.h"
-#include "net/netgame.h"
-#include "net/remoteplayer.h"
-
-// the original emits the team getters here, unreferenced
-BYTE CLocalPlayer::GetTeamOutOfLine()
-{
-    return m_state.team;
-}
-
-// 0x000a21e0
-BYTE CRemotePlayer::GetTeam()
-{
-    return m_state.team;
-}
-
-DWORD CNetGame::GetSettingsByte0OutOfLine()
-{
-    return settings->useCJWalk;
-}
-#endif

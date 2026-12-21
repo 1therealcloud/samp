@@ -8,9 +8,6 @@ class CAudioStream
 public:
     BYTE initialized;
     CAudioStream() { initialized = 0; }
-#if defined(MATCHING)
-    CAudioStream* Self();
-#endif
     // 0x00065f00
     BOOL Reset();
     // Descriptive static coordinator; native entry consumes no this pointer.

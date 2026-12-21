@@ -107,9 +107,6 @@ public:
     {
         return settings->useCJWalk;
     }
-#if defined(MATCHING)
-    DWORD GetSettingsByte0OutOfLine();
-#endif
 
     // 0x0000e3e0
     CLabelPool* GetLabelPool()
@@ -318,23 +315,13 @@ STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
 extern DWORD g_netPlayersInfoTick;
 // 0x00117b98
 extern const int g_netPlayersInfoRpc;
-#if defined(MATCHING)
-#define g_netPlayersInfoRpc (*(const int*)"\x9b")
-#endif
 // 0x00156b2c
 extern DWORD g_netVehicleProcessCounter;
 // 0x00156b30
 extern DWORD g_netPickupProcessCounter;
 // 0x00117a39
-#if !defined(MATCHING)
 extern const char g_netEmptyShoppingSubsection[];
-#else
-#define g_netEmptyShoppingSubsection ""
-#endif
 // 0x00117bf8
 extern const int g_netJoinRpc;
-#if defined(MATCHING)
-#define g_netJoinRpc (*(const int*)"\x19")
-#endif
 
 #endif // NETGAME_H

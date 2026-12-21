@@ -78,46 +78,18 @@ BYTE g_entityCollisionResult = 0;
 void* g_vehicleTrainCursor = 0;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle = 0;
-#if defined(MATCHING)
-// 0x002abe6c
-BYTE g_unused2ABE6C[4] = {0};
-#endif
-#if !defined(MATCHING)
 // 0x0011812c
 const float g_vehicleMarkerDistance = 200.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_vehicleMarkerDistance@@3MB=__real@43480000")
-#define g_vehicleMarkerDistance (200.0f)
-#endif
-#if !defined(MATCHING)
 // 0x001181a4
 const float g_vehicleTrainSpeedMaximum = 100.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_vehicleTrainSpeedMaximum@@3MB=__real@42c80000")
-#define g_vehicleTrainSpeedMaximum (100.0f)
-#endif
-#if !defined(MATCHING)
 // 0x0011e33c
 const float g_vehicleCreationLift = 0.25f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_vehicleCreationLift@@3MB=__real@3e800000")
-#define g_vehicleCreationLift (0.25f)
-#endif
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
 extern DWORD g_vehicleDetachingTrailer;
 
 
-#if !defined(MATCHING)
 const float g_vehicleTrainSpeedMinimum = -100.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_vehicleTrainSpeedMinimum@@3MB=__real@c2c80000")
-#define g_vehicleTrainSpeedMinimum (-100.0f)
-#endif
 
 // 0x000b6bd0
 void CVehicle::ChangeInterior(int interior)
@@ -404,15 +376,6 @@ BOOL CVehicle::GetLandingGearState()
     if (position == g_objectScaleLowerBound) return FALSE;
     return TRUE;
 }
-
-#if defined(MATCHING)
-// Unreferenced in the original binary.
-// 0x000b71d0
-int GameVehicleStub000b71d0()
-{
-    return 0;
-}
-#endif
 
 // 0x000b71e0
 void CVehicle::SetHydraThrusters(DWORD value)

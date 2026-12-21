@@ -362,30 +362,15 @@ extern BYTE g_gameMouseCallUS[5];
 
 // Physical native bank ends at the following enable flag. The enabled lookup
 // does not check indices; adjacency outside this bank is not proven equivalent.
-#if defined(MATCHING)
-// both banks share one 4-aligned object so the model bank lands at 0x1c0444
-struct GameModelBankStorage
-{
-    DWORD prefix[32767];
-    void* info[32768];
-};
-// 0x001a0448
-extern GameModelBankStorage g_gameModelBankStorage;
-#define g_gameCustomModelPrefix g_gameModelBankStorage.prefix
-#define g_gameCustomModelInfo g_gameModelBankStorage.info
-#else
 // 0x001c0444
 extern void* g_gameCustomModelInfo[32768];
-#endif
 // 0x001e0444
 extern DWORD g_gameUseCustomModelInfo;
 // 0x00152ae0
 extern void** g_gameModelInfoTable;
 // Opaque native storage cleared immediately before the established model bank.
-#if !defined(MATCHING)
 // 0x001a0448
 extern DWORD g_gameCustomModelPrefix[32767];
-#endif
 #pragma pack(push, 1)
 struct GameModelReferencePatch
 {
@@ -413,23 +398,11 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length);
 // 0x000a7980
 void GameRegisterCustomCollisionPlugin();
 // 0x0011edc8
-#if !defined(MATCHING)
 extern const char g_customCollisionWrongType[];
-#else
-#define g_customCollisionWrongType "[Error] not a COL3 collision"
-#endif
 // 0x0011ed9c
-#if !defined(MATCHING)
 extern const char g_customCollisionLoadFailed[];
-#else
-#define g_customCollisionLoadFailed "[Error] model loader failed to load col."
-#endif
 // 0x0011ed68
-#if !defined(MATCHING)
 extern const char g_customCollisionAllocationFailed[];
-#else
-#define g_customCollisionAllocationFailed "[Error] model loader failed to allocated a new col."
-#endif
 // 0x0011e7b8
 extern const Scripting::OpcodeInfo g_gameCurrentInteriorCommand;
 
@@ -440,11 +413,7 @@ extern const Scripting::OpcodeInfo g_gameLoadModelsCommand;
 // 0x0011e6a0
 extern const Scripting::OpcodeInfo g_gameModelAvailableCommand;
 // 0x0011e618
-#if !defined(MATCHING)
 extern const char g_gameModelTimeoutWarning[41];
-#else
-#define g_gameModelTimeoutWarning "Warning: Model %u wouldn't load in time!"
-#endif
 // 0x000a7630
 void* __stdcall GameGetModelInfo(int model);
 // Observed raw DWORD at model-info +0x1c. No additional null guard is native.
@@ -513,11 +482,7 @@ extern DWORD g_gamePhysicalMegabytes;
 // 0x002a9274
 extern DWORD g_gameStreamingBytes;
 // 0x0011ee84
-#if !defined(MATCHING)
 extern const char g_gameStartupTitle[6];
-#else
-#define g_gameStartupTitle "title"
-#endif
 // 0x0018f388
 extern char g_gameFrameNodeError[256];
 // 0x0018f6b4
@@ -539,11 +504,7 @@ extern float g_frameScale;
 // 0x001181d8
 extern const float g_frameScaleMultiplier;
 // 0x0011c664
-#if !defined(MATCHING)
 extern const float g_frameScaleNumerator;
-#else
-#define g_frameScaleNumerator 50.0f
-#endif
 // 0x000b5d10
 void GameSetVideoMode(DWORD mode);
 

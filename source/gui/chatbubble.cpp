@@ -9,14 +9,8 @@
 #include "net/remoteplayer.h"
 
 #include <string.h>
-#if !defined(MATCHING)
 // 0x0011bcc8
 const float g_chatBubbleHeightLift = 0.2f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_chatBubbleHeightLift@@3MB=__real@3e4ccccd")
-#define g_chatBubbleHeightLift (0.2f)
-#endif
 
 // 0x00066860
 CChatBubble::CChatBubble()

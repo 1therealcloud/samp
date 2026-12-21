@@ -35,8 +35,5 @@ public:
 STATIC_ASSERT(sizeof(CObjectSelection) == 6);
 // 0x00117f28
 extern const int g_objectSelectionRpc;
-#if defined(MATCHING)
-#define g_objectSelectionRpc (*(const int*)"\x1b")
-#endif
 
 #endif // OBJECTSELECTION_H

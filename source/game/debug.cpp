@@ -13,107 +13,36 @@
 
 #include <stdio.h>
 #include <string.h>
-#if !defined(MATCHING)
 // 0x0011c198
 const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
-#else
-#define g_debugVehicleTypeFormat "TYPE_%d"
-#endif
-#if !defined(MATCHING)
 // 0x0011d7c0
 const double g_debugEulerNegativeOne = -1.0;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_debugEulerNegativeOne@@3NB=__real@bff0000000000000")
-#define g_debugEulerNegativeOne (-1.0)
-#endif
-#if !defined(MATCHING)
 // 0x0011e340
 const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
-#else
-#define g_debugEntityPlacementFormat "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n"
-#endif
-#if !defined(MATCHING)
 // 0x0011e368
 const float g_debugPlacementMaxZ = 500.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_debugPlacementMaxZ@@3MB=__real@43fa0000")
-#define g_debugPlacementMaxZ (500.0f)
-#endif
-#if !defined(MATCHING)
 // 0x0011e36c
 const float g_debugPlacementMaxDrawDistance = 299.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_debugPlacementMaxDrawDistance@@3MB=__real@43958000")
-#define g_debugPlacementMaxDrawDistance (299.0f)
-#endif
 // 0x0011e370
-#if !defined(MATCHING)
 const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
-#endif
-#if !defined(MATCHING)
 // 0x0011e3a0
 extern const double g_aimVectorHalfPi = 1.5707963705062866;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_aimVectorHalfPi@@3NB=__real@3ff921fb60000000")
-#endif
 // 0x0011e3a8
-#if !defined(MATCHING)
 const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
-#endif
 // 0x0011e3d8
-#if !defined(MATCHING)
 const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
-#endif
 // 0x0011e508
-#if !defined(MATCHING)
 extern const float g_hookCollisionBoundHigh = 3000.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_hookCollisionBoundHigh@@3MB=__real@453b8000")
-#define g_hookCollisionBoundHigh (3000.0f)
-#endif
-#if !defined(MATCHING)
 // 0x0011f56c
 const char g_taskNoneName[5] = "None";
-#else
-#define g_taskNoneName "None"
-#endif
-#if !defined(MATCHING)
 // 0x0011f594
 const char g_debugRasterMissingText[] = "No texture!";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_debugRasterMissingText@@3QBDB=??_C@_0M@JJPOMKEN@No?5texture?$CB?$AA@")
-#define g_debugRasterMissingText "No texture!"
-#endif
-#if !defined(MATCHING)
 // 0x0011f5a0
 const char g_debugRasterSecondFilename[] = "Raster2.bmp";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_debugRasterSecondFilename@@3QBDB=??_C@_0M@FPKBFOKK@Raster2?4bmp?$AA@")
-#define g_debugRasterSecondFilename "Raster2.bmp"
-#endif
-#if !defined(MATCHING)
 // 0x0011f5ac
 const char g_debugRasterDimensionsFormat[] = "Width %u Height: %u Depth: %u";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_debugRasterDimensionsFormat@@3QBDB=??_C@_0BO@GCODKEBD@Width?5?$CFu?5Height?3?5?$CFu?5Depth?3?5?$CFu?$AA@")
-#define g_debugRasterDimensionsFormat "Width %u Height: %u Depth: %u"
-#endif
-#if !defined(MATCHING)
 // 0x0011f5cc
 const char g_debugRasterFirstFilename[] = "Raster1.bmp";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_debugRasterFirstFilename@@3QBDB=??_C@_0M@NJDFCMAE@Raster1?4bmp?$AA@")
-#define g_debugRasterFirstFilename "Raster1.bmp"
-#endif
 // 0x001518d0
 DWORD g_debugHeightmapTileEnd = 900;
 // 0x001518d4
@@ -124,14 +53,6 @@ KeyPad* g_debugVehicleKeys = 0;
 CCamera* g_debugVehicleCamera = 0;
 // 0x0018dd50
 float g_debugHeightmapStartX = 0;
-#if defined(MATCHING)
-// 0x0018dd54
-BYTE g_unused18DD54[60] = {0};
-// 0x0018dd90
-BYTE g_unused18DD90[60] = {0};
-// 0x0018ddcc
-BYTE g_unused18DDCC[24] = {0};
-#endif
 // 0x0018dde4
 float g_debugHeightmapStartY = 0;
 // 0x0018dde8
@@ -140,10 +61,6 @@ DWORD g_gameDebugStage = 0;
 DWORD g_debugSelectionFlagA = 0;
 // 0x0018ddf0
 DWORD g_debugSelectionFlagB = 0;
-#if defined(MATCHING)
-// 0x0018ddf4
-BYTE g_unused18DDF4[36] = {0};
-#endif
 // 0x0018de18
 DWORD g_debugHeightmapStage = 0;
 // 0x0018de1c

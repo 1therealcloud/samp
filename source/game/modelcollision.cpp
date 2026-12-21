@@ -1,6 +1,3 @@
-#if defined(MATCHING)
-#include <NetworkTypes.h>
-#endif
 #include "game/modelfile.h"
 
 #include "game/custommodels.h"
@@ -153,292 +150,6 @@ void CModelCollisionNode::CountLeaves(DWORD* count)
 }
 
 // 0x000b9d50
-#if defined(MATCHING)
-extern "C" void SaveFileEhHandlers();
-extern "C" void __CxxFrameHandler();
-#endif
-#if defined(MATCHING)
-__declspec(naked) DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
-{
-    __asm
-    {
-    push -1
-    push offset SaveFileEhHandlers + 8
-    mov eax, dword ptr fs:[0]
-    push eax
-    mov dword ptr fs:[0], esp
-    sub esp, 0x18
-    push ebx
-    push ebp
-    push esi
-    push edi
-    xor edi, edi
-    mov esi, ecx
-    mov dword ptr [esp + 0x10], edi
-    mov dword ptr [esp + 0x18], edi
-    mov dword ptr [esp + 0x14], edi
-    mov byte ptr [esp + 0x1c], 0
-    mov byte ptr [esp + 0x1d], 0
-    mov byte ptr [esp + 0x26], 0
-    mov dword ptr [esp + 0x22], edi
-    mov dword ptr [esp + 0x1e], edi
-    mov eax, dword ptr [esp + 0x3c]
-    push 0x14
-    push eax
-    lea ecx, [esi + 8]
-    push ecx
-    mov dword ptr [esp + 0x3c], edi
-    call strncpy
-    add esp, 0xc
-    mov ecx, esi
-    call CModelCollisionFile::SetInitialHeaderSize
-    push 0x78
-    push esi
-    lea ecx, [esp + 0x18]
-    call CModelFileStream::Write
-    mov ebp, dword ptr [esi + 0x84]
-    cmp ebp, edi
-    je Lb9e22
-    mov ebx, dword ptr [esp + 0x14]
-    add ebx, -4
-    mov word ptr [esi + 0x48], bp
-Lb9dd2:
-    cmp edi, dword ptr [esi + 0x84]
-    jae Lb9e07
-    mov edx, dword ptr [esi + 0x80]
-    cmp dword ptr [edx + edi*4], 0
-    je Lb9e07
-    cmp edi, dword ptr [esi + 0x84]
-    jb Lb9df2
-    xor eax, eax
-    jmp Lb9dfb
-Lb9df2:
-    mov eax, dword ptr [esi + 0x80]
-    mov eax, dword ptr [eax + edi*4]
-Lb9dfb:
-    push 0x14
-    push eax
-    lea ecx, [esp + 0x18]
-    call CModelFileStream::Write
-Lb9e07:
-    inc edi
-    cmp edi, ebp
-    jne Lb9dd2
-    mov ecx, dword ptr [esp + 0x14]
-    mov eax, dword ptr [esi + 4]
-    sub ecx, ebx
-    sub ecx, 4
-    add eax, ecx
-    mov dword ptr [esi + 4], eax
-    mov dword ptr [esi + 0x54], ebx
-    xor edi, edi
-Lb9e22:
-    mov ebp, dword ptr [esi + 0x7c]
-    cmp ebp, edi
-    je Lb9e78
-    mov ebx, dword ptr [esp + 0x14]
-    add ebx, -4
-    mov word ptr [esi + 0x4a], bp
-Lb9e34:
-    cmp edi, dword ptr [esi + 0x7c]
-    jae Lb9e5d
-    mov edx, dword ptr [esi + 0x78]
-    cmp dword ptr [edx + edi*4], 0
-    je Lb9e5d
-    cmp edi, dword ptr [esi + 0x7c]
-    jb Lb9e4b
-    xor eax, eax
-    jmp Lb9e51
-Lb9e4b:
-    mov eax, dword ptr [esi + 0x78]
-    mov eax, dword ptr [eax + edi*4]
-Lb9e51:
-    push 0x1c
-    push eax
-    lea ecx, [esp + 0x18]
-    call CModelFileStream::Write
-Lb9e5d:
-    inc edi
-    cmp edi, ebp
-    jne Lb9e34
-    mov ecx, dword ptr [esp + 0x14]
-    mov eax, dword ptr [esi + 4]
-    sub ecx, ebx
-    sub ecx, 4
-    add eax, ecx
-    mov dword ptr [esi + 4], eax
-    mov dword ptr [esi + 0x58], ebx
-    xor edi, edi
-Lb9e78:
-    mov eax, dword ptr [esi + 0x9c]
-    cmp eax, edi
-    je Lb9ed1
-    mov edx, dword ptr [esi + 0x50]
-    imul eax, eax, 0x1c
-    mov edi, dword ptr [esp + 0x14]
-    or edx, 8
-    mov dword ptr [esi + 0x50], edx
-    mov edx, dword ptr [esi + 0x98]
-    push eax
-    push edx
-    lea ecx, [esp + 0x18]
-    call CModelFileStream::Write
-    mov eax, dword ptr [esp + 0x14]
-    mov ecx, dword ptr [esi + 0x9c]
-    sub eax, edi
-    mov edi, dword ptr [esi + 4]
-    push 4
-    lea edx, [esp + 0x40]
-    add edi, eax
-    mov dword ptr [esp + 0x40], ecx
-    push edx
-    lea ecx, [esp + 0x18]
-    mov dword ptr [esi + 4], edi
-    call CModelFileStream::Write
-    add dword ptr [esi + 4], 4
-    xor edi, edi
-Lb9ed1:
-    mov eax, dword ptr [esi + 0x8c]
-    cmp eax, edi
-    je Lb9f17
-    mov edi, dword ptr [esp + 0x14]
-    mov cx, ax
-    lea edx, [eax*8]
-    mov eax, dword ptr [esi + 0x88]
-    push edx
-    mov word ptr [esi + 0x4c], cx
-    push eax
-    lea ecx, [esp + 0x18]
-    add edi, -4
-    call CModelFileStream::Write
-    mov ecx, dword ptr [esp + 0x14]
-    mov eax, dword ptr [esi + 4]
-    sub ecx, edi
-    sub ecx, 4
-    add eax, ecx
-    mov dword ptr [esi + 0x64], edi
-    mov dword ptr [esi + 4], eax
-    xor edi, edi
-Lb9f17:
-    mov eax, dword ptr [esi + 0x94]
-    cmp eax, edi
-    je Lb9f54
-    mov edi, dword ptr [esp + 0x14]
-    lea edx, [eax + eax*2]
-    mov eax, dword ptr [esi + 0x90]
-    shl edx, 1
-    push edx
-    push eax
-    lea ecx, [esp + 0x18]
-    add edi, -4
-    call CModelFileStream::Write
-    mov ecx, dword ptr [esp + 0x14]
-    mov eax, dword ptr [esi + 4]
-    sub ecx, edi
-    sub ecx, 4
-    add eax, ecx
-    mov dword ptr [esi + 0x60], edi
-    mov dword ptr [esi + 4], eax
-    xor edi, edi
-Lb9f54:
-    push 0x78
-    push esi
-    lea ecx, [esp + 0x18]
-    mov dword ptr [esp + 0x1c], edi
-    mov byte ptr [esp + 0x24], 0
-    call CModelFileStream::Write
-    mov edx, dword ptr [esp + 0x38]
-    push edx
-    lea ecx, [esp + 0x14]
-    call CModelFileStream::SaveFile
-    mov al, byte ptr [esp + 0x1d]
-    test al, al
-    je Lb9f90
-    mov eax, dword ptr [esp + 0x10]
-    cmp eax, edi
-    je Lb9f90
-    push eax
-    call free
-    add esp, 4
-Lb9f90:
-    mov ecx, dword ptr [esp + 0x28]
-    pop edi
-    pop esi
-    pop ebp
-    mov eax, 1
-    pop ebx
-    mov dword ptr fs:[0], ecx
-    add esp, 0x24
-    ret 8
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        CModelFileStream output;
-        DWORD i;
-        strncpy((char*)nativeState + 8, modelName, 20);
-        SetInitialHeaderSize();
-        output.Write(nativeState, 0x78);
-        CModelCollisionSphereArray* spheres = (CModelCollisionSphereArray*)(nativeState + 0x80);
-        CModelCollisionBoxArray* boxes = (CModelCollisionBoxArray*)(nativeState + 0x78);
-        DWORD total = spheres->GetCount();
-        if (total)
-        {
-            DWORD offset = output.GetPosition() - 4;
-            *(WORD*)(nativeState + 0x48) = (WORD)total;
-            for (i = 0; i != total; ++i)
-                if (i < *(DWORD*)(nativeState + 0x80 + 4) && (*(DWORD**)(nativeState + 0x80))[i])
-                    output.Write(spheres->Get(i), 20);
-            *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
-            *(DWORD*)(nativeState + 0x54) = offset;
-        }
-        total = boxes->GetCount();
-        if (total)
-        {
-            DWORD offset = output.GetPosition() - 4;
-            *(WORD*)(nativeState + 0x4a) = (WORD)total;
-            for (i = 0; i != total; ++i)
-                if (i < *(DWORD*)(nativeState + 0x78 + 4) && (*(DWORD**)(nativeState + 0x78))[i])
-                    output.Write(boxes->Get(i), 28);
-            *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
-            *(DWORD*)(nativeState + 0x58) = offset;
-        }
-        if (*(DWORD*)(nativeState + 0x9c))
-        {
-            DWORD offset = output.GetPosition();
-            *(DWORD*)(nativeState + 0x50) |= 8;
-            output.Write(*(void**)(nativeState + 0x98), *(DWORD*)(nativeState + 0x9c) * 28);
-            *(DWORD*)(nativeState + 4) += output.GetPosition() - offset;
-            output.WriteDword(*(DWORD*)(nativeState + 0x9c));
-            *(DWORD*)(nativeState + 4) += 4;
-        }
-        if (*(DWORD*)(nativeState + 0x8c))
-        {
-            DWORD offset = output.GetPosition() - 4;
-            CModelArray<DWORD>* faces = (CModelArray<DWORD>*)(nativeState + 0x88);
-            DWORD faceCount = faces->count;
-            output.Write(faces->items, faceCount * 8);
-            *(WORD*)(nativeState + 0x4c) = (WORD)faceCount;
-            *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
-            *(DWORD*)(nativeState + 0x64) = offset;
-        }
-        if (*(DWORD*)(nativeState + 0x94))
-        {
-            DWORD offset = output.GetPosition() - 4;
-            CModelArray<DWORD>* vertices = (CModelArray<DWORD>*)(nativeState + 0x90);
-            output.Write(vertices->items, vertices->count * 6);
-            *(DWORD*)(nativeState + 4) += output.GetPosition() - offset - 4;
-            *(DWORD*)(nativeState + 0x60) = offset;
-        }
-        output.position = 0;
-        output.ended = 0;
-        output.Write(nativeState, 0x78);
-        output.SaveFile(filename);
-        { (void)(1); goto c_end; }
-    c_end:;
-    }
-}
-#else
 // 0x000b9d50
 DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
 {
@@ -504,7 +215,6 @@ DWORD CModelCollisionFile::SaveFile(const char* filename, const char* modelName)
     output.SaveFile(filename);
     return 1;
 }
-#endif
 
 // 0x000ba190
 DWORD CModelCollisionFile::AddSphere(ModelCollisionSphere* sphere)
@@ -515,20 +225,12 @@ DWORD CModelCollisionFile::AddSphere(ModelCollisionSphere* sphere)
 // 0x000ba1a0
 DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
 {
-#if defined(MATCHING)
-    if (sizeof(int) == 0)
-        (*(ModelCollisionTriangleVector*)0)[0];
-#endif
     return ((CModelCollisionBoxArray*)(nativeState + 0x78))->Insert(box);
 }
 
 // 0x000ba240
 DWORD CModelCollisionFile::BuildBoxFromGeometry(const CModelGeometry* geometry)
 {
-#if defined(MATCHING)
-    if (sizeof(int) == 0)
-        ((ModelCollisionTriangleVector*)0)->begin();
-#endif
     CalculateGeometryBounds(geometry, (float*)(nativeState + 0x20), (float*)(nativeState + 0x2c));
     memcpy(nativeState + 0x44, geometry->sphere + 3, 4);
     ModelCollisionBox* box = (ModelCollisionBox*)calloc(1, 28);
@@ -579,26 +281,6 @@ void CModelCollisionNode::WriteLeaves(CModelCollisionFile* file)
         *triangleCount += triangles.size();
     }
 }
-
-#if defined(MATCHING)
-// the original emits a second copy of the triangle vector destructor body
-struct ModelCollisionTriangleStorage : ModelCollisionTriangleVector
-{
-    void Free();
-};
-
-// 0x000ba720
-void ModelCollisionTriangleStorage::Free()
-{
-    if (sizeof(int) == 0)
-        ((ModelCollisionTriangleVector*)0)->begin();
-    if (_Myfirst)
-        ::operator delete(_Myfirst);
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-#endif
 
 // 0x000ba750
 CModelCollisionNode::~CModelCollisionNode()
@@ -673,27 +355,3 @@ DWORD CModelCollisionFile::BuildFaceGroups()
     root.WriteLeaves(this);
     return count;
 }
-
-#if defined(MATCHING)
-extern "C" void g_SaveFileEhb820Asm();
-#pragma comment(linker, "/alternatename:_g_SaveFileEhb820Asm=??1CModelFileStream@@QAE@XZ")
-#pragma code_seg(".text$x")
-// 0x001167b0
-#pragma const_seg(".xdata$x")
-extern "C" __declspec(naked) void SaveFileEhHandlers()
-{
-    // 0x00138edc
-    static const DWORD g_SaveFileEhInfo[9] = { 0xffffffff, (DWORD)SaveFileEhHandlers, 0x19930520, 1, (DWORD)g_SaveFileEhInfo, 0, 0, 0, 0 };
-    __asm
-    {
-        _emit 0x8d
-        _emit 0x4d
-        _emit 0xdc // lea ecx, [ebp - 0x24]
-        jmp g_SaveFileEhb820Asm
-        mov eax, offset g_SaveFileEhInfo + 8
-        jmp __CxxFrameHandler
-    }
-}
-#pragma const_seg()
-#pragma code_seg()
-#endif

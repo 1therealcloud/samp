@@ -10,17 +10,9 @@
 #include "net/remoteplayer.h"
 
 #include <string.h>
-#if defined(MATCHING)
-// 0x0013c428
-char g_playerQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
-#endif
 
 // 0x00156b84
 DWORD g_playerPoolProcessCount = 0;
-#if defined(MATCHING)
-// 0x00156b88
-BYTE g_unused156B88[8] = {0};
-#endif
 
 
 // 0x00013630
@@ -236,128 +228,6 @@ void CPlayerPool::RestoreCollision()
     }
 }
 
-#if defined(MATCHING)
-// 0x00013c50
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x34
-        push ebx
-        push ebp
-        mov ebp, dword ptr [esp + 0x44]
-        mov eax, dword ptr [ebp]
-        mov edx, dword ptr [ebp + 8]
-        mov dword ptr [esp + 0x28], eax
-        mov eax, dword ptr [esp + 0x4c]
-        mov ebx, ecx
-        mov ecx, dword ptr [ebp + 4]
-        mov dword ptr [esp + 0x34], eax
-        mov eax, dword ptr [esp + 0x48]
-        mov dword ptr [esp + 0x2c], ecx
-        mov ecx, dword ptr [eax]
-        mov dword ptr [esp + 0x14], ecx
-        mov ecx, dword ptr [esp + 0x4c]
-        mov dword ptr [esp + 0x30], edx
-        mov edx, dword ptr [eax + 4]
-        mov eax, dword ptr [eax + 8]
-        mov dword ptr [esp + 0x20], ecx
-        mov ecx, dword ptr [ebx + 0x22]
-        push edi
-        mov dword ptr [esp + 0x20], eax
-        mov eax, 0xffff
-        xor edi, edi
-        test ecx, ecx
-        mov dword ptr [esp + 0x1c], edx
-        mov dword ptr [esp + 0x48], 0x47c35000
-        mov dword ptr [esp + 0x4c], eax
-        jl L13d82
-        lea edx, [ebx + 0xfd6]
-        mov dword ptr [esp + 0x50], edx
-        push esi
-    L13cc2:
-        mov eax, dword ptr [esp + 0x54]
-        cmp dword ptr [eax], 0
-        je L13d65
-        cmp di, 0x3ec
-        ja L13ce6
-        movzx ecx, di
-        mov eax, dword ptr [ebx + ecx*4 + 0x26]
-        test eax, eax
-        je L13ce6
-        mov eax, dword ptr [eax + 8]
-        jmp L13ce8
-    L13ce6:
-        xor eax, eax
-    L13ce8:
-        mov esi, dword ptr [eax + 4]
-        test esi, esi
-        je L13d65
-        mov ecx, esi
-        call CEntity::DoesExist
-        test eax, eax
-        je L13d65
-        mov ecx, esi
-        call CEntity::GetDistanceToCamera
-        fcomp dword ptr [esp + 0x48]
-        fnstsw ax
-        test ah, 5
-        jp L13d65
-        lea edx, [esp + 0x10]
-        push edx
-        mov ecx, esi
-        call CEntity::GetBoundCentre
-        mov ecx, dword ptr [esi + 0x40]
-        push 1
-        push 0x3fc00000
-        lea eax, [esp + 0x18]
-        push eax
-        push ecx
-        lea edx, [esp + 0x2c]
-        push edx
-        lea eax, [esp + 0x44]
-        push eax
-        call GameTestEntityLineSphere
-        test al, al
-        je L13d65
-        mov ecx, dword ptr [ebp + 8]
-        mov edx, dword ptr [ebp + 4]
-        mov eax, dword ptr [ebp]
-        push ecx
-        push edx
-        push eax
-        mov ecx, esi
-        call CEntity::GetDistanceToPoint
-        fcom dword ptr [esp + 0x4c]
-        fnstsw ax
-        test ah, 5
-        jp L13d63
-        fstp dword ptr [esp + 0x4c]
-        mov dword ptr [esp + 0x50], edi
-        jmp L13d65
-    L13d63:
-        fstp st(0)
-    L13d65:
-        mov ecx, dword ptr [esp + 0x54]
-        mov eax, dword ptr [ebx + 0x22]
-        inc edi
-        add ecx, 4
-        cmp edi, eax
-        mov dword ptr [esp + 0x54], ecx
-        jle L13cc2
-        mov ax, word ptr [esp + 0x50]
-        pop esi
-    L13d82:
-        pop edi
-        pop ebp
-        pop ebx
-        add esp, 0x34
-        ret 0x10
-    }
-    // clang-format on
-}
-#else
 // 0x00013c50
 WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
 {
@@ -419,7 +289,6 @@ WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, cons
     }
     return selected;
 }
-#endif
 
 // 0x00013e80
 CPlayerPool::CPlayerPool()
@@ -470,4 +339,3 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     }
     return FALSE;
 }
-

@@ -18,11 +18,7 @@ class CFontColorSprite : public ID3DXSprite
 {
 public:
     // 0x00073960
-#if defined(MATCHING)
-    CFontColorSprite() {}
-#else
     CFontColorSprite();
-#endif
     // 0x00073880
     virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** output);
     // 0x00073890
@@ -56,29 +52,19 @@ public:
 static CFontColorSprite g_fontColorSprite;
 // 0x00174d20
 D3DCOLOR g_fontGlyphColor = 0;
-#if defined(MATCHING)
-// 0x00174d24
-BYTE g_unused174D24[12] = {0};
-#endif
 // 0x00174d30
 ID3DXSprite* g_fontRealSprite = 0;
 // 0x00174d34
 int g_fontGlyphCursor = 0;
 // 0x00174d38
 wchar_t g_fontWideText[20000] = {0};
-#if defined(MATCHING)
-// 0x0017e978
-BYTE g_unused17E978[4] = {0};
-#endif
 // 0x0017e97c
 char* g_fontOriginalText = 0;
 // 0x0017e980
 char* g_fontStrippedText = 0;
 
 // 0x00073960
-#if !defined(MATCHING)
 CFontColorSprite::CFontColorSprite() {}
-#endif
 
 STATIC_ASSERT(sizeof(CFontColorSprite) == 4);
 

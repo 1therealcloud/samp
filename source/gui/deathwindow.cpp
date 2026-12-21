@@ -5,9 +5,7 @@
 #include "render/fontrender.h"
 
 #include <string.h>
-#if !defined(MATCHING)
 extern const char g_deathWeaponBackgroundGlyph[];
-#endif
 
 
 // 0x00069580
@@ -369,10 +367,8 @@ void CDeathWindow::AddMessage(const char* killer, const char* victim, DWORD kill
     AddEntry(killer, victim, killerColor, victimColor, weapon);
 }
 
-#if !defined(MATCHING)
 // 0x0006c720
 BOOL CDeathWindow::AreAuxiliaryFontsInitialized()
 {
     return auxiliaryFontsInitialized;
 }
-#endif

@@ -16,7 +16,7 @@ SAMPLE = ('/Og /Ob1 /Oi /Ot /Oy /I "." /I "..\\third-party\\RakNet\\Include" /I 
           '/I "..\\third-party\\detours" /I "..\\third-party\\dxut" /I "..\\third-party\\curl\\include" '
           '/I "..\\third-party\\zlib" /I "..\\third-party\\lzma\\C" /I "..\\third-party\\ttmath\\ttmath" '
           '/I "C:\\Program Files (x86)\\Microsoft DirectX 9.0 SDK (April 2005)\\Include" '
-          '/D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_USRDLL" /D "STRSAFE_NO_DEPRECATE" /D "DL_BUILD" /D "MATCHING" /D "_WINDLL" '
+          '/D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "_USRDLL" /D "STRSAFE_NO_DEPRECATE" /D "DL_BUILD" /D "_WINDLL" '
           '/GF /EHsc /MT /Zp1 /Gy /W3 /c /FI "dxstdafx.h" /nologo')
 
 src = sys.argv[1]

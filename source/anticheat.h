@@ -49,16 +49,8 @@ extern DWORD g_clientTimerUsePerformanceCounter;
 // 0x002acaac
 extern DWORD g_clientTimerFrequencyAttempted;
 // 0x0011a920
-#if !defined(MATCHING)
 extern const double g_clientTimerUnsignedBias;
-#else
-#define g_clientTimerUnsignedBias 4294967296.0
-#endif
 // 0x0011a930
-#if !defined(MATCHING)
 extern const double g_clientTimerMillisecondScale;
-#else
-#define g_clientTimerMillisecondScale 0.001
-#endif
 
 #endif // ANTICHEAT_H

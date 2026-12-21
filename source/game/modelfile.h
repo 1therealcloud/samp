@@ -42,21 +42,6 @@ struct CModelFileStream
     }
 
     // 0x000bb040
-#if defined(MATCHING)
-    // out of line in its own object, callers write the fields themselves
-    void SetBuffer(BYTE* buffer, DWORD size);
-#define MODELFILE_STREAM_SET_BUFFER(target, buffer, size) \
-    { \
-        CModelFileStream& setTarget = (target); \
-        BYTE* setBuffer = (buffer); \
-        DWORD setSize = (size); \
-        setTarget.data = setBuffer; \
-        setTarget.length = setSize; \
-        setTarget.position = 0; \
-        setTarget.ended = 0; \
-        setTarget.owned = 0; \
-    }
-#else
     void SetBuffer(BYTE* buffer, DWORD size)
     {
         data = buffer;
@@ -65,7 +50,6 @@ struct CModelFileStream
         ended = 0;
         owned = 0;
     }
-#endif
     // 0x000bb060
     DWORD WriteByte(BYTE value)
     {
@@ -144,17 +128,11 @@ struct CModelFileStream
     {
         return position;
     }
-#if defined(MATCHING)
-    // out of line at the end of modelstream in the original
-    DWORD WriteDwordOutOfLine(DWORD value);
-    DWORD WriteWord(WORD value);
-#else
     // 0x000bc460
     DWORD WriteWord(WORD value)
     {
         return Write(&value, 2);
     }
-#endif
     // 0x000bc470
     DWORD ReadDword()
     {
@@ -162,9 +140,6 @@ struct CModelFileStream
         Read(&value, 4);
         return value;
     }
-#if defined(MATCHING)
-    DWORD ReadDwordOutOfLine();
-#endif
     // 0x000b36a0
     BYTE ReadByte()
     {
@@ -221,11 +196,7 @@ struct CModelFileChunk
     // 0x000bb0e0
     void SetBuffer(BYTE* buffer, DWORD size)
     {
-#if defined(MATCHING)
-        MODELFILE_STREAM_SET_BUFFER(stream, buffer, size);
-#else
         stream.SetBuffer(buffer, size);
-#endif
     }
     // 0x000bb100
     void UpdateLength()
@@ -243,13 +214,6 @@ struct CModelFileChunk
     DWORD GetType();
     DWORD GetLength();
 };
-#if defined(MATCHING)
-// the original deletes a chunk here, which puts ??_GCModelFileChunk before the getters
-inline void ModelDeleteChunk(CModelFileChunk* chunk)
-{
-    delete chunk;
-}
-#endif
 // 0x0000b8a0
 inline DWORD CModelFileChunk::GetType()
 {
@@ -304,14 +268,6 @@ struct CTxdFile
             root = 0;
         }
     }
-#if defined(MATCHING)
-    // 0x000bda00
-    void SetError(DWORD value)
-    {
-        if (!error)
-            error = value;
-    }
-#endif
     // 0x0000b970
     DWORD GetTextureCount()
     {
@@ -507,15 +463,7 @@ struct CModelGeometry
         return detail;
     }
     // 0x000bc4b0
-#if defined(MATCHING)
-    void SetError(DWORD value)
-    {
-        if (!error)
-            error = value;
-    }
-#else
     void SetError(DWORD value);
-#endif
     // 0x000bc4d0
     void SetDetail(DWORD value)
     {
@@ -769,13 +717,6 @@ struct CModelCollisionNode
     // 0x000babf0
     void Split(CModelCollisionFile* file);
 };
-#if defined(MATCHING)
-// the original deletes a node here, which puts ??_GCModelCollisionNode at the head
-inline void ModelDeleteCollisionNode(CModelCollisionNode* node)
-{
-    delete node;
-}
-#endif
 // Native tail adapters establish boxes at78 and spheres at80. Original template
 // identifiers and owning lifecycle remain unestablished; both arrays hold pointers.
 #pragma pack(pop)

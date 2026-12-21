@@ -519,8 +519,3 @@ void CUniBuffer::GetNextItemPos( int nCP, int *pPrior )
     // We have reached the end. It's always a word stop, so simply return it.
     *pPrior = *_ScriptString_pcOutChars( m_Analysis ) - 1;
 }
-
-
-#if defined(MATCHING)
-#include <NetworkTypes.h>
-#endif

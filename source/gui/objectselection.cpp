@@ -13,10 +13,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#if !defined(MATCHING)
 // 0x00117f28
 const int g_objectSelectionRpc = 27;
-#endif
 
 // 0x0006d440
 CObjectSelection::CObjectSelection()

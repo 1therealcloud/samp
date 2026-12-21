@@ -516,11 +516,7 @@ extern float g_hookHudHeight;
 // 0x00151a6e
 extern BYTE g_hookHudAspectFix;
 // 0x0011c728
-#if !defined(MATCHING)
 extern const float g_hookHudAspectThreshold;
-#else
-#define g_hookHudAspectThreshold 1.6f
-#endif
 // 0x002aca6c
 extern DWORD g_hookFogEnabled;
 // 0x002aca70
@@ -634,11 +630,7 @@ extern DWORD g_gameLocalPedMatrix;
 // 0x002a9da4
 extern DWORD g_gameVehicleMatrix;
 // 0x0011f5dc
-#if !defined(MATCHING)
 extern const float g_gameStreamingDistanceSquared;
-#else
-#define g_gameStreamingDistanceSquared 40000.0f
-#endif
 // 0x000b3f60
 BYTE __stdcall GameFindPlayerPedIndex(void* ped);
 // 0x000b4410
@@ -705,11 +697,7 @@ extern BYTE g_hookCollisionResult;
 // 0x0011e508
 extern const float g_hookCollisionBoundHigh;
 // 0x0011ec3c
-#if !defined(MATCHING)
 extern const float g_hookCollisionBoundLow;
-#else
-#define g_hookCollisionBoundLow -3000.0f
-#endif
 
 // 0x0018f690
 extern DWORD g_hookContactThis;
@@ -760,23 +748,11 @@ extern WORD g_hookFaultPlayerId;
 // 0x0018e824
 extern CRemotePlayer* g_hookFaultRemotePlayer;
 // 0x00151a70
-#if !defined(MATCHING)
 extern const BYTE g_hookPedRestoreA[6];
-#else
-extern BYTE g_hookPedRestoreA[8];
-#endif
 // 0x00151a88
-#if !defined(MATCHING)
 extern const BYTE g_hookPedRestoreB[6];
-#else
-extern BYTE g_hookPedRestoreB[8];
-#endif
 // 0x00151a90
-#if !defined(MATCHING)
 extern const BYTE g_hookPedRemoteRestore[5];
-#else
-extern BYTE g_hookPedRemoteRestore[8];
-#endif
 // 0x000a2530
 void GameRunPedControlBackend();
 // Native policy helpers; their protocol send methods remain separate dependencies.
@@ -801,11 +777,7 @@ extern CMatrix g_hookExitMatrix;
 // 0x00151aa0
 extern DWORD g_hookExitTaskArgument;
 // 0x0011c65c
-#if !defined(MATCHING)
 extern const float g_hookTrainExitOffset;
-#else
-#define g_hookTrainExitOffset 2.5f
-#endif
 // 0x0018e5bc
 extern DWORD g_hookQuitDeadline;
 // 0x0018f538

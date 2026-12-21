@@ -18,12 +18,8 @@
 #include <static_assert.h>
 
 
-#if !defined(MATCHING)
 // 0x0011c310
 extern const int g_inputCommandRpcId = 50;
-#else
-#define g_inputCommandRpcId (*(const int*)"2")
-#endif
 
 // 0x00068e10
 CInput::CInput(IDirect3DDevice9* device)
@@ -38,14 +34,6 @@ CInput::CInput(IDirect3DDevice9* device)
     memset(m_szInput, 0, sizeof(m_szInput));
     memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
 }
-
-#if defined(MATCHING)
-// Unreferenced in the original binary.
-// 0x00068e70
-void InputStub00068e70()
-{
-}
-#endif
 
 // 0x00068e80
 InputRect* CInput::GetRect(InputRect* rect)

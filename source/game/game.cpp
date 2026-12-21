@@ -25,12 +25,6 @@
 #include <string.h>
 extern IDirect3DDevice9* g_gameD3DDevice;
 extern int g_gameVersion;
-#if defined(MATCHING)
-// 0x00151908
-BYTE g_unused151908[5] = {0x90, 0x90, 0x90, 0x6a, 0x00};
-// 0x00151910
-BYTE g_unused151910[5] = {0x8d, 0x44, 0x24, 0x13, 0x50};
-#endif
 // 0x00151918
 BYTE g_gameKeyCall[5] = {0xe8, 0x46, 0xf3, 0xfe, 0xff};
 // 0x00151920
@@ -63,28 +57,12 @@ IUnknown* g_gameLastReleasedResource = 0;
 BYTE g_gameTimerOverridden = 0;
 
 
-#if !defined(MATCHING)
 // 0x001181d8
 const float g_frameScaleMultiplier = 3.0f;
-#else
-#define g_frameScaleMultiplier (3.0f)
-#endif
-#if !defined(MATCHING)
 extern const char g_gameVendingLibrary[];
-#else
-#define g_gameVendingLibrary "VENDING"
-#endif
-#if !defined(MATCHING)
 extern const float g_frameScaleNumerator;
-#else
-#define g_frameScaleNumerator 50.0f
-#endif
-#if !defined(MATCHING)
 // 0x0011e618
 const char g_gameModelTimeoutWarning[41] = "Warning: Model %u wouldn't load in time!";
-#else
-#define g_gameModelTimeoutWarning "Warning: Model %u wouldn't load in time!"
-#endif
 // 0x0011e664
 const Scripting::OpcodeInfo g_gameRequestModelCommand = {0x247, "i"};
 // 0x0011e678
@@ -140,41 +118,17 @@ const Scripting::OpcodeInfo g_gameCreateMarkerType2Command = {0x570, {0x66, 0x66
 // 0x0011e86c
 const Scripting::OpcodeInfo g_gameZoneDisplayCommand = {0x9ba, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011eaac
-#if !defined(MATCHING)
 const char g_gameFightELibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x45, 0x0};
-#else
-#define g_gameFightELibrary "FIGHT_E"
-#endif
 // 0x0011eab4
-#if !defined(MATCHING)
 const char g_gameFightDLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x44, 0x0};
-#else
-#define g_gameFightDLibrary "FIGHT_D"
-#endif
 // 0x0011eabc
-#if !defined(MATCHING)
 const char g_gameFightCLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x43, 0x0};
-#else
-#define g_gameFightCLibrary "FIGHT_C"
-#endif
 // 0x0011eac4
-#if !defined(MATCHING)
 const char g_gameFightBLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x42, 0x0};
-#else
-#define g_gameFightBLibrary "FIGHT_B"
-#endif
 // 0x0011eae4
-#if !defined(MATCHING)
 const char g_gameParachuteLibrary[10] = {0x50, 0x41, 0x52, 0x41, 0x43, 0x48, 0x55, 0x54, 0x45, 0x0};
-#else
-#define g_gameParachuteLibrary "PARACHUTE"
-#endif
-#if !defined(MATCHING)
 // 0x0011ee84
 const char g_gameStartupTitle[6] = "title";
-#else
-#define g_gameStartupTitle "title"
-#endif
 extern char g_gameFrameNodeError[];
 extern float g_gameFarClipDistance;
 
@@ -756,13 +710,6 @@ BYTE CGame::GetFrontendByteBA6769()
 {
     return *(BYTE*)0xba6769;
 }
-
-#if defined(MATCHING)
-// 0x000a09c0
-void __stdcall GameStub000a09c0(int)
-{
-}
-#endif
 
 // 0x000a09d0
 BOOL CGame::IsFrontendFlagBA6794Set()
@@ -1513,184 +1460,6 @@ void CGame::DisableAutoAiming()
 }
 
 // 0x000a1a30
-#if defined(MATCHING)
-extern "C" void* g_frameLimiterSleepAsm;
-#pragma comment(linker, "/alternatename:_g_frameLimiterSleepAsm=__imp__Sleep@4")
-extern const float g_frameLimiterNumeratorAsm;
-extern const float g_frameLimiterMultiplierAsm;
-#pragma comment(linker, "/alternatename:?g_frameLimiterNumeratorAsm@@3MB=__real@42480000")
-#pragma comment(linker, "/alternatename:?g_frameLimiterMultiplierAsm@@3MB=__real@40400000")
-__declspec(naked) void CGame::ProcessFrameLimiter()
-{
-    __asm
-    {
-    push ecx
-    push esi
-    push edi
-    mov edi, ecx
-    call RakNet::GetTime
-    mov esi, eax
-    mov eax, dword ptr [g_frameSampleTick]
-    test eax, eax
-    jne La1a71
-    mov eax, 0x3f800000
-    _emit 0xa3
-    _emit 0x5c
-    _emit 0xcb
-    _emit 0xb7
-    _emit 0x00 // mov dword ptr [0xb7cb5c], eax
-    _emit 0xa3
-    _emit 0x58
-    _emit 0xcb
-    _emit 0xb7
-    _emit 0x00 // mov dword ptr [0xb7cb58], eax
-    mov dword ptr [g_gamePatchValue1546f0], 0x40400000
-    call RakNet::GetTime
-    pop edi
-    mov dword ptr [g_frameSampleTick], eax
-    mov dword ptr [g_frameSleepTick], eax
-    pop esi
-    pop ecx
-    ret
-La1a71:
-    mov ecx, edi
-    call CGame::UpdateKeyCycle
-    mov eax, dword ptr [g_frameSampleCount]
-    mov edx, dword ptr [g_frameSampleTick]
-    inc eax
-    mov dword ptr [g_frameSampleCount], eax
-    mov eax, esi
-    sub eax, edx
-    cmp eax, 0xfa
-    jle La1af1
-    mov eax, dword ptr [g_frameSampleCount]
-    lea eax, [eax*4 - 4]
-    cmp eax, 0x10
-    mov dword ptr [esp + 8], eax
-    jle La1ab5
-    fild dword ptr [esp + 8]
-    fdivr dword ptr [g_frameLimiterNumeratorAsm]
-    jmp La1abb
-La1ab5:
-    fld dword ptr [g_frameLimiterMultiplierAsm]
-La1abb:
-    fst dword ptr [g_frameScale]
-    _emit 0xd9
-    _emit 0xc0 // fld st(0)
-    _emit 0xd9
-    _emit 0xc9 // fxch st(1)
-    _emit 0xd9
-    _emit 0x1d
-    _emit 0x5c
-    _emit 0xcb
-    _emit 0xb7
-    _emit 0x00 // fstp dword ptr [0xb7cb5c]
-    _emit 0xd9
-    _emit 0x15
-    _emit 0x58
-    _emit 0xcb
-    _emit 0xb7
-    _emit 0x00 // fst dword ptr [0xb7cb58]
-    fmul dword ptr [g_frameLimiterMultiplierAsm]
-    fstp dword ptr [g_gamePatchValue1546f0]
-    call RakNet::GetTime
-    mov dword ptr [g_frameSampleTick], eax
-    mov dword ptr [g_frameSampleCount], 0
-La1af1:
-    mov ecx, edi
-    call CGame::GetPlayerPed
-    test eax, eax
-    je La1b65
-    mov ecx, edi
-    call CGame::GetPlayerPed
-    mov ecx, eax
-    call CPed::HasTaskType268
-    test eax, eax
-    je La1b65
-    _emit 0xa0
-    _emit 0x94
-    _emit 0x67
-    _emit 0xba
-    _emit 0x00 // mov al, byte ptr [0xba6794]
-    test al, al
-    je La1b3c
-    mov eax, dword ptr [edi + 0x5d]
-    cmp eax, 0x2d
-    ja La1b3c
-    sub esi, dword ptr [g_frameSleepTick]
-    push eax
-    push esi
-    mov ecx, edi
-    call CGame::Sleep
-    call RakNet::GetTime
-    pop edi
-    mov dword ptr [g_frameSleepTick], eax
-    pop esi
-    pop ecx
-    ret
-La1b3c:
-    sub esi, dword ptr [g_frameSleepTick]
-    je La1bb9
-    cmp esi, 0x16
-    jge La1bb9
-    mov ecx, 0x15
-    sub ecx, esi
-    push ecx
-    call dword ptr [g_frameLimiterSleepAsm]
-    call RakNet::GetTime
-    pop edi
-    mov dword ptr [g_frameSleepTick], eax
-    pop esi
-    pop ecx
-    ret
-La1b65:
-    _emit 0xa0
-    _emit 0x94
-    _emit 0x67
-    _emit 0xba
-    _emit 0x00 // mov al, byte ptr [0xba6794]
-    test al, al
-    mov eax, dword ptr [g_frameSleepTick]
-    je La1ba2
-    sub esi, eax
-    mov edi, dword ptr [edi + 0x5d]
-    je La1bb9
-    test edi, edi
-    je La1bb9
-    mov eax, 0x3e8
-    cdq
-    idiv edi
-    cmp esi, eax
-    jge La1bb9
-    sub eax, esi
-    dec eax
-    push eax
-    call dword ptr [g_frameLimiterSleepAsm]
-    call RakNet::GetTime
-    pop edi
-    mov dword ptr [g_frameSleepTick], eax
-    pop esi
-    pop ecx
-    ret
-La1ba2:
-    sub esi, eax
-    je La1bb9
-    cmp esi, 0xb
-    jge La1bb9
-    mov edx, 0xa
-    sub edx, esi
-    push edx
-    call dword ptr [g_frameLimiterSleepAsm]
-La1bb9:
-    call RakNet::GetTime
-    pop edi
-    mov dword ptr [g_frameSleepTick], eax
-    pop esi
-    pop ecx
-    ret
-    }
-}
-#else
 void CGame::ProcessFrameLimiter()
 {
     DWORD now = RakNet::GetTime();
@@ -1756,7 +1525,6 @@ void CGame::ProcessFrameLimiter()
     }
     g_frameSleepTick = RakNet::GetTime();
 }
-#endif
 
 // 0x000a1bd0
 void CGame::EnableHUD(BOOL enabled)
@@ -1893,4 +1661,3 @@ void CGame::SetRacingCheckpoint(BYTE type, const CVector* position, const CVecto
 
 // Eight bytes are read by the native getter; the wrapper also permits8 chars
 // plus the terminating NUL. Longer native-helper overflow adjacency is unproven.
-

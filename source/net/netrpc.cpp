@@ -28,165 +28,85 @@
 #include <StringCompressor.h>
 
 #include <string.h>
-#if !defined(MATCHING)
 extern const int g_rpcDamageVehicle;
-#endif
-#if !defined(MATCHING)
 // 0x00117f04
 const int g_rpcScrFinishedDownloading = 185;
-#endif
-#if !defined(MATCHING)
 // 0x00117f08
 const int g_rpcScrModelFile = 183;
-#endif
-#if !defined(MATCHING)
 // 0x00117f0c
 const int g_rpcScrCustomModelsReset = 180;
-#endif
-#if !defined(MATCHING)
 // 0x00117f10
 const int g_rpcScrModelInfo = 179;
-#endif
-#if !defined(MATCHING)
 // 0x00117f14
 const int g_rpcScrDestroyActor = 172;
-#endif
-#if !defined(MATCHING)
 // 0x00117f18
 const int g_rpcScrCreateActor = 171;
-#endif
-#if !defined(MATCHING)
 // 0x00117f1c
 const int g_rpcClientCheck = 103;
-#endif
-#if !defined(MATCHING)
 // 0x00117f20
 const int g_rpcScrUpdateCameraTarget = 170;
-#endif
-#if !defined(MATCHING)
 // 0x00117f24
 const int g_rpcScrCancelEdit = 28;
-#endif
-#if !defined(MATCHING)
 // 0x00117f34
 const int g_rpcScrToggleClock = 30;
-#endif
-#if !defined(MATCHING)
 // 0x00117f38
 const int g_rpcScrSetPlayerTime = 29;
-#endif
-#if !defined(MATCHING)
 // 0x00117f3c
 const int g_rpcScrSetWeather = 152;
-#endif
-#if !defined(MATCHING)
 // 0x00117f40
 const int g_rpcScrDestroyWeaponPickup = 151;
-#endif
-#if !defined(MATCHING)
 // 0x00117f44
 const int g_rpcScrDestroyPickup = 63;
-#endif
-#if !defined(MATCHING)
 // 0x00117f48
 const int g_rpcScrCreatePickup = 95;
-#endif
-#if !defined(MATCHING)
 // 0x00117f4c
 const int g_rpcScrSetWorldTime = 94;
-#endif
-#if !defined(MATCHING)
 // 0x00117f50
 const int g_rpcScrClientMessage = 93;
-#endif
-#if !defined(MATCHING)
 // 0x00117f54
 const int g_rpcConnectionRejected = 130;
-#endif
-#if !defined(MATCHING)
 // 0x00117f58
 const int g_rpcScrGamemodeRestart = 40;
-#endif
-#if !defined(MATCHING)
 // 0x00117f5c
 const int g_rpcSrvNetStats = 102;
-#endif
-#if !defined(MATCHING)
 // 0x00117f60
 const int g_rpcScrDisableRaceCheckpoint = 39;
-#endif
-#if !defined(MATCHING)
 // 0x00117f64
 const int g_rpcScrSetRaceCheckpoint = 38;
-#endif
-#if !defined(MATCHING)
 // 0x00117f68
 const int g_rpcScrDisableCheckpoint = 37;
-#endif
-#if !defined(MATCHING)
 // 0x00117f6c
 const int g_rpcScrSetCheckpoint = 107;
-#endif
-#if !defined(MATCHING)
 // 0x00117f70
 const int g_rpcScrInitGame = 139;
-#endif
-#if !defined(MATCHING)
 // 0x00117f74
 const int g_rpcScrServerQuit = 138;
-#endif
-#if !defined(MATCHING)
 // 0x00117f78
 const int g_rpcScrServerJoin = 137;
-#endif
-#if !defined(MATCHING)
 // 0x00117f7c
 const int g_rpcScrShowDialog = 61;
-#endif
-#if !defined(MATCHING)
 // 0x00117f80
 const int g_rpcScrChatBubble = 59;
-#endif
-#if !defined(MATCHING)
 // 0x00117f84
 const int g_rpcScrDestroy3DTextLabel = 58;
-#endif
-#if !defined(MATCHING)
 // 0x00117f88
 const int g_rpcScrCreate3DTextLabel = 36;
-#endif
-#if !defined(MATCHING)
 // 0x00117f8c
 const int g_rpcScrSetPlayerSkillLevel = 34;
-#endif
-#if !defined(MATCHING)
 // 0x00117f90
 const int g_rpcScrSetVehicleParamsEx = 24;
-#endif
-#if !defined(MATCHING)
 // 0x00117f94
 const int g_rpcScrWorldVehicleRemove = 165;
-#endif
-#if !defined(MATCHING)
 // 0x00117f98
 const int g_rpcScrWorldVehicleAdd = 164;
-#endif
-#if !defined(MATCHING)
 // 0x00117f9c
 const int g_rpcScrWorldPlayerRemove = 163;
-#endif
-#if !defined(MATCHING)
 // 0x00117fa0
 const int g_rpcScrWorldPlayerDeath = 166;
-#endif
-#if !defined(MATCHING)
 // 0x00117fa4
 const int g_rpcScrWorldPlayerAdd = 32;
-#endif
-#if !defined(MATCHING)
 // 0x00117fa8
 const int g_rpcScrSetIngameTimer = 60;
-#endif
 #if defined(DL_BUILD)
 #endif // DL_BUILD
 
@@ -336,127 +256,6 @@ BYTE ClientCheckChecksum(const void* data, WORD length)
 }
 
 // 0x0000e940
-#if defined(MATCHING)
-extern "C" void g_CreateActorEhHandlersAsm();
-#pragma comment(linker, "/alternatename:_g_CreateActorEhHandlersAsm=_CreateActorEhHandlers")
-#endif
-#if defined(MATCHING)
-extern "C" void fn_1fc908ae3b();
-#pragma comment(linker, "/alternatename:_fn_1fc908ae3b=?Read@BitStream@RakNet@@QAE_NPADH@Z")
-extern "C" void* fn_6bb765ddf4;
-#pragma comment(linker, "/alternatename:_fn_6bb765ddf4=?g_pNetGame@@3PAXA")
-extern "C" void fn_71cbf694c5();
-#pragma comment(linker, "/alternatename:_fn_71cbf694c5=??0BitStream@RakNet@@QAE@PAEI_N@Z")
-extern "C" void fn_b84e6faa19();
-#pragma comment(linker, "/alternatename:_fn_b84e6faa19=??1BitStream@RakNet@@QAE@XZ")
-__declspec(naked) void ScrCreateActor(RPCParameters* parameters)
-{
-    __asm
-    {
-    push -1
-    push offset g_CreateActorEhHandlersAsm + 11
-    mov eax, dword ptr fs:[0]
-    push eax
-    mov dword ptr fs:[0], esp
-    sub esp, 0x134
-    mov eax, dword ptr [esp + 0x144]
-    mov ecx, dword ptr [eax]
-    mov eax, dword ptr [eax + 4]
-    cdq
-    and edx, 7
-    add eax, edx
-    push esi
-    sar eax, 3
-    push 0
-    inc eax
-    push eax
-    push ecx
-    lea ecx, [esp + 0x30]
-    call fn_71cbf694c5
-    mov eax, dword ptr [fn_6bb765ddf4]
-    mov ecx, dword ptr [eax + 0x3de]
-    mov esi, dword ptr [ecx + 4]
-    test esi, esi
-    mov dword ptr [esp + 0x140], 0
-    lea ecx, [esp + 0x24]
-    je Lea0e
-    xor edx, edx
-    mov dword ptr [esp + 4], edx
-    mov dword ptr [esp + 8], edx
-    mov dword ptr [esp + 0xc], edx
-    mov dword ptr [esp + 0x10], edx
-    mov dword ptr [esp + 0x14], edx
-    mov dword ptr [esp + 0x18], edx
-    mov dword ptr [esp + 0x1c], edx
-    push 0x1f
-    lea eax, [esp + 8]
-    mov word ptr [esp + 0x24], dx
-    push eax
-    mov byte ptr [esp + 0x2a], dl
-    call fn_1fc908ae3b
-    mov ecx, dword ptr [esp + 6]
-    push ecx
-    call GameIsPedModel
-    test eax, eax
-    je Lea0a
-    lea edx, [esp + 4]
-    push edx
-    mov ecx, esi
-    call CActorPool::Create
-    mov ax, word ptr [esp + 4]
-    cmp ax, 0x3e8
-    jae Lea0a
-    movzx eax, ax
-    mov ecx, dword ptr [esi + eax*4 + 0xfa4]
-    test ecx, ecx
-    je Lea0a
-    mov ecx, dword ptr [esi + eax*4 + 4]
-Lea0a:
-    lea ecx, [esp + 0x24]
-Lea0e:
-    mov dword ptr [esp + 0x140], 0xffffffff
-    call fn_b84e6faa19
-    mov ecx, dword ptr [esp + 0x138]
-    pop esi
-    mov dword ptr fs:[0], ecx
-    add esp, 0x140
-    ret
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        unsigned char* input = parameters->input;
-        const int bits = (int)parameters->numberOfBitsOfData;
-        RakNet::BitStream stream(input, bits / 8 + 1, false);
-        CActorPool* pool = ((CNetGame*)g_pNetGame)->GetActorPool();
-        if (pool)
-        {
-            ActorCreateInfo info;
-            memset(&info, 0, sizeof(info));
-    #if defined(DL_BUILD)
-            stream.Read((char*)&info, sizeof(info));
-    #else  // DL_BUILD
-            ActorCreateInfoR5 packet = {0};
-            stream.Read((char*)&packet, sizeof(packet));
-            info.id = packet.id;
-            info.model = packet.model;
-            info.position = packet.position;
-            info.heading = packet.heading;
-            info.health = packet.health;
-            info.invulnerable = packet.invulnerable;
-    #endif // DL_BUILD
-            if (GameIsPedModel(info.model))
-            {
-                pool->Create(&info);
-    #if defined(MATCHING)
-                CActor* volatile actor = pool->Get(info.id);
-    #endif
-            }
-        }
-    c_end:;
-    }
-}
-#else
 // 0x0000e940
 void ScrCreateActor(RPCParameters* parameters)
 {
@@ -483,40 +282,9 @@ void ScrCreateActor(RPCParameters* parameters)
         if (GameIsPedModel(info.model))
         {
             pool->Create(&info);
-#if defined(MATCHING)
-            CActor* volatile actor = pool->Get(info.id);
-#endif
         }
     }
 }
-#endif
-#if defined(MATCHING)
-extern "C" void __CxxFrameHandler();
-extern "C" void g_CreateActorEh1f390Asm();
-#pragma comment(linker, "/alternatename:_g_CreateActorEh1f390Asm=??1BitStream@RakNet@@QAE@XZ")
-#pragma code_seg(".text$x")
-// 0x00112d60
-#pragma const_seg(".xdata$x")
-extern "C" __declspec(naked) void CreateActorEhHandlers()
-{
-    // 0x00134df0
-    static const DWORD g_CreateActorEhInfo[9] = { 0xffffffff, (DWORD)CreateActorEhHandlers, 0x19930520, 1, (DWORD)g_CreateActorEhInfo, 0, 0, 0, 0 };
-    __asm
-    {
-        _emit 0x8d
-        _emit 0x8d
-        _emit 0xe0
-        _emit 0xfe
-        _emit 0xff
-        _emit 0xff // lea ecx, [ebp - 0x120]
-        jmp g_CreateActorEh1f390Asm
-        mov eax, offset g_CreateActorEhInfo + 8
-        jmp __CxxFrameHandler
-    }
-}
-#pragma const_seg()
-#pragma code_seg()
-#endif
 
 // 0x0000ea40
 void ScrCustomModelsReset(RPCParameters* parameters)
@@ -1142,302 +910,7 @@ void ScrInitGame(RPCParameters* parameters)
     players->GetLocalPlayer()->PrepareForClassSelection();
 }
 
-#if defined(MATCHING)
-extern "C" void __CxxFrameHandler();
-extern "C" void g_WorldPlayerAddEh1f390Asm();
-#pragma comment(linker, "/alternatename:_g_WorldPlayerAddEh1f390Asm=??1BitStream@RakNet@@QAE@XZ")
-#pragma code_seg(".text$x")
-// 0x001130c0
-#pragma const_seg(".xdata$x")
-extern "C" __declspec(naked) void WorldPlayerAddEhHandlers()
-{
-    // 0x001351bc
-    static const DWORD g_WorldPlayerAddEhInfo[9] = { 0xffffffff, (DWORD)WorldPlayerAddEhHandlers, 0x19930520, 1, (DWORD)g_WorldPlayerAddEhInfo, 0, 0, 0, 0 };
-    __asm
-    {
-        _emit 0x8d
-        _emit 0x8d
-        _emit 0xe0
-        _emit 0xfe
-        _emit 0xff
-        _emit 0xff // lea ecx, [ebp - 0x120]
-        jmp g_WorldPlayerAddEh1f390Asm
-        mov eax, offset g_WorldPlayerAddEhInfo + 8
-        jmp __CxxFrameHandler
-    }
-    // naming a deferred function defers this too, like the original handler
-    static void (*const after)(RPCParameters*) = ScrInitGame;
-}
-#pragma const_seg()
-#pragma code_seg()
-#endif
-
 // 0x000109d0
-#if defined(MATCHING)
-extern "C" void g_WorldPlayerAddEhHandlersAsm();
-#pragma comment(linker, "/alternatename:_g_WorldPlayerAddEhHandlersAsm=_WorldPlayerAddEhHandlers")
-#endif
-#if defined(MATCHING)
-extern "C" void* fn_d134332113;
-#pragma comment(linker, "/alternatename:_fn_d134332113=?g_pChat@@3PAVCChat@@A")
-extern "C" void fn_eca8bc8aa6();
-#pragma comment(linker, "/alternatename:_fn_eca8bc8aa6=?ReadBits@BitStream@RakNet@@QAE_NPAEH_N@Z")
-__declspec(naked) void ScrWorldPlayerAdd(RPCParameters* parameters)
-{
-    static const char str_df4dd77234[] = "Warning: Couldn't spawn player(%u)";
-    __asm
-    {
-    push -1
-    push offset g_WorldPlayerAddEhHandlersAsm + 11
-    mov eax, dword ptr fs:[0]
-    push eax
-    mov dword ptr fs:[0], esp
-    sub esp, 0x158
-    mov eax, dword ptr [esp + 0x168]
-    mov ecx, dword ptr [eax]
-    mov eax, dword ptr [eax + 4]
-    cdq
-    push ebx
-    push esi
-    and edx, 7
-    add eax, edx
-    push edi
-    xor ebx, ebx
-    sar eax, 3
-    push ebx
-    inc eax
-    push eax
-    push ecx
-    lea ecx, [esp + 0x5c]
-    call fn_71cbf694c5
-    mov eax, dword ptr [fn_6bb765ddf4]
-    mov ecx, dword ptr [eax + 0x3de]
-    mov esi, dword ptr [ecx + 8]
-    push 1
-    push 0x10
-    lea edx, [esp + 0x18]
-    push edx
-    lea ecx, [esp + 0x5c]
-    mov dword ptr [esp + 0x178], ebx
-    mov dword ptr [esp + 0x34], esi
-    mov byte ptr [esp + 0x28], 4
-    mov byte ptr [esp + 0x18], bl
-    mov dword ptr [esp + 0x24], ebx
-    mov dword ptr [esp + 0x20], ebx
-    mov dword ptr [esp + 0x2c], ebx
-    mov dword ptr [esp + 0x30], ebx
-    call fn_eca8bc8aa6
-    push 1
-    push 8
-    lea eax, [esp + 0x14]
-    push eax
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea ecx, [esp + 0x20]
-    push ecx
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea edx, [esp + 0x1c]
-    push edx
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea eax, [esp + 0x34]
-    push eax
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea ecx, [esp + 0x38]
-    push ecx
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea edx, [esp + 0x3c]
-    push edx
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea eax, [esp + 0x28]
-    push eax
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea ecx, [esp + 0x2c]
-    push ecx
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 1
-    push 8
-    lea edx, [esp + 0x24]
-    push edx
-    lea ecx, [esp + 0x5c]
-    call fn_eca8bc8aa6
-    push 0x16
-    lea eax, [esp + 0x3c]
-    push eax
-    lea ecx, [esp + 0x58]
-    call fn_1fc908ae3b
-    cmp esi, ebx
-    je L10beb
-    mov eax, dword ptr [esp + 0x10]
-    cmp ax, 0x3ec
-    jae L10beb
-    movzx ecx, ax
-    lea eax, [esi + ecx*4]
-    cmp dword ptr [eax + 0xfd6], ebx
-    je L10beb
-    mov eax, dword ptr [eax + 0x26]
-    cmp eax, ebx
-    je L10beb
-    mov edi, dword ptr [eax + 8]
-    cmp edi, ebx
-    je L10beb
-    mov edx, dword ptr [esp + 0x1c]
-    mov eax, dword ptr [esp + 0x24]
-    mov ecx, dword ptr [esp + 0x20]
-    push edx
-    push eax
-    mov eax, dword ptr [esp + 0x1c]
-    push ecx
-    mov ecx, dword ptr [esp + 0x24]
-    lea edx, [esp + 0x38]
-    push edx
-    mov edx, dword ptr [esp + 0x1c]
-    push eax
-    push ecx
-    push edx
-    mov ecx, edi
-    call CRemotePlayer::Spawn
-    cmp eax, ebx
-    jne L10b93
-    mov eax, dword ptr [fn_d134332113]
-    cmp eax, ebx
-    je L10beb
-    movzx ecx, word ptr [esp + 0x10]
-    push ecx
-    push offset str_df4dd77234
-    push eax
-    call CChat::AddDebugMessage
-    add esp, 0xc
-    jmp L10beb
-L10b93:
-    push ebp
-    mov ebp, dword ptr [edi + 4]
-    cmp ebp, ebx
-    je L10bba
-    xor esi, esi
-    _emit 0x8d
-    _emit 0x49
-    _emit 0x00 // lea ecx, [ecx]
-L10ba0:
-    xor edx, edx
-    mov dx, word ptr [esp + esi*2 + 0x3c]
-    mov ecx, ebp
-    push edx
-    push esi
-    call CPed::SetWeaponSkill
-    inc esi
-    cmp esi, 0xb
-    jne L10ba0
-    mov esi, dword ptr [esp + 0x2c]
-L10bba:
-    mov al, byte ptr [esp + 0x10]
-    cmp al, 0xff
-    pop ebp
-    je L10bc6
-    mov byte ptr [edi + 0x19], al
-L10bc6:
-    mov eax, dword ptr [esp + 0x10]
-    push eax
-    mov ecx, esi
-    call CPlayerPool::GetPlayerInfoFlag
-    test eax, eax
-    je L10beb
-    mov edi, dword ptr [edi + 4]
-    cmp edi, ebx
-    je L10beb
-    push ebx
-    push ebx
-    push 1
-    push 1
-    push ebx
-    mov ecx, edi
-    call CPed::SetImmunities
-L10beb:
-    lea ecx, [esp + 0x50]
-    mov dword ptr [esp + 0x16c], 0xffffffff
-    call fn_b84e6faa19
-    mov ecx, dword ptr [esp + 0x164]
-    pop edi
-    pop esi
-    pop ebx
-    mov dword ptr fs:[0], ecx
-    add esp, 0x164
-    ret
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        unsigned char* input = parameters->input;
-        const int bits = (int)parameters->numberOfBitsOfData;
-        RakNet::BitStream stream(input, bits / 8 + 1, false);
-        CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-        WORD id;
-        BYTE style = 4;
-        BYTE team = 0;
-        int model = 0, customModel = 0;
-        CVector position;
-        float rotation = 0;
-        DWORD color = 0;
-        WORD skills[11];
-        stream.Read(id);
-        stream.Read(team);
-        stream.Read(model);
-    #if defined(DL_BUILD)
-        stream.Read(customModel);
-    #endif // DL_BUILD
-        stream.Read(position.x);
-        stream.Read(position.y);
-        stream.Read(position.z);
-        stream.Read(rotation);
-        stream.Read(color);
-        stream.Read(style);
-        stream.Read((char*)skills, 22);
-        if (!pool || !pool->IsConnected(id) || !pool->players[id] || !pool->players[id]->remote)
-            goto c_end;
-        CRemotePlayer* remote = pool->players[id]->remote;
-        BOOL spawned = remote->Spawn(team, model, customModel, &position, rotation, color, style);
-        if (!spawned)
-        {
-            if (g_pChat)
-                g_pChat->AddDebugMessage("Warning: Couldn't spawn player(%u)", (unsigned)id);
-            goto c_end;
-        }
-        CPed* ped = remote->GetPed();
-        if (ped)
-            for (int i = 0; i != 11; ++i)
-                ped->SetWeaponSkill(i, skills[i]);
-        if (team != 0xff)
-            remote->m_state.team = team;
-        if (pool->GetPlayerInfoFlag(id))
-        {
-            ped = remote->GetPed();
-            if (ped)
-                ped->SetImmunities(0, 1, 1, 0, 0);
-        }
-    c_end:;
-    }
-}
-#else
 // 0x000109d0
 void ScrWorldPlayerAdd(RPCParameters* parameters)
 {
@@ -1489,7 +962,6 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
             ped->SetImmunities(0, 1, 1, 0, 0);
     }
 }
-#endif
 
 // 0x00010c20
 void ScrWorldPlayerDeath(RPCParameters* parameters)

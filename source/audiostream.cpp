@@ -39,11 +39,6 @@ BYTE g_audioStreamRadioActive = 0;
 CVector g_audioStreamPosition = {0};
 // 0x0016c7e0
 BYTE g_audioStreamSpatial = 0;
-#if defined(MATCHING)
-// 0x0016c7e4
-BYTE g_unused16C7E4[16] = {0};
-#endif
-#if !defined(MATCHING)
 // 0x001185d8
 const char g_audioStreamStringFormat[3] = "%s";
 // 0x0011bbf0
@@ -60,18 +55,8 @@ const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
 // 0x0011bc98
 const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
-#endif
 
 
-
-#if defined(MATCHING)
-// the original emits an unreferenced this getter here
-// 0x00065ef0
-CAudioStream* CAudioStream::Self()
-{
-    return this;
-}
-#endif
 
 // 0x00065f00
 BOOL CAudioStream::Reset()
@@ -112,13 +97,6 @@ __declspec(noinline) BOOL CAudioStream::Stop(bool wait)
     return TRUE;
 }
 
-#if defined(MATCHING)
-#define g_audioStreamStringFormat "%s"
-#define g_audioStreamInfoFormat "%s - %s"
-#define g_audioStreamTitleMarker "title="
-#define g_audioStreamArtistMarker "artist="
-#define g_audioStreamIcyTitleMarker "StreamTitle='"
-#endif
 // 0x00066040
 void CAudioStream::ReadMetadata()
 {
@@ -323,171 +301,6 @@ void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
     // clang-format on
 }
 
-#if defined(MATCHING)
-// 0x00066650
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CAudioStream::Update3D()
-{
-#if defined(MATCHING)
-    static const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
-    static const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
-    static const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
-#endif
-    // clang-format off
-    __asm {
-        mov ecx, dword ptr [g_pGame]
-        sub esp, 0x48
-        push esi
-        call CGame::GetPlayerPed
-        mov esi, eax
-        test esi, esi
-        je L6684e
-        mov ecx, esi
-        call CPed::GetCameraAim
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [eax + 4]
-        mov dword ptr [esp + 0x28], ecx
-        mov ecx, dword ptr [eax + 8]
-        mov dword ptr [esp + 0x2c], edx
-        mov edx, dword ptr [eax + 0xc]
-        mov dword ptr [esp + 0x30], ecx
-        mov ecx, dword ptr [eax + 0x10]
-        mov dword ptr [esp + 0x34], edx
-        mov edx, dword ptr [eax + 0x14]
-        lea eax, [esp + 4]
-        mov dword ptr [esp + 0x38], ecx
-        push eax
-        lea ecx, [esp + 0x2c]
-        push ecx
-        mov dword ptr [esp + 0x44], edx
-        call AudioStreamSwapNegateYZ
-        mov edx, dword ptr [esp + 0xc]
-        mov eax, dword ptr [esp + 0x10]
-        mov ecx, dword ptr [esp + 0x14]
-        mov dword ptr [esp + 0x48], edx
-        lea edx, [esp + 0xc]
-        mov dword ptr [esp + 0x4c], eax
-        push edx
-        lea eax, [esp + 0x40]
-        push eax
-        mov dword ptr [esp + 0x58], ecx
-        call AudioStreamSwapYZNegateX
-        mov ecx, dword ptr [esp + 0x14]
-        mov edx, dword ptr [esp + 0x18]
-        mov eax, dword ptr [esp + 0x1c]
-        mov dword ptr [esp + 0x38], ecx
-        lea ecx, [esp + 0x14]
-        push ecx
-        push offset g_audioStreamPosition
-        mov dword ptr [esp + 0x44], edx
-        mov dword ptr [esp + 0x48], eax
-        call AudioStreamSwapYZNegateX
-        xor edx, edx
-        mov dword ptr [esp + 0x28], edx
-        mov dword ptr [esp + 0x2c], edx
-        add esp, 0x18
-        mov ecx, esi
-        mov dword ptr [esp + 0x18], edx
-        call CPed::IsInVehicle
-        test eax, eax
-        je L66734
-        mov ecx, esi
-        call CPed::GetVehicle
-        test eax, eax
-        je L6684e
-        mov ecx, dword ptr [eax + 0x44]
-        mov dword ptr [esp + 0x10], ecx
-        mov edx, dword ptr [eax + 0x48]
-        mov dword ptr [esp + 0x14], edx
-        mov eax, dword ptr [eax + 0x4c]
-        jmp L6674b
-    L66734:
-        mov esi, dword ptr [esi + 0x2a4]
-        mov ecx, dword ptr [esi + 0x44]
-        mov dword ptr [esp + 0x10], ecx
-        mov edx, dword ptr [esi + 0x48]
-        mov dword ptr [esp + 0x14], edx
-        mov eax, dword ptr [esi + 0x4c]
-    L6674b:
-        push 0x40000000
-        push 0x3f800000
-        push 0x3f800000
-        mov dword ptr [esp + 0x24], eax
-        call BASS_Set3DFactors
-        push 0
-        lea ecx, [esp + 0x44]
-        push ecx
-        lea edx, [esp + 0x18]
-        push edx
-        push 0
-        call BASS_Set3DPosition
-        mov eax, dword ptr [g_audioStreamHandle]
-        test eax, eax
-        je L66849
-        mov al, byte ptr [g_audioStreamSpatial]
-        test al, al
-        je L66849
-        fld dword ptr [esp + 0x28]
-        mov eax, dword ptr [g_pChat]
-        fsub dword ptr [esp + 4]
-        sub esp, 0x18
-        fstp dword ptr [esp + 0x34]
-        fld dword ptr [esp + 0x44]
-        fsub dword ptr [esp + 0x20]
-        fstp dword ptr [esp + 0x38]
-        fld dword ptr [esp + 0x48]
-        fsub dword ptr [esp + 0x24]
-        fst dword ptr [esp + 0x3c]
-        fstp qword ptr [esp + 0x10]
-        fld dword ptr [esp + 0x38]
-        fstp qword ptr [esp + 8]
-        fld dword ptr [esp + 0x34]
-        fstp qword ptr [esp]
-        push offset g_audioStreamOffsetFormat
-        push eax
-        call CChat::AddDebugMessage
-        mov ecx, dword ptr [g_audioStreamHandle]
-        add esp, 0x20
-        push 0x3f800000
-        push 0x168
-        push 0x168
-        push 0x42c80000
-        push 0x41200000
-        push 1
-        push ecx
-        call BASS_ChannelSet3DAttributes
-        test eax, eax
-        jne L6681c
-        mov edx, dword ptr [g_pChat]
-        push offset g_audioStreamAttributesError
-        push edx
-        call CChat::AddDebugMessage
-        add esp, 8
-    L6681c:
-        mov ecx, dword ptr [g_audioStreamHandle]
-        push 0
-        push 0
-        lea eax, [esp + 0x24]
-        push eax
-        push ecx
-        call BASS_ChannelSet3DPosition
-        test eax, eax
-        jne L66849
-        mov edx, dword ptr [g_pChat]
-        push offset g_audioStreamPositionError
-        push edx
-        call CChat::AddDebugMessage
-        add esp, 8
-    L66849:
-        call BASS_Apply3D
-    L6684e:
-        pop esi
-        add esp, 0x48
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x00066650
 void CAudioStream::Update3D()
 {
@@ -550,4 +363,3 @@ void CAudioStream::Update3D()
     }
     BASS_Apply3D();
 }
-#endif

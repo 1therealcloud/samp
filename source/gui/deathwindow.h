@@ -71,10 +71,6 @@ STATIC_ASSERT(sizeof(DeathWindowEntry) == 59);
 STATIC_ASSERT(sizeof(CDeathWindow) == 0x157);
 STATIC_ASSERT(offsetof(CDeathWindow, font) == 0x137);
 // 0x00118354
-#if !defined(MATCHING)
 extern const char g_deathWeaponBackgroundGlyph[2];
-#else
-#define g_deathWeaponBackgroundGlyph "G"
-#endif
 
 #endif // DEATHWINDOW_H

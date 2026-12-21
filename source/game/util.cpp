@@ -1,6 +1,3 @@
-#if defined(MATCHING)
-#define MATCHING_NO_NETWORK_IDS
-#endif
 #include "game/util.h"
 
 #include "game/custommodels.h"
@@ -22,100 +19,27 @@
 #include <string.h>
 
 #include <static_assert.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_aimVectorHalfPi
-extern const double g_aimVectorHalfPi;
-#undef g_dialogLineScale
-extern const float g_dialogLineScale;
-#undef g_entityRadiansToDegrees
-extern const float g_entityRadiansToDegrees;
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
-#undef g_quaternionMatrixOne
-extern const float g_quaternionMatrixOne;
-#undef g_textDrawHalf
-extern const float g_textDrawHalf;
-#endif
 
 extern "C" void __cdecl _CIasin();
 
 extern const float g_quaternionMatrixOne;
-#if !defined(MATCHING)
 // 0x001181a8
 const float g_quaternionMatrixTwo = 2.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_quaternionMatrixTwo@@3MB=__real@40000000")
-#define g_quaternionMatrixTwo (2.0f)
-#endif
-#if !defined(MATCHING)
 // 0x0011d7c8
 const float g_quaternionEulerNegativeTwo = -2.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_quaternionEulerNegativeTwo@@3MB=__real@c0000000")
-#define g_quaternionEulerNegativeTwo (-2.0f)
-#endif
 extern const double g_aimVectorHalfPi;
-#if !defined(MATCHING)
 // 0x0011f3cc
 const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_rwMaterialNullText@@3QBDB=??_C@_0CB@HEPJFPLB@Material?5Index?3?5?$CFd?5Texture?3?5NULL@")
-#define g_rwMaterialNullText "Material Index: %d Texture: NULL"
-#endif
-#if !defined(MATCHING)
 // 0x0011f3f0
 const char g_rwMaterialNameText[] = "Material Index: %d TextureName: %s";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_rwMaterialNameText@@3QBDB=??_C@_0CD@IJKLCAIJ@Material?5Index?3?5?$CFd?5TextureName?3?5@")
-#define g_rwMaterialNameText "Material Index: %d TextureName: %s"
-#endif
-#if !defined(MATCHING)
 // 0x0011f414
 const char g_rwMaterialCountText[] = "NumMaterials = %d";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_rwMaterialCountText@@3QBDB=??_C@_0BC@CNJGAHOE@NumMaterials?5?$DN?5?$CFd?$AA@")
-#define g_rwMaterialCountText "NumMaterials = %d"
-#endif
-#if !defined(MATCHING)
 // 0x0011f588
 const float g_quaternionOppositeThreshold = 0.0001f;
-#else
-// the original only has the pooled literal
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x0011f58c
 const float g_headingInverseHalfTurn = 0.0055555556900799274f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingInverseHalfTurn@@3MB=__real@3bb60b61")
-#define g_headingInverseHalfTurn (0.0055555556900799274f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingInverseHalfTurn@@3MB=__real@3bb60b61")
-#define g_headingInverseHalfTurn (0.0055555556900799274f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x0011f590
 const float g_headingPi = 3.1415927410125732f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingPi@@3MB=__real@40490fdb")
-#define g_headingPi (3.1415927410125732f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingPi@@3MB=__real@40490fdb")
-#define g_headingPi (3.1415927410125732f)
-#endif
 
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 #define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
@@ -138,79 +62,21 @@ STATIC_ASSERT(offsetof(CVector, x) == offsetof(D3DXVECTOR3, x));
 STATIC_ASSERT(offsetof(CVector, y) == offsetof(D3DXVECTOR3, y));
 STATIC_ASSERT(offsetof(CVector, z) == offsetof(D3DXVECTOR3, z));
 
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x001181c4
 extern const float g_objectRotationFactor = 10.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectRotationFactor@@3MB=__real@41200000")
-#define g_objectRotationFactor (10.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectRotationFactor@@3MB=__real@41200000")
-#define g_objectRotationFactor (10.0f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x0011f578
 extern const float g_angleUpperBound = 180.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_angleUpperBound@@3MB=__real@43340000")
-#define g_angleUpperBound (180.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_angleUpperBound@@3MB=__real@43340000")
-#define g_angleUpperBound (180.0f)
-#endif
-#if !defined(MATCHING)
 // 0x0011f574
 extern const float g_angleLowerBound = -180.0f;
-#else
-// the original only has the pooled literal
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x001181b4
 extern const float g_anglePeriod = 360.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_anglePeriod@@3MB=__real@43b40000")
-#define g_anglePeriod (360.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_anglePeriod@@3MB=__real@43b40000")
-#define g_anglePeriod (360.0f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x001179b0
 extern const float g_objectScaleLowerBound = 0.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
-#define g_objectScaleLowerBound (0.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
-#define g_objectScaleLowerBound (0.0f)
-#endif
-#if !defined(MATCHING)
 // 0x001553d8
 const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
-#endif
 
 // 0x001553d4
 GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
-#if defined(MATCHING)
-// 0x001553d8
-CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
-#endif
 // 0x001553fc
 GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
 // 0x00155400
@@ -245,51 +111,10 @@ BYTE g_entityCollisionScratch[0x1040] = {0};
 #pragma bss_seg(".pstate$h")
 #pragma bss_seg()
 
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x001181ac
 extern const float g_objectMutationStep = 0.1f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectMutationStep@@3MB=__real@3dcccccd")
-#define g_objectMutationStep (0.1f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectMutationStep@@3MB=__real@3dcccccd")
-#define g_objectMutationStep (0.1f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
 // 0x001181b0
 extern const float g_objectTurnVelocityScale = 0.01f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectTurnVelocityScale@@3MB=__real@3c23d70a")
-#define g_objectTurnVelocityScale (0.01f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectTurnVelocityScale@@3MB=__real@3c23d70a")
-#define g_objectTurnVelocityScale (0.01f)
-#endif
-#if defined(MATCHING)
-// asm takes these by address
-#pragma comment(linker, "/alternatename:?g_quaternionMatrixTwoAsm@@3MB=__real@40000000")
-extern const float g_quaternionMatrixTwoAsm;
-#pragma comment(linker, "/alternatename:?g_angleUpperBoundAsm@@3MB=__real@43340000")
-extern const float g_angleUpperBoundAsm;
-#pragma comment(linker, "/alternatename:?g_angleUpperBoundAsm@@3MB=__real@43340000")
-extern const float g_angleUpperBoundAsm;
-#pragma comment(linker, "/alternatename:?g_anglePeriodAsm@@3MB=__real@43b40000")
-extern const float g_anglePeriodAsm;
-#pragma comment(linker, "/alternatename:?g_anglePeriodAsm@@3MB=__real@43b40000")
-extern const float g_anglePeriodAsm;
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBoundAsm@@3MB=__real@00000000")
-extern const float g_objectScaleLowerBoundAsm;
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBoundAsm@@3MB=__real@00000000")
-extern const float g_objectScaleLowerBoundAsm;
-#else
 #define g_quaternionMatrixTwoAsm g_quaternionMatrixTwo
 #define g_angleUpperBoundAsm g_angleUpperBound
 #define g_angleUpperBoundAsm g_angleUpperBound
@@ -297,7 +122,6 @@ extern const float g_objectScaleLowerBoundAsm;
 #define g_anglePeriodAsm g_anglePeriod
 #define g_objectScaleLowerBoundAsm g_objectScaleLowerBound
 #define g_objectScaleLowerBoundAsm g_objectScaleLowerBound
-#endif
 
 
 // GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.
@@ -364,13 +188,6 @@ void __stdcall GameWorldRemove(void* entity)
     }
     // clang-format on
 }
-
-#if defined(MATCHING)
-// 0x000b3760
-void GameStub000b3760()
-{
-}
-#endif
 
 // 0x000b3770
 __declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
@@ -1551,127 +1368,6 @@ void GameMatrixComponentsToQuaternion(float m00, float m01, float m02, float m10
     *z = sz;
 }
 
-#if defined(MATCHING)
-// 0x000b4a50
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
-                                      float* m22)
-{
-    // clang-format off
-    __asm {
-        fld dword ptr [esp + 4]
-        mov eax, dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 4]
-        mov ecx, dword ptr [esp + 0x24]
-        fld dword ptr [esp + 8]
-        mov edx, dword ptr [esp + 0x34]
-        fmul dword ptr [esp + 8]
-        fld dword ptr [esp + 0xc]
-        fmul dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esp + 0x10]
-        _emit 0xd9
-        _emit 0xc2 // fld st(2)
-        _emit 0xd8
-        _emit 0xe2 // fsub st(2)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xd8
-        _emit 0xc4 // fadd st(4)
-        fstp dword ptr [eax]
-        _emit 0xd9
-        _emit 0xc1 // fld st(1)
-        mov eax, dword ptr [esp + 0x20]
-        _emit 0xd8
-        _emit 0xe3 // fsub st(3)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xd8
-        _emit 0xc4 // fadd st(4)
-        fstp dword ptr [ecx]
-        _emit 0xd9
-        _emit 0xc9 // fxch st(1)
-        mov ecx, dword ptr [esp + 0x18]
-        _emit 0xd8
-        _emit 0xc2 // fadd st(2)
-        _emit 0xd8
-        _emit 0xe9 // fsubr st(1)
-        _emit 0xd8
-        _emit 0xc3 // fadd st(3)
-        fstp dword ptr [edx]
-        mov edx, dword ptr [esp + 0x2c]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        fld dword ptr [esp + 8]
-        fmul dword ptr [esp + 0xc]
-        fld dword ptr [esp + 4]
-        fmul dword ptr [esp + 0x10]
-        _emit 0xd9
-        _emit 0xc0 // fld st(0)
-        _emit 0xd8
-        _emit 0xc2 // fadd st(2)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [eax]
-        _emit 0xd9
-        _emit 0xc9 // fxch st(1)
-        mov eax, dword ptr [esp + 0x1c]
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [ecx]
-        mov ecx, dword ptr [esp + 0x30]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        fld dword ptr [esp + 8]
-        fmul dword ptr [esp + 0x10]
-        fld dword ptr [esp + 4]
-        fmul dword ptr [esp + 0xc]
-        _emit 0xd9
-        _emit 0xc1 // fld st(1)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [edx]
-        _emit 0xd8
-        _emit 0xc1 // fadd st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [eax]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        fld dword ptr [esp + 0xc]
-        fmul dword ptr [esp + 0x10]
-        fld dword ptr [esp + 4]
-        fmul dword ptr [esp + 8]
-        _emit 0xd9
-        _emit 0xc0 // fld st(0)
-        _emit 0xd8
-        _emit 0xc2 // fadd st(2)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [ecx]
-        _emit 0xd9
-        _emit 0xc9 // fxch st(1)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        mov edx, dword ptr [esp + 0x28]
-        fstp dword ptr [edx]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b4a50
 void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
                                       float* m22)
@@ -1690,7 +1386,6 @@ void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float*
     *m21 = 2.0f * (wx + yz);
     *m12 = 2.0f * (yz - wx);
 }
-#endif
 
 // x squared plus y squared then z squared; cdecl.
 // 0x000b4b20
@@ -1712,10 +1407,6 @@ float GameVectorDotProduct(const CVector* first, const CVector* second)
 // 0x000b4b60
 __declspec(naked) void GameQuaternionFromVectors(GameQuaternion* out, const CVector* from, const CVector* to)
 {
-#if defined(MATCHING)
-#undef g_quaternionOppositeThreshold
-    static const float g_quaternionOppositeThreshold = 0.0001f;
-#endif
     // clang-format off
     __asm {
         sub esp,0x18
@@ -3000,63 +2691,6 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
 }
 
 // Native exposes only AL; no meaning is assigned to individual flag bits.
-#if defined(MATCHING)
-// 0x000b5fb0
-#if defined(MATCHING)
-__declspec(naked) WORD GameStub000b5fb0(void* entity)
-{
-    __asm
-    {
-    push ecx
-    mov eax, dword ptr [esp + 8]
-    test eax, eax
-    jne Lb5fbe
-    xor ax, ax
-    pop ecx
-    ret
-Lb5fbe:
-    mov dword ptr [esp], 0
-    lea edx, [esp + 8]
-    xor eax, eax
-    mov ax, word ptr [edx + 0x12]
-    mov word ptr [esp], ax
-    mov ax, word ptr [esp]
-    pop ecx
-    ret
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        if (!entity)
-            { (void)(0); goto c_end; }
-        volatile union
-        {
-            DWORD dword;
-            WORD word;
-        } value;
-        value.dword = 0;
-        value.word = *(WORD*)((BYTE*)&entity + 0x12);
-        { (void)(value.word); goto c_end; }
-    c_end:;
-    }
-}
-#else
-// 0x000b5fb0
-WORD GameStub000b5fb0(void* entity)
-{
-    if (!entity)
-        return 0;
-    volatile union
-    {
-        DWORD dword;
-        WORD word;
-    } value;
-    value.dword = 0;
-    value.word = *(WORD*)((BYTE*)&entity + 0x12);
-    return value.word;
-}
-#endif
-#endif
 
 // 0x000b5fe0
 BYTE __stdcall GameGetModelFlagsByte(int model)
@@ -3189,147 +2823,6 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
     return result;
 }
 
-#if defined(MATCHING)
-#ifndef STUB_real_3f000000
-#define STUB_real_3f000000
-#pragma comment(linker, "/alternatename:_real_3f000000=__real@3f000000")
-extern "C" const float real_3f000000;
-#endif
-#ifndef STUB_real_3f800000
-#define STUB_real_3f800000
-#pragma comment(linker, "/alternatename:_real_3f800000=__real@3f800000")
-extern "C" const float real_3f800000;
-#endif
-#ifndef STUB_real_3fc00000
-#define STUB_real_3fc00000
-#pragma comment(linker, "/alternatename:_real_3fc00000=__real@3fc00000")
-extern "C" const float real_3fc00000;
-#endif
-// 0x000b6110
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* end, void* backend, const CVector* centre, float scale, BYTE cameraCheck)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x4c
-        mov eax, dword ptr [ebp + 0x10]
-        test eax, eax
-        push esi
-        push edi
-        je Lb6252
-        mov ecx, dword ptr [eax + 0x14]
-        test ecx, ecx
-        je Lb6252
-        movsx eax, word ptr [eax + 0x22]
-        xor edx, edx
-        mov dword ptr [ebp - 0x4c], edx
-        mov dword ptr [ebp - 0x48], edx
-        mov dword ptr [ebp - 0x44], edx
-        mov dword ptr [ebp - 0x40], edx
-        mov dword ptr [ebp - 0x3c], edx
-        mov dword ptr [ebp - 0x38], edx
-        lea ecx, [ebp - 0x4c]
-        mov dword ptr [ebp - 0x34], edx
-        push eax
-        mov dword ptr [ebp - 8], ecx
-        mov dword ptr [ebp - 0x30], edx
-        call GameGetModelInfo
-        mov dword ptr [ebp - 4], eax
-        mov dword ptr [ebp + 0x10], 0
-        mov eax, dword ptr [ebp - 4]
-        mov edx, dword ptr [eax + 0x14]
-        mov dword ptr [ebp + 0x10], edx
-        mov edi, dword ptr [ebp + 0x10]
-        test edi, edi
-        je Lb6252
-        mov al, byte ptr [ebp + 0x1c]
-        test al, al
-        mov esi, dword ptr [ebp + 0x14]
-        je Lb61ab
-        mov ecx, dword ptr [esi + 4]
-        mov eax, dword ptr [esi]
-        mov edx, dword ptr [esi + 8]
-        mov dword ptr [ebp - 0x14], ecx
-        mov dword ptr [ebp - 0x18], eax
-        mov eax, dword ptr [edi + 0x24]
-        lea ecx, [ebp - 0x18]
-        push ecx
-        mov dword ptr [ebp - 0x10], edx
-        mov dword ptr [ebp - 0xc], eax
-        call GameCameraSphereQuery
-        add esp, 4
-        test eax, eax
-        je Lb6252
-    Lb61ab:
-        mov eax, dword ptr [ebp + 8]
-        fld dword ptr [eax]
-        mov dword ptr [ebp - 0x2c], 0
-        fsub dword ptr [esi]
-        mov dword ptr [ebp - 0x28], 0
-        mov dword ptr [ebp - 0x24], 0
-        lea edx, [ebp - 0x2c]
-        fstp dword ptr [ebp - 0x4c]
-        mov dword ptr [ebp + 0x1c], edx
-        fld dword ptr [eax + 4]
-        fsub dword ptr [esi + 4]
-        fstp dword ptr [ebp - 0x48]
-        fld dword ptr [eax + 8]
-        mov eax, dword ptr [ebp + 0xc]
-        fsub dword ptr [esi + 8]
-        fstp dword ptr [ebp - 0x44]
-        fld dword ptr [eax]
-        fsub dword ptr [esi]
-        fstp dword ptr [ebp - 0x3c]
-        fld dword ptr [eax + 4]
-        fsub dword ptr [esi + 4]
-        fstp dword ptr [ebp - 0x38]
-        fld dword ptr [eax + 8]
-        fsub dword ptr [esi + 8]
-        fstp dword ptr [ebp - 0x34]
-        fld dword ptr [edi + 0x24]
-        fcom dword ptr [real_3f000000]
-        fnstsw ax
-        test ah, 5
-        jp Lb6218
-        fstp st(0)
-        fld dword ptr [real_3f000000]
-        jmp Lb6225
-    Lb6218:
-        fcom dword ptr [real_3f800000]
-        fnstsw ax
-        test ah, 5
-        jp Lb622b
-    Lb6225:
-        fmul dword ptr [real_3fc00000]
-    Lb622b:
-        fmul dword ptr [ebp + 0x18]
-        fstp dword ptr [ebp - 0x20]
-        push dword ptr [ebp + 0x1c]
-        push dword ptr [ebp - 8]
-        mov edx, 0x417470
-        call edx
-        pop edx
-        pop edx
-        mov byte ptr [g_gameLineSphereResult], al
-        mov al, byte ptr [g_gameLineSphereResult]
-        pop edi
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret 0x18
-    Lb6252:
-        pop edi
-        xor al, al
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret 0x18
-    }
-    // clang-format on
-}
-#else
 // 0x000b6110
 BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* end, void* backend, const CVector* centre, float scale, BYTE cameraCheck)
 {
@@ -3402,7 +2895,6 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
     // clang-format on
     return g_gameLineSphereResult;
 }
-#endif
 
 // Raw GTA backend, sequential position publication and live matrix reloads.
 // 0x000b6260
@@ -3528,43 +3020,6 @@ void* __cdecl GameCreateCollisionModel()
     return collision;
 }
 
-#if defined(MATCHING)
-// 0x000b63c0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, dword ptr [ebp + 8]
-        mov eax, dword ptr [eax + 4]
-        cmp eax, dword ptr [ebp + 0xc]
-        jbe Lb63d2
-        xor eax, eax
-        pop ebp
-        ret
-    Lb63d2:
-        sub eax, 0x18
-        mov dword ptr [ebp + 0xc], eax
-        add dword ptr [ebp + 8], 0x20
-        push 0
-        push dword ptr [ebp + 0x10]
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp + 8]
-        mov edx, 0x537ce0
-        call edx
-        pop edx
-        pop edx
-        pop edx
-        pop edx
-        mov eax, 1
-        pop ebp
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b63c0
 BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
 {
@@ -3590,624 +3045,8 @@ BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* col
     // clang-format on
     return TRUE;
 }
-#endif
 
 // 0x000b6610
-#if defined(MATCHING)
-extern "C" void fn_4fd143b53a();
-#pragma comment(linker, "/alternatename:_fn_4fd143b53a=??3@YAXPAX@Z")
-extern "C" void fn_75d0f219b4();
-#pragma comment(linker, "/alternatename:_fn_75d0f219b4=??2@YAPAXI@Z")
-__declspec(naked) void GameParseStreamData(const void* data, DWORD length, void* destination)
-{
-    static const char str_73b9375bd9[] = "particle";
-    __asm
-    {
-    sub esp, 0x130
-    push ebx
-    push ebp
-    push esi
-    push 0x17
-    call fn_75d0f219b4
-    xor ebx, ebx
-    add esp, 4
-    cmp eax, ebx
-    je Lb6652
-    mov ecx, dword ptr [esp + 0x140]
-    mov edx, dword ptr [esp + 0x144]
-    mov dword ptr [eax], ecx
-    mov dword ptr [eax + 8], edx
-    mov dword ptr [eax + 4], ebx
-    mov byte ptr [eax + 0xc], bl
-    mov byte ptr [eax + 0xd], bl
-    mov byte ptr [eax + 0x16], bl
-    mov dword ptr [eax + 0x12], ebx
-    mov dword ptr [eax + 0xe], ebx
-    mov ebp, eax
-    jmp Lb6654
-Lb6652:
-    xor ebp, ebp
-Lb6654:
-    push 4
-    lea eax, [esp + 0x18]
-    xor esi, esi
-    mov dword ptr [esp + 0x18], esi
-    push eax
-    mov ecx, ebp
-    mov dword ptr [esp + 0x1c], ebx
-    call CModelFileStream::Read
-    mov eax, dword ptr [esp + 0x14]
-    cmp eax, ebx
-    je Lb6b9e
-    cmp eax, 0x80
-    ja Lb6b9e
-    push edi
-    mov edi, eax
-Lb6686:
-    cmp byte ptr [ebp + 0xc], bl
-    jne Lb66f9
-    push 0xc
-    lea ecx, [esp + 0x40]
-    push ecx
-    mov ecx, ebp
-    call CModelFileStream::Read
-    push 4
-    lea edx, [esp + 0x1c]
-    push edx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x20], ebx
-    call CModelFileStream::Read
-    push 4
-    lea eax, [esp + 0x20]
-    push eax
-    mov ecx, ebp
-    mov dword ptr [esp + 0x24], ebx
-    call CModelFileStream::Read
-    mov eax, dword ptr [esp + 0x18]
-    cmp eax, ebx
-    mov ecx, dword ptr [esp + 0x1c]
-    jne Lb66d3
-    cmp ecx, 0x50
-    je Lb66dd
-    cmp ecx, 0x4c
-    jmp Lb66db
-Lb66d3:
-    cmp eax, 0xa
-    jne Lb66de
-    cmp ecx, 0x28
-Lb66db:
-    jne Lb66de
-Lb66dd:
-    inc esi
-Lb66de:
-    mov eax, dword ptr [ebp + 4]
-    add eax, ecx
-    mov ecx, dword ptr [ebp + 8]
-    cmp eax, ecx
-    jae Lb66ef
-    mov dword ptr [ebp + 4], eax
-    jmp Lb66f6
-Lb66ef:
-    mov dword ptr [ebp + 4], ecx
-    mov byte ptr [ebp + 0xc], 1
-Lb66f6:
-    dec edi
-    jne Lb6686
-Lb66f9:
-    cmp esi, ebx
-    mov dword ptr [esp + 0x18], esi
-    je Lb6b93
-    mov ecx, esi
-    shl ecx, 6
-    add ecx, 4
-    push ecx
-    push 1
-    call calloc
-    add esp, 8
-    mov edi, eax
-    mov dword ptr [edi], esi
-    push 4
-    lea edx, [esp + 0x28]
-    push edx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x40], edi
-    lea esi, [edi + 4]
-    mov dword ptr [esp + 0x28], ebx
-    mov dword ptr [ebp + 4], ebx
-    mov byte ptr [ebp + 0xc], bl
-    mov dword ptr [esp + 0x2c], ebx
-    call CModelFileStream::Read
-    mov dword ptr [esp + 0x1c], esi
-Lb6743:
-    cmp byte ptr [ebp + 0xc], bl
-    jne Lb6b53
-    push 0xc
-    lea eax, [esp + 0x40]
-    push eax
-    mov ecx, ebp
-    call CModelFileStream::Read
-    push 4
-    lea ecx, [esp + 0x38]
-    push ecx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x3c], ebx
-    call CModelFileStream::Read
-    push 4
-    lea edx, [esp + 0x18]
-    push edx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x1c], ebx
-    call CModelFileStream::Read
-    mov eax, dword ptr [esp + 0x34]
-    cmp eax, ebx
-    mov esi, dword ptr [esp + 0x14]
-    jne Lb6a74
-    cmp esi, 0x50
-    je Lb679c
-    cmp esi, 0x4c
-    jne Lb6b2d
-Lb679c:
-    mov edx, dword ptr [esp + 0x44]
-    xor eax, eax
-    mov ecx, 0xe
-    lea edi, [esp + 0x48]
-    rep stosd
-    mov eax, dword ptr [esp + 0x3c]
-    mov ecx, dword ptr [esp + 0x40]
-    mov dword ptr [esp + 0x48], eax
-    push 4
-    lea eax, [esp + 0x18]
-    mov dword ptr [esp + 0x50], ecx
-    push eax
-    mov ecx, ebp
-    mov dword ptr [esp + 0x58], edx
-    mov dword ptr [esp + 0x5c], ebx
-    mov dword ptr [esp + 0x1c], ebx
-    call CModelFileStream::Read
-    mov ecx, dword ptr [esp + 0x14]
-    push 4
-    lea edx, [esp + 0x34]
-    mov dword ptr [esp + 0x5c], ecx
-    push edx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x38], 0
-    call CModelFileStream::Read
-    mov eax, dword ptr [esp + 0x30]
-    push 4
-    lea ecx, [esp + 0x2c]
-    push ecx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x64], eax
-    mov dword ptr [esp + 0x30], 0
-    call CModelFileStream::Read
-    mov edx, dword ptr [esp + 0x28]
-    push 4
-    lea eax, [esp + 0x30]
-    push eax
-    mov ecx, ebp
-    mov dword ptr [esp + 0x68], edx
-    mov dword ptr [esp + 0x34], 0
-    call CModelFileStream::Read
-    mov ecx, dword ptr [esp + 0x2c]
-    push 4
-    lea edx, [esp + 0x28]
-    mov dword ptr [esp + 0x68], ecx
-    push edx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x2c], 0
-    call CModelFileStream::Read
-    mov eax, dword ptr [esp + 0x24]
-    push 1
-    lea ecx, [esp + 0x17]
-    push ecx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x70], eax
-    mov byte ptr [esp + 0x1b], bl
-    call CModelFileStream::Read
-    mov dl, byte ptr [esp + 0x13]
-    push 1
-    lea eax, [esp + 0x17]
-    push eax
-    mov ecx, ebp
-    mov byte ptr [esp + 0x76], dl
-    mov byte ptr [esp + 0x1b], bl
-    call CModelFileStream::Read
-    mov cl, byte ptr [esp + 0x13]
-    push 1
-    lea edx, [esp + 0x17]
-    mov byte ptr [esp + 0x73], cl
-    push edx
-    mov ecx, ebp
-    mov byte ptr [esp + 0x1b], bl
-    call CModelFileStream::Read
-    mov al, byte ptr [esp + 0x13]
-    push 1
-    lea ecx, [esp + 0x17]
-    push ecx
-    mov ecx, ebp
-    mov byte ptr [esp + 0x78], al
-    mov byte ptr [esp + 0x1b], bl
-    call CModelFileStream::Read
-    mov dl, byte ptr [esp + 0x13]
-    push 1
-    lea eax, [esp + 0x16]
-    push eax
-    mov ecx, ebp
-    mov byte ptr [esp + 0x79], dl
-    mov byte ptr [esp + 0x1a], bl
-    call CModelFileStream::Read
-    xor eax, eax
-    mov ecx, 0x10
-    lea edi, [esp + 0xb8]
-    rep stosd
-    stosb
-    xor eax, eax
-    mov ecx, 0x10
-    lea edi, [esp + 0xfc]
-    rep stosd
-    push 0x18
-    lea ecx, [esp + 0xbc]
-    push ecx
-    mov ecx, ebp
-    stosb
-    call CModelFileStream::Read
-    push 0x18
-    lea edx, [esp + 0x100]
-    push edx
-    mov ecx, ebp
-    call CModelFileStream::Read
-    push 1
-    lea eax, [esp + 0x17]
-    push eax
-    mov ecx, ebp
-    mov byte ptr [esp + 0x1b], bl
-    call CModelFileStream::Read
-    mov cl, byte ptr [esp + 0x13]
-    push 1
-    lea edx, [esp + 0x17]
-    mov byte ptr [esp + 0x76], cl
-    push edx
-    mov ecx, ebp
-    mov byte ptr [esp + 0x1b], bl
-    call CModelFileStream::Read
-    movzx ax, byte ptr [esp + 0x13]
-    movzx cx, byte ptr [esp + 0x12]
-    push 1
-    mov byte ptr [esp + 0x16], bl
-    shl eax, 8
-    add eax, ecx
-    cmp esi, 0x50
-    mov word ptr [esp + 0x70], ax
-    jne Lb69c9
-    lea edx, [esp + 0x16]
-    push edx
-    mov ecx, ebp
-    call CModelFileStream::Read
-    mov al, byte ptr [esp + 0x12]
-    push 1
-    lea ecx, [esp + 0x16]
-    push ecx
-    mov ecx, ebp
-    mov byte ptr [esp + 0x7b], al
-    mov byte ptr [esp + 0x1a], bl
-    call CModelFileStream::Read
-    mov dl, byte ptr [esp + 0x12]
-    push 1
-    lea eax, [esp + 0x16]
-    push eax
-    mov ecx, ebp
-    mov byte ptr [esp + 0x7c], dl
-    mov byte ptr [esp + 0x1a], bl
-    call CModelFileStream::Read
-    mov cl, byte ptr [esp + 0x12]
-    push 1
-    lea edx, [esp + 0x16]
-    mov byte ptr [esp + 0x79], cl
-    push edx
-    mov ecx, ebp
-    mov byte ptr [esp + 0x1a], bl
-    call CModelFileStream::Read
-    push 1
-    lea eax, [esp + 0x16]
-    mov byte ptr [esp + 0x16], bl
-    push eax
-    jmp Lb69db
-Lb69c9:
-    lea ecx, [esp + 0x16]
-    mov byte ptr [esp + 0x77], bl
-    mov byte ptr [esp + 0x78], bl
-    mov byte ptr [esp + 0x79], 0x64
-    push ecx
-Lb69db:
-    mov ecx, ebp
-    call CModelFileStream::Read
-    lea eax, [esp + 0xb8]
-    lea edx, [eax + 1]
-    _emit 0x8d
-    _emit 0x64
-    _emit 0x24
-    _emit 0x00 // lea esp, [esp]
-Lb69f0:
-    mov cl, byte ptr [eax]
-    inc eax
-    cmp cl, bl
-    jne Lb69f0
-    sub eax, edx
-    mov dword ptr [esp + 0x14], eax
-    je Lb6a18
-    lea edx, [esp + 0xb8]
-    push edx
-    push offset str_73b9375bd9
-    call GameLoadDictionaryTexture
-    add esp, 8
-    mov dword ptr [esp + 0x78], eax
-Lb6a18:
-    lea eax, [esp + 0xfc]
-    lea edx, [eax + 1]
-Lb6a22:
-    mov cl, byte ptr [eax]
-    inc eax
-    cmp cl, bl
-    jne Lb6a22
-    sub eax, edx
-    mov dword ptr [esp + 0x14], eax
-    je Lb6a4a
-    lea eax, [esp + 0xfc]
-    push eax
-    push offset str_73b9375bd9
-    call GameLoadDictionaryTexture
-    add esp, 8
-    mov dword ptr [esp + 0x7c], eax
-Lb6a4a:
-    mov eax, dword ptr [esp + 0x1c]
-    mov ecx, 0xe
-    lea esi, [esp + 0x48]
-    mov edi, eax
-    rep movsd
-Lb6a5b:
-    mov edx, dword ptr [esp + 0x20]
-    mov edi, dword ptr [esp + 0x38]
-    inc edx
-    add eax, 0x40
-    mov dword ptr [esp + 0x20], edx
-    mov dword ptr [esp + 0x1c], eax
-    jmp Lb6b45
-Lb6a74:
-    cmp eax, 0xa
-    jne Lb6b2d
-    cmp esi, 0x28
-    jne Lb6b2d
-    mov edx, dword ptr [esp + 0x40]
-    xor eax, eax
-    mov ecx, 0xd
-    lea edi, [esp + 0x80]
-    rep stosd
-    mov ecx, dword ptr [esp + 0x3c]
-    stosb
-    mov eax, dword ptr [esp + 0x44]
-    mov dword ptr [esp + 0x80], ecx
-    push 0xc
-    lea ecx, [esp + 0x94]
-    push ecx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x8c], edx
-    mov dword ptr [esp + 0x90], eax
-    mov dword ptr [esp + 0x94], 0xa
-    call CModelFileStream::Read
-    push 0xc
-    lea edx, [esp + 0xa0]
-    push edx
-    mov ecx, ebp
-    call CModelFileStream::Read
-    push 0xc
-    lea eax, [esp + 0xac]
-    push eax
-    mov ecx, ebp
-    call CModelFileStream::Read
-    push 4
-    lea ecx, [esp + 0x18]
-    push ecx
-    mov ecx, ebp
-    mov dword ptr [esp + 0x1c], ebx
-    call CModelFileStream::Read
-    mov eax, dword ptr [esp + 0x1c]
-    mov dl, byte ptr [esp + 0x14]
-    mov byte ptr [esp + 0xb4], dl
-    mov ecx, 0xd
-    lea esi, [esp + 0x80]
-    mov edi, eax
-    rep movsd
-    movsb
-    jmp Lb6a5b
-Lb6b2d:
-    mov eax, dword ptr [ebp + 4]
-    mov ecx, dword ptr [ebp + 8]
-    add eax, esi
-    cmp eax, ecx
-    jae Lb6b3e
-    mov dword ptr [ebp + 4], eax
-    jmp Lb6b45
-Lb6b3e:
-    mov dword ptr [ebp + 4], ecx
-    mov byte ptr [ebp + 0xc], 1
-Lb6b45:
-    mov eax, dword ptr [esp + 0x18]
-    cmp dword ptr [esp + 0x20], eax
-    jne Lb6743
-Lb6b53:
-    mov eax, dword ptr [esp + 0x20]
-    cmp eax, ebx
-    jbe Lb6b69
-    mov ecx, dword ptr [esp + 0x14c]
-    mov dword ptr [edi], eax
-    mov dword ptr [ecx + 0x78], edi
-    jmp Lb6b72
-Lb6b69:
-    push edi
-    call free
-    add esp, 4
-Lb6b72:
-    cmp byte ptr [ebp + 0xd], bl
-    je Lb6b8a
-    mov eax, dword ptr [ebp]
-    cmp eax, ebx
-    je Lb6b8a
-    push eax
-    call free
-    add esp, 4
-    mov dword ptr [ebp], ebx
-Lb6b8a:
-    push ebp
-    call fn_4fd143b53a
-    add esp, 4
-Lb6b93:
-    pop edi
-Lb6b94:
-    pop esi
-    pop ebp
-    pop ebx
-    add esp, 0x130
-    ret
-Lb6b9e:
-    cmp ebp, ebx
-    je Lb6b94
-    cmp byte ptr [ebp + 0xd], bl
-    je Lb6bba
-    mov eax, dword ptr [ebp]
-    cmp eax, ebx
-    je Lb6bba
-    push eax
-    call free
-    add esp, 4
-    mov dword ptr [ebp], ebx
-Lb6bba:
-    push ebp
-    call fn_4fd143b53a
-    add esp, 4
-    pop esi
-    pop ebp
-    pop ebx
-    add esp, 0x130
-    ret
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        CModelFileStream* reader = new CModelFileStream((BYTE*)data, length);
-        DWORD selected = 0;
-        DWORD count = reader->ReadDword();
-        if (count == 0 || count > 128)
-        {
-            delete reader;
-            goto c_end;
-        }
-        for (DWORD i = count; i != 0; i--)
-        {
-            if (reader->HasEnded())
-                break;
-            BYTE position[12];
-            reader->Read(position, 12);
-            DWORD type = reader->ReadDword();
-            DWORD size = reader->ReadDword();
-            if (type == 0)
-            {
-                if (size == 80 || size == 76)
-                    ++selected;
-            }
-            else if (type == 10 && size == 40)
-                ++selected;
-            reader->Skip(size);
-        }
-        if (!selected)
-            goto c_end; // native leaks the reader on this path
-        BYTE* result = (BYTE*)calloc(1, selected * 64 + 4);
-        *(DWORD*)result = selected;
-        BYTE* entries = result + 4;
-        DWORD written = 0;
-        reader->Reset();
-        reader->ReadDword();
-        do
-        {
-            if (reader->HasEnded())
-                break;
-            BYTE position[12];
-            reader->Read(position, 12);
-            DWORD type = reader->ReadDword();
-            DWORD size = reader->ReadDword();
-            if (type == 0 && (size == 80 || size == 76))
-            {
-                BYTE effect[56];
-                memset(effect, 0, sizeof(effect));
-                memcpy(effect, position, 12);
-                *(DWORD*)(effect + 12) = type;
-                *(DWORD*)(effect + 16) = reader->ReadDword(); // color
-                *(float*)(effect + 20) = reader->ReadFloat();
-                *(float*)(effect + 24) = reader->ReadFloat();
-                *(float*)(effect + 28) = reader->ReadFloat();
-                *(float*)(effect + 32) = reader->ReadFloat();
-                effect[38] = reader->ReadByte();
-                effect[39] = reader->ReadByte();
-                effect[40] = reader->ReadByte();
-                effect[41] = reader->ReadByte();
-                BYTE low = reader->ReadByte();
-                char first[65], second[65];
-                memset(first, 0, sizeof(first));
-                memset(second, 0, sizeof(second));
-                reader->Read(first, 24);
-                reader->Read(second, 24);
-                effect[42] = reader->ReadByte();
-                BYTE high = reader->ReadByte();
-                *(WORD*)(effect + 36) = (high << 8) + low;
-                if (size == 80)
-                {
-                    effect[43] = reader->ReadByte();
-                    effect[44] = reader->ReadByte();
-                    effect[45] = reader->ReadByte();
-                    reader->ReadByte();
-                }
-                else
-                {
-                    effect[43] = 0;
-                    effect[44] = 0;
-                    effect[45] = 100;
-                }
-                reader->ReadByte();
-                if (strlen(first))
-                    *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
-                if (strlen(second))
-                    *(void**)(effect + 52) = GameLoadDictionaryTexture("particle", second);
-                memcpy(entries + written * 64, effect, 56);
-                ++written;
-            }
-            else if (type == 10 && size == 40)
-            {
-                BYTE effect[53];
-                memset(effect, 0, sizeof(effect));
-                memcpy(effect, position, 12);
-                *(DWORD*)(effect + 12) = 10;
-                reader->Read(effect + 16, 12);
-                reader->Read(effect + 28, 12);
-                reader->Read(effect + 40, 12);
-                effect[52] = (BYTE)reader->ReadDword();
-                memcpy(entries + written * 64, effect, 53);
-                ++written;
-            }
-            else
-                reader->Skip(size);
-        }
-        while (written != selected);
-        if (written > 0)
-        {
-            *(DWORD*)result = written;
-            *(void**)((BYTE*)destination + 0x78) = result;
-        }
-        else
-            free(result);
-        delete reader;
-    c_end:;
-    }
-}
-#else
 // 0x000b6610
 void GameParseStreamData(const void* data, DWORD length, void* destination)
 {
@@ -4323,7 +3162,6 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
         free(result);
     delete reader;
 }
-#endif
 
 // 0x000b6440
 __declspec(naked) void __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up)
@@ -4456,4 +3294,3 @@ void GameQuaternionToMatrixComponents(const GameQuaternion* quaternion, CMatrix*
     GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
                                      &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
 }
-

@@ -63,8 +63,5 @@ STATIC_ASSERT(sizeof(ScoreboardRow) == 45);
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second);
 // 0x0011c6d0
 extern const int g_scoreboardNotificationRpc;
-#if defined(MATCHING)
-#define g_scoreboardNotificationRpc (*(const int*)"\x17")
-#endif
 
 #endif // SCOREBOARD_H

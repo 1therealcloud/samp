@@ -5,11 +5,7 @@
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
-#if !defined(MATCHING)
 extern const int g_textDrawClickRpc;
-#else
-#define g_textDrawClickRpc (*(const int*)"S")
-#endif
 
 // 0x00070d50
 void CTextDrawSelection::ResetTextDraws()

@@ -61,73 +61,12 @@
 
 
 
-#if !defined(MATCHING)
 // 0x00181a8d
 static bool g_dxutScrollDragging;
-#endif
-#if !defined(MATCHING)
 // 0x00181a90
 static int g_dxutScrollThumbOffsetY;
-#endif
-#if !defined(MATCHING)
 // 0x00181a95
 bool g_dxutListScrollInitialized;
-#endif
-#if defined(MATCHING)
-// original bss order (all zero-initialised so they keep definition order)
-// 0x0017f690
-int       CDXUTIMEEditBox::s_nCompCaret = 0;
-// 0x0017f694
-bool      CDXUTEditBox::s_bHideCaret = 0;
-// 0x0017f695
-bool      CDXUTIMEEditBox::s_bInsertOnType = 0;
-// 0x0017f696
-bool      CDXUTIMEEditBox::s_bShowReadingWindow = 0;
-// 0x0017f698
-DWORD     g_inputImeActivityTick = 0;
-// 0x0017f69c
-POINT     CDXUTIMEEditBox::s_ptCompString = {0};
-// 0x0017f6a4
-HINSTANCE CDXUTIMEEditBox::s_hDllVer = 0;
-// 0x0017f6a8
-HIMC      CDXUTIMEEditBox::s_hImcDef = 0;
-// 0x0017f6ac
-int       CDXUTIMEEditBox::s_nFirstTargetConv = 0;
-// 0x0017f6b0
-bool      CDXUTIMEEditBox::s_bEnableImeSystem = 0;
-// 0x0017f6b1
-bool      CDXUTIMEEditBox::s_bVerticalCand = 0;
-// 0x0017f6b4
-HINSTANCE CDXUTIMEEditBox::s_hDllIme = 0;
-// 0x0017f6b8
-BYTE      CDXUTIMEEditBox::s_abCompStringAttr[MAX_COMPSTRING_SIZE] = {0};
-// 0x0017f7b8
-DWORD     CDXUTIMEEditBox::s_adwCompStringClause[MAX_COMPSTRING_SIZE] = {0};
-// 0x0017fbb8
-char      g_inputAnsiText[2049] = {0};
-// 0x001803b9
-bool      CDXUTIMEEditBox::s_bChineseIME = 0;
-// 0x001803ba
-bool      CDXUTIMEEditBox::s_bHorizontalReading = 0;
-// 0x001803c0
-WCHAR     CDXUTIMEEditBox::s_wszReadingString[32] = {0};
-// 0x00180400
-wchar_t   g_inputMaskedText[256] = {0};
-// 0x00180600
-HKL       CDXUTIMEEditBox::s_hklCurrent = 0;
-// 0x00180604
-HINSTANCE CDXUTIMEEditBox::s_hDllImm32 = 0;
-// 0x00180608
-double        CDXUTDialog::s_fTimeRefresh = 0.0f;
-// 0x00180610
-CDXUTControl* CDXUTDialog::s_pControlFocus = NULL;
-// 0x00180614
-CDXUTControl* CDXUTDialog::s_pControlPressed = NULL;
-// 0x00180618
-HINSTANCE CUniBuffer::s_hDll = NULL;
-// 0x0018061c
-CDXUTIMEEditBox::IMESTATE  CDXUTIMEEditBox::s_ImeState = IMEUI_STATE_OFF;
-#endif
 #undef min // use __min instead
 #undef max // use __max instead
 
@@ -157,15 +96,9 @@ CDXUTIMEEditBox::IMESTATE  CDXUTIMEEditBox::s_ImeState = IMEUI_STATE_OFF;
 // including the NULL terminator.
 
 
-#if !defined(MATCHING)
 double        CDXUTDialog::s_fTimeRefresh = 0.0f;
-#endif
-#if !defined(MATCHING)
 CDXUTControl* CDXUTDialog::s_pControlFocus = NULL;        // The control which has focus
-#endif
-#if !defined(MATCHING)
 CDXUTControl* CDXUTDialog::s_pControlPressed = NULL;      // The control currently pressed
-#endif
 
 
 struct DXUT_SCREEN_VERTEX
@@ -2990,9 +2923,6 @@ bool CDXUTComboBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPar
 // 0x0008e900
 void CDXUTListBox::Render(IDirect3DDevice9* device, float elapsed)
 {
-#if defined(MATCHING)
-    static bool g_dxutListScrollInitialized;
-#endif
     if (!m_bVisible)
         return;
     CDXUTElement* normal = m_Elements.GetAt(0);
@@ -3693,10 +3623,6 @@ bool CDXUTScrollBar::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
 // 0x00088250
 bool CDXUTScrollBar::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam )
 {
-#if defined(MATCHING)
-    static bool g_dxutScrollDragging;
-    static int g_dxutScrollThumbOffsetY;
-#endif
 
     m_LastMouse = pt;
     switch( uMsg )
@@ -3927,14 +3853,6 @@ void CDXUTScrollBar::Cap()  // Clips position at boundaries. Ensures it stays wi
     if( m_nPosition + m_nPageSize > m_nEnd )
         m_nPosition = m_nEnd - m_nPageSize;
 }
-
-#if defined(MATCHING)
-// 0x00084ed0
-void __stdcall DXUTStub00084ed0( int ) {}
-
-// 0x00084ee0
-void __stdcall DXUTStub00084ee0( int ) {}
-#endif
 
 // 0x00088700
 void CDXUTListBox::UpdateRects()
@@ -4336,10 +4254,8 @@ bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lp
 
 
 // Static member initialization
-#if !defined(MATCHING)
 // 0x00180618
 HINSTANCE CUniBuffer::s_hDll = NULL;
-#endif
 // 0x00140bfc
 HRESULT (WINAPI *CUniBuffer::_ScriptApplyDigitSubstitution)( const SCRIPT_DIGITSUBSTITUTE*, SCRIPT_CONTROL*, SCRIPT_STATE* ) = Dummy_ScriptApplyDigitSubstitution;
 // 0x00140c00
@@ -4354,10 +4270,8 @@ HRESULT (WINAPI *CUniBuffer::_ScriptStringFree)( SCRIPT_STRING_ANALYSIS* ) = Dum
 const SCRIPT_LOGATTR* (WINAPI *CUniBuffer::_ScriptString_pLogAttr)( SCRIPT_STRING_ANALYSIS ) = Dummy_ScriptString_pLogAttr;
 // 0x00140c14
 const int* (WINAPI *CUniBuffer::_ScriptString_pcOutChars)( SCRIPT_STRING_ANALYSIS ) = Dummy_ScriptString_pcOutChars;
-#if !defined(MATCHING)
 // 0x0017f694
 bool CDXUTEditBox::s_bHideCaret;   // If true, we don't render the caret.
-#endif
 
 
 
@@ -5122,21 +5036,13 @@ DWORD (APIENTRY * CDXUTIMEEditBox::_GetFileVersionInfoSizeA)( LPSTR, LPDWORD ) =
 
 // 0x00180604
 
-#if !defined(MATCHING)
 HINSTANCE CDXUTIMEEditBox::s_hDllImm32;      // IMM32 DLL handle
-#endif
-#if !defined(MATCHING)
 // 0x0017f6a4
 HINSTANCE CDXUTIMEEditBox::s_hDllVer;        // Version DLL handle
-#endif
-#if !defined(MATCHING)
 // 0x00180600
 HKL       CDXUTIMEEditBox::s_hklCurrent;     // Current keyboard layout of the process
-#endif
-#if !defined(MATCHING)
 // 0x0017F6B1
 bool      CDXUTIMEEditBox::s_bVerticalCand;  // Indicates that the candidates are listed vertically
-#endif
 // 0x00140C7C
 WCHAR     CDXUTIMEEditBox::s_aszIndicator[5][3] = // String to draw to indicate current input locale
             {
@@ -5148,66 +5054,38 @@ WCHAR     CDXUTIMEEditBox::s_aszIndicator[5][3] = // String to draw to indicate 
             };
 // 0x00140C9C
 LPWSTR    CDXUTIMEEditBox::s_wszCurrIndicator = CDXUTIMEEditBox::s_aszIndicator[0];  // Points to an indicator string that corresponds to current input locale
-#if !defined(MATCHING)
 // 0x0017F695
 bool      CDXUTIMEEditBox::s_bInsertOnType;     // Insert the character as soon as a key is pressed (Korean behavior)
-#endif
-#if !defined(MATCHING)
 // 0x0017f6b4
 HINSTANCE CDXUTIMEEditBox::s_hDllIme;           // Instance handle of the current IME module
-#endif
-#if !defined(MATCHING)
 // 0x0017F6A8
 HIMC      CDXUTIMEEditBox::s_hImcDef;           // Default input context
-#endif
-#if !defined(MATCHING)
 // 0x0018061C
 CDXUTIMEEditBox::IMESTATE  CDXUTIMEEditBox::s_ImeState = IMEUI_STATE_OFF;
-#endif
-#if !defined(MATCHING)
 // 0x0017F6B0
 bool      CDXUTIMEEditBox::s_bEnableImeSystem;  // Whether the IME system is active
-#endif
-#if !defined(MATCHING)
 // 0x0017F69C
 POINT     CDXUTIMEEditBox::s_ptCompString;      // Composition string position. Updated every frame.
-#endif
-#if !defined(MATCHING)
 // 0x0017F690
 int       CDXUTIMEEditBox::s_nCompCaret;
-#endif
-#if !defined(MATCHING)
 // 0x0017F6AC
 int       CDXUTIMEEditBox::s_nFirstTargetConv;  // Index of the first target converted char in comp string.  If none, -1.
-#endif
 // 0x0018062c
 CUniBuffer CDXUTIMEEditBox::s_CompString = CUniBuffer( 0 );
-#if !defined(MATCHING)
 // 0x0017F6B8
 BYTE      CDXUTIMEEditBox::s_abCompStringAttr[MAX_COMPSTRING_SIZE];
-#endif
-#if !defined(MATCHING)
 // 0x0017F7B8
 DWORD     CDXUTIMEEditBox::s_adwCompStringClause[MAX_COMPSTRING_SIZE];
-#endif
-#if !defined(MATCHING)
 // 0x001803C0
 WCHAR     CDXUTIMEEditBox::s_wszReadingString[32];
-#endif
 // 0x00180640
 CDXUTIMEEditBox::CCandList CDXUTIMEEditBox::s_CandList;       // Data relevant to the candidate list
-#if !defined(MATCHING)
 // 0x0017F696
 bool      CDXUTIMEEditBox::s_bShowReadingWindow; // Indicates whether reading window is visible
-#endif
-#if !defined(MATCHING)
 // 0x001803BA
 bool      CDXUTIMEEditBox::s_bHorizontalReading; // Indicates whether the reading window is vertical or horizontal
-#endif
-#if !defined(MATCHING)
 // 0x001803B9
 bool      CDXUTIMEEditBox::s_bChineseIME;
-#endif
 // 0x00180620
 CGrowableArray< CDXUTIMEEditBox::CInputLocale > CDXUTIMEEditBox::s_Locale; // Array of loaded keyboard layout on system
 #if defined(DEBUG) | defined(_DEBUG)
@@ -7632,10 +7510,8 @@ HRESULT CDXUTDialog::AddEditBox( int ID, LPCSTR strText, int x, int y, int width
     return S_OK;
 }
 
-#if !defined(MATCHING)
 // 0x0017fbb8
 char g_inputAnsiText[2049]; // Includes the observed terminator write at index 2048.
-#endif
 // 0x00090b30
 HRESULT CDXUTDialog::AddIMEEditBox(int id, const char* text, int x, int y, int width, int height, bool isDefault, CDXUTIMEEditBox** created)
 {
@@ -7656,10 +7532,8 @@ HRESULT CDXUTDialog::AddIMEEditBox(int id, const char* text, int x, int y, int w
     return S_OK;
 }
 
-#if !defined(MATCHING)
 // 0x00180400
 wchar_t g_inputMaskedText[256];
-#endif
 //--------------------------------------------------------------------------------------
 // 0x00090c10
 HRESULT CDXUTDialog::AddListBox( int ID, int x, int y, int width, int height, DWORD dwStyle, CDXUTListBox** ppCreated )
@@ -7686,10 +7560,8 @@ HRESULT CDXUTDialog::AddListBox( int ID, int x, int y, int width, int height, DW
     return S_OK;
 }
 
-#if !defined(MATCHING)
 // 0x0017f698
 DWORD g_inputImeActivityTick;
-#endif
 
 
 
@@ -7756,4 +7628,3 @@ CDXUTComboBox::~CDXUTComboBox()
 #include <assert.h>
 #include <new>
 #include <string.h>
-

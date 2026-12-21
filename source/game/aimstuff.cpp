@@ -1,6 +1,3 @@
-#if defined(MATCHING)
-#include <NetworkTypes.h>
-#endif
 #include "game/aimstuff.h"
 
 #include "game/util.h"
@@ -8,20 +5,10 @@
 #include <d3dx9.h>
 
 #include <string.h>
-#if !defined(MATCHING)
 // 0x00117b9c
 static const float g_aimCameraAspectBase = 1.0f;
 // 0x0011e32c
 static const float g_aimCameraZoomRange = 35.0f;
-#else
-// the asm takes the pooled literals
-#pragma comment(linker, "/alternatename:?g_aimCameraAspectBaseAsm@@3MB=__real@3f800000")
-extern const float g_aimCameraAspectBaseAsm;
-#define g_aimCameraAspectBase g_aimCameraAspectBaseAsm
-#pragma comment(linker, "/alternatename:?g_aimCameraZoomRangeAsm@@3MB=__real@420c0000")
-extern const float g_aimCameraZoomRangeAsm;
-#define g_aimCameraZoomRange g_aimCameraZoomRangeAsm
-#endif
 // 0x001419b0
 CameraAim* g_aimInternal = (CameraAim*)0xb6f32c;
 // 0x001419b4

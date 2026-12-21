@@ -47,13 +47,7 @@ public:
 STATIC_ASSERT(sizeof(CMenuPool) == 0x402);
 // 0x001179c4
 extern const int g_menuSelectedRpc;
-#if defined(MATCHING)
-#define g_menuSelectedRpc (*(const int*)"\x84")
-#endif
 // 0x001179c0
 extern const int g_menuExitedRpc;
-#if defined(MATCHING)
-#define g_menuExitedRpc (*(const int*)"\x8c")
-#endif
 
 #endif // MENUPOOL_H

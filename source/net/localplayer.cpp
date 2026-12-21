@@ -29,80 +29,41 @@
 #include <string.h>
 
 #include <static_assert.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_objectStreamingVehicleMargin
-extern const float g_objectStreamingVehicleMargin;
-#endif
 
 // 0x00117840
 const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
 // 0x00117854
 const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
-#if !defined(MATCHING)
 // 0x00117868
 const char g_remoteHeadTask[] = "FollowPedSA";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_remoteHeadTask@@3QBDB=??_C@_0M@KHFAPNLB@FollowPedSA?$AA@")
-#define g_remoteHeadTask "FollowPedSA"
-#endif
-#if !defined(MATCHING)
 // 0x0011787c
 const int g_localSpawnRequestRpc = 129;
-#endif
-#if !defined(MATCHING)
 // 0x00117880
 const int g_localSpawnRpc = 52;
-#endif
-#if !defined(MATCHING)
 // 0x001178b0
 const int g_localCameraTargetRpc = 168;
-#endif
-#if !defined(MATCHING)
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
-#endif
-#if !defined(MATCHING)
 // 0x00117950
 const int g_localWastedRpc = 53;
-#endif
-#if !defined(MATCHING)
 // 0x00117954
 const int g_localRequestClassRpc = 128;
-#endif
-#if !defined(MATCHING)
 // 0x00117958
 const int g_localInteriorChangeRpc = 118;
-#endif
-#if !defined(MATCHING)
 // 0x0011795c
 const int g_localChatRpc = 101;
-#endif
-#if !defined(MATCHING)
 // 0x00117960
 const int g_localEnterVehicleRpc = 26;
-#endif
-#if !defined(MATCHING)
 // 0x00117964
 const int g_localExitVehicleRpc = 154;
-#endif
-#if !defined(MATCHING)
 // 0x00117968
 const int g_localVehicleDamageRpc = 106;
-#endif
-#if !defined(MATCHING)
 // 0x0011796c
 const int g_localPlayerDamageRpc = 115;
-#endif
-#if !defined(MATCHING)
 // 0x00117974
 const int g_localActorDamageRpc = 177;
-#endif
-#if !defined(MATCHING)
 // 0x00117980
 const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
-#endif
 // 0x0013c0a0
 DWORD g_localSkipInitialState = 1;
 // 0x0013c0a4
@@ -121,44 +82,22 @@ CVector g_localSurfPedTurnSpeed = {0};
 CMatrix g_localSurfPedMatrix = {0};
 // 0x001569f8
 CVector g_localSurfEntitySpeed = {0};
-#if defined(MATCHING)
-// 0x00156a04
-BYTE g_unused156A04[4] = {0};
-#endif
 // 0x00156a08
 CMatrix g_localSurfInverseMatrix = {0};
 // 0x00156a48
 CVector g_localSurfPedSpeed = {0};
-#if defined(MATCHING)
-// 0x00156a54
-BYTE g_unused156A54[4] = {0};
-#endif
 // 0x00156a58
 CMatrix g_localSurfEntityMatrix = {0};
-#if defined(MATCHING)
-// 0x00156a98
-BYTE g_unused156A98[12] = {0};
-#endif
 // 0x00156aa4
 CVector g_localSurfEntityTurnSpeed = {0};
 // 0x00156ab0
 DWORD g_netStatsShotCompMode = 0;
-#if defined(MATCHING)
-// 0x00156ab4
-BYTE g_unused156AB4[12] = {0};
-#endif
-#if !defined(MATCHING)
 // 0x00117880
 extern const char g_objectEditGlyphYRotation[4] = "4";
-#endif
-#if !defined(MATCHING)
 // 0x00117968
 extern const int g_rpcDamageVehicle = 106;
-#endif
-#if !defined(MATCHING)
 // 0x00117950
 extern const char g_objectEditGlyphZRotation[4] = "5";
-#endif
 
 
 // 0x00004af0
@@ -195,22 +134,9 @@ CLocalPlayer::CLocalPlayer()
     m_state.team = 0xff;
 }
 
-#if defined(MATCHING)
-// the original emits one more inline copy here that only returns 1, owner unknown
-// 0x00002eb0
-inline BOOL LocalPlayerUnknownTrue()
-{
-    return TRUE;
-}
-#endif
-
 // 0x00002ec0
 void CLocalPlayer::ResetData()
 {
-#if defined(MATCHING)
-    if (0)
-        LocalPlayerUnknownTrue();
-#endif
     m_state.hasSpawnInfo = 0;
     m_state.wantsAnotherClass = 0;
     m_state.waitingForSpawnReply = 0;
@@ -929,280 +855,6 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
     return kind;
 }
 
-#if defined(MATCHING)
-// 0x00004300
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) bool CLocalPlayer::GetCameraTarget(WORD* targets)
-{
-    static const DWORD real_428c0000 = 0x428c0000;
-    // clang-format off
-    __asm {
-        sub esp, 0x50
-        push esi
-        push edi
-        call AimStuff::GetInternalAim
-        mov esi, eax
-        mov dword ptr [esp + 8], 0
-        fld dword ptr [esi]
-        fadd dword ptr [esi + 0xc]
-        mov edi, dword ptr [esp + 0x5c]
-        push 0
-        push 0
-        fstp dword ptr [esp + 0x20]
-        push 0
-        fld dword ptr [esi + 4]
-        push 0
-        fadd dword ptr [esi + 0x10]
-        push 0
-        push 0
-        push 0
-        fstp dword ptr [esp + 0x38]
-        push 1
-        fld dword ptr [esi + 8]
-        lea eax, [esp + 0x28]
-        fadd dword ptr [esi + 0x14]
-        push eax
-        lea ecx, [esp + 0x48]
-        push ecx
-        fstp dword ptr [esp + 0x48]
-        lea edx, [esp + 0x34]
-        fld dword ptr [esi]
-        push edx
-        fmul dword ptr [real_428c0000]
-        lea eax, [esp + 0x44]
-        push eax
-        fadd dword ptr [esp + 0x48]
-        fstp dword ptr [esp + 0x3c]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esp + 0x4c]
-        fstp dword ptr [esp + 0x40]
-        fld dword ptr [esi + 8]
-        mov word ptr [edi], 0xffff
-        fmul dword ptr [real_428c0000]
-        mov word ptr [edi + 2], 0xffff
-        mov word ptr [edi + 4], 0xffff
-        mov word ptr [edi + 6], 0xffff
-        fadd dword ptr [esp + 0x50]
-        fstp dword ptr [esp + 0x44]
-        fld dword ptr [esi]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esi + 0xc]
-        fstp dword ptr [esp + 0x3c]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esi + 0x10]
-        fstp dword ptr [esp + 0x40]
-        fld dword ptr [esi + 8]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esi + 0x14]
-        fstp dword ptr [esp + 0x44]
-        call GameProcessLineOfSightRaw
-        mov eax, dword ptr [esp + 0x38]
-        add esp, 0x30
-        test eax, eax
-        je L43f9
-        mov ecx, dword ptr [esp + 0x24]
-        mov edx, dword ptr [esp + 0x28]
-        mov eax, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0xc], ecx
-        mov dword ptr [esp + 0x10], edx
-        mov dword ptr [esp + 0x14], eax
-    L43f9:
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 0x14]
-        lea eax, [esp + 0xc]
-        push eax
-        lea edx, [esp + 0x1c]
-        push edx
-        push 0x42200000
-        call CObjectPool::FindInRay
-        cmp ax, 0xffff
-        je L4425
-        mov word ptr [edi], ax
-    L4425:
-        fld dword ptr [esi]
-        push 0
-        fmul dword ptr [real_428c0000]
-        push 0
-        push 0
-        push 0
-        fadd dword ptr [esi + 0xc]
-        push 1
-        push 0
-        fstp dword ptr [esp + 0x24]
-        push 0
-        fld dword ptr [esi + 4]
-        push 1
-        fmul dword ptr [real_428c0000]
-        lea eax, [esp + 0x28]
-        push eax
-        lea ecx, [esp + 0x48]
-        fadd dword ptr [esi + 0x10]
-        push ecx
-        lea edx, [esp + 0x34]
-        fstp dword ptr [esp + 0x38]
-        push edx
-        fld dword ptr [esi + 8]
-        lea eax, [esp + 0x44]
-        fmul dword ptr [real_428c0000]
-        push eax
-        fadd dword ptr [esi + 0x14]
-        fstp dword ptr [esp + 0x44]
-        call GameProcessLineOfSightRaw
-        mov eax, dword ptr [esp + 0x38]
-        add esp, 0x30
-        test eax, eax
-        je L44a0
-        mov ecx, dword ptr [esp + 0x24]
-        mov edx, dword ptr [esp + 0x28]
-        mov eax, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0xc], ecx
-        mov dword ptr [esp + 0x10], edx
-        mov dword ptr [esp + 0x14], eax
-    L44a0:
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 0xc]
-        push 0x3f800000
-        lea eax, [esp + 0x10]
-        push eax
-        lea edx, [esp + 0x20]
-        push edx
-        push 0x42200000
-        call CVehiclePool::FindInRay
-        cmp ax, 0xffff
-        je L44d2
-        mov word ptr [edi + 2], ax
-    L44d2:
-        fld dword ptr [esi]
-        push 0
-        fmul dword ptr [real_428c0000]
-        push 0
-        push 0
-        push 0
-        fadd dword ptr [esi + 0xc]
-        push 1
-        push 0
-        fstp dword ptr [esp + 0x24]
-        push 1
-        fld dword ptr [esi + 4]
-        push 1
-        fmul dword ptr [real_428c0000]
-        lea eax, [esp + 0x28]
-        push eax
-        lea ecx, [esp + 0x48]
-        fadd dword ptr [esi + 0x10]
-        push ecx
-        lea edx, [esp + 0x34]
-        fstp dword ptr [esp + 0x38]
-        push edx
-        fld dword ptr [esi + 8]
-        lea eax, [esp + 0x44]
-        fmul dword ptr [real_428c0000]
-        push eax
-        fadd dword ptr [esi + 0x14]
-        fstp dword ptr [esp + 0x44]
-        call GameProcessLineOfSightRaw
-        mov eax, dword ptr [esp + 0x38]
-        add esp, 0x30
-        test eax, eax
-        je L454d
-        mov ecx, dword ptr [esp + 0x24]
-        mov edx, dword ptr [esp + 0x28]
-        mov eax, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0xc], ecx
-        mov dword ptr [esp + 0x10], edx
-        mov dword ptr [esp + 0x14], eax
-    L454d:
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 8]
-        push 0x3f400000
-        lea eax, [esp + 0x10]
-        push eax
-        lea edx, [esp + 0x20]
-        push edx
-        push 0x41a00000
-        call CPlayerPool::FindInRay
-        cmp ax, 0xffff
-        je L457f
-        mov word ptr [edi + 4], ax
-    L457f:
-        mov eax, dword ptr [g_pNetGame]
-        mov ecx, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [ecx + 4]
-        push 0x3f400000
-        lea edx, [esp + 0x10]
-        push edx
-        lea eax, [esp + 0x20]
-        push eax
-        push 0x41a00000
-        call CActorPool::FindInRay
-        cmp ax, 0xffff
-        je L45b0
-        mov word ptr [edi + 6], ax
-    L45b0:
-        pop edi
-        mov al, 1
-        pop esi
-        add esp, 0x50
-        ret 4
-    }
-    // clang-format on
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        CameraAim* aim = AimStuff::GetInternalAim();
-        CVector origin, end;
-        void* entity = 0;
-        BYTE collision[0x34];
-        origin.x = aim->front.x + aim->source.x;
-        origin.y = aim->front.y + aim->source.y;
-        origin.z = aim->front.z + aim->source.z;
-        end.x = aim->front.x * 70.0f + origin.x;
-        end.y = aim->front.y * 70.0f + origin.y;
-        end.z = aim->front.z * 70.0f + origin.z;
-        targets[0] = 0xffff;
-        targets[1] = 0xffff;
-        targets[2] = 0xffff;
-        targets[3] = 0xffff;
-        end.x = aim->front.x * 70.0f + aim->source.x;
-        end.y = aim->front.y * 70.0f + aim->source.y;
-        end.z = aim->front.z * 70.0f + aim->source.z;
-        GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 0, 0, 0, 0, 0);
-        if (entity)
-            memcpy(&end, collision, sizeof(CVector));
-        WORD id = ((CNetGame*)g_pNetGame)->GetObjectPool()->FindInRay(40.0f, &origin, &end);
-        if (id != 0xffff)
-            targets[0] = id;
-        end.x = aim->front.x * 70.0f + aim->source.x;
-        end.y = aim->front.y * 70.0f + aim->source.y;
-        end.z = aim->front.z * 70.0f + aim->source.z;
-        GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
-        if (entity)
-            memcpy(&end, collision, sizeof(CVector));
-        id = ((CNetGame*)g_pNetGame)->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 0x3f800000);
-        if (id != 0xffff)
-            targets[1] = id;
-        end.x = aim->front.x * 70.0f + aim->source.x;
-        end.y = aim->front.y * 70.0f + aim->source.y;
-        end.z = aim->front.z * 70.0f + aim->source.z;
-        GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
-        if (entity)
-            memcpy(&end, collision, sizeof(CVector));
-        id = ((CNetGame*)g_pNetGame)->GetPlayerPool()->FindInRay(20.0f, &origin, &end, 0x3f400000);
-        if (id != 0xffff)
-            targets[2] = id;
-        id = ((CNetGame*)g_pNetGame)->GetActorPool()->FindInRay(20.0f, &origin, &end, 0.75f);
-        if (id != 0xffff)
-            targets[3] = id;
-        { (void)(true); goto c_end; }
-    c_end:;
-    }
-}
-#else
 // 0x00004300
 bool CLocalPlayer::GetCameraTarget(WORD* targets)
 {
@@ -1252,7 +904,6 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
         targets[3] = id;
     return true;
 }
-#endif
 
 // 0x000045c0
 void CLocalPlayer::UpdateCameraTarget()
@@ -1821,371 +1472,6 @@ void CLocalPlayer::UpdateWeapons()
 }
 
 // 0x00006360
-#if defined(MATCHING)
-extern "C" void SpectatingEhHandlers();
-extern "C" void __CxxFrameHandler();
-#endif
-#if defined(MATCHING)
-extern "C" void fn_012c0dabb8();
-#pragma comment(linker, "/alternatename:_fn_012c0dabb8=?Write@BitStream@RakNet@@QAEXPBDH@Z")
-extern "C" void fn_6712370bef();
-#pragma comment(linker, "/alternatename:_fn_6712370bef=?WriteBits@BitStream@RakNet@@QAEXPBEH_N@Z")
-extern "C" void* fn_6bb765ddf4;
-#pragma comment(linker, "/alternatename:_fn_6bb765ddf4=?g_pNetGame@@3PAXA")
-extern "C" void* fn_7ebefb2416;
-#pragma comment(linker, "/alternatename:_fn_7ebefb2416=?g_localTrainCameraCommand@@3UOpcodeInfo@Scripting@@B")
-extern "C" void fn_8986ea64a1();
-#pragma comment(linker, "/alternatename:_fn_8986ea64a1=??0BitStream@RakNet@@QAE@XZ")
-extern "C" void fn_b84e6faa19();
-#pragma comment(linker, "/alternatename:_fn_b84e6faa19=??1BitStream@RakNet@@QAE@XZ")
-extern "C" void* fn_f1fec87baf;
-#pragma comment(linker, "/alternatename:_fn_f1fec87baf=?g_localPedCameraCommand@@3UOpcodeInfo@Scripting@@B")
-extern "C" void* fn_fd4553962f;
-#pragma comment(linker, "/alternatename:_fn_fd4553962f=?g_pGame@@3PAVCGame@@A")
-extern "C" const float real_41a00000;
-#pragma comment(linker, "/alternatename:_real_41a00000=__real@41a00000")
-__declspec(naked) void CLocalPlayer::ProcessSpectating()
-{
-    __asm
-    {
-    push -1
-    push offset SpectatingEhHandlers + 11
-    mov eax, dword ptr fs:[0]
-    push eax
-    mov dword ptr fs:[0], esp
-    sub esp, 0x178
-    push ebx
-    push esi
-    mov esi, ecx
-    push edi
-    lea ecx, [esp + 0x70]
-    call fn_8986ea64a1
-    lea eax, [esp + 0x14]
-    push eax
-    lea ecx, [esp + 0x14]
-    push ecx
-    mov ecx, dword ptr [esi]
-    mov dword ptr [esp + 0x194], 0
-    call CPed::GetKeys
-    mov edx, dword ptr [fn_fd4553962f]
-    mov ecx, dword ptr [edx + 4]
-    mov ebx, eax
-    lea eax, [esp + 0x30]
-    push eax
-    call CCamera::GetMatrix
-    mov ecx, dword ptr [fn_6bb765ddf4]
-    mov eax, dword ptr [ecx + 0x3de]
-    mov edi, dword ptr [eax + 8]
-    test edi, edi
-    mov eax, dword ptr [eax + 0xc]
-    mov dword ptr [esp + 0x2c], eax
-    je L6677
-    test eax, eax
-    je L6677
-    mov edx, dword ptr [esp + 0x60]
-    mov eax, dword ptr [esp + 0x64]
-    mov ecx, dword ptr [esp + 0x68]
-    mov dword ptr [esp + 0x1e], edx
-    mov dx, word ptr [esp + 0x10]
-    mov dword ptr [esp + 0x22], eax
-    mov ax, word ptr [esp + 0x14]
-    mov dword ptr [esp + 0x26], ecx
-    push ebp
-    mov ecx, esi
-    mov word ptr [esp + 0x1c], dx
-    mov word ptr [esp + 0x1e], ax
-    mov word ptr [esp + 0x20], bx
-    call CLocalPlayer::GetOnFootSendRate
-    mov ebp, dword ptr [GetTickCount]
-    mov ebx, eax
-    call ebp
-    sub eax, dword ptr [esi + 0x137]
-    cmp eax, ebx
-    jbe L64a0
-    call ebp
-    push 1
-    push 8
-    lea ecx, [esp + 0x18]
-    push ecx
-    lea ecx, [esp + 0x80]
-    mov dword ptr [esi + 0x137], eax
-    mov byte ptr [esp + 0x1c], 0xd4
-    call fn_6712370bef
-    push 0x12
-    lea edx, [esp + 0x20]
-    push edx
-    lea ecx, [esp + 0x7c]
-    call fn_012c0dabb8
-    mov eax, dword ptr [fn_6bb765ddf4]
-    mov ecx, dword ptr [eax + 0x2c]
-    mov edx, dword ptr [ecx]
-    push 1
-    push 6
-    push 1
-    lea eax, [esp + 0x80]
-    push eax
-    call dword ptr [edx + 0x18]
-    mov ecx, esi
-    call CLocalPlayer::GetOnFootSendRate
-    mov ebx, eax
-    shl ebx, 1
-    call ebp
-    sub eax, dword ptr [esi + 0x13b]
-    cmp eax, ebx
-    jbe L64a0
-    call ebp
-    mov ecx, esi
-    mov dword ptr [esi + 0x13b], eax
-    call CLocalPlayer::SendAimData
-L64a0:
-    mov ecx, dword ptr [fn_fd4553962f]
-    xor ebx, ebx
-    push ebx
-    call CGame::EnableHUD
-    mov ecx, dword ptr [esi]
-    push 0x42c80000
-    call CPed::SetHealth
-    fld dword ptr [esp + 0x2a]
-    mov ecx, dword ptr [esi]
-    fadd dword ptr [real_41a00000]
-    mov edx, dword ptr [esp + 0x26]
-    mov eax, dword ptr [esp + 0x22]
-    push ecx
-    fstp dword ptr [esp]
-    push edx
-    push eax
-    call CEntity::Teleport
-    cmp byte ptr [esi + 0x313], 1
-    jne L6558
-    mov ax, word ptr [esi + 0x314]
-    cmp ax, 0x3ec
-    jae L64fb
-    movzx ecx, ax
-    cmp dword ptr [edi + ecx*4 + 0xfd6], ebx
-    jne L6507
-L64fb:
-    mov byte ptr [esi + 0x313], bl
-    mov dword ptr [esi + 0x318], ebx
-L6507:
-    cmp byte ptr [esi + 0x313], 1
-    jne L6558
-    xor ebp, ebp
-    mov bp, word ptr [esi + 0x314]
-    cmp bp, 0x3ec
-    jae L6558
-    movzx edx, bp
-    cmp dword ptr [edi + edx*4 + 0xfd6], ebx
-    je L6558
-    push ebp
-    mov ecx, edi
-    call CPlayerPool::GetPlayer
-    cmp dword ptr [eax + 4], ebx
-    je L654c
-    cmp byte ptr [eax + 0x1a], bl
-    je L654c
-    push ebp
-    mov ecx, edi
-    call CPlayerPool::GetPlayer
-    cmp byte ptr [eax + 0x1a], 0x20
-    jne L6558
-L654c:
-    mov byte ptr [esi + 0x313], bl
-    mov dword ptr [esi + 0x318], ebx
-L6558:
-    cmp dword ptr [esi + 0x318], ebx
-    jne L664a
-    mov al, byte ptr [esi + 0x313]
-    cmp al, bl
-    jne L65bf
-    mov ecx, dword ptr [esi]
-    push 0x41200000
-    push ebx
-    push ebx
-    call CPed::WarpFromVehicle
-    mov eax, dword ptr [fn_fd4553962f]
-    mov ecx, dword ptr [eax + 4]
-    push ebx
-    push ebx
-    push ebx
-    push 0x42480000
-    push 0x42480000
-    push 0x42480000
-    call CCamera::SetPosition
-    mov ecx, dword ptr [fn_fd4553962f]
-    mov ecx, dword ptr [ecx + 4]
-    push 2
-    push 0x42480000
-    push 0x42700000
-    push 0x42700000
-    call CCamera::LookAtPoint
-    jmp L6640
-L65bf:
-    cmp al, 1
-    jne L65fc
-    xor ebp, ebp
-    mov bp, word ptr [esi + 0x314]
-    mov ecx, edi
-    push ebp
-    call CPlayerPool::IsConnected
-    test eax, eax
-    je L664a
-    push ebp
-    mov ecx, edi
-    call CPlayerPool::GetPlayer
-    mov eax, dword ptr [eax + 4]
-    cmp eax, ebx
-    je L664a
-    movzx edx, byte ptr [esi + 0x312]
-    mov eax, dword ptr [eax + 0x44]
-    push 2
-    push edx
-    push eax
-    push offset fn_f1fec87baf
-    jmp L6638
-L65fc:
-    cmp al, 2
-    jne L664a
-    mov ebp, dword ptr [esp + 0x30]
-    xor edi, edi
-    mov di, word ptr [esi + 0x314]
-    mov ecx, ebp
-    push edi
-    call CVehiclePool::DoesExist
-    test eax, eax
-    je L664a
-    push edi
-    mov ecx, ebp
-    call CVehiclePool::Get
-    cmp eax, ebx
-    je L664a
-    movzx ecx, byte ptr [esi + 0x312]
-    mov eax, dword ptr [eax + 0x44]
-    push 2
-    push ecx
-    push eax
-    push offset fn_7ebefb2416
-L6638:
-    call Scripting::ProcessCommand
-    add esp, 0x10
-L6640:
-    mov dword ptr [esi + 0x318], 1
-L664a:
-    lea ecx, [esp + 0x74]
-    mov dword ptr [esp + 0x190], 0xffffffff
-    call fn_b84e6faa19
-    pop ebp
-    pop edi
-    pop esi
-    pop ebx
-    mov ecx, dword ptr [esp + 0x178]
-    mov dword ptr fs:[0], ecx
-    add esp, 0x184
-    ret
-L6677:
-    lea ecx, [esp + 0x70]
-    mov dword ptr [esp + 0x18c], 0xffffffff
-    call fn_b84e6faa19
-    mov ecx, dword ptr [esp + 0x184]
-    pop edi
-    pop esi
-    pop ebx
-    mov dword ptr fs:[0], ecx
-    add esp, 0x184
-    ret
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        RakNet::BitStream stream;
-        LocalSpectatorSyncData data;
-        CMatrix matrix;
-        WORD leftRight, upDown;
-        WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
-        g_pGame->GetCamera()->GetMatrix(&matrix);
-        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
-        CPlayerPool* players = pools->players;
-        CVehiclePool* vehicles = pools->vehicles;
-        if (!players || !vehicles)
-            goto c_end;
-        data.position.x = matrix.position.x;
-        data.position.y = matrix.position.y;
-        data.position.z = matrix.position.z;
-        data.leftRight = leftRight;
-        data.upDown = upDown;
-        data.keys = keys;
-        if (GetTickCount() - m_state.lastSpectatorSendTick > GetOnFootSendRate())
-        {
-            m_state.lastSpectatorSendTick = GetTickCount();
-            BYTE packet = 212;
-            stream.Write(packet);
-            stream.Write((const char*)&data, sizeof(LocalSpectatorSyncData));
-            ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 1);
-            if (GetTickCount() - m_state.lastAimSendTick > GetOnFootSendRate() * 2)
-            {
-                m_state.lastAimSendTick = GetTickCount();
-                SendAimData();
-            }
-        }
-        g_pGame->EnableHUD(FALSE);
-        m_state.ped->SetHealth(100.0f);
-        m_state.ped->Teleport(data.position.x, data.position.y, data.position.z + 20.0f);
-        if (m_state.spectateType == 1)
-        {
-            WORD id = *(WORD*)&m_state.spectateId;
-            if (!players->IsConnected(id))
-            {
-                m_state.spectateType = 0;
-                m_state.spectateProcessed = 0;
-            }
-        }
-        if (m_state.spectateType == 1)
-        {
-            WORD id = *(WORD*)&m_state.spectateId;
-            if (players->IsConnected(id))
-            {
-                CRemotePlayer* remote = players->GetPlayer(id);
-                if (!remote->m_state.ped || !remote->GetState() || players->GetPlayer(id)->GetState() == 32)
-                {
-                    m_state.spectateType = 0;
-                    m_state.spectateProcessed = 0;
-                }
-            }
-        }
-        if (m_state.spectateProcessed)
-            goto c_end;
-        if (!m_state.spectateType)
-        {
-            m_state.ped->WarpFromVehicle(0.0f, 0.0f, 10.0f);
-            g_pGame->GetCamera()->SetPosition(50.0f, 50.0f, 50.0f, 0.0f, 0.0f, 0.0f);
-            g_pGame->GetCamera()->LookAtPoint(60.0f, 60.0f, 50.0f, 2);
-            m_state.spectateProcessed = 1;
-        }
-        else if (m_state.spectateType == 1)
-        {
-            WORD id = *(WORD*)&m_state.spectateId;
-            if (!players->IsConnected(id))
-                goto c_end;
-            CPed* ped = players->GetPlayer(id)->m_state.ped;
-            if (!ped)
-                goto c_end;
-            Scripting::ProcessCommand(&g_localPedCameraCommand, ped->m_nHandle, (DWORD)m_state.spectateCameraMode, 2);
-            m_state.spectateProcessed = 1;
-        }
-        else if (m_state.spectateType == 2)
-        {
-            WORD id = *(WORD*)&m_state.spectateId;
-            if (!vehicles->DoesExist(id))
-                goto c_end;
-            CVehicle* vehicle = vehicles->Get(id);
-            if (!vehicle)
-                goto c_end;
-            Scripting::ProcessCommand(&g_localTrainCameraCommand, vehicle->m_nHandle, (DWORD)m_state.spectateCameraMode, 2);
-            m_state.spectateProcessed = 1;
-        }
-    c_end:;
-    }
-}
-#else
 // 0x00006360
 void CLocalPlayer::ProcessSpectating()
 {
@@ -2276,7 +1562,6 @@ void CLocalPlayer::ProcessSpectating()
         m_state.spectateProcessed = 1;
     }
 }
-#endif
 
 // 0x000066b0
 void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart)
@@ -2402,256 +1687,6 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
     ((CNetGame*)g_pNetGame)->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
 }
 
-#if defined(MATCHING)
-// 0x00006c10
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
-{
-    static const DWORD real_42b40000 = 0x42b40000;
-    // clang-format off
-    __asm {
-        sub esp, 0xc
-        push ebx
-        push ebp
-        push esi
-        push edi
-        mov dword ptr [esp + 0x14], ecx
-        call dword ptr [GetTickCount]
-        mov edi, dword ptr [esp + 0x24]
-        mov eax, dword ptr [g_pNetGame]
-        mov esi, dword ptr [edi + 0x4c]
-        mov ecx, dword ptr [eax + 0x3de]
-        mov ebp, dword ptr [ecx + 8]
-        xor ebx, ebx
-        cmp esi, ebx
-        je L6dce
-        mov edx, dword ptr [esp + 0x14]
-        cmp dword ptr [edx], ebx
-        je L6dce
-        mov ecx, edi
-        call CVehicle::IsTrainPart
-        test eax, eax
-        jne L6dce
-        mov eax, dword ptr [esi + 0x460]
-        cmp eax, ebx
-        je L6c74
-        mov ecx, dword ptr [eax + 0x46c]
-        test ch, 1
-        jne L6dc5
-    L6c74:
-        mov ecx, edi
-        call CEntity::GetDistanceToLocalPlayer
-        fcomp dword ptr [real_42b40000]
-        fnstsw ax
-        test ah, 0x41
-        je L6dc5
-        mov ecx, edi
-        call CEntity::IsStationary
-        test eax, eax
-        jne L6dc5
-        mov ecx, edi
-        call CVehicle::GetTractor
-        test eax, eax
-        jne L6dc5
-        lea edx, [esi + 0x464]
-    L6cb0:
-        mov ecx, dword ptr [edx]
-        cmp ecx, ebx
-        je L6cbe
-        cmp dword ptr [ecx + 0x598], ebx
-        je L6d00
-    L6cbe:
-        inc eax
-        add edx, 4
-        cmp eax, 7
-        jle L6cb0
-        movzx eax, word ptr [ebp]
-        mov dword ptr [esp + 0x18], ebx
-        mov ebx, dword ptr [ebp + 0x22]
-        cmp ebx, eax
-        mov dword ptr [esp + 0x10], 0x47c35000
-        jge L6ce0
-        mov ebx, eax
-    L6ce0:
-        xor esi, esi
-        test ebx, ebx
-        jl L6d8e
-        _emit 0x8d
-        _emit 0x9b
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00 // lea ebx, [ebx]
-    L6cf0:
-        movzx ecx, word ptr [ebp]
-        cmp esi, ecx
-        jne L6d2d
-        mov edx, dword ptr [esp + 0x14]
-        mov edi, dword ptr [edx]
-        jmp L6d49
-    L6d00:
-        mov edx, dword ptr [esp + 0x14]
-        mov esi, dword ptr [edx]
-        cmp ecx, dword ptr [esi + 0x2a4]
-        jne L6dce
-        inc al
-        mov ecx, edx
-        push eax
-        mov eax, dword ptr [esp + 0x24]
-        push eax
-        call CLocalPlayer::SendUnoccupiedData
-        pop edi
-        pop esi
-        pop ebp
-        mov al, 1
-        pop ebx
-        add esp, 0xc
-        ret 8
-    L6d2d:
-        cmp si, 0x3ec
-        ja L6d85
-        movzx eax, si
-        mov eax, dword ptr [ebp + eax*4 + 0x26]
-        test eax, eax
-        je L6d85
-        mov eax, dword ptr [eax + 8]
-        test eax, eax
-        je L6d85
-        mov edi, dword ptr [eax + 4]
-    L6d49:
-        test edi, edi
-        je L6d85
-        mov ecx, edi
-        call CEntity::DoesExist
-        test eax, eax
-        je L6d85
-        mov ecx, dword ptr [esp + 0x24]
-        push ecx
-        mov ecx, edi
-        call CPed::GetDistanceToEntity
-        test esi, esi
-        je L6d7d
-        fcom dword ptr [esp + 0x10]
-        fnstsw ax
-        test ah, 5
-        jp L6d83
-        fstp dword ptr [esp + 0x10]
-        mov dword ptr [esp + 0x18], esi
-        jmp L6d85
-    L6d7d:
-        fstp dword ptr [esp + 0x10]
-        jmp L6d85
-    L6d83:
-        fstp st(0)
-    L6d85:
-        inc esi
-        cmp esi, ebx
-        jle L6cf0
-    L6d8e:
-        movzx edx, word ptr [ebp]
-        cmp dword ptr [esp + 0x18], edx
-        jne L6dce
-        fld dword ptr [esp + 0x10]
-        fcomp dword ptr [real_42b40000]
-        fnstsw ax
-        test ah, 0x41
-        jp L6dce
-        mov eax, dword ptr [esp + 0x20]
-        mov ecx, dword ptr [esp + 0x14]
-        push 0
-        push eax
-        call CLocalPlayer::SendUnoccupiedData
-        pop edi
-        pop esi
-        pop ebp
-        mov al, 1
-        pop ebx
-        add esp, 0xc
-        ret 8
-    L6dc5:
-        mov dword ptr [edi + 0x7f], ebx
-        mov dword ptr [edi + 0x83], ebx
-    L6dce:
-        pop edi
-        pop esi
-        pop ebp
-        xor al, al
-        pop ebx
-        add esp, 0xc
-        ret 8
-    }
-    // clang-format on
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        GetTickCount();
-        BYTE* backend = (BYTE*)vehicle->m_pGameVehicle;
-        CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-        if (!backend || !m_state.ped || vehicle->IsTrainPart())
-            { (void)(false); goto c_end; }
-        BYTE* driver = *(BYTE**)(backend + 0x460);
-        if ((driver && (*(DWORD*)(driver + 0x46c) & 0x100)) || vehicle->GetDistanceToLocalPlayer() > 90.0f ||
-            vehicle->IsStationary() || vehicle->GetTractor())
-        {
-            vehicle->m_dwLocalUnoccupiedSync = 0;
-            vehicle->m_dwRemoteUnoccupiedSync = 0;
-            { (void)(false); goto c_end; }
-        }
-        for (int seat = 0; seat <= 7; seat++)
-        {
-            BYTE* passenger = *(BYTE**)(backend + 0x464 + seat * 4);
-            if (passenger && !*(DWORD*)(passenger + 0x598))
-            {
-                if (passenger == *(BYTE**)((BYTE*)m_state.ped + 0x2a4))
-                {
-                    SendUnoccupiedData(id, (BYTE)(seat + 1));
-                    { (void)(true); goto c_end; }
-                }
-                { (void)(false); goto c_end; }
-            }
-        }
-        int closest = 0;
-        int largest = players->GetLargestId();
-        if (largest < players->GetLocalId())
-            largest = players->GetLocalId();
-        float best = 100000.0f;
-        for (int index = 0; index <= largest; index++)
-        {
-            CPed* ped;
-            if (index == players->GetLocalId())
-                ped = m_state.ped;
-            else
-            {
-                CRemotePlayer* remote = players->GetPlayer((WORD)index);
-                if (!remote)
-                    continue;
-                ped = remote->GetPed();
-            }
-            if (ped && ped->DoesExist())
-            {
-                float distance = ped->GetDistanceToEntity(vehicle);
-                if (index)
-                {
-                    if (distance < best)
-                    {
-                        best = distance;
-                        closest = index;
-                    }
-                }
-                else
-                    best = distance;
-            }
-        }
-        if (closest == players->GetLocalId() && best <= 90.0f)
-        {
-            SendUnoccupiedData(id, 0);
-            { (void)(true); goto c_end; }
-        }
-        { (void)(false); goto c_end; }
-    c_end:;
-    }
-}
-#else
 // 0x00006c10
 bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
 {
@@ -2720,7 +1755,6 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
     }
     return false;
 }
-#endif
 
 // 0x00006de0
 void CLocalPlayer::ProcessPassengerEntry()
@@ -2822,11 +1856,6 @@ void CLocalPlayer::SendIncarData()
     }
 }
 
-#if defined(MATCHING)
-// the original only has the pooled 0.0f literal
-extern "C" const DWORD real_00000000;
-#pragma comment(linker, "/alternatename:_real_00000000=__real@00000000")
-#endif
 // 0x000072d0
 BOOL CLocalPlayer::Process()
 {
@@ -3070,11 +2099,7 @@ BOOL CLocalPlayer::Process()
     if (!m_state.wantsAnotherClass && GetAsyncKeyState(VK_F4) != 0)
     {
         m_state.wantsAnotherClass = 1;
-#if defined(MATCHING)
-        g_pChat->AddInfoMessage("Returning to class selection after next death");
-#else
         g_pChat->AddInfoMessage(g_localClassSelectionMessage);
-#endif
     }
     if (m_state.wasted && m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54)
     {
@@ -3097,30 +2122,3 @@ BOOL CLocalPlayer::Process()
         ProcessClassSelection();
     return TRUE;
 }
-
-#if defined(MATCHING)
-extern "C" void g_SpectatingEh1f390Asm();
-#pragma comment(linker, "/alternatename:_g_SpectatingEh1f390Asm=??1BitStream@RakNet@@QAE@XZ")
-#pragma code_seg(".text$x")
-// 0x00112880
-#pragma const_seg(".xdata$x")
-extern "C" __declspec(naked) void SpectatingEhHandlers()
-{
-    // 0x00134814
-    static const DWORD g_SpectatingEhInfo[9] = { 0xffffffff, (DWORD)SpectatingEhHandlers, 0x19930520, 1, (DWORD)g_SpectatingEhInfo, 0, 0, 0, 0 };
-    __asm
-    {
-        _emit 0x8d
-        _emit 0x8d
-        _emit 0xe0
-        _emit 0xfe
-        _emit 0xff
-        _emit 0xff // lea ecx, [ebp - 0x120]
-        jmp g_SpectatingEh1f390Asm
-        mov eax, offset g_SpectatingEhInfo + 8
-        jmp __CxxFrameHandler
-    }
-}
-#pragma const_seg()
-#pragma code_seg()
-#endif

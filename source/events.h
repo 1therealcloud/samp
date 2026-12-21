@@ -4,9 +4,6 @@
 #include <windows.h>
 // 0x00117690
 extern const int g_scmEventRpcId;
-#if defined(MATCHING)
-#define g_scmEventRpcId (*(const int*)"\x60")
-#endif
 // 0x00156988
 extern DWORD g_scmEventParameters[4];
 // 0x00001aa0
