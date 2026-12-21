@@ -169,7 +169,8 @@ void CPlayerTags::EndLabel()
 extern "C" __int64 __cdecl _ftol2();
 #ifndef STUB_real_3e4ccccd
 #define STUB_real_3e4ccccd
-static const DWORD real_3e4ccccd = 0x3e4ccccd;
+#pragma comment(linker, "/alternatename:_real_3e4ccccd=__real@3e4ccccd")
+extern "C" const float real_3e4ccccd;
 #endif
 // 0x0006c7e0
 // asm stub: compiler output of the c version below does not match yet
@@ -436,7 +437,8 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
 extern "C" __int64 __cdecl _ftol2();
 #ifndef STUB_real_3e4ccccd
 #define STUB_real_3e4ccccd
-static const DWORD real_3e4ccccd = 0x3e4ccccd;
+#pragma comment(linker, "/alternatename:_real_3e4ccccd=__real@3e4ccccd")
+extern "C" const float real_3e4ccccd;
 #endif
 extern "C" const float real_42c80000;
 #pragma comment(linker, "/alternatename:_real_42c80000=__real@42c80000")

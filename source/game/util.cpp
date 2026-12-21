@@ -3291,15 +3291,18 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
 #if defined(MATCHING)
 #ifndef STUB_real_3f000000
 #define STUB_real_3f000000
-static const DWORD real_3f000000 = 0x3f000000;
+#pragma comment(linker, "/alternatename:_real_3f000000=__real@3f000000")
+extern "C" const float real_3f000000;
 #endif
 #ifndef STUB_real_3f800000
 #define STUB_real_3f800000
-static const DWORD real_3f800000 = 0x3f800000;
+#pragma comment(linker, "/alternatename:_real_3f800000=__real@3f800000")
+extern "C" const float real_3f800000;
 #endif
 #ifndef STUB_real_3fc00000
 #define STUB_real_3fc00000
-static const DWORD real_3fc00000 = 0x3fc00000;
+#pragma comment(linker, "/alternatename:_real_3fc00000=__real@3fc00000")
+extern "C" const float real_3fc00000;
 #endif
 // 0x000b6110
 // asm stub: compiler output of the c version below does not match yet

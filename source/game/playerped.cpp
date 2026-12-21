@@ -2490,7 +2490,8 @@ DWORD CPed::GetPackedAnimation()
 }
 
 #if defined(MATCHING)
-static const DWORD real_4f800000 = 0x4f800000;
+#pragma comment(linker, "/alternatename:_real_4f800000=__real@4f800000")
+extern "C" const float real_4f800000;
 static const char str_aad31e4fbe[] = "PARACHUTE";
 // 0x000ae3d0
 // asm stub: compiler output of the c version below does not match yet
@@ -3850,8 +3851,10 @@ void CPed::GiveWeapon(int weapon, int ammo)
 }
 
 #if defined(MATCHING)
-static const DWORD real_3e4ccccd = 0x3e4ccccd;
-static const DWORD real_42480000 = 0x42480000;
+#pragma comment(linker, "/alternatename:_real_3e4ccccd=__real@3e4ccccd")
+extern "C" const float real_3e4ccccd;
+#pragma comment(linker, "/alternatename:_real_42480000=__real@42480000")
+extern "C" const float real_42480000;
 // 0x000af490
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void* CPed::GetAimHit(CVector* position)
