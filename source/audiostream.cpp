@@ -20,7 +20,7 @@
 // 0x001407b0
 char g_audioStreamAgent[10] = "SA-MP/0.3";
 // 0x001407ba
-BYTE g_audioStreamStopRequested = 0;
+BYTE g_audioStreamStopRequested = 1;
 // 0x001407bc
 float g_audioStreamRadius = 50.0f;
 // 0x0016c3b0
