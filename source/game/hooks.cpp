@@ -205,6 +205,26 @@ BYTE g_unused18E5D0[4] = {0};
 CVehiclePool* g_hookEventVehiclePool = 0;
 // 0x0018e5d8
 DWORD g_hookCapture0018E5D8 = 0;
+#if defined(MATCHING)
+// 0x0018e5dc
+BYTE g_unused18E5DC[60] = {0};
+// 0x0018e618
+BYTE g_unused18E618[60] = {0};
+// 0x0018e654
+BYTE g_unused18E654[60] = {0};
+// 0x0018e690
+BYTE g_unused18E690[60] = {0};
+// 0x0018e6cc
+BYTE g_unused18E6CC[60] = {0};
+// 0x0018e708
+BYTE g_unused18E708[60] = {0};
+// 0x0018e744
+BYTE g_unused18E744[60] = {0};
+// 0x0018e780
+BYTE g_unused18E780[60] = {0};
+// 0x0018e7bc
+BYTE g_unused18E7BC[40] = {0};
+#endif
 // 0x0018e7e4
 DWORD g_hookCapture0018E7E4 = 0;
 // 0x0018e7e8
@@ -295,6 +315,18 @@ BYTE g_unused18E930[4] = {0};
 DWORD g_hookVehicleKeys = 0;
 // 0x0018e938
 BYTE g_hookVehicleStatus = 0;
+#if defined(MATCHING)
+// 0x0018e93c
+BYTE g_unused18E93C[60] = {0};
+// 0x0018e978
+BYTE g_unused18E978[60] = {0};
+// 0x0018e9b4
+BYTE g_unused18E9B4[60] = {0};
+// 0x0018e9f0
+BYTE g_unused18E9F0[60] = {0};
+// 0x0018ea2c
+BYTE g_unused18EA2C[20] = {0};
+#endif
 // 0x0018ea40
 CVector g_hookAimRayOrigin = {0};
 #if defined(MATCHING)
@@ -417,6 +449,10 @@ BYTE g_unused18F494[20] = {0};
 DWORD g_gameVersionAddressA = 0;
 // 0x0018f49c
 DWORD g_gameVersionAddressB = 0;
+#if defined(MATCHING)
+// 0x0018f4a0
+BYTE g_unused18F4A0[4] = {0};
+#endif
 // 0x0018f4a4
 DWORD g_pedVehicleEntryFlag = 0;
 // 0x0018f4a8

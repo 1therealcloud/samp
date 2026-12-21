@@ -38,7 +38,15 @@ unsigned long g_clientD3D9BaseEncoded = 0; // CheckDuplicateD3D9Dlls (legacy)
 unsigned long g_clientD3D9ImageSize = 0; // CheckDuplicateD3D9Dlls (legacy)
 #if defined(MATCHING)
 // 0x0018dc44
-BYTE g_unused18DC44[260] = {0};
+BYTE g_unused18DC44[60] = {0};
+// 0x0018dc80
+BYTE g_unused18DC80[60] = {0};
+// 0x0018dcbc
+BYTE g_unused18DCBC[60] = {0};
+// 0x0018dcf8
+BYTE g_unused18DCF8[60] = {0};
+// 0x0018dd34
+BYTE g_unused18DD34[20] = {0};
 #endif
 
 // 0x0011a920
