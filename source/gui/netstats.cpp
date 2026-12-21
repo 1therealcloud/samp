@@ -25,8 +25,12 @@ char g_netStatsScratch[16384] = {0};
 // 0x00167e78
 char g_netStatsDisplay[16384] = {0};
 // 0x0011b858
+#if !defined(MATCHING)
 const char g_netStatsModelsFormat[140] =
     "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n";
+#else
+#define g_netStatsModelsFormat "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n"
+#endif
 
 // 0x000607c0
 CNetStats::CNetStats(IDirect3DDevice9* value)
