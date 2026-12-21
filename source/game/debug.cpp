@@ -64,7 +64,13 @@ const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,
 const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
 #endif
 // 0x0011e508
+#if !defined(MATCHING)
 extern const float g_hookCollisionBoundHigh = 3000.0f;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_hookCollisionBoundHigh@@3MB=__real@453b8000")
+#define g_hookCollisionBoundHigh (3000.0f)
+#endif
 #if !defined(MATCHING)
 // 0x0011f56c
 const char g_taskNoneName[5] = "None";
