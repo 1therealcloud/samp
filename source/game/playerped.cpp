@@ -2530,11 +2530,13 @@ DWORD CPed::GetPackedAnimation()
 #if defined(MATCHING)
 #pragma comment(linker, "/alternatename:_real_4f800000=__real@4f800000")
 extern "C" const float real_4f800000;
+// one string with the game copy
+#pragma comment(linker, "/alternatename:_str_aad31e4fbe=??_C@_09GCNACFAF@PARACHUTE?$AA@")
+extern "C" const char str_aad31e4fbe[];
 // 0x000ae3d0
 // asm stub: compiler output of the c version below does not match yet
 __declspec(naked) void CPed::ApplyPackedAnimation(DWORD packed)
 {
-    static const char str_aad31e4fbe[] = "PARACHUTE";
     // clang-format off
     __asm {
         sub esp, 0x4c
