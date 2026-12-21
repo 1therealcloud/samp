@@ -53,8 +53,13 @@ const float g_debugPlacementMaxDrawDistance = 299.0f;
 #if !defined(MATCHING)
 const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
 #endif
+#if !defined(MATCHING)
 // 0x0011e3a0
 extern const double g_aimVectorHalfPi = 1.5707963705062866;
+#else
+// the original only has the pooled literal
+#pragma comment(linker, "/alternatename:?g_aimVectorHalfPi@@3NB=__real@3ff921fb60000000")
+#endif
 // 0x0011e3a8
 #if !defined(MATCHING)
 const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
