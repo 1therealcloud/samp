@@ -96,9 +96,17 @@ extern const char g_objectEditGlyphMax[4];
 #define g_objectEditGlyphMax "C"
 #endif
 // 0x0011c340
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphXPosition[4];
+#else
+#define g_objectEditGlyphXPosition "6"
+#endif
 // 0x0011c33c
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphXRotation[4];
+#else
+#define g_objectEditGlyphXRotation "3"
+#endif
 // 0x00118394
 #if !defined(MATCHING)
 extern const char g_objectEditGlyphXScale[4];
@@ -146,7 +154,11 @@ extern const char g_objectEditGlyphDefault[4];
 #define g_objectEditGlyphDefault "0"
 #endif
 // 0x0011c344
+#if !defined(MATCHING)
 extern const char g_objectEditGlyphScale[4];
+#else
+#define g_objectEditGlyphScale "1"
+#endif
 // 0x00118350
 #if !defined(MATCHING)
 extern const char g_objectEditGlyphSave[4];

@@ -54,11 +54,17 @@ extern const char g_objectEditGlyphZPosition[];
 extern const char g_objectEditGlyphZScale[];
 #endif
 // 0x0011c33c
+#if !defined(MATCHING)
 const char g_objectEditGlyphXRotation[4] = "3";
+#endif
 // 0x0011c340
+#if !defined(MATCHING)
 const char g_objectEditGlyphXPosition[4] = "6";
+#endif
 // 0x0011c344
+#if !defined(MATCHING)
 const char g_objectEditGlyphScale[4] = "1";
+#endif
 // 0x0011c310
 #if !defined(MATCHING)
 extern const int g_inputCommandRpcId;
