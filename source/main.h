@@ -108,12 +108,6 @@ void ClientCaptureScreenshot();
 // Render-target capture; returns 1..4 for surface-operation failure, otherwise 0.
 // 0x00073b80
 int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename);
-// 0x0011b928
-extern const char g_screenshotFilenamePattern[];
-// 0x0011c7dc
-extern const char g_screenshotTakenMessage[];
-// 0x0011c7c0
-extern const char g_screenshotFailureMessage[];
 // 0x0016be78
 extern WNDPROC g_clientPreviousWindowProcedure;
 // 0x00061940

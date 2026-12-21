@@ -12,10 +12,6 @@
 #include <string.h>
 // 0x00156b84
 DWORD g_playerPoolProcessCount;
-// 0x00118174
-const char g_playerPoolLocalException[] = "s002";
-// 0x0011817c
-const char g_playerPoolRemoteException[] = "s001";
 
 // 0x00156ac0
 DWORD g_cachedActivePlayerCount = 0;
@@ -60,7 +56,7 @@ BOOL CPlayerPool::Process()
             {
                 GetPlayer(id)->Process();
             }
-            __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_playerPoolRemoteException))
+            __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s001"))
             {
                 if (GetPlayer(id))
                     GetPlayer(id)->Remove();
@@ -71,7 +67,7 @@ BOOL CPlayerPool::Process()
         if (local)
             local->Process();
     }
-    __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_playerPoolLocalException))
+    __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s002"))
     {
         // Native local-player handler performs no cleanup and returns normally.
     }

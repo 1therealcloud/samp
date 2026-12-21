@@ -77,14 +77,6 @@ extern float g_audioStreamRadius;
 extern const float g_audioStreamVolumeScale;
 // 0x0011bc18
 extern const float g_audioStreamSpatialVolumeScale;
-// 0x0011bc28
-extern const char g_audioStreamStationMarker[10];
-// 0x0011bc1c
-extern const char g_audioStreamStationUrlMarker[9];
-// 0x0011bc48
-extern const char g_audioStreamMessageOffKey[12];
-// 0x0011bc34
-extern const char g_audioStreamMessageFormat[17];
 // 0x0011bc98
 extern const char g_audioStreamOffsetFormat[45];
 // 0x0011bc74

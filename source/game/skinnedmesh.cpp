@@ -17,10 +17,6 @@ const char g_skinTextureLoaded[] = "LOADED texture: %s";
 const char g_skinTextureFailed[] = "FAILED texture: %s";
 // 0x0011f860
 const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
-// 0x0011f8a4
-const char g_skinBoneNameFormat[] = "Bone(%u) name: %s";
-// 0x0011f8b8
-const char g_skinBoneCountFormat[] = "Num bones: %u";
 
 #if defined(MATCHING)
 // the original emits two unreferenced this getters in this object
@@ -954,12 +950,12 @@ void CSkinnedMesh::DumpBones()
     SkinMeshContainer* container = mesh;
     DWORD count = container->pSkinInfo->GetNumBones();
     if (g_pChat)
-        g_pChat->AddDebugMessage(g_skinBoneCountFormat, count);
+        g_pChat->AddDebugMessage("Num bones: %u", count);
     for (DWORD i = 0; i < count; ++i)
         if (g_pChat)
         {
             const char* name = container->pSkinInfo->GetBoneName(i);
-            g_pChat->AddDebugMessage(g_skinBoneNameFormat, i, name);
+            g_pChat->AddDebugMessage("Bone(%u) name: %s", i, name);
         }
 }
 

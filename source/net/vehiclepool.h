@@ -129,11 +129,7 @@ STATIC_ASSERT(sizeof(VehiclePoolQueueEntry) == 40);
 STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, model) == 2);
 STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, health) == 0x18);
 STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, siren) == 0x27);
-// 0x001184f8
-extern const char g_vehiclePoolNotDeletedMessage[];
 // 0x0011851c
 extern const int g_vehiclePoolDestroyRpc;
-// 0x001184c4
-extern const char g_vehiclePoolQueueFullMessage[];
 
 #endif // VEHICLEPOOL_H

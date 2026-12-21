@@ -12,10 +12,6 @@
 DWORD g_objectPoolLastTick;
 // 0x00118130
 const float g_objectPoolSecondsPerTick = 0.001f;
-// 0x00118134
-const char g_objectPoolRayEndText[8] = "Sphere2";
-// 0x0011813c
-const char g_objectPoolRayOriginText[8] = "Sphere1";
 
 // 0x00156b5c
 GameEntityCollisionShape g_objectPoolRayOrigin;
@@ -506,8 +502,8 @@ void DrawObjectPoolCollisionDebug()
     CVector origin, end;
     memcpy(&origin, g_objectPoolRayOrigin.words, 12);
     memcpy(&end, g_objectPoolRayEnd.words, 12);
-    g_deviceLabel->Draw(&origin, g_objectPoolRayOriginText, 0xffffffff, TRUE, FALSE);
-    g_deviceLabel->Draw(&end, g_objectPoolRayEndText, 0xffffffff, TRUE, FALSE);
+    g_deviceLabel->Draw(&origin, "Sphere1", 0xffffffff, TRUE, FALSE);
+    g_deviceLabel->Draw(&end, "Sphere2", 0xffffffff, TRUE, FALSE);
     if (!g_objectPoolRayDebugObject)
     {
         CVector rotation = {0, 0, 0};

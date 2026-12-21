@@ -137,10 +137,6 @@ STATIC_ASSERT(sizeof(CTextDraw) == 0x9d6);
 // Shared texture-slot release entry.
 // 0x000b2750
 void GameReleaseTextDrawTexture(int slot);
-// 0x0011f54c
-extern const char g_textDrawUnmatchedTilde[23];
-// 0x0011f524
-extern const char g_textDrawLongKeyString[40];
 // RenderWare rectangle field order.
 struct TextDrawRect
 {

@@ -44,10 +44,6 @@ CVector g_nametagDrawPosition;
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 // 0x0011c7b8
 const char g_nametagNameFormat[8] = "%s (%d)";
-// 0x0011c7c0
-const char g_screenshotFailureMessage[] = "Unable to save screenshot.";
-// 0x0011c7dc
-const char g_screenshotTakenMessage[] = "Screenshot Taken - sa-mp-%03i.png";
 // 0x0017ec00
 D3DMATRIX g_deviceViewMatrix;
 // 0x0017ec40
@@ -1383,10 +1379,10 @@ void ClientCaptureScreenshot()
         rect.top += origin.y;
         rect.bottom += origin.y;
         D3DXSaveSurfaceToFileA(path.c_str(), D3DXIFF_PNG, surface, 0, &rect);
-        g_pChat->AddInfoMessage(g_screenshotTakenMessage, index);
+        g_pChat->AddInfoMessage("Screenshot Taken - sa-mp-%03i.png", index);
     }
     else
-        g_pChat->AddDebugMessage(g_screenshotFailureMessage);
+        g_pChat->AddDebugMessage("Unable to save screenshot.");
     // Original does not release surface and does not check create/save HRESULTs.
 }
 

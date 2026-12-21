@@ -805,14 +805,6 @@ STATIC_ASSERT(offsetof(CModelGeometry, materials) == 0x58);
 STATIC_ASSERT(offsetof(CModelGeometry, meshes) == 0x6d);
 STATIC_ASSERT(offsetof(CDffFile, frames) == 0x34);
 STATIC_ASSERT(offsetof(CModelFileStream, owned) == 0xd);
-// 0x00117c9c
-extern const char g_customTxdVerifyError[];
-// 0x00117c60
-extern const char g_customTxdCountError[];
-// 0x00117dac
-extern const char g_customDffVerifyError[];
-// 0x00117d68
-extern const char g_customDffParseError[];
 // 0x00155470
 extern const BYTE g_modelLzmaProperties[5];
 // Does not use incoming ECX.

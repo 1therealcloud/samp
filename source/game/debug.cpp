@@ -31,16 +31,8 @@ extern const double g_aimVectorHalfPi = 1.5707963705062866;
 const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
 // 0x0011e3d8
 const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
-// 0x0011e4d8
-const char g_debugHeightmapBlockFormat[] = "HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f";
 // 0x0011e508
 extern const float g_hookCollisionBoundHigh = 3000.0f;
-// 0x0011e50c
-const char g_debugHeightmapFilename[] = "c:\\blocks\\SA2_bos.hmap";
-// 0x0011e524
-const char g_debugHeightmapFinishedText[] = "Finished HM";
-// 0x0011e530
-const char g_debugVehicleSelectText[15] = "Vehicle Select";
 // 0x0011f56c
 const char g_taskNoneName[5] = "None";
 // 0x0011f594
@@ -111,7 +103,7 @@ void GameDebugSelectHeightmapBlock(int index)
     int column = index - row * 30;
     g_debugHeightmapStartX = (float)(column * 200) - g_hookCollisionBoundHigh;
     g_debugHeightmapStartY = g_hookCollisionBoundHigh - (float)(row * 200);
-    g_pChat->AddDebugMessage(g_debugHeightmapBlockFormat, index, row, column, g_debugHeightmapStartX, g_debugHeightmapStartY);
+    g_pChat->AddDebugMessage("HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f", index, row, column, g_debugHeightmapStartX, g_debugHeightmapStartY);
 }
 
 // 0x0009dc30
@@ -203,7 +195,7 @@ void GameDebugWriteHeightmap()
 // 0x0009dda0
 void GameDebugOpenHeightmap()
 {
-    g_debugHeightmapFile = fopen(g_debugHeightmapFilename, g_customDownloadWriteMode);
+    g_debugHeightmapFile = fopen("c:\\blocks\\SA2_bos.hmap", g_customDownloadWriteMode);
     g_debugHeightmapFlagCopy = g_debugSelectionFlagA;
     g_debugHeightmapStage = 1;
 }
@@ -220,7 +212,7 @@ void GameDebugProcessHeightmap()
     if (g_debugHeightmapFinished)
     {
         // Native leaves stage, completion flag and the closed FILE pointer intact.
-        g_pChat->AddDebugMessage(g_debugHeightmapFinishedText);
+        g_pChat->AddDebugMessage("Finished HM");
         fclose(g_debugHeightmapFile);
         CPed* ped = g_pGame->GetPlayerPed();
         ped->SetCollisionProcessed(TRUE);
@@ -282,7 +274,7 @@ void GameDrawDebugEntities()
         g_debugVehicleCamera->SetPosition(-4.0f, -4.0f, 502.0f, 0.0f, 0.0f, 0.0f);
         g_debugVehicleCamera->LookAtPoint(5.0f, 5.0f, 500.0f, 1);
         g_pGame->GetPlayerPed()->SetControllable(FALSE);
-        g_pGame->DisplayGameText(g_debugVehicleSelectText, 4000, 6);
+        g_pGame->DisplayGameText("Vehicle Select", 4000, 6);
         GameRebuildDebugVehicle();
         g_debugVehicleSelectionActive = 1;
     }

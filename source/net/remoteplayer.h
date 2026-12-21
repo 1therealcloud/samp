@@ -251,8 +251,6 @@ STATIC_ASSERT(sizeof(RemotePlayerState) == 0x1fd);
 STATIC_ASSERT(sizeof(CRemotePlayer) == 0x1fd);
 // 0x001181e4
 extern const float g_remoteAbsentDistance;
-// 0x001181e8
-extern const char g_remoteCarJackedText[];
 // 0x001181c8
 extern const float g_remoteAimZoomScale;
 // 0x001181cc

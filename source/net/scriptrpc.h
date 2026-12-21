@@ -82,10 +82,6 @@ void ScrSetPlayerWidescreen(RPCParameters* parameters);
 void ScrSetVehicleTires(RPCParameters* parameters);
 // 0x00118274
 extern const Scripting::OpcodeInfo g_rpcWidescreenCommand;
-// 0x0011844c
-extern const char g_rpcWidescreenMessage[];
-// 0x0011845c
-extern const char g_rpcInvalidSkinWarning[];
 // 0x0011829c
 extern const Scripting::OpcodeInfo g_rpcExplosionCommand;
 // 0x0001b540
@@ -170,8 +166,6 @@ void ScrPlaySound(RPCParameters* parameters);
 void ScrPlayAudioStream(RPCParameters* parameters);
 // 0x00017c00
 void ScrStopAudioStream(RPCParameters* parameters);
-// 0x00118494
-extern const char g_rpcLargeTextDrawWarning[];
 // 0x000195d0
 void ScrSetPlayerCameraPosition(RPCParameters* parameters);
 // 0x000196a0

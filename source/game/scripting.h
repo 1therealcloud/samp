@@ -59,8 +59,6 @@ extern const Scripting::OpcodeInfo g_pedDestroyParachute;
 extern const Scripting::OpcodeInfo g_pedDropStuff;
 // 0x0011efcc
 extern const Scripting::OpcodeInfo g_pedWarpFromVehicle;
-// 0x0011f320
-extern const char g_pedNullAnimation[5];
 // 0x0011ef54
 extern const Scripting::OpcodeInfo g_pedGetCurrentWeaponCommand;
 // 0x0011ef40

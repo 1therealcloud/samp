@@ -205,10 +205,6 @@ STATIC_ASSERT(offsetof(CPlayerPool, savedCollision) == 0x1f86);
 STATIC_ASSERT(sizeof(CPlayerPool) == 0x2f3e);
 // 0x00156b84
 extern DWORD g_playerPoolProcessCount;
-// 0x0011817c
-extern const char g_playerPoolRemoteException[];
-// 0x00118174
-extern const char g_playerPoolLocalException[];
 #endif
 
 #ifndef SAMP_CACHED_ACTIVE_PLAYER_COUNT_H

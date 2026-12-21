@@ -26,21 +26,9 @@ char g_netStatsScratch[16384];
 char g_netStatsDisplay[16384];
 // 0x00156ab0
 DWORD g_netStatsShotCompMode;
-// 0x0011b7b4
-const char g_netStatsTitle[21] = "Client Network Stats";
-// 0x0011b7cc
-const char g_netStatsProcessFormat[37] = "Process Mem: %uKB Working Set: %uKB\n";
-// 0x0011b7f4
-const char g_netStatsMemoryFormat[46] = "Streaming Mem: %uMB Total: %uMB System: %uMB\n";
-// 0x0011b824
-const char g_netStatsInCarFormat[21] = "InCar Send Rate: %u\n";
-// 0x0011b83c
-const char g_netStatsOnFootFormat[22] = "OnFoot Send Rate: %u\n";
 // 0x0011b858
 const char g_netStatsModelsFormat[140] =
     "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n";
-// 0x0011b8e4
-const char g_netStatsRatesFormat[49] = "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n";
 
 // 0x000607c0
 CNetStats::CNetStats(IDirect3DDevice9* value)
@@ -82,7 +70,7 @@ void CNetStats::Draw()
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
     CLocalPlayer* local = *(CLocalPlayer**)(*(BYTE**)(pools + 8) + 0x1e);
     CPed* ped = *(CPed**)local;
-    sprintf(g_netStatsDisplay, g_netStatsRatesFormat, down, up);
+    sprintf(g_netStatsDisplay, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", down, up);
     BYTE modelCounts[212];
     memset(modelCounts, 0, sizeof(modelCounts));
     pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
@@ -125,9 +113,9 @@ void CNetStats::Draw()
     if (ped)
     {
         if (!ped->IsInVehicle())
-            sprintf(g_netStatsScratch, g_netStatsOnFootFormat, local->GetOnFootSendRate());
+            sprintf(g_netStatsScratch, "OnFoot Send Rate: %u\n", local->GetOnFootSendRate());
         else
-            sprintf(g_netStatsScratch, g_netStatsInCarFormat, local->GetInCarSendRate());
+            sprintf(g_netStatsScratch, "InCar Send Rate: %u\n", local->GetInCarSendRate());
         strcat(g_netStatsDisplay, g_netStatsScratch);
     }
     if (g_pGame)
@@ -135,7 +123,7 @@ void CNetStats::Draw()
         DWORD used = g_pGame->GetUsedMemory();
         DWORD total = g_pGame->GetStreamingMemory();
         if (used && total)
-            sprintf(g_netStatsScratch, g_netStatsMemoryFormat, used >> 20, total >> 20, g_gamePhysicalMegabytes);
+            sprintf(g_netStatsScratch, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", used >> 20, total >> 20, g_gamePhysicalMegabytes);
         // Native appends the previous scratch contents when either value is0.
         strcat(g_netStatsDisplay, g_netStatsScratch);
     }
@@ -143,7 +131,7 @@ void CNetStats::Draw()
     memset(&memory, 0, sizeof(memory));
     if (GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof(memory)))
     {
-        sprintf(g_netStatsScratch, g_netStatsProcessFormat, memory.PagefileUsage >> 10, memory.WorkingSetSize >> 10);
+        sprintf(g_netStatsScratch, "Process Mem: %uKB Working Set: %uKB\n", memory.PagefileUsage >> 10, memory.WorkingSetSize >> 10);
         strcat(g_netStatsDisplay, g_netStatsScratch);
     }
     StatisticsToString(stats, g_netStatsScratch, 4);
@@ -158,7 +146,7 @@ void CNetStats::Draw()
     rect.bottom = rect.top + probe.cy;
     char* text = g_netStatsDisplay;
     int x = 0;
-    g_deviceFonts->DrawText(0, g_netStatsTitle, rect, 0xff8888ee, TRUE);
+    g_deviceFonts->DrawText(0, "Client Network Stats", rect, 0xff8888ee, TRUE);
     rect.top += probe.cy;
     rect.bottom += probe.cy;
     while (*text)

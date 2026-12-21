@@ -474,20 +474,10 @@ STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
 extern const int g_localWastedRpc;
 // 0x00117968
 extern const int g_localVehicleDamageRpc;
-// 0x00117888
-extern const char g_localWorldBoundaryText[];
 // 0x00117854
 extern const Scripting::OpcodeInfo g_localPedCameraCommand;
 // 0x001178b0
 extern const int g_localCameraTargetRpc;
-// 0x00117920
-extern const char g_localCameraTargetObjectText[];
-// 0x001178fc
-extern const char g_localCameraTargetVehicleText[];
-// 0x001178d8
-extern const char g_localCameraTargetPlayerText[];
-// 0x001178b4
-extern const char g_localCameraTargetActorText[];
 // 0x0013c0b0
 extern DWORD g_localAimSendRate;
 // 0x00117980

@@ -109,24 +109,6 @@ const int g_rpcScrWorldPlayerDeath = 166;
 const int g_rpcScrWorldPlayerAdd = 32;
 // 0x00117fa8
 const int g_rpcScrSetIngameTimer = 60;
-// 0x00117fac
-const char g_rpcRejectedSlot[] = "CONNECTION REJECTED: Unable to allocate a player slot.";
-// 0x00117fe4
-const char g_rpcRejectedMod[] = "CONNECTION REJECTED: Bad mod version.";
-// 0x0011800c
-const char g_rpcNicknameQuit[] = "Use /quit to exit or press ESC and select Quit Game";
-// 0x00118040
-const char g_rpcNicknameCharacters[] = "Please use only a-z, A-Z, 0-9";
-// 0x00118060
-const char g_rpcNicknameLength[] = "Please choose another nick between and 3-20 characters";
-// 0x00118098
-const char g_rpcRejectedNickname[] = "CONNECTION REJECTED: Unacceptable NickName";
-// 0x001180c4
-const char g_rpcRejectedVersion[] = "CONNECTION REJECTED: Incorrect Version.";
-// 0x001180ec
-const char g_rpcConnectedFormat[] = "Connected to {B9C9BF}%.64s";
-// 0x00118108
-const char g_rpcCouldNotSpawnPlayer[] = "Warning: Couldn't spawn player(%u)";
 #if defined(DL_BUILD)
 #endif // DL_BUILD
 
@@ -842,18 +824,18 @@ void ConnectionRejected(RPCParameters* parameters)
     BYTE reason;
     stream.Read(reason);
     if (reason == 1)
-        g_pChat->AddInfoMessage(g_rpcRejectedVersion);
+        g_pChat->AddInfoMessage("CONNECTION REJECTED: Incorrect Version.");
     else if (reason == 2)
     {
-        g_pChat->AddInfoMessage(g_rpcRejectedNickname);
-        g_pChat->AddInfoMessage(g_rpcNicknameLength);
-        g_pChat->AddInfoMessage(g_rpcNicknameCharacters);
-        g_pChat->AddInfoMessage(g_rpcNicknameQuit);
+        g_pChat->AddInfoMessage("CONNECTION REJECTED: Unacceptable NickName");
+        g_pChat->AddInfoMessage("Please choose another nick between and 3-20 characters");
+        g_pChat->AddInfoMessage("Please use only a-z, A-Z, 0-9");
+        g_pChat->AddInfoMessage("Use /quit to exit or press ESC and select Quit Game");
     }
     else if (reason == 3)
-        g_pChat->AddInfoMessage(g_rpcRejectedMod);
+        g_pChat->AddInfoMessage("CONNECTION REJECTED: Bad mod version.");
     else if (reason == 4)
-        g_pChat->AddInfoMessage(g_rpcRejectedSlot);
+        g_pChat->AddInfoMessage("CONNECTION REJECTED: Unable to allocate a player slot.");
     ((CNetGame*)g_pNetGame)->rakClient->Disconnect(500, 0);
 }
 
@@ -926,7 +908,7 @@ void ScrInitGame(RPCParameters* parameters)
     if (((CNetGame*)g_pNetGame)->settings->vehicleDamageFilter)
         GameInstallVehicleDamageFilter();
     g_pGame->SetWorldWeather(((CNetGame*)g_pNetGame)->settings->weather);
-    g_pChat->AddDebugMessage(g_rpcConnectedFormat, ((CNetGame*)g_pNetGame)->hostName);
+    g_pChat->AddDebugMessage("Connected to {B9C9BF}%.64s", ((CNetGame*)g_pNetGame)->hostName);
     ((CNetGame*)g_pNetGame)->gameState = CNetGame::StateConnected;
     players->GetLocalPlayer()->PrepareForClassSelection();
 }
@@ -966,7 +948,7 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     if (!spawned)
     {
         if (g_pChat)
-            g_pChat->AddDebugMessage(g_rpcCouldNotSpawnPlayer, (unsigned)id);
+            g_pChat->AddDebugMessage("Warning: Couldn't spawn player(%u)", (unsigned)id);
         return;
     }
     CPed* ped = remote->GetPed();

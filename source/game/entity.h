@@ -261,8 +261,6 @@ BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, voi
 extern const float g_chatBubbleHeightLift;
 // 0x0011e648
 extern const float g_objectDegreesToRadians;
-// 0x0011e64c
-extern const char g_entityDetachExceptionLabel[5];
 // Original owner/name unknown; ECX unused, two cdecl stack arguments.
 // 0x0009f8b0
 void __cdecl GameDetachBackendRwObject(void* entity, void* object);

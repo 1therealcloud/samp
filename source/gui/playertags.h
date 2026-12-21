@@ -130,7 +130,5 @@ public:
 // indexing reaches the preceding mutable vertices in the original binary.
 // 0x00140998
 extern BYTE g_legacyPlayerTagStorage[448];
-// 0x0011c6bc
-extern const char g_legacyPlayerTagTextureName[];
 
 #endif // PLAYERTAGS_H

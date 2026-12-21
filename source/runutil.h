@@ -12,8 +12,6 @@
 
 #include <stddef.h>
 
-// 0x00118230
-extern const char g_base64Alphabet[66];
 // 0x0013c4b4
 extern const char* g_base64Encoding;
 

@@ -174,22 +174,8 @@ const Scripting::OpcodeInfo g_pedDropStuff = {0x70a, "iifffiissi"};
 const float g_pedFloorRayLength = 1.75f;
 // 0x0011f260
 const double g_pedDrivebyDistance = 300.0;
-// 0x0011f268
-const char g_pedParachuteOpenObject[12] = "PARA_OPEN_O";
 // 0x0011f278
 const double g_pedParachuteOpeningSpeed = 1000.0;
-// 0x0011f280
-const char g_pedParachuteLandWaterObject[18] = "PARA_LAND_WATER_O";
-// 0x0011f2a4
-const char g_pedParachuteSteerLeftObject[14] = "PARA_STEERL_O";
-// 0x0011f2c0
-const char g_pedParachuteSteerRightObject[14] = "PARA_STEERR_O";
-// 0x0011f2dc
-const char g_pedParachuteFloatObject[13] = "PARA_FLOAT_O";
-// 0x0011f2f8
-const char g_pedParachuteDecelObject[13] = "PARA_DECEL_O";
-// 0x0011f320
-const char g_pedNullAnimation[5] = "NULL";
 // 0x0011f328
 const char g_pedDrinkAnimationF[15] = {0x64, 0x6e, 0x6b, 0x5f, 0x73, 0x74, 0x6e, 0x64, 0x46, 0x5f, 0x6c, 0x6f, 0x6f, 0x70, 0x0};
 // 0x0011f338
@@ -1643,7 +1629,7 @@ BOOL CPed::OpenParachute()
                               g_pedParachuteZero, g_pedParachuteZero);
     Scripting::ProcessCommand(&g_pedBehaviorObjectFlagCommand, m_parachuteObject, 0);
     Scripting::ProcessCommand(&g_pedBehaviorObjectScalarCommand, m_parachuteObject, g_pedParachuteZero);
-    Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteOpenObject, g_gameParachuteLibrary, g_pedParachuteOpeningSpeed, 0, 1);
+    Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_OPEN_O", g_gameParachuteLibrary, g_pedParachuteOpeningSpeed, 0, 1);
     Scripting::ProcessCommand(&g_pedBehaviorObjectFlagCommand, m_parachuteObject, 1);
     Scripting::ProcessCommand(&g_pedBehaviorObjectScalarCommand, m_parachuteObject, g_pedParachuteOne);
     return TRUE;
@@ -1677,27 +1663,27 @@ void CPed::ProcessParachuteEvent(const char* name)
     if (!strcmp(name, "PARA_DECEL"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteDecelObject, g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_DECEL_O", g_gameParachuteLibrary, 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_FLOAT"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteFloatObject, g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_FLOAT_O", g_gameParachuteLibrary, 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_STEERR"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteSteerRightObject, g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_STEERR_O", g_gameParachuteLibrary, 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_STEERL"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteSteerLeftObject, g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_STEERL_O", g_gameParachuteLibrary, 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_LAND_WATER"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, g_pedParachuteLandWaterObject, g_gameParachuteLibrary, 1.0, 0, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_LAND_WATER_O", g_gameParachuteLibrary, 1.0, 0, 1);
     }
 }
 
@@ -1972,7 +1958,7 @@ void CPed::DropStuff()
 {
     if (m_stuffObject)
     {
-        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, 0.0, 0.0, 0.0, 6, 16, g_pedNullAnimation, g_pedNullAnimation, 0);
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, 0.0, 0.0, 0.0, 6, 16, "NULL", "NULL", 0);
         m_stuffObject = 0;
     }
     CMatrix matrix;
@@ -4509,7 +4495,7 @@ void CPed::GiveStuff(int type)
             m_stuffObject = 0;
             return;
         }
-        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, 6, 16, "NULL", "NULL", -1);
         m_stuffType = 4;
     }
     else if (type == 1)
@@ -4520,7 +4506,7 @@ void CPed::GiveStuff(int type)
             m_stuffObject = 0;
             return;
         }
-        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset1X, g_pedStuffOffset1Y, g_pedStuffOffset1Z, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset1X, g_pedStuffOffset1Y, g_pedStuffOffset1Z, 6, 16, "NULL", "NULL", -1);
         m_stuffType = 1;
     }
     else if (type == 2)
@@ -4531,7 +4517,7 @@ void CPed::GiveStuff(int type)
             m_stuffObject = 0;
             return;
         }
-        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset1X, g_pedStuffOffset1Y, g_pedStuffOffset2Z, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset1X, g_pedStuffOffset1Y, g_pedStuffOffset2Z, 6, 16, "NULL", "NULL", -1);
         m_stuffType = 2;
     }
     else if (type == 3)
@@ -4542,7 +4528,7 @@ void CPed::GiveStuff(int type)
             m_stuffObject = 0;
             return;
         }
-        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset3X, g_pedStuffOffset3Y, g_pedStuffOffset3Z, 6, 16, g_pedNullAnimation, g_pedNullAnimation, -1);
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedStuffOffset3X, g_pedStuffOffset3Y, g_pedStuffOffset3Z, 6, 16, "NULL", "NULL", -1);
         m_stuffType = 3;
     }
 }

@@ -199,64 +199,24 @@ public:
 STATIC_ASSERT(sizeof(CCustomModels) == 0x206d);
 // 0x002aca28
 extern CCustomModels* g_customModels;
-// 0x00117c48
-extern const char g_customDffCachePattern[];
-// 0x00117c54
-extern const char g_customTxdCachePattern[];
 // 0x00117d60
 extern const int g_customRequestDffRpc;
 // 0x00117d5c
 extern const int g_customRequestTxdRpc;
 // 0x00117d64
 extern const int g_customRequestsCompleteRpc;
-// 0x00117cd8
-extern const char g_customDeleteDffPattern[];
-// 0x00117ce4
-extern const char g_customDeleteTxdPattern[];
-// 0x00117cf0
-extern const char g_customDeleteTempPattern[];
-// 0x00117d24
-extern const char g_customFindTempPattern[];
-// 0x00117d18
-extern const char g_customFindDffPattern[];
-// 0x00117d0c
-extern const char g_customFindTxdPattern[];
-// 0x00117c30
-extern const char g_customServerCachePattern[];
-// 0x00117c3c
-extern const char g_customLocalCachePattern[];
 // 0x00156b44
 extern CCustomModels* g_customDownloadManager;
 // 0x0000bcd0
 DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download);
-// 0x00117cfc
-extern const char g_customTemporaryPathPattern[];
 // 0x00117d30
 extern const char g_customDownloadWriteMode[];
-// 0x00117d34
-extern const char g_customFillDownloadError[];
 // 0x00118e1c
 extern const char g_customDownloadReadMode[];
-// 0x00117e1c
-extern const char g_customDownloadSizeError[];
-// 0x00117de8
-extern const char g_customDownloadCrcError[];
 // 0x0000df90
 void __cdecl CustomModelDownloadThread(void* worker);
 // 0x000c52d0
 const char* CustomModelGetProxy();
-// 0x00117e58
-extern const char g_customUserAgent[];
-// 0x00117e9c
-extern const char g_customLogUrlsOption[];
-// 0x00117e8c
-extern const char g_customUrlLogFormat[];
-// 0x00117e64
-extern const char g_customNoFreeWorkerError[];
-// 0x00117ed8
-extern const char g_customUrlInfoError[];
-// 0x00117ea4
-extern const char g_customUrlOpenError[];
 // 0x000b5900
 BOOL GameFileExists(const char* path);
 // 0x000a77c0

@@ -35,8 +35,6 @@ extern CVehicle* g_debugSelectedVehicle;
 extern DWORD g_debugSelectionFlagA;
 // 0x0018ddf0
 extern DWORD g_debugSelectionFlagB;
-// 0x0011e530
-extern const char g_debugVehicleSelectText[15];
 // 0x0011c198
 extern const char g_debugVehicleTypeFormat[8];
 // 0x0009df10
@@ -61,8 +59,6 @@ extern DWORD g_debugHeightmapStage;
 extern DWORD g_debugHeightmapFlagCopy;
 // 0x0018de2c
 extern FILE* g_debugHeightmapFile;
-// 0x0011e50c
-extern const char g_debugHeightmapFilename[];
 // Existing shared mode storage in custommodels.cpp.
 // 0x00117d30
 extern const char g_customDownloadWriteMode[];
@@ -116,10 +112,6 @@ extern DWORD g_debugHeightmapFinished;
 extern DWORD g_debugHeightmapTilePrepared;
 // 0x0018de24
 extern DWORD g_debugHeightmapWaitFrames;
-// 0x0011e4d8
-extern const char g_debugHeightmapBlockFormat[];
-// 0x0011e524
-extern const char g_debugHeightmapFinishedText[];
 // 0x0009dba0
 void GameDebugSelectHeightmapBlock(int index);
 // 0x0009dc30

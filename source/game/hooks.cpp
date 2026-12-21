@@ -138,10 +138,6 @@ const float g_hookHudAspectThreshold = 1.6f;
 extern const float g_hookCollisionBoundHigh;
 // 0x0011eb68
 const float g_hookHudScaleNumerator = 0.00221999991f;
-// 0x0011ebac
-const char g_hookPedRemovedMessage[32] = "Removed player %u due to error.";
-// 0x0011ebcc
-const char g_hookPedExceptionLabel[10] = "playerped";
 // 0x0011ebe4
 const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
 // 0x0011ec04
@@ -766,7 +762,7 @@ void GameRunPedControlBackend()
         }
         // clang-format on
     }
-    __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_hookPedExceptionLabel))
+    __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "playerped"))
     {
         if (*g_clientCrashPedContext && g_pNetGame)
         {
@@ -782,7 +778,7 @@ void GameRunPedControlBackend()
                         g_hookFaultRemotePlayer->Remove();
                     }
                     if (g_pChat)
-                        g_pChat->AddDebugMessage(g_hookPedRemovedMessage, (unsigned)g_hookFaultPlayerId);
+                        g_pChat->AddDebugMessage("Removed player %u due to error.", (unsigned)g_hookFaultPlayerId);
                 }
             }
         }

@@ -17,14 +17,10 @@ void ScrCustomModelsComplete(RPCParameters* parameters);
 void ScrInitGame(RPCParameters* parameters);
 // 0x0013c0b4
 extern unsigned long g_rpcInitValue13C0B4;
-// 0x001180ec
-extern const char g_rpcConnectedFormat[];
 // 0x0000e4e0
 void ScrGamemodeRestart(RPCParameters* parameters);
 // 0x000109d0
 void ScrWorldPlayerAdd(RPCParameters* parameters);
-// 0x00118108
-extern const char g_rpcCouldNotSpawnPlayer[];
 // 0x0000e500
 void ScrWorldVehicleAdd(RPCParameters* parameters);
 // 0x00010dc0
@@ -53,20 +49,6 @@ void Chat(RPCParameters* parameters);
 void ScrWorldPlayerDeath(RPCParameters* parameters);
 // 0x00010ce0
 void ScrWorldPlayerRemove(RPCParameters* parameters);
-// 0x001180c4
-extern const char g_rpcRejectedVersion[];
-// 0x00118098
-extern const char g_rpcRejectedNickname[];
-// 0x00118060
-extern const char g_rpcNicknameLength[];
-// 0x00118040
-extern const char g_rpcNicknameCharacters[];
-// 0x0011800c
-extern const char g_rpcNicknameQuit[];
-// 0x00117fe4
-extern const char g_rpcRejectedMod[];
-// 0x00117fac
-extern const char g_rpcRejectedSlot[];
 // 0x000102b0
 void UpdateScoresPingsIps(RPCParameters* parameters);
 // 0x0000e740

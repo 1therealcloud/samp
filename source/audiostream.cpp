@@ -41,14 +41,6 @@ const char g_audioStreamArtistMarker[8] = "artist=";
 const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
 // 0x0011bc18
 const float g_audioStreamSpatialVolumeScale = 8000.0f;
-// 0x0011bc1c
-const char g_audioStreamStationUrlMarker[9] = "icy-url:";
-// 0x0011bc28
-const char g_audioStreamStationMarker[10] = "icy-name:";
-// 0x0011bc34
-const char g_audioStreamMessageFormat[17] = "Audio stream: %s";
-// 0x0011bc48
-const char g_audioStreamMessageOffKey[12] = "audiomsgoff";
 // 0x0011bc54
 const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 // 0x0011bc74
@@ -356,9 +348,9 @@ void __cdecl CAudioStream::Worker(void*)
     if (tags)
         while (*tags)
         {
-            if (!_strnicmp(tags, g_audioStreamStationMarker, 9))
+            if (!_strnicmp(tags, "icy-name:", 9))
                 _snprintf(g_audioStreamStation, 256, g_audioStreamStringFormat, tags + 9);
-            if (!_strnicmp(tags, g_audioStreamStationUrlMarker, 8))
+            if (!_strnicmp(tags, "icy-url:", 8))
                 _snprintf(g_audioStreamStationUrl, 256, g_audioStreamStringFormat, tags + 8);
             tags += strlen(tags) + 1;
         }
@@ -426,8 +418,8 @@ BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius
     memcpy(&g_audioStreamPosition.z, &z, 4);
     memcpy(&g_audioStreamRadius, &radius, 4);
     g_audioStreamSpatial = spatial;
-    if (!g_pConfig->GetIntValue(g_audioStreamMessageOffKey))
-        g_pChat->AddInfoMessage(g_audioStreamMessageFormat, g_audioStreamUrl);
+    if (!g_pConfig->GetIntValue("audiomsgoff"))
+        g_pChat->AddInfoMessage("Audio stream: %s", g_audioStreamUrl);
     g_audioStreamStopRequested = 0;
     _beginthread(Worker, 0, 0);
     return TRUE;

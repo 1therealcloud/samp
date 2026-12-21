@@ -65,7 +65,5 @@ STATIC_ASSERT(offsetof(CMenu, interaction) == 0x372);
 STATIC_ASSERT(offsetof(CMenu, handle) == 0x3b4);
 // 0x0013c0c8
 extern const char g_menuItemKeys[24][32];
-// 0x0011ecf4
-extern const char g_menuDummy[6];
 
 #endif // MENU_H

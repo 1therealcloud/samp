@@ -32,7 +32,5 @@ public:
     void OnResetDevice();
 };
 #pragma pack(pop)
-// 0x0011c74c
-extern const char g_spawnVersionText[];
 
 #endif // SPAWNSCREEN_H

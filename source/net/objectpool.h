@@ -126,10 +126,6 @@ extern GameEntityCollisionShape g_objectPoolRayOrigin;
 extern GameEntityCollisionShape g_objectPoolRayEnd;
 // 0x00156b70
 extern CObject* g_objectPoolRayDebugObject;
-// 0x0011813c
-extern const char g_objectPoolRayOriginText[8];
-// 0x00118134
-extern const char g_objectPoolRayEndText[8];
 // No this pointer is consumed; class ownership and callers are not established.
 // 0x00012f50
 void DrawObjectPoolCollisionDebug();

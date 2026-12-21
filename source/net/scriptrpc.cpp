@@ -244,14 +244,8 @@ const int g_rpcScrAttachObjectToPlayer = 75;
 const int g_rpcScrForceClassSelection = 74;
 // 0x00118448
 const int g_rpcScrDisableVehicleCollisions = 167;
-// 0x0011844c
-const char g_rpcWidescreenMessage[] = "Widescreen = %i";
-// 0x0011845c
-const char g_rpcInvalidSkinWarning[] = "Warning: SetPlayerSkin %d isn't a valid ped model.";
 // 0x00118490
 extern const float g_dialogLineScale = 1.5f;
-// 0x00118494
-const char g_rpcLargeTextDrawWarning[] = "Warning: ignoring large TextDraw size=%u";
 // 0x001184c0
 extern const char g_objectEditGlyphZScale[4] = "B";
 // 0x001184c0
@@ -617,7 +611,7 @@ void ScrSetPlayerWidescreen(RPCParameters* parameters)
     RakNet::BitStream stream(input, bits / 8 + 1, false);
     BYTE enabled;
     stream.Read(enabled);
-    g_pChat->AddDebugMessage(g_rpcWidescreenMessage, (int)enabled);
+    g_pChat->AddDebugMessage("Widescreen = %i", (int)enabled);
     Scripting::ProcessCommand(&g_rpcWidescreenCommand, (int)enabled);
 }
 
@@ -781,7 +775,7 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
     if (!GameIsPedModel(skin))
     {
         if (g_pChat)
-            g_pChat->AddInfoMessage(g_rpcInvalidSkinWarning, skin);
+            g_pChat->AddInfoMessage("Warning: SetPlayerSkin %d isn't a valid ped model.", skin);
         return;
     }
     if (id == pool->GetLocalId())
@@ -1917,7 +1911,7 @@ void ScrShowTextDraw(RPCParameters* parameters)
         if (length >= 800)
         {
             if (g_pChat)
-                g_pChat->AddInfoMessage(g_rpcLargeTextDrawWarning, (unsigned)length);
+                g_pChat->AddInfoMessage("Warning: ignoring large TextDraw size=%u", (unsigned)length);
         }
         else
         {

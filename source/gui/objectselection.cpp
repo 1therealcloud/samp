@@ -13,8 +13,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// 0x0011c68c
-const char g_objectSelectionLabelFormat[36] = "[id: %d, type: %d]\nDistance: %.2fm\n";
 // 0x0011c6b0
 const float g_objectSelectionMaxDistance = 150.0f;
 // 0x00117f28
@@ -58,7 +56,7 @@ void CObjectSelection::DrawLabels()
     memcpy(&position, &matrix.position, 12);
     ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
     char text[260];
-    sprintf(text, g_objectSelectionLabelFormat, (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
+    sprintf(text, "[id: %d, type: %d]\nDistance: %.2fm\n", (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
     g_deviceLabel->Begin();
     g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
     g_deviceLabel->End();

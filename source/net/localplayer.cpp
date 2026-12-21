@@ -40,18 +40,8 @@ const char g_remoteHeadTask[] = "FollowPedSA";
 const int g_localSpawnRequestRpc = 129;
 // 0x00117880
 const int g_localSpawnRpc = 52;
-// 0x00117888
-const char g_localWorldBoundaryText[] = "Stay within the ~r~world boundries";
 // 0x001178b0
 const int g_localCameraTargetRpc = 168;
-// 0x001178b4
-const char g_localCameraTargetActorText[] = "CAMERA_TARGET_TYPE_ACTOR: ID(%u)";
-// 0x001178d8
-const char g_localCameraTargetPlayerText[] = "CAMERA_TARGET_TYPE_PLAYER: ID(%u)";
-// 0x001178fc
-const char g_localCameraTargetVehicleText[] = "CAMERA_TARGET_TYPE_VEHICLE: ID(%u)";
-// 0x00117920
-const char g_localCameraTargetObjectText[] = "CAMERA_TARGET_TYPE_OBJECT: ID(%u)";
 // 0x00117944
 const float g_localQuaternionSyncThreshold = 0.00001f;
 // 0x00117950
@@ -1051,7 +1041,7 @@ void CLocalPlayer::ProcessWorldBoundaries()
     if (m_state.ped->EnforceWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2], settings->worldBounds[3]))
     {
         m_state.ped->SetArmedWeapon(0, 0);
-        g_pGame->DisplayGameText(g_localWorldBoundaryText, 1000, 5);
+        g_pGame->DisplayGameText("Stay within the ~r~world boundries", 1000, 5);
     }
 }
 
@@ -1067,7 +1057,7 @@ void CLocalPlayer::ProcessVehicleWorldBoundaries()
         return;
     CNetGameSettings* settings = ((CNetGame*)g_pNetGame)->settings;
     if (vehicle->EnforceWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2], settings->worldBounds[3]))
-        g_pGame->DisplayGameText(g_localWorldBoundaryText, 1000, 5);
+        g_pGame->DisplayGameText("Stay within the ~r~world boundries", 1000, 5);
 }
 
 // 0x00003f40
@@ -1602,7 +1592,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
     g_deviceLabel->Begin();
     if (m_state.cameraTargets[0] != 0xffff)
     {
-        sprintf(text, g_localCameraTargetObjectText, m_state.cameraTargets[0]);
+        sprintf(text, "CAMERA_TARGET_TYPE_OBJECT: ID(%u)", m_state.cameraTargets[0]);
         CObjectPool* objects = ((CNetGame*)g_pNetGame)->GetObjectPool();
         CEntity* entity = objects->Get(m_state.cameraTargets[0]);
         if (entity)
@@ -1617,7 +1607,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
     }
     if (m_state.cameraTargets[1] != 0xffff)
     {
-        sprintf(text, g_localCameraTargetVehicleText, m_state.cameraTargets[1]);
+        sprintf(text, "CAMERA_TARGET_TYPE_VEHICLE: ID(%u)", m_state.cameraTargets[1]);
         CEntity* entity = ((CNetGame*)g_pNetGame)->GetVehiclePool()->Get(m_state.cameraTargets[1]);
         if (entity)
         {
@@ -1631,7 +1621,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
     }
     if (m_state.cameraTargets[2] != 0xffff)
     {
-        sprintf(text, g_localCameraTargetPlayerText, m_state.cameraTargets[2]);
+        sprintf(text, "CAMERA_TARGET_TYPE_PLAYER: ID(%u)", m_state.cameraTargets[2]);
         CRemotePlayer* remote = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer(m_state.cameraTargets[2]);
         CPed* entity;
         if (remote && (entity = remote->GetPed()) != 0)
@@ -1646,7 +1636,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
     }
     if (m_state.cameraTargets[3] != 0xffff)
     {
-        sprintf(text, g_localCameraTargetActorText, m_state.cameraTargets[3]);
+        sprintf(text, "CAMERA_TARGET_TYPE_ACTOR: ID(%u)", m_state.cameraTargets[3]);
         CEntity* entity = ((CNetGame*)g_pNetGame)->GetActorPool()->Get(m_state.cameraTargets[3]);
         if (entity)
         {

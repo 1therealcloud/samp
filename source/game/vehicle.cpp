@@ -26,10 +26,6 @@ const float g_vehicleTrainSpeedMaximum = 100.0f;
 const float g_vehicleCreationLift = 0.25f;
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
-// 0x0011f7e0
-const char g_vehicleBadCarriageWarning[29] = "Warning: bad train carriages";
-// 0x0011f800
-const char g_vehicleCreationWarning[42] = "Warning: couldn't create vehicle type: %u";
 // 0x0018f5dc
 DWORD g_vehicleDetachingTrailer;
 
@@ -1003,7 +999,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         m_nHandle = handle;
         if (!m_pGameVehicle)
         {
-            g_pChat->AddDebugMessage(g_vehicleCreationWarning, (unsigned int)model);
+            g_pChat->AddDebugMessage("Warning: couldn't create vehicle type: %u", (unsigned int)model);
             return;
         }
         g_vehicleLastCreatedHandle = handle;
@@ -1066,7 +1062,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         m_pGameVehicle = *(void**)((BYTE*)g_vehicleTrainCursor + 0x5d4);
         if (!m_pGameVehicle)
         {
-            g_pChat->AddDebugMessage(g_vehicleBadCarriageWarning);
+            g_pChat->AddDebugMessage("Warning: bad train carriages");
             m_pGameEntity = 0;
             m_pGameVehicle = 0;
             g_vehicleTrainCursor = 0;

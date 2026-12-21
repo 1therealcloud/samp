@@ -20,26 +20,10 @@
 const int g_scoreboardNotificationRpc = 23;
 // 0x0011c6d4
 extern const char g_pedBoneIdFormat[3] = "%d";
-// 0x0011b3d4
-const char g_scoreboardUnsignedFormat[] = "%u";
 // 0x0011c194
 const float g_scoreboardHeaderInset = 5.0f;
-// 0x0011c6d4
-const char g_scoreboardSignedFormat[] = "%d";
-// 0x0011c6d8
-const char g_scoreboardPingTitle[] = "ping";
-// 0x0011c6e0
-const char g_scoreboardScoreTitle[] = "score";
-// 0x0011c6e8
-const char g_scoreboardNameTitle[] = "name";
-// 0x0011c6f0
-const char g_scoreboardIdTitle[] = "id";
 // 0x0011c6f4
 const float g_scoreboardIdRight = 56.0f;
-// 0x0011c6f8
-const char g_scoreboardCountProbe[] = "Players: 10000";
-// 0x0011c708
-const char g_scoreboardCountFormat[] = "Players: %d";
 
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
@@ -221,14 +205,14 @@ void CScoreboard::UpdateList()
     char text[260];
     for (int i = 0; i < count; i++)
     {
-        sprintf(text, g_scoreboardUnsignedFormat, rows[i].id);
+        sprintf(text, "%u", rows[i].id);
         list->AddItem(text, (void*)rows[i].id, rows[i].color);
         if (list->GetItem(i) && rows[i].name[0])
         {
             list->SetSubItemText(i, 0, rows[i].name);
-            sprintf(text, g_scoreboardSignedFormat, rows[i].score);
+            sprintf(text, "%d", rows[i].score);
             list->SetSubItemText(i, 1, text);
-            sprintf(text, g_scoreboardUnsignedFormat, rows[i].ping);
+            sprintf(text, "%u", rows[i].ping);
             list->SetSubItemText(i, 2, text);
         }
     }
@@ -276,7 +260,7 @@ void CScoreboard::Draw()
             count = players->GetCount(FALSE) + 1;
     }
     char counter[64];
-    sprintf(counter, g_scoreboardCountFormat, count);
+    sprintf(counter, "Players: %d", count);
     RECT rect;
     rect.left = (LONG)(x + g_scoreboardHeaderInset);
     rect.top = (LONG)(y + g_scoreboardHeaderInset);
@@ -284,7 +268,7 @@ void CScoreboard::Draw()
     rect.bottom = (LONG)(headerHeight + y);
     // Native reaches this dereference even after the nullable earlier net gates.
     g_deviceFonts->DrawLittleText(0, (char*)g_pNetGame + 0x131, rect, 0x120, 0xffbebebe, TRUE);
-    SIZE size = g_deviceFonts->GetLittleTextScreenSize(g_scoreboardCountProbe, 0);
+    SIZE size = g_deviceFonts->GetLittleTextScreenSize("Players: 10000", 0);
     rect.left = (LONG)((width - size.cx) + x);
     rect.right = (LONG)(x + width);
     g_deviceFonts->DrawLittleText(0, counter, rect, 0x120, 0xffbebebe, TRUE);
@@ -293,19 +277,19 @@ void CScoreboard::Draw()
     int header = (int)headerHeight;
     rect.top = (LONG)((header - g_deviceFonts->GetLittleFontHeight() - 3) + y);
     rect.bottom = (LONG)(header + y);
-    g_deviceFonts->DrawLittleText(0, g_scoreboardIdTitle, rect, 0x120, 0xff95b0d0, TRUE);
+    g_deviceFonts->DrawLittleText(0, "id", rect, 0x120, 0xff95b0d0, TRUE);
     int advance = (int)(idWidthRatio * width);
     rect.left += advance;
     rect.right += advance;
-    g_deviceFonts->DrawLittleText(0, g_scoreboardNameTitle, rect, 0x120, 0xff95b0d0, TRUE);
+    g_deviceFonts->DrawLittleText(0, "name", rect, 0x120, 0xff95b0d0, TRUE);
     advance = (int)(nameWidthRatio * width);
     rect.left += advance;
     rect.right += advance;
-    g_deviceFonts->DrawLittleText(0, g_scoreboardScoreTitle, rect, 0x120, 0xff95b0d0, TRUE);
+    g_deviceFonts->DrawLittleText(0, "score", rect, 0x120, 0xff95b0d0, TRUE);
     advance = (int)(scoreWidthRatio * width);
     rect.left += advance;
     rect.right += advance;
-    g_deviceFonts->DrawLittleText(0, g_scoreboardPingTitle, rect, 0x120, 0xff95b0d0, TRUE);
+    g_deviceFonts->DrawLittleText(0, "ping", rect, 0x120, 0xff95b0d0, TRUE);
 }
 
 // 0x0006ee10

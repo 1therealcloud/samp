@@ -15,10 +15,6 @@
 #include <RakClientInterface.h>
 
 #include <string.h>
-// 0x001184c4
-const char g_vehiclePoolQueueFullMessage[] = "All vehicle waiting slots are consumed!";
-// 0x001184f8
-const char g_vehiclePoolNotDeletedMessage[] = "Warning: vehicle %u was not deleted";
 // 0x0011851c
 const int g_vehiclePoolDestroyRpc = 136;
 
@@ -167,7 +163,7 @@ void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
     while (++slot != 100);
     if (slot == 100)
     {
-        g_pChat->AddDebugMessage(g_vehiclePoolQueueFullMessage);
+        g_pChat->AddDebugMessage("All vehicle waiting slots are consumed!");
         return;
     }
     queueActive[slot] = 1;
@@ -430,7 +426,7 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
 {
     if (m_pObjects[entry->id])
     {
-        g_pChat->AddDebugMessage(g_vehiclePoolNotDeletedMessage, (unsigned)entry->id);
+        g_pChat->AddDebugMessage("Warning: vehicle %u was not deleted", (unsigned)entry->id);
         Delete(entry->id);
     }
     m_pObjects[entry->id] = g_pGame->CreateVehicle(entry->model, entry->position.x, entry->position.y, entry->position.z, entry->rotation, entry->siren);

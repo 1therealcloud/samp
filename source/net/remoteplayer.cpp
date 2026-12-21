@@ -35,8 +35,6 @@ const float g_remoteVehicleAxisTeleportDistance = 6.0f;
 const float g_remoteTrailerCorrection = 0.025f;
 // 0x001181e4
 const float g_remoteAbsentDistance = 10000.0f;
-// 0x001181e8
-const char g_remoteCarJackedText[] = "~r~Car Jacked~w~!";
 // 0x001181fc
 const float g_remoteBulletOffsetMinimum = -300.0f;
 // 0x00118200
@@ -1105,7 +1103,7 @@ void CRemotePlayer::ChangeState(BYTE newState, BYTE oldState)
     ped->GetMatrix(&matrix);
     float z = matrix.position.z + 1.0f;
     ped->WarpFromVehicle(matrix.position.x, matrix.position.y, z);
-    g_pGame->DisplayGameText(g_remoteCarJackedText, 1000, 5);
+    g_pGame->DisplayGameText("~r~Car Jacked~w~!", 1000, 5);
 }
 
 // 0x00015fd0

@@ -755,10 +755,6 @@ extern const BYTE g_hookPedRestoreA[6];
 extern const BYTE g_hookPedRestoreB[6];
 // 0x00151a90
 extern const BYTE g_hookPedRemoteRestore[5];
-// 0x0011ebcc
-extern const char g_hookPedExceptionLabel[10];
-// 0x0011ebac
-extern const char g_hookPedRemovedMessage[32];
 // 0x000a2530
 void GameRunPedControlBackend();
 // Native policy helpers; their protocol send methods remain separate dependencies.

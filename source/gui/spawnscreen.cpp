@@ -11,11 +11,9 @@
 #include <new>
 #include <string.h>
 #if defined(DL_BUILD)
-// 0x0011c74c
-const char g_spawnVersionText[] = "SA-MP 0.3.DL-R1";
 #else  // DL_BUILD
 // 0x000EA724
-const char g_spawnVersionText[] = "SA-MP 0.3.7-R5";
+const char "SA-MP 0.3.DL-R1"[] = "SA-MP 0.3.7-R5";
 #endif // DL_BUILD
 
 struct SpawnScreenVertex
@@ -104,7 +102,7 @@ void CSpawnScreen::Draw()
             states[0]->Apply();
         }
 
-        char* versionText = (char*)g_spawnVersionText;
+        char* versionText = (char*)"SA-MP 0.3.DL-R1";
         size = fonts->GetTextScreenSize(versionText, 0);
         rect.top = rect.bottom;
         rect.bottom = rect.top + size.cy;

@@ -18,8 +18,6 @@
 #include <stdio.h>
 #include <string.h>
 
-// 0x0011c6bc
-const char g_legacyPlayerTagTextureName[] = "bland.png";
 
 // Legacy0.2x renderer retained in DL alongside the newer screen-space tags.
 // 0x00140998
@@ -132,7 +130,7 @@ void CLegacyPlayerTags::RestoreDeviceObjects()
 {
     if (!m_pTexture)
     {
-        if (FAILED(D3DXCreateTextureFromFileExA(m_pDevice, g_legacyPlayerTagTextureName, D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, D3DX_DEFAULT,
+        if (FAILED(D3DXCreateTextureFromFileExA(m_pDevice, "bland.png", D3DX_DEFAULT, D3DX_DEFAULT, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, D3DX_DEFAULT,
                                                 D3DX_DEFAULT, 0, NULL, NULL, &m_pTexture)))
         {
             m_pTexture = NULL;

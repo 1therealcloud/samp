@@ -6,12 +6,6 @@
 
 #include <string.h>
 extern const char g_deathWeaponBackgroundGlyph[];
-// 0x0011c330
-const char g_deathAuxFontFace[9] = "SAMPAUX3";
-// 0x0011c34c
-const char g_deathWeaponFontFace[11] = "GTAWEAPON3";
-// 0x0011c358
-const char g_deathLongestNick[25] = "LONGESTNICKNICK_NICKNICK";
 // 0x0011c374
 const float g_deathWindowHorizontalFactor = 0.75f;
 // 0x0011c378
@@ -48,9 +42,9 @@ CDeathWindow::~CDeathWindow()
 void CDeathWindow::CreateAuxiliaryFonts()
 {
     IDirect3DDevice9* device = *(IDirect3DDevice9**)(nativeState + 0x147);
-    D3DXCreateFontA(device, 20, 0, 400, 1, FALSE, 2, 0, 0, 0, g_deathAuxFontFace, (ID3DXFont**)(nativeState + 0x14f));
+    D3DXCreateFontA(device, 20, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", (ID3DXFont**)(nativeState + 0x14f));
     device = *(IDirect3DDevice9**)(nativeState + 0x147);
-    D3DXCreateFontA(device, 22, 0, 400, 1, FALSE, 2, 0, 0, 0, g_deathAuxFontFace, (ID3DXFont**)(nativeState + 0x153));
+    D3DXCreateFontA(device, 22, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", (ID3DXFont**)(nativeState + 0x153));
     *(DWORD*)(nativeState + 0x14b) = 1;
 }
 
@@ -275,10 +269,10 @@ void CDeathWindow::ResetFonts()
     D3DXCreateSprite(device, &sprite);
     D3DXCreateFontA(device, height, 0, FontGetWeight(), 1, FALSE, 1, 0, 0, 0, FontGetFace(), &font);
     if (font)
-        font->DrawTextA(0, g_deathLongestNick, -1, &longest, 0x400, 0xff000000);
+        font->DrawTextA(0, "LONGESTNICKNICK_NICKNICK", -1, &longest, 0x400, 0xff000000);
     longestNickWidth = longest.right - longest.left;
-    D3DXCreateFontA(device, height + 8, 0, 400, 1, FALSE, 2, 0, 0, 0, g_deathWeaponFontFace, &weaponFont);
-    D3DXCreateFontA(device, height + 12, 0, 400, 1, FALSE, 2, 0, 0, 0, g_deathWeaponFontFace, &weaponBackgroundFont);
+    D3DXCreateFontA(device, height + 8, 0, 400, 1, FALSE, 2, 0, 0, 0, "GTAWEAPON3", &weaponFont);
+    D3DXCreateFontA(device, height + 12, 0, 400, 1, FALSE, 2, 0, 0, 0, "GTAWEAPON3", &weaponBackgroundFont);
     weaponWidth = GetWeaponSpriteRectSize().cx;
     weaponHeight = GetWeaponSpriteRectSize().cy;
 }

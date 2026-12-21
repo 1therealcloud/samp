@@ -34,8 +34,6 @@ void** g_entityCollisionContextSlot = (void**)0x9655cc; // GTA SA virtual addres
 void* g_entityCollisionSavedContext;
 // 0x002abe60
 BYTE g_entityCollisionResult;
-// 0x0011e64c
-const char g_entityDetachExceptionLabel[5] = "s113";
 
 // 0x0009e950
 void CEntity::GetMatrix(CMatrix* matrix)
@@ -1047,7 +1045,7 @@ void __cdecl GameDetachBackendRwObject(void* entity, void* object)
         }
         // clang-format on
     }
-    __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), g_entityDetachExceptionLabel))
+    __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s113"))
     {}
 }
 

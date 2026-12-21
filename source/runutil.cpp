@@ -13,11 +13,9 @@
 #include <string.h>
 #include <windows.h>
 
-// 0x00118230
-const char g_base64Alphabet[66] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
 
 // 0x0013c4b4
-const char* g_base64Encoding = g_base64Alphabet;
+const char* g_base64Encoding = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
 
 #if defined(MATCHING)
 // 0x000171a0

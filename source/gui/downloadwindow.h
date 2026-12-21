@@ -77,26 +77,6 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CDownloadWindow) == 0x260);
-// 0x0011c37c
-extern const char g_downloadWindowTitle[18];
-// 0x0011c414
-extern const char g_downloadModel[6];
-// 0x0011c40c
-extern const char g_downloadTexture[8];
-// 0x0011c404
-extern const char g_downloadIdFormat[5];
-// 0x0011c400
-extern const char g_downloadZeroFormat[4];
-// 0x0011c3f8
-extern const char g_downloadPercentFormat[7];
-// 0x0011c3e0
-extern const char g_downloadDetailFormat[21];
-// 0x0011c3c8
-extern const char g_downloadErrorFormat[24];
-// 0x0011c3b8
-extern const char g_downloadCompleteFormat[15];
-// 0x0011c390
-extern const char g_downloadCaptionFormat[38];
 // 0x0011b918
 extern const float g_downloadKilobytesPerByte;
 

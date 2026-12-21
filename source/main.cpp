@@ -25,10 +25,6 @@
 
 // 0x002ac390
 char g_customProxy[261];
-// 0x0011f9c0
-const char g_customRegistryKey[] = "Software\\SAMP";
-// 0x0011f9dc
-const char g_customProxyValue[] = "artwork_proxy";
 
 // Client runtime globals, initialization and frame coordination.
 // 0x002aca3c
@@ -113,10 +109,10 @@ const char* CustomModelGetProxy()
     memset(g_customProxy, 0, 261);
     HKEY key;
     DWORD length = 260, type;
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, g_customRegistryKey, 0, 0x20019, &key) == ERROR_SUCCESS)
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\SAMP", 0, 0x20019, &key) == ERROR_SUCCESS)
     {
         // native never closes the opened key
-        return RegQueryValueExA(key, g_customProxyValue, 0, &type, (BYTE*)g_customProxy, &length) == ERROR_SUCCESS ? g_customProxy : 0;
+        return RegQueryValueExA(key, "artwork_proxy", 0, &type, (BYTE*)g_customProxy, &length) == ERROR_SUCCESS ? g_customProxy : 0;
     }
     return 0;
 }

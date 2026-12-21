@@ -242,10 +242,6 @@ extern void* g_vehicleTrainCursor;
 extern DWORD g_vehicleLastCreatedHandle;
 // 0x0011e33c
 extern const float g_vehicleCreationLift;
-// 0x0011f7e0
-extern const char g_vehicleBadCarriageWarning[29];
-// 0x0011f800
-extern const char g_vehicleCreationWarning[42];
 #endif
 
 // 0x0011f704

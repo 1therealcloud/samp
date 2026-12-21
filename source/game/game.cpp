@@ -129,90 +129,6 @@ const Scripting::OpcodeInfo g_gameZoneDisplayCommand = {0x9ba, {0x69, 0x0, 0x0, 
 const float g_gameFarClipMinimum = 700.0f;
 // 0x0011e8e0
 const float g_gameFarClipBase = 1250.0f;
-// 0x0011e8e4
-const char g_gameWeaponName54[6] = "Splat";
-// 0x0011e8ec
-const char g_gameWeaponName53[8] = "Drowned";
-// 0x0011e8f4
-const char g_gameWeaponName49[8] = "Vehicle";
-// 0x0011e8fc
-const char g_gameWeaponName46[10] = "Parachute";
-// 0x0011e908
-const char g_gameWeaponName43[7] = "Camera";
-// 0x0011e910
-const char g_gameWeaponName42[18] = "Fire Extinguisher";
-// 0x0011e924
-const char g_gameWeaponName41[10] = "Spray Can";
-// 0x0011e930
-const char g_gameWeaponName40[5] = "Bomb";
-// 0x0011e938
-const char g_gameWeaponName39[19] = "Satchel Explosives";
-// 0x0011e94c
-const char g_gameWeaponName38[8] = "Minigun";
-// 0x0011e954
-const char g_gameWeaponName37[13] = "Flamethrower";
-// 0x0011e964
-const char g_gameWeaponName36[12] = "Heat Seaker";
-// 0x0011e970
-const char g_gameWeaponName35[16] = "Rocket Launcher";
-// 0x0011e980
-const char g_gameWeaponName34[13] = "Sniper Rifle";
-// 0x0011e990
-const char g_gameWeaponName33[6] = "Rifle";
-// 0x0011e998
-const char g_gameWeaponName32[5] = "TEC9";
-// 0x0011e9a0
-const char g_gameWeaponName31[3] = "M4";
-// 0x0011e9a4
-const char g_gameWeaponName30[5] = "AK47";
-// 0x0011e9ac
-const char g_gameWeaponName29[4] = "MP5";
-// 0x0011e9b0
-const char g_gameWeaponName28[4] = "UZI";
-// 0x0011e9b4
-const char g_gameWeaponName27[15] = "Combat Shotgun";
-// 0x0011e9c4
-const char g_gameWeaponName26[17] = "Sawn-off Shotgun";
-// 0x0011e9d8
-const char g_gameWeaponName25[8] = "Shotgun";
-// 0x0011e9e0
-const char g_gameWeaponName24[13] = "Desert Eagle";
-// 0x0011e9f0
-const char g_gameWeaponName23[16] = "Silenced Pistol";
-// 0x0011ea00
-const char g_gameWeaponName22[8] = "Colt 45";
-// 0x0011ea08
-const char g_gameWeaponName18[8] = "Molotov";
-// 0x0011ea10
-const char g_gameWeaponName17[8] = "Teargas";
-// 0x0011ea18
-const char g_gameWeaponName16[8] = "Grenade";
-// 0x0011ea20
-const char g_gameWeaponName15[5] = "Cane";
-// 0x0011ea28
-const char g_gameWeaponName14[8] = "Flowers";
-// 0x0011ea30
-const char g_gameWeaponName12[9] = "Vibrator";
-// 0x0011ea3c
-const char g_gameWeaponName10[6] = "Dildo";
-// 0x0011ea44
-const char g_gameWeaponName09[9] = "Chainsaw";
-// 0x0011ea50
-const char g_gameWeaponName08[7] = "Katana";
-// 0x0011ea58
-const char g_gameWeaponName07[9] = "Pool Cue";
-// 0x0011ea64
-const char g_gameWeaponName06[7] = "Shovel";
-// 0x0011ea6c
-const char g_gameWeaponName05[13] = "Baseball Bat";
-// 0x0011ea7c
-const char g_gameWeaponName04[6] = "Knife";
-// 0x0011ea84
-const char g_gameWeaponName03[11] = "Nite Stick";
-// 0x0011ea90
-const char g_gameWeaponName02[10] = "Golf Club";
-// 0x0011ea9c
-const char g_gameWeaponName01[15] = "Brass Knuckles";
 // 0x0011eaac
 const char g_gameFightELibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x45, 0x0};
 // 0x0011eab4
@@ -1104,39 +1020,39 @@ const char* CGame::GetWeaponName(int weapon)
     switch (weapon)
     {
         case 1:
-            return g_gameWeaponName01;
+            return "Brass Knuckles";
         case 2:
-            return g_gameWeaponName02;
+            return "Golf Club";
         case 3:
-            return g_gameWeaponName03;
+            return "Nite Stick";
         case 4:
-            return g_gameWeaponName04;
+            return "Knife";
         case 5:
-            return g_gameWeaponName05;
+            return "Baseball Bat";
         case 6:
-            return g_gameWeaponName06;
+            return "Shovel";
         case 7:
-            return g_gameWeaponName07;
+            return "Pool Cue";
         case 8:
-            return g_gameWeaponName08;
+            return "Katana";
         case 9:
-            return g_gameWeaponName09;
+            return "Chainsaw";
         case 10:
         case 11:
-            return g_gameWeaponName10;
+            return "Dildo";
         case 12:
         case 13:
-            return g_gameWeaponName12;
+            return "Vibrator";
         case 14:
-            return g_gameWeaponName14;
+            return "Flowers";
         case 15:
-            return g_gameWeaponName15;
+            return "Cane";
         case 16:
-            return g_gameWeaponName16;
+            return "Grenade";
         case 17:
-            return g_gameWeaponName17;
+            return "Teargas";
         case 18:
-            return g_gameWeaponName18;
+            return "Molotov";
         case 19:
         case 20:
         case 21:
@@ -1149,57 +1065,57 @@ const char* CGame::GetWeaponName(int weapon)
         case 52:
             return g_pedEmptyDanceAnimation;
         case 22:
-            return g_gameWeaponName22;
+            return "Colt 45";
         case 23:
-            return g_gameWeaponName23;
+            return "Silenced Pistol";
         case 24:
-            return g_gameWeaponName24;
+            return "Desert Eagle";
         case 25:
-            return g_gameWeaponName25;
+            return "Shotgun";
         case 26:
-            return g_gameWeaponName26;
+            return "Sawn-off Shotgun";
         case 27:
-            return g_gameWeaponName27;
+            return "Combat Shotgun";
         case 28:
-            return g_gameWeaponName28;
+            return "UZI";
         case 29:
-            return g_gameWeaponName29;
+            return "MP5";
         case 30:
-            return g_gameWeaponName30;
+            return "AK47";
         case 31:
-            return g_gameWeaponName31;
+            return "M4";
         case 32:
-            return g_gameWeaponName32;
+            return "TEC9";
         case 33:
-            return g_gameWeaponName33;
+            return "Rifle";
         case 34:
-            return g_gameWeaponName34;
+            return "Sniper Rifle";
         case 35:
-            return g_gameWeaponName35;
+            return "Rocket Launcher";
         case 36:
-            return g_gameWeaponName36;
+            return "Heat Seaker";
         case 37:
-            return g_gameWeaponName37;
+            return "Flamethrower";
         case 38:
-            return g_gameWeaponName38;
+            return "Minigun";
         case 39:
-            return g_gameWeaponName39;
+            return "Satchel Explosives";
         case 40:
-            return g_gameWeaponName40;
+            return "Bomb";
         case 41:
-            return g_gameWeaponName41;
+            return "Spray Can";
         case 42:
-            return g_gameWeaponName42;
+            return "Fire Extinguisher";
         case 43:
-            return g_gameWeaponName43;
+            return "Camera";
         case 46:
-            return g_gameWeaponName46;
+            return "Parachute";
         case 49:
-            return g_gameWeaponName49;
+            return "Vehicle";
         case 53:
-            return g_gameWeaponName53;
+            return "Drowned";
         case 54:
-            return g_gameWeaponName54;
+            return "Splat";
         default:
             return g_pedEmptyDanceAnimation;
     }
