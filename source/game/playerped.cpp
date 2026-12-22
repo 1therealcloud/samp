@@ -2937,95 +2937,6 @@ void CPed::DrawMappedBoneIds()
     g_deviceLabel->End();
 }
 
-#if defined(MATCHING)
-// 0x000aecf0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPed::DrawAnimationFrameIds()
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x168
-        mov eax, dword ptr [g_deviceLabel]
-        push esi
-        xor esi, esi
-        test eax, eax
-        mov dword ptr [ebp - 0x18], ecx
-        je Laede2
-        lea eax, [ebp - 0x68]
-        push eax
-        call CEntity::GetMatrix
-        mov ecx, dword ptr [g_deviceLabel]
-        call CLabel::Begin
-    Laed20:
-        mov ecx, dword ptr [ebp - 0x18]
-        mov eax, dword ptr [ecx + 0x2a4]
-        test eax, eax
-        je Laedcd
-        cmp dword ptr [eax], 0x863c40
-        je Laedcd
-        mov eax, dword ptr [eax + 0x18]
-        test eax, eax
-        je Laedcd
-        mov dword ptr [ebp - 8], eax
-        mov dword ptr [ebp - 4], 0
-        mov dword ptr [ebp - 0x1c], 0x734a40
-        push dword ptr [ebp - 8]
-        mov edx, dword ptr [ebp - 0x1c]
-        call edx
-        pop edx
-        mov dword ptr [ebp - 4], eax
-        mov edx, dword ptr [ebp - 4]
-        mov eax, dword ptr [edx + 0x20]
-        mov ecx, dword ptr [eax + 0x24]
-        imul ecx, esi
-        lea eax, [ecx + eax + 0x4c]
-        test eax, eax
-        je Laedcd
-        add eax, 0x10
-        push eax
-        lea edx, [ebp - 0x68]
-        push edx
-        lea eax, [ebp - 0x14]
-        push eax
-        call GameTransformPoint
-        mov ecx, dword ptr [ebp - 0x14]
-        mov edx, dword ptr [ebp - 0x10]
-        mov eax, dword ptr [ebp - 0xc]
-        push esi
-        mov dword ptr [ebp - 0x28], ecx
-        lea ecx, [ebp - 0x168]
-        push offset g_pedBoneIdFormat
-        push ecx
-        mov dword ptr [ebp - 0x24], edx
-        mov dword ptr [ebp - 0x20], eax
-        call sprintf
-        mov ecx, dword ptr [g_deviceLabel]
-        add esp, 0x18
-        push 0
-        push 1
-        push -1
-        lea edx, [ebp - 0x168]
-        push edx
-        lea eax, [ebp - 0x28]
-        push eax
-        call CLabel::Draw
-    Laedcd:
-        inc esi
-        cmp esi, 0x1e
-        jne Laed20
-        mov ecx, dword ptr [g_deviceLabel]
-        call CLabel::End
-    Laede2:
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000aecf0
 void CPed::DrawAnimationFrameIds()
 {
@@ -3041,7 +2952,6 @@ void CPed::DrawAnimationFrameIds()
             continue;
         void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
         BYTE* hierarchy = 0;
-        // GTA SA virtual address: clump animation hierarchy lookup
         DWORD function = 0x734a40;
         // clang-format off
         __asm {
@@ -3052,20 +2962,21 @@ void CPed::DrawAnimationFrameIds()
             mov hierarchy, eax
         }
         // clang-format on
-        BYTE* animation = *(BYTE**)(hierarchy + 0x20);
-        BYTE* frame = animation + 0x4c + *(DWORD*)(animation + 0x24) * bone;
+        hierarchy = *(BYTE**)(hierarchy + 0x20);
+        BYTE* frame = hierarchy + *(DWORD*)(hierarchy + 0x24) * bone + 0x4c;
         if (!frame)
             continue;
         CVector position;
         GameTransformPoint(&position, &matrix, (CVector*)(frame + 0x10));
-        CVector labelPosition = position;
         char text[256];
-        sprintf(text, g_pedBoneIdFormat, bone);
-        g_deviceLabel->Draw(&labelPosition, text, 0xffffffff, 1, 0);
+        {
+            CVector labelPosition = position;
+            sprintf(text, g_pedBoneIdFormat, bone);
+            g_deviceLabel->Draw(&labelPosition, text, 0xffffffff, 1, 0);
+        }
     }
     g_deviceLabel->End();
 }
-#endif
 
 // 0x000aedf0
 void CPed::UpdateAndDrawBoneIds()
