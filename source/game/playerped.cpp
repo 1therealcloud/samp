@@ -3562,114 +3562,6 @@ void CPed::GiveWeapon(int weapon, int ammo)
     *g_clientCrashPedContext = 0;
 }
 
-#if defined(MATCHING)
-#pragma comment(linker, "/alternatename:_real_3e4ccccd=__real@3e4ccccd")
-extern "C" const float real_3e4ccccd;
-#pragma comment(linker, "/alternatename:_real_42480000=__real@42480000")
-extern "C" const float real_42480000;
-// 0x000af490
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void* CPed::GetAimHit(CVector* position)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x9c
-        push edi
-        mov edi, ecx
-        mov eax, dword ptr [edi + 0x2a4]
-        test eax, eax
-        mov dword ptr [esp + 4], 0
-        je Laf4c6
-        mov al, byte ptr [edi + 0x2b0]
-        test al, al
-        jne Laf4bc
-        call AimStuff::GetCameraMode
-        jmp Laf4c2
-    Laf4bc:
-        push eax
-        call AimStuff::GetPlayerCameraMode
-    Laf4c2:
-        cmp al, 4
-        je Laf4d2
-    Laf4c6:
-        xor eax, eax
-        pop edi
-        add esp, 0x9c
-        ret 4
-    Laf4d2:
-        push esi
-        lea eax, [esp + 0x64]
-        push eax
-        mov ecx, edi
-        call CEntity::GetMatrix
-        call AimStuff::GetInternalAim
-        lea ecx, [esp + 0xc]
-        push ecx
-        push 8
-        mov ecx, edi
-        mov esi, eax
-        call CPed::GetBonePosition
-        fld dword ptr [esi]
-        fmul dword ptr [real_3e4ccccd]
-        push 1
-        push 0
-        push 1
-        fadd dword ptr [esp + 0x18]
-        push 0
-        push 1
-        fstp dword ptr [esp + 0x38]
-        push 1
-        fld dword ptr [esi + 4]
-        push 1
-        fmul dword ptr [real_3e4ccccd]
-        push 1
-        lea edx, [esp + 0x28]
-        push edx
-        fadd dword ptr [esp + 0x34]
-        lea eax, [esp + 0x54]
-        push eax
-        fstp dword ptr [esp + 0x50]
-        lea ecx, [esp + 0x40]
-        fld dword ptr [esi + 8]
-        push ecx
-        fmul dword ptr [real_3e4ccccd]
-        lea edx, [esp + 0x50]
-        push edx
-        fadd dword ptr [esp + 0x44]
-        fstp dword ptr [esp + 0x5c]
-        fld dword ptr [esi]
-        fmul dword ptr [real_42480000]
-        fadd dword ptr [esp + 0x3c]
-        fstp dword ptr [esp + 0x48]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [real_42480000]
-        fadd dword ptr [esp + 0x40]
-        fstp dword ptr [esp + 0x4c]
-        fld dword ptr [esi + 8]
-        fmul dword ptr [real_42480000]
-        fadd dword ptr [esp + 0x44]
-        fstp dword ptr [esp + 0x50]
-        call GameProcessLineOfSightRaw
-        mov eax, dword ptr [esp + 0x38]
-        add esp, 0x30
-        test eax, eax
-        pop esi
-        je Laf5a8
-        mov ecx, dword ptr [esp + 0xa4]
-        fld dword ptr [esp + 0x2c]
-        mov edx, dword ptr [esp + 0x30]
-        fstp dword ptr [ecx]
-        mov dword ptr [ecx + 4], edx
-        mov edx, dword ptr [esp + 0x34]
-        mov dword ptr [ecx + 8], edx
-    Laf5a8:
-        pop edi
-        add esp, 0x9c
-        ret 4
-    }
-    // clang-format on
-}
-#else
 // 0x000af490
 void* CPed::GetAimHit(CVector* position)
 {
@@ -3685,12 +3577,12 @@ void* CPed::GetAimHit(CVector* position)
     GetBonePosition(8, &bone);
     CVector origin, target;
     // Native float constants at RVAs 0011bcc8 and 0011c664.
-    origin.x = aim->front.x * 0.2f + bone.x;
-    origin.y = aim->front.y * 0.2f + bone.y;
-    origin.z = aim->front.z * 0.2f + bone.z;
-    target.x = aim->front.x * 50.0f + bone.x;
-    target.y = aim->front.y * 50.0f + bone.y;
-    target.z = aim->front.z * 50.0f + bone.z;
+    origin.x = (float)(aim->front.x * 0.2f) + bone.x;
+    origin.y = (float)(aim->front.y * 0.2f) + bone.y;
+    origin.z = (float)(aim->front.z * 0.2f) + bone.z;
+    target.x = (float)(aim->front.x * 50.0f) + bone.x;
+    target.y = (float)(aim->front.y * 50.0f) + bone.y;
+    target.z = (float)(aim->front.z * 50.0f) + bone.z;
     BYTE collision[52];
     GameProcessLineOfSightRaw(&origin, &target, collision, &entity, 1, 1, 1, 1, 0, 1, 0, 1);
     // Native ignores AL and tests the returned entity pointer instead.
@@ -3702,7 +3594,6 @@ void* CPed::GetAimHit(CVector* position)
     }
     return entity;
 }
-#endif
 
 // 0x000af5c0
 BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weaponOffsetOut)

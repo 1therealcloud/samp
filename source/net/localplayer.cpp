@@ -925,280 +925,6 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
     return kind;
 }
 
-#if defined(MATCHING)
-// 0x00004300
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) bool CLocalPlayer::GetCameraTarget(WORD* targets)
-{
-    static const DWORD real_428c0000 = 0x428c0000;
-    // clang-format off
-    __asm {
-        sub esp, 0x50
-        push esi
-        push edi
-        call AimStuff::GetInternalAim
-        mov esi, eax
-        mov dword ptr [esp + 8], 0
-        fld dword ptr [esi]
-        fadd dword ptr [esi + 0xc]
-        mov edi, dword ptr [esp + 0x5c]
-        push 0
-        push 0
-        fstp dword ptr [esp + 0x20]
-        push 0
-        fld dword ptr [esi + 4]
-        push 0
-        fadd dword ptr [esi + 0x10]
-        push 0
-        push 0
-        push 0
-        fstp dword ptr [esp + 0x38]
-        push 1
-        fld dword ptr [esi + 8]
-        lea eax, [esp + 0x28]
-        fadd dword ptr [esi + 0x14]
-        push eax
-        lea ecx, [esp + 0x48]
-        push ecx
-        fstp dword ptr [esp + 0x48]
-        lea edx, [esp + 0x34]
-        fld dword ptr [esi]
-        push edx
-        fmul dword ptr [real_428c0000]
-        lea eax, [esp + 0x44]
-        push eax
-        fadd dword ptr [esp + 0x48]
-        fstp dword ptr [esp + 0x3c]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esp + 0x4c]
-        fstp dword ptr [esp + 0x40]
-        fld dword ptr [esi + 8]
-        mov word ptr [edi], 0xffff
-        fmul dword ptr [real_428c0000]
-        mov word ptr [edi + 2], 0xffff
-        mov word ptr [edi + 4], 0xffff
-        mov word ptr [edi + 6], 0xffff
-        fadd dword ptr [esp + 0x50]
-        fstp dword ptr [esp + 0x44]
-        fld dword ptr [esi]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esi + 0xc]
-        fstp dword ptr [esp + 0x3c]
-        fld dword ptr [esi + 4]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esi + 0x10]
-        fstp dword ptr [esp + 0x40]
-        fld dword ptr [esi + 8]
-        fmul dword ptr [real_428c0000]
-        fadd dword ptr [esi + 0x14]
-        fstp dword ptr [esp + 0x44]
-        call GameProcessLineOfSightRaw
-        mov eax, dword ptr [esp + 0x38]
-        add esp, 0x30
-        test eax, eax
-        je L43f9
-        mov ecx, dword ptr [esp + 0x24]
-        mov edx, dword ptr [esp + 0x28]
-        mov eax, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0xc], ecx
-        mov dword ptr [esp + 0x10], edx
-        mov dword ptr [esp + 0x14], eax
-    L43f9:
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 0x14]
-        lea eax, [esp + 0xc]
-        push eax
-        lea edx, [esp + 0x1c]
-        push edx
-        push 0x42200000
-        call CObjectPool::FindInRay
-        cmp ax, 0xffff
-        je L4425
-        mov word ptr [edi], ax
-    L4425:
-        fld dword ptr [esi]
-        push 0
-        fmul dword ptr [real_428c0000]
-        push 0
-        push 0
-        push 0
-        fadd dword ptr [esi + 0xc]
-        push 1
-        push 0
-        fstp dword ptr [esp + 0x24]
-        push 0
-        fld dword ptr [esi + 4]
-        push 1
-        fmul dword ptr [real_428c0000]
-        lea eax, [esp + 0x28]
-        push eax
-        lea ecx, [esp + 0x48]
-        fadd dword ptr [esi + 0x10]
-        push ecx
-        lea edx, [esp + 0x34]
-        fstp dword ptr [esp + 0x38]
-        push edx
-        fld dword ptr [esi + 8]
-        lea eax, [esp + 0x44]
-        fmul dword ptr [real_428c0000]
-        push eax
-        fadd dword ptr [esi + 0x14]
-        fstp dword ptr [esp + 0x44]
-        call GameProcessLineOfSightRaw
-        mov eax, dword ptr [esp + 0x38]
-        add esp, 0x30
-        test eax, eax
-        je L44a0
-        mov ecx, dword ptr [esp + 0x24]
-        mov edx, dword ptr [esp + 0x28]
-        mov eax, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0xc], ecx
-        mov dword ptr [esp + 0x10], edx
-        mov dword ptr [esp + 0x14], eax
-    L44a0:
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 0xc]
-        push 0x3f800000
-        lea eax, [esp + 0x10]
-        push eax
-        lea edx, [esp + 0x20]
-        push edx
-        push 0x42200000
-        call CVehiclePool::FindInRay
-        cmp ax, 0xffff
-        je L44d2
-        mov word ptr [edi + 2], ax
-    L44d2:
-        fld dword ptr [esi]
-        push 0
-        fmul dword ptr [real_428c0000]
-        push 0
-        push 0
-        push 0
-        fadd dword ptr [esi + 0xc]
-        push 1
-        push 0
-        fstp dword ptr [esp + 0x24]
-        push 1
-        fld dword ptr [esi + 4]
-        push 1
-        fmul dword ptr [real_428c0000]
-        lea eax, [esp + 0x28]
-        push eax
-        lea ecx, [esp + 0x48]
-        fadd dword ptr [esi + 0x10]
-        push ecx
-        lea edx, [esp + 0x34]
-        fstp dword ptr [esp + 0x38]
-        push edx
-        fld dword ptr [esi + 8]
-        lea eax, [esp + 0x44]
-        fmul dword ptr [real_428c0000]
-        push eax
-        fadd dword ptr [esi + 0x14]
-        fstp dword ptr [esp + 0x44]
-        call GameProcessLineOfSightRaw
-        mov eax, dword ptr [esp + 0x38]
-        add esp, 0x30
-        test eax, eax
-        je L454d
-        mov ecx, dword ptr [esp + 0x24]
-        mov edx, dword ptr [esp + 0x28]
-        mov eax, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0xc], ecx
-        mov dword ptr [esp + 0x10], edx
-        mov dword ptr [esp + 0x14], eax
-    L454d:
-        mov ecx, dword ptr [g_pNetGame]
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 8]
-        push 0x3f400000
-        lea eax, [esp + 0x10]
-        push eax
-        lea edx, [esp + 0x20]
-        push edx
-        push 0x41a00000
-        call CPlayerPool::FindInRay
-        cmp ax, 0xffff
-        je L457f
-        mov word ptr [edi + 4], ax
-    L457f:
-        mov eax, dword ptr [g_pNetGame]
-        mov ecx, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [ecx + 4]
-        push 0x3f400000
-        lea edx, [esp + 0x10]
-        push edx
-        lea eax, [esp + 0x20]
-        push eax
-        push 0x41a00000
-        call CActorPool::FindInRay
-        cmp ax, 0xffff
-        je L45b0
-        mov word ptr [edi + 6], ax
-    L45b0:
-        pop edi
-        mov al, 1
-        pop esi
-        add esp, 0x50
-        ret 4
-    }
-    // clang-format on
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        CameraAim* aim = AimStuff::GetInternalAim();
-        CVector origin, end;
-        void* entity = 0;
-        BYTE collision[0x34];
-        origin.x = aim->front.x + aim->source.x;
-        origin.y = aim->front.y + aim->source.y;
-        origin.z = aim->front.z + aim->source.z;
-        end.x = aim->front.x * 70.0f + origin.x;
-        end.y = aim->front.y * 70.0f + origin.y;
-        end.z = aim->front.z * 70.0f + origin.z;
-        targets[0] = 0xffff;
-        targets[1] = 0xffff;
-        targets[2] = 0xffff;
-        targets[3] = 0xffff;
-        end.x = aim->front.x * 70.0f + aim->source.x;
-        end.y = aim->front.y * 70.0f + aim->source.y;
-        end.z = aim->front.z * 70.0f + aim->source.z;
-        GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 0, 0, 0, 0, 0);
-        if (entity)
-            memcpy(&end, collision, sizeof(CVector));
-        WORD id = ((CNetGame*)g_pNetGame)->GetObjectPool()->FindInRay(40.0f, &origin, &end);
-        if (id != 0xffff)
-            targets[0] = id;
-        end.x = aim->front.x * 70.0f + aim->source.x;
-        end.y = aim->front.y * 70.0f + aim->source.y;
-        end.z = aim->front.z * 70.0f + aim->source.z;
-        GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
-        if (entity)
-            memcpy(&end, collision, sizeof(CVector));
-        id = ((CNetGame*)g_pNetGame)->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 1.0f);
-        if (id != 0xffff)
-            targets[1] = id;
-        end.x = aim->front.x * 70.0f + aim->source.x;
-        end.y = aim->front.y * 70.0f + aim->source.y;
-        end.z = aim->front.z * 70.0f + aim->source.z;
-        GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
-        if (entity)
-            memcpy(&end, collision, sizeof(CVector));
-        id = ((CNetGame*)g_pNetGame)->GetPlayerPool()->FindInRay(20.0f, &origin, &end, 0.75f);
-        if (id != 0xffff)
-            targets[2] = id;
-        id = ((CNetGame*)g_pNetGame)->GetActorPool()->FindInRay(20.0f, &origin, &end, 0.75f);
-        if (id != 0xffff)
-            targets[3] = id;
-        { (void)(true); goto c_end; }
-    c_end:;
-    }
-}
-#else
 // 0x00004300
 bool CLocalPlayer::GetCameraTarget(WORD* targets)
 {
@@ -1209,34 +935,34 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
     origin.x = aim->front.x + aim->source.x;
     origin.y = aim->front.y + aim->source.y;
     origin.z = aim->front.z + aim->source.z;
-    end.x = aim->front.x * 70.0f + origin.x;
-    end.y = aim->front.y * 70.0f + origin.y;
-    end.z = aim->front.z * 70.0f + origin.z;
+    end.x = (float)(aim->front.x * 70.0f) + origin.x;
+    end.y = (float)(aim->front.y * 70.0f) + origin.y;
+    end.z = (float)(aim->front.z * 70.0f) + origin.z;
     targets[0] = 0xffff;
     targets[1] = 0xffff;
     targets[2] = 0xffff;
     targets[3] = 0xffff;
-    end.x = aim->front.x * 70.0f + aim->source.x;
-    end.y = aim->front.y * 70.0f + aim->source.y;
-    end.z = aim->front.z * 70.0f + aim->source.z;
+    end.x = (float)(aim->front.x * 70.0f) + aim->source.x;
+    end.y = (float)(aim->front.y * 70.0f) + aim->source.y;
+    end.z = (float)(aim->front.z * 70.0f) + aim->source.z;
     GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 0, 0, 0, 0, 0);
     if (entity)
         memcpy(&end, collision, sizeof(CVector));
     WORD id = ((CNetGame*)g_pNetGame)->GetObjectPool()->FindInRay(40.0f, &origin, &end);
     if (id != 0xffff)
         targets[0] = id;
-    end.x = aim->front.x * 70.0f + aim->source.x;
-    end.y = aim->front.y * 70.0f + aim->source.y;
-    end.z = aim->front.z * 70.0f + aim->source.z;
+    end.x = (float)(aim->front.x * 70.0f) + aim->source.x;
+    end.y = (float)(aim->front.y * 70.0f) + aim->source.y;
+    end.z = (float)(aim->front.z * 70.0f) + aim->source.z;
     GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
     if (entity)
         memcpy(&end, collision, sizeof(CVector));
     id = ((CNetGame*)g_pNetGame)->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 1.0f);
     if (id != 0xffff)
         targets[1] = id;
-    end.x = aim->front.x * 70.0f + aim->source.x;
-    end.y = aim->front.y * 70.0f + aim->source.y;
-    end.z = aim->front.z * 70.0f + aim->source.z;
+    end.x = (float)(aim->front.x * 70.0f) + aim->source.x;
+    end.y = (float)(aim->front.y * 70.0f) + aim->source.y;
+    end.z = (float)(aim->front.z * 70.0f) + aim->source.z;
     GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
     if (entity)
         memcpy(&end, collision, sizeof(CVector));
@@ -1248,7 +974,6 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
         targets[3] = id;
     return true;
 }
-#endif
 
 // 0x000045c0
 void CLocalPlayer::UpdateCameraTarget()
