@@ -191,22 +191,9 @@ CLocalPlayer::CLocalPlayer()
     m_state.team = 0xff;
 }
 
-#if defined(MATCHING)
-// the original emits one more inline copy here that only returns 1, owner unknown
-// 0x00002eb0
-inline BOOL LocalPlayerUnknownTrue()
-{
-    return TRUE;
-}
-#endif
-
 // 0x00002ec0
 void CLocalPlayer::ResetData()
 {
-#if defined(MATCHING)
-    if (0)
-        LocalPlayerUnknownTrue();
-#endif
     m_state.hasSpawnInfo = 0;
     m_state.wantsAnotherClass = 0;
     m_state.waitingForSpawnReply = 0;
@@ -247,7 +234,8 @@ void CLocalPlayer::ProcessHead()
         return;
     if (ped->GetStuff())
         return;
-    if (g_deviceObjectEdit && ((CObjectEdit*)g_deviceObjectEdit)->IsEditing())
+    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    if (edit && edit->IsAvailable() && edit->IsEditing())
         return;
     CMatrix matrix;
     m_state.ped->GetMatrix(&matrix);

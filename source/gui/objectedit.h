@@ -22,6 +22,11 @@ public:
     {
         return editing;
     }
+    // 0x00002eb0
+    BOOL IsAvailable()
+    {
+        return TRUE;
+    }
     BYTE unknown00[0x78];
     DWORD unknown78, unknown7c, editing, unknown84;
     WORD objectId;

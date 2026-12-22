@@ -295,11 +295,7 @@ bool CCustomModels::VerifyTxd(const char* filename, DWORD hash)
         g_pChat->AddInfoMessage("[warning] Too many textures in 0x%X.txd. (%u) Deleting..", hash, file.GetTextureCount());
         return false;
     }
-#if defined(MATCHING)
-    // the original also emits the CModelFileChunk getters here, their user is unknown
-    if (0)
-        file.root->GetType(), file.root->GetLength();
-#endif
+    ModelTrace("txd 0x%X: root %u, %u bytes\n", hash, file.root->GetType(), file.root->GetLength());
     return true;
 }
 

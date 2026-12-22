@@ -10,6 +10,9 @@
 
 #include "game/modelarray.h"
 
+// tracing is compiled out
+#define ModelTrace 1 ? (void)0 : (void)printf
+
 #pragma pack(push, 1)
 struct CModelFileStream
 {
