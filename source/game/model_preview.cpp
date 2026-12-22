@@ -301,259 +301,6 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVect
     return result;
 }
 
-#if defined(MATCHING)
-extern "C" const float real_00000000;
-#pragma comment(linker, "/alternatename:_real_00000000=__real@00000000")
-extern "C" const float real_42480000;
-#pragma comment(linker, "/alternatename:_real_42480000=__real@42480000")
-// 0x0006c3f0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void* CModelPreview::RenderObject(int model, DWORD background, const CVector* rotation, float zoom)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x20
-        push ebx
-        push esi
-        push edi
-        push 0x505
-        push 0
-        push 0x100
-        push 0x100
-        mov edi, ecx
-        call GameRwCreateRaster
-        mov esi, eax
-        push esi
-        mov dword ptr [esp + 0x20], esi
-        call GameRwCreateTexture
-        add esp, 0x14
-        test esi, esi
-        mov ebx, eax
-        mov dword ptr [esp + 0x10], ebx
-        je L6c69b
-        test ebx, ebx
-        je L6c69b
-        mov esi, dword ptr [esp + 0x30]
-        cmp esi, 0x55d
-        je L6c457
-        cmp esi, 0xc2e
-        je L6c457
-        cmp esi, 0xde0
-        je L6c457
-        cmp esi, 0xde1
-        jne L6c45c
-    L6c457:
-        mov esi, 0x48c7
-    L6c45c:
-        mov ecx, dword ptr [g_pGame]
-        push ebp
-        push esi
-        mov dword ptr [esp + 0x38], 0
-        call CGame::IsModelAvailable
-        test eax, eax
-        jne L6c4c4
-        mov ecx, dword ptr [g_pGame]
-        push 2
-        push esi
-        mov dword ptr [esp + 0x3c], 1
-        call CGame::RequestModel
-        mov ecx, dword ptr [g_pGame]
-        call CGame::LoadRequestedModels
-        mov ecx, dword ptr [g_pGame]
-        push esi
-        call CGame::IsModelAvailable
-        test eax, eax
-        jne L6c4c4
-        mov ebp, dword ptr [Sleep]
-        _emit 0x8d
-        _emit 0x64
-        _emit 0x24
-        _emit 0x00 // lea esp, [esp]
-    L6c4b0:
-        push 1
-        call ebp
-        mov ecx, dword ptr [g_pGame]
-        push esi
-        call CGame::IsModelAvailable
-        test eax, eax
-        je L6c4b0
-    L6c4c4:
-        push esi
-        call GameQueryModelVirtual2c
-        mov ebp, eax
-        add esp, 4
-        test ebp, ebp
-        jne L6c4df
-        pop ebp
-        pop edi
-        pop esi
-        mov eax, ebx
-        pop ebx
-        add esp, 0x20
-        ret 0x10
-    L6c4df:
-        push esi
-        call GameGetModelCollisionRadius
-        fmul dword ptr [g_previewObjectRadiusScaleAsm]
-        lea eax, [esp + 0x1c]
-        push eax
-        fsubr dword ptr [g_previewObjectDistanceAsm]
-        push esi
-        mov dword ptr [esp + 0x24], 0
-        fmul dword ptr [esp + 0x4c]
-        mov dword ptr [esp + 0x28], 0
-        mov dword ptr [esp + 0x2c], 0
-        fstp dword ptr [esp + 0x4c]
-        call GameGetModelCollisionCentre
-        mov ebx, dword ptr [ebp + 4]
-        add esp, 0xc
-        test ebx, ebx
-        je L6c5d6
-        fld dword ptr [esp + 0x18]
-        mov ecx, dword ptr [esp + 0x40]
-        fchs
-        push 1
-        fstp dword ptr [esp + 0x28]
-        lea edx, [esp + 0x28]
-        fld dword ptr [real_42480000]
-        push edx
-        fsub dword ptr [esp + 0x28]
-        push ebx
-        mov dword ptr [esp + 0x34], ecx
-        fstp dword ptr [esp + 0x38]
-        call GameRwTranslateFrame
-        add esp, 0xc
-        cmp esi, 0x48c7
-        jne L6c569
-        push 0x43340000
-        jmp L6c5cb
-    L6c569:
-        fld dword ptr [real_00000000]
-        mov ecx, dword ptr [esp + 0x3c]
-        fld dword ptr [ecx]
-        fucompp
-        fnstsw ax
-        test ah, 0x44
-        jnp L6c590
-        mov eax, dword ptr [ecx]
-        push eax
-        push 0
-        push ebx
-        call GameRwRotateFrame
-        mov ecx, dword ptr [esp + 0x48]
-        add esp, 0xc
-    L6c590:
-        fld dword ptr [real_00000000]
-        fld dword ptr [ecx + 4]
-        fucompp
-        fnstsw ax
-        test ah, 0x44
-        jnp L6c5b5
-        mov ecx, dword ptr [ecx + 4]
-        push ecx
-        push 1
-        push ebx
-        call GameRwRotateFrame
-        mov ecx, dword ptr [esp + 0x48]
-        add esp, 0xc
-    L6c5b5:
-        fld dword ptr [real_00000000]
-        fld dword ptr [ecx + 8]
-        fucompp
-        fnstsw ax
-        test ah, 0x44
-        jnp L6c5d6
-        mov edx, dword ptr [ecx + 8]
-        push edx
-    L6c5cb:
-        push 2
-        push ebx
-        call GameRwRotateFrame
-        add esp, 0xc
-    L6c5d6:
-        mov eax, dword ptr [edi + 0x14]
-        mov ecx, dword ptr [esp + 0x10]
-        mov edx, dword ptr [edi]
-        push eax
-        push ecx
-        push edx
-        call GameRwSetCameraRasters
-        mov eax, dword ptr [edi]
-        push eax
-        call GameRwSetVisibilityCamera
-        mov edx, dword ptr [edi]
-        push 3
-        lea ecx, [esp + 0x4c]
-        push ecx
-        push edx
-        call GameRwClearCamera
-        mov eax, dword ptr [edi]
-        push eax
-        call GameRwBeginCameraUpdate
-        mov ecx, dword ptr [edi + 8]
-        push ecx
-        call GameRwWorldAddLight
-        push 1
-        push 6
-        call ClientSetRenderState
-        push 1
-        push 8
-        call ClientSetRenderState
-        push 2
-        push 7
-        call ClientSetRenderState
-        push 0
-        push 0x1e
-        call ClientSetRenderState
-        add esp, 0x44
-        push 0
-        push 0x14
-        call ClientSetRenderState
-        push 0
-        push 0xe
-        call ClientSetRenderState
-        add esp, 0x10
-        push ebp
-        call GameRwRenderObject
-        push esi
-        call GameGetModelInfo
-        push eax
-        call GameReadBackendDword
-        mov edx, dword ptr [edi]
-        push edx
-        call GameRwEndCameraUpdate
-        mov eax, dword ptr [edi + 8]
-        push eax
-        call GameRwWorldRemoveLight
-        push ebp
-        call GameRwDestroyObject
-        mov eax, dword ptr [esp + 0x40]
-        add esp, 0xc
-        test eax, eax
-        je L6c68d
-        mov ecx, dword ptr [g_pGame]
-        push 0
-        push esi
-        call CGame::ReleaseModel
-    L6c68d:
-        mov eax, dword ptr [esp + 0x14]
-        pop ebp
-        pop edi
-        pop esi
-        pop ebx
-        add esp, 0x20
-        ret 0x10
-    L6c69b:
-        pop edi
-        pop esi
-        xor eax, eax
-        pop ebx
-        add esp, 0x20
-        ret 0x10
-    }
-    // clang-format on
-}
-#else
 // 0x0006c3f0
 void* CModelPreview::RenderObject(int model, DWORD background, const CVector* rotation, float zoom)
 {
@@ -561,12 +308,18 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     void* result = GameRwCreateTexture(raster);
     if (!raster || !result)
         return 0;
-    if (model == 1373 || model == 3118 || model == 3552 || model == 3553)
+    if (model == 1373)
         model = 18631;
-    BOOL requested = FALSE;
+    else if (model == 3118)
+        model = 18631;
+    else if (model == 3552)
+        model = 18631;
+    else if (model == 3553)
+        model = 18631;
+    BOOL requested = 0;
     if (!g_pGame->IsModelAvailable(model))
     {
-        requested = TRUE;
+        requested = 1;
         g_pGame->RequestModel(model, 2);
         g_pGame->LoadRequestedModels();
         while (!g_pGame->IsModelAvailable(model))
@@ -575,7 +328,8 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     void* object = (void*)GameQueryModelVirtual2c(model);
     if (!object)
         return result;
-    const float distance = (g_previewObjectDistance - g_previewObjectRadiusScale * GameGetModelCollisionRadius(model)) * zoom;
+    float distance = GameGetModelCollisionRadius(model) * 2.25f;
+    distance = (-0.1f - distance) * zoom;
     CVector centre = {0, 0, 0};
     GameGetModelCollisionCentre(model, &centre);
     void* objectFrame = *(void**)((BYTE*)object + 4);
@@ -615,7 +369,6 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
         g_pGame->ReleaseModel(model, 0);
     return result;
 }
-#endif
 
 // 0x0006c6b0
 void CModelPreview::Draw()
