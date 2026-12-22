@@ -1461,34 +1461,11 @@ CVector* GameTransformVectorByTranspose(CVector* out, const CVector* vector, con
 
 // Sequential stores and input reloads preserve native alias behavior.
 // 0x000b47b0
-__declspec(naked) void GameVectorCrossProductLocal(CVector* out, const CVector* left, const CVector* right)
+void GameVectorCrossProductLocal(CVector* out, const CVector* left, const CVector* right)
 {
-    // clang-format off
-    __asm {
-        mov ecx, dword ptr [esp + 0xc]
-        mov eax, dword ptr [esp + 8]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax + 4]
-        mov edx, dword ptr [esp + 4]
-        fld dword ptr [ecx + 4]
-        fmul dword ptr [eax + 8]
-        fsubp st(1),st
-        fstp dword ptr [edx]
-        fld dword ptr [ecx]
-        fmul dword ptr [eax + 8]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax]
-        fsubp st(1),st
-        fstp dword ptr [edx + 4]
-        fld dword ptr [ecx + 4]
-        fmul dword ptr [eax]
-        fld dword ptr [ecx]
-        fmul dword ptr [eax + 4]
-        fsubp st(1),st
-        fstp dword ptr [edx + 8]
-        ret
-    }
-    // clang-format on
+    out->x = (float)(right->z * left->y) - (float)(right->y * left->z);
+    out->y = (float)(right->x * left->z) - (float)(right->z * left->x);
+    out->z = (float)(right->y * left->x) - (float)(right->x * left->y);
 }
 // Square root of x squared plus y squared then z squared.
 // 0x000b47f0
@@ -2069,73 +2046,14 @@ void GameQuaternionNormalize(GameQuaternion* quaternion)
 // Euler inputs are radians. Native FSIN/FCOS and mixed float/x87 intermediates
 // implement the half-angle rotation; all inputs are consumed before output stores.
 // 0x000b50a0
-__declspec(naked) void GameQuaternionFromEuler(const CVector* angles, GameQuaternion* quaternion)
+void GameQuaternionFromEuler(const CVector* angles, GameQuaternion* quaternion)
 {
-    // clang-format off
-    __asm {
-        sub esp,0x10
-        mov eax,dword ptr [esp + 0x14]
-        fld float ptr [eax + 0x8]
-        fmul float ptr g_textDrawHalf
-        fld st(0)
-        fcos
-        fld float ptr [eax + 0x4]
-        fmul float ptr g_textDrawHalf
-        fld st(0)
-        fcos
-        fstp float ptr [esp + 0x4]
-        fld float ptr [eax]
-        mov eax,dword ptr [esp + 0x18]
-        fmul float ptr g_textDrawHalf
-        fld st(0)
-        fcos
-        fstp float ptr [esp]
-        fxch st(3)
-        fsin
-        fstp float ptr [esp + 0x14]
-        fsin
-        fstp float ptr [esp + 0x8]
-        fxch st(1)
-        fsin
-        fxch st(1)
-        fld float ptr [esp + 0x8]
-        fmul st(0),st(2)
-        fstp float ptr [esp + 0xc]
-        fld float ptr [esp]
-        fmul float ptr [esp + 0x4]
-        fmul st(0),st(1)
-        fld float ptr [esp + 0xc]
-        fmul float ptr [esp + 0x14]
-        faddp st(1),st(0)
-        fstp float ptr [eax]
-        fld float ptr [esp + 0x4]
-        fmul st(0),st(2)
-        fmul st(0),st(1)
-        fld float ptr [esp + 0x8]
-        fmul float ptr [esp + 0x14]
-        fmul float ptr [esp]
-        fsubp st(1),st(0)
-        fstp float ptr [eax + 0x4]
-        fxch st(1)
-        fmul float ptr [esp + 0x14]
-        fmul float ptr [esp + 0x4]
-        fld float ptr [esp + 0x8]
-        fmul float ptr [esp]
-        fmul st(0),st(2)
-        faddp st(1),st(0)
-        fstp float ptr [eax + 0x8]
-        fld float ptr [esp + 0x14]
-        fmul float ptr [esp]
-        fmul float ptr [esp + 0x4]
-        fld float ptr [esp + 0xc]
-        fmul st(0),st(2)
-        fsubp st(1),st(0)
-        fstp float ptr [eax + 0xc]
-        fstp st(0)
-        add esp,0x10
-        ret
-    }
-    // clang-format on
+    float cz = (float)cos(angles->z * 0.5f), cy = (float)cos(angles->y * 0.5f), cx = (float)cos(angles->x * 0.5f);
+    float sz = (float)sin(angles->z * 0.5f), sy = (float)sin(angles->y * 0.5f), sx = (float)sin(angles->x * 0.5f);
+    quaternion->w = cx * cy * cz + sy * sx * sz;
+    quaternion->x = sx * cy * cz - cx * sy * sz;
+    quaternion->y = cx * sy * cz + sx * cy * sz;
+    quaternion->z = cx * cy * sz - sx * sy * cz;
 }
 
 // Native FPATAN and CRT asin return radians, without clamping or normalization.
@@ -2626,23 +2544,19 @@ void GameRenderWithSceneRasters()
 // GTA SA virtual addresses: GetPad 0x0053FB70; Clear 0x00541A70.
 // VC7 ABI bridge: GetPad(0), then ECX=pad and two unmodified argument words.
 // 0x000b58e0
-__declspec(naked) void GameClearLocalPad(DWORD first, DWORD second)
+void GameClearLocalPad(DWORD first, DWORD second)
 {
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        push 0x0
-        mov edx,0x53fb70
+        push 0
+        mov edx, 0x53fb70
         call edx
-        mov ecx,eax
+        mov ecx, eax
         pop edx
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp + 0x8]
-        mov edx,0x541a70
+        push second
+        push first
+        mov edx, 0x541a70
         call edx
-        pop ebp
-        ret
     }
     // clang-format on
 }
@@ -2991,67 +2905,34 @@ __declspec(naked) bool __stdcall GameWeaponFireInstantHit(void* weapon, void* sh
 
 // GTA SA virtual address: 0x0073AAC0.
 // 0x000b6050
-__declspec(naked) bool __stdcall GameWeaponFireSniper(void* weapon, void* shooter)
+bool __stdcall GameWeaponFireSniper(void* weapon, void* shooter)
 {
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        push 0x0
-        push 0x0
-        push dword ptr [ebp + 0xc]
-        mov ecx,dword ptr [ebp + 0x8]
-        mov edx,0x73aac0
+        push 0
+        push 0
+        push shooter
+        mov ecx, weapon
+        mov edx, 0x73aac0
         call edx
-        pop ebp
-        ret 0x8
     }
     // clang-format on
 }
 
 // 0x000b6070
-__declspec(naked) bool __stdcall GameEntityCollisionQueryDirect(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
+bool __stdcall GameEntityCollisionQueryDirect(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
 {
-    // clang-format off
-    __asm {
-        mov eax,dword ptr [esp + 0xc]
-        mov ecx,dword ptr [esp + 0x8]
-        mov edx,dword ptr [esp + 0x4]
-        push eax
-        push ecx
-        push edx
-        call dword ptr g_entityCollisionBackend
-        add esp,0xc
-        ret 0xc
-    }
-    // clang-format on
+    return ((bool(__cdecl*)(const void*, const void*, void*))g_entityCollisionBackend)(first, second, entity);
 }
 
 // 0x000b6090
-__declspec(naked) bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
+bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
 {
-    // clang-format off
-    __asm {
-        mov eax,g_entityCollisionContextSlot
-        mov ecx,dword ptr [eax]
-        mov edx,dword ptr [esp + 0xc]
-        mov dword ptr g_entityCollisionSavedContext,ecx
-        mov ecx,dword ptr [esp + 0x4]
-        mov dword ptr [eax],offset g_entityCollisionScratch
-        mov eax,dword ptr [esp + 0x8]
-        push edx
-        push eax
-        push ecx
-        call dword ptr g_entityCollisionBackend
-        mov edx,dword ptr g_entityCollisionSavedContext
-        mov g_entityCollisionResult,al
-        mov eax,g_entityCollisionContextSlot
-        mov dword ptr [eax],edx
-        mov al,g_entityCollisionResult
-        add esp,0xc
-        ret 0xc
-    }
-    // clang-format on
+    *(DWORD*)&g_entityCollisionSavedContext = *(DWORD*)g_entityCollisionContextSlot;
+    *(DWORD*)g_entityCollisionContextSlot = (DWORD)g_entityCollisionScratch;
+    *(BYTE*)&g_entityCollisionResult = ((bool(__cdecl*)(const void*, const void*, void*))g_entityCollisionBackend)(first, second, entity);
+    *(DWORD*)g_entityCollisionContextSlot = *(DWORD*)&g_entityCollisionSavedContext;
+    return *(bool*)&g_entityCollisionResult;
 }
 
 // GTA SA virtual address: 0x00411E70; exactly two cdecl arguments.
@@ -4248,57 +4129,18 @@ BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
 
 // Half cross-product and half(1+dot), then normalization; no opposite fallback.
 // 0x000b6530
-__declspec(naked) void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, const CVector* to)
+void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, const CVector* to)
 {
-    // clang-format off
-    __asm {
-        sub esp, 0xc
-        mov ecx, dword ptr [esp + 0x18]
-        mov eax, dword ptr [esp + 0x14]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax + 4]
-        fld dword ptr [ecx + 4]
-        fmul dword ptr [eax + 8]
-        fsubp st(1),st
-        fld dword ptr [ecx]
-        fmul dword ptr [eax + 8]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax]
-        fsubp st(1),st
-        fld dword ptr [ecx + 4]
-        fmul dword ptr [eax]
-        fld dword ptr [ecx]
-        fmul dword ptr [eax + 4]
-        fsubp st(1),st
-        fstp dword ptr [esp + 8]
-        fld dword ptr [eax]
-        fmul dword ptr [ecx]
-        fld dword ptr [ecx + 8]
-        fmul dword ptr [eax + 8]
-        faddp st(1),st
-        fld dword ptr [ecx + 4]
-        fmul dword ptr [eax + 4]
-        mov eax, dword ptr [esp + 0x10]
-        push eax
-        faddp st(1),st
-        fstp dword ptr [esp + 0x18]
-        fxch st(1)
-        fmul g_textDrawHalf
-        fstp dword ptr [eax + 4]
-        fmul g_textDrawHalf
-        fstp dword ptr [eax + 8]
-        fld dword ptr [esp + 0xc]
-        fmul g_textDrawHalf
-        fstp dword ptr [eax + 0xc]
-        fld dword ptr [esp + 0x18]
-        fadd g_quaternionMatrixOne
-        fmul g_textDrawHalf
-        fstp dword ptr [eax]
-        call GameQuaternionNormalize
-        add esp, 0x10
-        ret
-    }
-    // clang-format on
+    CVector cross;
+    cross.x = (float)(to->z * from->y) - (float)(to->y * from->z);
+    cross.y = (float)(to->x * from->z) - (float)(to->z * from->x);
+    cross.z = (float)(to->y * from->x) - (float)(to->x * from->y);
+    float dot = (float)(from->x * to->x) + (float)(to->z * from->z) + (float)(to->y * from->y);
+    out->x = cross.x * 0.5f;
+    out->y = cross.y * 0.5f;
+    out->z = cross.z * 0.5f;
+    out->w = (dot + 1.0f) * 0.5f;
+    GameQuaternionNormalize(out);
 }
 
 // 0x000b65c0
