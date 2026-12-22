@@ -7,6 +7,7 @@
 #include "cmdprocs.h"
 #include "config.h"
 #include "d3dhook/ID3DXFontHook.h"
+#include "d3dhook/ID3DXSpriteHook.h"
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "game/game.h"
 #include "game/hooks.h"
