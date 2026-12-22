@@ -1015,40 +1015,23 @@ void* CPed::GetFloor()
 }
 
 // 0x000ac6e0
-__declspec(naked) void* CPed::GetCurrentWeaponInfo()
+void* CPed::GetCurrentWeaponInfo()
 {
-    // clang-format off
-    // Preserve the native uninitialized output slot on a null-backend path.
-    __asm { mov eax,[ecx+0x2a4]
-        sub esp,8
-        test eax,eax
-        jz weapon_info_return
-        test eax,eax
-        jz no_weapon_slot
-        movzx ecx,byte ptr [eax+0x718]
-        imul ecx,ecx,0x1c
-        lea eax,[ecx+eax+0x5a0]
-        jmp query_weapon_info
-    no_weapon_slot:
-        xor eax,eax
-    query_weapon_info:
-        mov edx,[eax]
-        mov ecx,g_pGame
-        push ebx
-        push 1
-        push edx
-        call CGame::GetWeaponInfo
-        mov [esp+8],eax
-        mov ebx,[esp+8]
-        lea eax,[ebx+0x24]
-        mov [esp+4],eax
-        pop ebx
-    weapon_info_return:
-        mov eax,[esp]
-        add esp,8
-        ret
+    void* info;
+    if (m_pGamePed)
+    {
+        BYTE*& ped = (BYTE*&)m_pGamePed;
+        void* weapon = g_pGame->GetWeaponInfo(*(int*)(ped ? ped + 0x5a0 + ped[0x718] * 0x1c : 0), 1);
+        // clang-format off
+        __asm
+        {
+            mov ebx, weapon
+            lea eax, [ebx+0x24]
+            mov info, eax
+        }
+        // clang-format on
     }
-    // clang-format on
+    return info;
 }
 
 // 0x000ac730
