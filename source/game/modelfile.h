@@ -522,17 +522,17 @@ struct CModelGeometry
         detail = value;
     }
     // 0x000bc4e0
-    int GetVertexCount()
+    int GetVertexCount() const
     {
         return vertexCount;
     }
     // 0x000bc4f0
-    BYTE HasVertexColors()
+    BYTE HasVertexColors() const
     {
         return hasColors;
     }
     // 0x000bc500
-    void* GetVertexColors()
+    void* GetVertexColors() const
     {
         return colors;
     }

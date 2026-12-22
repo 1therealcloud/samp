@@ -29,16 +29,6 @@ void CModelGeometry::SetError(DWORD value)
 // 0x000bc510
 DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)
 {
-#if defined(MATCHING)
-    if (sizeof(int) == 0)
-    {
-        SetError(0);
-        SetDetail(0);
-        GetVertexCount();
-        HasVertexColors();
-        GetVertexColors();
-    }
-#endif
     modified = 1;
     flags = (WORD)((flags & 0xffdf) | 8);
     if (colors)
@@ -200,7 +190,7 @@ bool CModelGeometry::RemoveExtension(DWORD type)
 // 0x000bcbc0
 bool CModelGeometry::CopySecondaryColors(const CModelGeometry* other)
 {
-    if (!other->hasColors)
+    if (!other->HasVertexColors())
         return false;
     if (unknown20)
     {
@@ -209,10 +199,10 @@ bool CModelGeometry::CopySecondaryColors(const CModelGeometry* other)
     }
     unknown20 = calloc(vertexCount, 4);
     memcpy(unknown20, colors, (DWORD)vertexCount * 4);
-    int count = other->vertexCount;
+    int count = other->GetVertexCount();
     if (count > vertexCount)
         count = vertexCount;
-    memcpy(unknown20, other->colors, (DWORD)count * 4);
+    memcpy(unknown20, other->GetVertexColors(), (DWORD)count * 4);
     unknown1b = 1;
     modified = 1;
     return true;
@@ -267,8 +257,7 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
                 unknown69 = value;
                 if (unknown65 >= 100000)
                 {
-                    if (!error)
-                        error = 0xabe5;
+                    SetError(0xabe5);
                     return false;
                 }
                 for (DWORD i = 0; i < unknown65; ++i)
@@ -299,9 +288,8 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
                     unknown20 = calloc(vertexCount, 4);
                     if (!unknown20 || extension->stream.Remaining() < (DWORD)vertexCount * 4)
                     {
-                        if (!error)
-                            error = 0xabe1;
-                        detail = 0x253f2f9;
+                        SetError(0xabe1);
+                        SetDetail(0x253f2f9);
                         return false;
                     }
                     extension->stream.Read(unknown20, (DWORD)vertexCount * 4);
@@ -312,9 +300,8 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
                 DWORD previous = extension->stream.position;
                 if (!ReadSkin(&extension->stream) || header[1] != extension->stream.position - previous)
                 {
-                    if (!error)
-                        error = 0xabe7;
-                    detail = 0x116;
+                    SetError(0xabe7);
+                    SetDetail(0x116);
                     return false;
                 }
             }
@@ -328,17 +315,15 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
             }
             else
             {
-                if (!error)
-                    error = 0xabe2;
-                detail = header[0];
+                SetError(0xabe2);
+                SetDetail(header[0]);
                 return false;
             }
         }
         return true;
     }
-    if (!error)
-        error = 0xabf2;
-    detail = 0;
+    SetError(0xabf2);
+    SetDetail(0);
     return false;
 }
 
@@ -767,9 +752,8 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
         record->values[6] = input->ReadDword();
         if (record->values[3] > 2)
         {
-            if (!error)
-                error = 0xabe8;
-            detail = record->values[3];
+            SetError(0xabe8);
+            SetDetail(record->values[3]);
             free(record);
             return false;
         }
@@ -781,9 +765,8 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                 input->Read(structure, 12);
                 if (structure[0] != 1 || structure[1] != 4)
                 {
-                    if (!error)
-                        error = 0xabe7;
-                    detail = 4;
+                    SetError(0xabe7);
+                    SetDetail(4);
                     free(record);
                     return false;
                 }
@@ -791,9 +774,8 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                 input->Read(string, 12);
                 if (string[0] != 2 || string[1] > 32)
                 {
-                    if (!error)
-                        error = 0xabe7;
-                    detail = 5;
+                    SetError(0xabe7);
+                    SetDetail(5);
                     free(record);
                     return false;
                 }
@@ -801,9 +783,8 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                 input->Read(string, 12);
                 if (string[0] != 2 || string[1] > 32)
                 {
-                    if (!error)
-                        error = 0xabe7;
-                    detail = 6;
+                    SetError(0xabe7);
+                    SetDetail(6);
                     free(record);
                     return false;
                 }
@@ -816,9 +797,8 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                 }
                 else if (extension[1])
                 {
-                    if (!error)
-                        error = 0xabe7;
-                    detail = 7;
+                    SetError(0xabe7);
+                    SetDetail(7);
                     free(record);
                     return false;
                 }
@@ -856,24 +836,21 @@ bool CModelGeometry::ReadMaterial(CModelFileStream* input)
                     remaining -= nested[1];
                     continue;
                 }
-                if (!error)
-                    error = 0xabe2;
-                detail = nested[0];
+                SetError(0xabe2);
+                SetDetail(nested[0]);
                 free(record);
                 return false;
             }
             materials.Insert(record);
             return true;
         }
-        if (!error)
-            error = 0xabe7;
-        detail = 8;
+        SetError(0xabe7);
+        SetDetail(8);
         free(record);
         return false;
     }
-    if (!error)
-        error = 0xabe7;
-    detail = 9;
+    SetError(0xabe7);
+    SetDetail(9);
     if (record)
         free(record);
     return false;
@@ -945,20 +922,17 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
     }
     if (input->ended)
     {
-        if (!error)
-            error = 0xabe1;
+        SetError(0xabe1);
         return false;
     }
     if (triangleCount < 0 || triangleCount > 100000)
     {
-        if (!error)
-            error = 0xabe5;
+        SetError(0xabe5);
         return false;
     }
     if (vertexCount < 0 || vertexCount > 200000)
     {
-        if (!error)
-            error = 0xabe4;
+        SetError(0xabe4);
         return false;
     }
     if (flags & 8)
@@ -967,8 +941,7 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
         colors = calloc(vertexCount, 4);
         if (!colors || input->Remaining() < (DWORD)vertexCount * 4)
         {
-            if (!error)
-                error = 0xabe1;
+            SetError(0xabe1);
             return false;
         }
         input->Read(colors, (DWORD)vertexCount * 4);
@@ -978,8 +951,7 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
         uv = calloc(vertexCount, 8);
         if (!uv || input->Remaining() < (DWORD)vertexCount * 8)
         {
-            if (!error)
-                error = 0xabe1;
+            SetError(0xabe1);
             return false;
         }
         input->Read(uv, (DWORD)vertexCount * 8);
@@ -987,15 +959,13 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
     triangles = calloc(triangleCount, 8);
     if (!triangles || input->Remaining() < (DWORD)triangleCount * 8)
     {
-        if (!error)
-            error = 0xabe1;
+        SetError(0xabe1);
         return false;
     }
     input->Read(triangles, (DWORD)triangleCount * 8);
     if (input->ended)
     {
-        if (!error)
-            error = 0xabe1;
+        SetError(0xabe1);
         return false;
     }
     input->Read(sphere, 16);
@@ -1006,8 +976,7 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
         vertices = calloc(vertexCount, 12);
         if (!vertices || input->Remaining() < (DWORD)vertexCount * 12)
         {
-            if (!error)
-                error = 0xabe1;
+            SetError(0xabe1);
             return false;
         }
         input->Read(vertices, (DWORD)vertexCount * 12);
@@ -1017,22 +986,19 @@ bool CModelGeometry::Read(CModelFileStream* input, WORD version)
         normals = calloc(vertexCount, 12);
         if (!normals || input->Remaining() < (DWORD)vertexCount * 12)
         {
-            if (!error)
-                error = 0xabe1;
+            SetError(0xabe1);
             return false;
         }
         input->Read(normals, (DWORD)vertexCount * 12);
     }
     if (!ReadMaterials(input))
     {
-        if (!error)
-            error = 0xabea;
+        SetError(0xabea);
         return false;
     }
     if (!ReadExtensions(input))
     {
-        if (!error)
-            error = 0xabeb;
+        SetError(0xabeb);
         return false;
     }
     return true;

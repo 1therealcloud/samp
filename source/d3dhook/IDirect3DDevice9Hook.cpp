@@ -77,11 +77,11 @@ DWORD g_deviceMaterialIndex = 0;
 // 0x0017ebf4
 CVector g_nametagDrawPosition = {0};
 // 0x0017ec00
-D3DMATRIX g_deviceViewMatrix = {0};
+D3DXMATRIX g_deviceViewMatrix;
 // 0x0017ec40
-D3DMATRIX g_deviceProjectionMatrix = {0};
+D3DXMATRIX g_deviceProjectionMatrix;
 // 0x0017ec80
-D3DMATRIX g_deviceWorldMatrix = {0};
+D3DXMATRIX g_deviceWorldMatrix;
 // 0x0011c7a4
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 extern void* g_devicePlateTexture;
@@ -104,19 +104,14 @@ void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector*
     POINT point;
     GetCursorPos(&point);
     ScreenToClient((*(HWND*)0x00c97c1c), &point);
-    const D3DXMATRIX* projection = (const D3DXMATRIX*)&g_deviceProjectionMatrix;
+    const D3DXMATRIX* projection = &g_deviceProjectionMatrix;
     D3DXVECTOR3 v;
     v.x = (((2.0f * point.x) / description.Width) - 1) / projection->_11;
     v.y = -(((2.0f * point.y) / description.Height) - 1) / projection->_22;
     v.z = 1.0f;
-    D3DXMATRIX worldView = *(const D3DXMATRIX*)&g_deviceWorldMatrix * *(const D3DXMATRIX*)&g_deviceViewMatrix;
+    D3DXMATRIX worldView = g_deviceWorldMatrix * g_deviceViewMatrix;
     D3DXMATRIX m;
     D3DXMatrixInverse(&m, 0, &worldView);
-#if defined(MATCHING)
-    // the original emits the matrix assignment at the head of this object
-    if (sizeof(int) == 0)
-        D3DXMATRIX copy((const D3DMATRIX&)worldView);
-#endif
     end->x = v.x * m._11 + v.y * m._21 + v.z * m._31;
     end->y = v.x * m._12 + v.y * m._22 + v.z * m._32;
     end->z = v.x * m._13 + v.y * m._23 + v.z * m._33;
@@ -506,13 +501,13 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTransform(D3DTRANSFORMSTATETYPE State
     switch (State)
     {
     case D3DTS_VIEW:
-        memcpy(&g_deviceViewMatrix, mat, 64);
+        g_deviceViewMatrix = *mat;
         break;
     case D3DTS_PROJECTION:
-        memcpy(&g_deviceProjectionMatrix, mat, 64);
+        g_deviceProjectionMatrix = *mat;
         break;
     case D3DTS_WORLD:
-        memcpy(&g_deviceWorldMatrix, mat, 64);
+        g_deviceWorldMatrix = *mat;
         break;
     }
     return g_gameD3DDevice->SetTransform(State, mat);

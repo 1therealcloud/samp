@@ -258,11 +258,11 @@ public:
 STATIC_ASSERT(sizeof(IDirect3DDevice9Hook) == 4);
 
 // 0x0017ec00
-extern D3DMATRIX g_deviceViewMatrix;
+extern D3DXMATRIX g_deviceViewMatrix;
 // 0x0017ec40
-extern D3DMATRIX g_deviceProjectionMatrix;
+extern D3DXMATRIX g_deviceProjectionMatrix;
 // 0x0017ec80
-extern D3DMATRIX g_deviceWorldMatrix;
+extern D3DXMATRIX g_deviceWorldMatrix;
 // Implemented in gui/gui.cpp; downstream UI/pool dependencies remain.
 // 0x000c5620
 void ClientDeviceObjectsLost();

@@ -5,6 +5,8 @@
 
 #include <static_assert.h>
 
+#include "game/modelarray.h"
+
 struct IDirect3DDevice9;
 class CDXUTDialog;
 #pragma pack(push, 1)
@@ -18,43 +20,19 @@ struct DownloadRecord
     DWORD downloaded, total;
 };
 STATIC_ASSERT(sizeof(DownloadRecord) == 18);
-// The record storage is the first subobject of the window.
-template <class T>
-struct DownloadRecordStorage
-{
-    BYTE nativeState[0x260];
-
-    // 0x0006a410
-    inline DownloadRecordStorage();
-    // 0x0006aa00
-    ~DownloadRecordStorage();
-    // first two dwords are a pointer array
-    // 0x0006a420
-    T* GetRecord(DWORD index);
-    // 0x0006a440
-    int GetFilesCount();
-    // 0x0006a450
-    __declspec(noinline) bool ResizeRecords(DWORD count);
-};
-
-class CDownloadWindow : public DownloadRecordStorage<DownloadRecord>
+class CDownloadWindow
 {
 public:
+    CModelArray<DownloadRecord*> records;
+    BYTE nativeState[0x258];
+
     // 0x00008220
     DWORD IsShown()
     {
-        return *(DWORD*)(nativeState + 0x30);
+        return *(DWORD*)((BYTE*)this + 0x30);
     }
-    // 0x0006a4c0
-    void TrimRecords();
     // 0x0006a610
     int FindRecord(DWORD id);
-    // 0x0006a640
-    void ResetRecordStorage();
-    // 0x0006a650
-    int AddRecord(DownloadRecord* record);
-    // 0x0006a6b0
-    bool RemoveRecord(DWORD index);
     // 0x0006a6e0
     void ClearRecords();
     // 0x0006a720
@@ -63,6 +41,11 @@ public:
     void Hide();
     // 0x0006aa10
     CDownloadWindow(IDirect3DDevice9* device);
+    // inline
+    ~CDownloadWindow()
+    {
+        records.Clear();
+    }
     // Also lays out the dialog and list control.
     // 0x0006a1a0
     void ResetFonts();

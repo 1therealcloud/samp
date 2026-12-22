@@ -44,11 +44,6 @@ void GameHideObjectEntity(void* entity)
     BYTE* matrix = *(BYTE**)(object + 0x14);
     if (matrix)
         *(float*)(matrix + 0x38) -= 2000.0f;
-#if defined(MATCHING)
-    // the original emits the double abs inline at the head of this object
-    if (sizeof(int) == 0)
-        abs(0.0);
-#endif
 }
 
 // 0x0009cab0
@@ -241,7 +236,7 @@ void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double*
     double yy = y * y;
     *roll = atan2(2.0 * (y * z + x * w), 1.0 - 2.0 * (x * x + yy));
     double sinp = 2.0 * (y * w - x * z);
-    if (fabs(sinp) >= 1.0)
+    if (abs(sinp) >= 1.0)
         *pitch = sin(sinp) * 1.5707963705062866;
     else
         *pitch = asin(sinp);
