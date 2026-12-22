@@ -70,30 +70,8 @@ void __stdcall GameSetNativeDebugFlag18DC20(BYTE value);
 
 #ifndef SAMP_GAME_DEBUG_PLACEMENT_H
 #define SAMP_GAME_DEBUG_PLACEMENT_H
-#pragma pack(push, 1)
-struct GameDebugPlacementRecord
-{
-    float x, y, z, qx, qy, qz, qw;
-    int model;
-    DWORD unknown20;
-    int raw24;
-};
-#pragma pack(pop)
 // 0x0018dc1c
 extern FILE* g_debugPlacementFile;
-// 0x0011e3d8
-extern const char g_debugPlacementFilename[];
-// 0x0011e3a8
-extern const char g_debugPlacementFormat[];
-// 0x0011e340
-// 0x0011d7c0
-// 0x0011e36c
-// 0x0011e368
-// Raw GTA backend entity; not a SA-MP CEntity wrapper pointer.
-// 0x0009ce60
-void GameDebugWriteEntityPlacement(void* entity, FILE* file);
-// 0x0009d100
-int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record);
 
 #endif
 
@@ -112,12 +90,6 @@ void GameDebugMoveToHeightmapBlock();
 // 0x0009ddd0
 void GameDebugProcessHeightmap();
 
-// 0x0011f594
-// 0x0011f5cc
-// 0x0011f5a0
-// 0x0011f5ac
-// 0x0009cf80
-void GameDebugExportWorldPlacements();
 // 0x000b5610
 void GameDebugBindRasterResult();
 // 0x000b5690

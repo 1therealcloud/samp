@@ -101,7 +101,7 @@ void ScrSetSpawnInfo(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* pool = g_pNetGame->GetPlayerPool();
-    BYTE info[LocalSpawnInfoWireSize];
+    BYTE info[sizeof(LocalSpawnInfo)];
     stream.Read((char*)info, sizeof(info));
     pool->GetLocalPlayer()->SetSpawnInfo(info);
 }
@@ -170,9 +170,6 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrDisableVehicleCollisions);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrForceClassSelection);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrAttachObjectToPlayer);
-    client->UnregisterAsRemoteProcedureCall(RPC_ScrInitMenu);
-    client->UnregisterAsRemoteProcedureCall(RPC_ScrShowMenu);
-    client->UnregisterAsRemoteProcedureCall(RPC_ScrHideMenu);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerWantedLevel);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrShowTextDraw);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrHideTextDrawForPlayer);
@@ -261,6 +258,9 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorPosition);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorHealth);
     client->UnregisterAsRemoteProcedureCall(RPC_Unknown48);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrInitMenu);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrShowMenu);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrHideMenu);
 }
 
 // 0x00018090
@@ -556,7 +556,7 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
     else if (pool->IsConnected((WORD)id))
     {
         CRemotePlayer* remote = pool->GetPlayer((WORD)id);
-        if (remote->GetPed() && remote->m_state.playerState)
+        if (remote->IsActive())
         {
             CPed* ped = pool->GetPlayer((WORD)id)->GetPed();
             if (ped)
@@ -813,7 +813,7 @@ void ScrAttachCameraToObject(RPCParameters* parameters)
     WORD id;
     stream.Read(id);
     CObjectPool* pool = g_pNetGame->GetObjectPool();
-    if (id <= 2100 && pool->active[id])
+    if (id <= 1000 && pool->active[id])
     {
         CPlayerPool* players = g_pNetGame->GetPlayerPool();
         CLocalPlayer* local = players->GetLocalPlayer();
@@ -1569,6 +1569,8 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
 }
 
 // 0x0001c390
+char g_menuText[257] = "";
+
 void ScrInitMenu(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
@@ -1579,7 +1581,6 @@ void ScrInitMenu(RPCParameters* parameters)
     CMenuPool* pool = g_pNetGame->GetMenuPool();
     BYTE id;
     BOOL twoColumns;
-    char text[32];
     float x;
     float y;
     float width1;
@@ -1587,7 +1588,8 @@ void ScrInitMenu(RPCParameters* parameters)
     CMenuInteraction interaction;
     stream.Read(id);
     stream.Read(twoColumns);
-    stream.Read(text, 32);
+    memset(g_menuText, 0, sizeof(g_menuText));
+    stream.Read(g_menuText, 32);
     stream.Read(x);
     stream.Read(y);
     stream.Read(width1);
@@ -1599,27 +1601,36 @@ void ScrInitMenu(RPCParameters* parameters)
     CMenu* menu;
     if (pool->GetActiveState(id))
         pool->Delete(id);
-    menu = pool->Create(id, text, x, y, ((BYTE)twoColumns) + 1, width1, width2, &interaction);
+    menu = pool->Create(id, x, y, ((BYTE)twoColumns) + 1, width1, width2, &interaction);
     if (!menu)
         return;
     BYTE count;
-    stream.Read(text, 32);
-    menu->SetColumnTitle(0, text);
+    menu->SetTitle(g_menuText);
+    memset(g_menuText, 0, sizeof(g_menuText));
+    stream.Read(g_menuText, 32);
+    menu->SetColumnTitle(0, g_menuText);
     stream.Read(count);
+    if (count > 12)
+        return;
     for (BYTE row = 0; row < count; row++)
     {
-        stream.Read(text, 32);
-        menu->AddItem(0, row, text);
+        memset(g_menuText, 0, sizeof(g_menuText));
+        stream.Read(g_menuText, 32);
+        menu->AddItem(0, row, g_menuText);
     }
     if (twoColumns)
     {
-        stream.Read(text, 32);
-        menu->SetColumnTitle(1, text);
+        memset(g_menuText, 0, sizeof(g_menuText));
+        stream.Read(g_menuText, 32);
+        menu->SetColumnTitle(1, g_menuText);
         stream.Read(count);
+        if (count > 12)
+            return;
         for (BYTE row = 0; row < count; row++)
         {
-            stream.Read(text, 32);
-            menu->AddItem(1, row, text);
+            memset(g_menuText, 0, sizeof(g_menuText));
+            stream.Read(g_menuText, 32);
+            menu->AddItem(1, row, g_menuText);
         }
     }
 }
@@ -2110,9 +2121,6 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrMoveVehicleComponent, ScrMoveVehicleComponent);
     client->RegisterAsRemoteProcedureCall(RPC_ScrForceClassSelection, ScrForceClassSelection);
     client->RegisterAsRemoteProcedureCall(RPC_ScrAttachObjectToPlayer, ScrAttachObjectToPlayer);
-    client->RegisterAsRemoteProcedureCall(RPC_ScrInitMenu, ScrInitMenu);
-    client->RegisterAsRemoteProcedureCall(RPC_ScrShowMenu, ScrShowMenu);
-    client->RegisterAsRemoteProcedureCall(RPC_ScrHideMenu, ScrHideMenu);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerWantedLevel, ScrSetPlayerWantedLevel);
     client->RegisterAsRemoteProcedureCall(RPC_ScrShowTextDraw, ScrShowTextDraw);
     client->RegisterAsRemoteProcedureCall(RPC_ScrHideTextDrawForPlayer, ScrHideTextDrawForPlayer);
@@ -2181,6 +2189,9 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorPosition, ScrSetActorPosition);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorHealth, ScrSetActorHealth);
     client->RegisterAsRemoteProcedureCall(RPC_Unknown48, ScrRpc48);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrInitMenu, ScrInitMenu);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrShowMenu, ScrShowMenu);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrHideMenu, ScrHideMenu);
 }
 
 // the original emits an unreferenced first dword getter here

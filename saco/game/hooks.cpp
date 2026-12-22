@@ -103,6 +103,8 @@ BYTE g_gameCustomModelHookJump[6] = {0xff, 0x25, 0xd7, 0x87, 0x40, 0x00};
 BYTE g_gameHookJump00151a68[6] = {0xff, 0x25, 0xdb, 0x74, 0x56, 0x00};
 // 0x00151a6e
 BYTE g_hookHudAspectFix = 1;
+float* g_hookHudRadarX = (float*)0x866b74;
+float* g_hookHudRadarY = (float*)0x866b78;
 // 0x00151a70
 BYTE g_hookPedRestoreA[8] = {0xd9, 0x96, 0x5c, 0x05, 0x00, 0x00, 0x00, 0x00};
 // 0x00151a78
@@ -454,6 +456,7 @@ float g_hookHudWidth = 0;
 // 0x0018f510
 float g_hookHudHeight = 0;
 // 0x0018f514
+BYTE g_hookHudScaled = 0;
 BYTE g_hookCameraHudPrepared = 0;
 // 0x0018f518
 DWORD g_unused18F518 = 0;
@@ -655,6 +658,7 @@ extern DWORD g_gameLoopAddress;
 bool g_gameCustomStreamRead = 0;
 // 0x0018f6b8
 void* g_gameStreamBuffer = 0;
+DWORD g_hookRequestModelReturn = 0;
 
 // GTA CWeather::Update adapter. No native caller has been established.
 
@@ -700,22 +704,40 @@ __declspec(naked) void GameHook_000a2210()
 // 0x000a2220
 void GamePrepareHudDraw()
 {
+    if (!g_hookHudAspectFix)
+        return;
     g_hookHudScaleX = *(DWORD*)0x859520;
     g_hookHudScaleY = *(DWORD*)0x859524;
     g_hookHudWidth = (float)*(int*)0xc17044;
     g_hookHudHeight = (float)*(int*)0xc17048;
-    if (g_hookHudAspectFix && g_hookHudWidth / g_hookHudHeight >= 1.6f)
+    if (*(int*)0xc17044 <= 0 || *(int*)0xc17048 <= 0)
+        return;
+    if (g_hookHudWidth / g_hookHudHeight >= 1.6f)
     {
+        *g_hookHudRadarX = 82.0f;
+        *g_hookHudRadarY = 96.0f;
         *(DWORD*)0x859524 = 0x3b1e98dd;
         *(float*)0x859520 = 0.00221999991f / (g_hookHudWidth / g_hookHudHeight);
+        g_hookHudScaled = 1;
+    }
+    else
+    {
+        *g_hookHudRadarX = 76.0f;
+        *g_hookHudRadarY = 94.0f;
     }
 }
 
 // 0x000a22a0
 void GameRestoreHudDraw()
 {
-    *(DWORD*)0x859520 = g_hookHudScaleX;
-    *(DWORD*)0x859524 = g_hookHudScaleY;
+    if (g_hookHudScaled == 1)
+    {
+        *(DWORD*)0x859520 = g_hookHudScaleX;
+        *(DWORD*)0x859524 = g_hookHudScaleY;
+        *g_hookHudRadarX = 76.0f;
+        *g_hookHudRadarY = 94.0f;
+        g_hookHudScaled = 0;
+    }
 }
 
 // 0x000a22c0
@@ -865,7 +887,7 @@ void GameRunPedControlBackend()
     {
         if (*g_clientCrashPedContext && g_pNetGame)
         {
-            g_hookFaultPlayerPool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+            g_hookFaultPlayerPool = g_pNetGame->pools->players;
             if (g_hookFaultPlayerPool)
             {
                 g_hookFaultPlayerId = g_hookFaultPlayerPool->Find((void*)g_hookCameraPed);
@@ -956,7 +978,7 @@ __declspec(naked) void GameHook_000a26d0()
     }
     else
     {
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)(*(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8) + 0x1e) + 0xf4))
+        if (g_pNetGame && g_pNetGame->pools->players->local->m_state.active)
         {
             BYTE* settings = *(BYTE**)((BYTE*)g_pNetGame + 0x3d5);
             if (g_pGame->GetPlayerPed()->HasExceededWorldBoundries(*(float*)(settings + 5), *(float*)(settings + 9), *(float*)(settings + 0xd),
@@ -976,7 +998,7 @@ __declspec(naked) void GameHook_000a26d0()
                 *(WORD*)(g_hookVehicleKeys + 0x24) = 0;
                 *(WORD*)(g_hookVehicleKeys + 0x54) = 0;
             }
-            if (g_pGame->GetPlayerPed()->unknown2f6)
+            if (g_pGame->GetPlayerPed()->unknown2f2)
             {
                 g_hookVehicleKeys = (DWORD)KeyStuff::GetInternalKeys();
                 *(WORD*)(g_hookVehicleKeys + 0x1c) = 0;
@@ -1485,11 +1507,11 @@ BOOL GameNotifyEnterVehicle()
             return FALSE;
         CVehicle* vehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
         g_hookEnterVehicle = vehicle;
-        if (vehicle->m_dwLocked || *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22) == 0x23a)
+        if (vehicle->m_dwLocked || *(WORD*)((BYTE*)vehicle->m_pGameVehicle + 0x22) == 0x23a)
             return FALSE;
-        if (g_hookEventLocalPlayer && *(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->HasDanceState())
+        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->HasDanceState())
             return FALSE;
-        if (g_hookEventLocalPlayer && *(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->HasDanceStyle())
+        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->HasDanceStyle())
             return FALSE;
         BYTE* driver = *(BYTE**)((BYTE*)g_hookEnterVehicle->m_pGameVehicle + 0x460);
         if (driver)
@@ -1501,8 +1523,8 @@ BOOL GameNotifyEnterVehicle()
                 return FALSE;
         }
         // Native deliberately has no local-player null guard on this final path.
-        if (*(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->GetCurrentWeapon() == 46)
-            (*(CPed**)g_hookEventLocalPlayer)->SetArmedWeapon(0, 0);
+        if (g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->GetCurrentWeapon() == 46)
+            g_hookEventLocalPlayer->GetPed()->SetArmedWeapon(0, 0);
         g_hookEventLocalPlayer->EnterVehicle(g_hookEventVehicleId, FALSE);
     }
     return TRUE;
@@ -1668,24 +1690,22 @@ WORD GameResolveDamagePlayer(void* entity)
 {
     if (!entity)
         return 0xffff;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* players = g_pNetGame->pools->players;
     WORD result = players->Find(entity);
     if (result == 0xffff)
     {
-        CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        CVehiclePool* vehicles = g_pNetGame->pools->vehicles;
         WORD vehicle = vehicles->Find(entity);
         if (vehicle != 0xffff)
         {
-            BYTE* state = (BYTE*)players;
-            LONG last = *(LONG*)(state + 0x22);
+            LONG last = players->GetLargestId();
             for (DWORD slot = 0; (LONG)slot <= last; ++slot)
             {
                 WORD player = (WORD)slot;
-                if (player < 1004 && *(DWORD*)(state + 0xfd6 + player * 4))
+                if (players->IsConnected(player))
                 {
-                    BYTE* entry = *(BYTE**)(state + 0x26 + player * 4);
-                    BYTE* remote = entry ? *(BYTE**)(entry + 8) : 0;
-                    if (*(WORD*)(remote + 2) == vehicle)
+                    CRemotePlayer* remote = players->GetPlayer(player);
+                    if (remote->m_state.vehicleId == vehicle)
                     {
                         result = player;
                         break;
@@ -1702,7 +1722,7 @@ WORD GameResolveDamageActor(void* entity)
 {
     if (!entity)
         return 0xffff;
-    CActorPool* actors = *(CActorPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+    CActorPool* actors = g_pNetGame->pools->actors;
     return actors->Find(entity);
 }
 
@@ -1747,7 +1767,7 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
         if (player != 0xffff)
         {
             players->local->SendGiveDamage(player, damage->damage, damage->weapon, damage->bodyPart);
-            if (*(DWORD*)((BYTE*)players->GetPlayer(player) + 0x1c))
+            if (players->GetPlayer(player)->m_state.rawFlag1c)
                 return TRUE;
         }
         else
@@ -2713,8 +2733,8 @@ __declspec(naked) void GameHook_000a48c0()
         mov g_hookRenderObject, ecx
         pushad
     }
-    if (*(short*)(g_hookRenderObject + 0x22) == 3586 || *(short*)(g_hookRenderObject + 0x22) == 3743 || *(short*)(g_hookRenderObject + 0x22) == 8980 ||
-        *(short*)(g_hookRenderObject + 0x22) == 8979)
+    if (*(WORD*)(g_hookRenderObject + 0x22) == 3586 || *(WORD*)(g_hookRenderObject + 0x22) == 3743 || *(WORD*)(g_hookRenderObject + 0x22) == 8980 ||
+        *(WORD*)(g_hookRenderObject + 0x22) == 8979)
     {
         UnFuck((void*)0x71791f, 5);
         memset((void*)0x71791f, 0x90, 5);
@@ -3451,7 +3471,7 @@ __declspec(naked) void GameHook_000a5870()
         pushad
     }
     if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(WORD*)(g_hookContactOther + 0x22) >= 400 && *(WORD*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
         *(DWORD*)(g_hookContactOther + 0x460))
     {
         __asm popad
@@ -3476,7 +3496,7 @@ __declspec(naked) void GameHook_000a5910()
         pushad
     }
     if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(WORD*)(g_hookContactOther + 0x22) >= 400 && *(WORD*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
         *(DWORD*)(g_hookContactOther + 0x460))
     {
         __asm popad
@@ -3501,7 +3521,7 @@ __declspec(naked) void GameHook_000a59b0()
         pushad
     }
     if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(WORD*)(g_hookContactOther + 0x22) >= 400 && *(WORD*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
         *(DWORD*)(g_hookContactOther + 0x460))
     {
         __asm popad
@@ -3526,7 +3546,7 @@ __declspec(naked) void GameHook_000a5a50()
         pushad
     }
     if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(WORD*)(g_hookContactOther + 0x22) >= 400 && *(WORD*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
         *(DWORD*)(g_hookContactOther + 0x460))
     {
         __asm popad
@@ -3704,7 +3724,11 @@ DWORD __cdecl GameDataReadHook(void* arg0, DWORD dataLength, void* arg2)
 __declspec(naked) void GameHook_000a5d20()
 {
     // clang-format off
-    __asm { mov eax,[esp+0x14]
+    __asm { mov eax,[esp]
+        mov g_hookRequestModelReturn,eax
+        cmp eax,0x59e8f9
+        je original
+        mov eax,[esp+0x14]
         test eax,eax
         jz original
         mov byte ptr [esp+0x20],1
@@ -3712,6 +3736,18 @@ __declspec(naked) void GameHook_000a5d20()
         sub esp,0x2c
         mov eax,0x407c37
         jmp eax }
+    // clang-format on
+}
+
+// GTA SA virtual address: CPools::Initialise. Not called from anywhere.
+__declspec(naked) void GameInitializePools()
+{
+    // clang-format off
+    __asm {
+        mov edx, 0x550f10
+        call edx
+        ret
+    }
     // clang-format on
 }
 

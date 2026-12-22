@@ -1,6 +1,7 @@
 #include "game/modelfile.h"
 
 #include "game/custommodels.h"
+#include "game/modelvector.h"
 #include "game/util.h"
 
 #include <Alloc.h>
@@ -12,8 +13,72 @@
 #include <string.h>
 extern "C" __int64 __cdecl _ftol2();
 
-// 0x000bc510
-DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)
+struct ModelGeometryTriangle
+{
+    WORD first, second, material, third;
+};
+
+void ModelLightColor(BYTE* result, const BYTE* color, const CVector* normal, const CVector* direction, float minimum, float maximum)
+{
+    if (direction->x == 0 && direction->y == 0 && direction->z == 0)
+    {
+        result[0] = color[0];
+        result[1] = color[1];
+        result[2] = color[2];
+        return;
+    }
+    float brightness = ModelDotProduct(normal, direction) > 0 ? ModelDotProduct(normal, direction) : 0;
+    if (brightness > maximum)
+        brightness = maximum;
+    if (brightness < minimum)
+        brightness = minimum;
+    result[0] = (BYTE)(int)(color[0] * brightness);
+    result[1] = (BYTE)(int)(color[1] * brightness);
+    result[2] = (BYTE)(int)(color[2] * brightness);
+}
+
+void CModelGeometry::CalculateNormals()
+{
+    CVector a, b, normal;
+    int i = 0;
+    while (i != triangleCount)
+    {
+        CVector* first = &((CVector*)vertices)[((ModelGeometryTriangle*)triangles)[i].first];
+        CVector* second = &((CVector*)vertices)[((ModelGeometryTriangle*)triangles)[i].second];
+        CVector* third = &((CVector*)vertices)[((ModelGeometryTriangle*)triangles)[i].third];
+        ModelSubtract(&a, first, second);
+        ModelSubtract(&b, third, second);
+        ModelCrossProduct(&normal, &a, &b);
+        CVector* target = &((CVector*)normals)[((ModelGeometryTriangle*)triangles)[i].first];
+        ModelAdd(target, target, &normal);
+        target = &((CVector*)normals)[((ModelGeometryTriangle*)triangles)[i].second];
+        ModelAdd(target, target, &normal);
+        target = &((CVector*)normals)[((ModelGeometryTriangle*)triangles)[i].third];
+        ModelAdd(target, target, &normal);
+        i++;
+    }
+    i = 0;
+    while (i != vertexCount)
+    {
+        ModelNormalize(&((CVector*)normals)[i], &((CVector*)normals)[i]);
+        i++;
+    }
+}
+
+DWORD CModelGeometry::GenerateNormals()
+{
+    if (!(flags & 0x10) && !hasNormals && !normals)
+    {
+        flags |= 0x10;
+        hasNormals = 1;
+        normals = calloc(vertexCount, 12);
+        CalculateNormals();
+        return 1;
+    }
+    return 0;
+}
+
+DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second, const CVector* firstDirection, const CVector* secondDirection, float minimum, float maximum)
 {
     modified = 1;
     flags = (WORD)((flags & 0xffdf) | 8);
@@ -31,16 +96,39 @@ DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* sec
     unknown1b = 1;
     colors = calloc(vertexCount, 4);
     unknown20 = calloc(vertexCount, 4);
-    for (DWORD i = 0; i != (DWORD)vertexCount; ++i)
+    int i;
+    CVector normal;
+    i = 0;
+    while (i != vertexCount)
     {
         ((BYTE*)colors)[i * 4] = first[0];
         ((BYTE*)colors)[i * 4 + 1] = first[1];
         ((BYTE*)colors)[i * 4 + 2] = first[2];
         ((BYTE*)colors)[i * 4 + 3] = first[3];
+        if (hasNormals && firstDirection)
+        {
+            normal.x = ((CVector*)normals)[i].x;
+            normal.y = ((CVector*)normals)[i].y;
+            normal.z = ((CVector*)normals)[i].z;
+            ModelLightColor((BYTE*)colors + i * 4, first, &normal, firstDirection, minimum, maximum);
+        }
+        i++;
+    }
+    i = 0;
+    while (i != vertexCount)
+    {
         ((BYTE*)unknown20)[i * 4] = second[0];
         ((BYTE*)unknown20)[i * 4 + 1] = second[1];
         ((BYTE*)unknown20)[i * 4 + 2] = second[2];
         ((BYTE*)unknown20)[i * 4 + 3] = second[3];
+        if (hasNormals && secondDirection)
+        {
+            normal.x = ((CVector*)normals)[i].x;
+            normal.y = ((CVector*)normals)[i].y;
+            normal.z = ((CVector*)normals)[i].z;
+            ModelLightColor((BYTE*)unknown20 + i * 4, second, &normal, secondDirection, minimum, maximum);
+        }
+        i++;
     }
     return 1;
 }

@@ -76,7 +76,7 @@ void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
     stream.Write(unknown08);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_ClickTextDraw, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->rakClient->RPC(RPC_ClickTextDraw, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00070fc0

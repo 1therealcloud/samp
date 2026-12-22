@@ -78,6 +78,7 @@ BYTE g_entityCollisionResult = 0;
 void* g_vehicleTrainCursor = 0;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle = 0;
+WORD g_vehicleLastComponent = 0;
 // 0x002abe6c
 DWORD dwNumVehicles = 0;
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
@@ -260,7 +261,7 @@ BOOL CVehicle::IsTrainPart()
 {
     if (m_pGameVehicle)
     {
-        int model = *(short*)((BYTE*)m_pGameVehicle + 0x22);
+        int model = *(WORD*)((BYTE*)m_pGameVehicle + 0x22);
         if (model == 0x21a || model == 0x23a || model == 0x219 || model == 0x239 || model == 0x1c1)
             return TRUE;
     }
@@ -656,8 +657,8 @@ CVehicle* CVehicle::GetTrailer()
     void* backend = *(void**)((BYTE*)m_pGameVehicle + 0x4c8);
     if (backend && g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        CVehiclePool* pool = *(CVehiclePool**)(pools + 0xc);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CVehiclePool* pool = pools->vehicles;
         WORD id = pool->Find(backend);
         if (id != 0xffff && pool->DoesExist(id))
             return pool->Get(id);
@@ -676,8 +677,8 @@ CVehicle* CVehicle::GetTractor()
     void* backend = *(void**)((BYTE*)m_pGameVehicle + 0x4c4);
     if (backend && g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        CVehiclePool* pool = *(CVehiclePool**)(pools + 0xc);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CVehiclePool* pool = pools->vehicles;
         WORD id = pool->Find(backend);
         if (id != 0xffff && pool->DoesExist(id))
             return pool->Get(id);
@@ -692,7 +693,7 @@ BOOL CVehicle::IsTrailer()
         return FALSE;
     if (!GamePoolVehicleGetAt(m_nHandle))
         return FALSE;
-    short model = *(short*)((BYTE*)m_pGameVehicle + 0x22);
+    WORD model = *(WORD*)((BYTE*)m_pGameVehicle + 0x22);
     return model == 0x1b3 || model == 0x1c2 || model == 0x248 || model == 0x24f || model == 0x25e || model == 0x25f || model == 0x260 || model == 0x262 || model == 0x263;
 }
 
@@ -703,7 +704,7 @@ BOOL CVehicle::IsTowtruck()
         return FALSE;
     if (!GamePoolVehicleGetAt(m_nHandle))
         return FALSE;
-    if (*(short*)((BYTE*)m_pGameVehicle + 0x22) == 0x20d)
+    if (*(WORD*)((BYTE*)m_pGameVehicle + 0x22) == 0x20d)
         return TRUE;
     return FALSE;
 }
@@ -715,7 +716,7 @@ BOOL CVehicle::IsRC()
         return FALSE;
     if (!GamePoolVehicleGetAt(m_nHandle))
         return FALSE;
-    short model = *(short*)((BYTE*)m_pGameVehicle + 0x22);
+    WORD model = *(WORD*)((BYTE*)m_pGameVehicle + 0x22);
     return model == 0x1b9 || model == 0x1d0 || model == 0x1d1 || model == 0x252 || model == 0x1f5 || model == 0x234;
 }
 
@@ -793,6 +794,7 @@ BOOL CVehicle::AddComponent(WORD component)
     if ((m_pGameVehicle ? GameGetVehicleSubtype(m_pGameVehicle) : 0) != 1)
         return FALSE;
     unsigned int model = component;
+    g_vehicleLastComponent = component;
     if (!Scripting::ProcessCommand(&g_vehicleComponentLoadedCommand, model))
     {
         g_pGame->RequestModel(model, 2);
@@ -1137,7 +1139,7 @@ CVehicle::~CVehicle()
             m_pLicensePlateTexture->Release();
             m_pLicensePlateTexture = 0;
         }
-        short model = *(short*)((BYTE*)m_pGameVehicle + 0x22);
+        WORD model = *(WORD*)((BYTE*)m_pGameVehicle + 0x22);
         if (model != 0x21a && model != 0x219)
         {
             int modelSnapshot = model;

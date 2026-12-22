@@ -11,7 +11,7 @@
 #include <string.h>
 
 // 0x0013c0c8
-char g_menuItemKeys[24][32] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
+char g_menuItemKeys[24][33] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
                                             "SAMP006", "SAMP106", "SAMP007", "SAMP107", "SAMP008", "SAMP108", "SAMP009", "SAMP109", "SAMP010", "SAMP110", "SAMP011", "SAMP111"};
 // 0x00156ac0
 DWORD g_cachedActivePlayerCount = 0;
@@ -47,7 +47,7 @@ CMenuPool::~CMenuPool()
 }
 
 // 0x00007b90
-CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
+CMenu* CMenuPool::Create(BYTE id, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
 {
     if (menus[id])
     {
@@ -55,7 +55,7 @@ CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE colu
         menus[id] = 0;
     }
     active[id] = 0;
-    CMenu* menu = new CMenu(title, x, y, columns, width1, width2, interaction);
+    CMenu* menu = new CMenu(x, y, columns, width1, width2, interaction);
     if (menu)
     {
         active[id] = 1;
@@ -114,9 +114,9 @@ char* CMenuPool::GetTextPointer(const char* suffix)
         return menu->GetColumnTitle(1);
     for (BYTE row = 0; row < 12; ++row)
     {
-        if (!strcmp(suffix, ((const char*)g_menuItemKeys) + row * 64 + 4))
+        if (!strcmp(suffix, ((const char*)g_menuItemKeys) + row * 66 + 4))
             return menu->GetItem(0, row);
-        if (!strcmp(suffix, ((const char*)g_menuItemKeys) + row * 64 + 36))
+        if (!strcmp(suffix, ((const char*)g_menuItemKeys) + row * 66 + 37))
             return menu->GetItem(1, row);
     }
     return 0;

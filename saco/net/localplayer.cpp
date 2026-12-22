@@ -79,11 +79,11 @@ CLocalPlayer::CLocalPlayer()
     m_state.rcMode = 0;
     m_state.surfingMode = 0;
     m_state.surfingTick = GetTickCount();
-    m_state.rawSurfState2fa = 0;
+    m_state.rawSurfState2f6 = 0;
     m_state.ped = g_pGame->GetPlayerPed();
     m_state.active = 0;
     m_state.wasted = 0;
-    m_state.unknown131 = 0;
+    m_state.unknown10d = 0;
     m_state.zoneDisplayTick = 0;
     m_state.lastSendTick = GetTickCount();
     m_state.lastSpectatorSendTick = GetTickCount();
@@ -93,7 +93,7 @@ CLocalPlayer::CLocalPlayer()
     m_state.spectating = 0;
     m_state.spectateType = 0;
     m_state.spectateId = 0xffffffff;
-    m_state.rawFlag30a = 0;
+    m_state.rawFlag306 = 0;
     ResetData();
     BYTE i;
     for (i = 0; i < 13; i++)
@@ -347,9 +347,9 @@ void CLocalPlayer::ProcessSurfing()
     void* floor = m_state.ped->GetFloor();
     WORD vehicleId = 0xffff, objectId = 0xffff;
     int mode = 0;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CVehiclePool* vehicles = pools->vehicles;
+    CObjectPool* objects = pools->objects;
     if (floor)
     {
         vehicleId = vehicles->Find(floor);
@@ -378,7 +378,7 @@ void CLocalPlayer::ProcessSurfing()
     }
     if (m_state.ped->HasTaskType208() || m_state.ped->HasTaskType704() || m_state.ped->GetVehicleTransitionTaskState())
     {
-        m_state.rawSurfState2fa = 0;
+        m_state.rawSurfState2f6 = 0;
         m_state.surfingEntity = 0;
         m_state.surfingLocked = 0;
         return;
@@ -387,7 +387,7 @@ void CLocalPlayer::ProcessSurfing()
     {
         if (!m_state.surfingMode)
         {
-            m_state.rawSurfState2fa = 0;
+            m_state.rawSurfState2f6 = 0;
             m_state.surfingEntity = 0;
             m_state.surfingLocked = 0;
             return;
@@ -401,7 +401,7 @@ void CLocalPlayer::ProcessSurfing()
             m_state.surfingId = 0xffff;
             m_state.surfingEntity = 0;
             m_state.surfingLocked = 0;
-            m_state.rawSurfState2fa = 0;
+            m_state.rawSurfState2f6 = 0;
         }
         if (m_state.surfingMode == 1 && GetTickCount() - m_state.surfingTick < 2000)
         {
@@ -412,7 +412,7 @@ void CLocalPlayer::ProcessSurfing()
                 m_state.surfingEntity = entity;
                 m_state.surfingLocked = 1;
             }
-            m_state.rawSurfState2fa = 1;
+            m_state.rawSurfState2f6 = 1;
             return;
         }
     }
@@ -454,10 +454,10 @@ void CLocalPlayer::ProcessSurfing()
     }
     if (mode)
     {
-        m_state.rawSurfState2fa = 2;
+        m_state.rawSurfState2f6 = 2;
         return;
     }
-    m_state.rawSurfState2fa = 0xffffffff;
+    m_state.rawSurfState2f6 = 0xffffffff;
 }
 
 // 0x00003970
@@ -518,13 +518,10 @@ void CLocalPlayer::SendSpawnRequest()
 // 0x00003af0
 void CLocalPlayer::SetSpawnInfo(const void* info)
 {
-    const BYTE* data = (const BYTE*)info;
-    BYTE* spawn = (BYTE*)&m_state.spawnInfo;
-    const size_t customModelOffset = offsetof(LocalSpawnInfo, customModel);
-    const size_t tailOffset = offsetof(LocalSpawnInfo, unknown09);
-    memcpy(spawn, data, customModelOffset);
-    m_state.spawnInfo.customModel = 0;
-    memcpy(spawn + tailOffset, data + customModelOffset, LocalSpawnInfoWireSize - customModelOffset);
+    const LocalSpawnInfo* spawn = (const LocalSpawnInfo*)info;
+    if (!GameIsCameraPointValid(&spawn->position))
+        return;
+    m_state.spawnInfo = *spawn;
     m_state.hasSpawnInfo = 1;
 }
 
@@ -533,9 +530,9 @@ BOOL CLocalPlayer::Spawn()
 {
     if (!m_state.hasSpawnInfo)
         return FALSE;
-    if (m_state.rawFlag30a == 1)
+    if (m_state.rawFlag306 == 1)
     {
-        m_state.rawFlag30a = 0;
+        m_state.rawFlag306 = 0;
         if (g_renderSecondDialog)
             g_renderSecondDialog->SetVisible(false);
         g_pGame->SetCursorMode(0, FALSE);
@@ -553,17 +550,7 @@ BOOL CLocalPlayer::Spawn()
     if (m_state.ped->HasDanceState())
         m_state.ped->SetDancePoseState(0);
     m_state.ped->SetSpawnInfo(&m_state.spawnInfo.position, m_state.spawnInfo.rotation);
-    if (g_customModels && m_state.spawnInfo.customModel > 20000)
-    {
-        if (GameIsPedModel(m_state.spawnInfo.customModel))
-            m_state.ped->SetModelIndex(m_state.spawnInfo.customModel);
-        else if (g_customModels->DoesExist(m_state.spawnInfo.customModel))
-            m_state.ped->SetModelIndex(m_state.spawnInfo.customModel);
-        else
-            m_state.ped->SetModelIndex(0);
-    }
-    else
-        m_state.ped->SetModelIndex(m_state.spawnInfo.model);
+    m_state.ped->SetModelIndex(m_state.spawnInfo.model);
     m_state.ped->ClearWeapons();
     m_state.ped->ResetDamageEntity();
     SetSpecialAction(0);
@@ -604,7 +591,7 @@ BOOL CLocalPlayer::Spawn()
 void CLocalPlayer::SetColor(DWORD color)
 {
     CPlayerPool* pool = g_pNetGame->GetPlayerPool();
-    PlayerColors::Set(*(WORD*)pool, color);
+    PlayerColors::Set(pool->GetLocalId(), color);
 }
 
 // 0x00003e00
@@ -653,7 +640,7 @@ void CLocalPlayer::ProcessVehicleWorldBoundaries()
 // 0x00003f40
 void CLocalPlayer::RequestSpawn()
 {
-    if (m_state.rawFlag30a)
+    if (m_state.rawFlag306)
     {
         SendSpawnRequest();
         m_state.waitingForSpawnReply = 1;
@@ -752,8 +739,8 @@ void CLocalPlayer::SpectatePlayer(WORD id)
     if (!pool || !pool->IsConnected(id))
         return;
     CRemotePlayer* remote = pool->GetPlayer(id);
-    BYTE state = *((BYTE*)remote + 0x1a);
-    if (state && *((BYTE*)pool->GetPlayer(id) + 0x1a) != 32)
+    BYTE state = remote->GetState();
+    if (state && pool->GetPlayer(id)->GetState() != 32)
     {
         m_state.spectateType = 1;
         m_state.spectateId = id;
@@ -1200,7 +1187,7 @@ void CLocalPlayer::RequestClass(int selection)
 // 0x000057c0
 void CLocalPlayer::SendInteriorChange(BYTE interior)
 {
-    ((BYTE*)this)[0x1d3] = interior;
+    m_state.interior = interior;
     RakNet::BitStream stream;
     stream.Write(interior);
     g_pNetGame->rakClient->RPC(RPC_InteriorChange, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
@@ -1312,7 +1299,7 @@ void CLocalPlayer::ProcessVehicleDamage(WORD id)
 // 0x00005e30
 void CLocalPlayer::NextClass()
 {
-    if (m_state.rawFlag30a)
+    if (m_state.rawFlag306)
     {
         m_state.spawnPermission = 0;
         CMatrix matrix;
@@ -1329,7 +1316,7 @@ void CLocalPlayer::NextClass()
 // 0x00005ec0
 void CLocalPlayer::PrevClass()
 {
-    if (m_state.rawFlag30a)
+    if (m_state.rawFlag306)
     {
         m_state.spawnPermission = 0;
         CMatrix matrix;
@@ -1353,13 +1340,13 @@ void CLocalPlayer::ProcessClassSelection()
     }
     if (g_renderDialog && g_renderDialog->IsActive())
         return;
-    if (!m_state.rawFlag30a)
+    if (!m_state.rawFlag306)
     {
         g_renderSecondDialog->SetVisible(true);
         RECT rectangle;
         GetClientRect((HWND)g_pGame->GetWindowHandle(), &rectangle);
         g_renderSecondDialog->SetLocation(rectangle.right / 2 - g_renderSecondDialog->GetWidth() / 2, rectangle.bottom - g_renderSecondDialog->GetHeight() - 50);
-        m_state.rawFlag30a = 1;
+        m_state.rawFlag306 = 1;
         RequestClass(m_state.selectedClass);
         return;
     }
@@ -2047,9 +2034,9 @@ BOOL CLocalPlayer::Process()
     }
     if (m_state.spectating && !m_state.active)
     {
-        if (m_state.rawFlag30a == 1)
+        if (m_state.rawFlag306 == 1)
         {
-            m_state.rawFlag30a = 0;
+            m_state.rawFlag306 = 0;
             if (g_renderSecondDialog)
                 g_renderSecondDialog->SetVisible(false);
             g_pGame->SetCursorMode(0, FALSE);

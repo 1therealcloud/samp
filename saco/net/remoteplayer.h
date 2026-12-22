@@ -15,25 +15,22 @@ class CVehicle;
 // Unused cache regions retain offset names rather than inferred meanings.
 struct RemotePlayerState
 {
-    WORD id, vehicleId;
-    CPed* ped;
-    CVehicle* vehicle;
-    DWORD unknown0c, showNameTag, jetpackState;
-    BYTE specialAction, team, playerState, seat;
-    DWORD rawFlag1c, passengerDriveby;
+    DWORD unknown00, showNameTag, jetpackState;
+    BYTE specialAction;
+    BYTE unknown0d[12];
+    LocalIncarSyncData incar;
+    LocalTrailerSyncData trailer;
+    LocalAimSyncData aim;
     LocalPassengerSyncData passenger;
     LocalOnfootSyncData onfoot;
-    LocalIncarSyncData incar;
-    BYTE unknownbf[54];
-    BYTE unknownf5[31];
-    BYTE unknown114[12];
-    CVector onfootTargetPosition, onfootTargetSpeed;
-    CVector incarTargetPosition, incarTargetSpeed;
-    BYTE unknown150[0x40];
+    BYTE team, playerState, seat;
+    DWORD rawFlag1c, passengerDriveby;
+    BYTE unknown114[76];
     CVector positionInaccuracy;
     GameQuaternion incarTargetRotation;
+    CVector onfootTargetPosition, onfootTargetSpeed;
+    CVector incarTargetPosition, incarTargetSpeed;
     float reportedArmour, reportedHealth;
-    BYTE unknown1b4[12];
     DWORD appliedAnimation;
     BYTE updateType;
     DWORD lastUpdateTick, lastNetworkTimestamp;
@@ -42,6 +39,9 @@ struct RemotePlayerState
     DWORD status;
     CVector headDirection;
     DWORD lastHeadUpdateTick, lastHeadTaskTick;
+    CPed* ped;
+    CVehicle* vehicle;
+    WORD id, vehicleId;
     DWORD markerEnabled;
     int markerX, markerY, markerZ;
     DWORD marker;
@@ -84,12 +84,6 @@ public:
     {
         return m_state.ped && m_state.playerState != 0;
     }
-    // 0x000010a0
-    CVehicle* GetVehicle()
-    {
-        return m_state.vehicle;
-    }
-
     // 0x00002dc0
     BYTE GetState()
     {

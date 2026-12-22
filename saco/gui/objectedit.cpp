@@ -288,11 +288,8 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     g_pGame->ProcessInputEnabling();
     if (!g_pNetGame)
         return;
-    BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
-    // The original also accepts object ID 2100.
-    if (id > 2100 || !*(DWORD*)(pool + 4 + id * 4))
-        return;
-    BYTE* object = *(BYTE**)(pool + 0x20d4 + id * 4);
+    CObjectPool* pool = g_pNetGame->pools->objects;
+    BYTE* object = (BYTE*)pool->Get(id);
     if (!object)
         return;
     CVector* saved = (CVector*)((BYTE*)this + 0x92);
@@ -386,7 +383,7 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
 // 0x00072350
 void CObjectEdit::SendEditEndNotification(int status)
 {
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+    CObjectPool* pool = g_pNetGame->pools->objects;
     CEntity* object = pool->Get(objectId);
     if (!object)
         return;
@@ -433,7 +430,7 @@ void CObjectEdit::SendEditEndNotification(int status)
         float value = rz;
         stream.WriteBits((const BYTE*)&value, 32, true);
     }
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_EditObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->rakClient->RPC(RPC_EditObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072560
@@ -449,7 +446,7 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
     value = *(DWORD*)((BYTE*)this + 0x8a);
     stream.WriteBits((const BYTE*)&value, 32, true);
     stream.Write((const char*)info, 52);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_EditAttachedObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->rakClient->RPC(RPC_EditAttachedObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072660
@@ -642,7 +639,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
 {
     CVector position = {0, 0, 0};
     CVector delta = {0, 0, 0};
-    CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+    CObjectPool* pool = g_pNetGame->pools->objects;
     CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
         return;
@@ -777,7 +774,7 @@ BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
             SetCapture((*(HWND*)0x00c97c1c));
             ((int(WINAPI*)(BOOL))g_archiveRealShowCursor)(FALSE);
             ClipCursor(0);
-            CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+            CObjectPool* pool = g_pNetGame->pools->objects;
             CEntity* object = pool->Get(objectId);
             if (object)
                 object->GetMatrix((CMatrix*)(state + 0xc3));
@@ -856,7 +853,7 @@ void CObjectEdit::Render()
     CMatrix matrix;
     if (unknown78 == 1)
     {
-        CObjectPool* pool = *(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14);
+        CObjectPool* pool = g_pNetGame->pools->objects;
         CEntity* object = pool->Get(objectId);
         if (object)
         {

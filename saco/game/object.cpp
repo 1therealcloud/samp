@@ -327,11 +327,10 @@ BOOL CObject::IsMoving()
         if (g_pNetGame)
         {
             CNetGamePools* pools = g_pNetGame->pools;
-            BYTE* pool = (BYTE*)pools->objects;
-            // The original also accepts object ID 2100.
-            if (pool && object <= 2100 && *(DWORD*)(pool + 4 + object * 4))
+            CObjectPool* pool = pools->objects;
+            if (pool)
             {
-                CObject* attached = *(CObject**)(pool + 0x20d4 + object * 4);
+                CObject* attached = (CObject*)pool->Get(object);
                 if (attached && (attached->motionFlags & 1))
                     return TRUE;
             }
@@ -340,9 +339,7 @@ BOOL CObject::IsMoving()
     }
     if (attachedVehicle != 0xffff)
         return TRUE;
-    if (motionFlags & 1)
-        return TRUE;
-    return FALSE;
+    return (motionFlags & 1) != 0;
 }
 
 // 0x000a8120

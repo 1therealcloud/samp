@@ -413,10 +413,11 @@ DWORD CDffFile::ReadGeometries()
         SetError(0xabe7);
         return 0;
     }
-    DWORD count = 0;
-    geometryList->stream.Read(&count, 4);
+    DWORD count = geometryList->stream.ReadDword();
+    printf("[geometry:info] Geometry list contains %u geometries\n", count);
     if (count != 1)
     {
+        printf("[geometry:error] Only a clump with 1 geometry is supported\n");
         SetError(0xabe6);
         return 0;
     }
@@ -435,9 +436,11 @@ DWORD CDffFile::ReadGeometries()
                 }
                 else
                 {
-                    SetError(geometry->GetError());
-                    SetDetail(geometry->GetDetail());
+                    printf("[info] Read geometry failed error = %u\n", geometry->error);
+                    SetError(geometry->error);
+                    SetDetail(geometry->detail);
                     delete geometry;
+                    // the chunk leaks here, like in the original
                     return 0;
                 }
             }

@@ -6,11 +6,11 @@
 #include <windows.h>
 
 #pragma pack(push, 1)
-// Packed native creation request; custom model is separate from constructor model.
+// Packed native creation request.
 struct ActorCreateInfo
 {
     WORD id;
-    int model, customModel;
+    int model;
     CVector position;
     float heading, health;
     BYTE invulnerable;

@@ -270,7 +270,7 @@ BOOL CEntity::SetModelIndex(int model)
 // 0x0009ee70
 int CEntity::GetModelIndex()
 {
-    return (int)*(short*)((BYTE*)m_pGameEntity + 0x22);
+    return (int)*(WORD*)((BYTE*)m_pGameEntity + 0x22);
 }
 
 // 0x0009ee80
@@ -279,7 +279,7 @@ void CEntity::Teleport(float x, float y, float z)
     void* entity = m_pGameEntity;
     if (entity && *(DWORD*)entity != 0x863c40)
     {
-        short model = *(short*)((BYTE*)entity + 0x22);
+        WORD model = *(WORD*)((BYTE*)entity + 0x22);
         if (model == 0x21a || model == 0x219 || model == 0x1c1)
             Scripting::ProcessCommand(&g_entityTeleportCommand, m_nHandle, (double)x, (double)y, (double)z);
         else
@@ -759,9 +759,9 @@ void __cdecl GameDetachBackendRwObject(void* entity, void* object)
             // eax still holds the entity here
             mov ax, word ptr [eax + 0x22]
             cmp ax, 400
-            jl not_vehicle
+            jb not_vehicle
             cmp ax, 611
-            jg not_vehicle
+            ja not_vehicle
             push object
             mov edx, 0x733160
             call edx

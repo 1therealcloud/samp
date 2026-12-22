@@ -11,6 +11,11 @@
 class CPlayerInfo
 {
 public:
+    // 0x000010a0
+    CRemotePlayer* GetRemotePlayer()
+    {
+        return remote;
+    }
     // 0x0006e270
     int GetScore()
     {
@@ -48,10 +53,11 @@ public:
         ping = value;
     }
 
+    DWORD unknown00;
     int score;
     DWORD npc;
-    CRemotePlayer* remote;
     DWORD ping;
+    CRemotePlayer* remote;
     std::string name;
     // 0x0001da20
     void SetName(const char* text)

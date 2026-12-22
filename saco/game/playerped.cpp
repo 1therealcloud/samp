@@ -25,6 +25,7 @@
 #include "net/playerpool.h"
 #include "net/vehiclepool.h"
 
+#include <float.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -256,7 +257,7 @@ CPed::CPed()
     m_stuffType = 0;
     m_stuffObject = 0;
     m_drunkLevel = 0;
-    unknown2f6 = 0;
+    unknown2f2 = 0;
     unknown2f7 = 0;
     unknown2f8 = 0;
     for (int i = 0; i < 10; i++)
@@ -475,7 +476,7 @@ BOOL CPed::IsPassenger()
 {
     BYTE* ped = (BYTE*)m_pGamePed;
     BYTE* vehicle = *(BYTE**)(ped + 0x58c);
-    if (vehicle && (*(DWORD*)(ped + 0x46c) & 0x100) && (*(void**)(vehicle + 0x460) != ped || *(short*)(vehicle + 0x22) == 0x23a || *(short*)(vehicle + 0x22) == 0x239))
+    if (vehicle && (*(DWORD*)(ped + 0x46c) & 0x100) && (*(void**)(vehicle + 0x460) != ped || *(WORD*)(vehicle + 0x22) == 0x23a || *(WORD*)(vehicle + 0x22) == 0x239))
         return TRUE;
     return FALSE;
 }
@@ -794,7 +795,13 @@ void CPed::ClearDuckingFlag()
 // 0x000ac370
 void CPed::SetSpawnInfo(const CVector* position, float rotation)
 {
-    Scripting::ProcessCommand(&g_pedSpawnInfoCommand, (double)position->x, (double)position->y, (double)position->z, (double)rotation, 0);
+    // GTA SA virtual addresses: restart override in CGameLogic / CRestart
+    *(WORD*)0xa4326c = 0;
+    *(float*)0xa43318 = position->x;
+    *(float*)0xa4331c = position->y;
+    *(float*)0xa43320 = position->z;
+    *(float*)0xa432e8 = rotation;
+    *(DWORD*)0xa432c0 = 0;
 }
 
 // 0x000ac3b0
@@ -824,9 +831,9 @@ BYTE CPed::GetDeathInfo(WORD* killer)
 {
     if (g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-        CPlayerPool* players = *(CPlayerPool**)(pools + 8);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CVehiclePool* vehicles = pools->vehicles;
+        CPlayerPool* players = pools->players;
         if (m_pGamePed)
         {
             BYTE reason = *((BYTE*)m_pGamePed + 0x760);
@@ -1112,13 +1119,13 @@ void CPed::SetSecondaryPoseState(DWORD state)
     if (state)
     {
         unknown2f7 = 1;
-        unknown2f6 = 1;
+        unknown2f2 = 1;
         unknown2f8 = 1;
     }
     else
     {
         unknown2f7 = 0;
-        unknown2f6 = 0;
+        unknown2f2 = 0;
         unknown2f8 = 0;
     }
 }
@@ -1515,6 +1522,8 @@ float CPed::GetAimZ()
 // 0x000ad550
 void CPed::SetAimZ(float value)
 {
+    if (_isnan(value))
+        return;
     if (value > 100.0f || value < -100.0f)
         return;
     if (m_pGamePed)
@@ -1547,7 +1556,7 @@ inline DWORD CPed::GetModelTable28()
 {
     if (!m_pGamePed)
         return 0xffffffff;
-    return GameReadPedModelTable28(*(short*)((BYTE*)m_pGamePed + 0x22));
+    return GameReadPedModelTable28(*(WORD*)((BYTE*)m_pGamePed + 0x22));
 }
 
 // 0x000ad5e0
@@ -1555,7 +1564,7 @@ inline DWORD CPed::GetModelTable24()
 {
     if (!m_pGamePed)
         return 0xffffffff;
-    return GameReadPedModelTable24(*(short*)((BYTE*)m_pGamePed + 0x22));
+    return GameReadPedModelTable24(*(WORD*)((BYTE*)m_pGamePed + 0x22));
 }
 
 // 0x000ad600
@@ -3848,7 +3857,7 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     m_stuffType = 0;
     m_stuffObject = 0;
     m_drunkLevel = 0;
-    unknown2f6 = 0;
+    unknown2f2 = 0;
     unknown2f7 = 0;
     unknown2f8 = 0;
     m_bHasBulletData = FALSE;

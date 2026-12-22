@@ -46,7 +46,7 @@ void CChatBubble::Draw()
         return;
     if (!g_pNetGame)
         return;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* players = g_pNetGame->pools->players;
     DWORD now = GetTickCount();
     if (g_deviceLabel)
         g_deviceLabel->Begin();
@@ -65,11 +65,11 @@ void CChatBubble::Draw()
             continue;
         CRemotePlayer* remote = players->GetPlayer((WORD)player);
         // Preserve inconsistent-record/null remote dereference before validation.
-        CPed* ped = *(CPed**)((BYTE*)remote + 4);
-        if (!ped || !((BYTE*)remote)[0x1a])
+        CPed* ped = remote->GetPed();
+        if (!ped || !remote->GetState())
             continue;
         remote = players->GetPlayer((WORD)player);
-        ped = *(CPed**)((BYTE*)remote + 4);
+        ped = remote->GetPed();
         if (!ped)
             continue;
         if (ped->GetDistanceToLocalPlayer() <= entry->drawDistance)

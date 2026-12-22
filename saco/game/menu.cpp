@@ -19,36 +19,55 @@ const Scripting::OpcodeInfo g_menuSelectionCommand = {0x8d7, "iv"};
 
 
 // 0x000a7160
-CMenu::CMenu(const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
+CMenu::CMenu(float x, float y, BYTE columns, float width1, float width2, const void* interaction)
 {
     for (int row = 0; row < 12; ++row)
     {
-        items[row][0][0] = 0;
-        items[row][1][0] = 0;
+        memset(items[row][0], 0, 33);
+        memset(items[row][1], 0, 33);
     }
-    this->title[0] = 0;
-    columnTitles[0][0] = 0;
-    columnTitles[1][0] = 0;
-    strcpy(this->title, title);
-    memcpy(&this->x, &x, 4);
-    memcpy(&this->y, &y, 4);
-    memcpy(&widths[0], &width1, 4);
-    memcpy(&widths[1], &width2, 4);
+    memset(columnTitles[0], 0, 33);
+    memset(columnTitles[1], 0, 33);
+    memset(title, 0, 33);
+    this->x = x;
+    this->y = y;
+    widths[0] = width1;
+    widths[1] = width2;
     this->columns = columns == 2 ? 2 : 1;
     this->interaction = *(const CMenuInteraction*)interaction;
     handle = 0;
 }
 
+void CMenu::SetTitle(const char* text)
+{
+    if (strlen(text) > 32)
+        return;
+    memset(title, 0, 33);
+    strcpy(title, text);
+}
+
 // 0x000a7200
 void CMenu::AddItem(BYTE column, BYTE row, const char* text)
 {
-    strcpy(items[row][column], text);
+    if (strlen(text) > 32)
+        return;
+    if (column < 2 && row < 12)
+    {
+        memset(items[row][column], 0, 33);
+        strcpy(items[row][column], text);
+    }
 }
 
 // 0x000a7230
 void CMenu::SetColumnTitle(BYTE column, const char* text)
 {
-    strcpy(columnTitles[column], text);
+    if (strlen(text) > 32)
+        return;
+    if (column < 2)
+    {
+        memset(columnTitles[column], 0, 33);
+        strcpy(columnTitles[column], text);
+    }
 }
 
 // 0x000a7260
@@ -79,7 +98,7 @@ char* CMenu::GetColumnTitle(BYTE column)
 const char* CMenu::MS(BYTE row, BYTE column)
 {
     int index = column + row * 2;
-    return ((char*)items)[index * 32] ? ((const char*)g_menuItemKeys) + index * 32 : "DUMMY";
+    return ((char*)items)[index * 33] ? ((const char*)g_menuItemKeys) + index * 33 : "DUMMY";
 }
 
 // 0x000a7300

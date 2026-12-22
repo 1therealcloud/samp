@@ -195,7 +195,6 @@ extern CCustomModels* g_customModels;
 // 0x00156b44
 extern CCustomModels* g_customDownloadManager;
 // 0x0000bcd0
-DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download);
 // 0x0000df90
 void __cdecl CustomModelDownloadThread(void* worker);
 // 0x000c52d0

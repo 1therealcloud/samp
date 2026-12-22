@@ -121,13 +121,38 @@ int CCustomModels::FindWorkerByFile(void* file)
     return -1;
 }
 
-// 0x0000bcd0
-DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download)
+// 0x0000df90
+void __cdecl CustomModelDownloadThread(void* argument)
 {
-    CCustomModels* manager = g_customDownloadManager;
-    if (manager && download)
-        manager->WriteDownload((CustomModelDownload*)download, data, size * count);
-    return size * count;
+    (void)argument;
+}
+
+// 0x0000dff0
+bool CCustomModels::StartWorkers()
+{
+    for (int i = 0; i < 6; ++i)
+    {
+        if (((CustomModelWorker*)(nativeState + 0x133d))[i].enabled)
+            continue;
+        ((CustomModelWorker*)(nativeState + 0x133d))[i].thread = (DWORD)_beginthread(CustomModelDownloadThread, 0, &((CustomModelWorker*)(nativeState + 0x133d))[i]);
+        if (((CustomModelWorker*)(nativeState + 0x133d))[i].thread == 0xffffffff)
+        {
+            ((CustomModelWorker*)(nativeState + 0x133d))[i].enabled = 0;
+            ((CustomModelWorker*)(nativeState + 0x133d))[i].failed = 1;
+            ((CustomModelWorker*)(nativeState + 0x133d))[i].result = 0xffffffff;
+            return false;
+        }
+        ((CustomModelWorker*)(nativeState + 0x133d))[i].id = i + 1;
+        ((CustomModelWorker*)(nativeState + 0x133d))[i].enabled = 1;
+        ((CustomModelWorker*)(nativeState + 0x133d))[i].stop = 0;
+        ((CustomModelWorker*)(nativeState + 0x133d))[i].active = 0;
+        ((CustomModelWorker*)(nativeState + 0x133d))[i].failed = 0;
+        ((CustomModelWorker*)(nativeState + 0x133d))[i].result = 0xffffffff;
+        memset(((CustomModelWorker*)(nativeState + 0x133d))[i].url, 0, 257);
+        memset(&((CustomModelWorker*)(nativeState + 0x133d))[i].download, 0, 0x11e);
+    }
+    nativeState[0x133c] = 1;
+    return true;
 }
 
 // 0x0000bd10
@@ -218,6 +243,29 @@ DWORD CCustomModels::CountEnabledPausedWorkers()
         if (workers[i].enabled && workers[i].paused)
             ++count;
     return count;
+}
+
+// 0x0000e0a0
+void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
+{
+    if (g_pChat && g_pConfig && g_pConfig->GetIntValue("logurls"))
+        g_pChat->AddInfoMessage("[url 0x%X]: %s", download->hash, url);
+    g_customDownloadManager = this;
+    if (!nativeState[0x133c])
+        StartWorkers();
+    for (int i = 0; i < 6; ++i)
+    {
+        if (((CustomModelWorker*)(nativeState + 0x133d))[i].enabled && !((CustomModelWorker*)(nativeState + 0x133d))[i].active)
+        {
+            ((CustomModelWorker*)(nativeState + 0x133d))[i].download = *download;
+            strncpy(((CustomModelWorker*)(nativeState + 0x133d))[i].url, url, 256);
+            ((CustomModelWorker*)(nativeState + 0x133d))[i].active = 1;
+            ((CustomModelWorker*)(nativeState + 0x133d))[i].paused = 0;
+            return;
+        }
+    }
+    if (g_pChat)
+        g_pChat->AddDebugMessage("[error] AddURLRequest: No free slots!");
 }
 
 // 0x0000bfd0
@@ -450,7 +498,7 @@ void CCustomModels::Process()
         RakNet::BitStream stream;
         stream.Write(true);
         if (g_pNetGame)
-            (*(RakClientInterface**)(g_pNetGame->nativeState + 0x2c))->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+            g_pNetGame->rakClient->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     }
 }
 
@@ -1017,63 +1065,6 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
     if (g_renderDownloadWindow)
         g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 4, download->downloaded, 0, -1, 0);
     *(DWORD*)(nativeState + 0x20b) = 2;
-}
-
-// 0x0000df90
-void __cdecl CustomModelDownloadThread(void* argument)
-{
-    (void)argument;
-}
-
-// 0x0000dff0
-bool CCustomModels::StartWorkers()
-{
-    for (int i = 0; i < 6; ++i)
-    {
-        if (((CustomModelWorker*)(nativeState + 0x133d))[i].enabled)
-            continue;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].thread = (DWORD)_beginthread(CustomModelDownloadThread, 0, &((CustomModelWorker*)(nativeState + 0x133d))[i]);
-        if (((CustomModelWorker*)(nativeState + 0x133d))[i].thread == 0xffffffff)
-        {
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].enabled = 0;
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].failed = 1;
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].result = 0xffffffff;
-            return false;
-        }
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].id = i + 1;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].enabled = 1;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].stop = 0;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].active = 0;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].failed = 0;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].result = 0xffffffff;
-        memset(((CustomModelWorker*)(nativeState + 0x133d))[i].url, 0, 257);
-        memset(&((CustomModelWorker*)(nativeState + 0x133d))[i].download, 0, 0x11e);
-    }
-    nativeState[0x133c] = 1;
-    return true;
-}
-
-// 0x0000e0a0
-void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
-{
-    if (g_pChat && g_pConfig && g_pConfig->GetIntValue("logurls"))
-        g_pChat->AddInfoMessage("[url 0x%X]: %s", download->hash, url);
-    g_customDownloadManager = this;
-    if (!nativeState[0x133c])
-        StartWorkers();
-    for (int i = 0; i < 6; ++i)
-    {
-        if (((CustomModelWorker*)(nativeState + 0x133d))[i].enabled && !((CustomModelWorker*)(nativeState + 0x133d))[i].active)
-        {
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].download = *download;
-            strncpy(((CustomModelWorker*)(nativeState + 0x133d))[i].url, url, 256);
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].active = 1;
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].paused = 0;
-            return;
-        }
-    }
-    if (g_pChat)
-        g_pChat->AddDebugMessage("[error] AddURLRequest: No free slots!");
 }
 
 // 0x0000e180

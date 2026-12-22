@@ -24,7 +24,7 @@ DWORD g_unused156B8C = 0;
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
 {
     if (player <= 1004)
-        *(CPlayerInfo**)((BYTE*)this + 0x26 + (DWORD)player * 4) = info;
+        players[player] = info;
 }
 
 // 0x00013650

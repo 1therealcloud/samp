@@ -108,7 +108,7 @@ void CObjectSelection::Draw()
     if (id == 0xffff)
         return;
     CObjectPool* pool = g_pNetGame->GetObjectPool();
-    if (id > 2100 || !*(DWORD*)((BYTE*)pool + 4 + id * 4))
+    if (!pool->IsActive(id))
         return;
     CEntity* object = pool->Get(id);
     if (!object)

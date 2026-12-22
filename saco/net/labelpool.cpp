@@ -97,8 +97,6 @@ void CLabelPool::Draw()
             CPed* ped = players->GetPlayer(entry->attachedPlayer)->GetPed();
             if (!ped)
                 continue;
-            // result unused, but the original references it here
-            players->GetPlayer(entry->attachedPlayer)->GetVehicle();
             if (!(ped->GetDistanceToLocalPlayer() <= entry->drawDistance))
                 continue;
             CVector bone;

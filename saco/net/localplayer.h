@@ -110,37 +110,32 @@ struct OpcodeInfo;
 struct LocalSpawnInfo
 {
     BYTE team;
-    int model, customModel;
-    BYTE unknown09;
+    int model;
+    BYTE unknown05;
     CVector position;
     float rotation;
     int weapons[3], ammo[3];
 };
 
-enum
-{
-    LocalSpawnInfoWireSize = sizeof(LocalSpawnInfo) - sizeof(int)
-};
-
 struct LocalPlayerState
 {
-    CPed* ped;
+    LocalIncarSyncData incar;
+    LocalAimSyncData aim;
     LocalTrailerSyncData trailer;
     LocalOnfootSyncData onfoot;
     LocalPassengerSyncData passenger;
-    LocalIncarSyncData incar;
-    LocalAimSyncData aim;
     DWORD active, wasted;
     WORD currentVehicle, lastVehicle;
     DWORD animation, animationSent;
+    CPed* ped;
+    DWORD spectating;
+    BYTE team;
+    WORD unknown10d;
+    DWORD lastSendTick, lastSpectatorSendTick, lastAimSendTick, lastStatsSendTick;
     WORD cameraTargets[4];
     DWORD cameraTargetTick;
     CVector headDirection;
     DWORD headUpdateTick, headTaskTick, lastChangedDataTick;
-    DWORD spectating;
-    BYTE team;
-    WORD unknown131;
-    DWORD lastSendTick, lastSpectatorSendTick, lastAimSendTick, lastStatsSendTick;
     DWORD spawnPermission, classSelectionTick, initialSelectionTick;
     LocalSpawnInfo spawnInfo;
     DWORD hasSpawnInfo;
@@ -151,16 +146,16 @@ struct LocalPlayerState
     DWORD passengerDriveby;
     BYTE interior;
     DWORD rcMode;
-    BYTE unknown1d8[0x100];
+    char name[256];
     WORD surfingId;
     DWORD surfingTick;
     CEntity* surfingEntity;
     DWORD surfingLocked, surfingMode;
     CVector surfingOffset;
-    DWORD unknown2f6, rawSurfState2fa;
+    DWORD unknown2f2, rawSurfState2f6;
     DWORD wantsAnotherClass;
     int selectedClass;
-    DWORD waitingForSpawnReply, rawFlag30a, zoneDisplayTick;
+    DWORD waitingForSpawnReply, rawFlag306, zoneDisplayTick;
     BYTE spectateCameraMode, spectateType;
     DWORD spectateId, spectateProcessed;
     WORD damageVehicle;
@@ -237,7 +232,7 @@ public:
     union
     {
         LocalPlayerState m_state;
-        BYTE nativeState[0x328];
+        BYTE nativeState[0x324];
     };
     // 0x000072d0
     BOOL Process();
@@ -303,7 +298,7 @@ public:
     }
     // 0x00003fb0
     void PrepareForClassSelection_Outcome(BOOL outcome);
-    // Copies the raw50-byte spawn record forward and marks it available.
+    // Copies the raw 46-byte spawn record forward and marks it available.
     // 0x00003af0
     void SetSpawnInfo(const void* info);
     // 0x00004af0

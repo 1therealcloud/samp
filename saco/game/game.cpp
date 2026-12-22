@@ -792,6 +792,11 @@ void CGame::DisplayGameText(const char* text, int time, int style)
         Scripting::ProcessCommand(&g_gameClearTextCommand);
         *(DWORD*)g_gameTextBuffer = 0;
         strncpy(g_gameTextBuffer, text, 512);
+        for (char* cursor = g_gameTextBuffer; *cursor; ++cursor)
+        {
+            if ((BYTE)*cursor >= 1 && (BYTE)*cursor < 32 && *cursor != '\n')
+                *cursor = ' ';
+        }
         // GTA SA virtual address: 0x0069f2b0, cdecl.
         // clang-format off
         __asm

@@ -27,7 +27,7 @@ DWORD g_unused156B80 = 0;
 void CObjectPool::UpdateLargestId()
 {
     int largest = 0;
-    for (int i = 0; i < 2100; ++i)
+    for (int i = 0; i < 1000; ++i)
         if (active[i])
             largest = i;
     largestId = largest;
@@ -36,7 +36,7 @@ void CObjectPool::UpdateLargestId()
 // 0x00012700
 CObjectPool::CObjectPool()
 {
-    for (int i = 0; i < 2100; ++i)
+    for (int i = 0; i < 1000; ++i)
     {
         active[i] = 0;
         objects[i] = 0;
@@ -49,7 +49,7 @@ int CObjectPool::GetCount()
 {
     int count = 0;
     const DWORD* slot = active;
-    int remaining = 2100;
+    int remaining = 1000;
     do
     {
         if (*slot)
@@ -63,17 +63,16 @@ int CObjectPool::GetCount()
 // 0x00012750
 BOOL CObjectPool::Delete(WORD id)
 {
-    BYTE* state = (BYTE*)this;
-    if (!IsActive(id) || !*(CObject**)(state + 0x20d4 + id * 4))
+    if (!IsActive(id) || !objects[id])
         return FALSE;
-    CObject* object = *(CObject**)(state + 0x20d4 + id * 4);
+    CObject* object = objects[id];
     CCamera* camera = g_pGame->m_pCamera;
     if (camera->m_pAttachedTo == object)
         camera->Attach(0);
-    object = *(CObject**)(state + 0x20d4 + id * 4);
-    *(DWORD*)(state + 4 + id * 4) = 0;
+    object = objects[id];
+    active[id] = 0;
     delete object;
-    *(CObject**)(state + 0x20d4 + id * 4) = 0;
+    objects[id] = 0;
     UpdateLargestId();
     return TRUE;
 }
@@ -81,8 +80,7 @@ BOOL CObjectPool::Delete(WORD id)
 // 0x000127d0
 BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation, float drawDistance)
 {
-    BYTE* state = (BYTE*)this;
-    if (*(CObject**)(state + 0x20d4 + id * 4))
+    if (objects[id])
         Delete(id);
     BYTE firstHour = 0, lastHour = 0;
     if (model < 0 && g_customModels && g_customModels->IsObjectEntry(model))
@@ -93,10 +91,10 @@ BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation,
             model = 18631;
     }
     CObject* object = g_pGame->NewObject(model, position.x, position.y, position.z, rotation, drawDistance, firstHour, lastHour);
-    *(CObject**)(state + 0x20d4 + id * 4) = object;
+    objects[id] = object;
     if (object)
     {
-        *(DWORD*)(state + 4 + id * 4) = 1;
+        active[id] = 1;
         UpdateLargestId();
         return TRUE;
     }
@@ -337,6 +335,6 @@ void DrawObjectPoolCollisionDebug()
 // 0x00013060
 CObjectPool::~CObjectPool()
 {
-    for (int i = 0; i < 2100; ++i)
+    for (int i = 0; i < 1000; ++i)
         Delete((WORD)i);
 }

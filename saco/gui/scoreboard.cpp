@@ -131,7 +131,7 @@ void CScoreboard::SendNotification()
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->rakClient->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Close(true);
 }
@@ -141,23 +141,23 @@ void CScoreboard::UpdateList()
 {
     if (!g_pNetGame)
         return;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* players = g_pNetGame->pools->players;
     if (!players || !enabled || !dialog)
         return;
     int selected = list->GetSelectedIndex(-1);
     CDXUTScrollBar* scroll = list->GetScrollBar();
     int position = scroll->GetTrackPos();
     list->RemoveAllItems();
-    players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    players = g_pNetGame->pools->players;
     int count = players->GetCount(FALSE) + 1;
-    DWORD localId = *(WORD*)players;
+    DWORD localId = players->localId;
     ScoreboardRow* rows = (ScoreboardRow*)calloc(count, sizeof(ScoreboardRow));
     // Native has no allocation failure branch and copies names without a bound.
     strcpy(rows[0].name, players->GetLocalPlayerName());
-    rows[0].color = (*(CLocalPlayer**)((BYTE*)players + 0x1e))->GetColorAsARGB();
+    rows[0].color = players->local->GetColorAsARGB();
     rows[0].score = players->GetLocalScore();
     rows[0].ping = players->GetLocalPing();
-    rows[0].id = *(WORD*)players;
+    rows[0].id = players->localId;
     int index = 1;
     for (int id = 0; id < 1004; id++)
     {
@@ -222,7 +222,7 @@ void CScoreboard::Draw()
         return;
     if (g_pNetGame)
     {
-        CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+        CPlayerPool* players = g_pNetGame->pools->players;
         int count = players->GetCount(FALSE) + 1;
         if (count != playerCount)
         {
@@ -246,7 +246,7 @@ void CScoreboard::Draw()
     int count = 0;
     if (g_pNetGame)
     {
-        CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+        CPlayerPool* players = g_pNetGame->pools->players;
         if (players)
             count = players->GetCount(FALSE) + 1;
     }

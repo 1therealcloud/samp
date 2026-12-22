@@ -139,13 +139,6 @@ BOOL CActorPool::Create(const ActorCreateInfo* info)
         state2ee4[info->id] = 1;
         state3e84[info->id] = 0;
         UpdateLargestId();
-        if (g_customModels && info->customModel > 20000)
-        {
-            if (GameIsPedModel(info->customModel))
-                actors[info->id]->SetModelIndex(info->customModel);
-            else if (g_customModels->DoesExist(info->customModel))
-                actors[info->id]->SetModelIndex(info->customModel);
-        }
         return TRUE;
     }
     return FALSE;

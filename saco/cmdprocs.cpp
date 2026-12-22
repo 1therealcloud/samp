@@ -37,9 +37,9 @@ void Commands::Default(char* params)
 {
     if (g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        BYTE* players = *(BYTE**)(pools + 8);
-        (*(CLocalPlayer**)(players + 0x1e))->Chat(params);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CPlayerPool* players = pools->players;
+        players->local->Chat(params);
     }
 }
 
@@ -172,7 +172,16 @@ void Commands::ToggleURLMessages(char*)
 // 0x000682e0
 void Commands::ToggleHudScaleFix(char*)
 {
-    g_hookHudAspectFix = g_hookHudAspectFix == 0;
+    if (g_hookHudAspectFix)
+    {
+        g_hookHudAspectFix = 0;
+        g_pConfig->WriteIntValue("nohudscalefix", 1, FALSE);
+    }
+    else
+    {
+        g_hookHudAspectFix = 1;
+        g_pConfig->WriteIntValue("nohudscalefix", 0, FALSE);
+    }
 }
 
 // 0x000682f0
@@ -257,7 +266,7 @@ void Commands::SavePosition(char* params)
         Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleId, &angle);
 
         BYTE* matrix = *(BYTE**)(vehicle + 0x14);
-        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34),
+        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)*(WORD*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34),
                 *(float*)(matrix + 0x38), angle, vehicle[0x434], vehicle[0x435], params);
 
         fclose(file);
@@ -296,7 +305,7 @@ void Commands::SavePositionOnly(char* params)
         DWORD vehicleIndex = GamePoolVehicleGetIndex(vehicle);
         Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleIndex, &angle);
         BYTE* matrix = *(BYTE**)(vehicle + 0x14);
-        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle,
+        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)*(WORD*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle,
                 (unsigned)vehicle[0x434], (unsigned)vehicle[0x435], params);
         fclose(file);
         g_pChat->AddDebugMessage("-> InCar pos saved");
@@ -447,7 +456,7 @@ void Commands::SendRconCommand(char* params)
     DWORD length = (DWORD)strlen(params);
     stream.Write(length);
     stream.Write(params, (int)length);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
+    g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
 }
 
 // 0x00068b50

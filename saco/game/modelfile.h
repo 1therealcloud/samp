@@ -8,6 +8,8 @@
 
 #include "game/modelarray.h"
 
+struct CVector;
+
 // tracing is compiled out
 #define ModelTrace 1 ? (void)0 : (void)printf
 
@@ -503,7 +505,9 @@ struct CModelGeometry
         return colors;
     }
     // 0x000bc510
-    DWORD SetRepeatedVertexColors(const BYTE* first, const BYTE* second);
+    DWORD SetRepeatedVertexColors(const BYTE* first, const BYTE* second, const CVector* firstDirection, const CVector* secondDirection, float minimum, float maximum);
+    void CalculateNormals();
+    DWORD GenerateNormals();
     // 0x000bc600
     CModelFileChunk* ReadChunk(CModelFileStream* input);
     // 0x000bd180
@@ -699,8 +703,7 @@ public:
     // Returns1 even if the final file save fails; secondary API results ignored.
     // 0x000b9d50
     DWORD SaveFile(const char* filename, const char* modelName);
-    // Reorders the existing triangle buffer and replaces the group pointer.
-    // 0x000baec0
+    // Not implemented yet in this version, face groups came with 0.3.DL.
     DWORD BuildFaceGroups();
     // Pointer publication only; no copy, validation or cleanup on insert failure.
     // 0x000ba190
@@ -728,35 +731,6 @@ public:
     void MinVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
     // 0x000b9a00
     void MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
-};
-typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
-struct CModelCollisionNode
-{
-    ModelCollisionBounds bounds;
-    DWORD unknown18;
-    CModelCollisionNode *left, *right;
-    ModelCollisionTriangleVector triangles;
-    // Leaves bounds, unknown18 and vector allocator byte untouched.
-    // 0x000bab60
-    CModelCollisionNode()
-    {
-        right = 0;
-        left = 0;
-    }
-    // 0x000ba750
-    ~CModelCollisionNode()
-    {
-        delete left;
-        delete right;
-    }
-    // Asymmetric traversal assumes paired children; no added null-right guard.
-    // 0x000b9d10
-    void CountLeaves(DWORD* count);
-    // 0x000ba320
-    void WriteLeaves(CModelCollisionFile* file);
-    // No added depth limit or progress guard; native recurses for child count>80.
-    // 0x000babf0
-    void Split(CModelCollisionFile* file);
 };
 // Native tail adapters establish boxes at78 and spheres at80. Original template
 // identifiers and owning lifecycle remain unestablished; both arrays hold pointers.

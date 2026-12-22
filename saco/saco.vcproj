@@ -2320,6 +2320,12 @@
 				RelativePath="game\modelfile.h">
 			</File>
 			<File
+				RelativePath="game\modelvector.cpp">
+			</File>
+			<File
+				RelativePath="game\modelvector.h">
+			</File>
+			<File
 				RelativePath="game\modelstream.cpp">
 			</File>
 			<File

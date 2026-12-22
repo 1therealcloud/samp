@@ -38,7 +38,7 @@ struct EntityBackendPrefix
     DWORD* rwObject;
     DWORD flags;
     BYTE unknown20[2];
-    short model;
+    WORD model;
     BYTE unknown24[28];
     DWORD rawFlags40;
     CVector speed;

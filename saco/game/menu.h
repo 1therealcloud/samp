@@ -12,18 +12,18 @@ struct CMenuInteraction
     DWORD rows[12];
     DWORD unknown[3];
 };
-// Native layout; unknown00 and unknown3b2 remain untouched by construction.
+// Native layout; unknown00 and unknown3cd remain untouched by construction.
 class CMenu
 {
 public:
     BYTE unknown00;
-    char title[32];
-    char items[12][2][32];
-    char columnTitles[2][32];
+    char title[33];
+    char items[12][2][33];
+    char columnTitles[2][33];
     float x, y, widths[2];
     BYTE columns;
     CMenuInteraction interaction;
-    BYTE unknown3b2[2];
+    BYTE unknown3cd[2];
     DWORD handle;
     // 0x000a7260
     void Hide();
@@ -34,11 +34,12 @@ public:
     // 0x000a7330
     void Show();
     // 0x000a7160
-    CMenu(const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction);
+    CMenu(float x, float y, BYTE columns, float width1, float width2, const void* interaction);
     // 0x00007b30
     ~CMenu()
     {
     }
+    void SetTitle(const char* text);
     // 0x000a7200
     void AddItem(BYTE column, BYTE row, const char* text);
     // 0x000a7230
@@ -52,6 +53,6 @@ public:
 };
 #pragma pack(pop)
 // 0x0013c0c8
-extern char g_menuItemKeys[24][32];
+extern char g_menuItemKeys[24][33];
 
 #endif // MENU_H

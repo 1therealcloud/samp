@@ -228,7 +228,7 @@ public:
     DWORD m_danceStyle, m_lastDanceMove;
     BYTE unknown2ea[8];
     BOOL m_bUrinating;
-    BYTE unknown2f6, unknown2f7, unknown2f8;
+    BYTE unknown2f2, unknown2f7, unknown2f8;
     DWORD unknown2f9;
     PedBulletData m_bulletData;
     BOOL m_bHasBulletData;

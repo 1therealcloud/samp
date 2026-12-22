@@ -144,8 +144,8 @@ void ClientDrawPlayerTags()
 {
     if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CPlayerPool* players = pools->players;
     g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
     g_devicePlayerTags->BeginHealthBar();
     int highest = players->GetLargestId();
@@ -165,9 +165,9 @@ void ClientDrawPlayerTags()
             continue;
         if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
             continue;
-        if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
+        if (remote->GetState() == 0x13 && remote->m_state.vehicle && remote->m_state.vehicle->IsRC())
         {
-            remote->GetVehicle()->GetMatrix(&g_nametagVehicleMatrix);
+            remote->m_state.vehicle->GetMatrix(&g_nametagVehicleMatrix);
             memcpy(&g_nametagBone, &g_nametagVehicleMatrix.position, 12);
         }
         else
@@ -639,7 +639,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
     void* plate = GameGetVehiclePlateTexture();
     if (plate && plate == pTexture && g_pNetGame)
     {
-        CVehiclePool* pool = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        CVehiclePool* pool = g_pNetGame->pools->vehicles;
         if (pool)
         {
             BYTE* vehicle = (BYTE*)pool->Get(pool->Find((void*)g_hookSavedEsi));
@@ -988,8 +988,8 @@ void ClientDrawLabels()
     if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
         return;
     g_devicePlayerTags->BeginLabel();
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CPlayerPool* players = *(CPlayerPool**)(pools + 8);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CPlayerPool* players = pools->players;
     g_pGame->GetPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
     int highest = players->GetLargestId();
     for (int i = 0; i <= highest; i++)
@@ -1008,9 +1008,9 @@ void ClientDrawLabels()
             continue;
         if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
             continue;
-        if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
+        if (remote->GetState() == 0x13 && remote->m_state.vehicle && remote->m_state.vehicle->IsRC())
         {
-            remote->GetVehicle()->GetMatrix(&g_nametagVehicleMatrix);
+            remote->m_state.vehicle->GetMatrix(&g_nametagVehicleMatrix);
             memcpy(&g_nametagBone, &g_nametagVehicleMatrix.position, 12);
         }
         else
@@ -1077,7 +1077,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
     {
         if (g_pNetGame)
         {
-            CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+            CVehiclePool* vehicles = g_pNetGame->pools->vehicles;
             ClientDrawPlayerTags();
             ClientDrawLabels();
             if (g_renderAudioStream)
@@ -1119,7 +1119,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
                     goto present;
                 }
                 SHORT key = GetAsyncKeyState(VK_F5);
-                if (key && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
+                if (key && g_pNetGame->gameState == 5)
                 {
                     g_pGame->EnableHUD(FALSE);
                     if (g_renderNetStats)
@@ -1149,8 +1149,8 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             g_pGame->EnableHUD(FALSE);
         if (g_renderChatBubble)
             g_renderChatBubble->Draw();
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x1c))
-            (*(CLabelPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x1c))->Draw();
+        if (g_pNetGame && g_pNetGame->pools->labels)
+            g_pNetGame->pools->labels->Draw();
         if (g_pChat)
             g_pChat->Draw();
         if (g_pInput)
@@ -1197,7 +1197,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
         stream.Write(x);
         stream.Write(y);
         stream.Write(g_renderGroundHeight(x, y) + 2.0f);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_MapClick, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        g_pNetGame->rakClient->RPC(RPC_MapClick, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 present:
     if (g_clientSettings.debug)

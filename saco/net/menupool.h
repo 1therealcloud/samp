@@ -33,7 +33,7 @@ public:
     // 0x00007eb0
     ~CMenuPool();
     // 0x00007b90
-    CMenu* Create(BYTE id, const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction);
+    CMenu* Create(BYTE id, float x, float y, BYTE columns, float width1, float width2, const void* interaction);
     // 0x00007c60
     BOOL Delete(BYTE id);
     // 0x00007cb0

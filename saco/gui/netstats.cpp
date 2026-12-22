@@ -40,10 +40,10 @@ void CNetStats::Draw()
 {
     if (!g_pNetGame)
         return;
-    RakClientInterface* client = *(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c);
+    RakClientInterface* client = g_pNetGame->rakClient;
     if (!client || !client->IsConnected())
         return;
-    RakNetStatisticsStruct* stats = (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->GetStatistics();
+    RakNetStatisticsStruct* stats = g_pNetGame->rakClient->GetStatistics();
     if (GetTickCount() - lastUpdateTick > 1000)
     {
         lastUpdateTick = GetTickCount();
@@ -61,15 +61,15 @@ void CNetStats::Draw()
         up = (float)uploadRate / 1024;
     else
         up = 0.0f;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CLocalPlayer* local = *(CLocalPlayer**)(*(BYTE**)(pools + 8) + 0x1e);
-    CPed* ped = *(CPed**)local;
+    CNetGamePools* pools = g_pNetGame->pools;
+    CLocalPlayer* local = pools->players->local;
+    CPed* ped = local->GetPed();
     sprintf(g_netStatsDisplay, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", down, up);
     BYTE modelCounts[212];
     memset(modelCounts, 0, sizeof(modelCounts));
-    pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+    pools = g_pNetGame->pools;
+    CVehiclePool* vehicles = pools->vehicles;
+    CObjectPool* objects = pools->objects;
     DWORD vehicleCount = 0, uniqueModels = 0, objectCount = 0;
     if (objects)
         objectCount = objects->GetCount();
@@ -86,7 +86,7 @@ void CNetStats::Draw()
                     // the original inlines this second Get too, ours runs out of inline budget
                     WORD vehicleId = (WORD)id;
                     CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId] ? vehicles->m_pObjects[vehicleId] : 0;
-                    int model = *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22);
+                    int model = *(WORD*)((BYTE*)vehicle->m_pGameVehicle + 0x22);
                     modelCounts[model - 400]++;
                 }
             }

@@ -3,6 +3,7 @@
 
 #include "game/game.h"
 #include "game/scripting.h"
+#include "game/vehicle.h"
 #include "gui/chatwindow.h"
 
 #include <tlhelp32.h>
@@ -34,9 +35,9 @@ void ClientDumpNetworkState(char* text)
     {
         if (pool->IsConnected(index))
         {
-            BYTE* remote = (BYTE*)pool->players[index];
-            BYTE* player = remote ? *(BYTE**)(remote + 8) : 0;
-            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player[0x1a], (unsigned)*(WORD*)(player + 2));
+            CPlayerInfo* info = pool->players[index];
+            CRemotePlayer* player = info ? info->remote : 0;
+            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->m_state.playerState, (unsigned)player->m_state.vehicleId);
             strcat(text, line);
             if (index > 0 && ((index + 1) % 4) == 0)
                 strcat(text, "\r\n");
@@ -191,7 +192,14 @@ int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, cons
     if (g_pChat)
     {
         if (!strcmp(warning, "opcode"))
+        {
+            if (g_scriptLastOpcode == 0x6e7)
+            {
+                g_pChat->AddDebugMessage("Warning(add_car_component %u): Exception 0x%X at 0x%X", g_vehicleLastComponent, code, pointers->ContextRecord->Eip);
+                return EXCEPTION_EXECUTE_HANDLER;
+            }
             g_pChat->AddDebugMessage("Warning(opcode 0x%X): Exception 0x%X at 0x%X", g_scriptLastOpcode, code, pointers->ContextRecord->Eip);
+        }
         else
             g_pChat->AddDebugMessage("Warning(%s): Exception 0x%X at 0x%X", warning, code, pointers->ContextRecord->Eip);
     }

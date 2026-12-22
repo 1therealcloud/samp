@@ -46,7 +46,6 @@ void GameQuaternionFromVectors(GameQuaternion* out, const CVector* from, const C
 // 0x0011a928
 // Native double scalar helper; saturation intentionally uses FSIN, not copysign.
 // 0x0009d040
-void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double* roll, double* pitch, double* yaw);
 
 // No near-opposite fallback; input snapshot precedes output and normalization.
 // 0x000b6530

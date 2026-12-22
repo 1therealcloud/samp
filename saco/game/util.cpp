@@ -124,7 +124,7 @@ void __stdcall GameWorldAdd(void* entity)
     // clang-format on
 }
 
-// Native scans exactly 3100 records of 412 bytes, independent of pool metadata.
+// Native scans exactly 3000 records of 412 bytes, independent of pool metadata.
 // Preserve the signed model-word comparison and the 863C40 vtable exclusion.
 // GTA SA virtual address: object-pool pointer B7449C.
 // 0x000b3740
@@ -328,9 +328,9 @@ bool GamePoolHasObjectModel(int model)
     _asm mov eax, [edx]
     _asm mov address, eax
     BYTE* cursor = (BYTE*)address;
-    for (int index = 0; index != 3100; ++index, cursor += 0x19c)
+    for (int index = 0; index != 3000; ++index, cursor += 0x19c)
     {
-        if (cursor && *(DWORD*)cursor && *(DWORD*)cursor != 0x863c40 && *(short*)(cursor + 0x22) == model)
+        if (cursor && *(DWORD*)cursor && *(DWORD*)cursor != 0x863c40 && *(WORD*)(cursor + 0x22) == model)
             return true;
     }
     return false;
@@ -1021,7 +1021,7 @@ void GameReplaceBuildingPoolModels(int model, int replacement)
     BYTE* entity = (BYTE*)cursor;
     for (int remaining = 0x36b0; remaining; --remaining, entity += 0x38)
     {
-        if (entity && model == *(short*)(entity + 0x22))
+        if (entity && model == *(WORD*)(entity + 0x22))
         {
             temporary.m_pGameEntity = entity;
             temporary.Remove();
@@ -1055,7 +1055,7 @@ BOOL __stdcall GameIsTrainVehicle(void* vehicle)
 {
     if (vehicle)
     {
-        g_gameVehicleModel = *(short*)((BYTE*)vehicle + 0x22);
+        g_gameVehicleModel = *(WORD*)((BYTE*)vehicle + 0x22);
         if (g_gameVehicleModel == 0x21a || g_gameVehicleModel == 0x23a || g_gameVehicleModel == 0x219 || g_gameVehicleModel == 0x239 || g_gameVehicleModel == 0x1c1)
             return TRUE;
     }
@@ -1172,6 +1172,11 @@ bool GameIsVectorWithinUnitBounds(const CVector* vector)
     return false;
 }
 
+BYTE GameIsSpeedValid(const CVector* speed)
+{
+    return speed->x < 100.0f && speed->x > -100.0f && speed->y < 100.0f && speed->y > -100.0f && speed->z < 100.0f && speed->z > -100.0f;
+}
+
 // Strict bounds, ordered comparisons. Native returns AL, not a WORD or BOOL.
 // 0x000b46e0
 BYTE __cdecl GameIsCameraPointValid(const CVector* point)
@@ -1253,6 +1258,14 @@ float GameVectorLength(const CVector* vector)
 float GameVectorLengthSquared4820(const CVector* vector)
 {
     return D3DXVec3LengthSq((const D3DXVECTOR3*)vector);
+}
+
+void GameVectorNormalize(CVector* out, const CVector* vector)
+{
+    float scale = 1.0f / (float)sqrt(vector->z * vector->z + vector->y * vector->y + vector->x * vector->x);
+    out->x = scale * vector->x;
+    out->y = scale * vector->y;
+    out->z = scale * vector->z;
 }
 
 // 0x000b4850
@@ -2462,7 +2475,7 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
     float line[8];
     float* pLine = line;
     memset(line, 0, sizeof(line));
-    int modelId = *(short*)((BYTE*)backend + 0x22);
+    int modelId = *(WORD*)((BYTE*)backend + 0x22);
     void* modelInfo = GameGetModelInfo(modelId);
     BYTE* collision = 0;
     // clang-format off

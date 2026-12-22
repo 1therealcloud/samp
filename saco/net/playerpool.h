@@ -87,7 +87,7 @@ public:
     {
         CPlayerInfo* info = GetPlayerInfo(player);
         if (info)
-            return *(CRemotePlayer**)((BYTE*)info + 8);
+            return info->GetRemotePlayer();
         return 0;
     }
     // 0x0000a1d0
@@ -108,15 +108,15 @@ public:
     // Fourth raw word is copied into both native ray records.
     // 0x00013c50
     WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius);
+    int localScore;
     WORD localId;
     std::string localName;
+    DWORD localPing;
     CLocalPlayer* local;
-    int largestId;
-    CPlayerInfo* players[1004];
     DWORD connected[1004];
     DWORD savedCollision[1004];
-    DWORD localPing;
-    int localScore;
+    CPlayerInfo* players[1004];
+    int largestId;
     // Connected slots must equal1, not merely be nonzero.
     // 0x000139f0
     void Deactivate();

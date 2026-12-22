@@ -13,8 +13,8 @@ class CObjectPool
     friend void ScrAttachCameraToObject(RPCParameters* parameters);
     friend class CRemotePlayer;
     int largestId;
-    DWORD active[2100];
-    CObject* objects[2100];
+    DWORD active[1000];
+    CObject* objects[1000];
 
 public:
     // 0x00012670
@@ -25,9 +25,9 @@ public:
     // 0x00012680
     DWORD IsActive(WORD id)
     {
-        if (id > 2100)
+        if (id > 1000)
             return 0;
-        return *(DWORD*)((BYTE*)this + 4 + id * 4);
+        return active[id];
     }
     // 0x000129d0
     void UpdateAttachedObjectRotations();
@@ -51,7 +51,7 @@ public:
     void UpdateLargestId();
     // 0x00012730
     int GetCount();
-    // The original also accepts object ID 2100.
+    // The original also accepts object ID 1000.
     // 0x00012750
     BOOL Delete(WORD id);
     // Starts at slot1, snapshots largest ID and ignores active flags.
@@ -62,7 +62,7 @@ public:
     // 0x00002e10 (out-of-line copy where it is not inlined)
     CEntity* Get(WORD id)
     {
-        if (id <= 2100 && active[id])
+        if (id <= 1000 && active[id])
             return (CEntity*)objects[id];
         return 0;
     }

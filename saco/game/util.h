@@ -354,6 +354,7 @@ float GameVectorLengthSquared(const CVector* vector);
 // Inclusive signed unit bounds for all components; unordered values rejected.
 // 0x000b4670
 bool GameIsVectorWithinUnitBounds(const CVector* vector);
+BYTE GameIsSpeedValid(const CVector* speed);
 
 // Sequential stores and input reloads preserve native alias behavior.
 // 0x000b47b0
@@ -366,6 +367,7 @@ float GameVectorLength(const CVector* vector);
 // Separate native entry, same arithmetic as RVA000B4640; original name unknown.
 // 0x000b4820
 float GameVectorLengthSquared4820(const CVector* vector);
+void GameVectorNormalize(CVector* out, const CVector* vector);
 
 // x squared plus y squared then z squared; cdecl.
 // 0x000b4b20

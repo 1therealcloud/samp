@@ -173,17 +173,6 @@ BYTE ClientCheckChecksum(const void* data, WORD length)
     return result;
 }
 
-#pragma pack(push, 1)
-struct ActorCreateInfoR5
-{
-    WORD id;
-    int model;
-    CVector position;
-    float heading, health;
-    BYTE invulnerable;
-};
-#pragma pack(pop)
-
 // 0x0000e940
 void ScrCreateActor(RPCParameters* parameters)
 {
@@ -195,14 +184,7 @@ void ScrCreateActor(RPCParameters* parameters)
         return;
     ActorCreateInfo info;
     memset(&info, 0, sizeof(info));
-    ActorCreateInfoR5 packet = {0};
-    stream.Read((char*)&packet, sizeof(packet));
-    info.id = packet.id;
-    info.model = packet.model;
-    info.position = packet.position;
-    info.heading = packet.heading;
-    info.health = packet.health;
-    info.invulnerable = packet.invulnerable;
+    stream.Read((char*)&info, sizeof(info));
     if (GameIsPedModel(info.model))
     {
         pool->Create(&info);
@@ -441,8 +423,12 @@ void ScrSetPlayerSkillLevel(RPCParameters* parameters)
         else if (pool->IsConnected(player) && pool->players[player])
         {
             CRemotePlayer* remote = pool->players[player]->remote;
-            if (remote && remote->m_state.ped && remote->m_state.playerState)
-                remote->GetPed()->SetWeaponSkill(skill, value);
+            if (remote && remote->IsActive())
+            {
+                CPed* ped = remote->GetPed();
+                if (ped)
+                    ped->SetWeaponSkill(skill, value);
+            }
         }
     }
 }
@@ -617,7 +603,7 @@ void RequestClass(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE outcome = 0;
     CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
-    BYTE info[LocalSpawnInfoWireSize];
+    BYTE info[sizeof(LocalSpawnInfo)];
     stream.Read(outcome);
     stream.Read((char*)info, sizeof(info));
     if (outcome)
@@ -1268,7 +1254,7 @@ void ClientCheck(RPCParameters* parameters)
     }
     else if (type == 0x48)
     {
-        SendClientCheckResponse(0x48, RakNet::GetTime(), 0);
+        SendClientCheckResponse(0x48, (RakNet::GetTime() & 0xfffffff) | 0x30000000, 0);
         return;
     }
 }

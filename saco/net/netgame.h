@@ -50,15 +50,15 @@ struct CNetGameSettings
 };
 struct CNetGamePools
 {
-    CMenuPool* menus;
-    CActorPool* actors;
-    CPlayerPool* players;
     CVehiclePool* vehicles;
+    CPlayerPool* players;
     CPickupPool* pickups;
     CObjectPool* objects;
+    CActorPool* actors;
     CGangZonePool* gangZones;
     CLabelPool* labels;
     CTextDrawPool* textDraws;
+    CMenuPool* menus;
 };
 class CNetGame
 {
@@ -243,8 +243,8 @@ public:
         BYTE nativeState[0x3e2];
         struct
         {
-            BYTE unknown00[0x2c];
             RakClientInterface* rakClient;
+            BYTE unknown04[0x2c];
             char hostOrIp[257];
             char hostName[257];
             BYTE disableVehicleCollisions;

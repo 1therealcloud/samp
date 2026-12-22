@@ -367,8 +367,8 @@ void ClientGameLoop()
 // 0x000c5550
 void ClientRequestQuit()
 {
-    if (g_pNetGame && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Disconnect(500, 0);
+    if (g_pNetGame && g_pNetGame->gameState == 5)
+        g_pNetGame->rakClient->Disconnect(500, 0);
     g_clientQuitRequested = 1;
     g_clientQuitStarted = GetTickCount();
 }
@@ -411,8 +411,8 @@ void ClientDeviceObjectsLost()
         ((CLicensePlate*)g_devicePlateManager)->OnLostDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnLostDevice();
-    if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))
-        (*(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))->ShutdownMaterials();
+    if (g_pNetGame && g_pNetGame->pools->objects)
+        g_pNetGame->pools->objects->ShutdownMaterials();
     if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x137))
         (*(ID3DXFont**)(g_deviceDeathWindow + 0x137))->OnLostDevice();
     if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13b))
@@ -452,14 +452,14 @@ void ClientDeviceObjectsLost()
     g_hookKeepBuffer = 0;
     if (g_pNetGame)
     {
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        BYTE* pool = (BYTE*)g_pNetGame->pools->vehicles;
         if (pool)
         {
             *(DWORD*)(pool + 0x17894) = 0;
-            (*(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc))->ShutdownLicensePlates();
+            g_pNetGame->pools->vehicles->ShutdownLicensePlates();
         }
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))
-            (*(CTextDrawPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))->OnLostDevice();
+        if (g_pNetGame && g_pNetGame->pools->textDraws)
+            g_pNetGame->pools->textDraws->OnLostDevice();
     }
 }
 
@@ -520,7 +520,7 @@ void ClientDeviceObjectsReset()
     g_hookKeepBuffer = 1;
     if (g_pNetGame)
     {
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        BYTE* pool = (BYTE*)g_pNetGame->pools->vehicles;
         if (pool)
             *(DWORD*)(pool + 0x17894) = 1;
     }
@@ -611,6 +611,8 @@ void ClientInitializeDeviceAndGui()
         }
         if (g_pConfig->GetIntValue("pagesize"))
             g_pChat->SetPageSize(g_pConfig->GetIntValue("pagesize"));
+        if (g_pConfig->GetIntValue("nohudscalefix") == 1)
+            g_hookHudAspectFix = 0;
         ClientInitializeDialogResources();
         if (g_clientSettings.online)
         {

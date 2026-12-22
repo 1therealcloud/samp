@@ -215,6 +215,7 @@ void __stdcall GameRemoveDriverByState598(void* vehicle);
 extern void* g_vehicleTrainCursor;
 // 0x002abe68
 extern DWORD g_vehicleLastCreatedHandle;
+extern WORD g_vehicleLastComponent;
 // 0x0011e33c
 #endif
 
