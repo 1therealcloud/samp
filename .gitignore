@@ -1,0 +1,23 @@
+# scratch folder
+/work/
+
+# visual c++ 6
+[Dd]ebug/
+[Rr]elease/
+*.ncb
+*.opt
+*.plg
+*.aps
+*.ilk
+*.pch
+*.idb
+
+# linux
+*.o
+/announce/announce
+/server/samp01b
+
+# os
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,83 @@
+//----------------------------------------------------------
+//
+// SA:MP Multiplayer Modification For GTA:SA
+// Copyright 2004-2005 SA:MP team
+//
+// Version: $Id: main.h,v 1.30 2006/05/08 14:31:50 kyeman Exp $
+//
+//----------------------------------------------------------
+
+#pragma once
+
+#ifndef _CRT_SECURE_NO_DEPRECATE
+#	define _CRT_SECURE_NO_DEPRECATE
+#endif
+
+#include <stdio.h>
+#include <windows.h>
+#include <process.h>
+
+#define ARRAY_SIZE(a)	( sizeof((a)) / sizeof(*(a)) )
+#define SAFE_DELETE(p)	{ if (p) { delete (p); (p) = NULL; } }
+#define SAFE_RELEASE(p)	{ if (p) { (p)->Release(); (p) = NULL; } }
+
+#define MAX_PLAYER_NAME			24
+#define MAX_SETTINGS_STRING		256
+
+#define GTASA_VERSION_UNKNOWN	0
+#define GTASA_VERSION_USA10		1
+#define GTASA_VERSION_EU10		2
+#define LOCKING_DISTANCE		200.0f
+#define CSCANNER_DISTANCE		300.0f
+#define PSCANNER_DISTANCE		600.0f
+
+typedef struct _GAME_SETTINGS {
+	BOOL bDebug;
+	BOOL bPlayOnline;
+	CHAR szConnectPass[MAX_SETTINGS_STRING+1];
+	CHAR szConnectHost[MAX_SETTINGS_STRING+1];
+	CHAR szConnectPort[MAX_SETTINGS_STRING+1];
+	CHAR szNickName[MAX_SETTINGS_STRING+1];
+} GAME_SETTINGS;
+
+#include <d3d9.h>
+#include <d3dx9core.h>
+#include "game/game.h"
+
+#include "../raknet/RakClientInterface.h"
+#include "../raknet/RakNetworkFactory.h"
+#include "../raknet/BitStream.h"
+#include "../raknet/PacketEnumerations.h"
+
+#include "net/localplayer.h"
+#include "net/remoteplayer.h"
+#include "net/netrpc.h"
+#include "net/playerpool.h"
+#include "net/vehiclepool.h"
+#include "net/netgame.h"
+#include "net/scriptrpc.h"
+
+#include "filehooks.h"
+#include "chatwindow.h"
+#include "cmdwindow.h"
+#include "deathwindow.h"
+#include "newplayertags.h"
+#include "scoreboard.h"
+#include "label.h"
+#include "netstats.h"
+#include "helpdialog.h"
+#include "filesystem.h"
+#include "game/scripting.h"
+#include "d3dhook/IDirect3DDevice9Hook.h"
+
+
+void SetStringFromCommandLine(char *szCmdLine, char *szString);
+void InitSettings();
+void QuitGame();
+
+void UnFuck(DWORD addr, int size);
+
+
+//----------------------------------------------------
+// EOF
+
