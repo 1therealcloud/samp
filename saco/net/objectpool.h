@@ -1,0 +1,91 @@
+#ifndef OBJECTPOOL_H
+#define OBJECTPOOL_H
+
+#include "game/object.h"
+
+#include <windows.h>
+
+struct RPCParameters;
+#pragma pack(push, 1)
+class CObjectPool
+{
+    // 0x00019b20
+    friend void ScrAttachCameraToObject(RPCParameters* parameters);
+    friend class CRemotePlayer;
+    int largestId;
+    DWORD active[2100];
+    CObject* objects[2100];
+
+public:
+    // 0x00012670
+    int GetLargestId()
+    {
+        return largestId;
+    }
+    // 0x00012680
+    DWORD IsActive(WORD id)
+    {
+        if (id > 2100)
+            return 0;
+        return *(DWORD*)((BYTE*)this + 4 + id * 4);
+    }
+    // 0x000129d0
+    void UpdateAttachedObjectRotations();
+
+    // 0x00012d70
+    WORD FindInRay(float maxDistance, const CVector* origin, const CVector* end);
+    // 0x00012ce0
+    bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
+    // 0x00012a90
+    void Draw();
+    // 0x00012ad0
+    void DrawLast();
+    // Native Create has no ID bounds guard.
+    // 0x000127d0
+    BOOL Create(WORD id, int model, CVector position, CVector rotation, float drawDistance);
+    // 0x00012700
+    CObjectPool();
+    // 0x00013060
+    ~CObjectPool();
+    // 0x000126a0
+    void UpdateLargestId();
+    // 0x00012730
+    int GetCount();
+    // The original also accepts object ID 2100.
+    // 0x00012750
+    BOOL Delete(WORD id);
+    // Starts at slot1, snapshots largest ID and ignores active flags.
+    // 0x000128d0
+    CObject* Find(void* backend);
+    // 0x00012910
+    int GetId(void* backend);
+    // 0x00002e10 (out-of-line copy where it is not inlined)
+    CEntity* Get(WORD id)
+    {
+        if (id <= 2100 && active[id])
+            return (CEntity*)objects[id];
+        return 0;
+    }
+    // 0x00012950
+    void Process();
+    // 0x00012a10
+    void ConstructMaterials();
+    // 0x00012a50
+    void ShutdownMaterials();
+};
+#pragma pack(pop)
+// Native copies all five words; the fifth is intentionally uninitialized stack data.
+// 0x00156b5c
+extern GameEntityCollisionShape g_objectPoolRayOrigin;
+// 0x00156b48
+extern GameEntityCollisionShape g_objectPoolRayEnd;
+// 0x00156b70
+extern CObject* g_objectPoolRayDebugObject;
+// No this pointer is consumed; class ownership and callers are not established.
+// 0x00012f50
+void DrawObjectPoolCollisionDebug();
+// 0x00156b74
+extern DWORD g_objectPoolLastTick;
+// 0x00118130
+
+#endif // OBJECTPOOL_H

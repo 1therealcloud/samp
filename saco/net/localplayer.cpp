@@ -1,0 +1,2080 @@
+#include "main.h"
+#include "net/localplayer.h"
+
+#include "cmdprocs.h"
+#include "game/actor.h"
+#include "game/aimstuff.h"
+#include "game/camera.h"
+#include "game/custommodels.h"
+#include "game/game.h"
+#include "game/keystuff.h"
+#include "game/playerped.h"
+#include "game/quaternion.h"
+#include "game/textdraw.h"
+#include "game/util.h"
+#include "gui/chatwindow.h"
+#include "gui/cmdwindow.h"
+#include "gui/gui.h"
+#include "net/actorpool.h"
+#include "net/objectpool.h"
+#include "net/playerinfo.h"
+#include "net/playerpool.h"
+#include "net/remoteplayer.h"
+#include "net/vehiclepool.h"
+#include "net/samprpc.h"
+
+#include <BitStream.h>
+#include <RakClientInterface.h>
+
+#include <stdio.h>
+#include <string.h>
+
+// 0x00117840
+const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
+// 0x00117854
+const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
+// 0x0013c0a0
+DWORD g_localSkipInitialState = 1;
+// 0x0013c0a4
+DWORD g_localTrainCameraTick = 0xffffffff;
+// 0x0013c0a8
+DWORD g_localOnFootSendRate = 30;
+// 0x0013c0ac
+DWORD g_localInCarSendRate = 30;
+// 0x0013c0b0
+DWORD g_localAimSendRate = 30;
+// 0x0013c0b4
+DWORD g_rpcInitValue13C0B4 = 2;
+// 0x001569a8
+CVector g_localSurfPedTurnSpeed = {0};
+// 0x001569b8
+CMatrix g_localSurfPedMatrix = {0};
+// 0x001569f8
+CVector g_localSurfEntitySpeed = {0};
+// 0x00156a08
+CMatrix g_localSurfInverseMatrix = {0};
+// 0x00156a48
+CVector g_localSurfPedSpeed = {0};
+// 0x00156a58
+CMatrix g_localSurfEntityMatrix = {0};
+// 0x00156a98
+CVector g_localSurfUnusedVector = {0};
+// 0x00156aa4
+CVector g_localSurfEntityTurnSpeed = {0};
+// 0x00156ab0
+DWORD g_netStatsShotCompMode = 0;
+// 0x00156ab4
+DWORD g_unused156AB4 = 0;
+// 0x00156ab8
+DWORD g_unused156AB8 = 0;
+// 0x00156abc
+DWORD g_unused156ABC = 0;
+
+// 0x00004af0
+CLocalPlayer::CLocalPlayer()
+{
+    m_state.classSelectionTick = GetTickCount();
+    m_state.headUpdateTick = GetTickCount();
+    m_state.headTaskTick = GetTickCount();
+    m_state.rcMode = 0;
+    m_state.surfingMode = 0;
+    m_state.surfingTick = GetTickCount();
+    m_state.rawSurfState2fa = 0;
+    m_state.ped = g_pGame->GetPlayerPed();
+    m_state.active = 0;
+    m_state.wasted = 0;
+    m_state.unknown131 = 0;
+    m_state.zoneDisplayTick = 0;
+    m_state.lastSendTick = GetTickCount();
+    m_state.lastSpectatorSendTick = GetTickCount();
+    m_state.lastChangedDataTick = GetTickCount();
+    m_state.lastAimSendTick = m_state.lastSendTick;
+    m_state.lastStatsSendTick = m_state.lastSendTick;
+    m_state.spectating = 0;
+    m_state.spectateType = 0;
+    m_state.spectateId = 0xffffffff;
+    m_state.rawFlag30a = 0;
+    ResetData();
+    BYTE i;
+    for (i = 0; i < 13; i++)
+    {
+        m_state.lastWeapons[i] = 0;
+        m_state.lastAmmo[i] = 0;
+    }
+    m_state.team = 0xff;
+}
+
+// 0x00002ec0
+void CLocalPlayer::ResetData()
+{
+    m_state.hasSpawnInfo = 0;
+    m_state.wantsAnotherClass = 0;
+    m_state.waitingForSpawnReply = 0;
+    *(DWORD*)&m_state.selectedClass = 0;
+    m_state.interior = 0;
+    m_state.lastVehicle = 0xffff;
+    m_state.rcMode = 0;
+    m_state.damageVehicle = 0xffff;
+    m_state.cameraTargets[0] = 0xffff;
+    m_state.cameraTargets[1] = 0xffff;
+    m_state.cameraTargets[2] = 0xffff;
+    memset(&m_state.headDirection, 0, 12);
+    memset(&m_state.aim, 0, 31);
+    memset(&m_state.trailer, 0, 54);
+    memset(&m_state.onfoot, 0, 68);
+    memset(&m_state.incar, 0, 63);
+    DWORD(WINAPI * tick)() = GetTickCount;
+    memset(&m_state.passenger, 0, 24);
+    m_state.animation = 0;
+    m_state.animationSent = 0;
+    m_state.aimedPlayer = 0xffff;
+    m_state.aimedActor = 0xffff;
+    m_state.weaponsUpdateTick = tick();
+    m_state.currentWeapon = 0;
+    DWORD last = tick();
+    m_state.surfingEntity = 0;
+    m_state.surfingLocked = 0;
+    m_state.cameraTargetTick = last;
+}
+
+// 0x00002fd0
+void CLocalPlayer::ProcessHead()
+{
+    CPed* ped = m_state.ped;
+    if (!ped)
+        return;
+    if (g_pGame && !g_pGame->DoesHeadMoves())
+        return;
+    if (ped->GetStuff())
+        return;
+    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    if (edit && edit->IsAvailable() && edit->IsEditing())
+        return;
+    CMatrix matrix;
+    m_state.ped->GetMatrix(&matrix);
+    DWORD now = GetTickCount();
+    if (now - m_state.headUpdateTick > 1000)
+    {
+        CameraAim* aim = AimStuff::GetInternalAim();
+        CVector lookAt;
+        lookAt.x = aim->front.x * 20.0f + matrix.position.x;
+        lookAt.y = aim->front.y * 20.0f + matrix.position.y;
+        lookAt.z = aim->front.z * 20.0f + matrix.position.z;
+        m_state.headUpdateTick = now;
+        m_state.headDirection.x = lookAt.x - matrix.position.x;
+        m_state.headDirection.y = lookAt.y - matrix.position.y;
+        m_state.headDirection.z = lookAt.z - matrix.position.z;
+    }
+    if (now - m_state.headTaskTick > 200)
+    {
+        CVector target;
+        target.x = matrix.position.x + m_state.headDirection.x;
+        target.y = matrix.position.y + m_state.headDirection.y;
+        target.z = matrix.position.z + m_state.headDirection.z;
+        m_state.ped->ApplyCommandTask("FollowPedSA", 0, 2000, -1, &target, 0, 0.1f, 500, 3, 0);
+        m_state.headTaskTick = now;
+    }
+}
+
+// 0x00003110
+void CLocalPlayer::SetSpecialAction(BYTE action)
+{
+    switch (action)
+    {
+        case 0:
+            if (GetPed()->DoesDancing())
+                GetPed()->StopDancing();
+            if (GetPed()->UsingCellphone())
+                GetPed()->EnableCellphone(FALSE);
+            if (GetPed()->DoesUrinating())
+                GetPed()->StopUrinating();
+            if (GetPed()->GetStuff())
+                GetPed()->DropStuff();
+            if (GetPed()->HasJetpack())
+                GetPed()->DisableJetpack();
+            if (GetPed()->HasDanceState())
+                GetPed()->SetDancePoseState(0);
+            if (GetPed()->HasDanceStyle())
+                GetPed()->SetSecondaryPoseState(0);
+            break;
+        case 2:
+            if (!GetPed()->HasJetpack())
+                GetPed()->EnableJetpack();
+            break;
+        case 5:
+            GetPed()->StartDancing(0);
+            break;
+        case 6:
+            GetPed()->StartDancing(1);
+            break;
+        case 7:
+            GetPed()->StartDancing(2);
+            break;
+        case 8:
+            GetPed()->StartDancing(3);
+            break;
+        case 10:
+            GetPed()->HandsUp();
+            break;
+        case 11:
+            if (!GetPed()->IsInVehicle())
+                GetPed()->EnableCellphone(TRUE);
+            break;
+        case 13:
+            if (GetPed()->UsingCellphone())
+                GetPed()->EnableCellphone(FALSE);
+            break;
+        case 68:
+            if (!GetPed()->IsInVehicle())
+                GetPed()->StartUrinating();
+            break;
+        case 20:
+            if (!GetPed()->IsInVehicle())
+                GetPed()->GiveStuff(1);
+            break;
+        case 22:
+            if (!GetPed()->IsInVehicle())
+                GetPed()->GiveStuff(2);
+            break;
+        case 23:
+            if (!GetPed()->IsInVehicle())
+                GetPed()->GiveStuff(3);
+            break;
+        case 21:
+            if (!GetPed()->IsInVehicle())
+                GetPed()->GiveStuff(4);
+            break;
+        case 24:
+            if (!GetPed()->HasDanceState())
+                GetPed()->SetDancePoseState(1);
+            break;
+        case 25:
+            if (!GetPed()->HasDanceStyle())
+                GetPed()->SetSecondaryPoseState(1);
+            break;
+    }
+}
+
+// 0x00003390
+BYTE CLocalPlayer::GetSpecialAction()
+{
+    if (GetPed()->HasJetpack())
+        return 2;
+    if (GetPed()->DoesDancing())
+    {
+        switch (*(DWORD*)((BYTE*)GetPed() + 0x2d6))
+        {
+        case 0:
+            return 5;
+        case 1:
+            return 6;
+        case 2:
+            return 7;
+        case 3:
+            return 8;
+        }
+    }
+    if (GetPed()->DoesHandsUp())
+        return 10;
+    if (GetPed()->UsingCellphone())
+        return 11;
+    if (GetPed()->DoesUrinating())
+        return 68;
+    if (GetPed()->IsDucking())
+        return 1;
+    if (GetPed()->GetVehicleTransitionTaskState())
+        return 3;
+    if (GetPed()->HasTaskType704())
+        return 4;
+    if (GetPed()->GetStuff())
+    {
+        if (GetPed()->GetStuff() == 1)
+            return 20;
+        if (GetPed()->GetStuff() == 2)
+            return 22;
+        if (GetPed()->GetStuff() == 3)
+            return 23;
+        if (GetPed()->GetStuff() == 4)
+            return 21;
+    }
+    if (GetPed()->HasDanceState())
+        return 24;
+    if (GetPed()->HasDanceStyle())
+        return 25;
+    return 0;
+}
+// 0x000034b0
+void CLocalPlayer::ApplySurfingPhysics()
+{
+    if (!m_state.surfingEntity)
+        return;
+    m_state.surfingEntity->GetMatrix(&g_localSurfEntityMatrix);
+    m_state.ped->GetMatrix(&g_localSurfPedMatrix);
+    m_state.surfingEntity->GetSpeed(&g_localSurfEntitySpeed);
+    m_state.surfingEntity->GetTurnSpeed(&g_localSurfEntityTurnSpeed);
+    WORD leftRight, upDown;
+    m_state.ped->GetKeys(&leftRight, &upDown);
+    KeyStuff::GetInternalKeys();
+    if (m_state.surfingLocked && !leftRight && !upDown && !m_state.ped->HasTaskType211())
+    {
+        GameTransformPoint(&g_localSurfPedMatrix.position, &g_localSurfEntityMatrix, &m_state.surfingOffset);
+        m_state.ped->ApplyMatrix(g_localSurfPedMatrix);
+        m_state.ped->GetSpeed(&g_localSurfPedSpeed);
+        g_localSurfPedSpeed.x = g_localSurfEntitySpeed.x;
+        g_localSurfPedSpeed.y = g_localSurfEntitySpeed.y;
+        m_state.ped->SetSpeed(g_localSurfPedSpeed);
+        m_state.ped->GetTurnSpeed(&g_localSurfPedTurnSpeed);
+        g_localSurfPedTurnSpeed.z = g_localSurfEntityTurnSpeed.z;
+        m_state.ped->SetTurnSpeed(g_localSurfPedTurnSpeed);
+    }
+    else
+    {
+        GameInvertRwMatrix(&g_localSurfInverseMatrix, &g_localSurfEntityMatrix);
+        GameTransformPoint(&m_state.surfingOffset, &g_localSurfInverseMatrix, &g_localSurfPedMatrix.position);
+    }
+}
+
+// 0x00003630
+__declspec(noinline) void CLocalPlayer::SetSurfingEntity(CEntity* entity, DWORD locked)
+{
+    m_state.surfingEntity = entity;
+    m_state.surfingLocked = locked;
+}
+
+// 0x00003650
+void CLocalPlayer::ProcessSurfing()
+{
+    void* floor = m_state.ped->GetFloor();
+    WORD vehicleId = 0xffff, objectId = 0xffff;
+    int mode = 0;
+    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
+    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
+    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+    if (floor)
+    {
+        vehicleId = vehicles->Find(floor);
+        if (vehicleId && vehicleId != 0xffff)
+        {
+            if (vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId])
+            {
+                CVehicle* vehicle = vehicles->m_pObjects[vehicleId];
+                if (vehicle && (vehicle->HasDriver() || vehicle->GetModelIndex() == 569 || vehicle->GetModelIndex() == 570))
+                {
+                    if (vehicle->GetDistanceToLocalPlayer() < 30.0f)
+                        mode = 1;
+                }
+            }
+        }
+        else
+        {
+            objectId = objects->GetId(floor);
+            if (objectId && objectId != 0xffff)
+            {
+                CObject* object = (CObject*)objects->Get(objectId);
+                if (object && object->IsMoving())
+                    mode = 2;
+            }
+        }
+    }
+    if (m_state.ped->HasTaskType208() || m_state.ped->HasTaskType704() || m_state.ped->GetVehicleTransitionTaskState())
+    {
+        m_state.rawSurfState2fa = 0;
+        m_state.surfingEntity = 0;
+        m_state.surfingLocked = 0;
+        return;
+    }
+    if (!mode)
+    {
+        if (!m_state.surfingMode)
+        {
+            m_state.rawSurfState2fa = 0;
+            m_state.surfingEntity = 0;
+            m_state.surfingLocked = 0;
+            return;
+        }
+        if (m_state.surfingMode == 1 && GetTickCount() - m_state.surfingTick >= 2000)
+        {
+            m_state.surfingMode = 0;
+            m_state.surfingOffset.x = 0.0f;
+            m_state.surfingOffset.y = 0.0f;
+            m_state.surfingOffset.z = 0.0f;
+            m_state.surfingId = 0xffff;
+            m_state.surfingEntity = 0;
+            m_state.surfingLocked = 0;
+            m_state.rawSurfState2fa = 0;
+        }
+        if (m_state.surfingMode == 1 && GetTickCount() - m_state.surfingTick < 2000)
+        {
+            WORD id = m_state.surfingId;
+            CEntity* entity = id < 2000 ? (CEntity*)vehicles->Get(id) : objects->Get((WORD)(id - 2000));
+            if (entity)
+            {
+                m_state.surfingEntity = entity;
+                m_state.surfingLocked = 1;
+            }
+            m_state.rawSurfState2fa = 1;
+            return;
+        }
+    }
+    else
+    {
+        if (mode == 1)
+        {
+            m_state.surfingId = vehicleId;
+            m_state.surfingTick = GetTickCount();
+            CEntity* entity = vehicles->Get(m_state.surfingId);
+            if (!m_state.surfingMode)
+            {
+                m_state.surfingEntity = entity;
+                m_state.surfingLocked = 0;
+                ApplySurfingPhysics();
+            }
+            m_state.surfingEntity = entity;
+            m_state.surfingMode = 1;
+            m_state.surfingLocked = 1;
+        }
+        else if (mode == 2)
+        {
+            m_state.surfingId = (WORD)(objectId + 2000);
+            m_state.surfingTick = GetTickCount();
+            CEntity* entity = objects->Get((WORD)(m_state.surfingId - 2000));
+            if (entity)
+            {
+                if (!m_state.surfingMode)
+                {
+                    m_state.surfingEntity = entity;
+                    m_state.surfingLocked = 0;
+                    ApplySurfingPhysics();
+                }
+                m_state.surfingEntity = entity;
+                m_state.surfingMode = 1;
+                m_state.surfingLocked = 1;
+            }
+        }
+    }
+    if (mode)
+    {
+        m_state.rawSurfState2fa = 2;
+        return;
+    }
+    m_state.rawSurfState2fa = 0xffffffff;
+}
+
+// 0x00003970
+inline DWORD CLocalPlayer::HasDataChanged(const void* previous, const void* current, DWORD length)
+{
+    DWORD changed = 0;
+    if (GetTickCount() - m_state.lastChangedDataTick > 500 || memcmp(previous, current, length))
+    {
+        m_state.lastChangedDataTick = GetTickCount();
+        changed = 1;
+    }
+    return changed;
+}
+
+// 0x000039c0
+DWORD CLocalPlayer::GetInCarSendRate()
+{
+    if (m_state.ped)
+    {
+        if (g_pNetGame->LanMode())
+            return 15;
+        return g_pGame->CountUsedPlayerSlots() + g_localInCarSendRate;
+    }
+    return 1000;
+}
+
+// 0x00003a00
+DWORD CLocalPlayer::GetOnFootSendRate()
+{
+    if (m_state.ped)
+    {
+        if (g_pNetGame->LanMode())
+            return 15;
+        return g_pGame->CountUsedPlayerSlots() + g_localOnFootSendRate;
+    }
+    return 1000;
+}
+
+// 0x00003a40
+DWORD CLocalPlayer::GetSendRate()
+{
+    if (m_state.ped)
+    {
+        if (m_state.ped->IsInVehicle())
+            return GetInCarSendRate();
+        return GetOnFootSendRate();
+    }
+    return 1000;
+}
+
+// 0x00003a70
+void CLocalPlayer::SendSpawnRequest()
+{
+    RakNet::BitStream stream;
+    g_pNetGame->rakClient->RPC(RPC_RequestSpawn, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+}
+
+// 0x00003af0
+void CLocalPlayer::SetSpawnInfo(const void* info)
+{
+    memcpy(&m_state.spawnInfo, info, sizeof(LocalSpawnInfo));
+    m_state.hasSpawnInfo = 1;
+}
+
+// 0x00003b20
+BOOL CLocalPlayer::Spawn()
+{
+    if (!m_state.hasSpawnInfo)
+        return FALSE;
+    if (m_state.rawFlag30a == 1)
+    {
+        m_state.rawFlag30a = 0;
+        if (g_renderSecondDialog)
+            g_renderSecondDialog->SetVisible(false);
+        g_pGame->SetCursorMode(0, FALSE);
+    }
+    CCamera* camera = g_pGame->m_pCamera;
+    camera->Detach();
+    camera->Restore();
+    g_pGame->EnableHUD(TRUE);
+    m_state.ped->SetControllable(TRUE);
+    if (!g_localSkipInitialState)
+        m_state.ped->SetInitialState();
+    else
+        g_localSkipInitialState = 0;
+    g_pGame->RefreshRenderer(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y);
+    if (m_state.ped->HasDanceState())
+        m_state.ped->SetDancePoseState(0);
+    m_state.ped->SetSpawnInfo(&m_state.spawnInfo.position, m_state.spawnInfo.rotation);
+    if (g_customModels && m_state.spawnInfo.customModel > 20000)
+    {
+        if (GameIsPedModel(m_state.spawnInfo.customModel))
+            m_state.ped->SetModelIndex(m_state.spawnInfo.customModel);
+        else if (g_customModels->DoesExist(m_state.spawnInfo.customModel))
+            m_state.ped->SetModelIndex(m_state.spawnInfo.customModel);
+        else
+            m_state.ped->SetModelIndex(0);
+    }
+    else
+        m_state.ped->SetModelIndex(m_state.spawnInfo.model);
+    m_state.ped->ClearWeapons();
+    m_state.ped->ResetDamageEntity();
+    SetSpecialAction(0);
+    int weapon = m_state.spawnInfo.weapons[2];
+    m_state.surfingMode = 0;
+    *(DWORD*)&m_state.surfingOffset = 0;
+    *(DWORD*)&m_state.surfingOffset.y = 0;
+    *(DWORD*)&m_state.surfingOffset.z = 0;
+    m_state.surfingId = 0xffff;
+    m_state.surfingEntity = 0;
+    m_state.surfingLocked = 0;
+    if (weapon != -1)
+        m_state.ped->GiveWeapon(weapon, m_state.spawnInfo.ammo[2]);
+    weapon = m_state.spawnInfo.weapons[1];
+    if (weapon != -1)
+        m_state.ped->GiveWeapon(weapon, m_state.spawnInfo.ammo[1]);
+    weapon = m_state.spawnInfo.weapons[0];
+    if (weapon != -1)
+        m_state.ped->GiveWeapon(weapon, m_state.spawnInfo.ammo[0]);
+    g_pGame->DisableTrainTraffic();
+    UnFuck((void*)0x50ac20, 3);
+    // GTA SA virtual addresses: native three-byte permanent RET8 patch.
+    *(BYTE*)0x50ac20 = 0xc2;
+    *(BYTE*)0x50ac21 = 8;
+    *(BYTE*)0x50ac22 = 0;
+    m_state.ped->Teleport(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y, m_state.spawnInfo.position.z + 0.5f);
+    m_state.ped->SetRotation(m_state.spawnInfo.rotation);
+    m_state.wasted = 0;
+    m_state.active = 1;
+    m_state.waitingForSpawnReply = 0;
+    RakNet::BitStream stream;
+    g_pNetGame->rakClient->RPC(RPC_Spawn, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    m_state.zoneDisplayTick = GetTickCount() + 1000;
+    return TRUE;
+}
+
+// 0x00003de0
+void CLocalPlayer::SetColor(DWORD color)
+{
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
+    PlayerColors::Set(*(WORD*)pool, color);
+}
+
+// 0x00003e00
+DWORD CLocalPlayer::GetColorAsRGBA()
+{
+    return PlayerColors::Get(g_pNetGame->GetPlayerPool()->GetLocalId());
+}
+
+// 0x00003e20
+DWORD CLocalPlayer::GetColorAsARGB()
+{
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
+    WORD player = players->GetLocalId();
+    DWORD color = PlayerColors::Get(player);
+    return (color >> 8) | 0xff000000;
+}
+
+// 0x00003e40
+void CLocalPlayer::ProcessWorldBoundaries()
+{
+    if (g_pGame->GetCurrentInterior())
+        return;
+    CNetGameSettings* settings = g_pNetGame->settings;
+    if (m_state.ped->EnforceWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2], settings->worldBounds[3]))
+    {
+        m_state.ped->SetArmedWeapon(0, 0);
+        g_pGame->DisplayGameText("Stay within the ~r~world boundries", 1000, 5);
+    }
+}
+
+// 0x00003ea0
+void CLocalPlayer::ProcessVehicleWorldBoundaries()
+{
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    WORD id = vehicles->Find(m_state.ped->GetVehicle());
+    if (g_pGame->GetCurrentInterior() || id == 0xffff || id >= 2000 || !vehicles->m_bNotEmpty[id])
+        return;
+    CVehicle* vehicle = vehicles->m_pObjects[id];
+    if (!vehicle)
+        return;
+    CNetGameSettings* settings = g_pNetGame->settings;
+    if (vehicle->EnforceWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2], settings->worldBounds[3]))
+        g_pGame->DisplayGameText("Stay within the ~r~world boundries", 1000, 5);
+}
+
+// 0x00003f40
+void CLocalPlayer::RequestSpawn()
+{
+    if (m_state.rawFlag30a)
+    {
+        SendSpawnRequest();
+        m_state.waitingForSpawnReply = 1;
+    }
+}
+
+// 0x00003f60
+void CLocalPlayer::PrepareForClassSelection()
+{
+    CPed* ped = m_state.ped;
+    m_state.spawnPermission = 0;
+    if (ped)
+    {
+        ped->SetInitialState();
+        m_state.ped->SetHealth(100.0f);
+        m_state.ped->SetControllable(FALSE);
+    }
+    DWORD(WINAPI * tick)() = GetTickCount;
+    m_state.initialSelectionTick = tick();
+    m_state.classSelectionTick = tick();
+}
+
+// 0x00003fb0
+void CLocalPlayer::PrepareForClassSelection_Outcome(BOOL outcome)
+{
+    if (outcome)
+    {
+        CPed* ped = m_state.ped;
+        if (ped)
+        {
+            ped->ClearWeapons();
+            m_state.ped->SetModelIndex(m_state.spawnInfo.model);
+        }
+        m_state.spawnPermission = 1;
+    }
+}
+
+// Does not use ECX or stack arguments.
+// 0x00003ff0
+DWORD GetCachedActivePlayerCount()
+{
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
+    WORD id = 0;
+    if (g_activePlayerCountCountdown)
+    {
+        g_activePlayerCountCountdown--;
+        return g_cachedActivePlayerCount;
+    }
+    g_activePlayerCountCountdown = 30;
+    g_cachedActivePlayerCount = 0;
+    if (pool)
+    {
+        int largest = pool->GetLargestId();
+        while (id <= largest)
+        {
+            if (pool->IsConnected(id) && pool->GetPlayer(id)->IsActive())
+                g_cachedActivePlayerCount++;
+            id++;
+        }
+    }
+    return g_cachedActivePlayerCount;
+}
+
+// 0x00004080
+void CLocalPlayer::ToggleSpectating(BOOL enabled)
+{
+    if (m_state.spectating && !m_state.wantsAnotherClass && !enabled)
+        Spawn();
+    else if (m_state.wantsAnotherClass && !enabled)
+    {
+        m_state.active = 0;
+        m_state.hasSpawnInfo = 0;
+    }
+    m_state.spectating = enabled;
+    m_state.spectateType = 0;
+    m_state.spectateProcessed = 0;
+    m_state.spectateId = 0xffffffff;
+}
+
+// 0x000040f0
+void CLocalPlayer::SpectateVehicle(WORD id)
+{
+    CVehiclePool* pool = g_pNetGame->GetVehiclePool();
+    if (pool && id < 2000 && pool->m_bNotEmpty[id])
+    {
+        m_state.spectateType = 2;
+        m_state.spectateId = id;
+        m_state.spectateProcessed = 0;
+    }
+}
+
+// 0x00004140
+void CLocalPlayer::SpectatePlayer(WORD id)
+{
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
+    if (!pool || !pool->IsConnected(id))
+        return;
+    CRemotePlayer* remote = pool->GetPlayer(id);
+    BYTE state = *((BYTE*)remote + 0x1a);
+    if (state && *((BYTE*)pool->GetPlayer(id) + 0x1a) != 32)
+    {
+        m_state.spectateType = 1;
+        m_state.spectateId = id;
+        m_state.spectateProcessed = 0;
+    }
+}
+
+// 0x000041c0
+DWORD CLocalPlayer::NeedsToSendOnfootData(WORD keys, WORD upDown, WORD leftRight)
+{
+    return keys != m_state.onfoot.keys || upDown != m_state.onfoot.upDown || leftRight != m_state.onfoot.leftRight ? 1 : 0;
+}
+
+// 0x000041f0
+DWORD CLocalPlayer::NeedsToSendIncarData(WORD keys, WORD upDown, WORD leftRight)
+{
+    return keys != m_state.incar.keys || upDown != m_state.incar.upDown || leftRight != m_state.incar.leftRight ? 1 : 0;
+}
+
+// 0x00004230
+BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
+{
+    CVector hit;
+    void* entity = m_state.ped->GetCameraAimHit(&hit);
+    BYTE kind = 0;
+    WORD selected = 0xffff;
+    if (!entity)
+        return 0;
+    CNetGamePools* pools = g_pNetGame->pools;
+    CObjectPool* objects = pools->objects;
+    CPlayerPool* players = pools->players;
+    CVehiclePool* vehicles = pools->vehicles;
+    WORD player = players->Find(entity);
+    if (player != 0xffff)
+    {
+        kind = 1;
+        selected = player;
+    }
+    else
+    {
+        WORD vehicle = vehicles->Find(entity);
+        if (vehicle != 0xffff)
+        {
+            kind = 2;
+            selected = vehicle;
+        }
+        else
+        {
+            WORD object = objects->GetId(entity);
+            if (object != 0xffff)
+            {
+                kind = 3;
+                selected = object;
+            }
+        }
+    }
+    if (selected == 0)
+        return 0;
+    offset->x = hit.x - (*(CMatrix**)((BYTE*)entity + 0x14))->position.x;
+    offset->y = hit.y - (*(CMatrix**)((BYTE*)entity + 0x14))->position.y;
+    offset->z = hit.z - (*(CMatrix**)((BYTE*)entity + 0x14))->position.z;
+    *id = selected;
+    return kind;
+}
+
+// 0x00004300
+bool CLocalPlayer::GetCameraTarget(WORD* targets)
+{
+    CameraAim* aim = AimStuff::GetInternalAim();
+    CVector origin, end;
+    void* entity = 0;
+    BYTE collision[0x34];
+    origin.x = aim->front.x + aim->source.x;
+    origin.y = aim->front.y + aim->source.y;
+    origin.z = aim->front.z + aim->source.z;
+    end.x = (float)(aim->front.x * 70.0f) + origin.x;
+    end.y = (float)(aim->front.y * 70.0f) + origin.y;
+    end.z = (float)(aim->front.z * 70.0f) + origin.z;
+    targets[0] = 0xffff;
+    targets[1] = 0xffff;
+    targets[2] = 0xffff;
+    targets[3] = 0xffff;
+    end.x = (float)(aim->front.x * 70.0f) + aim->source.x;
+    end.y = (float)(aim->front.y * 70.0f) + aim->source.y;
+    end.z = (float)(aim->front.z * 70.0f) + aim->source.z;
+    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 0, 0, 0, 0, 0);
+    if (entity)
+        memcpy(&end, collision, sizeof(CVector));
+    WORD id = g_pNetGame->GetObjectPool()->FindInRay(40.0f, &origin, &end);
+    if (id != 0xffff)
+        targets[0] = id;
+    end.x = (float)(aim->front.x * 70.0f) + aim->source.x;
+    end.y = (float)(aim->front.y * 70.0f) + aim->source.y;
+    end.z = (float)(aim->front.z * 70.0f) + aim->source.z;
+    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
+    if (entity)
+        memcpy(&end, collision, sizeof(CVector));
+    id = g_pNetGame->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 1.0f);
+    if (id != 0xffff)
+        targets[1] = id;
+    end.x = (float)(aim->front.x * 70.0f) + aim->source.x;
+    end.y = (float)(aim->front.y * 70.0f) + aim->source.y;
+    end.z = (float)(aim->front.z * 70.0f) + aim->source.z;
+    GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
+    if (entity)
+        memcpy(&end, collision, sizeof(CVector));
+    id = g_pNetGame->GetPlayerPool()->FindInRay(20.0f, &origin, &end, 0.75f);
+    if (id != 0xffff)
+        targets[2] = id;
+    id = g_pNetGame->GetActorPool()->FindInRay(20.0f, &origin, &end, 0.75f);
+    if (id != 0xffff)
+        targets[3] = id;
+    return true;
+}
+
+// 0x000045c0
+void CLocalPlayer::UpdateCameraTarget()
+{
+    if (!g_pNetGame->updateCameraTarget)
+    {
+        m_state.cameraTargets[0] = 0xffff;
+        m_state.cameraTargets[1] = 0xffff;
+        m_state.cameraTargets[2] = 0xffff;
+        m_state.cameraTargets[3] = 0xffff;
+        return;
+    }
+    DWORD(WINAPI * tick)() = GetTickCount;
+    if (tick() - m_state.cameraTargetTick <= 100)
+        return;
+    WORD targets[4];
+    GetCameraTarget(targets);
+    if (targets[0] != m_state.cameraTargets[0] || targets[1] != m_state.cameraTargets[1] || targets[2] != m_state.cameraTargets[2] || targets[3] != m_state.cameraTargets[3])
+    {
+        RakNet::BitStream stream;
+        stream.Write((const char*)targets, 8);
+        g_pNetGame->rakClient->RPC(RPC_CameraTarget, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        memcpy(m_state.cameraTargets, targets, 8);
+    }
+    m_state.cameraTargetTick = tick();
+}
+
+// 0x00004710
+void CLocalPlayer::DrawCameraTargetLabels()
+{
+    if (!g_commandCameraTargetLabels)
+        return;
+    char text[257];
+    memset(text, 0, sizeof(text));
+    g_deviceLabel->Begin();
+    if (m_state.cameraTargets[0] != 0xffff)
+    {
+        sprintf(text, "CAMERA_TARGET_TYPE_OBJECT: ID(%u)", m_state.cameraTargets[0]);
+        CObjectPool* objects = g_pNetGame->GetObjectPool();
+        CEntity* entity = objects->Get(m_state.cameraTargets[0]);
+        if (entity)
+        {
+            CMatrix matrix;
+            entity->GetMatrix(&matrix);
+            if (g_deviceObjectEdit)
+                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+            CVector position = matrix.position;
+            g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+        }
+    }
+    if (m_state.cameraTargets[1] != 0xffff)
+    {
+        sprintf(text, "CAMERA_TARGET_TYPE_VEHICLE: ID(%u)", m_state.cameraTargets[1]);
+        CEntity* entity = g_pNetGame->GetVehiclePool()->Get(m_state.cameraTargets[1]);
+        if (entity)
+        {
+            CMatrix matrix;
+            entity->GetMatrix(&matrix);
+            if (g_deviceObjectEdit)
+                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+            CVector position = matrix.position;
+            g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+        }
+    }
+    if (m_state.cameraTargets[2] != 0xffff)
+    {
+        sprintf(text, "CAMERA_TARGET_TYPE_PLAYER: ID(%u)", m_state.cameraTargets[2]);
+        CRemotePlayer* remote = g_pNetGame->GetPlayerPool()->GetPlayer(m_state.cameraTargets[2]);
+        CPed* entity;
+        if (remote && (entity = remote->GetPed()) != 0)
+        {
+            CMatrix matrix;
+            entity->GetMatrix(&matrix);
+            if (g_deviceObjectEdit)
+                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+            CVector position = matrix.position;
+            g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+        }
+    }
+    if (m_state.cameraTargets[3] != 0xffff)
+    {
+        sprintf(text, "CAMERA_TARGET_TYPE_ACTOR: ID(%u)", m_state.cameraTargets[3]);
+        CEntity* entity = g_pNetGame->GetActorPool()->Get(m_state.cameraTargets[3]);
+        if (entity)
+        {
+            CMatrix matrix;
+            entity->GetMatrix(&matrix);
+            if (g_deviceObjectEdit)
+                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+            CVector position = matrix.position;
+            g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+        }
+    }
+    g_deviceLabel->End();
+}
+
+// 0x00004a30
+inline WORD CLocalPlayer::GetAimedPlayer()
+{
+    if (!m_state.ped)
+        return 0xffff;
+    void* target = m_state.ped->GetAimedPed();
+    if (!target)
+        return 0xffff;
+    if (!g_pNetGame->GetPlayerPool())
+        return 0xffff;
+    return g_pNetGame->GetPlayerPool()->Find(target);
+}
+
+// 0x00004a60
+inline WORD CLocalPlayer::GetAimedActor()
+{
+    if (!m_state.ped)
+        return 0xffff;
+    void* target = m_state.ped->GetAimedPed();
+    if (!target)
+        return 0xffff;
+    if (!g_pNetGame->GetActorPool())
+        return 0xffff;
+    return g_pNetGame->GetActorPool()->Find(target);
+}
+
+// 0x00004bd0
+void CLocalPlayer::SendUnoccupiedData(WORD id, BYTE seat)
+{
+    CNetGamePools* pools = g_pNetGame->pools;
+    CPlayerPool* players = pools->players;
+    CVehiclePool* vehicles = pools->vehicles;
+    if (id >= 2000 || !vehicles->m_bNotEmpty[id])
+        return;
+    CVehicle* vehicle = vehicles->m_pObjects[id];
+    RakNet::BitStream stream;
+    CMatrix matrix;
+    CVector speed, turnSpeed;
+    vehicle->GetMatrix(&matrix);
+    vehicle->GetSpeed(&speed);
+    vehicle->GetTurnSpeed(&turnSpeed);
+    UnoccupiedSyncData data;
+    data.vehicle = id;
+    data.right = matrix.right;
+    data.up = matrix.up;
+    data.position = matrix.position;
+    data.speed = speed;
+    data.turnSpeed = turnSpeed;
+    data.seat = seat;
+    data.health = vehicle->GetHealth();
+    stream.Write((BYTE)209);
+    stream.Write((char*)&data, 67);
+    g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+    vehicles->SetUnoccupiedSyncOwner(id, players->GetLocalId());
+    vehicle->m_dwLocalUnoccupiedSync = 1;
+}
+
+// 0x00004db0
+void CLocalPlayer::SendOnfootData()
+{
+    RakNet::BitStream stream;
+    WORD leftRight, upDown;
+    WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+    BYTE aim = m_state.ped->GetAim();
+    CMatrix matrix;
+    CVector speed;
+    m_state.ped->GetMatrix(&matrix);
+    m_state.ped->GetSpeed(&speed);
+    LocalOnfootSyncData data;
+    data.leftRight = leftRight;
+    data.upDown = upDown;
+    data.keys = keys;
+    data.aim = aim;
+    data.position = matrix.position;
+    GameQuaternionFromMatrixComponents(&matrix, &data.rotation);
+    GameQuaternionNormalize(&data.rotation);
+    if (FloatOffset(data.rotation.w, m_state.onfoot.rotation.w) < 0.00001f &&
+        FloatOffset(data.rotation.x, m_state.onfoot.rotation.x) < 0.00001f &&
+        FloatOffset(data.rotation.y, m_state.onfoot.rotation.y) < 0.00001f &&
+        FloatOffset(data.rotation.z, m_state.onfoot.rotation.z) < 0.00001f)
+    {
+        data.rotation = m_state.onfoot.rotation;
+    }
+    data.health = (BYTE)m_state.ped->GetHealth();
+    data.armour = (BYTE)m_state.ped->GetArmour();
+    data.weapon = m_state.ped->GetCurrentWeapon();
+    data.specialAction = GetSpecialAction();
+    data.speed = speed;
+    if (m_state.surfingMode)
+    {
+        data.surfingOffset.x = m_state.surfingOffset.x;
+        data.surfingOffset.y = m_state.surfingOffset.y;
+        data.surfingOffset.z = m_state.surfingOffset.z;
+        data.surfingVehicle = m_state.surfingId;
+    }
+    else
+    {
+        data.surfingOffset.x = 0;
+        data.surfingOffset.y = 0;
+        data.surfingOffset.z = 0;
+        data.surfingVehicle = 0;
+    }
+    data.animation = m_state.animation;
+    m_state.animationSent = 1;
+    if (HasDataChanged(&m_state.onfoot, &data, 68))
+    {
+        stream.Write((BYTE)207);
+        stream.Write((char*)&data, 68);
+        g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        memcpy(&m_state.onfoot, &data, 68);
+    }
+}
+
+// 0x00005090
+void CLocalPlayer::SendAimData()
+{
+    RakNet::BitStream stream;
+    CameraAim* aim = GetPed()->GetCameraAim();
+    LocalAimSyncData data;
+    data.cameraMode = GetPed()->GetCameraMode();
+    memcpy(&data.front, aim, 24);
+    data.aimZ = GetPed()->GetAimZ();
+    float zoom, aspect;
+    AimStuff::GetCameraExtZoomAndAspectRatio(&zoom, &aspect);
+    data.aspect = (BYTE)(aspect * 255.0f);
+    data.zoom = (BYTE)(zoom * 63.0f);
+    DWORD* slot = (DWORD*)GetPed()->GetCurrentWeaponSlot();
+    if (slot[1] == 2)
+        data.weaponState = 3;
+    else
+        data.weaponState = (BYTE)(slot[2] > 1 ? 2 : slot[2]);
+    if (HasDataChanged(&m_state.aim, &data, 31))
+    {
+        stream.Write((BYTE)203);
+        stream.Write((char*)&data, 31);
+        g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        memcpy(&m_state.aim, &data, 31);
+    }
+}
+
+// 0x00005240
+void CLocalPlayer::SendTrailerData(WORD id)
+{
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    CVehicle* vehicle = vehicles->Get(id);
+    if (!vehicle)
+        return;
+    CMatrix matrix;
+    GameQuaternion rotation;
+    vehicle->GetMatrix(&matrix);
+    GameQuaternionFromMatrixComponents(&matrix, &rotation);
+    GameQuaternionNormalize(&rotation);
+    LocalTrailerSyncData data;
+    data.vehicle = id;
+    data.rotation = rotation;
+    data.position = matrix.position;
+    vehicle->GetSpeed(&data.speed);
+    vehicle->GetTurnSpeed(&data.turnSpeed);
+    if (HasDataChanged(&m_state.trailer, &data, 54))
+    {
+        RakNet::BitStream stream;
+        stream.Write((BYTE)210);
+        stream.Write((char*)&data, 54);
+        g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        memcpy(&m_state.trailer, &data, 54);
+    }
+}
+
+// 0x00005400
+void CLocalPlayer::SendPassengerData()
+{
+    RakNet::BitStream stream;
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    WORD leftRight, upDown;
+    WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+    BYTE aim = m_state.ped->GetAim();
+    LocalPassengerSyncData data;
+    memset(&data, 0, sizeof(LocalPassengerSyncData));
+    data.vehicle = vehicles->Find(m_state.ped->GetVehicle());
+    if (data.vehicle == 0xffff)
+        return;
+    data.leftRight = leftRight;
+    data.upDown = upDown;
+    data.aim = aim;
+    data.keys = keys;
+    data.health = (BYTE)m_state.ped->GetHealth();
+    data.armour = (BYTE)m_state.ped->GetArmour();
+    data.seat = m_state.ped->GetVehicleSeatIndex();
+    if (m_state.ped->HasDanceState())
+        data.cuffed = 1;
+    else
+        data.cuffed = 0;
+    data.driveBy = m_state.passengerDriveby;
+    data.weapon = m_state.ped->GetCurrentWeapon();
+    CMatrix matrix;
+    m_state.ped->GetMatrix(&matrix);
+    memcpy(&data.position, &matrix.position, sizeof(CVector));
+    if (HasDataChanged(&m_state.passenger, &data, 24))
+    {
+        stream.Write((BYTE)211);
+        stream.Write((char*)&data, 24);
+        g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        memcpy(&m_state.passenger, &data, 24);
+    }
+    DWORD delay = 1000;
+    if (m_state.passengerDriveby)
+        delay = 100;
+    if (GetTickCount() - m_state.lastAimSendTick > delay)
+    {
+        m_state.lastAimSendTick = GetTickCount();
+        SendAimData();
+    }
+}
+
+// 0x00005660
+void CLocalPlayer::WastedNotification()
+{
+    RakNet::BitStream stream;
+    WORD killer;
+    BYTE reason = GetPed()->GetDeathInfo(&killer);
+    stream.Write(reason);
+    stream.Write(killer);
+    g_pNetGame->rakClient->RPC(RPC_Death, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+// 0x00005720
+void CLocalPlayer::RequestClass(int selection)
+{
+    RakNet::BitStream stream;
+    stream.Write(selection);
+    g_pNetGame->rakClient->RPC(RPC_RequestClass, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+}
+
+// 0x000057c0
+void CLocalPlayer::SendInteriorChange(BYTE interior)
+{
+    ((BYTE*)this)[0x1d3] = interior;
+    RakNet::BitStream stream;
+    stream.Write(interior);
+    g_pNetGame->rakClient->RPC(RPC_InteriorChange, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+}
+
+// 0x00005860
+void CLocalPlayer::Chat(char* text)
+{
+    BYTE length = (BYTE)strlen(text);
+    RakNet::BitStream stream;
+    stream.Write(length);
+    stream.Write(text, length);
+    g_pNetGame->rakClient->RPC(RPC_Chat, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+}
+
+// 0x00005920
+void CLocalPlayer::EnterVehicle(WORD vehicle, BOOL passenger)
+{
+    RakNet::BitStream stream;
+    BYTE flag = 0;
+    if (passenger)
+        flag = 1;
+    stream.Write(vehicle);
+    stream.Write(flag);
+    g_pNetGame->rakClient->RPC(RPC_EnterVehicle, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    CVehicle* object = vehicles->Get(vehicle);
+    if (object && object->IsTrainPart())
+    {
+        DWORD handle = object->m_nHandle;
+        Scripting::ProcessCommand(&g_localTrainCameraCommand, handle, 3, 2);
+        g_localTrainCameraTick = GetTickCount();
+    }
+}
+
+// Shared native surfing work buffers; matrix.position aliases are not new globals.
+
+// 0x00005a40
+void CLocalPlayer::ExitVehicle(WORD vehicle)
+{
+    RakNet::BitStream stream;
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    CVehicle* object = vehicles->Get(vehicle);
+    if (object)
+    {
+        if (!GetPed()->IsPassenger())
+            m_state.lastVehicle = vehicle;
+        if (object->IsTrainPart())
+            g_pGame->m_pCamera->Restore();
+        if (!object->IsRC())
+        {
+            stream.Write(vehicle);
+            g_pNetGame->rakClient->RPC(RPC_ExitVehicle, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        }
+    }
+}
+
+// 0x00005b50
+void CLocalPlayer::SendStats()
+{
+    RakNet::BitStream stream;
+    int money = g_pGame->GetPlayerMoney();
+    DWORD drunk = GetPed()->GetDrunkLevel();
+    stream.Write((BYTE)205);
+    stream.Write(money);
+    stream.Write(drunk);
+    g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 0);
+}
+
+// 0x00005c20
+void CLocalPlayer::ProcessVehicleDamage(WORD id)
+{
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    if (id >= 2000 || !vehicles->m_bNotEmpty[id])
+        return;
+    CVehicle* vehicle = vehicles->m_pObjects[id];
+    if (!vehicle)
+        return;
+    if (id != m_state.damageVehicle)
+    {
+        m_state.panelsDamage = vehicle->GetPanelsDamage();
+        m_state.doorsDamage = vehicle->GetDoorsDamage();
+        m_state.lightsDamage = vehicle->GetLightsDamage();
+        m_state.tiresDamage = vehicle->GetTires();
+        m_state.damageVehicle = id;
+        return;
+    }
+    if (m_state.panelsDamage == vehicle->GetPanelsDamage() && m_state.doorsDamage == vehicle->GetDoorsDamage() && m_state.lightsDamage == vehicle->GetLightsDamage() &&
+        m_state.tiresDamage == vehicle->GetTires())
+        return;
+    m_state.panelsDamage = vehicle->GetPanelsDamage();
+    m_state.doorsDamage = vehicle->GetDoorsDamage();
+    m_state.lightsDamage = vehicle->GetLightsDamage();
+    m_state.tiresDamage = vehicle->GetTires();
+    RakNet::BitStream stream;
+    WORD sentId = m_state.damageVehicle;
+    stream.Write(sentId);
+    DWORD panels = m_state.panelsDamage;
+    stream.Write(panels);
+    DWORD doors = m_state.doorsDamage;
+    stream.Write(doors);
+    BYTE lights = m_state.lightsDamage;
+    stream.Write(lights);
+    BYTE tires = m_state.tiresDamage;
+    stream.Write(tires);
+    g_pNetGame->rakClient->RPC(RPC_DamageVehicle, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+}
+
+// 0x00005e30
+void CLocalPlayer::NextClass()
+{
+    if (m_state.rawFlag30a)
+    {
+        m_state.spawnPermission = 0;
+        CMatrix matrix;
+        m_state.ped->GetMatrix(&matrix);
+        if (m_state.selectedClass == (int)g_pNetGame->settings->spawnsAvailable - 1)
+            m_state.selectedClass = 0;
+        else
+            m_state.selectedClass++;
+        g_pGame->GetAudio()->Play(1052, matrix.position.x, matrix.position.y, matrix.position.z);
+        RequestClass(m_state.selectedClass);
+    }
+}
+
+// 0x00005ec0
+void CLocalPlayer::PrevClass()
+{
+    if (m_state.rawFlag30a)
+    {
+        m_state.spawnPermission = 0;
+        CMatrix matrix;
+        m_state.ped->GetMatrix(&matrix);
+        if (m_state.selectedClass == 0)
+            m_state.selectedClass = g_pNetGame->settings->spawnsAvailable - 1;
+        else
+            m_state.selectedClass--;
+        g_pGame->GetAudio()->Play(1053, matrix.position.x, matrix.position.y, matrix.position.z);
+        RequestClass(m_state.selectedClass);
+    }
+}
+
+// 0x00005f40
+void CLocalPlayer::ProcessClassSelection()
+{
+    if (!g_pGame->IsMenuVisible())
+    {
+        g_pGame->EnableHUD(FALSE);
+        g_pGame->SetCursorMode(2, FALSE);
+    }
+    if (g_renderDialog && g_renderDialog->IsActive())
+        return;
+    if (!m_state.rawFlag30a)
+    {
+        g_renderSecondDialog->SetVisible(true);
+        RECT rectangle;
+        GetClientRect((HWND)g_pGame->GetWindowHandle(), &rectangle);
+        g_renderSecondDialog->SetLocation(rectangle.right / 2 - g_renderSecondDialog->GetWidth() / 2, rectangle.bottom - g_renderSecondDialog->GetHeight() - 50);
+        m_state.rawFlag30a = 1;
+        RequestClass(m_state.selectedClass);
+        return;
+    }
+    if (GetTickCount() - m_state.initialSelectionTick < 2000)
+        return;
+    if (!m_state.waitingForSpawnReply)
+    {
+        if (!GetSpawnPermission())
+            return;
+        if ((GetAsyncKeyState(VK_SHIFT) & 0x8000) && !g_pInput->GetEnabledState())
+        {
+            RequestSpawn();
+            return;
+        }
+    }
+    if (!m_state.spawnPermission)
+        return;
+    DWORD elapsed = GetTickCount() - m_state.classSelectionTick;
+    if ((GetAsyncKeyState(VK_LEFT) & 0x8000) && elapsed > 250)
+    {
+        m_state.classSelectionTick = GetTickCount();
+        PrevClass();
+        return;
+    }
+    if ((GetAsyncKeyState(VK_RIGHT) & 0x8000) && elapsed > 250)
+    {
+        m_state.classSelectionTick = GetTickCount();
+        NextClass();
+    }
+}
+
+// 0x000060d0
+void CLocalPlayer::UpdateWeapons()
+{
+    BYTE weapon = m_state.ped->GetCurrentWeapon();
+    bool changed = false;
+    WORD player = GetAimedPlayer();
+    WORD actor = GetAimedActor();
+    if (player != m_state.aimedPlayer || actor != m_state.aimedActor)
+    {
+        m_state.aimedPlayer = player;
+        m_state.aimedActor = actor;
+        changed = true;
+    }
+    else if (weapon == m_state.currentWeapon && GetTickCount() - m_state.weaponsUpdateTick < 100)
+        return;
+    if (weapon != m_state.currentWeapon)
+        m_state.currentWeapon = weapon;
+    RakNet::BitStream stream;
+    stream.Write((BYTE)204);
+    stream.Write(m_state.aimedPlayer);
+    stream.Write(m_state.aimedActor);
+    for (BYTE i = 0; i < 13; i++)
+    {
+        BYTE* slot = (BYTE*)m_state.ped->m_pGamePed + i * 0x1c;
+        if (m_state.lastWeapons[i] != *(DWORD*)(slot + 0x5a0) || m_state.lastAmmo[i] != *(DWORD*)(slot + 0x5ac))
+        {
+            m_state.lastWeapons[i] = (BYTE)*(DWORD*)(slot + 0x5a0);
+            m_state.lastAmmo[i] = *(DWORD*)((BYTE*)m_state.ped->m_pGamePed + i * 0x1c + 0x5ac);
+            stream.Write(i);
+            stream.Write(m_state.lastWeapons[i]);
+            stream.Write((WORD)m_state.lastAmmo[i]);
+            changed = true;
+        }
+    }
+    if (changed)
+    {
+        m_state.weaponsUpdateTick = GetTickCount();
+        g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 0);
+    }
+}
+
+// 0x00006360
+void CLocalPlayer::ProcessSpectating()
+{
+    RakNet::BitStream stream;
+    WORD leftRight, upDown;
+    WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+    CMatrix matrix;
+    CCamera* camera = g_pGame->GetCamera();
+    camera->GetMatrix(&matrix);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CPlayerPool* players = pools->players;
+    CVehiclePool* vehicles = pools->vehicles;
+    if (!players || !vehicles)
+        return;
+    LocalSpectatorSyncData data;
+    data.position = matrix.position;
+    data.leftRight = leftRight;
+    data.upDown = upDown;
+    data.keys = keys;
+    if (GetTickCount() - m_state.lastSpectatorSendTick > GetOnFootSendRate())
+    {
+        m_state.lastSpectatorSendTick = GetTickCount();
+        stream.Write((BYTE)212);
+        stream.Write((char*)&data, sizeof(data));
+        g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, UNRELIABLE, 1);
+        if (GetTickCount() - m_state.lastAimSendTick > GetOnFootSendRate() * 2)
+        {
+            m_state.lastAimSendTick = GetTickCount();
+            SendAimData();
+        }
+    }
+    g_pGame->EnableHUD(FALSE);
+    m_state.ped->SetHealth(100.0f);
+    GetPed()->Teleport(data.position.x, data.position.y, data.position.z + 20.0f);
+    if (m_state.spectateType == 1 && !players->IsConnected(*(WORD*)&m_state.spectateId))
+    {
+        m_state.spectateType = 0;
+        m_state.spectateProcessed = 0;
+    }
+    if (m_state.spectateType == 1)
+    {
+        WORD id = *(WORD*)&m_state.spectateId;
+        if (players->IsConnected(id) && (!players->GetPlayer(id)->IsActive() || players->GetPlayer(id)->GetState() == 32))
+        {
+            m_state.spectateType = 0;
+            m_state.spectateProcessed = 0;
+        }
+    }
+    if (!m_state.spectateProcessed)
+    {
+        if (m_state.spectateType == 0)
+        {
+            m_state.ped->WarpFromVehicle(0.0f, 0.0f, 10.0f);
+            g_pGame->GetCamera()->SetPosition(50.0f, 50.0f, 50.0f, 0.0f, 0.0f, 0.0f);
+            g_pGame->GetCamera()->LookAtPoint(60.0f, 60.0f, 50.0f, 2);
+            m_state.spectateProcessed = 1;
+        }
+        else if (m_state.spectateType == 1)
+        {
+            WORD id = *(WORD*)&m_state.spectateId;
+            if (players->IsConnected(id))
+            {
+                CPed* ped = players->GetPlayer(id)->GetPed();
+                if (ped)
+                {
+                    Scripting::ProcessCommand(&g_localPedCameraCommand, ped->m_nHandle, (DWORD)m_state.spectateCameraMode, 2);
+                    m_state.spectateProcessed = 1;
+                }
+            }
+        }
+        else if (m_state.spectateType == 2)
+        {
+            WORD id = *(WORD*)&m_state.spectateId;
+            if (vehicles->DoesExist(id))
+            {
+                CVehicle* vehicle = vehicles->Get(id);
+                if (vehicle)
+                {
+                    DWORD local2 = vehicle->m_nHandle;
+                    Scripting::ProcessCommand(&g_localTrainCameraCommand, local2, (DWORD)m_state.spectateCameraMode, 2);
+                    m_state.spectateProcessed = 1;
+                }
+            }
+        }
+    }
+}
+
+// 0x000066b0
+void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart)
+{
+    // Native scales and stores the float before constructing the stream.
+    damage *= 0.33f;
+    RakNet::BitStream stream;
+    stream.Write(true);
+    stream.Write(player);
+    stream.Write(damage);
+    stream.Write(weapon);
+    stream.Write(bodyPart);
+    g_pNetGame->rakClient->RPC(RPC_PlayerDamage, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+// 0x000067c0
+void CLocalPlayer::SendGiveDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart)
+{
+    damage *= 0.33f;
+    RakNet::BitStream stream;
+    stream.Write(false);
+    stream.Write(player);
+    stream.Write(damage);
+    stream.Write(weapon);
+    stream.Write(bodyPart);
+    g_pNetGame->rakClient->RPC(RPC_PlayerDamage, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+// 0x000068d0
+void CLocalPlayer::SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD bodyPart)
+{
+    RakNet::BitStream stream;
+    stream.Write(false);
+    stream.Write(actor);
+    stream.Write(damage);
+    stream.Write(weapon);
+    stream.Write(bodyPart);
+    g_pNetGame->rakClient->RPC(RPC_ActorDamage, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+// 0x000069d0
+void CLocalPlayer::SendBullet(PedBulletData* data)
+{
+    if (!m_state.ped)
+        return;
+    BYTE type = 0;
+    WORD id = 0xffff;
+    BulletSyncData payload;
+    memset(&payload, 0, sizeof(BulletSyncData));
+    if (m_state.ped->GetCurrentWeapon() == 34 && !data->entity)
+        return;
+    if (data->entity)
+    {
+        CNetGamePools* pools = g_pNetGame->pools;
+        CPlayerPool* players = pools->players;
+        CVehiclePool* vehicles = pools->vehicles;
+        CObjectPool* objects = pools->objects;
+        if (players && vehicles)
+        {
+            WORD player = players->Find(data->entity);
+            if (player != 0xffff)
+            {
+                type = 1;
+                id = player;
+            }
+            else
+            {
+                WORD vehicle = vehicles->Find(data->entity);
+                if (vehicle != 0xffff)
+                {
+                    type = 2;
+                    id = vehicle;
+                }
+                else
+                {
+                    WORD object = objects->GetId(data->entity);
+                    if (object != 0xffff)
+                    {
+                        type = 3;
+                        id = object;
+                    }
+                    else
+                    {
+                        BYTE* backend = (BYTE*)data->entity;
+                        CVector world;
+                        world.x = 0;
+                        world.y = 0;
+                        world.z = 0;
+                        CMatrix* matrix = *(CMatrix**)(backend + 0x14);
+                        if (matrix)
+                        {
+                            GameTransformPoint(&world, matrix, &data->offset);
+                            data->offset.x = world.x;
+                            data->offset.y = world.y;
+                            data->offset.z = world.z;
+                        }
+                        else
+                        {
+                            data->offset.x = *(float*)(backend + 4) + data->offset.x;
+                            data->offset.y = *(float*)(backend + 8) + data->offset.y;
+                            data->offset.z = *(float*)(backend + 0xc) + data->offset.z;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    payload.type = type;
+    payload.targetId = id;
+    payload.origin.x = data->origin.x;
+    payload.origin.y = data->origin.y;
+    payload.origin.z = data->origin.z;
+    payload.target.x = data->target.x;
+    payload.target.y = data->target.y;
+    payload.target.z = data->target.z;
+    payload.offset.x = data->offset.x;
+    payload.offset.y = data->offset.y;
+    payload.offset.z = data->offset.z;
+    payload.weapon = m_state.ped->GetCurrentWeapon();
+    RakNet::BitStream stream;
+    stream.Write((BYTE)206);
+    stream.Write((const char*)&payload, 40);
+    g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 0);
+}
+
+// 0x00006c10
+bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
+{
+    GetTickCount();
+    BYTE* backend = (BYTE*)vehicle->m_pGameVehicle;
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
+    if (!backend || !m_state.ped || vehicle->IsTrainPart())
+        return false;
+    BYTE* driver = *(BYTE**)(backend + 0x460);
+    // driven by someone else or out of range
+    if ((driver && (*(DWORD*)(driver + 0x46c) & 0x100)) || vehicle->GetDistanceToLocalPlayer() > 90.0f)
+    {
+        vehicle->m_dwLocalUnoccupiedSync = 0;
+        vehicle->m_dwRemoteUnoccupiedSync = 0;
+        return false;
+    }
+    // parked or being towed
+    if (vehicle->IsStationary() || vehicle->GetTractor())
+    {
+        vehicle->m_dwLocalUnoccupiedSync = 0;
+        vehicle->m_dwRemoteUnoccupiedSync = 0;
+        return false;
+    }
+    for (int seat = 0; seat <= 7; ++seat)
+    {
+        BYTE* passenger = *(BYTE**)(backend + 0x464 + seat * 4);
+        if (passenger && !*(DWORD*)(passenger + 0x598))
+        {
+            if (passenger == *(BYTE**)((BYTE*)m_state.ped + 0x2a4))
+            {
+                SendUnoccupiedData(id, (BYTE)(seat + 1));
+                return true;
+            }
+            return false;
+        }
+    }
+    int closest = 0, largest = players->GetLargestId();
+    float best = 100000.0f;
+    if (largest < players->GetLocalId())
+        largest = players->GetLocalId();
+    for (int index = 0; index <= largest; ++index)
+    {
+        CPed* ped;
+        if (index == players->GetLocalId())
+            ped = m_state.ped;
+        else
+        {
+            WORD player = (WORD)index;
+            if (player > 1004 || !players->players[player] || !players->players[player]->remote)
+                continue;
+            ped = players->players[player]->remote->GetPed();
+        }
+        if (!ped || !ped->DoesExist())
+            continue;
+        float distance = ped->GetDistanceToEntity(vehicle);
+        if (index)
+        {
+            if (distance < best)
+            {
+                best = distance;
+                closest = index;
+            }
+        }
+        else
+            best = distance;
+    }
+    if (closest == players->GetLocalId() && best <= 90.0f)
+    {
+        SendUnoccupiedData(id, 0);
+        return true;
+    }
+    return false;
+}
+
+// 0x00006de0
+void CLocalPlayer::ProcessPassengerEntry()
+{
+    KeyPad* keys = KeyStuff::GetInternalKeys();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    if (keys->keys1[8] && !keys->keys2[8])
+    {
+        WORD id = vehicles->FindNearestToLocalPlayer();
+        if (id < 2000 && vehicles->m_bNotEmpty[id])
+        {
+            CVehicle* vehicle = vehicles->Get(id);
+            if (vehicle->GetDistanceToLocalPlayer() < 8.0f)
+            {
+                if (m_state.ped->GetCurrentWeapon() == 46)
+                    m_state.ped->SetArmedWeapon(0, 0);
+                m_state.ped->EnterVehicle(vehicle->m_nHandle, TRUE);
+                EnterVehicle(id, TRUE);
+            }
+        }
+    }
+}
+
+// 0x00006e80
+void CLocalPlayer::SendIncarData()
+{
+    RakNet::BitStream stream;
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+    WORD leftRight, upDown;
+    WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+    BYTE aim = m_state.ped->GetAim();
+    LocalIncarSyncData data;
+    memset(&data, 0, sizeof(LocalIncarSyncData));
+    if (!m_state.ped)
+        return;
+    data.vehicle = vehicles->Find(m_state.ped->GetVehicle());
+    if (data.vehicle == 0xffff)
+        return;
+    data.leftRight = leftRight;
+    data.upDown = upDown;
+    data.keys = keys;
+    data.aim = aim;
+    CVehicle* vehicle = vehicles->Get(data.vehicle);
+    if (!vehicle)
+        return;
+    CMatrix matrix;
+    CVector speed;
+    GameQuaternion rotation;
+    vehicle->GetMatrix(&matrix);
+    vehicle->GetSpeed(&speed);
+    GameQuaternionFromMatrixComponents(&matrix, &rotation);
+    GameQuaternionNormalize(&rotation);
+    data.rotation = rotation;
+    if (FloatOffset(data.rotation.w, m_state.incar.rotation.w) < 0.00001f &&
+        FloatOffset(data.rotation.x, m_state.incar.rotation.x) < 0.00001f &&
+        FloatOffset(data.rotation.y, m_state.incar.rotation.y) < 0.00001f &&
+        FloatOffset(data.rotation.z, m_state.incar.rotation.z) < 0.00001f)
+    {
+        data.rotation = m_state.incar.rotation;
+    }
+    data.position = matrix.position;
+    data.speed = speed;
+    data.health = vehicle->GetHealth();
+    data.pedHealth = (BYTE)m_state.ped->GetHealth();
+    data.armour = (BYTE)m_state.ped->GetArmour();
+    data.weapon = m_state.ped->GetCurrentWeapon();
+    data.trailer = 0;
+    CVehicle* trailer = vehicle->GetTrailer();
+    if (trailer && trailer->m_pGameVehicle && trailer->GetTractor() == vehicle)
+    {
+        vehicle->SetTrailer(trailer);
+        data.trailer = vehicles->Find(trailer->m_pGameVehicle);
+    }
+    else
+        vehicle->SetTrailer(0);
+    if (vehicle->GetModelIndex() == 520)
+        data.modelData = vehicle->GetHydraThrusters();
+    else if (vehicle->GetModelIndex() == 538 || vehicle->GetModelIndex() == 537 || vehicle->GetModelIndex() == 449)
+        *(float*)&data.modelData = vehicle->GetTrainSpeed();
+    else if (vehicle->GetSubtype() == 2 || vehicle->GetSubtype() == 6)
+        *(float*)&data.modelData = vehicle->GetBackendFloat648();
+    else
+        data.modelData = 0;
+    data.siren = vehicle->SirenEnabled() != 0;
+    data.landingGear = vehicle->GetLandingGearState() != 0;
+    if (HasDataChanged(&m_state.incar, &data, 63))
+    {
+        stream.Write((BYTE)200);
+        stream.Write((char*)&data, 63);
+        g_pNetGame->rakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
+        memcpy(&m_state.incar, &data, 63);
+    }
+    if (data.trailer && data.trailer < 2000)
+        SendTrailerData(data.trailer);
+    if (vehicle->HasTurret() || GetTickCount() - m_state.lastAimSendTick > 1000)
+    {
+        m_state.lastAimSendTick = GetTickCount();
+        SendAimData();
+    }
+}
+
+// 0x000072d0
+BOOL CLocalPlayer::Process()
+{
+    if (m_state.active && m_state.ped)
+    {
+        g_deviceSpawnScreen->SetText(0);
+        if ((!m_state.wasted && m_state.ped->GetState() == 54) || m_state.ped->IsDead())
+        {
+            DWORD classSelection = m_state.wantsAnotherClass;
+            if (m_state.spectating && !classSelection)
+                Spawn();
+            else if (classSelection)
+            {
+                m_state.active = 0;
+                m_state.hasSpawnInfo = 0;
+            }
+            m_state.spectating = 0;
+            m_state.spectateType = 0;
+            m_state.spectateId = 0xffffffff;
+            m_state.spectateProcessed = 0;
+            if (m_state.ped->DoesDancing())
+                m_state.ped->StopDancing();
+            if (m_state.ped->UsingCellphone())
+                m_state.ped->EnableCellphone(FALSE);
+            if (m_state.ped->DoesUrinating())
+                m_state.ped->StopUrinating();
+            if (m_state.ped->GetStuff())
+                m_state.ped->DropStuff();
+            m_state.ped->SetDrunkLevel(0);
+            m_state.ped->SetControllable(TRUE);
+            if (m_state.rcMode)
+            {
+                m_state.rcMode = 0;
+                m_state.ped->Add();
+            }
+            if (m_state.ped->IsInVehicle() && !m_state.ped->IsPassenger())
+            {
+                SendIncarData();
+                CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+                m_state.lastVehicle = vehicles->Find(m_state.ped->GetVehicle());
+            }
+            m_state.ped->CallBackend730AndVehicle490();
+            WastedNotification();
+            m_state.active = 0;
+            m_state.wasted = 1;
+            g_pGame->EnableZoneDisplaying(0);
+            return TRUE;
+        }
+        WORD leftRight, upDown;
+        WORD keys = m_state.ped->GetKeys(&leftRight, &upDown);
+        DrawCameraTargetLabels();
+        if (m_state.ped->DoesDancing())
+        {
+            g_pGame->EnableHUD(FALSE);
+            m_state.ped->ProcessDancing();
+            if (*(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e))
+                m_state.ped->StopDancing();
+        }
+        if (m_state.ped->HasDanceState())
+            m_state.ped->ProcessDancePoseWeapon();
+        if (m_state.ped->HasDanceStyle())
+            m_state.ped->ProcessSecondaryPoseWeapon();
+        if (m_state.ped->DoesHandsUp() && *(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e))
+            m_state.ped->SetControllable(TRUE);
+        if ((m_state.ped->DoesUrinating() && *(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e)) || (m_state.ped->DoesUrinating() && m_state.ped->IsInVehicle()))
+            m_state.ped->StopUrinating();
+        if (m_state.ped->GetStuff())
+        {
+            if (!*(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e) && !m_state.ped->IsInVehicle())
+                m_state.ped->ApplyStuff();
+            else
+                m_state.ped->DropStuff();
+        }
+        m_state.ped->ProcessDrunk();
+        if (m_state.ped->IsInVehicle() && m_state.ped->DoesDancing())
+            m_state.ped->StopDancing();
+        m_state.ped->ResetLocalControlWord();
+        DWORD animation = m_state.ped->GetPackedAnimation();
+        if (!animation)
+        {
+            if (m_state.animation && m_state.animationSent)
+                m_state.animation = 0;
+        }
+        else
+        {
+            m_state.animation = animation;
+            m_state.animationSent = 0;
+        }
+        DWORD now = GetTickCount();
+        if (g_localTrainCameraTick != 0xffffffff && now - g_localTrainCameraTick > 5000 && !m_state.ped->IsInVehicle())
+        {
+            g_pGame->m_pCamera->Restore();
+            g_localTrainCameraTick = 0xffffffff;
+        }
+        if ((int)now >= *(int*)&m_state.zoneDisplayTick)
+            g_pGame->EnableZoneDisplaying(g_pNetGame->settings->zoneNames);
+        g_pGame->ProcessCheckpoints();
+        if (now - m_state.lastStatsSendTick > 1000)
+        {
+            SendStats();
+            m_state.lastStatsSendTick = now;
+        }
+        UpdateWeapons();
+        BYTE interior = g_pGame->GetCurrentInterior();
+        if (interior != m_state.interior)
+            SendInteriorChange(interior);
+        UpdateCameraTarget();
+        if (m_state.spectating)
+        {
+            ProcessSpectating();
+            m_state.passengerDriveby = 0;
+        }
+        else if (m_state.ped->GetState() == 50 && !m_state.ped->IsPassenger())
+        {
+            m_state.ped->RemoveWeaponWhenEnteringVehicle();
+            ProcessHead();
+            ProcessVehicleWorldBoundaries();
+            if (now - m_state.lastAimSendTick > 1000)
+            {
+                m_state.lastAimSendTick = now;
+                SendAimData();
+            }
+            CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
+            if (vehicles)
+                m_state.currentVehicle = vehicles->Find(m_state.ped->GetVehicle());
+            WORD id = m_state.currentVehicle;
+            CVehicle* vehicle = vehicles->Get(id);
+            ProcessVehicleDamage(id);
+            if (vehicle && !m_state.rcMode && vehicle->IsRC())
+            {
+                m_state.ped->Remove();
+                m_state.rcMode = 1;
+            }
+            if (m_state.rcMode)
+            {
+                if (!vehicle)
+                {
+                    m_state.ped->SetHealth(0.0f);
+                    m_state.ped->Kill();
+                }
+                if (m_state.rcMode && vehicle && vehicle->GetHealth() == 0.0f)
+                {
+                    m_state.ped->SetHealth(0.0f);
+                    m_state.ped->Kill();
+                }
+            }
+            DWORD rate = GetInCarSendRate();
+            if (now - m_state.lastSendTick > rate)
+            {
+                m_state.lastSendTick = GetTickCount();
+                SendIncarData();
+            }
+            m_state.passengerDriveby = 0;
+        }
+        else if (m_state.ped->GetState() == 1 || m_state.ped->GetState() == 12)
+        {
+            ProcessSurfing();
+            ProcessHead();
+            if (m_state.rcMode)
+            {
+                m_state.rcMode = 0;
+                m_state.ped->Add();
+            }
+            ProcessPassengerEntry();
+            ProcessWorldBoundaries();
+            if (m_state.currentVehicle != 0xffff)
+            {
+                m_state.lastVehicle = m_state.currentVehicle;
+                m_state.currentVehicle = 0xffff;
+            }
+            if (NeedsToSendOnfootData(keys, upDown, leftRight) || now - m_state.lastSendTick > GetOnFootSendRate())
+            {
+                m_state.lastSendTick = GetTickCount();
+                SendOnfootData();
+            }
+            if (!(keys & 0x84))
+            {
+                if (now - m_state.lastAimSendTick <= 1000)
+                    goto aimDone;
+            }
+            else if (g_netStatsShotCompMode == 2)
+            {
+                if (now - m_state.lastAimSendTick <= g_localAimSendRate)
+                    goto aimDone;
+            }
+            else if (now - m_state.lastAimSendTick <= 100)
+                goto aimDone;
+            m_state.lastAimSendTick = now;
+            SendAimData();
+        aimDone:
+            m_state.passengerDriveby = 0;
+        }
+        else if (m_state.ped->GetState() == 50 && m_state.ped->IsPassenger())
+        {
+            ProcessHead();
+            if (m_state.rcMode)
+            {
+                m_state.rcMode = 0;
+                m_state.ped->Add();
+            }
+            BYTE* pad = (BYTE*)KeyStuff::GetInternalKeys();
+            m_state.ped->GetCurrentWeapon();
+            if (!m_state.passengerDriveby)
+            {
+                if (*(WORD*)(pad + 0x24) && m_state.ped->EnablePassengerDrivebyMode())
+                    m_state.passengerDriveby = 1;
+            }
+            else if (m_state.ped->GetCurrentWeapon() == 0 || !m_state.ped->CurrentWeaponHasAmmo())
+            {
+                if (m_state.passengerDriveby)
+                {
+                    m_state.ped->StopTaskType1022();
+                    m_state.passengerDriveby = 0;
+                }
+            }
+            DWORD rate = GetInCarSendRate();
+            if (now - m_state.lastSendTick > rate)
+            {
+                m_state.lastSendTick = GetTickCount();
+                SendPassengerData();
+            }
+        }
+    }
+    if (!m_state.active && m_state.ped && (int)m_state.ped->GetDrunkLevel() > 0)
+    {
+        m_state.ped->SetDrunkLevel(0);
+        m_state.ped->ProcessDrunk();
+    }
+    if (m_state.spectating && !m_state.active)
+    {
+        if (m_state.rawFlag30a == 1)
+        {
+            m_state.rawFlag30a = 0;
+            if (g_renderSecondDialog)
+                g_renderSecondDialog->SetVisible(false);
+            g_pGame->SetCursorMode(0, FALSE);
+        }
+        ProcessSpectating();
+        return TRUE;
+    }
+    if (!m_state.wantsAnotherClass && GetAsyncKeyState(VK_F4) != 0)
+    {
+        m_state.wantsAnotherClass = 1;
+        g_pChat->AddInfoMessage("Returning to class selection after next death");
+    }
+    if (m_state.wasted && m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54)
+    {
+        if (m_state.ped->HasAccessory())
+            m_state.ped->DeleteAllAccessories();
+        if (m_state.ped->HasDanceState())
+            m_state.ped->SetDancePoseState(0);
+        if (m_state.spawnPermission && !m_state.wantsAnotherClass && g_pNetGame->GetState() == CNetGame::StateConnected)
+        {
+            if (m_state.ped->GetHealth() > 0.0f)
+                Spawn();
+            return TRUE;
+        }
+        m_state.wasted = 0;
+        PrepareForClassSelection();
+        m_state.wantsAnotherClass = 0;
+        return TRUE;
+    }
+    if (m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54 && g_pNetGame->GetState() == CNetGame::StateConnected && !m_state.active && !m_state.spectating)
+        ProcessClassSelection();
+    return TRUE;
+}
+

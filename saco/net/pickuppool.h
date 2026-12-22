@@ -1,0 +1,65 @@
+#ifndef PICKUPPOOL_H
+#define PICKUPPOOL_H
+
+#include <stddef.h>
+#include <string.h>
+#include <windows.h>
+
+#pragma pack(push, 1)
+struct Pickup
+{
+    int model, type;
+    float x, y, z;
+};
+struct WeaponPickupState
+{
+    BYTE enabled;
+    WORD owner;
+};
+class CPickupPool
+{
+    enum
+    {
+        Capacity = 4096
+    };
+    int count;
+    DWORD handles[Capacity];
+    int indices[Capacity];
+    DWORD cooldown[Capacity];
+    WeaponPickupState weapons[Capacity];
+    Pickup pickups[Capacity];
+
+public:
+    // 0x00013080
+    void CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner);
+    // 0x00013340
+    void SendNotification(int index);
+    // 0x00013420
+    void Process();
+    // 0x00008190
+    CPickupPool()
+    {
+        // Native deliberately leaves the weapon-owner records untouched.
+        memset(pickups, 0, sizeof(pickups));
+        count = 0;
+        for (int i = 0; i < Capacity; ++i)
+        {
+            handles[i] = 0;
+            cooldown[i] = 0;
+            indices[i] = -1;
+        }
+    }
+    // 0x00013310
+    ~CPickupPool();
+    // 0x00013170
+    void Create(const Pickup* pickup, int id);
+    // 0x00013220
+    void Delete(int id);
+    // 0x00013280
+    void DeleteWeapon(WORD owner);
+    // 0x000132e0
+    int GetIndex(int index);
+};
+#pragma pack(pop)
+
+#endif // PICKUPPOOL_H

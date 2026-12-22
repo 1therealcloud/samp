@@ -1,0 +1,292 @@
+#ifndef NETGAME_H
+#define NETGAME_H
+
+#include "game/scripting.h"
+
+#include <stddef.h>
+#include <windows.h>
+
+// Observed coordinator fields; the unused prefix remains opaque.
+class CVehiclePool;
+class CPlayerPool;
+class CMenuPool;
+class CObjectPool;
+class CActorPool;
+class CPickupPool;
+class CGangZonePool;
+class CLabelPool;
+class CTextDrawPool;
+class RakClientInterface;
+
+// 0x001179c8
+extern const Scripting::OpcodeInfo g_netRemoveMapIconCommand;
+struct Packet;
+struct CVector;
+#pragma pack(push, 1)
+// Native settings allocation is 0x3a bytes. Names describe established users;
+// fields without established semantics retain their native offsets explicitly.
+struct CNetGameSettings
+{
+    BYTE useCJWalk;
+    DWORD unknown01;
+    float worldBounds[4];
+    BYTE unknown15;
+    float gravity;
+    BYTE disableEnterExits;
+    DWORD vehicleDamageFilter;
+    BYTE holdWorldTime;
+    BYTE instantKill;
+    BYTE zoneNames;
+    BYTE unknown22;
+    DWORD spawnsAvailable;
+    float nameTagDrawDistance;
+    BYTE manualVehicleControl;
+    BYTE worldHour, worldMinute, weather;
+    BYTE nameTagLineOfSight;
+    DWORD playerMarkersMode;
+    DWORD unknown34;
+    BYTE showNameTags;
+    BYTE unknown39;
+};
+struct CNetGamePools
+{
+    CMenuPool* menus;
+    CActorPool* actors;
+    CPlayerPool* players;
+    CVehiclePool* vehicles;
+    CPickupPool* pickups;
+    CObjectPool* objects;
+    CGangZonePool* gangZones;
+    CLabelPool* labels;
+    CTextDrawPool* textDraws;
+};
+class CNetGame
+{
+public:
+    // Observed state values; the raw DWORD also retains unrecognized values.
+    enum
+    {
+        StateWaitingToConnect = 1,
+        StateConnecting = 2,
+        StateConnected = 5,
+        StateAwaitingInit = 6,
+        StateRestarting = 11
+    };
+    // Raw selected client pointer; no initialization or connection-state gate.
+    // 0x00001a90
+    RakClientInterface* GetRakClient()
+    {
+        return rakClient;
+    }
+    // 0x00017800
+    CTextDrawPool* GetTextDrawPool()
+    {
+        return pools->textDraws;
+    }
+    // 0x00017810
+    CGangZonePool* GetGangZonePool()
+    {
+        return pools->gangZones;
+    }
+    // Raw first settings byte, zero-extended; no settings pointer guard.
+    // 0x000a21f0
+    DWORD GetSettingsByte0()
+    {
+        return settings->useCJWalk;
+    }
+    DWORD GetSettingsByte0OutOfLine();
+
+    // 0x0000e3e0
+    CLabelPool* GetLabelPool()
+    {
+        return pools->labels;
+    }
+    // 0x0000e3f0
+    void SetLanMode(DWORD value)
+    {
+        lanMode = value;
+    }
+
+    // 0x00002e40 (out-of-line copy, called from the naked hooks)
+    CObjectPool* GetObjectPool()
+    {
+        return pools->objects;
+    }
+    // 0x00002e50
+    CActorPool* GetActorPool()
+    {
+        return pools->actors;
+    }
+    // 0x00002e60
+    int GetState()
+    {
+        return gameState;
+    }
+    // Returns the raw DWORD at239, without bool normalization.
+    // 0x00002e70
+    BOOL LanMode()
+    {
+        return (BOOL)lanMode;
+    }
+    // 0x0000af40
+    void UpdateNetwork();
+    // 0x00008590
+    BYTE GetPacketID(Packet* packet);
+    // 0x000085b0
+    BYTE IsTimestampedPacket(Packet* packet); // the name is ours
+    // 0x00009df0
+    void Packet_AuthKey(Packet* packet);
+    // 0x0000aa60
+    void Packet_ConnectionSucceeded(Packet* packet);
+    // 0x0000a9d0
+    void Packet_ConnectionLost(Packet* packet);
+    // 0x0000a420
+    void Packet_OnfootSync(Packet* packet);
+    // 0x0000a6f0
+    void Packet_IncarSync(Packet* packet);
+    // 0x00009730
+    void Packet_UnoccupiedSync(Packet* packet);
+    // 0x00009b10
+    void Packet_TrailerSync(Packet* packet);
+    // 0x00009830
+    void Packet_BulletSync(Packet* packet);
+    // 0x00009930
+    void Packet_AimSync(Packet* packet);
+    // 0x00009a20
+    void Packet_PassengerSync(Packet* packet);
+    // 0x00009c00
+    void Packet_MarkersSync(Packet* packet);
+    // 0x0000a230
+    void ShutdownForRestart();
+    // Descriptive native pool/frame pass with three separate SEH regions.
+    // 0x00008810
+    void ProcessPools();
+    // 0x00008750
+    void ProcessCustomModelWait();
+    // 0x00008450
+    void InitialNotification();
+    // 0x000085e0
+    void InitializeGameLogic();
+    // 0x00008ad0
+    void Packet_DisconnectionNotification(Packet* packet);
+    // 0x00008b10
+    void Packet_InvalidPassword(Packet* packet);
+    void Packet_ModifiedPacket(Packet* packet);
+    // 0x00009fb0
+    void ResetMapIcons();
+    // 0x00009ff0
+    void CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type);
+    // Native excludes the player pool from this reset sequence.
+    // 0x0000a1e0
+    void ResetPools();
+    // 0x00008630
+    void Connect();
+    // 0x000086a0
+    void SpawnScreen();
+    // Packet arguments are deliberately ignored by these notification entries.
+    // 0x00008a40
+    void Packet_RSAPublicKeyMismatch(Packet* packet);
+    // 0x00008a60
+    void Packet_ConnectionBanned(Packet* packet);
+    // 0x00008a80
+    void Packet_ConnectionRequestAccepted(Packet* packet);
+    // 0x00008aa0
+    void Packet_NoFreeIncomingConnections(Packet* packet);
+    // 0x00008b50
+    void Packet_ConnectionAttemptFailed(Packet* packet);
+    // 0x00008230
+    void InitializePools();
+    // 0x00008cd0
+    void ResetPlayerPool();
+    // 0x00008d70
+    void ResetVehiclePool();
+    // 0x00008e10
+    void ResetTextDrawPool();
+    // 0x00008eb0
+    void ResetObjectPool();
+    // 0x00008f50
+    void ResetGangZonePool();
+    // 0x00008ff0
+    void ResetPickupPool();
+    // 0x00009050
+    void ResetMenuPool();
+    // 0x000090e0
+    void ResetLabelPool();
+    // 0x00009180
+    void ResetActorPool();
+    // 0x00008ca0
+    void RemoveMapIcon(BYTE index);
+    // 0x000081d0
+    CPickupPool* GetPickupPool()
+    {
+        return pools->pickups;
+    }
+    // Native tail adapter exposes the complete EDX:EAX counter result.
+    // 0x000085d0
+    __int64 GetCounter();
+    // 0x00008c00
+    void UpdatePlayersInfo();
+    // 0x000081e0
+    CMenuPool* GetMenuPool()
+    {
+        return pools->menus;
+    }
+    // 0x000081f0
+    void SetGameState(DWORD state)
+    {
+        gameState = state;
+    }
+    // Native coordinator allocation extent. Both strings have an extra byte;
+    // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.
+    union
+    {
+        BYTE nativeState[0x3e2];
+        struct
+        {
+            BYTE unknown00[0x2c];
+            RakClientInterface* rakClient;
+            char hostOrIp[257];
+            char hostName[257];
+            BYTE disableVehicleCollisions;
+            BYTE updateCameraTarget;
+            BYTE showNameTagStatus;
+            int serverPort;
+            DWORD lanMode;
+            DWORD mapIcons[100];
+            int gameState;
+            DWORD lastConnectAttempt;
+            CNetGameSettings* settings;
+            BYTE modelWaitActive;
+            DWORD modelWaitTick;
+            CNetGamePools* pools;
+        };
+    };
+    // 0x0000b610
+    CNetGame(const char* host, int port, const char* nickname, const char* password);
+    // Address-only command dependency.
+    // 0x00008b80
+    void ToggleNameTagStatus();
+    // 0x0000b290
+    void Process();
+    // 0x00009570
+    ~CNetGame();
+    // 0x00001170
+    CPlayerPool* GetPlayerPool()
+    {
+        return pools->players;
+    }
+    // 0x00001180
+    CVehiclePool* GetVehiclePool()
+    {
+        return pools->vehicles;
+    }
+};
+#pragma pack(pop)
+// 0x00156b38
+extern DWORD g_netPlayersInfoTick;
+// 0x00156b2c
+extern DWORD g_netVehicleProcessCounter;
+// 0x00156b30
+extern DWORD g_netPickupProcessCounter;
+
+#endif // NETGAME_H

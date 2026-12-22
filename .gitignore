@@ -1,0 +1,33 @@
+# scratch folder
+/work/
+
+# visual studio .net 2003
+[Dd]ebug/
+[Rr]elease/
+*.ncb
+*.suo
+*.user
+*.aps
+*.ilk
+*.pch
+*.idb
+BuildLog.htm
+
+# delphi 7
+/exgui/*.exe
+/exgui/*.map
+/exgui/*.dsk
+/exgui/*.dof
+*.dcu
+*.ddp
+*.~*
+__history/
+
+# linux
+*.o
+/announce/announce
+
+# os
+Thumbs.db
+desktop.ini
+.DS_Store
