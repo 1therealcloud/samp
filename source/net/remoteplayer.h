@@ -275,14 +275,6 @@ extern const char g_remoteHeadTask[];
 #else
 #define g_remoteHeadTask "FollowPedSA"
 #endif
-// 0x00118218
-extern const char g_remoteVendingAnimation[];
-// 0x00118224
-extern const char g_remoteVendingLibrary[];
-// 0x00118204
-extern const char g_remoteCarryAnimation[];
-// 0x00118210
-extern const char g_remoteCarryLibrary[];
 // 0x001181fc
 #if !defined(MATCHING)
 extern const float g_remoteBulletOffsetMinimum;
