@@ -8,9 +8,14 @@ The 0.2x sources serve as reference material for names, organization and some co
 
 ## Branches
 
-- `master` is the development branch for fixes and improvements.
-- `0.3.7-R5` contains the reconstructed SA-MP 0.3.7-R5 client.
-- `0.3.DL-R1` contains the reconstructed SA-MP 0.3.DL-R1 client.
+| Branch | Contents |
+| --- | --- |
+| `master` | Development branch for fixes and improvements, Visual Studio 2022. |
+| `matching` | Matching decompilation of the 0.3.DL-R1 client. |
+| `server` | 0.3.DL-R1 server, work in progress. |
+| `0.3.DL-R1` | 0.3.DL-R1 sources in the original folder layout. |
+| `0.3.7-R5` | 0.3.7-R5 sources in the original folder layout. |
+| `0.1b` | 0.1b client, server and tools, Visual C++ 6. |
 
 ## Dependencies
 
