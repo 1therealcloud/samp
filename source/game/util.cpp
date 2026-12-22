@@ -2673,147 +2673,6 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
     return result;
 }
 
-#if defined(MATCHING)
-#ifndef STUB_real_3f000000
-#define STUB_real_3f000000
-#pragma comment(linker, "/alternatename:_real_3f000000=__real@3f000000")
-extern "C" const float real_3f000000;
-#endif
-#ifndef STUB_real_3f800000
-#define STUB_real_3f800000
-#pragma comment(linker, "/alternatename:_real_3f800000=__real@3f800000")
-extern "C" const float real_3f800000;
-#endif
-#ifndef STUB_real_3fc00000
-#define STUB_real_3fc00000
-#pragma comment(linker, "/alternatename:_real_3fc00000=__real@3fc00000")
-extern "C" const float real_3fc00000;
-#endif
-// 0x000b6110
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* end, void* backend, const CVector* centre, float scale, BYTE cameraCheck)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x4c
-        mov eax, dword ptr [ebp + 0x10]
-        test eax, eax
-        push esi
-        push edi
-        je Lb6252
-        mov ecx, dword ptr [eax + 0x14]
-        test ecx, ecx
-        je Lb6252
-        movsx eax, word ptr [eax + 0x22]
-        xor edx, edx
-        mov dword ptr [ebp - 0x4c], edx
-        mov dword ptr [ebp - 0x48], edx
-        mov dword ptr [ebp - 0x44], edx
-        mov dword ptr [ebp - 0x40], edx
-        mov dword ptr [ebp - 0x3c], edx
-        mov dword ptr [ebp - 0x38], edx
-        lea ecx, [ebp - 0x4c]
-        mov dword ptr [ebp - 0x34], edx
-        push eax
-        mov dword ptr [ebp - 8], ecx
-        mov dword ptr [ebp - 0x30], edx
-        call GameGetModelInfo
-        mov dword ptr [ebp - 4], eax
-        mov dword ptr [ebp + 0x10], 0
-        mov eax, dword ptr [ebp - 4]
-        mov edx, dword ptr [eax + 0x14]
-        mov dword ptr [ebp + 0x10], edx
-        mov edi, dword ptr [ebp + 0x10]
-        test edi, edi
-        je Lb6252
-        mov al, byte ptr [ebp + 0x1c]
-        test al, al
-        mov esi, dword ptr [ebp + 0x14]
-        je Lb61ab
-        mov ecx, dword ptr [esi + 4]
-        mov eax, dword ptr [esi]
-        mov edx, dword ptr [esi + 8]
-        mov dword ptr [ebp - 0x14], ecx
-        mov dword ptr [ebp - 0x18], eax
-        mov eax, dword ptr [edi + 0x24]
-        lea ecx, [ebp - 0x18]
-        push ecx
-        mov dword ptr [ebp - 0x10], edx
-        mov dword ptr [ebp - 0xc], eax
-        call GameCameraSphereQuery
-        add esp, 4
-        test eax, eax
-        je Lb6252
-    Lb61ab:
-        mov eax, dword ptr [ebp + 8]
-        fld dword ptr [eax]
-        mov dword ptr [ebp - 0x2c], 0
-        fsub dword ptr [esi]
-        mov dword ptr [ebp - 0x28], 0
-        mov dword ptr [ebp - 0x24], 0
-        lea edx, [ebp - 0x2c]
-        fstp dword ptr [ebp - 0x4c]
-        mov dword ptr [ebp + 0x1c], edx
-        fld dword ptr [eax + 4]
-        fsub dword ptr [esi + 4]
-        fstp dword ptr [ebp - 0x48]
-        fld dword ptr [eax + 8]
-        mov eax, dword ptr [ebp + 0xc]
-        fsub dword ptr [esi + 8]
-        fstp dword ptr [ebp - 0x44]
-        fld dword ptr [eax]
-        fsub dword ptr [esi]
-        fstp dword ptr [ebp - 0x3c]
-        fld dword ptr [eax + 4]
-        fsub dword ptr [esi + 4]
-        fstp dword ptr [ebp - 0x38]
-        fld dword ptr [eax + 8]
-        fsub dword ptr [esi + 8]
-        fstp dword ptr [ebp - 0x34]
-        fld dword ptr [edi + 0x24]
-        fcom dword ptr [real_3f000000]
-        fnstsw ax
-        test ah, 5
-        jp Lb6218
-        fstp st(0)
-        fld dword ptr [real_3f000000]
-        jmp Lb6225
-    Lb6218:
-        fcom dword ptr [real_3f800000]
-        fnstsw ax
-        test ah, 5
-        jp Lb622b
-    Lb6225:
-        fmul dword ptr [real_3fc00000]
-    Lb622b:
-        fmul dword ptr [ebp + 0x18]
-        fstp dword ptr [ebp - 0x20]
-        push dword ptr [ebp + 0x1c]
-        push dword ptr [ebp - 8]
-        mov edx, 0x417470
-        call edx
-        pop edx
-        pop edx
-        mov byte ptr [g_gameLineSphereResult], al
-        mov al, byte ptr [g_gameLineSphereResult]
-        pop edi
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret 0x18
-    Lb6252:
-        pop edi
-        xor al, al
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret 0x18
-    }
-    // clang-format on
-}
-#else
 // 0x000b6110
 BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* end, void* backend, const CVector* centre, float scale, BYTE cameraCheck)
 {
@@ -2833,7 +2692,8 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
     float line[8];
     float* pLine = line;
     memset(line, 0, sizeof(line));
-    void* modelInfo = GameGetModelInfo(*(short*)((BYTE*)backend + 0x22));
+    int modelId = *(short*)((BYTE*)backend + 0x22);
+    void* modelInfo = GameGetModelInfo(modelId);
     BYTE* collision = 0;
     // clang-format off
     __asm
@@ -2843,16 +2703,17 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
         mov collision, edx
     }
     // clang-format on
-    if (!collision)
+    BYTE* bounds = collision;
+    if (!bounds)
         return false;
     ColSphere sphere;
-    Sphere cameraSphere;
     if (cameraCheck)
     {
+        Sphere cameraSphere;
         cameraSphere.centre.x = centre->x;
         cameraSphere.centre.y = centre->y;
         cameraSphere.centre.z = centre->z;
-        cameraSphere.radius = *(float*)(collision + 0x24);
+        cameraSphere.radius = *(float*)(bounds + 0x24);
         if (!GameCameraSphereQuery(&cameraSphere))
             return false;
     }
@@ -2866,7 +2727,7 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
     line[4] = end->x - centre->x;
     line[5] = end->y - centre->y;
     line[6] = end->z - centre->z;
-    float radius = *(float*)(collision + 0x24);
+    float radius = *(float*)(bounds + 0x24);
     if (radius < 0.5f)
         radius = 0.5f;
     if (radius < 1.0f)
@@ -2886,7 +2747,6 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
     // clang-format on
     return g_gameLineSphereResult;
 }
-#endif
 
 // Raw GTA backend, sequential position publication and live matrix reloads.
 // 0x000b6260
