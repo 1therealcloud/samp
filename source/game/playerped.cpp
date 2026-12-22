@@ -778,65 +778,6 @@ void CPed::EnterVehicle(int vehicle, BOOL passenger)
         Scripting::ProcessCommand(&g_pedEnterDriverCommand, m_nHandle, vehicle, 3000);
 }
 
-#if defined(MATCHING)
-// 0x000ac100
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPed::ExitVehicle()
-{
-    // clang-format off
-    __asm {
-        push esi
-        mov esi, ecx
-        mov eax, dword ptr [esi + 0x2a4]
-        test eax, eax
-        je Lac188
-        mov eax, dword ptr [esi + 0x44]
-        push eax
-        call GamePoolPedGetAt
-        test eax, eax
-        je Lac188
-        mov eax, dword ptr [esi + 0x2a4]
-        mov ecx, dword ptr [eax + 0x46c]
-        test ch, 1
-        je Lac188
-        test eax, eax
-        je Lac188
-        mov eax, dword ptr [eax + 0x58c]
-        push eax
-        call GamePoolVehicleGetIndex
-        test eax, eax
-        je Lac188
-        mov eax, dword ptr [esi + 0x2a4]
-        test eax, eax
-        je Lac155
-        mov eax, dword ptr [eax + 0x58c]
-        push eax
-        call GamePoolVehicleGetIndex
-    Lac155:
-        push eax
-        call GamePoolVehicleGetAt
-        test eax, eax
-        je Lac188
-        mov ax, word ptr [eax + 0x22]
-        cmp ax, 0x23a
-        je Lac188
-        cmp ax, 0x21a
-        je Lac188
-        mov ecx, esi
-        call CPed::GetVehicleRef
-        mov ecx, dword ptr [esi + 0x44]
-        push eax
-        push ecx
-        push offset g_pedExitVehicleCommand
-        call Scripting::ProcessCommand
-        add esp, 0xc
-    Lac188:
-        pop esi
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000ac100
 void CPed::ExitVehicle()
 {
@@ -844,9 +785,19 @@ void CPed::ExitVehicle()
         return;
     if (!(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100))
         return;
-    if (!GetVehicleRef())
+    void* ref;
+    if (!m_pGamePed)
         return;
-    BYTE* vehicle = (BYTE*)GamePoolVehicleGetAt(GetVehicleRef());
+    ref = *(void**)((BYTE*)m_pGamePed + 0x58c);
+    if (!GamePoolVehicleGetIndex(ref))
+        return;
+    void* second = m_pGamePed;
+    if (second)
+    {
+        second = *(void**)((BYTE*)second + 0x58c);
+        second = (void*)GamePoolVehicleGetIndex(second);
+    }
+    BYTE* vehicle = (BYTE*)GamePoolVehicleGetAt((int)second);
     if (!vehicle)
         return;
     WORD model = *(WORD*)(vehicle + 0x22);
@@ -854,7 +805,6 @@ void CPed::ExitVehicle()
         return;
     Scripting::ProcessCommand(&g_pedExitVehicleCommand, m_nHandle, GetVehicleRef());
 }
-#endif
 
 // 0x000ac190
 void CPed::WarpFromVehicle(float x, float y, float z)
