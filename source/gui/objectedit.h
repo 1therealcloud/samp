@@ -34,7 +34,7 @@ public:
     ID3DXFont *smallFont, *largeFont;
     DWORD unknown113;
     // 0x00071a30
-    static const char* GetMaxSizeChar();
+    const char* GetMaxSizeChar();
     // Selector is an axis (0..2), not a boolean font selector.
     // 0x00071a40
     const char* GetRenderChar(int axis);

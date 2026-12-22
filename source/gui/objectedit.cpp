@@ -112,8 +112,11 @@ float CObjectEdit::WorldToScreen(const CVector* position, float* screen)
     D3DXMatrixIdentity(&identity);
     D3DXVECTOR3 projected;
     D3DXVec3Project(&projected, (const D3DXVECTOR3*)&point, &viewport, (const D3DXMATRIX*)&g_deviceProjectionMatrix, (const D3DXMATRIX*)&g_deviceViewMatrix, &identity);
-    screen[0] = projected.x;
-    screen[1] = projected.y;
+    D3DXVECTOR2 out;
+    out.x = projected.x;
+    out.y = projected.y;
+    screen[0] = out.x;
+    screen[1] = out.y;
     return projected.z;
 }
 
@@ -354,18 +357,10 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     BYTE* object = *(BYTE**)(pool + 0x20d4 + id * 4);
     if (!object)
         return;
-    *(DWORD*)((BYTE*)this + 0x92) = *(DWORD*)(object + 0xad);
-    *(DWORD*)((BYTE*)this + 0x96) = *(DWORD*)(object + 0xb1);
-    *(DWORD*)((BYTE*)this + 0x9a) = *(DWORD*)(object + 0xb5);
-#if defined(MATCHING)
-    // the original emits these inlines at the head of this object
-    if (sizeof(int) == 0)
-    {
-        abs(0.0f);
-        D3DXVECTOR2 unused;
-        ((CObject*)object)->GetRotation();
-    }
-#endif
+    CVector* saved = (CVector*)((BYTE*)this + 0x92);
+    saved->x = ((CObject*)object)->GetRotation()->x;
+    saved->y = ((CObject*)object)->GetRotation()->y;
+    saved->z = ((CObject*)object)->GetRotation()->z;
 }
 
 // 0x00071f80
@@ -539,489 +534,6 @@ void CObjectEdit::Disable(BOOL send)
         SendEditEndNotification(notify);
 }
 
-#if defined(MATCHING)
-extern "C" __int64 __cdecl _ftol2();
-// 0x000726d0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x48
-        push ebx
-        push ebp
-        push esi
-        mov esi, ecx
-        mov eax, dword ptr [esi + 0x107]
-        test eax, eax
-        push edi
-        je L72ab1
-        mov edx, dword ptr [esi + 0x10f]
-        test edx, edx
-        je L72710
-        mov edi, dword ptr [edx]
-        push 0xff000000
-        push 0x505
-        lea eax, [esp + 0x40]
-        push eax
-        push -1
-        call CObjectEdit::GetMaxSizeChar
-        push eax
-        push 0
-        push edx
-        call dword ptr [edi + 0x38]
-    L72710:
-        mov eax, dword ptr [esp + 0x38]
-        mov ecx, dword ptr [esp + 0x40]
-        mov edx, dword ptr [esp + 0x44]
-        mov ebp, dword ptr [esp + 0x3c]
-        sub ecx, eax
-        mov eax, dword ptr [esi + 0x107]
-        sub edx, ebp
-        push 1
-        mov dword ptr [esi], ecx
-        mov dword ptr [esi + 4], edx
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0x34]
-        mov ebx, dword ptr [esp + 0x5c]
-        mov edx, dword ptr [esp + 0x60]
-        lea eax, [esp + 0x10]
-        push eax
-        lea ecx, [esp + 0x20]
-        push ebx
-        push ecx
-        mov dword ptr [esp + 0x1c], edx
-        mov dword ptr [esp + 0x20], 0
-        mov dword ptr [esp + 0x24], 0
-        call GameTransformPoint
-        add esp, 0xc
-        lea edx, [esp + 0x28]
-        push edx
-        lea eax, [esp + 0x20]
-        push eax
-        mov ecx, esi
-        call CObjectEdit::WorldToScreen
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L72ab1
-        fld dword ptr [esp + 0x60]
-        lea ecx, [esp + 0x10]
-        push ecx
-        fchs
-        lea edx, [esp + 0x20]
-        fst dword ptr [esp + 0x60]
-        push ebx
-        fstp dword ptr [esp + 0x18]
-        push edx
-        call GameTransformPoint
-        add esp, 0xc
-        lea eax, [esp + 0x30]
-        push eax
-        lea ecx, [esp + 0x20]
-        push ecx
-        mov ecx, esi
-        call CObjectEdit::WorldToScreen
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L72ab1
-        mov eax, dword ptr [esi + 0x107]
-        mov edx, dword ptr [eax]
-        push eax
-        call dword ptr [edx + 0x10]
-        mov eax, dword ptr [esi + 0x107]
-        mov ecx, dword ptr [eax]
-        push 0xff9999cc
-        push 2
-        lea edx, [esp + 0x30]
-        push edx
-        push eax
-        call dword ptr [ecx + 0x14]
-        mov eax, dword ptr [esi + 0x107]
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0x44]
-        mov al, byte ptr [esi + 0xa3]
-        test al, al
-        jne L72884
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [esp + 0x30]
-        fabs
-        fld dword ptr [esp + 0x2c]
-        fsub dword ptr [esp + 0x34]
-        fabs
-        fxch st(1)
-        fxch st(1)
-        fcompp
-        fnstsw ax
-        test ah, 5
-        jp L7285b
-        fld dword ptr [esp + 0x28]
-        fcomp dword ptr [esp + 0x30]
-        fnstsw ax
-        test ah, 5
-        jp L72848
-        mov byte ptr [esi + 0xa4], 1
-        mov dword ptr [esi + 0xb7], 0
-        jmp L72884
-    L72848:
-        mov byte ptr [esi + 0xa4], 0
-        mov dword ptr [esi + 0xb7], 0
-        jmp L72884
-    L7285b:
-        fld dword ptr [esp + 0x2c]
-        fcomp dword ptr [esp + 0x34]
-        fnstsw ax
-        test ah, 5
-        jp L72873
-        mov byte ptr [esi + 0xa4], 1
-        jmp L7287a
-    L72873:
-        mov byte ptr [esi + 0xa4], 0
-    L7287a:
-        mov dword ptr [esi + 0xb7], 1
-    L72884:
-        fld dword ptr [esp + 0x28]
-        call _ftol2
-        fld dword ptr [esp + 0x2c]
-        mov edi, eax
-        call _ftol2
-        sub esp, 0x10
-        mov ebp, esp
-        mov dword ptr [ebp], edi
-        mov dword ptr [ebp + 4], eax
-        lea ecx, [edi + 1]
-        mov dword ptr [ebp + 8], ecx
-        lea edx, [eax + 1]
-        push 0
-        mov ecx, esi
-        mov dword ptr [ebp + 0xc], edx
-        call CObjectEdit::DrawButton
-        mov edx, dword ptr [esp + 0x60]
-        lea eax, [esp + 0x10]
-        push eax
-        lea ecx, [esp + 0x20]
-        push ebx
-        push ecx
-        mov dword ptr [esp + 0x1c], 0
-        mov dword ptr [esp + 0x20], edx
-        mov dword ptr [esp + 0x24], 0
-        call GameTransformPoint
-        add esp, 0xc
-        lea edx, [esp + 0x28]
-        push edx
-        lea eax, [esp + 0x20]
-        push eax
-        mov ecx, esi
-        call CObjectEdit::WorldToScreen
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L72ab1
-        mov ecx, dword ptr [esp + 0x5c]
-        lea edx, [esp + 0x10]
-        push edx
-        lea eax, [esp + 0x20]
-        push ebx
-        push eax
-        mov dword ptr [esp + 0x20], ecx
-        call GameTransformPoint
-        add esp, 0xc
-        lea ecx, [esp + 0x30]
-        push ecx
-        lea edx, [esp + 0x20]
-        push edx
-        mov ecx, esi
-        call CObjectEdit::WorldToScreen
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L72ab1
-        mov eax, dword ptr [esi + 0x107]
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0x10]
-        mov eax, dword ptr [esi + 0x107]
-        mov edx, dword ptr [eax]
-        push 0xffcc9999
-        push 2
-        lea ecx, [esp + 0x30]
-        push ecx
-        push eax
-        call dword ptr [edx + 0x14]
-        mov eax, dword ptr [esi + 0x107]
-        mov edx, dword ptr [eax]
-        push eax
-        call dword ptr [edx + 0x44]
-        mov al, byte ptr [esi + 0xa3]
-        test al, al
-        jne L729fb
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [esp + 0x30]
-        fabs
-        fld dword ptr [esp + 0x2c]
-        fsub dword ptr [esp + 0x34]
-        fabs
-        fxch st(1)
-        fxch st(1)
-        fcompp
-        fnstsw ax
-        test ah, 5
-        jp L729d2
-        fld dword ptr [esp + 0x28]
-        fcomp dword ptr [esp + 0x30]
-        fnstsw ax
-        test ah, 5
-        jp L729bf
-        mov byte ptr [esi + 0xa5], 1
-        mov dword ptr [esi + 0xbb], 0
-        jmp L729fb
-    L729bf:
-        mov byte ptr [esi + 0xa5], 0
-        mov dword ptr [esi + 0xbb], 0
-        jmp L729fb
-    L729d2:
-        fld dword ptr [esp + 0x2c]
-        fcomp dword ptr [esp + 0x34]
-        fnstsw ax
-        test ah, 5
-        jp L729ea
-        mov byte ptr [esi + 0xa5], 1
-        jmp L729f1
-    L729ea:
-        mov byte ptr [esi + 0xa5], 0
-    L729f1:
-        mov dword ptr [esi + 0xbb], 1
-    L729fb:
-        fld dword ptr [esp + 0x28]
-        call _ftol2
-        fld dword ptr [esp + 0x2c]
-        mov edi, eax
-        call _ftol2
-        sub esp, 0x10
-        mov ebp, esp
-        mov dword ptr [ebp], edi
-        mov dword ptr [ebp + 4], eax
-        lea ecx, [edi + 1]
-        mov dword ptr [ebp + 8], ecx
-        lea edx, [eax + 1]
-        push 1
-        mov ecx, esi
-        mov dword ptr [ebp + 0xc], edx
-        call CObjectEdit::DrawButton
-        mov eax, dword ptr [esp + 0x60]
-        lea ecx, [esp + 0x10]
-        push ecx
-        lea edx, [esp + 0x20]
-        push ebx
-        push edx
-        mov dword ptr [esp + 0x1c], 0
-        mov dword ptr [esp + 0x20], 0
-        mov dword ptr [esp + 0x24], eax
-        call GameTransformPoint
-        add esp, 0xc
-        lea eax, [esp + 0x28]
-        push eax
-        lea ecx, [esp + 0x20]
-        push ecx
-        mov ecx, esi
-        call CObjectEdit::WorldToScreen
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L72ab1
-        mov edx, dword ptr [esp + 0x5c]
-        lea eax, [esp + 0x10]
-        push eax
-        lea ecx, [esp + 0x20]
-        push ebx
-        push ecx
-        mov dword ptr [esp + 0x24], edx
-        call GameTransformPoint
-        add esp, 0xc
-        lea edx, [esp + 0x30]
-        push edx
-        lea eax, [esp + 0x20]
-        push eax
-        mov ecx, esi
-        call CObjectEdit::WorldToScreen
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        jne L72abd
-    L72ab1:
-        xor eax, eax
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0x48
-        ret 8
-    L72abd:
-        mov eax, dword ptr [esi + 0x107]
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0x10]
-        mov eax, dword ptr [esi + 0x107]
-        mov edx, dword ptr [eax]
-        push 0xff99cc99
-        push 2
-        lea ecx, [esp + 0x30]
-        push ecx
-        push eax
-        call dword ptr [edx + 0x14]
-        mov eax, dword ptr [esi + 0x107]
-        mov edx, dword ptr [eax]
-        push eax
-        call dword ptr [edx + 0x44]
-        mov al, byte ptr [esi + 0xa3]
-        test al, al
-        jne L72b76
-        fld dword ptr [esp + 0x28]
-        fsub dword ptr [esp + 0x30]
-        fabs
-        fld dword ptr [esp + 0x2c]
-        fsub dword ptr [esp + 0x34]
-        fabs
-        fxch st(1)
-        fxch st(1)
-        fcompp
-        fnstsw ax
-        test ah, 5
-        jp L72b4d
-        fld dword ptr [esp + 0x28]
-        fcomp dword ptr [esp + 0x30]
-        fnstsw ax
-        test ah, 5
-        jp L72b3a
-        mov byte ptr [esi + 0xa6], 1
-        mov dword ptr [esi + 0xbf], 0
-        jmp L72b76
-    L72b3a:
-        mov byte ptr [esi + 0xa6], 0
-        mov dword ptr [esi + 0xbf], 0
-        jmp L72b76
-    L72b4d:
-        fld dword ptr [esp + 0x2c]
-        fcomp dword ptr [esp + 0x34]
-        fnstsw ax
-        test ah, 5
-        jp L72b65
-        mov byte ptr [esi + 0xa6], 1
-        jmp L72b6c
-    L72b65:
-        mov byte ptr [esi + 0xa6], 0
-    L72b6c:
-        mov dword ptr [esi + 0xbf], 1
-    L72b76:
-        fld dword ptr [esp + 0x28]
-        call _ftol2
-        fld dword ptr [esp + 0x2c]
-        mov edi, eax
-        call _ftol2
-        sub esp, 0x10
-        mov ebx, esp
-        mov dword ptr [ebx], edi
-        mov dword ptr [ebx + 4], eax
-        lea ecx, [edi + 1]
-        mov dword ptr [ebx + 8], ecx
-        lea edx, [eax + 1]
-        push 2
-        mov ecx, esi
-        mov dword ptr [ebx + 0xc], edx
-        call CObjectEdit::DrawButton
-        fld dword ptr [esp + 0x30]
-        call _ftol2
-        fld dword ptr [esp + 0x34]
-        mov edi, eax
-        call _ftol2
-        sub esp, 0x10
-        mov ecx, esp
-        mov dword ptr [ecx], edi
-        mov ebx, eax
-        mov dword ptr [ecx + 4], ebx
-        lea ebp, [edi + 1]
-        lea eax, [ebx + 1]
-        mov dword ptr [ecx + 8], ebp
-        mov dword ptr [ecx + 0xc], eax
-        push 0xa
-        mov ecx, esi
-        mov dword ptr [esp + 0x68], eax
-        call CObjectEdit::DrawButton
-        mov al, byte ptr [esi + 0xa2]
-        test al, al
-        je L72c1f
-        mov eax, dword ptr [esi]
-        mov edx, 0xfffffffe
-        sub edx, eax
-        add edi, edx
-        sub esp, 0x10
-        mov edx, esp
-        mov dword ptr [edx], edi
-        mov ecx, 0xfffffffe
-        sub ecx, eax
-        mov eax, dword ptr [esp + 0x64]
-        add ebp, ecx
-        mov dword ptr [edx + 4], ebx
-        mov dword ptr [edx + 8], ebp
-        push 5
-        mov ecx, esi
-        mov dword ptr [edx + 0xc], eax
-        call CObjectEdit::DrawButton
-        jmp L72c2a
-    L72c1f:
-        lea ecx, [esi + 0x58]
-        push ecx
-        mov ecx, esi
-        call CObjectEdit::ClearButtonRect
-    L72c2a:
-        mov eax, dword ptr [esi]
-        mov edx, 0xfffffffe
-        sub edx, eax
-        add edi, edx
-        sub esp, 0x10
-        mov edx, esp
-        mov dword ptr [edx], edi
-        mov ecx, 0xfffffffe
-        sub ecx, eax
-        mov eax, dword ptr [esp + 0x64]
-        add ebp, ecx
-        mov dword ptr [edx + 4], ebx
-        mov dword ptr [edx + 8], ebp
-        push 4
-        mov ecx, esi
-        mov dword ptr [edx + 0xc], eax
-        call CObjectEdit::DrawButton
-        mov eax, dword ptr [esi]
-        mov ecx, 0xfffffffe
-        sub ecx, eax
-        sub esp, 0x10
-        add edi, ecx
-        mov ecx, dword ptr [esp + 0x64]
-        mov edx, 0xfffffffe
-        sub edx, eax
-        mov eax, esp
-        mov dword ptr [eax], edi
-        mov dword ptr [eax + 4], ebx
-        add ebp, edx
-        mov dword ptr [eax + 8], ebp
-        mov dword ptr [eax + 0xc], ecx
-        push 3
-        mov ecx, esi
-        call CObjectEdit::DrawButton
-        pop edi
-        pop esi
-        pop ebp
-        mov eax, 1
-        pop ebx
-        add esp, 0x48
-        ret 8
-    }
-    // clang-format on
-}
-#else
 // 0x000726d0
 BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
 {
@@ -1035,15 +547,13 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     line->SetAntialias(TRUE);
     float vertices[2][2];
     CVector delta, point;
-    float negativeSize;
     delta.x = axisSize;
     delta.y = 0;
     delta.z = 0;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
         return FALSE;
-    negativeSize = -axisSize;
-    delta.x = negativeSize;
+    delta.x = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return FALSE;
@@ -1052,9 +562,9 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     line->End();
     if (!flags[1])
     {
-        if (fabs(vertices[0].x - vertices[1].x) > fabs(vertices[0].y - vertices[1].y))
+        if (abs(vertices[0][0] - vertices[1][0]) > abs(vertices[0][1] - vertices[1][1]))
         {
-            if (vertices[0].x < vertices[1].x)
+            if (vertices[0][0] < vertices[1][0])
                 flags[2 + 0] = 1;
             else
                 flags[2 + 0] = 0;
@@ -1062,7 +572,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
         }
         else
         {
-            if (vertices[0].y < vertices[1].y)
+            if (vertices[0][1] < vertices[1][1])
                 flags[2 + 0] = 1;
             else
                 flags[2 + 0] = 0;
@@ -1070,8 +580,12 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
         }
     }
     {
-        LONG x = (LONG)vertices[0].x, y = (LONG)vertices[0].y;
-        RECT rect = {x, y, x + 1, y + 1};
+        LONG x = (LONG)vertices[0][0], y = (LONG)vertices[0][1];
+        RECT rect;
+        rect.left = x;
+        rect.top = y;
+        rect.right = rect.left + 1;
+        rect.bottom = rect.top + 1;
         DrawButton(0, rect);
     }
     delta.x = 0;
@@ -1080,7 +594,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
         return FALSE;
-    delta.y = negativeSize;
+    delta.y = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return FALSE;
@@ -1089,9 +603,9 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     line->End();
     if (!flags[1])
     {
-        if (fabs(vertices[0].x - vertices[1].x) > fabs(vertices[0].y - vertices[1].y))
+        if (abs(vertices[0][0] - vertices[1][0]) > abs(vertices[0][1] - vertices[1][1]))
         {
-            if (vertices[0].x < vertices[1].x)
+            if (vertices[0][0] < vertices[1][0])
                 flags[2 + 1] = 1;
             else
                 flags[2 + 1] = 0;
@@ -1099,7 +613,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
         }
         else
         {
-            if (vertices[0].y < vertices[1].y)
+            if (vertices[0][1] < vertices[1][1])
                 flags[2 + 1] = 1;
             else
                 flags[2 + 1] = 0;
@@ -1107,8 +621,12 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
         }
     }
     {
-        LONG x = (LONG)vertices[0].x, y = (LONG)vertices[0].y;
-        RECT rect = {x, y, x + 1, y + 1};
+        LONG x = (LONG)vertices[0][0], y = (LONG)vertices[0][1];
+        RECT rect;
+        rect.left = x;
+        rect.top = y;
+        rect.right = rect.left + 1;
+        rect.bottom = rect.top + 1;
         DrawButton(1, rect);
     }
     delta.x = 0;
@@ -1117,7 +635,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
         return FALSE;
-    delta.z = negativeSize;
+    delta.z = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
         return FALSE;
@@ -1126,9 +644,9 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     line->End();
     if (!flags[1])
     {
-        if (fabs(vertices[0].x - vertices[1].x) > fabs(vertices[0].y - vertices[1].y))
+        if (abs(vertices[0][0] - vertices[1][0]) > abs(vertices[0][1] - vertices[1][1]))
         {
-            if (vertices[0].x < vertices[1].x)
+            if (vertices[0][0] < vertices[1][0])
                 flags[2 + 2] = 1;
             else
                 flags[2 + 2] = 0;
@@ -1136,7 +654,7 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
         }
         else
         {
-            if (vertices[0].y < vertices[1].y)
+            if (vertices[0][1] < vertices[1][1])
                 flags[2 + 2] = 1;
             else
                 flags[2 + 2] = 0;
@@ -1144,12 +662,20 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
         }
     }
     {
-        LONG x = (LONG)vertices[0].x, y = (LONG)vertices[0].y;
-        RECT rect = {x, y, x + 1, y + 1};
+        LONG x = (LONG)vertices[0][0], y = (LONG)vertices[0][1];
+        RECT rect;
+        rect.left = x;
+        rect.top = y;
+        rect.right = rect.left + 1;
+        rect.bottom = rect.top + 1;
         DrawButton(2, rect);
     }
-    LONG x = (LONG)vertices[1].x, y = (LONG)vertices[1].y;
-    RECT rect = {x, y, x + 1, y + 1};
+    LONG x = (LONG)vertices[1][0], y = (LONG)vertices[1][1];
+    RECT rect;
+    rect.left = x;
+    rect.top = y;
+    rect.right = rect.left + 1;
+    rect.bottom = rect.top + 1;
     DrawButton(10, rect);
     if (flags[0])
     {
@@ -1167,7 +693,6 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     DrawButton(3, rect);
     return TRUE;
 }
-#endif
 
 // 0x00072ca0
 BOOL CObjectEdit::RenderControls(const CMatrix* matrix, float axisSize)

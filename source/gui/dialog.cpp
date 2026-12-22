@@ -471,12 +471,13 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 {
                     int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (; i != list->m_nColumnCount; i++)
+                    while (i != list->GetColumnCount())
                     {
                         int a = columnWidths[i] + extra;
                         int b = list->m_nColumnWidth[i] + extra;
                         columnWidths[i] = a;
-                        list->m_nColumnWidth[i] = b;
+                        list->SetColumnWidth(i, b);
+                        i++;
                     }
                 }
             }
@@ -513,12 +514,13 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 {
                     int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (; i != list->m_nColumnCount; i++)
+                    while (i != list->GetColumnCount())
                     {
                         int a = columnWidths[i] + extra;
                         int b = list->m_nColumnWidth[i] + extra;
                         columnWidths[i] = a;
-                        list->m_nColumnWidth[i] = b;
+                        list->SetColumnWidth(i, b);
+                        i++;
                     }
                 }
             }
