@@ -321,7 +321,8 @@ typedef CModelArray<void*> CModelMaterialArray;
 typedef CModelArray<BYTE*> CModelMeshArray;
 struct CModelMaterialRecord
 {
-    DWORD values[7];
+    DWORD values[4];
+    float ambient, specular, diffuse;
     struct Texture
     {
         DWORD flags;
