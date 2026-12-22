@@ -2,36 +2,27 @@
 
 Reconstructed sources of San Andreas Multiplayer, made through reverse engineering and matching decompilation.
 
-**The main work lives in separate branches**, one for each version or goal.\
-Pick the one you need, every branch has its own readme with the layout and build steps.
+The code is reconstructed from the original binaries.\
+The 0.2x sources serve as reference material for names, organization and some code.
+
+**This branch has no code.** Each version or goal has its own branch, pick the one you need from the table.\
+Every branch has its own readme with the layout and build steps.
 
 ## Branches
 
 | Branch | Contents |
 | --- | --- |
-| [`0.3.DL-R1`](../../tree/0.3.DL-R1) | 0.3.DL-R1 sources in the original folder layout. |
-| [`0.3.7-R5`](../../tree/0.3.7-R5) | 0.3.7-R5 sources in the original folder layout. |
-| [`0.1b`](../../tree/0.1b) | 0.1b client, server and tools. |
+| [`dev`](../../tree/dev) | The client with fixes and improvements, for Visual Studio 2022. |
 | [`matching`](../../tree/matching) | Matching decompilation of the 0.3.DL-R1 client. |
 | [`server`](../../tree/server) | 0.3.DL-R1 server, work in progress. |
-| `master` | This branch: the client with fixes and improvements, for Visual Studio 2022. |
+| [`0.3.DL-R1`](../../tree/0.3.DL-R1) | 0.3.DL-R1 client and tools in the original folder layout. |
+| [`0.3.7-R5`](../../tree/0.3.7-R5) | 0.3.7-R5 client and tools in the original folder layout. |
+| [`0.1b`](../../tree/0.1b) | 0.1b client, server and tools. |
 
-## Building this branch
+## Getting the sources
 
-Build requirements:
-
-- [Git](https://git-scm.com/install/windows).
-- [Visual Studio 2022](https://aka.ms/vs/17/release/vs_community.exe) with the MSVC v141 (VS 2017) toolset and its Windows XP support.
-- [Delphi 7](https://altd.embarcadero.com/download/delphi/d7/english/ent/delphi_7_ent_en.iso), only for the server browser and the DFF GUI.
-
-Clone the branch together with the libraries:
+Clone only the branch you need, for example:
 
 ```console
-git clone --recursive https://github.com/1therealcloud/samp.git
+git clone --recursive --single-branch -b 0.3.DL-R1 https://github.com/1therealcloud/samp.git
 ```
-
-Open `sa-mp.sln` in Visual Studio 2022 and build `Release` or `Debug`.\
-The client and the C++ tools end up in `build/binaries/Release` or `build/binaries/Debug`.
-
-To build the server browser, open `tools/exgui/samp.dpr` in Delphi 7 and build the project.\
-To build the DFF GUI, do the same with `tools/dff/Project1/Project1.dpr`.
