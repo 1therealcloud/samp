@@ -209,11 +209,6 @@ struct CModelFileChunk
     {
         return stream.SetBuffer(buffer, size);
     }
-    // 0x000bb100
-    void UpdateLength()
-    {
-        length = stream.length;
-    }
     DWORD type, length;
     WORD build, version;
     CModelFileStream stream;
@@ -222,16 +217,20 @@ struct CModelFileChunk
     {
         // The stream member performs the native owned-buffer cleanup.
     }
+    // not in the binary, but its delete is what places the deleting destructor
+    void Release()
+    {
+        delete this;
+    }
+    void UpdateLength();
     DWORD GetType();
     DWORD GetLength();
 };
-#if defined(MATCHING)
-// the original deletes a chunk here, which puts ??_GCModelFileChunk before the getters
-inline void ModelDeleteChunk(CModelFileChunk* chunk)
+// 0x000bb100
+inline void CModelFileChunk::UpdateLength()
 {
-    delete chunk;
+    length = stream.length;
 }
-#endif
 // 0x0000b8a0
 inline DWORD CModelFileChunk::GetType()
 {
