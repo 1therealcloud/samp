@@ -95,81 +95,16 @@ STATIC_ASSERT(sizeof(CObjectEdit) == 0x117);
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end);
 // 0x00118388
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphMax[4];
-#else
-#define g_objectEditGlyphMax "C"
-#endif
 // 0x0011c340
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphXPosition[4];
-#else
-#define g_objectEditGlyphXPosition "6"
-#endif
 // 0x0011c33c
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphXRotation[4];
-#else
-#define g_objectEditGlyphXRotation "3"
-#endif
 // 0x00118394
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphXScale[4];
-#else
-#define g_objectEditGlyphXScale "9"
-#endif
 // 0x00118304
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphYPosition[4];
-#else
-#define g_objectEditGlyphYPosition "7"
-#endif
-// 0x00117880
-extern const char g_objectEditGlyphYRotation[4];
-#if defined(MATCHING)
-#define g_objectEditGlyphYRotation "4"
-#endif
 // 0x00118308
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphYScale[4];
-#else
-#define g_objectEditGlyphYScale "A"
-#endif
 // 0x001183e0
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphZPosition[4];
-#else
-#define g_objectEditGlyphZPosition "8"
-#endif
-// 0x00117950
-extern const char g_objectEditGlyphZRotation[4];
-#if defined(MATCHING)
-#define g_objectEditGlyphZRotation "5"
-#endif
 // 0x001184c0
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphZScale[4];
-#else
-#define g_objectEditGlyphZScale "B"
-#endif
 // 0x001182d8
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphDefault[4];
-#else
-#define g_objectEditGlyphDefault "0"
-#endif
 // 0x0011c344
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphScale[4];
-#else
-#define g_objectEditGlyphScale "1"
-#endif
 // 0x00118350
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphSave[4];
-#else
-#define g_objectEditGlyphSave "H"
-#endif
 // 0x00117f2c
 extern const int g_objectEditRpc;
 #if defined(MATCHING)

@@ -12,43 +12,8 @@
 
 #if defined(MATCHING)
 #include "net/localplayer.h"
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_chatBubbleHeightLift
-extern const float g_chatBubbleHeightLift;
-#undef g_entityEulerSign
-extern const float g_entityEulerSign;
-#undef g_objectDegreesToRadians
-extern const float g_objectDegreesToRadians;
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
 #endif
-#endif
-#if !defined(MATCHING)
-// 0x001181b8
-extern const float g_entityRadiansToDegrees = 57.2957763671875f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_entityRadiansToDegrees@@3MB=__real@42652ee0")
-#define g_entityRadiansToDegrees (57.2957763671875f)
-#endif
-extern const float g_entityEulerSign;
 
-#if !defined(MATCHING)
-// 0x0011e644
-const float g_entityUnavailableDistance = 100000.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_entityUnavailableDistance@@3MB=__real@47c35000")
-#define g_entityUnavailableDistance (100000.0f)
-#endif
-#if defined(MATCHING)
-// asm takes these by address
-#pragma comment(linker, "/alternatename:?g_entityRadiansToDegreesAsm@@3MB=__real@42652ee0")
-extern const float g_entityRadiansToDegreesAsm;
-#else
-#define g_entityRadiansToDegreesAsm g_entityRadiansToDegrees
-#endif
 // 0x0011e604
 const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0018de4c
@@ -280,7 +245,7 @@ BOOL CEntity::SetModelIndex(int model)
             if (++polls > 200)
             {
                 if (g_pChat)
-                    g_pChat->AddDebugMessage(g_gameModelTimeoutWarning, model);
+                    g_pChat->AddDebugMessage("Warning: Model %u wouldn't load in time!", model);
                 return FALSE;
             }
         }
@@ -349,7 +314,7 @@ float CEntity::GetDistanceToLocalPlayer()
     GetMatrix(&matrix);
     if (g_pNetGame)
     {
-        CLocalPlayer* player = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+        CLocalPlayer* player = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
         if (player && (player->IsSpectating() || player->GetRCModeState()))
             g_pGame->GetCamera()->GetMatrix(&from);
         else
@@ -368,7 +333,7 @@ float CEntity::GetDistanceToLocalPlayer()
 float CEntity::GetDistanceToCamera()
 {
     if (!m_pEntity || (DWORD)m_pEntity->vtable == 0x863c40)
-        return g_entityUnavailableDistance;
+        return 100000.0f;
     CMatrix matrix;
     GetMatrix(&matrix);
     // GTA SA camera position; native reads Z, Y, X.
@@ -389,7 +354,7 @@ float CEntity::GetDistanceToLocalPlayerNoHeight()
     GetMatrix(&matrix);
     if (g_pNetGame)
     {
-        CLocalPlayer* player = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+        CLocalPlayer* player = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
         if (player && (player->IsSpectating() || player->GetRCModeState()))
             g_pGame->GetCamera()->GetMatrix(&from);
         else
@@ -695,26 +660,9 @@ void CEntity::GetEulerInverted(float* x, float* y, float* z)
             }
             // clang-format on
         }
-        // clang-format off
-        // Keep the two native x87 multiplies and the store only at the end.
-        __asm {
-            mov eax,x
-            fld dword ptr [eax]
-            fmul g_entityRadiansToDegreesAsm
-            fmul g_entityEulerSign
-            fstp dword ptr [eax]
-            mov eax,y
-            fld dword ptr [eax]
-            fmul g_entityRadiansToDegreesAsm
-            fmul g_entityEulerSign
-            fstp dword ptr [eax]
-            mov eax,z
-            fld dword ptr [eax]
-            fmul g_entityRadiansToDegreesAsm
-            fmul g_entityEulerSign
-            fstp dword ptr [eax]
-        }
-        // clang-format on
+        *x = -1.0f * (*x * 57.295776f);
+        *y = -1.0f * (*y * 57.295776f);
+        *z = -1.0f * (*z * 57.295776f);
     }
 }
 

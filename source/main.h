@@ -57,7 +57,8 @@
 #include "cmdprocs.h"
 #include "config.h"
 #include "game/debugscript.h"
-// clang-format on
+
+class CNetGame;// clang-format on
 class CInput;
 class CChat;
 // 0x002aca3c
@@ -67,7 +68,7 @@ extern CInput* g_pInput;
 // 0x002aca10
 extern CChat* g_pChat;
 // 0x002aca24
-extern void* g_pNetGame;
+extern CNetGame* g_pNetGame;
 // Opaque native startup marker; callers and write are established, broader
 // meaning is not assigned from the address alone.
 // 0x0018dc38

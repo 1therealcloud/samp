@@ -22,100 +22,9 @@
 #include <string.h>
 
 #include <static_assert.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_aimVectorHalfPi
-extern const double g_aimVectorHalfPi;
-#undef g_dialogLineScale
-extern const float g_dialogLineScale;
-#undef g_entityRadiansToDegrees
-extern const float g_entityRadiansToDegrees;
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
-#undef g_quaternionMatrixOne
-extern const float g_quaternionMatrixOne;
-#undef g_textDrawHalf
-extern const float g_textDrawHalf;
-#endif
 
 extern "C" void __cdecl _CIasin();
 
-extern const float g_quaternionMatrixOne;
-#if !defined(MATCHING)
-// 0x001181a8
-const float g_quaternionMatrixTwo = 2.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_quaternionMatrixTwo@@3MB=__real@40000000")
-#define g_quaternionMatrixTwo (2.0f)
-#endif
-#if !defined(MATCHING)
-// 0x0011d7c8
-const float g_quaternionEulerNegativeTwo = -2.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_quaternionEulerNegativeTwo@@3MB=__real@c0000000")
-#define g_quaternionEulerNegativeTwo (-2.0f)
-#endif
-extern const double g_aimVectorHalfPi;
-#if !defined(MATCHING)
-// 0x0011f3cc
-const char g_rwMaterialNullText[] = "Material Index: %d Texture: NULL";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_rwMaterialNullText@@3QBDB=??_C@_0CB@HEPJFPLB@Material?5Index?3?5?$CFd?5Texture?3?5NULL@")
-#define g_rwMaterialNullText "Material Index: %d Texture: NULL"
-#endif
-#if !defined(MATCHING)
-// 0x0011f3f0
-const char g_rwMaterialNameText[] = "Material Index: %d TextureName: %s";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_rwMaterialNameText@@3QBDB=??_C@_0CD@IJKLCAIJ@Material?5Index?3?5?$CFd?5TextureName?3?5@")
-#define g_rwMaterialNameText "Material Index: %d TextureName: %s"
-#endif
-#if !defined(MATCHING)
-// 0x0011f414
-const char g_rwMaterialCountText[] = "NumMaterials = %d";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_rwMaterialCountText@@3QBDB=??_C@_0BC@CNJGAHOE@NumMaterials?5?$DN?5?$CFd?$AA@")
-#define g_rwMaterialCountText "NumMaterials = %d"
-#endif
-#if !defined(MATCHING)
-// 0x0011f588
-const float g_quaternionOppositeThreshold = 0.0001f;
-#else
-// the original only has the pooled literal
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x0011f58c
-const float g_headingInverseHalfTurn = 0.0055555556900799274f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingInverseHalfTurn@@3MB=__real@3bb60b61")
-#define g_headingInverseHalfTurn (0.0055555556900799274f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingInverseHalfTurn@@3MB=__real@3bb60b61")
-#define g_headingInverseHalfTurn (0.0055555556900799274f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x0011f590
-const float g_headingPi = 3.1415927410125732f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingPi@@3MB=__real@40490fdb")
-#define g_headingPi (3.1415927410125732f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_headingPi@@3MB=__real@40490fdb")
-#define g_headingPi (3.1415927410125732f)
-#endif
 
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 #define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
@@ -138,68 +47,6 @@ STATIC_ASSERT(offsetof(CVector, x) == offsetof(D3DXVECTOR3, x));
 STATIC_ASSERT(offsetof(CVector, y) == offsetof(D3DXVECTOR3, y));
 STATIC_ASSERT(offsetof(CVector, z) == offsetof(D3DXVECTOR3, z));
 
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x001181c4
-extern const float g_objectRotationFactor = 10.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectRotationFactor@@3MB=__real@41200000")
-#define g_objectRotationFactor (10.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectRotationFactor@@3MB=__real@41200000")
-#define g_objectRotationFactor (10.0f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x0011f578
-extern const float g_angleUpperBound = 180.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_angleUpperBound@@3MB=__real@43340000")
-#define g_angleUpperBound (180.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_angleUpperBound@@3MB=__real@43340000")
-#define g_angleUpperBound (180.0f)
-#endif
-#if !defined(MATCHING)
-// 0x0011f574
-extern const float g_angleLowerBound = -180.0f;
-#else
-// the original only has the pooled literal
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x001181b4
-extern const float g_anglePeriod = 360.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_anglePeriod@@3MB=__real@43b40000")
-#define g_anglePeriod (360.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_anglePeriod@@3MB=__real@43b40000")
-#define g_anglePeriod (360.0f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x001179b0
-extern const float g_objectScaleLowerBound = 0.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
-#define g_objectScaleLowerBound (0.0f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBound@@3MB=__real@00000000")
-#define g_objectScaleLowerBound (0.0f)
-#endif
 #if !defined(MATCHING)
 // 0x001553d8
 const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
@@ -245,59 +92,6 @@ BYTE g_entityCollisionScratch[0x1040] = {0};
 #pragma bss_seg(".pstate$h")
 #pragma bss_seg()
 
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x001181ac
-extern const float g_objectMutationStep = 0.1f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectMutationStep@@3MB=__real@3dcccccd")
-#define g_objectMutationStep (0.1f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectMutationStep@@3MB=__real@3dcccccd")
-#define g_objectMutationStep (0.1f)
-#endif
-#if !defined(MATCHING)
-#if !defined(MATCHING)
-// 0x001181b0
-extern const float g_objectTurnVelocityScale = 0.01f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectTurnVelocityScale@@3MB=__real@3c23d70a")
-#define g_objectTurnVelocityScale (0.01f)
-#endif
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectTurnVelocityScale@@3MB=__real@3c23d70a")
-#define g_objectTurnVelocityScale (0.01f)
-#endif
-#if defined(MATCHING)
-// asm takes these by address
-#pragma comment(linker, "/alternatename:?g_quaternionMatrixTwoAsm@@3MB=__real@40000000")
-extern const float g_quaternionMatrixTwoAsm;
-#pragma comment(linker, "/alternatename:?g_angleUpperBoundAsm@@3MB=__real@43340000")
-extern const float g_angleUpperBoundAsm;
-#pragma comment(linker, "/alternatename:?g_angleUpperBoundAsm@@3MB=__real@43340000")
-extern const float g_angleUpperBoundAsm;
-#pragma comment(linker, "/alternatename:?g_anglePeriodAsm@@3MB=__real@43b40000")
-extern const float g_anglePeriodAsm;
-#pragma comment(linker, "/alternatename:?g_anglePeriodAsm@@3MB=__real@43b40000")
-extern const float g_anglePeriodAsm;
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBoundAsm@@3MB=__real@00000000")
-extern const float g_objectScaleLowerBoundAsm;
-#pragma comment(linker, "/alternatename:?g_objectScaleLowerBoundAsm@@3MB=__real@00000000")
-extern const float g_objectScaleLowerBoundAsm;
-#else
-#define g_quaternionMatrixTwoAsm g_quaternionMatrixTwo
-#define g_angleUpperBoundAsm g_angleUpperBound
-#define g_angleUpperBoundAsm g_angleUpperBound
-#define g_anglePeriodAsm g_anglePeriod
-#define g_anglePeriodAsm g_anglePeriod
-#define g_objectScaleLowerBoundAsm g_objectScaleLowerBound
-#define g_objectScaleLowerBoundAsm g_objectScaleLowerBound
-#endif
 
 
 // GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.
@@ -762,7 +556,7 @@ DWORD GameGetTaskType(void* task)
 const char* GameGetTaskName(void* task)
 {
     (void)task;
-    return g_taskNoneName;
+    return "None";
 }
 
 // 0x000b3d00
@@ -2045,7 +1839,7 @@ float GameHeadingToRadiansBounded(float heading)
         radians = -(3.1415927f - (((heading - 180.0f) * 3.1415927f) / 180.0f));
     else
         radians = (heading * 3.1415927f) / 180.0f;
-    return radians * g_entityEulerSign;
+    return radians * -1.0f;
 }
 
 // Native x87 intermediate precision, spill locations and input bit pattern matter.
@@ -2092,7 +1886,7 @@ void GameDebugBindRasterResult()
     }
     // clang-format on
     if (!result)
-        g_pChat->AddDebugMessage(g_debugRasterMissingText);
+        g_pChat->AddDebugMessage("No texture!");
     // Native live result reloads: raw GTA globals, including publication of NULL.
     *(void**)0xb4e690 = result;
     *(void**)0xb4e68c = result;
@@ -2158,8 +1952,8 @@ void GameDebugDumpRasterImages()
     // clang-format on
     if (g_debugRasterSource)
     {
-        GameDebugWriteRasterImage(g_debugRasterSource, g_debugRasterFirstFilename);
-        g_pChat->AddDebugMessage(g_debugRasterDimensionsFormat, g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
+        GameDebugWriteRasterImage(g_debugRasterSource, "Raster1.bmp");
+        g_pChat->AddDebugMessage("Width %u Height: %u Depth: %u", g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
     }
     if (g_debugRasterAlternate)
     {
@@ -2176,8 +1970,8 @@ void GameDebugDumpRasterImages()
         // clang-format on
         if (g_debugRasterAlternate)
         {
-            GameDebugWriteRasterImage(g_debugRasterAlternate, g_debugRasterSecondFilename);
-            g_pChat->AddDebugMessage(g_debugRasterDimensionsFormat, g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
+            GameDebugWriteRasterImage(g_debugRasterAlternate, "Raster2.bmp");
+            g_pChat->AddDebugMessage("Width %u Height: %u Depth: %u", g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
         }
     }
 }
@@ -2514,7 +2308,7 @@ float __cdecl GameGetModelCollisionRadius(int model)
 float __cdecl GameSetModelCollisionRadius(int model, float radius)
 {
     if (!GameGetModelInfo(model))
-        return g_objectScaleLowerBound;
+        return 0.0f;
     void* info = GameGetModelInfo(model);
     BYTE* collision = 0;
     // clang-format off
@@ -2525,7 +2319,7 @@ float __cdecl GameSetModelCollisionRadius(int model, float radius)
     }
     // clang-format on
     if (!collision)
-        return g_objectScaleLowerBound;
+        return 0.0f;
     *(float*)(collision + 0x24) = radius;
     return radius;
 }
@@ -3003,7 +2797,7 @@ BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
         float* position = (float*)(g_gameVehicleMatrix + 0x30);
         float y1 = position[1], x1 = position[0], y2 = local[1], x2 = local[0];
         g_gameVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
-        if (g_gameVehicleDistanceSquared <= g_gameStreamingDistanceSquared)
+        if (g_gameVehicleDistanceSquared <= 40000.0f)
         {
             float* target = position;
             BYTE visible = 0;

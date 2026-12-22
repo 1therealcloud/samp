@@ -244,8 +244,8 @@ BOOL GameInitializeVersionPatches()
     }
     VirtualProtect((void*)0x866cd8, 10, PAGE_EXECUTE_READWRITE, &oldProtect);
     VirtualProtect((void*)0x866ccc, 10, PAGE_EXECUTE_READWRITE, &oldProtect);
-    memcpy((void*)0x866cd8, g_gameStartupTitle, 6);
-    memcpy((void*)0x866ccc, g_gameStartupTitle, 6);
+    memcpy((void*)0x866cd8, "title", 6);
+    memcpy((void*)0x866ccc, "title", 6);
     VirtualProtect((void*)0x745b87, 0x44, PAGE_EXECUTE_READWRITE, &oldProtect);
     memset((void*)0x745b87, 0x90, 0x44);
     VirtualProtect((void*)0x7459e1, 2, PAGE_EXECUTE_READWRITE, &oldProtect);

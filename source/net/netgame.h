@@ -326,11 +326,6 @@ extern DWORD g_netVehicleProcessCounter;
 // 0x00156b30
 extern DWORD g_netPickupProcessCounter;
 // 0x00117a39
-#if !defined(MATCHING)
-extern const char g_netEmptyShoppingSubsection[];
-#else
-#define g_netEmptyShoppingSubsection ""
-#endif
 // 0x00117bf8
 extern const int g_netJoinRpc;
 #if defined(MATCHING)

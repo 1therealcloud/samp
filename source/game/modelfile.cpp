@@ -12,11 +12,6 @@
 #include <string.h>
 
 // 0x00117884
-#if !defined(MATCHING)
-extern const float g_textDrawHalf;
-#else
-#define g_textDrawHalf 0.5f
-#endif
 
 // 0x000bb170
 CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)

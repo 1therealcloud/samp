@@ -38,7 +38,7 @@ void GameProcessIncomingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD 
 {
     if (!g_pNetGame || g_localSkipInitialState)
         return;
-    CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+    CNetGamePools* pools = g_pNetGame->pools;
     CVehiclePool* vehicles = pools->vehicles;
     CPlayerPool* players = pools->players;
     if (!players || !vehicles)
@@ -131,7 +131,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         break;
 
@@ -143,7 +143,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         break;
 
@@ -155,7 +155,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             vehicle = pool->Get(id);
             if (vehicle)
                 vehicle->SetColor((int)param2, (int)param3);
@@ -171,7 +171,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->GetRakClient()->RPC((int*)&g_scmEventRpcId, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             if (vehicle && vehicle->m_pGameVehicle)
             {
                 if (param2)

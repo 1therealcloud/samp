@@ -39,15 +39,6 @@ public:
     void OnResetDevice();
 };
 // 0x0011c670
-#if !defined(MATCHING)
-extern const float g_playerTagDistanceHeight;
-#else
-#define g_playerTagDistanceHeight 0.0475f
-#endif
-// 0x00118388
-extern const char g_playerTagStatusBack[2];
-// 0x00118370
-extern const char g_playerTagStatusFront[2];
 // 0x0017e988
 extern CMatrix g_nametagVehicleMatrix;
 // 0x0017eb08
@@ -69,53 +60,13 @@ void ClientDrawPlayerTags();
 // 0x00140878
 extern PlayerTagVertex g_playerTagVertices[12];
 // 0x0011c674
-#if !defined(MATCHING)
-extern const float g_playerTagFillScale;
-#else
-#define g_playerTagFillScale 0.38461539149284363f
-#endif
 // 0x0011c678
-#if !defined(MATCHING)
-extern const float g_playerTagInnerBottom;
-#else
-#define g_playerTagInnerBottom 23.0f
-#endif
 // 0x0011c67c
-#if !defined(MATCHING)
-extern const float g_playerTagHalfWidth;
-#else
-#define g_playerTagHalfWidth 19.0f
-#endif
 // 0x0011c680
-#if !defined(MATCHING)
-extern const float g_playerTagOuterRight;
-#else
-#define g_playerTagOuterRight 21.0f
-#endif
 // 0x0011c684
-#if !defined(MATCHING)
-extern const float g_playerTagOuterBottom;
-#else
-#define g_playerTagOuterBottom 24.0f
-#endif
 // 0x0011c688
-#if !defined(MATCHING)
-extern const float g_playerTagOuterTop;
-#else
-#define g_playerTagOuterTop 18.0f
-#endif
 // 0x00117874
-#if !defined(MATCHING)
-extern const float g_playerTagOuterLeft;
-#else
-#define g_playerTagOuterLeft 20.0f
-#endif
 // 0x0011797c
-#if !defined(MATCHING)
-extern const float g_playerTagArmourOffset;
-#else
-#define g_playerTagArmourOffset 8.0f
-#endif
 #endif
 
 #ifndef SAMP_LEGACY_PLAYER_TAGS_H

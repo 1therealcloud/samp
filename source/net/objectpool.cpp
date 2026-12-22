@@ -24,13 +24,6 @@ DWORD g_unused156B7C = 0;
 // 0x00156b80
 DWORD g_unused156B80 = 0;
 #endif
-#if !defined(MATCHING)
-// 0x00118130
-const float g_objectPoolSecondsPerTick = 0.001f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_objectPoolSecondsPerTick@@3MB=__real@3a83126f")
-#endif
 
 
 #if !defined(MATCHING)
@@ -156,7 +149,7 @@ void CObjectPool::Process()
         g_objectPoolLastTick = RakNet::GetTime();
     DWORD now = RakNet::GetTime();
     LONG delta = (LONG)(now - g_objectPoolLastTick);
-    float seconds = (float)delta * g_objectPoolSecondsPerTick;
+    float seconds = (float)delta * 0.001f;
     DWORD i = 0;
     if ((LONG)i <= largestId)
     {
@@ -345,8 +338,8 @@ void DrawObjectPoolCollisionDebug()
     if (!g_deviceLabel)
         return;
     CVector origin, end;
-    memcpy(&origin, g_objectPoolRayOrigin.words, 12);
-    memcpy(&end, g_objectPoolRayEnd.words, 12);
+    memcpy(&origin, &g_objectPoolRayOrigin.position, 12);
+    memcpy(&end, &g_objectPoolRayEnd.position, 12);
     g_deviceLabel->Draw(&origin, "Sphere1", 0xffffffff, TRUE, FALSE);
     g_deviceLabel->Draw(&end, "Sphere2", 0xffffffff, TRUE, FALSE);
     if (!g_objectPoolRayDebugObject)

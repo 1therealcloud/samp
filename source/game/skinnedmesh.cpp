@@ -8,17 +8,6 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_anglePeriod
-extern const float g_anglePeriod;
-#undef g_entityRadiansToDegrees
-extern const float g_entityRadiansToDegrees;
-#undef g_objectDegreesToRadians
-extern const float g_objectDegreesToRadians;
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
-#endif
 
 // 0x000b8bc0
 CSkinnedMesh::CSkinnedMesh(IDirect3DDevice9* inputDevice) : device(inputDevice)
@@ -99,11 +88,11 @@ int CSkinnedMesh::Render(const CMatrix* matrix)
     ClientSetRenderState(8, 1);
     ClientSetRenderState(7, 2);
     ClientSetRenderState(20, 0);
-    float angle = (float)atan2(-matrix->up.x, matrix->up.y) * g_entityRadiansToDegrees;
-    if (angle < g_objectScaleLowerBound)
-        angle += g_anglePeriod;
-    else if (angle >= g_anglePeriod)
-        angle -= g_anglePeriod;
+    float angle = (float)atan2(-matrix->up.x, matrix->up.y) * 57.295776f;
+    if (angle < 0.0f)
+        angle += 360.0f;
+    else if (angle >= 360.0f)
+        angle -= 360.0f;
     // Degrees to radians, on a copy of the wrapped angle.
     float radians = angle;
     radians *= 0.01745329238474369f;

@@ -16,7 +16,7 @@ void CTextDrawSelection::ResetTextDraws()
 {
     if (!g_pNetGame)
         return;
-    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
+    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     for (int i = 0; i != 2304; ++i)
@@ -36,7 +36,7 @@ void CTextDrawSelection::UpdateHovered()
     ScreenToClient(*(HWND*)0xc97c1c, &point);
     if (!g_pNetGame)
         return;
-    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
+    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     int i = 0;

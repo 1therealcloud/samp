@@ -15,13 +15,6 @@
 #include <RakClientInterface.h>
 
 #include <string.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
-#undef g_vehicleMarkerDistance
-extern const float g_vehicleMarkerDistance;
-#endif
 #if !defined(MATCHING)
 // 0x0011851c
 const int g_vehiclePoolDestroyRpc = 136;
@@ -229,7 +222,7 @@ bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, co
         CVehicle* vehicle = m_pObjects[index];
         if (!vehicle || !vehicle->CEntity::DoesExist())
             continue;
-        if (!(vehicle->GetDistanceToCamera() < g_objectStreamingNearDistance) || vehicle->IsIgnored())
+        if (!(vehicle->GetDistanceToCamera() < 300.0f) || vehicle->IsIgnored())
             continue;
         if (vehicle->TestCollisionShapes(first, second, 1))
             return true;
@@ -335,14 +328,14 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
 // 0x0001ecf0
 void CVehiclePool::SendDestroyNotification(WORD id)
 {
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
     if (local->m_state.lastVehicle == id)
     {
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
         (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_vehiclePoolDestroyRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-        local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+        local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
         local->m_state.lastVehicle = 0xffff;
     }
 }
@@ -384,7 +377,7 @@ void CVehiclePool::Process()
 {
     DWORD now = GetTickCount();
     int sent = 0;
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
     for (WORD id = 0; id <= m_nLargestId; ++id)
     {
         if (id < 2000 && m_bNotEmpty[id] == 1)
@@ -413,7 +406,7 @@ void CVehiclePool::Process()
                     continue;
                 }
                 float distance = vehicle->GetDistanceToLocalPlayer();
-                if (vehicle->GetSubtype() != 4 && distance < g_vehicleMarkerDistance && vehicle->IsSunk())
+                if (vehicle->GetSubtype() != 4 && distance < 200.0f && vehicle->IsSunk())
                 {
                     SendDestroyNotification(id);
                     continue;

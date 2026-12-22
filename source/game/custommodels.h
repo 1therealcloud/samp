@@ -219,17 +219,7 @@ extern CCustomModels* g_customDownloadManager;
 // 0x0000bcd0
 DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download);
 // 0x00117d30
-#if !defined(MATCHING)
-extern const char g_customDownloadWriteMode[];
-#else
-#define g_customDownloadWriteMode "wb"
-#endif
 // 0x00118e1c
-#if !defined(MATCHING)
-extern const char g_customDownloadReadMode[];
-#else
-#define g_customDownloadReadMode "rb"
-#endif
 // 0x0000df90
 void __cdecl CustomModelDownloadThread(void* worker);
 // 0x000c52d0

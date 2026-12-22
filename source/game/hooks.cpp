@@ -28,17 +28,6 @@
 
 #include <stdlib.h>
 #include <string.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_frameScaleNumerator
-extern const float g_frameScaleNumerator;
-#undef g_hookCollisionBoundHigh
-extern const float g_hookCollisionBoundHigh;
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
-#undef g_objectStreamingNearDistance
-extern const float g_objectStreamingNearDistance;
-#endif
 
 // 0x00151950
 char g_gameEightByteName[9] = "SAMP03";
@@ -746,20 +735,6 @@ extern DWORD g_clientRenderState;
 extern DWORD g_clientRenderCaller;
 extern DWORD g_clientPreviousRenderState;
 extern DWORD g_gameLoopAddress;
-#if !defined(MATCHING)
-extern const float g_hookTrainExitOffset;
-#else
-#define g_hookTrainExitOffset 2.5f
-#endif
-#if !defined(MATCHING)
-// 0x0011c728
-const float g_hookHudAspectThreshold = 1.6f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_hookHudAspectThreshold@@3MB=__real@3fcccccd")
-#define g_hookHudAspectThreshold (1.6f)
-#endif
-extern const float g_hookCollisionBoundHigh;
 // 0x0011ebe4
 #if !defined(MATCHING)
 const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
@@ -767,20 +742,6 @@ const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
 // 0x0011ec04
 #if !defined(MATCHING)
 const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f";
-#endif
-#if !defined(MATCHING)
-// 0x0011ec3c
-const float g_hookCollisionBoundLow = -3000.0f;
-#else
-// the original only has the pooled literal
-#endif
-#if !defined(MATCHING)
-// 0x0011f5dc
-const float g_gameStreamingDistanceSquared = 40000.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_gameStreamingDistanceSquared@@3MB=__real@471c4000")
-#define g_gameStreamingDistanceSquared (40000.0f)
 #endif
 // 0x00151a70
 #if !defined(MATCHING)
@@ -849,7 +810,7 @@ void GamePrepareHudDraw()
     g_hookHudScaleY = *(DWORD*)0x859524;
     g_hookHudWidth = (float)*(int*)0xc17044;
     g_hookHudHeight = (float)*(int*)0xc17048;
-    if (g_hookHudAspectFix && g_hookHudWidth / g_hookHudHeight >= g_hookHudAspectThreshold)
+    if (g_hookHudAspectFix && g_hookHudWidth / g_hookHudHeight >= 1.6f)
     {
         *(DWORD*)0x859524 = 0x3b1e98dd;
         *(float*)0x859520 = 0.00221999991f / (g_hookHudWidth / g_hookHudHeight);
@@ -986,11 +947,11 @@ void GameHook_000a23d0()
         g_pGame->ProcessFrameLimiter();
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetObjectPool())
+        if (g_pNetGame->GetObjectPool())
         {
             __try
             {
-                ((CNetGame*)g_pNetGame)->GetObjectPool()->Process();
+                g_pNetGame->GetObjectPool()->Process();
             }
             __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s003"))
             {}
@@ -1007,13 +968,13 @@ void GameHook_000a23d0()
     }
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetVehiclePool())
-            ((CNetGame*)g_pNetGame)->GetVehiclePool()->ConstructLicensePlates();
+        if (g_pNetGame->GetVehiclePool())
+            g_pNetGame->GetVehiclePool()->ConstructLicensePlates();
     }
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetObjectPool())
-            ((CNetGame*)g_pNetGame)->GetObjectPool()->ConstructMaterials();
+        if (g_pNetGame->GetObjectPool())
+            g_pNetGame->GetObjectPool()->ConstructMaterials();
     }
     if (g_pChat)
         g_pChat->RenderToSurface();
@@ -1030,8 +991,8 @@ void GameHook_000a23d0()
     {}
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetTextDrawPool())
-            ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Native01E330();
+        if (g_pNetGame->GetTextDrawPool())
+            g_pNetGame->GetTextDrawPool()->Native01E330();
     }
 }
 
@@ -1672,9 +1633,9 @@ __declspec(naked) void GameHook_000a2e70()
             *(float*)(g_hookControlVehicle + 0x64c) = *(float*)&g_hookVehicleLeanTarget;
             float* lean = (float*)(g_hookControlVehicle + 0x648);
             if (lean[1] > lean[0])
-                lean[0] = (lean[1] - lean[0]) * g_textDrawHalf + lean[0];
+                lean[0] = (lean[1] - lean[0]) * 0.5f + lean[0];
             else if (lean[1] < lean[0])
-                lean[0] = lean[0] - (lean[0] - lean[1]) * g_textDrawHalf;
+                lean[0] = lean[0] - (lean[0] - lean[1]) * 0.5f;
         }
         *g_clientCrashPedContext = 0;
         ApplyLocalKeys();
@@ -1812,8 +1773,8 @@ BOOL GameNotifyEnterVehicle()
 {
     if (g_pNetGame)
     {
-        g_hookEventVehiclePool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
-        CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+        g_hookEventVehiclePool = g_pNetGame->GetVehiclePool();
+        CPlayerPool* players = g_pNetGame->GetPlayerPool();
         g_hookEventLocalPlayer = players->GetLocalPlayer();
         g_hookEventVehicleId = g_hookEventVehiclePool->Find((void*)g_hookControlVehicle);
         if (g_hookEventVehicleId == 0xffff)
@@ -1904,19 +1865,19 @@ __declspec(naked) void GameHook_000a35e0()
     {
         if (g_pNetGame && *(DWORD*)((BYTE*)GameFindLocalPed() + 0x58c) == g_hookControlVehicle)
         {
-            g_hookEventVehiclePool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+            g_hookEventVehiclePool = g_pNetGame->GetVehiclePool();
             g_hookEventVehicleId = g_hookEventVehiclePool->Find(*(void**)((BYTE*)GameFindLocalPed() + 0x58c));
             if (g_hookEventVehicleId != 0xffff)
             {
                 g_hookExitVehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
-                g_hookEventLocalPlayer = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+                g_hookEventLocalPlayer = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
                 if (g_hookExitVehicle && g_hookEventLocalPlayer)
                 {
                     if (g_hookExitVehicle->IsTrainPart())
                     {
                         g_hookExitTaskArgument = 1;
                         g_hookExitVehicle->GetMatrix(&g_hookExitMatrix);
-                        g_hookEventLocalPlayer->GetPed()->WarpFromVehicle(g_hookExitMatrix.position.x + g_hookTrainExitOffset, g_hookExitMatrix.position.y + g_hookTrainExitOffset, g_hookExitMatrix.position.z);
+                        g_hookEventLocalPlayer->GetPed()->WarpFromVehicle(g_hookExitMatrix.position.x + 2.5f, g_hookExitMatrix.position.y + 2.5f, g_hookExitMatrix.position.z);
                     }
                     else
                     {
@@ -2094,7 +2055,7 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
         return FALSE;
     if (ped == local)
         taken = 1;
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
+    CPlayerPool* players = g_pNetGame->pools->players;
     WORD player;
     if (taken)
     {
@@ -2126,12 +2087,12 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
             }
         }
     }
-    if (((CNetGame*)g_pNetGame)->settings->unknown22)
+    if (g_pNetGame->settings->unknown22)
     {
         BYTE team = players->local->m_state.team;
         if (team != 0xff && player != 0xffff)
         {
-            if (((CNetGame*)g_pNetGame)->pools->players->GetPlayer(player)->m_state.team == team)
+            if (g_pNetGame->pools->players->GetPlayer(player)->m_state.team == team)
                 return TRUE;
         }
     }
@@ -3275,12 +3236,12 @@ __declspec(naked) void GameHook_000a46b0()
         pushad
     }
     // clang-format on
-    if (g_pNetGame && ((CNetGame*)g_pNetGame)->GetPlayerPool())
-        ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
-    if (g_pNetGame && ((CNetGame*)g_pNetGame)->GetPlayerPool()) {
+    if (g_pNetGame && g_pNetGame->GetPlayerPool())
+        g_pNetGame->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
+    if (g_pNetGame && g_pNetGame->GetPlayerPool()) {
         for (g_hookSurfingIndex = 0; g_hookSurfingIndex != 1004; g_hookSurfingIndex++) {
-            if (((CNetGame*)g_pNetGame)->GetPlayerPool()->IsConnected((WORD)g_hookSurfingIndex)) {
-                g_hookSurfingRemote = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer((WORD)g_hookSurfingIndex);
+            if (g_pNetGame->GetPlayerPool()->IsConnected((WORD)g_hookSurfingIndex)) {
+                g_hookSurfingRemote = g_pNetGame->GetPlayerPool()->GetPlayer((WORD)g_hookSurfingIndex);
                 if (g_hookSurfingRemote && g_hookSurfingRemote->m_state.ped && g_hookSurfingRemote->m_state.playerState)
                     g_hookSurfingRemote->ApplySurfingMatrix();
             }
@@ -3505,56 +3466,25 @@ __declspec(naked) void GameHook_000a4960()
 // 0x000a49d0
 __declspec(naked) void GameHook_000a49d0()
 {
-    // clang-format off
-    __asm {
-        mov dword ptr [g_hookTrailerBackend], ecx
-        pushad
-        cmp dword ptr [g_pNetGame], 0
-        je hook_a49d0_a4a90
-        cmp dword ptr [g_vehicleDetachingTrailer], 0
-        jne hook_a49d0_a4a90
-        cmp dword ptr [g_hookTrailerBackend], 0
-        je hook_a49d0_a4a90
-        mov eax, dword ptr [g_hookTrailerBackend]
-        fld dword ptr [eax + 0x4c0]
-        fcomp dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah, 0x41
-        jne hook_a49d0_a4a90
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetVehiclePool
-        mov dword ptr [g_hookTrailerPool], eax
-        mov ecx, dword ptr [g_hookTrailerBackend]
-        mov edx, dword ptr [ecx + 0x4c4]
-        push edx
-        mov ecx, dword ptr [g_hookTrailerPool]
-        call CVehiclePool::Find
-        mov word ptr [g_hookTrailerId], ax
-        movzx eax, word ptr [g_hookTrailerId]
-        cmp eax, 0xffff
-        je hook_a49d0_a4a90
-        mov cx, word ptr [g_hookTrailerId]
-        push ecx
-        mov ecx, dword ptr [g_hookTrailerPool]
-        call CVehiclePool::Get
-        mov dword ptr [g_hookTrailerVehicle], eax
-        cmp dword ptr [g_hookTrailerVehicle], 0
-        je hook_a49d0_a4a90
-        mov ecx, dword ptr [g_hookTrailerVehicle]
-        call CVehicle::DriverIsPlayerPed
-        test eax, eax
-        jne hook_a49d0_a4a90
-        mov edx, dword ptr [g_hookTrailerVehicle]
-        cmp dword ptr [edx + 0x48], 0
-        je hook_a49d0_a4a90
-        popad
-        ret
-    hook_a49d0_a4a90:
-        popad
-        mov eax, 0x6a4400
-        jmp eax
+    __asm mov g_hookTrailerBackend, ecx
+    __asm pushad
+    if (g_pNetGame && !g_vehicleDetachingTrailer && g_hookTrailerBackend && *(float*)(g_hookTrailerBackend + 0x4c0) > 0.0f)
+    {
+        g_hookTrailerPool = g_pNetGame->GetVehiclePool();
+        g_hookTrailerId = g_hookTrailerPool->Find(*(void**)(g_hookTrailerBackend + 0x4c4));
+        if (g_hookTrailerId != 0xffff)
+        {
+            g_hookTrailerVehicle = g_hookTrailerPool->Get(g_hookTrailerId);
+            if (g_hookTrailerVehicle && !g_hookTrailerVehicle->DriverIsPlayerPed() && g_hookTrailerVehicle->m_pTrailer)
+            {
+                __asm popad
+                __asm ret
+            }
+        }
     }
-    // clang-format on
+    __asm popad
+    __asm mov eax, 0x6a4400
+    __asm jmp eax
 }
 
 // 0x000a4aa0
@@ -3898,84 +3828,34 @@ __declspec(naked) void GameHook_000a4e30()
 // 0x000a4e70
 __declspec(naked) void GameHook_000a4e70()
 {
+    __asm push esi
+    __asm mov esi, [esp + 8]
+    __asm mov g_hookObjectDrawBackend, esi
+    __asm pushad
+    if (g_pNetGame && g_hookObjectDrawBackend && *(DWORD*)g_hookObjectDrawBackend == 0x866f60 && (*(DWORD*)(g_hookObjectDrawBackend + 0x1c) & 0x80000000))
+    {
+        g_hookObjectDrawWrapper = g_pNetGame->GetObjectPool()->Find((void*)g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f || g_hookObjectDrawWrapper->timeVisibilityEnabled))
+        {
+            __asm popad
+            __asm pop esi
+            __asm ret
+        }
+    }
+    if (g_debugScriptObjects && g_hookObjectDrawBackend && *(DWORD*)g_hookObjectDrawBackend == 0x866f60 && (*(DWORD*)(g_hookObjectDrawBackend + 0x1c) & 0x80000000))
+    {
+        g_hookObjectDrawWrapper = g_debugScriptObjects->Find((void*)g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f))
+        {
+            __asm popad
+            __asm pop esi
+            __asm ret
+        }
+    }
     // clang-format off
     __asm {
-        push esi
-        mov esi, dword ptr [esp + 8]
-        mov dword ptr [g_hookObjectDrawBackend], esi
-        pushad
-        cmp dword ptr [g_pNetGame], 0
-        je hook_a4e70_a4f0e
-        cmp dword ptr [g_hookObjectDrawBackend], 0
-        je hook_a4e70_a4f0e
-        mov eax, dword ptr [g_hookObjectDrawBackend]
-        cmp dword ptr [eax], 0x866f60
-        jne hook_a4e70_a4f0e
-        mov ecx, dword ptr [g_hookObjectDrawBackend]
-        mov edx, dword ptr [ecx + 0x1c]
-        and edx, 0x80000000
-        je hook_a4e70_a4f0e
-        mov eax, dword ptr [g_hookObjectDrawBackend]
-        push eax
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetObjectPool
-        mov ecx, eax
-        call CObjectPool::Find
-        mov dword ptr [g_hookObjectDrawWrapper], eax
-        cmp dword ptr [g_hookObjectDrawWrapper], 0
-        je hook_a4e70_a4f0e
-        mov ecx, dword ptr [g_hookObjectDrawWrapper]
-        cmp dword ptr [ecx + 0x118b], 0
-        jne hook_a4e70_a4f0b
-        mov edx, dword ptr [g_hookObjectDrawWrapper]
-        fld dword ptr [edx + 0x54]
-        fcomp dword ptr [g_objectStreamingNearDistance]
-        fnstsw ax
-        test ah, 0x41
-        je hook_a4e70_a4f0b
-        mov eax, dword ptr [g_hookObjectDrawWrapper]
-        movzx ecx, byte ptr [eax + 0x1199]
-        test ecx, ecx
-        je hook_a4e70_a4f0e
-    hook_a4e70_a4f0b:
         popad
-        pop esi
-        ret
-    hook_a4e70_a4f0e:
-        cmp dword ptr [g_debugScriptObjects], 0
-        je hook_a4e70_a4f85
-        cmp dword ptr [g_hookObjectDrawBackend], 0
-        je hook_a4e70_a4f85
-        mov edx, dword ptr [g_hookObjectDrawBackend]
-        cmp dword ptr [edx], 0x866f60
-        jne hook_a4e70_a4f85
-        mov eax, dword ptr [g_hookObjectDrawBackend]
-        mov ecx, dword ptr [eax + 0x1c]
-        and ecx, 0x80000000
-        je hook_a4e70_a4f85
-        mov edx, dword ptr [g_hookObjectDrawBackend]
-        push edx
-        mov ecx, dword ptr [g_debugScriptObjects]
-        call CObjectPool::Find
-        mov dword ptr [g_hookObjectDrawWrapper], eax
-        cmp dword ptr [g_hookObjectDrawWrapper], 0
-        je hook_a4e70_a4f85
-        mov eax, dword ptr [g_hookObjectDrawWrapper]
-        cmp dword ptr [eax + 0x118b], 0
-        jne hook_a4e70_a4f82
-        mov ecx, dword ptr [g_hookObjectDrawWrapper]
-        fld dword ptr [ecx + 0x54]
-        fcomp dword ptr [g_objectStreamingNearDistance]
-        fnstsw ax
-        test ah, 0x41
-        jne hook_a4e70_a4f85
-    hook_a4e70_a4f82:
-        popad
-        pop esi
-        ret
-    hook_a4e70_a4f85:
-        popad
-        mov esi, dword ptr [g_hookObjectDrawBackend]
+        mov esi, g_hookObjectDrawBackend
         movsx eax, word ptr [esi + 0x22]
         mov edx, 0x5534b9
         jmp edx
@@ -4074,7 +3954,7 @@ BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
     g_hookDamagePlayerId = id;
     if (id == 0xffff)
         return FALSE;
-    CNetGame* net = (CNetGame*)g_pNetGame;
+    CNetGame* net = g_pNetGame;
     CPlayerPool* players = net->pools->players;
     g_hookDamagePlayerPool = players;
     if (!players)
@@ -4562,33 +4442,27 @@ __declspec(naked) void GameHook_000a5600()
 }
 
 // 0x000a5650
-__declspec(naked) void GameHook_000a5650()
+__declspec(naked) void GameHook_000a5650(DWORD creator, DWORD weapon, float x, float y, float z, float speedX, float speedY, float speedZ)
 {
+    __asm push ebp
+    __asm mov ebp, esp
+    speedX *= 50.0f;
+    speedY *= 50.0f;
+    speedZ *= 50.0f;
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        fld dword ptr [ebp+1ch]
-        fmul dword ptr [g_frameScaleNumerator]
-        fstp dword ptr [ebp+1ch]
-        fld dword ptr [ebp+20h]
-        fmul dword ptr [g_frameScaleNumerator]
-        fstp dword ptr [ebp+20h]
-        fld dword ptr [ebp+24h]
-        fmul dword ptr [g_frameScaleNumerator]
-        fstp dword ptr [ebp+24h]
-        push dword ptr [ebp+24h]
-        push dword ptr [ebp+20h]
-        push dword ptr [ebp+1ch]
-        push dword ptr [ebp+18h]
-        push dword ptr [ebp+14h]
-        push dword ptr [ebp+10h]
-        push dword ptr [ebp+0ch]
-        push dword ptr [ebp+8]
-        mov edx,736010h
+        push speedZ
+        push speedY
+        push speedX
+        push z
+        push y
+        push x
+        push weapon
+        push creator
+        mov edx, 0x736010
         call edx
-        add esp,20h
-        mov edx,7360d0h
+        add esp, 0x20
+        mov edx, 0x7360d0
         call edx
         pop ebp
         ret
@@ -4598,132 +4472,32 @@ __declspec(naked) void GameHook_000a5650()
 
 // Raw installed GTA ABI; void() is an installation-address type only.
 // 0x000a56b0
-__declspec(naked) void GameHook_000a56b0()
+BYTE GameHook_000a56b0(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
-#if defined(MATCHING)
-#undef g_hookCollisionBoundLow
-    static const float g_hookCollisionBoundLow = -3000.0f;
-#endif
+    g_hookCollisionFirst = *first;
+    g_hookCollisionSecond = *second;
+    g_hookCollisionResult = 0;
     // clang-format off
     __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, dword ptr [ebp + 8]
-        mov ecx, dword ptr [eax]
-        mov dword ptr [g_hookCollisionFirst], ecx
-        mov edx, dword ptr [eax + 4]
-        mov dword ptr [g_hookCollisionFirst+4], edx
-        mov ecx, dword ptr [eax + 8]
-        mov dword ptr [g_hookCollisionFirst+8], ecx
-        mov edx, dword ptr [eax + 0xc]
-        mov dword ptr [g_hookCollisionFirst+12], edx
-        mov eax, dword ptr [eax + 0x10]
-        push esi
-        mov esi, dword ptr [ebp + 0xc]
-        mov dword ptr [g_hookCollisionFirst+16], eax
-        mov ecx, esi
-        mov edx, dword ptr [ecx]
-        mov dword ptr [g_hookCollisionSecond], edx
-        mov eax, dword ptr [ecx + 4]
-        mov dword ptr [g_hookCollisionSecond+4], eax
-        mov edx, dword ptr [ecx + 8]
-        mov dword ptr [g_hookCollisionSecond+8], edx
-        mov eax, dword ptr [ecx + 0xc]
-        mov dword ptr [g_hookCollisionSecond+12], eax
-        mov ecx, dword ptr [ecx + 0x10]
-        mov dword ptr [g_hookCollisionSecond+16], ecx
-        mov byte ptr [g_hookCollisionResult], 0
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp + 8]
+        push second
+        push first
         mov edx, 0x41ac40
         call edx
-        mov byte ptr [g_hookCollisionResult], al
+        mov g_hookCollisionResult, al
         pop edx
         pop edx
-        fld dword ptr [esi]
-        fcomp dword ptr [g_hookCollisionBoundHigh]
-        fnstsw ax
-        test ah, 0x41
-        je hook_a56b0_a576e
-        fld dword ptr [esi]
-        fcomp dword ptr [g_hookCollisionBoundLow]
-        fnstsw ax
-        test ah, 5
-        jnp hook_a56b0_a576e
-        fld dword ptr [esi + 4]
-        fcomp dword ptr [g_hookCollisionBoundHigh]
-        fnstsw ax
-        test ah, 0x41
-        je hook_a56b0_a576e
-        fld dword ptr [esi + 4]
-        fcomp dword ptr [g_hookCollisionBoundLow]
-        fnstsw ax
-        test ah, 5
-        jp hook_a56b0_a5818
-    hook_a56b0_a576e:
-        mov ecx, dword ptr [g_pNetGame]
-        test ecx, ecx
-        mov al, byte ptr [g_hookCollisionResult]
-        je hook_a56b0_a57ab
-        test al, al
-        jne hook_a56b0_a57ab
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 0x14]
-        push offset g_hookCollisionSecond
-        push offset g_hookCollisionFirst
-        call CObjectPool::TestCollisionShapes
-        test al, al
-        je hook_a56b0_a57a6
-        mov al, 1
-        mov byte ptr [g_hookCollisionResult], al
-        jmp hook_a56b0_a57ab
-    hook_a56b0_a57a6:
-        mov al, byte ptr [g_hookCollisionResult]
-    hook_a56b0_a57ab:
-        mov ecx, dword ptr [g_debugScriptObjects]
-        test ecx, ecx
-        je hook_a56b0_a57da
-        test al, al
-        jne hook_a56b0_a57da
-        push offset g_hookCollisionSecond
-        push offset g_hookCollisionFirst
-        call CObjectPool::TestCollisionShapes
-        test al, al
-        je hook_a56b0_a57d5
-        mov al, 1
-        mov byte ptr [g_hookCollisionResult], al
-        jmp hook_a56b0_a57da
-    hook_a56b0_a57d5:
-        mov al, byte ptr [g_hookCollisionResult]
-    hook_a56b0_a57da:
-        mov ecx, dword ptr [g_pNetGame]
-        test ecx, ecx
-        je hook_a56b0_a581d
-        mov dl, byte ptr [ecx + 0x232]
-        test dl, dl
-        jne hook_a56b0_a581d
-        test al, al
-        jne hook_a56b0_a581d
-        mov eax, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [eax + 0xc]
-        push offset g_hookCollisionSecond
-        push offset g_hookCollisionFirst
-        call CVehiclePool::TestCollisionShapes
-        test al, al
-        je hook_a56b0_a5818
-        mov al, 1
-        mov byte ptr [g_hookCollisionResult], al
-        pop esi
-        pop ebp
-        ret
-    hook_a56b0_a5818:
-        mov al, byte ptr [g_hookCollisionResult]
-    hook_a56b0_a581d:
-        pop esi
-        pop ebp
-        ret
     }
     // clang-format on
+    if (second->position.x > 3000.0f || second->position.x < -3000.0f || second->position.y > 3000.0f || second->position.y < -3000.0f)
+    {
+        if (g_pNetGame && !g_hookCollisionResult && g_pNetGame->GetObjectPool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+            g_hookCollisionResult = 1;
+        if (g_debugScriptObjects && !g_hookCollisionResult && g_debugScriptObjects->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+            g_hookCollisionResult = 1;
+        if (g_pNetGame && !g_pNetGame->disableVehicleCollisions && !g_hookCollisionResult && g_pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+            g_hookCollisionResult = 1;
+    }
+    return g_hookCollisionResult;
 }
 
 // 0x000a5820

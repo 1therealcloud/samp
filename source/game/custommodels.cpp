@@ -29,54 +29,12 @@
 #include <sys/stat.h>
 
 #include <static_assert.h>
-#if !defined(MATCHING)
-// 0x00117d30
-const char g_customDownloadWriteMode[] = "wb";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_customDownloadWriteMode@@3QBDB=??_C@_02GMLFBBN@wb?$AA@")
-#define g_customDownloadWriteMode "wb"
-#endif
-#if !defined(MATCHING)
-// 0x00118e1c
-const char g_customDownloadReadMode[] = "rb";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_customDownloadReadMode@@3QBDB=??_C@_02JDPG@rb?$AA@")
-#define g_customDownloadReadMode "rb"
-#endif
-#if !defined(MATCHING)
-// 0x0011ed68
-const char g_customCollisionAllocationFailed[] = "[Error] model loader failed to allocated a new col.";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_customCollisionAllocationFailed@@3QBDB=??_C@_0DE@GEKLAHPO@?$FLError?$FN?5model?5loader?5failed?5to?5a@")
-#define g_customCollisionAllocationFailed "[Error] model loader failed to allocated a new col."
-#endif
-#if !defined(MATCHING)
-// 0x0011ed9c
-const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load col.";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_customCollisionLoadFailed@@3QBDB=??_C@_0CJ@MFNDGHHO@?$FLError?$FN?5model?5loader?5failed?5to?5l@")
-#define g_customCollisionLoadFailed "[Error] model loader failed to load col."
-#endif
-#if !defined(MATCHING)
-// 0x0011edc8
-const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_customCollisionWrongType@@3QBDB=??_C@_0BN@FDMFBEEK@?$FLError?$FN?5not?5a?5COL3?5collision?$AA@")
-#define g_customCollisionWrongType "[Error] not a COL3 collision"
-#endif
 
 
 extern CCustomModels* g_customModels;
 // 0x00156b44
 CCustomModels* g_customDownloadManager = 0;
 
-#if defined(DL_BUILD)
-#endif // DL_BUILD
 #if !defined(MATCHING)
 // 0x00117d60
 const int g_customRequestDffRpc = 181;
@@ -129,8 +87,8 @@ void CCustomModels::Initialize()
     _snprintf((char*)nativeState + 0x106, 260, "%s\\local", ClientGetCacheDirectory());
     char host[26];
     memset(host, 0, sizeof(host));
-    SanitizeCacheHost(host, 25, (const char*)((CNetGame*)g_pNetGame)->nativeState + 0x30);
-    _snprintf((char*)nativeState + 1, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, *(int*)(((CNetGame*)g_pNetGame)->nativeState + 0x235));
+    SanitizeCacheHost(host, 25, (const char*)g_pNetGame->nativeState + 0x30);
+    _snprintf((char*)nativeState + 1, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, *(int*)(g_pNetGame->nativeState + 0x235));
     if (!GameFileExists((char*)nativeState + 1))
         CreateDirectoryA((char*)nativeState + 1, 0);
     nativeState[0] = 1;
@@ -436,7 +394,7 @@ BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
         return FALSE;
     }
     *(DWORD*)(nativeState + 0x1338) = 0;
-    ((CustomModelDownload*)(nativeState + 0x21a))->file = fopen(((CustomModelDownload*)(nativeState + 0x21a))->temporaryPath, g_customDownloadWriteMode);
+    ((CustomModelDownload*)(nativeState + 0x21a))->file = fopen(((CustomModelDownload*)(nativeState + 0x21a))->temporaryPath, "wb");
     if (!((CustomModelDownload*)(nativeState + 0x21a))->file)
         return FALSE;
     if (g_renderDownloadWindow)
@@ -457,9 +415,9 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     RakNet::BitStream stream;
     stream.Write(hash);
     if (type == 1)
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_customRequestDffRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC((int*)&g_customRequestDffRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     else if (type == 2)
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_customRequestTxdRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC((int*)&g_customRequestTxdRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     *(DWORD*)((BYTE*)this + 0x213) = 1;
     PauseReadyWorker();
     return TRUE;
@@ -512,7 +470,7 @@ void CCustomModels::Process()
         RakNet::BitStream stream;
         stream.Write(true);
         if (g_pNetGame)
-            (*(RakClientInterface**)(((CNetGame*)g_pNetGame)->nativeState + 0x2c))->RPC((int*)&g_customRequestsCompleteRpc, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+            (*(RakClientInterface**)(g_pNetGame->nativeState + 0x2c))->RPC((int*)&g_customRequestsCompleteRpc, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     }
 }
 
@@ -1094,7 +1052,7 @@ BOOL __cdecl CustomModelFetchUrl(CustomModelWorker* worker, const char* proxy)
     worker->failed = 0;
     worker->result = 0;
     curl_easy_setopt(curl, (CURLoption)10002, worker->url);
-    curl_easy_setopt(curl, (CURLoption)10102, g_netEmptyShoppingSubsection);
+    curl_easy_setopt(curl, (CURLoption)10102, "");
     curl_easy_setopt(curl, (CURLoption)10018, "SAMP/0.3");
     curl_easy_setopt(curl, (CURLoption)43, 1L);
     curl_easy_setopt(curl, (CURLoption)20011, CustomModelDownloadWrite);
@@ -1204,7 +1162,7 @@ void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
         return;
     }
     *(DWORD*)(nativeState + 0x1338) = 0;
-    download.file = fopen(download.temporaryPath, g_customDownloadWriteMode);
+    download.file = fopen(download.temporaryPath, "wb");
     if (!download.file)
     {
         if (g_pChat)

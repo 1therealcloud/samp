@@ -147,11 +147,6 @@ extern void* g_textDrawTextures[200];
 // 0x002a9720
 extern DWORD g_textDrawTextureUsed[200];
 // 0x00117884
-#if !defined(MATCHING)
-extern const float g_textDrawHalf;
-#else
-#define g_textDrawHalf 0.5f
-#endif
 // 0x000b2720
 int GameAllocateTextDrawTexture();
 // 0x000b2750

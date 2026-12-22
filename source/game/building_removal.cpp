@@ -12,23 +12,6 @@
 
 #if defined(MATCHING)
 #include <math.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_aimVectorHalfPi
-extern const double g_aimVectorHalfPi;
-#undef g_pedParachuteOne
-extern const double g_pedParachuteOne;
-#undef g_pedParachuteZero
-extern const double g_pedParachuteZero;
-#endif
-#if defined(MATCHING)
-// asm takes the address of the pooled "w" the rpc id shares
-#undef g_renderMapClickRpc
-#pragma comment(linker, "/alternatename:?g_renderMapClickRpc@@3HB=??_C@_01NOFIACDB@w?$AA@")
-#endif
-#endif
-#if defined(MATCHING)
-#define g_debugAllBuildingsFilename "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt"
 #endif
 // 0x00188df8
 BuildingRemovalRecord g_buildingRemovalRecords[1000] = {0};
@@ -200,8 +183,8 @@ void GameDebugWriteEntityPlacement(void* entity, FILE* file)
         position.z = *(float*)(backend + 0xc);
     }
     float distance = GameGetModelDrawDistance(GameGetModelInfo(*(short*)(backend + 0x22)));
-    if (distance <= g_debugPlacementMaxDrawDistance && position.z < g_debugPlacementMaxZ)
-        fprintf(file, g_debugEntityPlacementFormat, (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
+    if (distance <= 299.0f && position.z < 500.0f)
+        fprintf(file, "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n", (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
 }
 
 // CRT helper uses x87 ST0 for its argument/result, rather than a C stack argument.
@@ -211,7 +194,7 @@ extern "C" void __cdecl _CIasin();
 // 0x0009cf80
 void GameDebugExportWorldPlacements()
 {
-    FILE* file = fopen(g_debugAllBuildingsFilename, (const char*)&g_renderMapClickRpc);
+    FILE* file = fopen("c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt", "w");
     if (!file)
         return;
     BYTE* cursor = (BYTE*)GamePoolBuildingGetArray();
@@ -248,8 +231,7 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 {
     if (!g_debugPlacementFile)
     {
-        // Native mode address11BBD4 shares its bytes with RPC integer119 ("w").
-        g_debugPlacementFile = fopen("c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt", (const char*)&g_renderMapClickRpc);
+        g_debugPlacementFile = fopen("c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt", "w");
         if (!g_debugPlacementFile)
             return 0;
     }

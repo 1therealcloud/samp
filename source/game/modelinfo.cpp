@@ -384,7 +384,7 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
     if (*(DWORD*)data != 0x334c4f43)
     {
         if (g_pChat)
-            g_pChat->AddDebugMessage(g_customCollisionWrongType);
+            g_pChat->AddDebugMessage("[Error] not a COL3 collision");
         free(data);
         return 0;
     }
@@ -398,10 +398,10 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
             return 1;
         }
         if (g_pChat)
-            g_pChat->AddDebugMessage(g_customCollisionLoadFailed);
+            g_pChat->AddDebugMessage("[Error] model loader failed to load col.");
     }
     else if (g_pChat)
-        g_pChat->AddDebugMessage(g_customCollisionAllocationFailed);
+        g_pChat->AddDebugMessage("[Error] model loader failed to allocated a new col.");
     free(data);
     return 0;
 }

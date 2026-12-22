@@ -495,11 +495,6 @@ extern DWORD g_localAimSendRate;
 // 0x00117980
 extern const char g_localClassSelectionMessage[];
 // 0x00117944
-#if !defined(MATCHING)
-extern const float g_localQuaternionSyncThreshold;
-#else
-#define g_localQuaternionSyncThreshold 0.00001f
-#endif
 // 0x0011787c
 extern const int g_localSpawnRequestRpc;
 #if defined(MATCHING)

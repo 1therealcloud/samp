@@ -33,7 +33,7 @@ WORD CObjectSelection::DefineObject()
     CVector origin, end;
     ObjectEditBuildCursorRay(150.0f, &origin, &end);
     // Reload the network/pool globals after the cursor-ray helper.
-    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
     return pool->FindInRay(150.0f, &origin, &end);
 }
 
@@ -42,7 +42,7 @@ void CObjectSelection::DrawLabels()
 {
     if (!g_pNetGame)
         return;
-    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
     if (!pool->IsActive(objectId))
         return;
     CObject* object = (CObject*)pool->Get(objectId);
@@ -111,7 +111,7 @@ void CObjectSelection::Draw()
     WORD id = DefineObject();
     if (id == 0xffff)
         return;
-    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
     if (id > 2100 || !*(DWORD*)((BYTE*)pool + 4 + id * 4))
         return;
     CEntity* object = pool->Get(id);
@@ -127,7 +127,7 @@ void CObjectSelection::Draw()
 // 0x0006d710
 void CObjectSelection::SendNotification()
 {
-    CObjectPool* pool = ((CNetGame*)g_pNetGame)->GetObjectPool();
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
     CObject* object = (CObject*)pool->Get(objectId);
     if (!object)
         return;
@@ -140,7 +140,7 @@ void CObjectSelection::SendNotification()
     stream.Write(matrix.position.x);
     stream.Write(matrix.position.y);
     stream.Write(matrix.position.z);
-    ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_objectSelectionRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC((int*)&g_objectSelectionRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x0006d880

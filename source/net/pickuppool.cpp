@@ -121,7 +121,7 @@ void CPickupPool::SendNotification(int index)
         return;
     RakNet::BitStream stream;
     stream.Write(id);
-    ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_pickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->rakClient->RPC((int*)&g_pickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     cooldown[id] = 15;
 }
 
@@ -144,12 +144,12 @@ void CPickupPool::Process()
         if (weapons[i].enabled)
         {
             stream.Write(weapons[i].owner);
-            ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_weaponPickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC((int*)&g_weaponPickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         else
         {
             stream.Write(i);
-            ((CNetGame*)g_pNetGame)->rakClient->RPC((int*)&g_pickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC((int*)&g_pickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
     }
 }

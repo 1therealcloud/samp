@@ -49,7 +49,7 @@ DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length)
 DWORD __cdecl CustomModelFileCrc(const char* filename)
 {
     DWORD crc = 0;
-    FILE* file = fopen(filename, g_customDownloadReadMode);
+    FILE* file = fopen(filename, "rb");
     if (!file)
         return crc;
     BYTE data[1024];

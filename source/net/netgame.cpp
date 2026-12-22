@@ -44,19 +44,6 @@
 // 0x001179c8
 const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x00117a39
-#if !defined(MATCHING)
-extern const char g_pedEmptyDanceAnimation[1] = {0x0};
-#else
-#define g_pedEmptyDanceAnimation ""
-#endif
-#if !defined(MATCHING)
-// 0x00117a39
-const char g_netEmptyShoppingSubsection[] = "";
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_netEmptyShoppingSubsection@@3QBDB=??_C@_00CNPNBAHC@?$AA@")
-#define g_netEmptyShoppingSubsection ""
-#endif
 #if defined(DL_BUILD)
 #else
 // 0x000E5B8C (0.3.7-r5 samp.dll)
@@ -85,14 +72,6 @@ const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP 
 #if !defined(MATCHING)
 // 0x00117b98
 const int g_netPlayersInfoRpc = 155;
-#endif
-#if !defined(MATCHING)
-// 0x00117b9c
-extern const float g_quaternionMatrixOne = 1.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_quaternionMatrixOne@@3MB=__real@3f800000")
-#define g_quaternionMatrixOne (1.0f)
 #endif
 
 // 0x0000b610
@@ -453,7 +432,7 @@ void CNetGame::ProcessPools()
     {
         CPed* ped = g_pGame->GetPlayerPed();
         if (ped && !ped->GetBackendShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
-            ped->LoadShoppingDataSubsection(g_netEmptyShoppingSubsection);
+            ped->LoadShoppingDataSubsection("");
     }
     if (GetPlayerPool())
         GetPlayerPool()->Process();

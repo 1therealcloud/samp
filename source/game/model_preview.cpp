@@ -12,56 +12,11 @@
 
 #include <string.h>
 extern CModelPreview* g_modelPreview;
-#if !defined(MATCHING)
-// 0x0011c65c
-extern const float g_hookTrainExitOffset = 2.5f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_hookTrainExitOffset@@3MB=__real@40200000")
-#define g_hookTrainExitOffset (2.5f)
-#endif
-#if !defined(MATCHING)
-// 0x0011c660
-extern const float g_entityEulerSign = -1.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_entityEulerSign@@3MB=__real@bf800000")
-#define g_entityEulerSign (-1.0f)
-#endif
-#if !defined(MATCHING)
-// 0x0011c664
-extern const float g_frameScaleNumerator = 50.0f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_frameScaleNumerator@@3MB=__real@42480000")
-#define g_frameScaleNumerator (50.0f)
-#endif
-#if !defined(MATCHING)
-// 0x0011c668
-const float g_previewObjectDistance = -0.1f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_previewObjectDistance@@3MB=__real@bdcccccd")
-#define g_previewObjectDistance (-0.1f)
-#endif
-#if !defined(MATCHING)
-// 0x0011c66c
-const float g_previewObjectRadiusScale = 2.25f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_previewObjectRadiusScale@@3MB=__real@40100000")
-#define g_previewObjectRadiusScale (2.25f)
-#endif
 
 #if defined(MATCHING)
 // asm takes these by address
-#pragma comment(linker, "/alternatename:?g_previewObjectDistanceAsm@@3MB=__real@bdcccccd")
 extern const float g_previewObjectDistanceAsm;
-#pragma comment(linker, "/alternatename:?g_previewObjectRadiusScaleAsm@@3MB=__real@40100000")
 extern const float g_previewObjectRadiusScaleAsm;
-#else
-#define g_previewObjectDistanceAsm g_previewObjectDistance
-#define g_previewObjectRadiusScaleAsm g_previewObjectRadiusScale
 #endif
 // 0x0006c700
 CModelPreview::CModelPreview()
@@ -245,7 +200,7 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVect
     CObject* object = new CObject(model, initialPosition.x, initialPosition.y, initialPosition.z, initialRotation, 0, 0, 0, 0);
     if (!object || !object->m_pGameEntity)
         return result;
-    float distance = (g_previewObjectDistance - g_previewObjectRadiusScale * GameGetModelCollisionRadius(model)) * zoom;
+    float distance = (-0.1f - 2.25f * GameGetModelCollisionRadius(model)) * zoom;
     CMatrix matrix;
     memset(&matrix, 0, sizeof(matrix));
     object->GetMatrix(&matrix);

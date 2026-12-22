@@ -7,11 +7,6 @@
 // 0x000b3cf0
 const char* GameGetTaskName(void* task);
 // 0x0011f56c
-#if !defined(MATCHING)
-extern const char g_taskNoneName[5];
-#else
-#define g_taskNoneName "None"
-#endif
 // 0x000b3ca0
 DWORD GameGetTaskType(void* task);
 // Validates the raw GTA vtable range before calling virtual slot +8.
@@ -40,11 +35,6 @@ extern DWORD g_debugSelectionFlagA;
 // 0x0018ddf0
 extern DWORD g_debugSelectionFlagB;
 // 0x0011c198
-#if !defined(MATCHING)
-extern const char g_debugVehicleTypeFormat[8];
-#else
-#define g_debugVehicleTypeFormat "TYPE_%d"
-#endif
 // 0x0009df10
 void GameRebuildDebugVehicle();
 // Historical public name; the body is the native vehicle selector.
@@ -69,11 +59,6 @@ extern DWORD g_debugHeightmapFlagCopy;
 extern FILE* g_debugHeightmapFile;
 // Existing shared mode storage in custommodels.cpp.
 // 0x00117d30
-#if !defined(MATCHING)
-extern const char g_customDownloadWriteMode[];
-#else
-#define g_customDownloadWriteMode "wb"
-#endif
 // 0x0009dc80
 float GameDebugGroundHeight(const CVector* position);
 // 0x0009dcd0
@@ -101,29 +86,9 @@ extern const char g_debugPlacementFilename[];
 // 0x0011e3a8
 extern const char g_debugPlacementFormat[];
 // 0x0011e340
-#if !defined(MATCHING)
-extern const char g_debugEntityPlacementFormat[];
-#else
-#define g_debugEntityPlacementFormat "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n"
-#endif
 // 0x0011d7c0
-#if !defined(MATCHING)
-extern const double g_debugEulerNegativeOne;
-#else
-#define g_debugEulerNegativeOne -1.0
-#endif
 // 0x0011e36c
-#if !defined(MATCHING)
-extern const float g_debugPlacementMaxDrawDistance;
-#else
-#define g_debugPlacementMaxDrawDistance 299.0f
-#endif
 // 0x0011e368
-#if !defined(MATCHING)
-extern const float g_debugPlacementMaxZ;
-#else
-#define g_debugPlacementMaxZ 500.0f
-#endif
 // Raw GTA backend entity; not a SA-MP CEntity wrapper pointer.
 // 0x0009ce60
 void GameDebugWriteEntityPlacement(void* entity, FILE* file);
@@ -147,32 +112,10 @@ void GameDebugMoveToHeightmapBlock();
 // 0x0009ddd0
 void GameDebugProcessHeightmap();
 
-// 0x0011e370
-extern const char g_debugAllBuildingsFilename[];
 // 0x0011f594
-#if !defined(MATCHING)
-extern const char g_debugRasterMissingText[];
-#else
-#define g_debugRasterMissingText "No texture!"
-#endif
 // 0x0011f5cc
-#if !defined(MATCHING)
-extern const char g_debugRasterFirstFilename[];
-#else
-#define g_debugRasterFirstFilename "Raster1.bmp"
-#endif
 // 0x0011f5a0
-#if !defined(MATCHING)
-extern const char g_debugRasterSecondFilename[];
-#else
-#define g_debugRasterSecondFilename "Raster2.bmp"
-#endif
 // 0x0011f5ac
-#if !defined(MATCHING)
-extern const char g_debugRasterDimensionsFormat[];
-#else
-#define g_debugRasterDimensionsFormat "Width %u Height: %u Depth: %u"
-#endif
 // 0x0009cf80
 void GameDebugExportWorldPlacements();
 // 0x000b5610

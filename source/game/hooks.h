@@ -7,6 +7,7 @@ class CPlayerPool;
 class CMatrix;
 struct CVector;
 struct PedBulletData;
+struct GameEntityCollisionShape;
 // 0x0018f624
 extern CPlayerPool* g_hookDamagePlayerPool;
 // 0x00151afc
@@ -53,7 +54,7 @@ void GameHook_000a5540();
 // 0x000a5600
 void GameHook_000a5600();
 // 0x000a5650
-void GameHook_000a5650();
+void GameHook_000a5650(DWORD creator, DWORD weapon, float x, float y, float z, float speedX, float speedY, float speedZ);
 // 0x002ac9cc
 extern DWORD g_gameLoopAddress;
 // 0x0018f56c
@@ -196,7 +197,7 @@ void GameHook_000a5100();
 // 0x000a5150
 void GameHook_000a5150();
 // 0x000a56b0
-void GameHook_000a56b0();
+BYTE GameHook_000a56b0(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
 // 0x000a5820
 void GameHook_000a5820();
 // 0x000a5850
@@ -516,11 +517,6 @@ extern float g_hookHudHeight;
 // 0x00151a6e
 extern BYTE g_hookHudAspectFix;
 // 0x0011c728
-#if !defined(MATCHING)
-extern const float g_hookHudAspectThreshold;
-#else
-#define g_hookHudAspectThreshold 1.6f
-#endif
 // 0x002aca6c
 extern DWORD g_hookFogEnabled;
 // 0x002aca70
@@ -634,11 +630,6 @@ extern DWORD g_gameLocalPedMatrix;
 // 0x002a9da4
 extern DWORD g_gameVehicleMatrix;
 // 0x0011f5dc
-#if !defined(MATCHING)
-extern const float g_gameStreamingDistanceSquared;
-#else
-#define g_gameStreamingDistanceSquared 40000.0f
-#endif
 // 0x000b3f60
 BYTE __stdcall GameFindPlayerPedIndex(void* ped);
 // 0x000b4410
@@ -702,14 +693,7 @@ extern GameEntityCollisionShape g_hookCollisionFirst;
 extern GameEntityCollisionShape g_hookCollisionSecond;
 // 0x0018f68c
 extern BYTE g_hookCollisionResult;
-// 0x0011e508
-extern const float g_hookCollisionBoundHigh;
 // 0x0011ec3c
-#if !defined(MATCHING)
-extern const float g_hookCollisionBoundLow;
-#else
-#define g_hookCollisionBoundLow -3000.0f
-#endif
 
 // 0x0018f690
 extern DWORD g_hookContactThis;
@@ -801,11 +785,6 @@ extern CMatrix g_hookExitMatrix;
 // 0x00151aa0
 extern DWORD g_hookExitTaskArgument;
 // 0x0011c65c
-#if !defined(MATCHING)
-extern const float g_hookTrainExitOffset;
-#else
-#define g_hookTrainExitOffset 2.5f
-#endif
 // 0x0018e5bc
 extern DWORD g_hookQuitDeadline;
 // 0x0018f538

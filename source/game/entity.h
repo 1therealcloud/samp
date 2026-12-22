@@ -8,13 +8,14 @@
 #include <static_assert.h>
 
 // Five DWORDs passed to the collision adapter.
-struct GameEntityCollisionShape
-{
-    DWORD words[5];
-};
 struct CVector
 {
     float x, y, z;
+};
+struct GameEntityCollisionShape
+{
+    CVector position;
+    DWORD unknown0C, unknown10;
 };
 class CMatrix
 {
@@ -202,23 +203,8 @@ void __stdcall GameWorldAdd(void* entity);
 // 0x000b3740
 void __stdcall GameWorldRemove(void* entity);
 // 0x001181b8
-#if !defined(MATCHING)
-extern const float g_entityRadiansToDegrees;
-#else
-#define g_entityRadiansToDegrees 57.2957763671875f
-#endif
 // 0x0011c660
-#if !defined(MATCHING)
-extern const float g_entityEulerSign;
-#else
-#define g_entityEulerSign -1.0f
-#endif
 // 0x0011e644
-#if !defined(MATCHING)
-extern const float g_entityUnavailableDistance;
-#else
-#define g_entityUnavailableDistance 100000.0f
-#endif
 #endif
 
 #ifndef SAMP_ENTITY_COLLISION_H
@@ -268,13 +254,6 @@ BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, voi
 #define SAMP_ENTITY_DETACH_H
 // Shared original constants; definitions already maintained by chatbubble/object.
 // 0x0011bcc8
-#if !defined(MATCHING)
-extern const float g_chatBubbleHeightLift;
-#else
-#define g_chatBubbleHeightLift 0.2f
-#endif
-// 0x0011e648
-extern const float g_objectDegreesToRadians;
 // Original owner/name unknown; ECX unused, two cdecl stack arguments.
 // 0x0009f8b0
 void __cdecl GameDetachBackendRwObject(void* entity, void* object);

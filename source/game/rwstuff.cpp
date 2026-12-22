@@ -205,7 +205,7 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
         {
             int count = *(int*)(*(BYTE**)(atomic + 0x18) + 0x24);
             if (g_pChat)
-                g_pChat->AddDebugMessage(g_rwMaterialCountText, count);
+                g_pChat->AddDebugMessage("NumMaterials = %d", count);
             for (int i = 0; i < count; ++i)
             {
                 BYTE* geometry = *(BYTE**)(atomic + 0x18);
@@ -216,10 +216,10 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
                     if (texture)
                     {
                         if (g_pChat)
-                            g_pChat->AddDebugMessage(g_rwMaterialNameText, i, (char*)texture + 0x10);
+                            g_pChat->AddDebugMessage("Material Index: %d TextureName: %s", i, (char*)texture + 0x10);
                     }
                     else if (g_pChat)
-                        g_pChat->AddDebugMessage(g_rwMaterialNullText, i);
+                        g_pChat->AddDebugMessage("Material Index: %d Texture: NULL", i);
                 }
             }
         }

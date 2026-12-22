@@ -8,30 +8,14 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_anglePeriod
-extern const float g_anglePeriod;
-#undef g_entityRadiansToDegrees
-extern const float g_entityRadiansToDegrees;
-#undef g_objectDegreesToRadians
-extern const float g_objectDegreesToRadians;
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
-#endif
 
 #if !defined(MATCHING)
-// 0x0011c92c
-const char g_skinTexturePathFormat[] = "%s%s";
 // 0x0011f838
 const char g_skinTextureLoaded[] = "LOADED texture: %s";
 // 0x0011f84c
 const char g_skinTextureFailed[] = "FAILED texture: %s";
 // 0x0011f860
 const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
-#else
-#pragma comment(linker, "/alternatename:?g_skinTexturePathFormat@@3QBDB=??_C@_04HDOCAJNK@?$CFs?$CFs?$AA@")
-extern const char g_skinTexturePathFormat[];
 #endif
 
 // 0x000b86b0
@@ -147,7 +131,7 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
         const char* texture = materials[i].pTextureFilename;
         if (texture && strlen(texture))
         {
-            sprintf(texturePath, g_skinTexturePathFormat, "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\", texture);
+            sprintf(texturePath, "%s%s", "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\", texture);
             HRESULT result = D3DXCreateTextureFromFileA(device, texturePath, &container->textures[i]);
             if (FAILED(result))
             {

@@ -31,14 +31,6 @@ unsigned long g_clientD3D9BaseEncoded = 0; // CheckDuplicateD3D9Dlls (legacy)
 // 0x0018dc40
 unsigned long g_clientD3D9ImageSize = 0; // CheckDuplicateD3D9Dlls (legacy)
 
-#if !defined(MATCHING)
-// 0x0011a928
-extern const double g_pedParachuteOne = 1.0;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_pedParachuteOne@@3NB=__real@3ff0000000000000")
-#define g_pedParachuteOne (1.0)
-#endif
 
 
 // 0x0009d690

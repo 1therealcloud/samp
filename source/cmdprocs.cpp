@@ -113,7 +113,7 @@ void Commands::SetChatFontSize(char* params)
 void Commands::DrawNameTagStatus(char*)
 {
     if (g_pNetGame)
-        ((CNetGame*)g_pNetGame)->ToggleNameTagStatus();
+        g_pNetGame->ToggleNameTagStatus();
 }
 
 // 0x000681a0
@@ -364,7 +364,7 @@ void Commands::DebugCreateVehicle(char* params)
             CMatrix matrix;
             ped->GetMatrix(&matrix);
             char blank[9] = "";
-            sprintf(blank, g_debugVehicleTypeFormat, model);
+            sprintf(blank, "TYPE_%d", model);
             CVehicle* vehicle = g_pGame->CreateVehicle(model, matrix.position.x - 5.0f, matrix.position.y - 5.0f,
                                                        matrix.position.z + 1.0f, 0, FALSE);
             vehicle->Add();

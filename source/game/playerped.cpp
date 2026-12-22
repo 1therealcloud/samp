@@ -29,17 +29,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_anglePeriod
-extern const float g_anglePeriod;
-#undef g_entityRadiansToDegrees
-extern const float g_entityRadiansToDegrees;
-#undef g_objectScaleLowerBound
-extern const float g_objectScaleLowerBound;
-#undef g_vehicleCreationLift
-extern const float g_vehicleCreationLift;
-#endif
 // Linker orders these BSS subsections by suffix, preserving native adjacency.
 #pragma bss_seg(".pstate$a")
 // 0x00154db0
@@ -93,61 +82,10 @@ DWORD g_pedDrunkVehicleTick = 0;
 #pragma bss_seg(".pstate$f")
 #pragma bss_seg()
 
-#if !defined(MATCHING)
-// 0x00117668
-const float g_pedDrunkSpeedThreshold = 0.05f;
-#endif
-#if !defined(MATCHING)
-extern const char g_pedEmptyDanceAnimation[];
-#else
-#define g_pedEmptyDanceAnimation ""
-#endif
-#if !defined(MATCHING)
-// 0x001181c0
-const float g_pedDrunkShakeScale = 0.02f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_pedDrunkShakeScale@@3MB=__real@3ca3d70a")
-#define g_pedDrunkShakeScale (0.02f)
-#endif
-#if !defined(MATCHING)
-extern const double g_pedParachuteOne;
-#else
-#define g_pedParachuteOne 1.0
-#endif
-#if !defined(MATCHING)
-// 0x0011ae68
-const double g_pedParachuteZero = 0.0;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_pedParachuteZero@@3NB=__real@0000000000000000")
-#define g_pedParachuteZero (0.0)
-#endif
-extern const char g_pedBoneIdFormat[];
 // 0x0011e324
-#if !defined(MATCHING)
-const char g_pedBlockedAnimationLibrary[4] = {0x53, 0x45, 0x58, 0x0};
-#else
-#define g_pedBlockedAnimationLibrary "SEX"
-#endif
 // 0x0011eacc
-#if !defined(MATCHING)
-const char g_pedUrinationLibrary[9] = {0x50, 0x41, 0x55, 0x4c, 0x4e, 0x4d, 0x41, 0x43, 0x0};
-#else
-#define g_pedUrinationLibrary "PAULNMAC"
-#endif
 // 0x0011ead8
-#if !defined(MATCHING)
-const char g_pedSmokeLibrary[6] = {0x47, 0x41, 0x4e, 0x47, 0x53, 0x0};
-#else
-#define g_pedSmokeLibrary "GANGS"
-#endif
 // 0x0011eae0
-#if !defined(MATCHING)
-const char g_pedDrinkLibrary[4] = {0x42, 0x41, 0x52, 0x0};
-#else
-#define g_pedDrinkLibrary "BAR"
-#endif
 // 0x0011ee8c
 const Scripting::OpcodeInfo g_pedCreateArrowCommand = {0x187, {0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011eea0
@@ -244,42 +182,11 @@ const Scripting::OpcodeInfo g_pedStartUrinationEffectCommand = {0x64c, {0x69, 0x
 const Scripting::OpcodeInfo g_pedDrunkShakeCommand = {0x52c, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f238
 const Scripting::OpcodeInfo g_pedDropStuff = {0x70a, "iifffiissi"};
-#if !defined(MATCHING)
-// 0x0011f258
-const float g_pedFloorRayLength = 1.75f;
-#else
-// the original only has the pooled literal
-#endif
 // 0x0011f328
-#if !defined(MATCHING)
-const char g_pedDrinkAnimationF[15] = {0x64, 0x6e, 0x6b, 0x5f, 0x73, 0x74, 0x6e, 0x64, 0x46, 0x5f, 0x6c, 0x6f, 0x6f, 0x70, 0x0};
-#else
-#define g_pedDrinkAnimationF "dnk_stndF_loop"
-#endif
 // 0x0011f338
-#if !defined(MATCHING)
-const char g_pedDrinkAnimationM[15] = {0x64, 0x6e, 0x6b, 0x5f, 0x73, 0x74, 0x6e, 0x64, 0x4d, 0x5f, 0x6c, 0x6f, 0x6f, 0x70, 0x0};
-#else
-#define g_pedDrinkAnimationM "dnk_stndM_loop"
-#endif
 // 0x0011f348
-#if !defined(MATCHING)
-const char g_pedSmokeAnimation[12] = {0x73, 0x6d, 0x6b, 0x63, 0x69, 0x67, 0x5f, 0x70, 0x72, 0x74, 0x6c, 0x0};
-#else
-#define g_pedSmokeAnimation "smkcig_prtl"
-#endif
 // 0x0011f354
-#if !defined(MATCHING)
-const char g_pedUrinationEffect[10] = {0x50, 0x45, 0x54, 0x52, 0x4f, 0x4c, 0x43, 0x41, 0x4e, 0x0};
-#else
-#define g_pedUrinationEffect "PETROLCAN"
-#endif
 // 0x0011f378
-#if !defined(MATCHING)
-const char g_pedUrinationAnimation[10] = {0x50, 0x49, 0x53, 0x53, 0x5f, 0x4c, 0x4f, 0x4f, 0x50, 0x0};
-#else
-#define g_pedUrinationAnimation "PISS_LOOP"
-#endif
 struct PedPoseBone
 {
     int bone;
@@ -455,7 +362,7 @@ void CPed::SetImmunities(DWORD bullet, DWORD fire, DWORD explosion, DWORD collis
 float CPed::GetHealth()
 {
     if (!m_pGamePed)
-        return g_objectScaleLowerBound;
+        return 0.0f;
     return *(float*)((BYTE*)m_pGamePed + 0x540);
 }
 
@@ -470,7 +377,7 @@ void CPed::SetHealth(float health)
 float CPed::GetArmour()
 {
     if (!m_pGamePed)
-        return g_objectScaleLowerBound;
+        return 0.0f;
     return *(float*)((BYTE*)m_pGamePed + 0x548);
 }
 
@@ -500,7 +407,7 @@ void CPed::SetFlags(DWORD flags)
 // 0x000aba30
 BOOL CPed::IsDead()
 {
-    if (m_pGamePed && *(float*)((BYTE*)m_pGamePed + 0x540) > g_objectScaleLowerBound)
+    if (m_pGamePed && *(float*)((BYTE*)m_pGamePed + 0x540) > 0.0f)
         return FALSE;
     return TRUE;
 }
@@ -746,7 +653,7 @@ void CPed::PutIntoVehicle(int vehicle, int seat)
         g_pGame->m_pCamera->Restore();
     if (g_pNetGame)
     {
-        CVehiclePool* pool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+        CVehiclePool* pool = g_pNetGame->GetVehiclePool();
         WORD id = pool->Find(backend);
         if (id == 0xffff || id > 2000)
             return;
@@ -1272,7 +1179,7 @@ BOOL CPed::EnablePassengerDrivebyMode()
         return FALSE;
     }
     SetArmedWeapon(weapon, 0);
-    Scripting::ProcessCommand(&g_pedBehaviorDrivebyCommand, m_nHandle, -1, -1, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, 300.0, 8, 1, 20);
+    Scripting::ProcessCommand(&g_pedBehaviorDrivebyCommand, m_nHandle, -1, -1, 0.0, 0.0, 0.0, 300.0, 8, 1, 20);
     return TRUE;
 }
 
@@ -1401,7 +1308,7 @@ void CPed::ApplyAnimation(const char* name, const char* library, float speed, DW
         return;
     if (!GamePoolPedGetAt(m_nHandle))
         return;
-    if (!_stricmp(library, g_pedBlockedAnimationLibrary))
+    if (!_stricmp(library, "SEX"))
         return;
     if (!g_pGame->IsAnimationLoaded(library))
     {
@@ -1454,7 +1361,7 @@ void CPed::DestroyParachute()
 {
     if (m_parachuteObject)
     {
-        Scripting::ProcessCommand(&g_pedDetachParachute, m_parachuteObject, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, 0);
+        Scripting::ProcessCommand(&g_pedDetachParachute, m_parachuteObject, 0.0, 0.0, 0.0, 0);
         Scripting::ProcessCommand(&g_pedParachuteCleanupCommand, m_parachuteObject);
         m_parachuteObject = 0;
     }
@@ -1467,7 +1374,7 @@ void CPed::CheckParachuteWeapon()
         return;
     if ((BYTE)GetCurrentWeapon() == 46)
         return;
-    Scripting::ProcessCommand(&g_pedDetachParachute, m_parachuteObject, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, 0);
+    Scripting::ProcessCommand(&g_pedDetachParachute, m_parachuteObject, 0.0, 0.0, 0.0, 0);
     Scripting::ProcessCommand(&g_pedDestroyParachute, m_parachuteObject);
     m_parachuteObject = 0;
 }
@@ -1485,13 +1392,13 @@ BOOL CPed::OpenParachute()
         m_parachuteObject = 0;
         return FALSE;
     }
-    Scripting::ProcessCommand(&g_pedBehaviorAttachCommand, m_parachuteObject, m_nHandle, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero,
-                              g_pedParachuteZero, g_pedParachuteZero);
+    Scripting::ProcessCommand(&g_pedBehaviorAttachCommand, m_parachuteObject, m_nHandle, 0.0, 0.0, 0.0, 0.0,
+                              0.0, 0.0);
     Scripting::ProcessCommand(&g_pedBehaviorObjectFlagCommand, m_parachuteObject, 0);
-    Scripting::ProcessCommand(&g_pedBehaviorObjectScalarCommand, m_parachuteObject, g_pedParachuteZero);
-    Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_OPEN_O", g_gameParachuteLibrary, 1000.0, 0, 1);
+    Scripting::ProcessCommand(&g_pedBehaviorObjectScalarCommand, m_parachuteObject, 0.0);
+    Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_OPEN_O", "PARACHUTE", 1000.0, 0, 1);
     Scripting::ProcessCommand(&g_pedBehaviorObjectFlagCommand, m_parachuteObject, 1);
-    Scripting::ProcessCommand(&g_pedBehaviorObjectScalarCommand, m_parachuteObject, g_pedParachuteOne);
+    Scripting::ProcessCommand(&g_pedBehaviorObjectScalarCommand, m_parachuteObject, 1.0);
     return TRUE;
 }
 
@@ -1514,36 +1421,36 @@ void CPed::ProcessParachuteEvent(const char* name)
             return;
         CMatrix* local = *(CMatrix**)((BYTE*)GameFindLocalPed() + 0x14);
         CVector position;
-        position.x = (matrix.position.x - local->position.x) * g_objectMutationStep + local->position.x;
-        position.y = (matrix.position.y - local->position.y) * g_objectMutationStep + local->position.y;
-        position.z = (matrix.position.z - local->position.z) * g_objectMutationStep + local->position.z;
+        position.x = (matrix.position.x - local->position.x) * 0.1f + local->position.x;
+        position.y = (matrix.position.y - local->position.y) * 0.1f + local->position.y;
+        position.z = (matrix.position.z - local->position.z) * 0.1f + local->position.z;
         Scripting::ProcessCommand(&g_pedBehaviorEffectCommand, position.x, position.y, position.z, 1039);
         return;
     }
     if (!strcmp(name, "PARA_DECEL"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_DECEL_O", g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_DECEL_O", "PARACHUTE", 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_FLOAT"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_FLOAT_O", g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_FLOAT_O", "PARACHUTE", 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_STEERR"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_STEERR_O", g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_STEERR_O", "PARACHUTE", 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_STEERL"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_STEERL_O", g_gameParachuteLibrary, 1.0, 1, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_STEERL_O", "PARACHUTE", 1.0, 1, 1);
     }
     else if (!strcmp(name, "PARA_LAND_WATER"))
     {
         if (OpenParachute())
-            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_LAND_WATER_O", g_gameParachuteLibrary, 1.0, 0, 1);
+            Scripting::ProcessCommand(&g_pedBehaviorObjectAnimationCommand, m_parachuteObject, "PARA_LAND_WATER_O", "PARACHUTE", 1.0, 0, 1);
     }
 }
 
@@ -1606,13 +1513,13 @@ float CPed::GetAimZ()
         // clang-format on
         return z;
     }
-    return g_objectScaleLowerBound;
+    return 0.0f;
 }
 
 // 0x000ad550
 void CPed::SetAimZ(float value)
 {
-    if (value > g_vehicleTrainSpeedMaximum || value < g_vehicleTrainSpeedMinimum)
+    if (value > 100.0f || value < -100.0f)
         return;
     if (m_pGamePed)
     {
@@ -1740,7 +1647,7 @@ const char* CPed::GetAnimationForDance(int move)
         if (style == 3)
             return g_pedDanceMoveTables[2][move];
     }
-    return g_pedEmptyDanceAnimation;
+    return "";
 }
 
 // 0x000ad800
@@ -1783,9 +1690,9 @@ BOOL CPed::ApplyStuff()
         if (m_stuffType == 1 || m_stuffType == 2 || m_stuffType == 3)
         {
             if (GetModelTable28() == 5 || GetModelTable28() == 22)
-                ApplyAnimation(g_pedDrinkAnimationF, g_pedDrinkLibrary, 4.0f, 0, 0, 0, 0, -1);
+                ApplyAnimation("dnk_stndF_loop", "BAR", 4.0f, 0, 0, 0, 0, -1);
             else
-                ApplyAnimation(g_pedDrinkAnimationM, g_pedDrinkLibrary, 4.0f, 0, 0, 0, 0, -1);
+                ApplyAnimation("dnk_stndM_loop", "BAR", 4.0f, 0, 0, 0, 0, -1);
             if (m_stuffType != 3)
             {
                 m_drunkLevel += 1250;
@@ -1796,7 +1703,7 @@ BOOL CPed::ApplyStuff()
         }
         else if (m_stuffType == 4)
         {
-            ApplyAnimation(g_pedSmokeAnimation, g_pedSmokeLibrary, 700.0f, 0, 0, 0, 0, 2750);
+            ApplyAnimation("smkcig_prtl", "GANGS", 700.0f, 0, 0, 0, 0, 2750);
             return TRUE;
         }
     }
@@ -1810,7 +1717,7 @@ void CPed::ProcessDrunk()
     int level = (int)m_drunkLevel;
     if (level > 2000 && !m_nPlayerNumber)
     {
-        int shake = (int)((float)level * g_pedDrunkShakeScale);
+        int shake = (int)((float)level * 0.02f);
         if (shake > 250)
             shake = 250;
         else if (shake < 5)
@@ -1832,7 +1739,7 @@ void CPed::ProcessDrunk()
                         else
                             delta = (int)m_drunkLevel < 5000 ? -0.012f : -0.015f;
                     }
-                    if (FloatOffset(*(float*)(vehicle + 0x44), 0) > g_pedDrunkSpeedThreshold || FloatOffset(*(float*)(vehicle + 0x48), 0) > g_pedDrunkSpeedThreshold)
+                    if (FloatOffset(*(float*)(vehicle + 0x44), 0) > 0.05f || FloatOffset(*(float*)(vehicle + 0x48), 0) > 0.05f)
                         *(float*)(vehicle + 0x58) += delta;
                     g_pedDrunkVehicleTick = GetTickCount();
                 }
@@ -1958,9 +1865,9 @@ void CPed::StartUrinating()
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle) || m_bUrinating)
         return;
     if (m_nPlayerNumber == 0)
-        ApplyAnimation(g_pedUrinationAnimation, g_pedUrinationLibrary, 4.0f, 1, 0, 0, 0, -1);
-    Scripting::ProcessCommand(&g_pedCreateUrinationEffectCommand, g_pedUrinationEffect, m_nHandle, g_pedParachuteZero, 0.57999998331069946, (-0.079999998211860657),
-                              g_pedParachuteZero, 0.0099999997764825821, g_pedParachuteZero, 1, (DWORD*)unknown2bd);
+        ApplyAnimation("PISS_LOOP", "PAULNMAC", 4.0f, 1, 0, 0, 0, -1);
+    Scripting::ProcessCommand(&g_pedCreateUrinationEffectCommand, "PETROLCAN", m_nHandle, 0.0, 0.57999998331069946, (-0.079999998211860657),
+                              0.0, 0.0099999997764825821, 0.0, 1, (DWORD*)unknown2bd);
     Scripting::ProcessCommand(&g_pedStartUrinationEffectCommand, *(DWORD*)unknown2bd);
     m_bUrinating = 1;
 }
@@ -2282,13 +2189,6 @@ DWORD CPed::GetPackedAnimation()
     return task ? PackAnimationTask(task) : PackQueuedAnimation();
 }
 
-#if defined(MATCHING)
-#pragma comment(linker, "/alternatename:_real_4f800000=__real@4f800000")
-extern "C" const float real_4f800000;
-// one string with the game copy
-#pragma comment(linker, "/alternatename:_str_aad31e4fbe=??_C@_09GCNACFAF@PARACHUTE?$AA@")
-extern "C" const char str_aad31e4fbe[];
-#endif
 // 0x000ae3d0
 void CPed::ApplyPackedAnimation(DWORD packed)
 {
@@ -2767,7 +2667,7 @@ void CPed::DrawBoneIds()
         CVector position;
         memcpy(&position, &matrix.position, 12);
         char text[256];
-        sprintf(text, g_pedBoneIdFormat, bone);
+        sprintf(text, "%d", bone);
         g_deviceLabel->Draw(&position, text, 0xffffffff, 1, 0);
     }
     g_deviceLabel->End();
@@ -2799,7 +2699,7 @@ void CPed::DrawMappedBoneIds()
         CVector position;
         memcpy(&position, &matrix.position, 12);
         char text[256];
-        sprintf(text, g_pedBoneIdFormat, i);
+        sprintf(text, "%d", i);
         g_deviceLabel->Draw(&position, text, 0xffffffff, 1, 0);
     }
     g_deviceLabel->End();
@@ -2839,7 +2739,7 @@ void CPed::DrawAnimationFrameIds()
         char text[256];
         {
             CVector labelPosition = position;
-            sprintf(text, g_pedBoneIdFormat, bone);
+            sprintf(text, "%d", bone);
             g_deviceLabel->Draw(&labelPosition, text, 0xffffffff, 1, 0);
         }
     }
@@ -2882,7 +2782,7 @@ void CPed::SetBulletData(PedBulletData* data)
     m_bulletData.offset = data->offset;
     if (!m_nPlayerNumber && g_pNetGame)
     {
-        CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+        CPlayerPool* players = g_pNetGame->GetPlayerPool();
         if (players)
             players->GetLocalPlayer()->SendBullet(data);
     }
@@ -3667,7 +3567,7 @@ void CPed::GiveStuff(int type)
             m_stuffObject = 0;
             return;
         }
-        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, g_pedParachuteZero, g_pedParachuteZero, g_pedParachuteZero, 6, 16, "NULL", "NULL", -1);
+        Scripting::ProcessCommand(&g_pedDropStuff, m_nHandle, m_stuffObject, 0.0, 0.0, 0.0, 6, 16, "NULL", "NULL", -1);
         m_stuffType = 4;
     }
     else if (type == 1)
@@ -3760,11 +3660,11 @@ void CPed::ProcessAccessories()
             CVector position;
             GameTransformPoint(&position, &matrix, &m_accessoryInfo[i].offset);
             memcpy(&matrix.position, &position, sizeof(position));
-            if (m_accessoryInfo[i].rotation.x != g_objectScaleLowerBound)
+            if (m_accessoryInfo[i].rotation.x != 0.0f)
                 GameRotateRwMatrixOnAxis(&matrix, 0, m_accessoryInfo[i].rotation.x);
-            if (m_accessoryInfo[i].rotation.y != g_objectScaleLowerBound)
+            if (m_accessoryInfo[i].rotation.y != 0.0f)
                 GameRotateRwMatrixOnAxis(&matrix, 1, m_accessoryInfo[i].rotation.y);
-            if (m_accessoryInfo[i].rotation.z != g_objectScaleLowerBound)
+            if (m_accessoryInfo[i].rotation.z != 0.0f)
                 GameRotateRwMatrixOnAxis(&matrix, 2, m_accessoryInfo[i].rotation.z);
             GameScaleRwMatrix(&matrix, &m_accessoryInfo[i].scale);
             ((CEntity*)m_accessoryObjects[i])->SetMatrix(matrix);

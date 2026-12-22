@@ -98,7 +98,7 @@ CAudioStream* g_renderAudioStream = 0;
 // 0x002aca20
 CSpawnScreen* g_deviceSpawnScreen = 0;
 // 0x002aca24
-void* g_pNetGame = 0;
+CNetGame* g_pNetGame = 0;
 // 0x002aca28
 CCustomModels* g_customModels = 0;
 // 0x002aca2c
@@ -351,11 +351,11 @@ void ClientGameLoop()
     // clang-format on
 #if defined(MATCHING)
     // the original reads the pool field directly here
-    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->pools->textDraws)
-        ((CNetGame*)g_pNetGame)->pools->textDraws->Draw();
+    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && g_pNetGame->pools->textDraws)
+        g_pNetGame->pools->textDraws->Draw();
 #else
-    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->GetTextDrawPool())
-        ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Draw();
+    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && g_pNetGame->GetTextDrawPool())
+        g_pNetGame->GetTextDrawPool()->Draw();
 #endif
     if (g_clientQuitRequested)
     {
@@ -363,7 +363,7 @@ void ClientGameLoop()
         {
             if (g_pNetGame)
             {
-                delete (CNetGame*)g_pNetGame;
+                delete g_pNetGame;
                 g_pNetGame = 0;
             }
             ExitProcess(0);
@@ -768,7 +768,7 @@ void ClientProcessFrame()
         g_gameD3DDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
     }
     if (g_pNetGame)
-        ((CNetGame*)g_pNetGame)->Process();
+        g_pNetGame->Process();
     if (g_renderAudioStream)
         g_renderAudioStream->ControlGameRadio();
     if (g_pGame)

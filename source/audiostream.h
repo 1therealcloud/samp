@@ -44,8 +44,6 @@ void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output);
 extern char g_audioStreamTitle[257];
 // 0x0016c3b0
 extern char g_audioStreamStation[257];
-// 0x0011bbf0
-extern const char g_audioStreamInfoFormat[8];
 // 0x0016c7cc
 extern DWORD g_audioStreamHandle;
 // 0x001407b0
@@ -55,14 +53,6 @@ extern char g_audioStreamAgent[10];
 extern BYTE g_audioStreamRadioActive;
 // 0x001407ba
 extern BYTE g_audioStreamStopRequested;
-// 0x0011bc08
-extern const char g_audioStreamIcyTitleMarker[14];
-// 0x0011bc00
-extern const char g_audioStreamArtistMarker[8];
-// 0x0011bbf8
-extern const char g_audioStreamTitleMarker[7];
-// 0x001185d8
-extern const char g_audioStreamStringFormat[3];
 // 0x0016c4b8
 extern char g_audioStreamUrl[257];
 // 0x0016c6c8

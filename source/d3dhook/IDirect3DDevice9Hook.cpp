@@ -153,7 +153,7 @@ int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename)
 // 0x00073cb0
 void ClientDrawPlayerTags()
 {
-    if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
+    if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
         return;
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
     CPlayerPool* players = *(CPlayerPool**)(pools + 8);
@@ -174,7 +174,7 @@ void ClientDrawPlayerTags()
         CPed* ped = remote->GetPed();
         if (!ped || !remote->GetState() || !remote->m_state.showNameTag)
             continue;
-        if (!(ped->GetDistanceToCamera() <= ((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance))
+        if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
             continue;
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
         {
@@ -191,10 +191,10 @@ void ClientDrawPlayerTags()
         memcpy(&g_nametagDrawPosition, &g_nametagBone, 12);
         CameraAim* aim = AimStuff::GetInternalAim();
         DWORD visible = 0;
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
+        if (g_pNetGame->settings->nameTagLineOfSight)
             visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
+        if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
         if (remote->m_state.rawFlag1c)
             continue;
@@ -996,7 +996,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::CreateQuery(D3DQUERYTYPE Type, IDirect3D
 // 0x00074dc0
 void ClientDrawLabels()
 {
-    if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
+    if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
         return;
     g_devicePlayerTags->BeginLabel();
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
@@ -1017,7 +1017,7 @@ void ClientDrawLabels()
         CPed* ped = remote->GetPed();
         if (!ped || !remote->GetState() || !remote->m_state.showNameTag)
             continue;
-        if (!(ped->GetDistanceToCamera() <= ((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance))
+        if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
             continue;
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
         {
@@ -1036,16 +1036,16 @@ void ClientDrawLabels()
         g_nametagDrawPosition.z = g_nametagBone.z;
         CameraAim* aim = AimStuff::GetInternalAim();
         int visible = 0;
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
+        if (g_pNetGame->settings->nameTagLineOfSight)
             visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
+        if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
         sprintf(g_nametagName, "%s (%d)", players->GetName(id), i);
         if (remote->m_state.rawFlag1c)
             continue;
         g_devicePlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetColorAsARGB(), ped->GetDistanceToCamera(),
-                                      ((CNetGame*)g_pNetGame)->showNameTagStatus, remote->GetStatus());
+                                      g_pNetGame->showNameTagStatus, remote->GetStatus());
     }
     g_devicePlayerTags->EndLabel();
 }

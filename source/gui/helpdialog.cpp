@@ -24,5 +24,5 @@ CHelpDialog::CHelpDialog(IDirect3DDevice9* device)
 void CHelpDialog::Show()
 {
     if (!*(DWORD*)(g_renderDialog->nativeState + 0x28))
-        g_renderDialog->Show(1, 0, "SA-MP Keys:", g_helpDialogText, "OK", g_pedEmptyDanceAnimation, FALSE);
+        g_renderDialog->Show(1, 0, "SA-MP Keys:", g_helpDialogText, "OK", "", FALSE);
 }

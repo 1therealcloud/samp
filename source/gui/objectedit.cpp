@@ -18,53 +18,11 @@
 
 #if defined(MATCHING)
 #include <math.h>
-#if defined(MATCHING)
-// asm takes these by address
-#undef g_quaternionMatrixOne
-extern const float g_quaternionMatrixOne;
-#endif
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphYRotation[];
-extern const char g_objectEditGlyphZRotation[];
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphDefault[];
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphYPosition[];
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphYScale[];
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphSave[];
 #endif
 // 0x00118388
-#if !defined(MATCHING)
-const char g_objectEditGlyphMax[4] = "C";
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphXScale[];
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphZPosition[];
-#endif
-#if !defined(MATCHING)
-extern const char g_objectEditGlyphZScale[];
-#endif
 // 0x0011c33c
-#if !defined(MATCHING)
-const char g_objectEditGlyphXRotation[4] = "3";
-#endif
 // 0x0011c340
-#if !defined(MATCHING)
-const char g_objectEditGlyphXPosition[4] = "6";
-#endif
 // 0x0011c344
-#if !defined(MATCHING)
-const char g_objectEditGlyphScale[4] = "1";
-#endif
 // 0x0011c310
 #if !defined(MATCHING)
 extern const int g_inputCommandRpcId;
@@ -132,11 +90,11 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
     delta.y = 0;
     delta.z = 0;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return 0;
     delta.x = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return 0;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
@@ -145,11 +103,11 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
     delta.y = axisSize;
     delta.z = 0;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return 0;
     delta.y = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return 0;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
@@ -158,11 +116,11 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
     delta.y = 0;
     delta.z = axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return 0;
     delta.z = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return 0;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
@@ -173,7 +131,7 @@ int CObjectEdit::RenderAxes(const CMatrix* matrix, float axisSize)
 // 0x00071a30
 const char* CObjectEdit::GetMaxSizeChar()
 {
-    return g_objectEditGlyphMax;
+    return "C";
 }
 
 // 0x00071a40
@@ -182,31 +140,31 @@ const char* CObjectEdit::GetRenderChar(int axis)
     if (axis == 0)
     {
         if (unknown7c == 0)
-            return g_objectEditGlyphXPosition;
+            return "6";
         if (unknown7c == 1)
-            return g_objectEditGlyphXRotation;
+            return "3";
         if (unknown7c == 2)
-            return g_objectEditGlyphXScale;
+            return "9";
     }
     else if (axis == 1)
     {
         if (unknown7c == 0)
-            return g_objectEditGlyphYPosition;
+            return "7";
         if (unknown7c == 1)
-            return g_objectEditGlyphYRotation;
+            return "4";
         if (unknown7c == 2)
-            return g_objectEditGlyphYScale;
+            return "A";
     }
     else if (axis == 2)
     {
         if (unknown7c == 0)
-            return g_objectEditGlyphZPosition;
+            return "8";
         if (unknown7c == 1)
-            return g_objectEditGlyphZRotation;
+            return "5";
         if (unknown7c == 2)
-            return g_objectEditGlyphZScale;
+            return "B";
     }
-    return g_objectEditGlyphDefault;
+    return "0";
 }
 
 // 0x00071ae0
@@ -386,7 +344,7 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
     {
         if (unknown113 == 0)
             background = flags[1] ? 0xff774444 : 0xffaaaaaa;
-        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, GetRenderChar(0), 1, &rect, 0x105, 0xff9999cc);
         CenterButtonRect((RECT*)((BYTE*)this + 0x8), (const POINT*)&rect);
     }
@@ -394,7 +352,7 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
     {
         if (unknown113 == 1)
             background = flags[1] ? 0xff774444 : 0xffaaaaaa;
-        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, GetRenderChar(1), 1, &rect, 0x105, 0xffcc9999);
         CenterButtonRect((RECT*)((BYTE*)this + 0x18), (const POINT*)&rect);
     }
@@ -402,7 +360,7 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
     {
         if (unknown113 == 2)
             background = flags[1] ? 0xff774444 : 0xffaaaaaa;
-        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
         CenterButtonRect((RECT*)((BYTE*)this + 0x28), (const POINT*)&rect);
     }
@@ -412,7 +370,7 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
             background = 0xffaaaaaa;
         if (unknown7c == 0)
             background = 0xff774444;
-        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
+        largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
         smallFont->DrawTextA(0, (const char*)&g_inputCommandRpcId, 1, &rect, 0x105, 0xff999999);
         CenterButtonRect((RECT*)((BYTE*)this + 0x38), (const POINT*)&rect);
     }
@@ -422,8 +380,8 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
             background = 0xffaaaaaa;
         if (unknown7c == 1)
             background = 0xff774444;
-        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
-        smallFont->DrawTextA(0, g_objectEditGlyphDefault, 1, &rect, 0x105, 0xff999999);
+        largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, "0", 1, &rect, 0x105, 0xff999999);
         CenterButtonRect((RECT*)((BYTE*)this + 0x48), (const POINT*)&rect);
     }
     else if (processType == 5)
@@ -432,16 +390,16 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
             background = 0xffaaaaaa;
         if (unknown7c == 2)
             background = 0xff774444;
-        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
-        smallFont->DrawTextA(0, g_objectEditGlyphScale, 1, &rect, 0x105, 0xff999999);
+        largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, "1", 1, &rect, 0x105, 0xff999999);
         CenterButtonRect((RECT*)((BYTE*)this + 0x58), (const POINT*)&rect);
     }
     else if (processType == 10)
     {
         if (unknown113 == 10)
             background = 0xffaaaaaa;
-        largeFont->DrawTextA(0, g_objectEditGlyphMax, 1, &rect, 0x105, background);
-        smallFont->DrawTextA(0, g_objectEditGlyphSave, 1, &rect, 0x105, 0xff999999);
+        largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
+        smallFont->DrawTextA(0, "H", 1, &rect, 0x105, 0xff999999);
         CenterButtonRect((RECT*)((BYTE*)this + 0x68), (const POINT*)&rect);
     }
 }
@@ -551,11 +509,11 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     delta.y = 0;
     delta.z = 0;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return FALSE;
     delta.x = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return FALSE;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xff9999cc);
@@ -592,11 +550,11 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     delta.y = axisSize;
     delta.z = 0;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return FALSE;
     delta.y = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return FALSE;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
@@ -633,11 +591,11 @@ BOOL CObjectEdit::RenderControlsForObject(const CMatrix* matrix, float axisSize)
     delta.y = 0;
     delta.z = axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[0]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return FALSE;
     delta.z = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
-    if (WorldToScreen(&point, (float*)&vertices[1]) > g_quaternionMatrixOne)
+    if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return FALSE;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xff99cc99);

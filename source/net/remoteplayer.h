@@ -250,11 +250,6 @@ STATIC_ASSERT(offsetof(RemotePlayerState, marker) == 0x1f9);
 STATIC_ASSERT(sizeof(RemotePlayerState) == 0x1fd);
 STATIC_ASSERT(sizeof(CRemotePlayer) == 0x1fd);
 // 0x001181e4
-#if !defined(MATCHING)
-extern const float g_remoteAbsentDistance;
-#else
-#define g_remoteAbsentDistance 10000.0f
-#endif
 // Raw native switch, default1. Other native writers remain unreviewed.
 // 0x0013c4a0
 extern DWORD g_remoteClampTurnSpeed;
@@ -264,40 +259,10 @@ extern float g_remoteOnfootCorrection;
 // 0x0013c49c
 extern float g_remoteIncarCorrection;
 // 0x0011797c
-#if !defined(MATCHING)
-extern const float g_remoteIncarTeleportDistance;
-#else
-#define g_remoteIncarTeleportDistance 8.0f
-#endif
 // 0x00117868
-#if !defined(MATCHING)
-extern const char g_remoteHeadTask[];
-#else
-#define g_remoteHeadTask "FollowPedSA"
-#endif
 // 0x001181fc
-#if !defined(MATCHING)
-extern const float g_remoteBulletOffsetMinimum;
-#else
-#define g_remoteBulletOffsetMinimum -300.0f
-#endif
 // 0x00118200
-#if !defined(MATCHING)
-extern const float g_remoteBulletOffsetMaximum;
-#else
-#define g_remoteBulletOffsetMaximum 300.0f
-#endif
 // 0x001181dc
-#if !defined(MATCHING)
-extern const float g_remoteVehicleAxisTeleportDistance;
-#else
-#define g_remoteVehicleAxisTeleportDistance 6.0f
-#endif
 // 0x001181e0
-#if !defined(MATCHING)
-extern const float g_remoteTrailerCorrection;
-#else
-#define g_remoteTrailerCorrection 0.025f
-#endif
 
 #endif // REMOTEPLAYER_H

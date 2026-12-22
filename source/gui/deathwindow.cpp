@@ -5,9 +5,6 @@
 #include "render/fontrender.h"
 
 #include <string.h>
-#if !defined(MATCHING)
-extern const char g_deathWeaponBackgroundGlyph[];
-#endif
 
 
 // 0x00069580
@@ -73,8 +70,8 @@ void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format
 void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, DWORD color)
 {
     rect.top -= 5;
-    weaponBackgroundFont->DrawTextA(sprite, g_deathWeaponBackgroundGlyph, -1, &rect, 0x100, 0xff000000);
-    weaponBackgroundFont->DrawTextA(sprite, g_deathWeaponBackgroundGlyph, -1, &rect, 0x500, 0xff000000);
+    weaponBackgroundFont->DrawTextA(sprite, "G", -1, &rect, 0x100, 0xff000000);
+    weaponBackgroundFont->DrawTextA(sprite, "G", -1, &rect, 0x500, 0xff000000);
     weaponFont->DrawTextA(sprite, glyph, -1, &rect, 0x105, color);
 }
 
@@ -87,7 +84,7 @@ SIZE CDeathWindow::GetWeaponSpriteRectSize()
     rect.left = 0;
     rect.right = 100;
     if (weaponBackgroundFont)
-        weaponBackgroundFont->DrawTextA(0, g_deathWeaponBackgroundGlyph, -1, &rect, 0x504, 0xff000000);
+        weaponBackgroundFont->DrawTextA(0, "G", -1, &rect, 0x504, 0xff000000);
     SIZE size;
     size.cx = rect.right - rect.left;
     size.cy = rect.bottom - rect.top;
@@ -113,7 +110,7 @@ const char* CDeathWindow::GetWeaponSpriteId(BYTE weapon)
             return "(";
         case 4:
             // Native glyph literal RVA: 0x00118388
-            return g_playerTagStatusBack;
+            return "C";
         case 5:
             // Native glyph literal RVA: 0x00117f44
             return "?";
@@ -134,7 +131,7 @@ const char* CDeathWindow::GetWeaponSpriteId(BYTE weapon)
         case 12:
         case 13:
             // Native glyph literal RVA: 0x00118370
-            return g_playerTagStatusFront;
+            return "E";
         case 14:
             // Native glyph literal RVA: 0x00117f88
             return "$";

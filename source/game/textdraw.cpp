@@ -16,14 +16,6 @@
 void* g_textDrawTextures[200] = {0};
 // 0x002a9720
 DWORD g_textDrawTextureUsed[200] = {0};
-#if !defined(MATCHING)
-// 0x00117884
-const float g_textDrawHalf = 0.5f;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_textDrawHalf@@3MB=__real@3f000000")
-#define g_textDrawHalf (0.5f)
-#endif
 
 
 // Native clears usage flags first, then texture words, without releasing them.
@@ -267,7 +259,7 @@ void CTextDraw::Native0B2DA0()
     int screenH = g_pGame->GetScreenHeight();
     float hudY = g_pGame->GetHudVertScale();
     float hudX = g_pGame->GetHudHorizScale();
-    Font_SetScale(screenW * data.format.letterWidth * hudX, screenH * data.format.letterHeight * hudY * g_textDrawHalf);
+    Font_SetScale(screenW * data.format.letterWidth * hudX, screenH * data.format.letterHeight * hudY * 0.5f);
     if (data.hovered)
         Font_SetColor(data.hoverColor);
     else
@@ -308,7 +300,7 @@ void CTextDraw::Native0B2DA0()
     }
     else if (data.format.centered)
     {
-        int left = (int)(posX - wrapY * g_textDrawHalf);
+        int left = (int)(posX - wrapY * 0.5f);
         data.selectableRect.left = left;
         data.selectableRect.right = (int)wrapY + left;
         data.selectableRect.top = (int)posY;

@@ -26,10 +26,8 @@ char g_netStatsScratch[16384] = {0};
 char g_netStatsDisplay[16384] = {0};
 // 0x0011b858
 #if !defined(MATCHING)
-const char g_netStatsModelsFormat[140] =
+const char "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n"[140] =
     "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n";
-#else
-#define g_netStatsModelsFormat "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n"
 #endif
 
 // 0x000607c0
@@ -109,7 +107,7 @@ void CNetStats::Draw()
                 uniqueModels++;
         }
         char text[256];
-        sprintf(text, g_netStatsModelsFormat, vehicleCount, uniqueModels, loadedModels, g_pGame->GetBackendWordB71804(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
+        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetBackendWordB71804(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
         strcat(g_netStatsDisplay, text);
     }
     if (ped)
@@ -139,7 +137,7 @@ void CNetStats::Draw()
     StatisticsToString(stats, g_netStatsScratch, 4);
     strcat(g_netStatsDisplay, g_netStatsScratch);
     SIZE fullSize = g_deviceFonts->GetTextScreenSize(g_netStatsDisplay, 0);
-    SIZE probe = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE probe = g_deviceFonts->GetTextScreenSize("Y", 0);
     RECT rect;
     rect.top = 10;
     // GTA SA virtual address: screen width 0x00C17044

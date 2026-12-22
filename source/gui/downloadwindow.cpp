@@ -70,7 +70,7 @@ void CDownloadWindow::ResetFonts()
     state[4] = top;
     ((CDXUTDialog*)state[10])->SetLocation((int)left, (int)top);
     state[9] = state[6] - ((CDXUTDialog*)state[10])->GetCaptionHeight();
-    SIZE measured = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetLittleTextScreenSize("Y", 0);
     CDXUTControl* list = (CDXUTControl*)state[11];
     list->SetLocation(2, (LONG)((DWORD)measured.cy + 2));
     DWORD listHeight = state[9] - (DWORD)measured.cy - 4;
@@ -94,7 +94,7 @@ void CDownloadWindow::Show(DWORD mode)
 {
     DWORD* state = (DWORD*)this;
     state[0x94] = mode;
-    SIZE measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetTextScreenSize("Y", 0);
     ((CDXUTDialog*)state[10])->SetCaptionText("Updating models..");
     ((CDXUTDialog*)state[10])->EnableCaption(true);
     ((CDXUTDialog*)state[10])->SetCaptionHeight(measured.cy + 4);
@@ -229,7 +229,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     }
     float percentage = 0.0f;
     if (downloaded > 0 && record->total > 0)
-        percentage = (float)downloaded * g_vehicleTrainSpeedMaximum / (float)record->total;
+        percentage = (float)downloaded * 100.0f / (float)record->total;
     state[0x96] += delta;
     if ((LONG)(RakNet::GetTime() - state[0x95]) > 1000)
     {

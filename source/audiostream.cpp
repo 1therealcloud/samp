@@ -50,16 +50,6 @@ DWORD g_unused16C7EC = 0;
 DWORD g_unused16C7F0 = 0;
 #endif
 #if !defined(MATCHING)
-// 0x001185d8
-const char g_audioStreamStringFormat[3] = "%s";
-// 0x0011bbf0
-const char g_audioStreamInfoFormat[8] = "%s - %s";
-// 0x0011bbf8
-const char g_audioStreamTitleMarker[7] = "title=";
-// 0x0011bc00
-const char g_audioStreamArtistMarker[8] = "artist=";
-// 0x0011bc08
-const char g_audioStreamIcyTitleMarker[14] = "StreamTitle='";
 // 0x0011bc54
 const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
 // 0x0011bc74
@@ -118,13 +108,6 @@ __declspec(noinline) BOOL CAudioStream::Stop(bool wait)
     return TRUE;
 }
 
-#if defined(MATCHING)
-#define g_audioStreamStringFormat "%s"
-#define g_audioStreamInfoFormat "%s - %s"
-#define g_audioStreamTitleMarker "title="
-#define g_audioStreamArtistMarker "artist="
-#define g_audioStreamIcyTitleMarker "StreamTitle='"
-#endif
 // 0x00066040
 void CAudioStream::ReadMetadata()
 {
@@ -132,14 +115,14 @@ void CAudioStream::ReadMetadata()
     const char* tags = BASS_ChannelGetTags(g_audioStreamHandle, 5);
     if (tags)
     {
-        const char* title = strstr(tags, g_audioStreamIcyTitleMarker);
+        const char* title = strstr(tags, "StreamTitle='");
         if (title)
         {
             char* copy = strdup(title + 13);
             // Original assumes allocation and a trailing quote/semicolon are present.
             char* separator = strchr(copy, ';');
             separator[-1] = 0;
-            _snprintf(g_audioStreamTitle, 256, g_audioStreamStringFormat, copy);
+            _snprintf(g_audioStreamTitle, 256, "%s", copy);
             free(copy);
         }
         return;
@@ -150,15 +133,15 @@ void CAudioStream::ReadMetadata()
     const char *artist = 0, *title = 0;
     for (const char* tag = list; *tag; tag += strlen(tag) + 1)
     {
-        if (!_strnicmp(tag, g_audioStreamArtistMarker, 7))
+        if (!_strnicmp(tag, "artist=", 7))
             artist = tag + 7;
-        if (!_strnicmp(tag, g_audioStreamTitleMarker, 6))
+        if (!_strnicmp(tag, "title=", 6))
             title = tag + 6;
     }
     if (artist)
-        _snprintf(g_audioStreamTitle, 256, g_audioStreamInfoFormat, artist, title);
+        _snprintf(g_audioStreamTitle, 256, "%s - %s", artist, title);
     else if (title)
-        _snprintf(g_audioStreamTitle, 256, g_audioStreamStringFormat, title);
+        _snprintf(g_audioStreamTitle, 256, "%s", title);
 }
 
 // 0x00066170
@@ -187,9 +170,9 @@ void __cdecl CAudioStream::Worker(void*)
         while (*tags)
         {
             if (!_strnicmp(tags, "icy-name:", 9))
-                _snprintf(g_audioStreamStation, 256, g_audioStreamStringFormat, tags + 9);
+                _snprintf(g_audioStreamStation, 256, "%s", tags + 9);
             if (!_strnicmp(tags, "icy-url:", 8))
-                _snprintf(g_audioStreamStationUrl, 256, g_audioStreamStringFormat, tags + 8);
+                _snprintf(g_audioStreamStationUrl, 256, "%s", tags + 8);
             tags += strlen(tags) + 1;
         }
     ReadMetadata();
@@ -212,7 +195,7 @@ void __cdecl CAudioStream::Worker(void*)
                     {
                         const float distance = ped->GetDistanceToPoint(g_audioStreamPosition.x, g_audioStreamPosition.y, g_audioStreamPosition.z);
                         if (distance < g_audioStreamRadius)
-                            volume = (int)(baseVolume * (g_quaternionMatrixOne - distance / g_audioStreamRadius));
+                            volume = (int)(baseVolume * (1.0f - distance / g_audioStreamRadius));
                     }
                     BASS_SetConfig(5, (DWORD)volume);
                 }
@@ -244,7 +227,7 @@ BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius
         BASS_ChannelStop(g_audioStreamHandle);
         g_audioStreamHandle = 0;
     }
-    if (g_pGame->m_pAudio->GetRadioVolume() <= g_objectScaleLowerBound)
+    if (g_pGame->m_pAudio->GetRadioVolume() <= 0.0f)
         return FALSE;
     memset(g_audioStreamUrl, 0, 257);
     strncpy(g_audioStreamUrl, url, 256);
@@ -282,7 +265,7 @@ void CAudioStream::DrawInfo()
     memset(text, 0, sizeof(text));
     if (!strlen(g_audioStreamTitle) || !strlen(g_audioStreamStation))
         return;
-    _snprintf(text, 256, g_audioStreamInfoFormat, g_audioStreamTitle, g_audioStreamStation);
+    _snprintf(text, 256, "%s - %s", g_audioStreamTitle, g_audioStreamStation);
     DWORD height = g_pGame->GetScreenHeight(), width = g_pGame->GetScreenWidth();
     RECT rect;
     rect.left = 15;

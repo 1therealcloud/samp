@@ -108,7 +108,5 @@ extern const char g_skinTextureDirectory[];
 extern const char g_skinTextureFailed[];
 // 0x0011f838
 extern const char g_skinTextureLoaded[];
-// 0x0011c92c
-extern const char g_skinTexturePathFormat[];
 
 #endif // SKINNEDMESH_H

@@ -79,7 +79,7 @@ void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL s
     D3DXMatrixIdentity(&identity);
     D3DXVECTOR3 projected;
     D3DXVec3Project(&projected, (const D3DXVECTOR3*)position, &viewport, (const D3DXMATRIX*)&g_deviceProjectionMatrix, (const D3DXMATRIX*)&g_deviceViewMatrix, &identity);
-    if (projected.z > g_quaternionMatrixOne)
+    if (projected.z > 1.0f)
         return;
     int x = (int)projected.x, y = (int)projected.y;
     RECT rect = {x, y, x + 1, y + 1};

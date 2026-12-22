@@ -222,7 +222,7 @@ void CInput::Send(const char* text)
         int length = (int)strlen(text);
         stream.Write(length);
         stream.Write(text, length);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        g_pNetGame->GetRakClient()->RPC((int*)&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 

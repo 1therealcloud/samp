@@ -8,12 +8,6 @@
 // Native label text uses the CRT calloc/free entries.
 #include <string.h>
 
-#if defined(MATCHING)
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_pedDrunkSpeedThreshold@@3MB=__real@3d4ccccd")
-#define g_pedDrunkSpeedThreshold (0.05f)
-#endif
-
 // 0x00001190
 CLabelPool::CLabelPool()
 {
@@ -80,8 +74,8 @@ void CLabelPool::Draw()
     CPed* local = g_pGame->GetPlayerPed();
     if (!local || !g_pNetGame)
         return;
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     if (g_deviceLabel)
         g_deviceLabel->Begin();
     for (int id = 0; id < 2048; id++)
@@ -112,7 +106,7 @@ void CLabelPool::Draw()
             position.x = bone.x + entry->position.x;
             position.y = bone.y + entry->position.y;
             position.z = bone.z;
-            position.z += ped->GetDistanceToCamera() * g_pedDrunkSpeedThreshold + entry->position.z;
+            position.z += ped->GetDistanceToCamera() * 0.05f + entry->position.z;
         }
         else if (entry->attachedVehicle != 0xffff)
         {
