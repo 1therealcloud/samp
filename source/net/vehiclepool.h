@@ -36,7 +36,7 @@ public:
 
     // Fourth raw word is copied into both native ray records.
     // 0x0001e9f0
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord);
+    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius);
     // 0x0001ee80
     void Process();
     // Native Create indexes the WORD ID without a bounds guard.

@@ -109,7 +109,7 @@ public:
     BOOL Process();
     // Fourth raw word is copied into both native ray records.
     // 0x00013c50
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord);
+    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius);
     WORD localId;
     std::string localName;
     CLocalPlayer* local;

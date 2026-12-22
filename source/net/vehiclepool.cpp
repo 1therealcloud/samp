@@ -248,180 +248,48 @@ WORD CVehiclePool::FindInLine(DWORD unused, const CVector* origin, const CVector
     return Find(entity);
 }
 
-#if defined(MATCHING)
 // 0x0001e9f0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
+WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius)
 {
-    // clang-format off
-    __asm {
-        sub esp, 0x38
-        push ebx
-        mov ebx, dword ptr [esp + 0x44]
-        mov eax, dword ptr [ebx]
-        mov edx, dword ptr [ebx + 4]
-        mov dword ptr [esp + 0x28], eax
-        mov eax, dword ptr [ebx + 8]
-        mov dword ptr [esp + 0x2c], edx
-        mov edx, dword ptr [esp + 0x4c]
-        mov dword ptr [esp + 0x30], eax
-        mov eax, dword ptr [esp + 0x48]
-        mov dword ptr [esp + 0x34], edx
-        mov edx, dword ptr [eax]
-        mov dword ptr [esp + 0x14], edx
-        mov edx, dword ptr [eax + 4]
-        mov eax, dword ptr [eax + 8]
-        mov dword ptr [esp + 0x18], edx
-        mov edx, dword ptr [esp + 0x4c]
-        mov dword ptr [esp + 0x20], edx
-        mov edx, dword ptr [ecx]
-        push edi
-        mov dword ptr [esp + 0x20], eax
-        mov eax, 0xffff
-        xor edi, edi
-        test edx, edx
-        mov dword ptr [esp + 8], ecx
-        mov dword ptr [esp + 0x50], 0x47c35000
-        mov dword ptr [esp + 0x48], eax
-        jl L1eb12
-        push ebp
-        push esi
-        lea ebp, [ecx + 0x1134]
-        mov edi, edi
-    L1ea60:
-        mov eax, dword ptr [ebp + 0x1f40]
-        test eax, eax
-        je L1eaf9
-        mov esi, dword ptr [ebp]
-        test esi, esi
-        je L1eaf9
-        mov ecx, esi
-        call CEntity::DoesExist
-        test eax, eax
-        je L1eaf9
-        mov ecx, esi
-        call CEntity::GetDistanceToCamera
-        fcomp dword ptr [esp + 0x4c]
-        fnstsw ax
-        test ah, 5
-        jp L1eaf9
-        mov ecx, esi
-        call CVehicle::HasPlayerPed
-        test eax, eax
-        jne L1eaf9
-        lea eax, [esp + 0x14]
-        push eax
-        mov ecx, esi
-        call CEntity::GetBoundCentre
-        mov edx, dword ptr [esi + 0x40]
-        push 1
-        push 0x3f800000
-        lea ecx, [esp + 0x1c]
-        push ecx
-        push edx
-        lea eax, [esp + 0x30]
-        push eax
-        lea ecx, [esp + 0x48]
-        push ecx
-        call GameTestEntityLineSphere
-        test al, al
-        je L1eaf9
-        mov edx, dword ptr [ebx + 8]
-        mov eax, dword ptr [ebx + 4]
-        mov ecx, dword ptr [ebx]
-        push edx
-        push eax
-        push ecx
-        mov ecx, esi
-        call CEntity::GetDistanceToPoint
-        fcom dword ptr [esp + 0x58]
-        fnstsw ax
-        test ah, 5
-        jp L1eaf7
-        fstp dword ptr [esp + 0x58]
-        mov dword ptr [esp + 0x50], edi
-        jmp L1eaf9
-    L1eaf7:
-        fstp st(0)
-    L1eaf9:
-        mov edx, dword ptr [esp + 0x10]
-        mov eax, dword ptr [edx]
-        inc edi
-        add ebp, 4
-        cmp edi, eax
-        jle L1ea60
-        mov ax, word ptr [esp + 0x50]
-        pop esi
-        pop ebp
-    L1eb12:
-        pop edi
-        pop ebx
-        add esp, 0x38
-        ret 0x10
-    }
-    // clang-format on
-}
-#else
-// 0x0001e9f0
-WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
-{
-    struct RayPoint
+    struct RaySphere
     {
-        CVector point;
-        DWORD word;
+        CVector centre;
+        float radius;
+        DWORD surface; // never set
     };
-    RayPoint from = {*origin, rayWord}, to = {*end, rayWord};
-    WORD selected = 0xffff;
+    RaySphere from, to;
+    from.centre.x = origin->x;
+    from.centre.y = origin->y;
+    from.centre.z = origin->z;
+    from.radius = radius;
+    to.centre.x = end->x;
+    to.centre.y = end->y;
+    to.centre.z = end->z;
+    to.radius = radius;
     float closest = 100000.0f;
-    for (int i = 0; i <= m_nLargestId; ++i)
+    int selected = 0xffff;
+    for (int i = 0; i <= m_nLargestId; i++)
     {
         if (!m_bNotEmpty[i])
             continue;
         CVehicle* vehicle = m_pObjects[i];
         if (!vehicle || !vehicle->CEntity::DoesExist())
             continue;
-        BYTE nearer;
-        // clang-format off
-        __asm {
-            mov ecx,vehicle
-            call CEntity::GetDistanceToCamera
-            fcomp maxCameraDistance
-            fnstsw ax
-            test ah,5
-            setnp nearer
-        }
-        // clang-format on
-        if (!nearer || vehicle->HasPlayerPed()) continue;
+        if (!(vehicle->GetDistanceToCamera() < maxCameraDistance) || vehicle->HasPlayerPed())
+            continue;
         CVector centre;
         vehicle->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.point, &to.point, vehicle->m_pGameEntity, &centre, 1.0f, 1))
+        if (!GameTestEntityLineSphere(&from.centre, &to.centre, vehicle->m_pGameEntity, &centre, 1.0f, 1))
             continue;
-        // clang-format off
-        __asm {
-            mov eax,origin
-            push dword ptr [eax+8]
-            push dword ptr [eax+4]
-            push dword ptr [eax]
-            mov ecx,vehicle
-            call CEntity::GetDistanceToPoint
-            fcom closest
-            fnstsw ax
-            test ah,5
-            jp vehicle_ray_not_closer
-            fstp closest
-            mov nearer,1
-            jmp vehicle_ray_distance_done
-        vehicle_ray_not_closer:
-            fstp st(0)
-            mov nearer,0
-        vehicle_ray_distance_done:
+        float distance = vehicle->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        if (distance < closest)
+        {
+            closest = distance;
+            selected = i;
         }
-        // clang-format on
-        if (nearer) selected = (WORD)i;
     }
     return selected;
 }
-#endif
 
 // 0x0001eb20
 CVehiclePool::~CVehiclePool()

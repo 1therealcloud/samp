@@ -46,11 +46,8 @@ const float g_entityUnavailableDistance = 100000.0f;
 // asm takes these by address
 #pragma comment(linker, "/alternatename:?g_entityRadiansToDegreesAsm@@3MB=__real@42652ee0")
 extern const float g_entityRadiansToDegreesAsm;
-#pragma comment(linker, "/alternatename:?g_entityUnavailableDistanceAsm@@3MB=__real@47c35000")
-extern const float g_entityUnavailableDistanceAsm;
 #else
 #define g_entityRadiansToDegreesAsm g_entityRadiansToDegrees
-#define g_entityUnavailableDistanceAsm g_entityUnavailableDistance
 #endif
 // 0x0011e604
 const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
@@ -70,13 +67,6 @@ void* g_entityCollisionEntity = 0;
 // 0x0009e950
 void CEntity::GetMatrix(CMatrix* matrix)
 {
-#if defined(MATCHING)
-    // the original emits these inlines at the head of this object
-    if (sizeof(int) == 0)
-    {
-        cos(0.0f);
-    }
-#endif
     if (!m_pEntity || !m_pEntity->matrix)
         return;
     matrix->right.x = m_pEntity->matrix->right.x;

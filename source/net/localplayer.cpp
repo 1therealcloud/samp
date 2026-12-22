@@ -1179,7 +1179,7 @@ __declspec(naked) bool CLocalPlayer::GetCameraTarget(WORD* targets)
         GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
         if (entity)
             memcpy(&end, collision, sizeof(CVector));
-        id = ((CNetGame*)g_pNetGame)->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 0x3f800000);
+        id = ((CNetGame*)g_pNetGame)->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 1.0f);
         if (id != 0xffff)
             targets[1] = id;
         end.x = aim->front.x * 70.0f + aim->source.x;
@@ -1188,7 +1188,7 @@ __declspec(naked) bool CLocalPlayer::GetCameraTarget(WORD* targets)
         GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
         if (entity)
             memcpy(&end, collision, sizeof(CVector));
-        id = ((CNetGame*)g_pNetGame)->GetPlayerPool()->FindInRay(20.0f, &origin, &end, 0x3f400000);
+        id = ((CNetGame*)g_pNetGame)->GetPlayerPool()->FindInRay(20.0f, &origin, &end, 0.75f);
         if (id != 0xffff)
             targets[2] = id;
         id = ((CNetGame*)g_pNetGame)->GetActorPool()->FindInRay(20.0f, &origin, &end, 0.75f);
@@ -1231,7 +1231,7 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
     GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 0, 0, 1, 0, 0, 0, 0);
     if (entity)
         memcpy(&end, collision, sizeof(CVector));
-    id = ((CNetGame*)g_pNetGame)->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 0x3f800000);
+    id = ((CNetGame*)g_pNetGame)->GetVehiclePool()->FindInRay(40.0f, &origin, &end, 1.0f);
     if (id != 0xffff)
         targets[1] = id;
     end.x = aim->front.x * 70.0f + aim->source.x;
@@ -1240,7 +1240,7 @@ bool CLocalPlayer::GetCameraTarget(WORD* targets)
     GameProcessLineOfSightRaw(&origin, &end, collision, &entity, 1, 1, 0, 1, 0, 0, 0, 0);
     if (entity)
         memcpy(&end, collision, sizeof(CVector));
-    id = ((CNetGame*)g_pNetGame)->GetPlayerPool()->FindInRay(20.0f, &origin, &end, 0x3f400000);
+    id = ((CNetGame*)g_pNetGame)->GetPlayerPool()->FindInRay(20.0f, &origin, &end, 0.75f);
     if (id != 0xffff)
         targets[2] = id;
     id = ((CNetGame*)g_pNetGame)->GetActorPool()->FindInRay(20.0f, &origin, &end, 0.75f);
