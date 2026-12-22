@@ -1,6 +1,4 @@
-#if defined(MATCHING)
 #include <NetworkTypes.h>
-#endif
 //----------------------------------------------------------
 //
 //   SA:MP Multiplayer Modification For GTA:SA

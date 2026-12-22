@@ -744,23 +744,11 @@ extern WORD g_hookFaultPlayerId;
 // 0x0018e824
 extern CRemotePlayer* g_hookFaultRemotePlayer;
 // 0x00151a70
-#if !defined(MATCHING)
-extern const BYTE g_hookPedRestoreA[6];
-#else
 extern BYTE g_hookPedRestoreA[8];
-#endif
 // 0x00151a88
-#if !defined(MATCHING)
-extern const BYTE g_hookPedRestoreB[6];
-#else
 extern BYTE g_hookPedRestoreB[8];
-#endif
 // 0x00151a90
-#if !defined(MATCHING)
-extern const BYTE g_hookPedRemoteRestore[5];
-#else
 extern BYTE g_hookPedRemoteRestore[8];
-#endif
 // 0x000a2530
 void GameRunPedControlBackend();
 // Native policy helpers; their protocol send methods remain separate dependencies.

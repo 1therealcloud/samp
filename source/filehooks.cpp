@@ -1,6 +1,4 @@
-#if defined(MATCHING)
 #define MATCHING_NO_NETWORK_IDS
-#endif
 #include "filehooks.h"
 
 #include "archive/ArchiveFS.h"
@@ -22,10 +20,8 @@ DWORD g_archiveTrackedNameDigests[3][5] = {{0x11c714fd, 0x0a46694e, 0x7aec2920, 
 BOOL g_archiveRecordUsed[50] = {0};
 // 0x0016bf60
 ArchiveFileRecord g_archiveOpenRecords[50] = {0};
-#if defined(MATCHING)
 // 0x0016c348
 DWORD g_unused16C348 = 0;
-#endif
 // 0x0016c34c
 BYTE* g_archiveRealGetFileSize = 0;
 // 0x0016c350
@@ -42,14 +38,12 @@ BYTE* g_archiveRealCloseHandle = 0;
 BYTE* g_archiveRealGetFileType = 0;
 // 0x0016c368
 BYTE* g_archiveRealShowCursor = 0;
-#if defined(MATCHING)
 // 0x0016c36c
 DWORD g_unused16C36C = 0;
 // 0x0016c370
 DWORD g_unused16C370 = 0;
 // 0x0016c374
 DWORD g_unused16C374 = 0;
-#endif
 // 0x0016c378
 BOOL g_archiveHooksInstalled = 0;
 

@@ -1,6 +1,4 @@
-#if defined(MATCHING)
 #define MATCHING_NO_NETWORK_IDS
-#endif
 #include "main.h"
 #include "game/util.h"
 

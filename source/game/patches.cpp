@@ -18,10 +18,8 @@ DWORD g_gamePatchValue1546c8 = 0x469c4000;
 DWORD g_gamePatchValue1546cc = 0xc69c4000;
 // 0x001546d0
 DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
-#if defined(MATCHING)
 // 0x001546ec
 float g_gamePatchUnusedScale = 0.14f;
-#endif
 // 0x001546f0
 float g_gamePatchValue1546f0 = 2.0f;
 // 0x001546f4
@@ -42,8 +40,6 @@ DWORD g_gameStreamingBytes = 0;
 DWORD g_gameVehicleControlPatched = 0;
 // 0x002a927c
 DWORD g_gameManualVehicleControl = 0;
-
-
 
 // Legacy allocation patches; native retains these allocations indefinitely.
 #define patch(a, b) _patch(a, b, sizeof(b))
@@ -400,7 +396,6 @@ void GameApplyManualVehicleControlPatches()
     g_gameVehicleControlPatched = 1;
     g_gameManualVehicleControl = 1;
 }
-
 
 // 0x000aa980
 void GameRelocateModelFlags()

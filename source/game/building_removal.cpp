@@ -10,9 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#if defined(MATCHING)
 #include <math.h>
-#endif
 // 0x00188df8
 BuildingRemovalRecord g_buildingRemovalRecords[1000] = {0};
 // 0x0018dc18

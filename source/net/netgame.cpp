@@ -55,10 +55,8 @@ const char "0.3.DL-R1"[] = "0.3.7-R5";
 DWORD g_netVehicleProcessCounter = 0;
 // 0x00156b30
 DWORD g_netPickupProcessCounter = 0;
-#if defined(MATCHING)
 // 0x00156b34
 DWORD g_unused156B34 = 0;
-#endif
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
 #if defined(DL_BUILD)

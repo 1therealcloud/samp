@@ -17,9 +17,7 @@
 
 #include <string.h>
 
-#if defined(MATCHING)
 #include <math.h>
-#endif
 
 // 0x00071600
 CObjectEdit::CObjectEdit(IDirect3DDevice9* value)

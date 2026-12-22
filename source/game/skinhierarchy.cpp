@@ -9,15 +9,6 @@
 #include <stdio.h>
 #include <string.h>
 
-#if !defined(MATCHING)
-// 0x0011f838
-const char g_skinTextureLoaded[] = "LOADED texture: %s";
-// 0x0011f84c
-const char g_skinTextureFailed[] = "FAILED texture: %s";
-// 0x0011f860
-const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
-#endif
-
 // 0x000b86b0
 HRESULT __stdcall CSkinHierarchyAllocator::DestroyFrame(D3DXFRAME* frame)
 {

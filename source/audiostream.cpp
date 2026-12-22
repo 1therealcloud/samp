@@ -39,7 +39,6 @@ BYTE g_audioStreamRadioActive = 0;
 CVector g_audioStreamPosition = {0};
 // 0x0016c7e0
 BYTE g_audioStreamSpatial = 0;
-#if defined(MATCHING)
 // 0x0016c7e4
 DWORD g_unused16C7E4 = 0;
 // 0x0016c7e8
@@ -48,26 +47,13 @@ DWORD g_unused16C7E8 = 0;
 DWORD g_unused16C7EC = 0;
 // 0x0016c7f0
 DWORD g_unused16C7F0 = 0;
-#endif
-#if !defined(MATCHING)
-// 0x0011bc54
-const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
-// 0x0011bc74
-const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
-// 0x0011bc98
-const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
-#endif
 
-
-
-#if defined(MATCHING)
 // the original emits an unreferenced this getter here
 // 0x00065ef0
 CAudioStream* CAudioStream::Self()
 {
     return this;
 }
-#endif
 
 // 0x00065f00
 BOOL CAudioStream::Reset()

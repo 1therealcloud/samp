@@ -63,13 +63,11 @@ void ScrDisableVehicleCollisions(RPCParameters* parameters)
         g_pNetGame->disableVehicleCollisions = (BYTE)disabled;
 }
 
-#if defined(MATCHING)
 // Unreferenced in the original binary.
 // 0x00017950
 void ScrStub00017950(RPCParameters*)
 {
 }
-#endif
 
 // 0x00017960
 void ScrSetPlayerShopName(RPCParameters* parameters)
@@ -2199,7 +2197,6 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_Unknown48, ScrRpc48);
 }
 
-#if defined(MATCHING)
 // the original emits an unreferenced first dword getter here
 struct ScriptRpcLeadingDword
 {
@@ -2214,4 +2211,3 @@ DWORD ScriptRpcLeadingDword::Get()
         ((CPlayerPool*)0)->SetName(0, 0);
     return value;
 }
-#endif

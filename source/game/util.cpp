@@ -1,6 +1,4 @@
-#if defined(MATCHING)
 #define MATCHING_NO_NETWORK_IDS
-#endif
 #include "game/util.h"
 
 #include "game/custommodels.h"
@@ -25,7 +23,6 @@
 
 extern "C" void __cdecl _CIasin();
 
-
 #define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
 #define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
 #define g_debugRasterAlternate (*(void**)(g_entityCollisionScratch + 0x1030))
@@ -37,7 +34,6 @@ extern "C" void __cdecl _CIasin();
 // 0x000fd048
 extern "C" double __cdecl _copysign(double magnitude, double sign);
 
-
 // 0x002abe40
 // 0x002abe44
 // 0x002abe48
@@ -47,17 +43,10 @@ STATIC_ASSERT(offsetof(CVector, x) == offsetof(D3DXVECTOR3, x));
 STATIC_ASSERT(offsetof(CVector, y) == offsetof(D3DXVECTOR3, y));
 STATIC_ASSERT(offsetof(CVector, z) == offsetof(D3DXVECTOR3, z));
 
-#if !defined(MATCHING)
-// 0x001553d8
-const CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
-#endif
-
 // 0x001553d4
 GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
-#if defined(MATCHING)
 // 0x001553d8
 CVector g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
-#endif
 // 0x001553fc
 GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
 // 0x00155400
@@ -91,8 +80,6 @@ BYTE g_entityCollisionScratch[0x1040] = {0};
 
 #pragma bss_seg(".pstate$h")
 #pragma bss_seg()
-
-
 
 // GTA SA virtual address: 0x0059C730, cdecl out/left/right, returns out in EAX.
 #pragma warning(push)
@@ -159,12 +146,10 @@ void __stdcall GameWorldRemove(void* entity)
     // clang-format on
 }
 
-#if defined(MATCHING)
 // 0x000b3760
 void GameStub000b3760()
 {
 }
-#endif
 
 // 0x000b3770
 __declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
@@ -2348,7 +2333,6 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
 }
 
 // Native exposes only AL; no meaning is assigned to individual flag bits.
-#if defined(MATCHING)
 // 0x000b5fb0
 // 0x000b5fb0
 WORD GameStub000b5fb0(void* entity)
@@ -2365,7 +2349,6 @@ WORD GameStub000b5fb0(void* entity)
     }
     return value;
 }
-#endif
 
 // 0x000b5fe0
 BYTE __stdcall GameGetModelFlagsByte(int model)

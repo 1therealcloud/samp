@@ -12,14 +12,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-
-#if defined(MATCHING)
 // 0x0006a190
 int __stdcall DownloadWindowStub0006a190(int, int, int)
 {
     return 0;
 }
-#endif
 
 // 0x0006aa10
 CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)

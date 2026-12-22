@@ -207,7 +207,6 @@ static PedPoseBone g_pedSecondaryPose[12] = {
     {17, {0.0f, 0.0f, -0.570936f, 0.820995f}},
     {18, {-0.962909f, -0.036875f, -0.014164f, 0.266919f}},
 };
-#if defined(MATCHING)
 // 0x00155220
 static PedPoseBone g_pedUnusedPose[6] = {
     {1, {-0.519744f, -0.519744f, -0.479444f, 0.479444f}},
@@ -215,7 +214,6 @@ static PedPoseBone g_pedUnusedPose[6] = {
     {3, {0.01001f, 0.053225f, 0.043076f, 0.997603f}},
     {4, {-0.029791f, -0.01807f, 0.129976f, 0.990905f}},
 };
-#endif
 // 0x00155298
 static PedPoseBone g_pedDancePose[9] = {
     {9, {-0.668289f, 0.180472f, -0.721571f, -0.012454f}},
@@ -1094,14 +1092,12 @@ BOOL CPed::HasAimTarget()
     return FALSE;
 }
 
-#if defined(MATCHING)
 // Unreferenced in the original binary.
 // 0x000aca50
 BOOL CPed::Stub000aca50()
 {
     return FALSE;
 }
-#endif
 
 // 0x000aca60
 BOOL CPed::HasDanceStyle()
@@ -1768,13 +1764,11 @@ void CPed::SetDrunkLevel(DWORD level)
     m_drunkLevel = level;
 }
 
-#if defined(MATCHING)
 // Unreferenced in the original binary.
 // 0x000adbc0
 void CPed::Stub000adbc0(int, int, int)
 {
 }
-#endif
 
 // 0x000adbd0
 void CPed::ApplyCommandTask(const char* name, int p1, int p2, int p3, const CVector* p4, int p5, float p6, int p7, int p8, int p9)

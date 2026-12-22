@@ -47,32 +47,24 @@ extern CDialog* g_renderDialog;
 GroundHeightFunction g_renderGroundHeight = (GroundHeightFunction)0x569660; // GTA SA virtual address.
 // 0x0017e988
 CMatrix g_nametagVehicleMatrix = {0};
-#if defined(MATCHING)
 // 0x0017e9c8
 CMatrix g_nametagUnusedMatrices[5] = {0};
-#endif
 // 0x0017eb08
 char g_nametagName[128] = {0};
 // 0x0017eb88
 CMatrix g_nametagLocalMatrix = {0};
-#if defined(MATCHING)
 // 0x0017ebc8
 DWORD g_unused17EBC8 = 0;
-#endif
 // 0x0017ebcc
 CVector g_nametagBone = {0};
-#if defined(MATCHING)
 // 0x0017ebd8
 DWORD g_unused17EBD8 = 0;
 // 0x0017ebdc
 DWORD g_unused17EBDC = 0;
-#endif
 // 0x0017ebe0
 BYTE g_renderMenuWasVisible = 0;
-#if defined(MATCHING)
 // 0x0017ebe4
 CVector g_nametagUnusedVector = {0};
-#endif
 // 0x0017ebf0
 DWORD g_deviceMaterialIndex = 0;
 // 0x0017ebf4

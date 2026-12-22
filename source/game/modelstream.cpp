@@ -177,7 +177,6 @@ DWORD CModelFileStream::LoadFile(const char* filename)
     return length;
 }
 
-#if defined(MATCHING)
 // 0x000bc450
 DWORD CModelFileStream::WriteDwordOutOfLine(DWORD value)
 {
@@ -197,4 +196,3 @@ DWORD CModelFileStream::ReadDwordOutOfLine()
     Read(&value, 4);
     return value;
 }
-#endif

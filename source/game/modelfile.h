@@ -133,17 +133,9 @@ struct CModelFileStream
     {
         return position;
     }
-#if defined(MATCHING)
     // out of line at the end of modelstream in the original
     DWORD WriteDwordOutOfLine(DWORD value);
     DWORD WriteWord(WORD value);
-#else
-    // 0x000bc460
-    DWORD WriteWord(WORD value)
-    {
-        return Write(&value, 2);
-    }
-#endif
     // 0x000bc470
     DWORD ReadDword()
     {
@@ -151,9 +143,7 @@ struct CModelFileStream
         Read(&value, 4);
         return value;
     }
-#if defined(MATCHING)
     DWORD ReadDwordOutOfLine();
-#endif
     // 0x000b36a0
     BYTE ReadByte()
     {
@@ -288,14 +278,12 @@ struct CTxdFile
             root = 0;
         }
     }
-#if defined(MATCHING)
     // 0x000bda00
     void SetError(DWORD value)
     {
         if (!error)
             error = value;
     }
-#endif
     // 0x0000b970
     DWORD GetTextureCount()
     {
@@ -492,15 +480,11 @@ struct CModelGeometry
         return detail;
     }
     // 0x000bc4b0
-#if defined(MATCHING)
     void SetError(DWORD value)
     {
         if (!error)
             error = value;
     }
-#else
-    void SetError(DWORD value);
-#endif
     // 0x000bc4d0
     void SetDetail(DWORD value)
     {

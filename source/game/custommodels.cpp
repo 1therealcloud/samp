@@ -752,12 +752,8 @@ BYTE CCustomModels::GetLoadedFlag(int model)
 // 0x0000cd40
 void CCustomModels::ReleaseObjectEntry(int model)
 {
-#if defined(MATCHING)
     // compiles to nothing, but the original comes out after the record array instances
     records.Get(model);
-#else
-    (void)model;
-#endif
 }
 
 // 0x0000cd50

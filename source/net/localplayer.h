@@ -248,9 +248,7 @@ public:
     {
         return m_state.team;
     }
-#if defined(MATCHING)
     BYTE GetTeamOutOfLine();
-#endif
     // 0x00004230
     BYTE GetAimTargetOffset(WORD* id, CVector* offset);
 
@@ -470,51 +468,15 @@ STATIC_ASSERT(offsetof(LocalPlayerState, lightsDamage) == 0x326);
 STATIC_ASSERT(offsetof(LocalPlayerState, tiresDamage) == 0x327);
 STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
 // 0x00117854
 extern const Scripting::OpcodeInfo g_localPedCameraCommand;
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
 // 0x0013c0b0
 extern DWORD g_localAimSendRate;
 // 0x00117980
 extern const char g_localClassSelectionMessage[];
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
 // Skips one SetInitialState call when nonzero.
 // 0x0013c0a0
 extern DWORD g_localSkipInitialState;
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
-#if defined(MATCHING)
-// pooled literal, shared with equal strings like the original
-#endif
 // 0x00117840
 extern const Scripting::OpcodeInfo g_localTrainCameraCommand;
 // 0x0013c0a4

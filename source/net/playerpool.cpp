@@ -10,20 +10,15 @@
 #include "net/remoteplayer.h"
 
 #include <string.h>
-#if defined(MATCHING)
 // 0x0013c428
 char g_playerQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
-#endif
 
 // 0x00156b84
 DWORD g_playerPoolProcessCount = 0;
-#if defined(MATCHING)
 // 0x00156b88
 int iExceptPlayerMessageDisplayed = 0;
 // 0x00156b8c
 DWORD g_unused156B8C = 0;
-#endif
-
 
 // 0x00013630
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)

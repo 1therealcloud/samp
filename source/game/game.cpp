@@ -25,22 +25,18 @@
 #include <string.h>
 extern IDirect3DDevice9* g_gameD3DDevice;
 extern int g_gameVersion;
-#if defined(MATCHING)
 // 0x00151908
 BYTE g_gameUnusedCodeA[5] = {0x90, 0x90, 0x90, 0x6a, 0x00};
 // 0x00151910
 BYTE g_gameUnusedCodeB[5] = {0x8d, 0x44, 0x24, 0x13, 0x50};
-#endif
 // 0x00151918
 BYTE g_gameKeyCall[5] = {0xe8, 0x46, 0xf3, 0xfe, 0xff};
 // 0x00151920
 BYTE g_gameMouseCallEU[5] = {0xe8, 0x04, 0x7b, 0x20, 0x00};
 // 0x00151928
 BYTE g_gameMouseCallUS[5] = {0xe8, 0xb4, 0x7a, 0x20, 0x00};
-#if defined(MATCHING)
 // 0x0018de80
 DWORD dwPlayerPedPtrs[210] = {0};
-#endif
 // 0x0018e1c8
 DWORD g_gameMouseDummy = 0;
 // 0x0018e1cc
@@ -65,7 +61,6 @@ float g_frameScale = 0;
 IUnknown* g_gameLastReleasedResource = 0;
 // 0x0018e53c
 BYTE g_gameTimerOverridden = 0;
-
 
 // 0x0011e664
 const Scripting::OpcodeInfo g_gameRequestModelCommand = {0x247, "i"};
@@ -708,12 +703,10 @@ BYTE CGame::GetFrontendByteBA6769()
     return *(BYTE*)0xba6769;
 }
 
-#if defined(MATCHING)
 // 0x000a09c0
 void __stdcall GameStub000a09c0(int)
 {
 }
-#endif
 
 // 0x000a09d0
 BOOL CGame::IsFrontendFlagBA6794Set()
@@ -1173,7 +1166,6 @@ void CGame::EnableZoneDisplaying(BYTE enabled)
 {
     Scripting::ProcessCommand(&g_gameZoneDisplayCommand, (DWORD)enabled);
 }
-
 
 // 0x000a1360
 void CGame::EnableStuntBonus(BYTE enabled)

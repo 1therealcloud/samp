@@ -107,9 +107,7 @@ public:
     {
         return settings->useCJWalk;
     }
-#if defined(MATCHING)
     DWORD GetSettingsByte0OutOfLine();
-#endif
 
     // 0x0000e3e0
     CLabelPool* GetLabelPool()

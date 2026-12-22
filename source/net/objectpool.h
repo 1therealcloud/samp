@@ -54,7 +54,6 @@ class CObjectPool
     CObject* objects[2100];
 
 public:
-#if defined(MATCHING)
     // 0x00012670
     int GetLargestId()
     {
@@ -67,12 +66,6 @@ public:
             return 0;
         return *(DWORD*)((BYTE*)this + 4 + id * 4);
     }
-#else
-    // 0x00012670
-    int GetLargestId();
-    // 0x00012680
-    DWORD IsActive(WORD id);
-#endif
     // 0x000129d0
     void UpdateAttachedObjectRotations();
 

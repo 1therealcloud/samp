@@ -9,11 +9,7 @@ class CFontColorSprite : public ID3DXSprite
 {
 public:
     // 0x00073960
-#if defined(MATCHING)
     CFontColorSprite() {}
-#else
-    CFontColorSprite();
-#endif
     // 0x00073880
     virtual HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void** output);
     // 0x00073890

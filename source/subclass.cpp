@@ -24,15 +24,12 @@ DWORD g_deviceResetMarker = 0;
 DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88
 DWORD g_clientScoreboardOutsideClick = 0;
-#if defined(MATCHING)
 // 0x0016be8c
 DWORD g_unused16BE8C = 0;
 // 0x0016be90
 DWORD g_unused16BE90 = 0;
 // 0x0016be94
 DWORD g_unused16BE94 = 0;
-#endif
-
 
 // 0x000610d0
 LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam)

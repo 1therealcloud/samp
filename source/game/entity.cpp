@@ -10,9 +10,7 @@
 #include <math.h>
 #include <string.h>
 
-#if defined(MATCHING)
 #include "net/localplayer.h"
-#endif
 
 // 0x0011e604
 const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
@@ -20,12 +18,10 @@ const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66,
 GameEntityCollisionShape g_entityCollisionShapeB = {0};
 // 0x0018de60
 GameEntityCollisionShape g_entityCollisionShapeA = {0};
-#if defined(MATCHING)
 // 0x0018de74
 DWORD g_unused18DE74 = 0;
 // 0x0018de78
 DWORD g_unused18DE78 = 0;
-#endif
 // 0x0018de7c
 void* g_entityCollisionEntity = 0;
 

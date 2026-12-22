@@ -1,6 +1,4 @@
-#if defined(MATCHING)
 #define MATCHING_NO_NETWORK_IDS
-#endif
 
 #include "main.h"
 #include "anticheat.h"
@@ -43,10 +41,8 @@ char g_clientDataDirectory[261] = {0};
 char g_clientCacheDirectory[261] = {0};
 // 0x002ac9b8
 int g_gameVersion = 0;
-#if defined(MATCHING)
 // 0x002ac9bc
 BOOL bGameModded = FALSE;
-#endif
 // 0x002ac9c0
 DWORD g_clientQuitRequested = 0;
 // 0x002ac9c4
@@ -117,10 +113,8 @@ DWORD g_clientDeviceInitialized = 0;
 DWORD g_clientNetworkInitialized = 0;
 // 0x002aca48
 BYTE g_renderShowVehicleInfo = 0;
-#if defined(MATCHING)
 // 0x002aca4c
 DWORD g_unused2ACA4C = 0;
-#endif
 // 0x002aca50
 DWORD g_clientPreviousRenderState = 0;
 // 0x002aca54
@@ -139,10 +133,8 @@ DWORD g_clientSkipGameFrame = 0;
 DWORD g_hookFogEnabled = 0;
 // 0x002aca70
 DWORD g_hookDisableFog = 0;
-#if defined(MATCHING)
 // 0x002aca74
 DWORD g_unused2ACA74 = 0;
-#endif
 // 0x002aca78
 DWORD g_clientIntegrityFramePrevious = 0;
 // 0x002aca7c
@@ -349,14 +341,9 @@ void ClientGameLoop()
     // clang-format off
     __asm pushad
     // clang-format on
-#if defined(MATCHING)
     // the original reads the pool field directly here
     if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && g_pNetGame->pools->textDraws)
         g_pNetGame->pools->textDraws->Draw();
-#else
-    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && g_pNetGame->GetTextDrawPool())
-        g_pNetGame->GetTextDrawPool()->Draw();
-#endif
     if (g_clientQuitRequested)
     {
         if (GetTickCount() - g_clientQuitStarted > 1000)

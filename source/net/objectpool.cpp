@@ -16,31 +16,12 @@ GameEntityCollisionShape g_objectPoolRayOrigin = {0};
 CObject* g_objectPoolRayDebugObject = 0;
 // 0x00156b74
 DWORD g_objectPoolLastTick = 0;
-#if defined(MATCHING)
 // 0x00156b78
 DWORD g_unused156B78 = 0;
 // 0x00156b7c
 DWORD g_unused156B7C = 0;
 // 0x00156b80
 DWORD g_unused156B80 = 0;
-#endif
-
-
-#if !defined(MATCHING)
-// 0x00012670
-int CObjectPool::GetLargestId()
-{
-    return largestId;
-}
-
-// 0x00012680
-DWORD CObjectPool::IsActive(WORD id)
-{
-    if (id > 2100)
-        return 0;
-    return *(DWORD*)((BYTE*)this + 4 + id * 4);
-}
-#endif
 
 // 0x000126a0
 void CObjectPool::UpdateLargestId()

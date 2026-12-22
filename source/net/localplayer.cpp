@@ -35,10 +35,6 @@
 const Scripting::OpcodeInfo g_localTrainCameraCommand = {0x158, "iii"};
 // 0x00117854
 const Scripting::OpcodeInfo g_localPedCameraCommand = {0x159, "iii"};
-#if !defined(MATCHING)
-// 0x00117980
-const char g_localClassSelectionMessage[] = "Returning to class selection after next death";
-#endif
 // 0x0013c0a0
 DWORD g_localSkipInitialState = 1;
 // 0x0013c0a4
@@ -63,22 +59,18 @@ CMatrix g_localSurfInverseMatrix = {0};
 CVector g_localSurfPedSpeed = {0};
 // 0x00156a58
 CMatrix g_localSurfEntityMatrix = {0};
-#if defined(MATCHING)
 // 0x00156a98
 CVector g_localSurfUnusedVector = {0};
-#endif
 // 0x00156aa4
 CVector g_localSurfEntityTurnSpeed = {0};
 // 0x00156ab0
 DWORD g_netStatsShotCompMode = 0;
-#if defined(MATCHING)
 // 0x00156ab4
 DWORD g_unused156AB4 = 0;
 // 0x00156ab8
 DWORD g_unused156AB8 = 0;
 // 0x00156abc
 DWORD g_unused156ABC = 0;
-#endif
 
 // 0x00004af0
 CLocalPlayer::CLocalPlayer()
@@ -2077,11 +2069,7 @@ BOOL CLocalPlayer::Process()
     if (!m_state.wantsAnotherClass && GetAsyncKeyState(VK_F4) != 0)
     {
         m_state.wantsAnotherClass = 1;
-#if defined(MATCHING)
         g_pChat->AddInfoMessage("Returning to class selection after next death");
-#else
-        g_pChat->AddInfoMessage(g_localClassSelectionMessage);
-#endif
     }
     if (m_state.wasted && m_state.ped->GetState() != 55 && m_state.ped->GetState() != 54)
     {

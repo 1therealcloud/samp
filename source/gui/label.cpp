@@ -1,6 +1,4 @@
-#if defined(MATCHING)
 #include <NetworkTypes.h>
-#endif
 #include "gui/label.h"
 
 #include "d3dhook/IDirect3DDevice9Hook.h"
@@ -86,7 +84,6 @@ void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL s
     g_deviceFonts->DrawLittleText(sprite, text, rect, 0x101, color, shadow);
 }
 
-#if defined(MATCHING)
 // the original emits these two here, unreferenced
 // 0x0006b830
 DWORD __cdecl LabelGetCameraRasterField14()
@@ -110,4 +107,3 @@ DWORD __cdecl LabelGetCameraRasterField14()
 void __cdecl LabelNoOp()
 {
 }
-#endif

@@ -12,15 +12,6 @@
 #include <string.h>
 extern "C" __int64 __cdecl _ftol2();
 
-#if !defined(MATCHING)
-// 0x000bc4b0
-void CModelGeometry::SetError(DWORD value)
-{
-    if (!error)
-        error = value;
-}
-#endif
-
 // 0x000bc510
 DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)
 {
@@ -114,24 +105,16 @@ CModelFileChunk* CModelGeometry::BuildStructure()
 {
     CModelFileChunk* chunk = new CModelFileChunk;
     chunk->type = 1;
-#if defined(MATCHING)
     {
         // inlined here, the stream keeps an out of line copy
         WORD value = flags;
         chunk->stream.Write(&value, 2);
     }
-#else
-    chunk->stream.WriteWord(flags);
-#endif
-#if defined(MATCHING)
     {
         // inlined here, the stream keeps an out of line copy
         WORD value = textureSets;
         chunk->stream.Write(&value, 2);
     }
-#else
-    chunk->stream.WriteWord(textureSets);
-#endif
     chunk->stream.WriteDword((DWORD)triangleCount);
     chunk->stream.WriteDword((DWORD)vertexCount);
     chunk->stream.WriteDword((DWORD)morphCount);

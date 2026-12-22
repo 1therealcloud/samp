@@ -78,15 +78,11 @@ BYTE g_entityCollisionResult = 0;
 void* g_vehicleTrainCursor = 0;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle = 0;
-#if defined(MATCHING)
 // 0x002abe6c
 DWORD dwNumVehicles = 0;
-#endif
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
 extern DWORD g_vehicleDetachingTrailer;
-
-
 
 // 0x000b6bd0
 void CVehicle::ChangeInterior(int interior)
@@ -374,14 +370,12 @@ BOOL CVehicle::GetLandingGearState()
     return TRUE;
 }
 
-#if defined(MATCHING)
 // Unreferenced in the original binary.
 // 0x000b71d0
 int GameVehicleStub000b71d0()
 {
     return 0;
 }
-#endif
 
 // 0x000b71e0
 void CVehicle::SetHydraThrusters(DWORD value)

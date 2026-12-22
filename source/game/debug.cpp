@@ -15,32 +15,22 @@
 #include <string.h>
 // 0x0011e370
 // 0x0011e3a8
-#if !defined(MATCHING)
-const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
-#endif
 // 0x0011e3d8
-#if !defined(MATCHING)
-const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
-#endif
 // 0x0011e508
 // 0x001518d0
 DWORD g_debugHeightmapTileEnd = 900;
 // 0x001518d4
 DWORD g_debugSelectedVehicleModel = 400;
-#if defined(MATCHING)
 // 0x0018dc48
 char sz2[256] = {0};
-#endif
 // 0x0018dd48
 KeyPad* g_debugVehicleKeys = 0;
 // 0x0018dd4c
 CCamera* g_debugVehicleCamera = 0;
 // 0x0018dd50
 float g_debugHeightmapStartX = 0;
-#if defined(MATCHING)
 // 0x0018dd58
 char* screen_buf[35] = {0};
-#endif
 // 0x0018dde4
 float g_debugHeightmapStartY = 0;
 // 0x0018dde8
@@ -49,7 +39,6 @@ DWORD g_gameDebugStage = 0;
 DWORD g_debugSelectionFlagA = 0;
 // 0x0018ddf0
 DWORD g_debugSelectionFlagB = 0;
-#if defined(MATCHING)
 // 0x0018ddf4
 DWORD g_unused18DDF4 = 0;
 // 0x0018ddf8
@@ -68,7 +57,6 @@ DWORD g_unused18DE0C = 0;
 DWORD g_unused18DE10 = 0;
 // 0x0018de14
 DWORD g_unused18DE14 = 0;
-#endif
 // 0x0018de18
 DWORD g_debugHeightmapStage = 0;
 // 0x0018de1c
@@ -86,11 +74,9 @@ DWORD g_debugVehicleSelectionActive = 0;
 // 0x0018de34
 CVehicle* g_debugSelectedVehicle = 0;
 
-
 // Native returns this constant even for a null task; no task dereference.
 #pragma bss_seg(".pstate$g")
 #pragma bss_seg()
-
 
 // 0x0009db90
 __declspec(noinline) void GameMarkStartupStage()
