@@ -292,220 +292,57 @@ bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, con
     return false;
 }
 
-#if defined(MATCHING)
-// 0x00012d70
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVector* end)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x3c
-        push edi
-        mov dword ptr [esp + 8], ecx
-        mov edi, dword ptr [esp + 0x48]
-        mov eax, dword ptr [edi]
-        mov edx, dword ptr [edi + 4]
-        mov dword ptr [esp + 0x2c], eax
-        mov eax, dword ptr [edi + 8]
-        mov dword ptr [esp + 0x34], eax
-        mov eax, dword ptr [esp + 0x4c]
-        mov dword ptr [esp + 0x30], edx
-        mov edx, dword ptr [eax]
-        mov dword ptr [esp + 0x18], edx
-        mov edx, dword ptr [eax + 4]
-        mov eax, dword ptr [eax + 8]
-        mov dword ptr [esp + 0x1c], edx
-        mov edx, dword ptr [esp + 0x2c]
-        mov dword ptr [esp + 0x20], eax
-        mov eax, dword ptr [esp + 0x30]
-        mov dword ptr [g_objectPoolRayOrigin], edx
-        mov edx, dword ptr [esp + 0x34]
-        mov dword ptr [g_objectPoolRayOrigin+4], eax
-        mov dword ptr [g_objectPoolRayOrigin+8], edx
-        mov edx, dword ptr [esp + 0x3c]
-        mov dword ptr [esp + 0x38], 0x3e800000
-        mov eax, dword ptr [esp + 0x38]
-        mov dword ptr [g_objectPoolRayOrigin+12], eax
-        mov eax, dword ptr [esp + 0x18]
-        mov dword ptr [g_objectPoolRayOrigin+16], edx
-        mov edx, dword ptr [esp + 0x1c]
-        mov dword ptr [g_objectPoolRayEnd], eax
-        mov eax, dword ptr [esp + 0x20]
-        mov dword ptr [g_objectPoolRayEnd+4], edx
-        mov dword ptr [esp + 0x24], 0x3e800000
-        mov edx, dword ptr [esp + 0x24]
-        mov dword ptr [g_objectPoolRayEnd+8], eax
-        mov eax, dword ptr [esp + 0x28]
-        mov dword ptr [g_objectPoolRayEnd+12], edx
-        mov edx, dword ptr [esp + 0x44]
-        mov dword ptr [g_objectPoolRayEnd+16], eax
-        mov dword ptr [esp + 0x44], edx
-        cmp dword ptr [ecx], 0
-        mov eax, 0xffff
-        mov dword ptr [esp + 4], eax
-        mov dword ptr [esp + 0x48], 0
-        jl L12f3c
-        push ebx
-        push ebp
-        push esi
-        lea ebp, [ecx + 0x20d4]
-    L12e42:
-        mov eax, dword ptr [ebp - 0x20d0]
-        test eax, eax
-        je L12f1a
-        mov eax, dword ptr [edi + 8]
-        mov ecx, dword ptr [edi + 4]
-        mov esi, dword ptr [ebp]
-        mov edx, dword ptr [edi]
-        push eax
-        push ecx
-        push edx
-        mov ecx, esi
-        call CEntity::GetDistanceToPoint
-        fstp dword ptr [esp + 0x58]
-        test esi, esi
-        je L12f1a
-        mov ecx, esi
-        call CObject::IsAdded
-        test eax, eax
-        je L12f1a
-        mov ecx, esi
-        call CEntity::GetModelIndex
-        cmp eax, 0x4b64
-        je L12f1a
-        fld dword ptr [esp + 0x58]
-        fcomp dword ptr [esp + 0x50]
-        fnstsw ax
-        test ah, 5
-        jp L12f1a
-        mov ecx, esi
-        call CEntity::GetModelIndex
-        push eax
-        call GameGetModelCollision
-        mov ebx, eax
-        test ebx, ebx
-        je L12f1a
-        mov ecx, esi
-        call CEntity::GetCollisionFlag
-        test eax, eax
-        je L12edb
-        mov eax, dword ptr [ebx + 0x2c]
-        test eax, eax
-        je L12edb
-        push 0
-        lea eax, [esp + 0x28]
-        push eax
-        lea ecx, [esp + 0x40]
-        push ecx
-        mov ecx, esi
-        call CEntity::TestCollisionShapes
-        jmp L12f06
-    L12edb:
-        lea edx, [esp + 0x18]
-        push edx
-        mov ecx, esi
-        call CEntity::GetBoundCentre
-        mov ecx, dword ptr [esi + 0x40]
-        push 1
-        push 0x3f800000
-        lea eax, [esp + 0x20]
-        push eax
-        push ecx
-        lea edx, [esp + 0x34]
-        push edx
-        lea eax, [esp + 0x4c]
-        push eax
-        call GameTestEntityLineSphere
-    L12f06:
-        test al, al
-        je L12f1a
-        mov ecx, dword ptr [esp + 0x58]
-        mov edx, dword ptr [esp + 0x54]
-        mov dword ptr [esp + 0x50], ecx
-        mov dword ptr [esp + 0x10], edx
-    L12f1a:
-        mov eax, dword ptr [esp + 0x54]
-        mov ecx, dword ptr [esp + 0x14]
-        mov edx, dword ptr [ecx]
-        inc eax
-        add ebp, 4
-        cmp eax, edx
-        mov dword ptr [esp + 0x54], eax
-        jle L12e42
-        mov ax, word ptr [esp + 0x10]
-        pop esi
-        pop ebp
-        pop ebx
-    L12f3c:
-        pop edi
-        add esp, 0x3c
-        ret 0xc
-    }
-    // clang-format on
-}
-#else
 // 0x00012d70
 WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVector* end)
 {
-    GameEntityCollisionShape from, to;
-    memcpy(from.words, origin, 12);
-    from.words[3] = 0x3e800000;
-    memcpy(to.words, end, 12);
-    to.words[3] = 0x3e800000;
-    // Neither native fifth word is written. Copy the opaque representations,
-    // including those stack bytes, rather than inventing a zero/default value.
-    memcpy(&g_objectPoolRayOrigin, &from, sizeof(from));
-    memcpy(&g_objectPoolRayEnd, &to, sizeof(to));
+    struct RaySphere
+    {
+        CVector centre;
+        float radius;
+        DWORD surface; // never set, copied as it is
+    };
+    RaySphere from, to;
+    from.centre.x = origin->x;
+    from.centre.y = origin->y;
+    from.centre.z = origin->z;
+    from.radius = 0.25f;
+    to.centre.x = end->x;
+    to.centre.y = end->y;
+    to.centre.z = end->z;
+    to.radius = 0.25f;
+    *(RaySphere*)&g_objectPoolRayOrigin = from;
+    *(RaySphere*)&g_objectPoolRayEnd = to;
     WORD selected = 0xffff;
     float closest = maxDistance;
-    for (int i = 0; i <= largestId; ++i)
-        if (active[i])
+    for (int i = 0; i <= GetLargestId(); i++)
+    {
+        if (!active[i])
+            continue;
+        CObject* object = objects[i];
+        // the distance is taken before the null check
+        float distance = object->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        if (!object || !object->IsAdded() || object->GetModelIndex() == 19300 || !(distance < closest))
+            continue;
+        BYTE* collision = (BYTE*)GameGetModelCollision(object->GetModelIndex());
+        if (!collision)
+            continue;
+        if (object->GetCollisionFlag() && *(DWORD*)(collision + 0x2c))
         {
-            CObject* object = objects[i];
-            float distance;
-            // clang-format off
-        // Native calls the distance method even before checking a null object.
-        // It also stores ST0 to float before the later comparison.
-        __asm {
-            mov eax,origin
-            push dword ptr [eax+8]
-            push dword ptr [eax+4]
-            push dword ptr [eax]
-            mov ecx,object
-            call CEntity::GetDistanceToPoint
-            fstp distance
-        }
-            // clang-format on
-            if (!object || !object->IsAdded() || object->GetModelIndex() == 19300 || !(distance < closest)) continue;
-            BYTE* collision = (BYTE*)GameGetModelCollision(object->GetModelIndex());
-            if (!collision)
+            if (!object->CEntity::TestCollisionShapes((GameEntityCollisionShape*)&from, (GameEntityCollisionShape*)&to, 0))
                 continue;
-            DWORD collisionEnabled;
-            // clang-format off
-        __asm {
-            mov ecx,object
-            call CEntity::GetCollisionFlag
-            mov collisionEnabled,eax
         }
-            // clang-format on
-            BYTE hit;
-            if (collisionEnabled && *(DWORD*)(collision + 0x2c))
-                hit = object->CEntity::TestCollisionShapes(&from, &to, 0);
-            else
-            {
-                CVector centre;
-                object->GetBoundCentre(&centre);
-                hit = GameTestEntityLineSphere((const CVector*)from.words, (const CVector*)to.words, object->m_pGameEntity, &centre, 1.0f, 1);
-            }
-            if (hit)
-            {
-                closest = distance;
-                selected = (WORD)i;
-            }
+        else
+        {
+            CVector centre;
+            object->GetBoundCentre(&centre);
+            if (!GameTestEntityLineSphere((const CVector*)&from, (const CVector*)&to, object->m_pGameEntity, &centre, 1.0f, 1))
+                continue;
         }
+        closest = distance;
+        selected = (WORD)i;
+    }
     return selected;
 }
-#endif
 
 // 0x00012f50
 void DrawObjectPoolCollisionDebug()
