@@ -528,55 +528,20 @@ BOOL CPed::IsInVehicle()
 }
 
 // 0x000abab0
-__declspec(naked) float CPed::GetRotation()
+float CPed::GetRotation()
 {
-    // clang-format off
-    __asm { sub esp,0x40
-        push esi
-        mov esi,ecx
-        mov eax,[esi+0x2a4]
-        test eax,eax
-        jz no_rotation
-        mov eax,[esi+0x44]
-        push eax
-        call GamePoolPedGetAt
-        test eax,eax
-        jnz rotation_matrix
-    no_rotation:
-        fld dword ptr [g_objectScaleLowerBound]
-        pop esi
-        add esp,0x40
-        ret
-    rotation_matrix:
-        lea ecx,[esp+4]
-        push ecx
-        mov ecx,esi
-        call CEntity::GetMatrix
-        fld dword ptr [esp+0x14]
-        fchs
-        fld dword ptr [esp+0x18]
-        fpatan
-        fmul dword ptr [g_entityRadiansToDegrees]
-        fcom dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah,5
-        jp rotation_upper
-        fadd dword ptr [g_anglePeriod]
-        pop esi
-        add esp,0x40
-        ret
-    rotation_upper:
-        fcom dword ptr [g_anglePeriod]
-        fnstsw ax
-        test ah,1
-        jnz rotation_done
-        fsub dword ptr [g_anglePeriod]
-    rotation_done:
-        pop esi
-        add esp,0x40
-        ret
-    }
-    // clang-format on
+    if (!m_pGamePed)
+        return 0.0f;
+    if (!GamePoolPedGetAt(m_nHandle))
+        return 0.0f;
+    CMatrix matrix;
+    GetMatrix(&matrix);
+    float angle = (float)(atan2(-matrix.up.x, matrix.up.y) * 57.2957763671875f);
+    if (angle < 0.0f)
+        angle += 360.0f;
+    else if (angle >= 360.0f)
+        angle -= 360.0f;
+    return angle;
 }
 
 // 0x000abb30
@@ -705,40 +670,15 @@ BOOL CPed::CurrentWeaponHasAmmo()
 }
 
 // 0x000abdc0
-__declspec(naked) float CPed::GetDistanceToEntity(CEntity* entity)
+float CPed::GetDistanceToEntity(CEntity* entity)
 {
-    // clang-format off
-    // Native uninitialized matrix outputs and extended x87 return are intentional.
-    __asm { sub esp,0x80
-        lea eax,[esp]
-        push eax
-        call CEntity::GetMatrix
-        lea ecx,[esp+0x40]
-        push ecx
-        mov ecx,[esp+0x88]
-        call CEntity::GetMatrix
-        fld dword ptr [esp+0x38]
-        fsub dword ptr [esp+0x78]
-        fld dword ptr [esp+0x34]
-        fsub dword ptr [esp+0x74]
-        fld dword ptr [esp+0x30]
-        fsub dword ptr [esp+0x70]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st(0)
-        fsqrt
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        add esp,0x80
-        ret 4
-    }
-    // clang-format on
+    CMatrix matrix, from;
+    GetMatrix(&matrix);
+    entity->GetMatrix(&from);
+    float z = matrix.position.z - from.position.z;
+    float y = matrix.position.y - from.position.y;
+    float x = matrix.position.x - from.position.x;
+    return (float)sqrt(x * x + y * y + z * z);
 }
 
 // 0x000abe20
@@ -1107,74 +1047,21 @@ BYTE CPed::GetDeathInfo(WORD* killer)
 }
 
 // 0x000ac630
-__declspec(naked) void* CPed::GetFloor()
+void* CPed::GetFloor()
 {
-#if defined(MATCHING)
-#undef g_pedFloorRayLength
-    static const float g_pedFloorRayLength = 1.75f;
-#endif
-    // clang-format off
-    // Preserve native float spills, x87 stack lifetime and unchecked query output.
-    __asm { sub esp,0x50
-        push esi
-        mov esi,ecx
-        mov eax,[esi+0x2a4]
-        test eax,eax
-        jz floor_rejected
-        mov ecx,[eax+0x46c]
-        test ch,1
-        jnz floor_rejected
-        mov eax,[esi+0x44]
-        push eax
-        call GamePoolPedGetAt
-        test eax,eax
-        jz floor_rejected
-        mov eax,[esi+0x2a4]
-        mov ecx,[eax+0x14]
-        fld dword ptr [ecx+0x30]
-        push 0
-        fst dword ptr [esp+0xc]
-        mov edx,[eax+0x14]
-        fld dword ptr [edx+0x34]
-        push 0
-        fst dword ptr [esp+0x14]
-        mov eax,[eax+0x14]
-        fld dword ptr [eax+0x38]
-        push 0
-        fsub dword ptr [g_vehicleCreationLift]
-        push 0
-        push 1
-        push 0
-        fstp dword ptr [esp+0x28]
-        push 1
-        fxch st(1)
-        push 0
-        fstp dword ptr [esp+0x34]
-        lea ecx,[esp+0x24]
-        push ecx
-        fstp dword ptr [esp+0x3c]
-        lea edx,[esp+0x44]
-        fld dword ptr [esp+0x34]
-        push edx
-        fsub dword ptr [g_pedFloorRayLength]
-        lea eax,[esp+0x3c]
-        push eax
-        lea ecx,[esp+0x34]
-        push ecx
-        fstp dword ptr [esp+0x4c]
-        call GameProcessLineOfSightRaw
-        mov eax,[esp+0x34]
-        add esp,0x30
-        pop esi
-        add esp,0x50
-        ret
-    floor_rejected:
-        xor eax,eax
-        pop esi
-        add esp,0x50
-        ret
-    }
-    // clang-format on
+    if (!m_pGamePed || (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) || !GamePoolPedGetAt(m_nHandle))
+        return 0;
+    BYTE collision[52];
+    CVector origin, target;
+    void* entity;
+    origin.x = ((EntityBackendPrefix*)m_pGamePed)->matrix->position.x;
+    origin.y = ((EntityBackendPrefix*)m_pGamePed)->matrix->position.y;
+    origin.z = ((EntityBackendPrefix*)m_pGamePed)->matrix->position.z - 0.25f;
+    target.x = origin.x;
+    target.y = origin.y;
+    target.z = origin.z - 1.75f;
+    GameProcessLineOfSightRaw(&origin, &target, collision, &entity, 0, 1, 0, 1, 0, 0, 0, 0);
+    return entity;
 }
 
 // 0x000ac6e0

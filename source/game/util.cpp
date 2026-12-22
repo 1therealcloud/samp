@@ -1829,33 +1829,10 @@ q_vectors_normalize:
 
 // x squared plus y squared plus z squared then w squared.
 // 0x000b4cc0
-__declspec(naked) float GameQuaternionLengthSquared(const GameQuaternion* quaternion)
+float GameQuaternionLengthSquared(const GameQuaternion* quaternion)
 {
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        fld dword ptr [eax + 0xc]
-        fld dword ptr [eax + 8]
-        fld dword ptr [eax + 4]
-        fld dword ptr [eax]
-        fld st(1)
-        fmul st(0),st(2)
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st
-        fld st(4)
-        fmul st(0),st(5)
-        faddp st(1),st
-        fld st(1)
-        fmul st(0),st(2)
-        faddp st(1),st
-        fstp st(4)
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        ret
-    }
-    // clang-format on
+    float z = quaternion->z, y = quaternion->y, x = quaternion->x, w = quaternion->w;
+    return w * w + (x * x + y * y + z * z);
 }
 
 // Three sequential component stores; native input/output alias behavior.
@@ -2216,25 +2193,18 @@ CVector* GameTransformRwPoint(CVector* out, const CVector* point, const CMatrix*
 // Raw register-preserving native ABI; shared fields are existing arena views.
 // Input +1000, output +1004, target +1008 (native RVAs 2ABE18/1C/20).
 // 0x000b5260
-__declspec(naked) void GameRepeatRwMatrixInvert()
+void GameRepeatRwMatrixInvert()
 {
     // clang-format off
     __asm {
-        push ebx
-        push esi
-        push edi
         pushad
-        push dword ptr [g_entityCollisionScratch + 0x1000]
-        push dword ptr [g_entityCollisionScratch + 0x1004]
-        mov edx,dword ptr [g_entityCollisionScratch + 0x1008]
+        push dword ptr [g_entityCollisionScratch+0x1000]
+        push dword ptr [g_entityCollisionScratch+0x1004]
+        mov edx, dword ptr [g_entityCollisionScratch+0x1008]
         call edx
         pop edx
         pop edx
         popad
-        pop edi
-        pop esi
-        pop ebx
-        ret
     }
     // clang-format on
 }
@@ -2242,39 +2212,21 @@ __declspec(naked) void GameRepeatRwMatrixInvert()
 // Raw register-preserving native ABI; shared fields are existing arena views.
 // Input +1000, output +1004, target +1008 (native RVAs 2ABE18/1C/20).
 // 0x000b5280
-__declspec(naked) void GameInvertRwMatrix(CMatrix* out, const CMatrix* matrix)
+void GameInvertRwMatrix(CMatrix* out, const CMatrix* matrix)
 {
+    *(DWORD*)(g_entityCollisionScratch + 0x1008) = g_gameVersion == 1 ? 0x7f2070 : 0x7f20b0;
+    *(DWORD*)(g_entityCollisionScratch + 0x1000) = (DWORD)matrix;
+    *(DWORD*)(g_entityCollisionScratch + 0x1004) = (DWORD)out;
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        mov eax,g_gameVersion
-        mov ecx,dword ptr [ebp + 0xc]
-        mov edx,dword ptr [ebp + 0x8]
-        dec eax
-        neg eax
-        sbb eax,eax
-        push ebx
-        and eax,0x40
-        push esi
-        add eax,0x7f2070
-        push edi
-        mov dword ptr [g_entityCollisionScratch + 0x1008],eax
-        mov dword ptr [g_entityCollisionScratch + 0x1000],ecx
-        mov dword ptr [g_entityCollisionScratch + 0x1004],edx
         pushad
-        push dword ptr [g_entityCollisionScratch + 0x1000]
-        push dword ptr [g_entityCollisionScratch + 0x1004]
-        mov edx,dword ptr [g_entityCollisionScratch + 0x1008]
+        push dword ptr [g_entityCollisionScratch+0x1000]
+        push dword ptr [g_entityCollisionScratch+0x1004]
+        mov edx, dword ptr [g_entityCollisionScratch+0x1008]
         call edx
         pop edx
         pop edx
         popad
-        pop edi
-        pop esi
-        pop ebx
-        pop ebp
-        ret
     }
     // clang-format on
 }
@@ -2463,26 +2415,14 @@ float GameHeadingToRadiansBounded(float heading)
 
 // Native x87 intermediate precision, spill locations and input bit pattern matter.
 // 0x000b55a0
-__declspec(naked) float GameApproximateSqrt(float value)
+float GameApproximateSqrt(float value)
 {
-    // clang-format off
-    __asm {
-        fld dword ptr [esp+4]
-        mov eax,dword ptr [esp+4]
-        fld dword ptr [esp+4]
-        sar eax,1
-        fmul g_textDrawHalf
-        mov ecx,0x5f3759d5
-        sub ecx,eax
-        mov dword ptr [esp+4],ecx
-        fmul dword ptr [esp+4]
-        fmul dword ptr [esp+4]
-        fsubr g_dialogLineScale
-        fmul dword ptr [esp+4]
-        fmulp st(1),st
-        ret
-    }
-    // clang-format on
+    float x = value;
+    float half = value * 0.5f;
+    int i = *(int*)&value;
+    i = 0x5f3759d5 - (i >> 1);
+    value = *(float*)&i;
+    return x * (value * (1.5f - half * value * value));
 }
 
 // 0x000b55e0
@@ -2920,39 +2860,22 @@ void __stdcall GameRwRenderObject(void* object)
 }
 
 // 0x000b5ea0
-__declspec(naked) float __cdecl GameGetModelCollisionRadius(int model)
+float __cdecl GameGetModelCollisionRadius(int model)
 {
+    if (!GameGetModelInfo(model))
+        return 0.0f;
+    DWORD info = (DWORD)GameGetModelInfo(model);
+    DWORD collision = 0;
     // clang-format off
     __asm {
-        sub esp,0x8
-        push esi
-        mov esi,dword ptr [esp + 0x10]
-        push esi
-        call GameGetModelInfo
-        test eax,eax
-        jz branch_100b5ed7
-        push esi
-        call GameGetModelInfo
-        mov dword ptr [esp + 0x8],eax
-        mov dword ptr [esp + 0x4],0x0
-        mov eax,dword ptr [esp + 0x8]
-        mov edx,dword ptr [eax + 0x14]
-        mov dword ptr [esp + 0x4],edx
-        mov eax,dword ptr [esp + 0x4]
-        test eax,eax
-        jnz branch_100b5ee2
-    branch_100b5ed7:
-        fld float ptr g_objectScaleLowerBoundAsm
-        pop esi
-        add esp,0x8
-        ret
-    branch_100b5ee2:
-        fld float ptr [eax + 0x24]
-        pop esi
-        add esp,0x8
-        ret
+        mov eax, info
+        mov edx, [eax+0x14]
+        mov collision, edx
     }
     // clang-format on
+    if (!collision)
+        return 0.0f;
+    return *(float*)(collision + 0x24);
 }
 
 // Preserve the second lookup: its result is deliberately not null-checked again.
@@ -3367,61 +3290,28 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
 
 // Raw GTA backend, sequential position publication and live matrix reloads.
 // 0x000b6260
-__declspec(naked) void GameGetBackendPositionAndHeading(void* entity, CVector* position, float* heading)
+void GameGetBackendPositionAndHeading(void* entity, CVector* position, float* heading)
 {
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [esp + 4]
-        mov ecx, dword ptr [eax + 0x14]
-        test ecx, ecx
-        je placement_b62cd
-        mov edx, dword ptr [ecx + 0x30]
-        mov ecx, dword ptr [esp + 8]
-        mov dword ptr [ecx], edx
-        mov edx, dword ptr [eax + 0x14]
-        mov edx, dword ptr [edx + 0x34]
-        mov dword ptr [ecx + 4], edx
-        mov edx, dword ptr [eax + 0x14]
-        mov edx, dword ptr [edx + 0x38]
-        mov dword ptr [ecx + 8], edx
-        mov eax, dword ptr [eax + 0x14]
-        fld dword ptr [eax + 0x10]
-        fchs
-        fld dword ptr [eax + 0x14]
-        fpatan
-        fmul g_entityRadiansToDegrees
-        fcom g_objectScaleLowerBoundAsm
-        fnstsw ax
-        test ah, 5
-        jp placement_b62b3
-        fadd g_anglePeriodAsm
-        mov eax, dword ptr [esp + 0xc]
-        fstp dword ptr [eax]
-        ret
-    placement_b62b3:
-        fcom g_anglePeriodAsm
-        fnstsw ax
-        test ah, 1
-        jne placement_b62c6
-        fsub g_anglePeriodAsm
-    placement_b62c6:
-        mov eax, dword ptr [esp + 0xc]
-        fstp dword ptr [eax]
-        ret
-    placement_b62cd:
-        mov edx, dword ptr [eax + 4]
-        mov ecx, dword ptr [esp + 8]
-        mov dword ptr [ecx], edx
-        mov edx, dword ptr [eax + 8]
-        mov dword ptr [ecx + 4], edx
-        mov edx, dword ptr [eax + 0xc]
-        mov dword ptr [ecx + 8], edx
-        mov eax, dword ptr [eax + 0x10]
-        mov ecx, dword ptr [esp + 0xc]
-        mov dword ptr [ecx], eax
-        ret
+    EntityBackendPrefix* backend = (EntityBackendPrefix*)entity;
+    if (backend->matrix)
+    {
+        position->x = backend->matrix->position.x;
+        position->y = backend->matrix->position.y;
+        position->z = backend->matrix->position.z;
+        float angle = (float)(atan2(-backend->matrix->up.x, backend->matrix->up.y) * 57.2957763671875f);
+        if (angle < 0.0f)
+            angle += 360.0f;
+        else if (angle >= 360.0f)
+            angle -= 360.0f;
+        *heading = angle;
     }
-    // clang-format on
+    else
+    {
+        position->x = *(float*)((BYTE*)entity + 4);
+        position->y = *(float*)((BYTE*)entity + 8);
+        position->z = *(float*)((BYTE*)entity + 12);
+        *heading = *(float*)((BYTE*)entity + 16);
+    }
 }
 
 // 0x000b62f0
