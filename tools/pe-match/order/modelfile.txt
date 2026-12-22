@@ -1,2 +1,1 @@
-@after ?SetBuffer@CModelFileChunk@@QAEXPAEK@Z ??0CModelFileChunk@@QAE@XZ
 @after ?UpdateLength@CModelFileChunk@@QAEXXZ ??_GCModelFileChunk@@QAEPAXI@Z

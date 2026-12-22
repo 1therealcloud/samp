@@ -4046,9 +4046,6 @@
 				RelativePath="game\modelcollision.cpp">
 			</File>
 			<File
-				RelativePath="game\modelstreambuffer.cpp">
-			</File>
-			<File
 				RelativePath="game\modelfile.cpp">
 			</File>
 			<File
