@@ -18,6 +18,10 @@
 /exgui/*.drc
 /exgui/*.dsk
 /exgui/*.dof
+/pawno/*.exe
+/pawno/*.map
+/pawno/*.drc
+/pawno/*.dsk
 *.dcu
 *.ddp
 *.~*
