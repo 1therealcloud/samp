@@ -17,6 +17,7 @@
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <DXUT.h>
@@ -88,10 +89,6 @@ extern void* g_devicePlateTexture;
 extern CAudioStream* g_renderAudioStream;
 extern CDXUTDialog* g_renderFirstDialog;
 extern CDXUTDialog* g_renderSecondDialog;
-#if !defined(MATCHING)
-// 0x0011bbd4
-const int g_renderMapClickRpc = 119;
-#endif
 
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end)
@@ -1208,7 +1205,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
         stream.Write(x);
         stream.Write(y);
         stream.Write(g_renderGroundHeight(x, y) + 2.0f);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_renderMapClickRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_MapClick, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 present:
     if (g_clientSettings.debug)

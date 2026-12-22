@@ -11,6 +11,7 @@
 #include "main.h"
 #include "net/netgame.h"
 #include "net/netrpc.h"
+#include "net/samprpc.h"
 
 #include <Alloc.h>
 #include <BitStream.h>
@@ -30,23 +31,9 @@
 
 #include <static_assert.h>
 
-
 extern CCustomModels* g_customModels;
 // 0x00156b44
 CCustomModels* g_customDownloadManager = 0;
-
-#if !defined(MATCHING)
-// 0x00117d60
-const int g_customRequestDffRpc = 181;
-#endif
-#if !defined(MATCHING)
-// 0x00117d5c
-const int g_customRequestTxdRpc = 182;
-#endif
-#if !defined(MATCHING)
-// 0x00117d64
-const int g_customRequestsCompleteRpc = 184;
-#endif
 
 // 0x0000b990
 void CCustomModels::ClearTransferStorage()
@@ -415,9 +402,9 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     RakNet::BitStream stream;
     stream.Write(hash);
     if (type == 1)
-        g_pNetGame->GetRakClient()->RPC((int*)&g_customRequestDffRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_RequestDFF, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     else if (type == 2)
-        g_pNetGame->GetRakClient()->RPC((int*)&g_customRequestTxdRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_RequestTXD, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     *(DWORD*)((BYTE*)this + 0x213) = 1;
     PauseReadyWorker();
     return TRUE;
@@ -470,7 +457,7 @@ void CCustomModels::Process()
         RakNet::BitStream stream;
         stream.Write(true);
         if (g_pNetGame)
-            (*(RakClientInterface**)(g_pNetGame->nativeState + 0x2c))->RPC((int*)&g_customRequestsCompleteRpc, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+            (*(RakClientInterface**)(g_pNetGame->nativeState + 0x2c))->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     }
 }
 

@@ -10,6 +10,7 @@
 #include "gui/cmdwindow.h"
 #include "gui/gui.h"
 #include "main.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
@@ -18,25 +19,6 @@
 
 #if defined(MATCHING)
 #include <math.h>
-#endif
-// 0x00118388
-// 0x0011c33c
-// 0x0011c340
-// 0x0011c344
-// 0x0011c310
-#if !defined(MATCHING)
-extern const int g_inputCommandRpcId;
-#else
-#define g_inputCommandRpcId (*(const int*)"2")
-#endif
-
-#if !defined(MATCHING)
-// 0x00117f2c
-const int g_objectEditRpc = 117;
-#endif
-#if !defined(MATCHING)
-// 0x00117f30
-const int g_objectEditAttachedRpc = 116;
 #endif
 
 // 0x00071600
@@ -335,7 +317,6 @@ void CObjectEdit::EnterEditAttachedObject(int index)
     g_pGame->ProcessInputEnabling();
 }
 
-// Also used as the string "2" by the native editor; share the existing RPC storage.
 // 0x00071fe0
 void CObjectEdit::DrawButton(int processType, RECT rect)
 {
@@ -371,7 +352,7 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
         if (unknown7c == 0)
             background = 0xff774444;
         largeFont->DrawTextA(0, "C", 1, &rect, 0x105, background);
-        smallFont->DrawTextA(0, (const char*)&g_inputCommandRpcId, 1, &rect, 0x105, 0xff999999);
+        smallFont->DrawTextA(0, "2", 1, &rect, 0x105, 0xff999999);
         CenterButtonRect((RECT*)((BYTE*)this + 0x38), (const POINT*)&rect);
     }
     else if (processType == 4)
@@ -454,7 +435,7 @@ void CObjectEdit::SendEditEndNotification(int status)
         float value = rz;
         stream.WriteBits((const BYTE*)&value, 32, true);
     }
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_objectEditRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_EditObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072560
@@ -470,7 +451,7 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
     value = *(DWORD*)((BYTE*)this + 0x8a);
     stream.WriteBits((const BYTE*)&value, 32, true);
     stream.Write((const char*)info, 52);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_objectEditAttachedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_EditAttachedObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00072660

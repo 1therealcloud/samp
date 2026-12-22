@@ -9,6 +9,7 @@
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "render/fontrender.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
@@ -16,10 +17,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#if !defined(MATCHING)
-// 0x0011c6d0
-const int g_scoreboardNotificationRpc = 23;
-#endif
 
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
@@ -136,7 +133,7 @@ void CScoreboard::SendNotification()
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_scoreboardNotificationRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Close(true);
 }

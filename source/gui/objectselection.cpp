@@ -6,17 +6,13 @@
 #include "gui/objectedit.h"
 #include "main.h"
 #include "net/objectpool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
 
 #include <stdio.h>
 #include <string.h>
-
-#if !defined(MATCHING)
-// 0x00117f28
-const int g_objectSelectionRpc = 27;
-#endif
 
 // 0x0006d440
 CObjectSelection::CObjectSelection()
@@ -140,7 +136,7 @@ void CObjectSelection::SendNotification()
     stream.Write(matrix.position.x);
     stream.Write(matrix.position.y);
     stream.Write(matrix.position.z);
-    g_pNetGame->GetRakClient()->RPC((int*)&g_objectSelectionRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->GetRakClient()->RPC(RPC_SelectObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x0006d880

@@ -9,6 +9,7 @@
 #include "gui/gui.h"
 #include "main.h"
 #include "runutil.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <DXUT.h>
@@ -27,11 +28,6 @@ struct DialogControlAccess : CDXUTControl
 {
     using CDXUTControl::UpdateRects;
 };
-
-#if !defined(MATCHING)
-// 0x0011c348
-const int g_dialogResponseRpcId = 62;
-#endif
 
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)
@@ -598,7 +594,7 @@ void CDialog::Close(char response)
         stream.Write(length);
         if (length)
             stream.Write(reply, length);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_dialogResponseRpcId, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_DialogResponse, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Hide();
 }

@@ -28,6 +28,7 @@
 #include "net/scriptrpc.h"
 #include "net/textdrawpool.h"
 #include "net/vehiclepool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <GetTime.h>
@@ -49,10 +50,6 @@ const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x000E5B8C (0.3.7-r5 samp.dll)
 const char "0.3.DL-R1"[] = "0.3.7-R5";
 #endif
-#if !defined(MATCHING)
-// 0x00117bf8
-const int g_netJoinRpc = 25;
-#endif
 
 // 0x00156b2c
 DWORD g_netVehicleProcessCounter = 0;
@@ -69,10 +66,6 @@ DWORD g_netPlayersInfoTick = 0;
 // 0x000E596C (0.3.7-r5 samp.dll)
 const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
 #endif // DL_BUILD
-#if !defined(MATCHING)
-// 0x00117b98
-const int g_netPlayersInfoRpc = 155;
-#endif
 
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
@@ -565,7 +558,7 @@ void CNetGame::UpdatePlayersInfo()
         g_netPlayersInfoTick = GetTickCount();
         RakNet::BitStream stream;
         if (rakClient)
-            rakClient->RPC((int*)&g_netPlayersInfoRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+            rakClient->RPC(RPC_UpdateScoresPingsIPs, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 
@@ -1099,5 +1092,5 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     output.Write("0.3.DL-R1", 8);
 #endif // DL_BUILD
     output.Write(challenge);
-    rakClient->RPC((int*)&g_netJoinRpc, &output, HIGH_PRIORITY, RELIABLE, 0, false);
+    rakClient->RPC(RPC_ClientJoin, &output, HIGH_PRIORITY, RELIABLE, 0, false);
 }

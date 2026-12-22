@@ -94,27 +94,5 @@ STATIC_ASSERT(sizeof(CObjectEdit) == 0x117);
 // Output stores may alias. API failures are ignored.
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end);
-// 0x00118388
-// 0x0011c340
-// 0x0011c33c
-// 0x00118394
-// 0x00118304
-// 0x00118308
-// 0x001183e0
-// 0x001184c0
-// 0x001182d8
-// 0x0011c344
-// 0x00118350
-// 0x00117f2c
-extern const int g_objectEditRpc;
-#if defined(MATCHING)
-#define g_objectEditRpc (*(const int*)"u")
-#endif
-// 0x00117f30
-extern const int g_objectEditAttachedRpc;
-#if defined(MATCHING)
-#define g_objectEditAttachedRpc (*(const int*)"t")
-#endif
-
 
 #endif // OBJECTEDIT_H

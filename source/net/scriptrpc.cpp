@@ -22,16 +22,13 @@
 #include "net/remoteplayer.h"
 #include "net/textdrawpool.h"
 #include "net/vehiclepool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
 #include <StringCompressor.h>
 
 #include <string.h>
-#if !defined(MATCHING)
-// 0x00117694
-const int g_rpcScrDestroyObject = 47;
-#endif
 // 0x00118274
 const Scripting::OpcodeInfo g_rpcWidescreenCommand = {0x2a3, "i"};
 // 0x00118288
@@ -42,391 +39,6 @@ const Scripting::OpcodeInfo g_rpcExplosionCommand = {0x948, "fffii"};
 const Scripting::OpcodeInfo g_rpcPlayerOpcode052cCommand = {0x52c, "ii"};
 // 0x001182c4
 const Scripting::OpcodeInfo g_rpcPlayerOpcode03fdCommand = {0x3fd, "ii"};
-// 0x001182d8
-#if !defined(MATCHING)
-// 0x001182d8
-const int g_rpcUnknown001182D8 = 48;
-#endif
-#if !defined(MATCHING)
-// 0x001182dc
-const int g_rpcScrSetActorHealth = 178;
-#endif
-#if !defined(MATCHING)
-// 0x001182e0
-const int g_rpcScrSetActorPosition = 176;
-#endif
-#if !defined(MATCHING)
-// 0x001182e4
-const int g_rpcScrSetActorRotation = 175;
-#endif
-#if !defined(MATCHING)
-// 0x001182e8
-const int g_rpcScrClearActorAnimations = 174;
-#endif
-#if !defined(MATCHING)
-// 0x001182ec
-const int g_rpcScrSetActorAnimation = 173;
-#endif
-#if !defined(MATCHING)
-// 0x001182f0
-const int g_rpcScrStopObjectCameraCollision = 169;
-#endif
-#if !defined(MATCHING)
-// 0x001182f4
-const int g_rpcScrSetObjectMaterial = 84;
-#endif
-#if !defined(MATCHING)
-// 0x001182f8
-extern const int g_textDrawClickRpc = 83;
-#endif
-#if !defined(MATCHING)
-// 0x001182fc
-const int g_rpcScrInterpolateCamera = 82;
-#endif
-#if !defined(MATCHING)
-// 0x00118300
-const int g_rpcScrAttachCameraToObject = 81;
-#endif
-// 0x00118304
-#if !defined(MATCHING)
-// 0x00118304
-const int g_rpcScrDeathMessage = 55;
-#endif
-// 0x00118308
-#if !defined(MATCHING)
-// 0x00118308
-const int g_rpcScrLinkVehicleToInterior = 65;
-#endif
-#if !defined(MATCHING)
-// 0x0011830c
-const int g_rpcUnknown0011830C = 64;
-#endif
-#if !defined(MATCHING)
-// 0x00118310
-const int g_rpcScrGivePlayerWeapon = 22;
-#endif
-#if !defined(MATCHING)
-// 0x00118314
-const int g_rpcScrResetPlayerWeapons = 21;
-#endif
-#if !defined(MATCHING)
-// 0x00118318
-const int g_rpcScrResetPlayerMoney = 20;
-#endif
-#if !defined(MATCHING)
-// 0x0011831c
-const int g_rpcScrSetPlayerFacingAngle = 19;
-#endif
-#if !defined(MATCHING)
-// 0x00118320
-const int g_rpcScrGivePlayerMoney = 18;
-#endif
-#if !defined(MATCHING)
-// 0x00118324
-const int g_rpcScrSetPlayerWorldBounds = 17;
-#endif
-#if !defined(MATCHING)
-// 0x00118328
-const int g_rpcScrPlaySound = 16;
-#endif
-#if !defined(MATCHING)
-// 0x0011832c
-const int g_rpcScrTogglePlayerControllable = 15;
-#endif
-#if !defined(MATCHING)
-// 0x00118330
-const int g_rpcScrSetCameraBehindPlayer = 162;
-#endif
-#if !defined(MATCHING)
-// 0x00118334
-const int g_rpcScrSetVehicleParamsForPlayer = 161;
-#endif
-#if !defined(MATCHING)
-// 0x00118338
-const int g_rpcScrSetVehicleZAngle = 160;
-#endif
-#if !defined(MATCHING)
-// 0x0011833c
-const int g_rpcScrSetVehiclePosition = 159;
-#endif
-#if !defined(MATCHING)
-// 0x00118340
-const int g_rpcScrSetPlayerCameraLookAt = 158;
-#endif
-#if !defined(MATCHING)
-// 0x00118344
-const int g_rpcScrSetPlayerCameraPosition = 157;
-#endif
-#if !defined(MATCHING)
-// 0x00118348
-const int g_rpcScrSetPlayerInterior = 156;
-#endif
-#if !defined(MATCHING)
-// 0x0011834c
-const int g_rpcScrDisplayGametext = 73;
-#endif
-// 0x00118350
-#if !defined(MATCHING)
-// 0x00118350
-const int g_rpcScrSetPlayerColor = 72;
-#endif
-// 0x00118354
-#if !defined(MATCHING)
-// 0x00118354
-const int g_rpcScrRemovePlayerFromVehicle = 71;
-#endif
-#if !defined(MATCHING)
-// 0x00118358
-const int g_rpcScrPutPlayerInVehicle = 70;
-#endif
-#if !defined(MATCHING)
-// 0x0011835c
-const int g_rpcScrSetPlayerHealth = 14;
-#endif
-#if !defined(MATCHING)
-// 0x00118360
-const int g_rpcScrSetPlayerPositionFindZ = 13;
-#endif
-#if !defined(MATCHING)
-// 0x00118364
-const int g_rpcScrSetPlayerPosition = 12;
-#endif
-#if !defined(MATCHING)
-// 0x00118368
-const int g_rpcScrSetPlayerSkin = 153;
-#endif
-#if !defined(MATCHING)
-// 0x0011836c
-const int g_rpcScrSetPlayerName = 11;
-#endif
-#if !defined(MATCHING)
-// 0x00118370
-const int g_rpcScrSetPlayerTeam = 69;
-#endif
-#if !defined(MATCHING)
-// 0x00118374
-const int g_rpcScrSetSpawnInfo = 68;
-#endif
-#if !defined(MATCHING)
-// 0x00118378
-const int g_rpcScrRemoveBuildingForPlayer = 43;
-#endif
-#if !defined(MATCHING)
-// 0x0011837c
-const int g_rpcScrStopAudioStream = 42;
-#endif
-#if !defined(MATCHING)
-// 0x00118380
-const int g_rpcScrPlayAudioStream = 41;
-#endif
-#if !defined(MATCHING)
-// 0x00118384
-const int g_rpcScrSetPlayerAttachedObject = 113;
-#endif
-#if !defined(MATCHING)
-// 0x00118388
-const int g_rpcScrSetPlayerArmedWeapon = 67;
-#endif
-#if !defined(MATCHING)
-// 0x0011838c
-const int g_rpcScrSetPlayerDrunkLevel = 35;
-#endif
-#if !defined(MATCHING)
-// 0x00118390
-const int g_rpcScrSetPlayerShopName = 33;
-#endif
-// 0x00118394
-#if !defined(MATCHING)
-// 0x00118394
-const int g_rpcScrMoveVehicleComponent = 57;
-#endif
-#if !defined(MATCHING)
-// 0x00118398
-const int g_rpcScrPlayerSpectateVehicle = 127;
-#endif
-#if !defined(MATCHING)
-// 0x0011839c
-const int g_rpcScrPlayerSpectatePlayer = 126;
-#endif
-#if !defined(MATCHING)
-// 0x001183a0
-const int g_rpcUnknown001183A0 = 125;
-#endif
-#if !defined(MATCHING)
-// 0x001183a4
-const int g_rpcScrTogglePlayerSpectating = 124;
-#endif
-#if !defined(MATCHING)
-// 0x001183a8
-const int g_rpcScrSetNumberPlate = 123;
-#endif
-#if !defined(MATCHING)
-// 0x001183ac
-const int g_rpcScrStopObject = 122;
-#endif
-#if !defined(MATCHING)
-// 0x001183b0
-const int g_rpcScrMoveObject = 99;
-#endif
-#if !defined(MATCHING)
-// 0x001183b4
-const int g_rpcScrShowPlayerNametagForPlayer = 80;
-#endif
-#if !defined(MATCHING)
-// 0x001183b8
-const int g_rpcScrCreateExplosion = 79;
-#endif
-#if !defined(MATCHING)
-// 0x001183bc
-const int g_rpcScrSetObjectRotation = 46;
-#endif
-#if !defined(MATCHING)
-// 0x001183c0
-const int g_rpcScrSetObjectPosition = 45;
-#endif
-#if !defined(MATCHING)
-// 0x001183c4
-const int g_rpcScrCreateObject = 44;
-#endif
-#if !defined(MATCHING)
-// 0x001183c8
-const int g_rpcScrDetachTrailerFromVehicle = 149;
-#endif
-#if !defined(MATCHING)
-// 0x001183cc
-const int g_rpcScrAttachTrailerToVehicle = 148;
-#endif
-#if !defined(MATCHING)
-// 0x001183d0
-const int g_rpcScrSetVehicleHealth = 147;
-#endif
-#if !defined(MATCHING)
-// 0x001183d4
-const int g_rpcScrSetGravity = 146;
-#endif
-#if !defined(MATCHING)
-// 0x001183d8
-const int g_rpcScrSetPlayerAmmo = 145;
-#endif
-#if !defined(MATCHING)
-// 0x001183dc
-const int g_rpcScrRemovePlayerMapIcon = 144;
-#endif
-// 0x001183e0
-#if !defined(MATCHING)
-// 0x001183e0
-const int g_rpcScrSetPlayerMapIcon = 56;
-#endif
-#if !defined(MATCHING)
-// 0x001183e4
-const int g_rpcScrPlayCrimeReport = 112;
-#endif
-#if !defined(MATCHING)
-// 0x001183e8
-const int g_rpcUnknown001183E8 = 150;
-#endif
-#if !defined(MATCHING)
-// 0x001183ec
-const int g_rpcUnknown001183EC = 92;
-#endif
-#if !defined(MATCHING)
-// 0x001183f0
-const int g_rpcScrSetVehicleTires = 98;
-#endif
-#if !defined(MATCHING)
-// 0x001183f4
-const int g_rpcScrSetPlayerWidescreen = 111;
-#endif
-#if !defined(MATCHING)
-// 0x001183f8
-const int g_rpcScrSetVehicleVelocity = 91;
-#endif
-#if !defined(MATCHING)
-// 0x001183fc
-const int g_rpcScrSetPlayerVelocity = 90;
-#endif
-// 0x00118400
-#if !defined(MATCHING)
-// 0x00118400
-const int g_rpcScrSetPlayerFightingStyle = 89;
-#endif
-#if !defined(MATCHING)
-// 0x00118404
-const int g_rpcScrEnableStuntBonusForPlayer = 104;
-#endif
-#if !defined(MATCHING)
-// 0x00118408
-const int g_rpcScrSetPlayerSpecialAction = 88;
-#endif
-#if !defined(MATCHING)
-// 0x0011840c
-const int g_rpcScrClearAnimations = 87;
-#endif
-#if !defined(MATCHING)
-// 0x00118410
-const int g_rpcScrApplyAnimation = 86;
-#endif
-#if !defined(MATCHING)
-// 0x00118414
-const int g_rpcScrGangZoneStopFlash = 85;
-#endif
-#if !defined(MATCHING)
-// 0x00118418
-const int g_rpcScrGangZoneFlash = 121;
-#endif
-#if !defined(MATCHING)
-// 0x0011841c
-const int g_rpcScrGangZoneDestroy = 120;
-#endif
-#if !defined(MATCHING)
-// 0x00118420
-const int g_rpcScrGangZoneCreate = 108;
-#endif
-#if !defined(MATCHING)
-// 0x00118424
-const int g_rpcScrTextDrawSetString = 105;
-#endif
-#if !defined(MATCHING)
-// 0x00118428
-const int g_rpcScrHideTextDrawForPlayer = 135;
-#endif
-#if !defined(MATCHING)
-// 0x0011842c
-const int g_rpcScrShowTextDraw = 134;
-#endif
-#if !defined(MATCHING)
-// 0x00118430
-const int g_rpcScrSetPlayerWantedLevel = 133;
-#endif
-#if !defined(MATCHING)
-// 0x00118434
-const int g_rpcScrHideMenu = 78;
-#endif
-#if !defined(MATCHING)
-// 0x00118438
-const int g_rpcScrShowMenu = 77;
-#endif
-#if !defined(MATCHING)
-// 0x0011843c
-const int g_rpcScrInitMenu = 76;
-#endif
-#if !defined(MATCHING)
-// 0x00118440
-const int g_rpcScrAttachObjectToPlayer = 75;
-#endif
-#if !defined(MATCHING)
-// 0x00118444
-const int g_rpcScrForceClassSelection = 74;
-#endif
-#if !defined(MATCHING)
-// 0x00118448
-const int g_rpcScrDisableVehicleCollisions = 167;
-#endif
-// 0x001184c0
-#if !defined(MATCHING)
-// 0x001184c0
-const int g_rpcScrSetPlayerArmor = 66;
-#endif
 
 // 0x00017860
 void ScrEnableStuntBonusForPlayer(RPCParameters* parameters)
@@ -557,100 +169,100 @@ void ScrStopAudioStream(RPCParameters* parameters)
 // 0x00017c20
 void UnRegisterScriptRPCs(RakClientInterface* client)
 {
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisableVehicleCollisions));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrForceClassSelection));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachObjectToPlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrInitMenu));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowMenu));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrHideMenu));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWantedLevel));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowTextDraw));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrHideTextDrawForPlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTextDrawSetString));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneCreate));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneDestroy));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneFlash));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneStopFlash));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrApplyAnimation));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrClearAnimations));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSpecialAction));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrEnableStuntBonusForPlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerFightingStyle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerVelocity));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleVelocity));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWidescreen));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleTires));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183EC));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183E8));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayCrimeReport));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerMapIcon));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemovePlayerMapIcon));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerAmmo));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetGravity));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleHealth));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachTrailerToVehicle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDetachTrailerFromVehicle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateObject));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectPosition));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectRotation));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyObject));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateExplosion));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowPlayerNametagForPlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrMoveObject));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopObject));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetNumberPlate));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTogglePlayerSpectating));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183A0));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayerSpectatePlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayerSpectateVehicle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrMoveVehicleComponent));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerShopName));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerDrunkLevel));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerArmedWeapon));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerAttachedObject));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayAudioStream));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopAudioStream));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemoveBuildingForPlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetSpawnInfo));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerTeam));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerName));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSkin));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerPosition));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerPositionFindZ));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerHealth));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPutPlayerInVehicle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemovePlayerFromVehicle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerColor));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisplayGametext));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerInterior));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerCameraPosition));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerCameraLookAt));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehiclePosition));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleZAngle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleParamsForPlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetCameraBehindPlayer));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTogglePlayerControllable));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlaySound));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWorldBounds));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGivePlayerMoney));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerFacingAngle));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrResetPlayerMoney));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrResetPlayerWeapons));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGivePlayerWeapon));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown0011830C));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrLinkVehicleToInterior));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDeathMessage));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachCameraToObject));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrInterpolateCamera));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>((int*)&g_textDrawClickRpc));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectMaterial));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopObjectCameraCollision));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorAnimation));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrClearActorAnimations));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorRotation));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorPosition));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorHealth));
-    client->UnregisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001182D8));
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrDisableVehicleCollisions);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrForceClassSelection);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrAttachObjectToPlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrInitMenu);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrShowMenu);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrHideMenu);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerWantedLevel);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrShowTextDraw);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrHideTextDrawForPlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrTextDrawSetString);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrGangZoneCreate);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrGangZoneDestroy);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrGangZoneFlash);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrGangZoneStopFlash);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrApplyAnimation);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrClearAnimations);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerSpecialAction);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrEnableStuntBonusForPlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerFightingStyle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerVelocity);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleVelocity);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerWidescreen);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleTires);
+    client->UnregisterAsRemoteProcedureCall(RPC_Unknown92);
+    client->UnregisterAsRemoteProcedureCall(RPC_Unknown150);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayCrimeReport);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerMapIcon);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrRemovePlayerMapIcon);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerAmmo);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetGravity);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleHealth);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrAttachTrailerToVehicle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrDetachTrailerFromVehicle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrCreateObject);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetObjectPosition);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetObjectRotation);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrDestroyObject);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrCreateExplosion);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrShowPlayerNametagForPlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrMoveObject);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrStopObject);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetNumberPlate);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrTogglePlayerSpectating);
+    client->UnregisterAsRemoteProcedureCall(RPC_Unknown125);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayerSpectatePlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayerSpectateVehicle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrMoveVehicleComponent);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerShopName);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkLevel);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerArmedWeapon);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerAttachedObject);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayAudioStream);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrStopAudioStream);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrRemoveBuildingForPlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetSpawnInfo);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerTeam);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerName);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerSkin);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerPosition);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerPositionFindZ);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerHealth);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrPutPlayerInVehicle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrRemovePlayerFromVehicle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerColor);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrDisplayGametext);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerInterior);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerCameraPosition);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerCameraLookAt);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehiclePosition);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleZAngle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleParamsForPlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetCameraBehindPlayer);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrTogglePlayerControllable);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrPlaySound);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerWorldBounds);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrGivePlayerMoney);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerFacingAngle);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrResetPlayerMoney);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrResetPlayerWeapons);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrGivePlayerWeapon);
+    client->UnregisterAsRemoteProcedureCall(RPC_Unknown64);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrLinkVehicleToInterior);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrDeathMessage);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrAttachCameraToObject);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrInterpolateCamera);
+    client->UnregisterAsRemoteProcedureCall(RPC_ClickTextDraw);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetObjectMaterial);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrStopObjectCameraCollision);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorAnimation);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrClearActorAnimations);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorRotation);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorPosition);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorHealth);
+    client->UnregisterAsRemoteProcedureCall(RPC_Unknown48);
 }
 
 // 0x00018090
@@ -2490,101 +2102,101 @@ void ScrSetPlayerName(RPCParameters* parameters)
 // 0x0001dbf0
 void RegisterScriptRPCs(RakClientInterface* client)
 {
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisableVehicleCollisions), ScrDisableVehicleCollisions);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerMapIcon), ScrSetPlayerMapIcon);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemovePlayerMapIcon), ScrRemovePlayerMapIcon);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerAmmo), ScrSetPlayerAmmo);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetGravity), ScrSetGravity);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleHealth), ScrSetVehicleHealth);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachTrailerToVehicle), ScrAttachTrailerToVehicle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDetachTrailerFromVehicle), ScrDetachTrailerFromVehicle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateObject), ScrCreateObject);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectPosition), ScrSetObjectPosition);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectRotation), ScrSetObjectRotation);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDestroyObject), ScrDestroyObject);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrCreateExplosion), ScrCreateExplosion);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowPlayerNametagForPlayer), ScrShowPlayerNametagForPlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrMoveObject), ScrMoveObject);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopObject), ScrStopObject);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetNumberPlate), ScrSetNumberPlate);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTogglePlayerSpectating), ScrTogglePlayerSpectating);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183A0), ScrRpc125);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayerSpectatePlayer), ScrPlayerSpectatePlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayerSpectateVehicle), ScrPlayerSpectateVehicle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrMoveVehicleComponent), ScrMoveVehicleComponent);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrForceClassSelection), ScrForceClassSelection);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachObjectToPlayer), ScrAttachObjectToPlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrInitMenu), ScrInitMenu);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowMenu), ScrShowMenu);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrHideMenu), ScrHideMenu);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWantedLevel), ScrSetPlayerWantedLevel);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrShowTextDraw), ScrShowTextDraw);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrHideTextDrawForPlayer), ScrHideTextDrawForPlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTextDrawSetString), ScrTextDrawSetString);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneCreate), ScrGangZoneCreate);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneDestroy), ScrGangZoneDestroy);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneFlash), ScrGangZoneFlash);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGangZoneStopFlash), ScrGangZoneStopFlash);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrApplyAnimation), ScrApplyAnimation);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrClearAnimations), ScrClearAnimations);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSpecialAction), ScrSetPlayerSpecialAction);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrEnableStuntBonusForPlayer), ScrEnableStuntBonusForPlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerFightingStyle), ScrSetPlayerFightingStyle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerVelocity), ScrSetPlayerVelocity);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleVelocity), ScrSetVehicleVelocity);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWidescreen), ScrSetPlayerWidescreen);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleTires), ScrSetVehicleTires);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183EC), ScrPlayerOpcode052C);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001183E8), ScrPlayerOpcode03FD);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayCrimeReport), ScrPlayCrimeReport);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetSpawnInfo), ScrSetSpawnInfo);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerTeam), ScrSetPlayerTeam);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerSkin), ScrSetPlayerSkin);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerName), ScrSetPlayerName);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerPosition), ScrSetPlayerPosition);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerPositionFindZ), ScrSetPlayerPositionFindZ);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerHealth), ScrSetPlayerHealth);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPutPlayerInVehicle), ScrPutPlayerInVehicle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemovePlayerFromVehicle), ScrRemovePlayerFromVehicle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerColor), ScrSetPlayerColor);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDisplayGametext), ScrDisplayGametext);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerInterior), ScrSetPlayerInterior);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerCameraPosition), ScrSetPlayerCameraPosition);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerCameraLookAt), ScrSetPlayerCameraLookAt);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehiclePosition), ScrSetVehiclePosition);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleZAngle), ScrSetVehicleZAngle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetVehicleParamsForPlayer), ScrSetVehicleParamsForPlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetCameraBehindPlayer), ScrSetCameraBehindPlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrTogglePlayerControllable), ScrTogglePlayerControllable);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlaySound), ScrPlaySound);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerWorldBounds), ScrSetPlayerWorldBounds);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGivePlayerMoney), ScrGivePlayerMoney);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerFacingAngle), ScrSetPlayerFacingAngle);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrResetPlayerMoney), ScrResetPlayerMoney);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrResetPlayerWeapons), ScrResetPlayerWeapons);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrGivePlayerWeapon), ScrGivePlayerWeapon);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown0011830C), ScrRpc64);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrLinkVehicleToInterior), ScrLinkVehicleToInterior);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerArmor), ScrSetPlayerArmor);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrDeathMessage), ScrDeathMessage);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerShopName), ScrSetPlayerShopName);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerDrunkLevel), ScrSetPlayerDrunkLevel);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerArmedWeapon), ScrSetPlayerArmedWeapon);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetPlayerAttachedObject), ScrSetPlayerAttachedObject);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrPlayAudioStream), ScrPlayAudioStream);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopAudioStream), ScrStopAudioStream);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrRemoveBuildingForPlayer), ScrRemoveBuildingForPlayer);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrAttachCameraToObject), ScrAttachCameraToObject);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrInterpolateCamera), ScrInterpolateCamera);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>((int*)&g_textDrawClickRpc), ClickTextDraw);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetObjectMaterial), ScrSetObjectMaterial);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrStopObjectCameraCollision), ScrStopObjectCameraCollision);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorAnimation), ScrSetActorAnimation);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrClearActorAnimations), ScrClearActorAnimations);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorRotation), ScrSetActorRotation);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorPosition), ScrSetActorPosition);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcScrSetActorHealth), ScrSetActorHealth);
-    client->RegisterAsRemoteProcedureCall(const_cast<int*>(&g_rpcUnknown001182D8), ScrRpc48);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrDisableVehicleCollisions, ScrDisableVehicleCollisions);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerMapIcon, ScrSetPlayerMapIcon);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrRemovePlayerMapIcon, ScrRemovePlayerMapIcon);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerAmmo, ScrSetPlayerAmmo);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetGravity, ScrSetGravity);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleHealth, ScrSetVehicleHealth);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrAttachTrailerToVehicle, ScrAttachTrailerToVehicle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrDetachTrailerFromVehicle, ScrDetachTrailerFromVehicle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrCreateObject, ScrCreateObject);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetObjectPosition, ScrSetObjectPosition);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetObjectRotation, ScrSetObjectRotation);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrDestroyObject, ScrDestroyObject);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrCreateExplosion, ScrCreateExplosion);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrShowPlayerNametagForPlayer, ScrShowPlayerNametagForPlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrMoveObject, ScrMoveObject);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrStopObject, ScrStopObject);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetNumberPlate, ScrSetNumberPlate);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrTogglePlayerSpectating, ScrTogglePlayerSpectating);
+    client->RegisterAsRemoteProcedureCall(RPC_Unknown125, ScrRpc125);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrPlayerSpectatePlayer, ScrPlayerSpectatePlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrPlayerSpectateVehicle, ScrPlayerSpectateVehicle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrMoveVehicleComponent, ScrMoveVehicleComponent);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrForceClassSelection, ScrForceClassSelection);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrAttachObjectToPlayer, ScrAttachObjectToPlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrInitMenu, ScrInitMenu);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrShowMenu, ScrShowMenu);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrHideMenu, ScrHideMenu);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerWantedLevel, ScrSetPlayerWantedLevel);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrShowTextDraw, ScrShowTextDraw);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrHideTextDrawForPlayer, ScrHideTextDrawForPlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrTextDrawSetString, ScrTextDrawSetString);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrGangZoneCreate, ScrGangZoneCreate);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrGangZoneDestroy, ScrGangZoneDestroy);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrGangZoneFlash, ScrGangZoneFlash);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrGangZoneStopFlash, ScrGangZoneStopFlash);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrApplyAnimation, ScrApplyAnimation);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrClearAnimations, ScrClearAnimations);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerSpecialAction, ScrSetPlayerSpecialAction);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrEnableStuntBonusForPlayer, ScrEnableStuntBonusForPlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerFightingStyle, ScrSetPlayerFightingStyle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerVelocity, ScrSetPlayerVelocity);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleVelocity, ScrSetVehicleVelocity);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerWidescreen, ScrSetPlayerWidescreen);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleTires, ScrSetVehicleTires);
+    client->RegisterAsRemoteProcedureCall(RPC_Unknown92, ScrPlayerOpcode052C);
+    client->RegisterAsRemoteProcedureCall(RPC_Unknown150, ScrPlayerOpcode03FD);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrPlayCrimeReport, ScrPlayCrimeReport);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetSpawnInfo, ScrSetSpawnInfo);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerTeam, ScrSetPlayerTeam);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerSkin, ScrSetPlayerSkin);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerName, ScrSetPlayerName);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerPosition, ScrSetPlayerPosition);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerPositionFindZ, ScrSetPlayerPositionFindZ);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerHealth, ScrSetPlayerHealth);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrPutPlayerInVehicle, ScrPutPlayerInVehicle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrRemovePlayerFromVehicle, ScrRemovePlayerFromVehicle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerColor, ScrSetPlayerColor);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrDisplayGametext, ScrDisplayGametext);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerInterior, ScrSetPlayerInterior);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerCameraPosition, ScrSetPlayerCameraPosition);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerCameraLookAt, ScrSetPlayerCameraLookAt);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehiclePosition, ScrSetVehiclePosition);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleZAngle, ScrSetVehicleZAngle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleParamsForPlayer, ScrSetVehicleParamsForPlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetCameraBehindPlayer, ScrSetCameraBehindPlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrTogglePlayerControllable, ScrTogglePlayerControllable);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrPlaySound, ScrPlaySound);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerWorldBounds, ScrSetPlayerWorldBounds);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrGivePlayerMoney, ScrGivePlayerMoney);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerFacingAngle, ScrSetPlayerFacingAngle);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrResetPlayerMoney, ScrResetPlayerMoney);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrResetPlayerWeapons, ScrResetPlayerWeapons);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrGivePlayerWeapon, ScrGivePlayerWeapon);
+    client->RegisterAsRemoteProcedureCall(RPC_Unknown64, ScrRpc64);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrLinkVehicleToInterior, ScrLinkVehicleToInterior);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerArmor, ScrSetPlayerArmor);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrDeathMessage, ScrDeathMessage);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerShopName, ScrSetPlayerShopName);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkLevel, ScrSetPlayerDrunkLevel);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerArmedWeapon, ScrSetPlayerArmedWeapon);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerAttachedObject, ScrSetPlayerAttachedObject);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrPlayAudioStream, ScrPlayAudioStream);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrStopAudioStream, ScrStopAudioStream);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrRemoveBuildingForPlayer, ScrRemoveBuildingForPlayer);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrAttachCameraToObject, ScrAttachCameraToObject);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrInterpolateCamera, ScrInterpolateCamera);
+    client->RegisterAsRemoteProcedureCall(RPC_ClickTextDraw, ClickTextDraw);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetObjectMaterial, ScrSetObjectMaterial);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrStopObjectCameraCollision, ScrStopObjectCameraCollision);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorAnimation, ScrSetActorAnimation);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrClearActorAnimations, ScrClearActorAnimations);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorRotation, ScrSetActorRotation);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorPosition, ScrSetActorPosition);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorHealth, ScrSetActorHealth);
+    client->RegisterAsRemoteProcedureCall(RPC_Unknown48, ScrRpc48);
 }
 
 #if defined(MATCHING)

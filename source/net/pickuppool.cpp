@@ -4,6 +4,7 @@
 #include "game/game.h"
 #include "game/scripting.h"
 #include "net/netgame.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
@@ -17,15 +18,6 @@
 const Scripting::OpcodeInfo g_pickupCollectedCommand = {0x214, "i"};
 // 0x00118158
 const Scripting::OpcodeInfo g_pickupDestroyCommand = {0x215, "i"};
-#if !defined(MATCHING)
-// 0x0011816c
-const int g_pickupCollectedRpc = 131;
-#endif
-#if !defined(MATCHING)
-// 0x00118170
-const int g_weaponPickupCollectedRpc = 97;
-#endif
-
 
 // 0x00013080
 void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner)
@@ -121,7 +113,7 @@ void CPickupPool::SendNotification(int index)
         return;
     RakNet::BitStream stream;
     stream.Write(id);
-    g_pNetGame->rakClient->RPC((int*)&g_pickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    g_pNetGame->rakClient->RPC(RPC_PickupCollected, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     cooldown[id] = 15;
 }
 
@@ -144,12 +136,12 @@ void CPickupPool::Process()
         if (weapons[i].enabled)
         {
             stream.Write(weapons[i].owner);
-            g_pNetGame->rakClient->RPC((int*)&g_weaponPickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC(RPC_WeaponPickupCollected, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         else
         {
             stream.Write(i);
-            g_pNetGame->rakClient->RPC((int*)&g_pickupCollectedRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            g_pNetGame->rakClient->RPC(RPC_PickupCollected, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
     }
 }

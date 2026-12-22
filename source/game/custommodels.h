@@ -199,27 +199,10 @@ public:
 STATIC_ASSERT(sizeof(CCustomModels) == 0x206d);
 // 0x002aca28
 extern CCustomModels* g_customModels;
-// 0x00117d60
-extern const int g_customRequestDffRpc;
-#if defined(MATCHING)
-#define g_customRequestDffRpc (*(const int*)"\xb5")
-#endif
-// 0x00117d5c
-extern const int g_customRequestTxdRpc;
-#if defined(MATCHING)
-#define g_customRequestTxdRpc (*(const int*)"\xb6")
-#endif
-// 0x00117d64
-extern const int g_customRequestsCompleteRpc;
-#if defined(MATCHING)
-#define g_customRequestsCompleteRpc (*(const int*)"\xb8")
-#endif
 // 0x00156b44
 extern CCustomModels* g_customDownloadManager;
 // 0x0000bcd0
 DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download);
-// 0x00117d30
-// 0x00118e1c
 // 0x0000df90
 void __cdecl CustomModelDownloadThread(void* worker);
 // 0x000c52d0

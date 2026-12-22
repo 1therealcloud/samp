@@ -10,15 +10,12 @@
 #include "net/localplayer.h"
 #include "net/netgame.h"
 #include "net/playerpool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
 
 #include <string.h>
-#if !defined(MATCHING)
-// 0x0011851c
-const int g_vehiclePoolDestroyRpc = 136;
-#endif
 
 // 0x0001e470
 void CVehiclePool::UpdateLargestId()
@@ -334,7 +331,7 @@ void CVehiclePool::SendDestroyNotification(WORD id)
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_vehiclePoolDestroyRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
         local->m_state.lastVehicle = 0xffff;
     }
