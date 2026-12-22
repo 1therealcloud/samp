@@ -3352,40 +3352,14 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
 }
 
 // 0x000b6440
-__declspec(naked) void __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up)
+CVector* __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up)
 {
-    // clang-format off
-    __asm {
-        mov ecx,[esp+4]
-        fld dword ptr [ecx]
-        mov eax,[esp+8]
-        fld dword ptr [ecx+4]
-        fpatan
-        fsub qword ptr [g_aimVectorHalfPi]
-        fld st(0)
-        fsin
-        fxch st(1)
-        fcos
-        fld dword ptr [ecx+4]
-        fmul dword ptr [g_objectScaleLowerBoundAsm]
-        fld st(1)
-        fmul dword ptr [ecx+8]
-        fsubp st(1),st(0)
-        fstp dword ptr [eax]
-        fld st(1)
-        fmul dword ptr [ecx+8]
-        fld dword ptr [ecx]
-        fmul dword ptr [g_objectScaleLowerBoundAsm]
-        fsubp st(1),st(0)
-        fstp dword ptr [eax+4]
-        fmul dword ptr [ecx]
-        fxch st(1)
-        fmul dword ptr [ecx+4]
-        fsubp st(1),st(0)
-        fstp dword ptr [eax+8]
-        ret 8
-    }
-    // clang-format on
+    float angle = (float)(atan2(direction->x, direction->y) - 1.5707963705062866);
+    float s = (float)sin(angle), c = (float)cos(angle);
+    up->x = direction->y * 0.0f - c * direction->z;
+    up->y = s * direction->z - direction->x * 0.0f;
+    up->z = c * direction->x - s * direction->y;
+    return up;
 }
 
 // 0x000b6490

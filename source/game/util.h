@@ -61,7 +61,7 @@ void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delt
 float FloatOffset(float first, float second);
 // Descriptive native helper; preserves repeated input reads when output aliases it.
 // 0x000b6440
-void __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
+CVector* __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
 // 0x0011e3a0
 extern const double g_aimVectorHalfPi;
 
