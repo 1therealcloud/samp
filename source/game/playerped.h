@@ -539,7 +539,7 @@ extern char g_pedShoppingName[32];
 // 0x0018f664
 extern CPed* g_pedFiringContext;
 // 0x0018f668
-extern void* g_pedFiringData;
+extern PedBulletData* g_pedFiringData;
 
 // 0x000b3fd0
 BYTE* __stdcall GameGetPlayerControlFlags(BYTE player);

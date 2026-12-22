@@ -426,11 +426,7 @@ extern DWORD g_hookCapture0018E548;
 // 0x0018e54c
 extern DWORD g_hookCapture0018E54C;
 // 0x0018e7e4
-extern DWORD g_hookCapture0018E7E4;
-// 0x0018e7e8
-extern DWORD g_hookCapture0018E7E8;
-// 0x0018e7ec
-extern DWORD g_hookCapture0018E7EC;
+extern DWORD g_hookCapture0018E7E4[3];
 // 0x0018e80c
 extern DWORD g_hookCapture0018E80C;
 // 0x0018e92c
