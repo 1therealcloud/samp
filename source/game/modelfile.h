@@ -683,12 +683,37 @@ struct ModelCollisionSphere
 {
     BYTE data[20];
 };
-// Observed collision-file view only. Full construction/allocation/ownership is
-// not established; writer/group methods do not make this a complete owning type.
+typedef CModelArray<ModelCollisionBox*> CModelCollisionBoxArray;
+typedef CModelArray<ModelCollisionSphere*> CModelCollisionSphereArray;
+STATIC_ASSERT(sizeof(CModelCollisionBoxArray) == 8);
+STATIC_ASSERT(sizeof(CModelCollisionSphereArray) == 8);
 class CModelCollisionFile
 {
 public:
-    BYTE nativeState[0xa0];
+    // the COL3 header, written as is
+    DWORD magic;
+    DWORD size;
+    char name[22];
+    WORD modelId;
+    float minimum[3], maximum[3], center[3];
+    float radius;
+    WORD sphereCount, boxCount, faceCount;
+    BYTE lineCount, unknown4f;
+    DWORD flags;
+    DWORD sphereOffset, boxOffset, lineOffset, vertexOffset, faceOffset, planeOffset;
+    DWORD shadowFaceCount, shadowVertexOffset, shadowFaceOffset;
+    // what the header offsets point to
+    CModelCollisionBoxArray boxes;
+    CModelCollisionSphereArray spheres;
+    ModelCollisionTriangle* triangles;
+    DWORD triangleCount;
+    ModelCollisionVertex* vertices;
+    DWORD vertexCount;
+    ModelCollisionFaceGroup* groups;
+    DWORD groupCount;
+    ~CModelCollisionFile()
+    {
+    }
     // Returns1 even if the final file save fails; secondary API results ignored.
     // 0x000b9d50
     DWORD SaveFile(const char* filename, const char* modelName);
@@ -722,10 +747,6 @@ public:
     // 0x000b9a00
     void MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
 };
-typedef CModelArray<ModelCollisionBox*> CModelCollisionBoxArray;
-typedef CModelArray<ModelCollisionSphere*> CModelCollisionSphereArray;
-STATIC_ASSERT(sizeof(CModelCollisionBoxArray) == 8);
-STATIC_ASSERT(sizeof(CModelCollisionSphereArray) == 8);
 typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
 struct CModelCollisionNode
 {
@@ -766,6 +787,7 @@ STATIC_ASSERT(sizeof(ModelCollisionFaceGroup) == 28);
 STATIC_ASSERT(sizeof(ModelCollisionBox) == 28);
 STATIC_ASSERT(sizeof(ModelCollisionSphere) == 20);
 STATIC_ASSERT(sizeof(ModelCollisionTriangleVector) == 16);
+STATIC_ASSERT(sizeof(CModelCollisionFile) == 0xa0);
 STATIC_ASSERT(sizeof(CModelCollisionNode) == 0x34);
 STATIC_ASSERT(offsetof(CModelCollisionNode, left) == 0x1c);
 STATIC_ASSERT(offsetof(CModelCollisionNode, triangles) == 0x24);
