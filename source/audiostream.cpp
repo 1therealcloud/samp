@@ -329,231 +329,56 @@ void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
     // clang-format on
 }
 
-#if defined(MATCHING)
-// 0x00066650
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CAudioStream::Update3D()
-{
-#if defined(MATCHING)
-    static const char g_audioStreamPositionError[32] = "BASS_ChannelSet3DPosition Error";
-    static const char g_audioStreamAttributesError[34] = "BASS_ChannelSet3DAttributes Error";
-    static const char g_audioStreamOffsetFormat[45] = "BASS_ChannelSet3DAttributes offset: %f %f %f";
-#endif
-    // clang-format off
-    __asm {
-        mov ecx, dword ptr [g_pGame]
-        sub esp, 0x48
-        push esi
-        call CGame::GetPlayerPed
-        mov esi, eax
-        test esi, esi
-        je L6684e
-        mov ecx, esi
-        call CPed::GetCameraAim
-        mov ecx, dword ptr [eax]
-        mov edx, dword ptr [eax + 4]
-        mov dword ptr [esp + 0x28], ecx
-        mov ecx, dword ptr [eax + 8]
-        mov dword ptr [esp + 0x2c], edx
-        mov edx, dword ptr [eax + 0xc]
-        mov dword ptr [esp + 0x30], ecx
-        mov ecx, dword ptr [eax + 0x10]
-        mov dword ptr [esp + 0x34], edx
-        mov edx, dword ptr [eax + 0x14]
-        lea eax, [esp + 4]
-        mov dword ptr [esp + 0x38], ecx
-        push eax
-        lea ecx, [esp + 0x2c]
-        push ecx
-        mov dword ptr [esp + 0x44], edx
-        call AudioStreamSwapNegateYZ
-        mov edx, dword ptr [esp + 0xc]
-        mov eax, dword ptr [esp + 0x10]
-        mov ecx, dword ptr [esp + 0x14]
-        mov dword ptr [esp + 0x48], edx
-        lea edx, [esp + 0xc]
-        mov dword ptr [esp + 0x4c], eax
-        push edx
-        lea eax, [esp + 0x40]
-        push eax
-        mov dword ptr [esp + 0x58], ecx
-        call AudioStreamSwapYZNegateX
-        mov ecx, dword ptr [esp + 0x14]
-        mov edx, dword ptr [esp + 0x18]
-        mov eax, dword ptr [esp + 0x1c]
-        mov dword ptr [esp + 0x38], ecx
-        lea ecx, [esp + 0x14]
-        push ecx
-        push offset g_audioStreamPosition
-        mov dword ptr [esp + 0x44], edx
-        mov dword ptr [esp + 0x48], eax
-        call AudioStreamSwapYZNegateX
-        xor edx, edx
-        mov dword ptr [esp + 0x28], edx
-        mov dword ptr [esp + 0x2c], edx
-        add esp, 0x18
-        mov ecx, esi
-        mov dword ptr [esp + 0x18], edx
-        call CPed::IsInVehicle
-        test eax, eax
-        je L66734
-        mov ecx, esi
-        call CPed::GetVehicle
-        test eax, eax
-        je L6684e
-        mov ecx, dword ptr [eax + 0x44]
-        mov dword ptr [esp + 0x10], ecx
-        mov edx, dword ptr [eax + 0x48]
-        mov dword ptr [esp + 0x14], edx
-        mov eax, dword ptr [eax + 0x4c]
-        jmp L6674b
-    L66734:
-        mov esi, dword ptr [esi + 0x2a4]
-        mov ecx, dword ptr [esi + 0x44]
-        mov dword ptr [esp + 0x10], ecx
-        mov edx, dword ptr [esi + 0x48]
-        mov dword ptr [esp + 0x14], edx
-        mov eax, dword ptr [esi + 0x4c]
-    L6674b:
-        push 0x40000000
-        push 0x3f800000
-        push 0x3f800000
-        mov dword ptr [esp + 0x24], eax
-        call BASS_Set3DFactors
-        push 0
-        lea ecx, [esp + 0x44]
-        push ecx
-        lea edx, [esp + 0x18]
-        push edx
-        push 0
-        call BASS_Set3DPosition
-        mov eax, dword ptr [g_audioStreamHandle]
-        test eax, eax
-        je L66849
-        mov al, byte ptr [g_audioStreamSpatial]
-        test al, al
-        je L66849
-        fld dword ptr [esp + 0x28]
-        mov eax, dword ptr [g_pChat]
-        fsub dword ptr [esp + 4]
-        sub esp, 0x18
-        fstp dword ptr [esp + 0x34]
-        fld dword ptr [esp + 0x44]
-        fsub dword ptr [esp + 0x20]
-        fstp dword ptr [esp + 0x38]
-        fld dword ptr [esp + 0x48]
-        fsub dword ptr [esp + 0x24]
-        fst dword ptr [esp + 0x3c]
-        fstp qword ptr [esp + 0x10]
-        fld dword ptr [esp + 0x38]
-        fstp qword ptr [esp + 8]
-        fld dword ptr [esp + 0x34]
-        fstp qword ptr [esp]
-        push offset g_audioStreamOffsetFormat
-        push eax
-        call CChat::AddDebugMessage
-        mov ecx, dword ptr [g_audioStreamHandle]
-        add esp, 0x20
-        push 0x3f800000
-        push 0x168
-        push 0x168
-        push 0x42c80000
-        push 0x41200000
-        push 1
-        push ecx
-        call BASS_ChannelSet3DAttributes
-        test eax, eax
-        jne L6681c
-        mov edx, dword ptr [g_pChat]
-        push offset g_audioStreamAttributesError
-        push edx
-        call CChat::AddDebugMessage
-        add esp, 8
-    L6681c:
-        mov ecx, dword ptr [g_audioStreamHandle]
-        push 0
-        push 0
-        lea eax, [esp + 0x24]
-        push eax
-        push ecx
-        call BASS_ChannelSet3DPosition
-        test eax, eax
-        jne L66849
-        mov edx, dword ptr [g_pChat]
-        push offset g_audioStreamPositionError
-        push edx
-        call CChat::AddDebugMessage
-        add esp, 8
-    L66849:
-        call BASS_Apply3D
-    L6684e:
-        pop esi
-        add esp, 0x48
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x00066650
 void CAudioStream::Update3D()
 {
     CPed* ped = g_pGame->GetPlayerPed();
     if (!ped)
         return;
-    CVector aim[2];
-    memcpy(aim, ped->GetCameraAim(), 24);
-    CVector front, listener, source;
-    AudioStreamSwapNegateYZ(&aim[0], &front);
-    AudioStreamSwapYZNegateX(&aim[1], &listener);
-    AudioStreamSwapYZNegateX(&g_audioStreamPosition, &source);
-    CVector velocity = {0, 0, 0};
-    BYTE* backend;
-    if (ped->IsInVehicle())
+    const CVector* camera = (CVector*)ped->GetCameraAim();
     {
-        backend = (BYTE*)ped->GetVehicle();
-        if (!backend)
-            return;
-    }
-    else
-        backend = (BYTE*)ped->m_pGamePed;
-    memcpy(&velocity, backend + 0x44, 12);
-    BASS_Set3DFactors(1.0f, 1.0f, 2.0f);
-    BASS_Set3DPosition(0, (const BASS_3DVECTOR*)&velocity, (const BASS_3DVECTOR*)&front, 0);
-    if (g_audioStreamHandle && g_audioStreamSpatial)
-    {
-        CChat* chat = g_pChat;
-        CVector offset;
-        double debugX, debugY, debugZ;
-        const float *listenerData = (const float*)&listener, *sourceData = (const float*)&source;
-        float* offsetData = (float*)&offset;
-        // clang-format off
-        __asm {
-            mov ecx,listenerData
-            mov edx,sourceData
-            mov eax,offsetData
-            fld dword ptr [ecx]
-            fsub dword ptr [edx]
-            fstp dword ptr [eax]
-            fld dword ptr [ecx+4]
-            fsub dword ptr [edx+4]
-            fstp dword ptr [eax+4]
-            fld dword ptr [ecx+8]
-            fsub dword ptr [edx+8]
-            fst dword ptr [eax+8]
-            fstp debugZ
-            fld dword ptr [eax+4]
-            fstp debugY
-            fld dword ptr [eax]
-            fstp debugX
+        CVector converted, velocity, offset, aim[3];
+        aim[0].x = camera[0].x;
+        aim[0].y = camera[0].y;
+        aim[0].z = camera[0].z;
+        aim[1].x = camera[1].x;
+        aim[1].y = camera[1].y;
+        aim[1].z = camera[1].z;
+        AudioStreamSwapNegateYZ(&aim[0], &converted);
+        aim[2] = converted;
+        AudioStreamSwapYZNegateX(&aim[1], &converted);
+        aim[0] = converted;
+        AudioStreamSwapYZNegateX(&g_audioStreamPosition, &converted);
+        memset(&velocity, 0, sizeof(velocity));
+        if (ped->IsInVehicle())
+        {
+            CVehicle* vehicle = (CVehicle*)ped->GetVehicle();
+            if (!vehicle)
+                return;
+            velocity.x = *(float*)((BYTE*)vehicle + 0x44);
+            velocity.y = *(float*)((BYTE*)vehicle + 0x48);
+            velocity.z = *(float*)((BYTE*)vehicle + 0x4c);
         }
-        // clang-format on
-        // Native Z debug value retains the difference before its float store.
-        chat->AddDebugMessage(g_audioStreamOffsetFormat, debugX, debugY, debugZ);
-        if (!BASS_ChannelSet3DAttributes(g_audioStreamHandle, 1, 10.0f, 100.0f, 360, 360, 1.0f))
-            g_pChat->AddDebugMessage(g_audioStreamAttributesError);
-        if (!BASS_ChannelSet3DPosition(g_audioStreamHandle, (const BASS_3DVECTOR*)&offset, 0, 0))
-            g_pChat->AddDebugMessage(g_audioStreamPositionError);
+        else
+        {
+            BYTE* native = (BYTE*)ped->m_pGamePed;
+            velocity.x = *(float*)(native + 0x44);
+            velocity.y = *(float*)(native + 0x48);
+            velocity.z = *(float*)(native + 0x4c);
+        }
+        BASS_Set3DFactors(1.0f, 1.0f, 2.0f);
+        BASS_Set3DPosition(0, (const BASS_3DVECTOR*)&velocity, (const BASS_3DVECTOR*)&aim[2], 0);
+        if (g_audioStreamHandle && g_audioStreamSpatial)
+        {
+            offset.x = aim[0].x - converted.x;
+            offset.y = aim[0].y - converted.y;
+            offset.z = aim[0].z - converted.z;
+            g_pChat->AddDebugMessage("BASS_ChannelSet3DAttributes offset: %f %f %f", offset.x, offset.y, offset.z);
+            if (!BASS_ChannelSet3DAttributes(g_audioStreamHandle, 1, 10.0f, 100.0f, 360, 360, 1.0f))
+                g_pChat->AddDebugMessage("BASS_ChannelSet3DAttributes Error");
+            if (!BASS_ChannelSet3DPosition(g_audioStreamHandle, (const BASS_3DVECTOR*)&offset, 0, 0))
+                g_pChat->AddDebugMessage("BASS_ChannelSet3DPosition Error");
+        }
+        BASS_Apply3D();
     }
-    BASS_Apply3D();
 }
-#endif
