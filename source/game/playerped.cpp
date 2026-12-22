@@ -3593,165 +3593,6 @@ BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weapo
     return TRUE;
 }
 
-#if defined(MATCHING)
-// 0x000af670
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BOOL CPed::FireWeapon()
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x20
-        push esi
-        mov esi, ecx
-        xor eax, eax
-        mov al, byte ptr [esi + 0x2b0]
-        test al, al
-        push edi
-        je Laf70e
-        mov ecx, dword ptr [g_aimInternalCameraMode]
-        mov dl, byte ptr [ecx]
-        push eax
-        mov byte ptr [esp + 0xf], dl
-        call AimStuff::GetPlayerCameraMode
-        mov ecx, dword ptr [g_aimInternalCameraMode]
-        mov byte ptr [ecx], al
-        mov edx, dword ptr [g_hookCameraModeWord]
-        mov di, word ptr [edx]
-        xor eax, eax
-        mov al, byte ptr [esi + 0x2b0]
-        push eax
-        call AimStuff::GetPlayerCameraMode
-        mov edx, dword ptr [g_hookCameraModeWord]
-        movzx cx, al
-        mov word ptr [edx], cx
-        mov eax, dword ptr [g_hookCameraModeWord]
-        cmp word ptr [eax], 4
-        jne Laf6d5
-        mov word ptr [eax], 0
-    Laf6d5:
-        call AimStuff::UpdateCamera
-        xor eax, eax
-        mov al, byte ptr [esi + 0x2b0]
-        push eax
-        call AimStuff::ApplyPlayerCamera
-        call AimStuff::UpdateAim
-        movzx ecx, byte ptr [esi + 0x2b0]
-        push ecx
-        call AimStuff::ApplyPlayerAim
-        call AimStuff::UpdateLocalSkills
-        movzx edx, byte ptr [esi + 0x2b0]
-        push edx
-        call AimStuff::ApplyPlayerSkills
-        jmp Laf712
-    Laf70e:
-        mov edi, dword ptr [esp + 0xc]
-    Laf712:
-        mov dword ptr [g_pedFiringContext], esi
-        mov eax, dword ptr [esi + 0x329]
-        test eax, eax
-        je Laf72a
-        lea eax, [esi + 0x2fd]
-        jmp Laf72c
-    Laf72a:
-        xor eax, eax
-    Laf72c:
-        mov dword ptr [g_pedFiringData], eax
-        mov eax, dword ptr [esi + 0x2a4]
-        test eax, eax
-        mov dword ptr [esp + 0x1c], 0
-        mov dword ptr [esp + 0x20], 0
-        mov dword ptr [esp + 0x24], 0
-        mov dword ptr [esp + 0x10], 0
-        mov dword ptr [esp + 0x14], 0
-        mov dword ptr [esp + 0x18], 0
-        je Laf7c7
-        mov eax, dword ptr [esi + 0x44]
-        push eax
-        call GamePoolPedGetAt
-        test eax, eax
-        je Laf7c7
-        mov edx, dword ptr [esi + 0x44]
-        lea ecx, [esp + 0xc]
-        push ecx
-        push edx
-        push offset g_pedGetCurrentWeaponCommand
-        call Scripting::ProcessCommand
-        mov al, byte ptr [esp + 0x18]
-        add esp, 0xc
-        cmp al, 0x22
-        jne Laf7c7
-        mov ecx, dword ptr [esi + 0x2a4]
-        test ecx, ecx
-        je Laf7bc
-        mov eax, ecx
-        movzx edx, byte ptr [eax + 0x718]
-        imul edx, edx, 0x1c
-        lea eax, [edx + eax + 0x5a0]
-        push ecx
-        push eax
-        call GameWeaponFireSniper
-        jmp Laf816
-    Laf7bc:
-        xor eax, eax
-        push ecx
-        push eax
-        call GameWeaponFireSniper
-        jmp Laf816
-    Laf7c7:
-        lea eax, [esp + 0x10]
-        push eax
-        lea ecx, [esp + 0x20]
-        push ecx
-        push 0
-        mov ecx, esi
-        call CPed::GetWeaponAimOffsets
-        mov ecx, dword ptr [esi + 0x2a4]
-        test ecx, ecx
-        je Laf7f9
-        mov eax, ecx
-        movzx edx, byte ptr [eax + 0x718]
-        imul edx, edx, 0x1c
-        lea eax, [edx + eax + 0x5a0]
-        jmp Laf7fb
-    Laf7f9:
-        xor eax, eax
-    Laf7fb:
-        push 1
-        push 0
-        push 0
-        push 0
-        push 0
-        lea edx, [esp + 0x24]
-        push edx
-        lea edx, [esp + 0x34]
-        push edx
-        push ecx
-        push eax
-        call GameWeaponFireInstantHit
-    Laf816:
-        mov dword ptr [g_pedFiringContext], 0
-        mov dword ptr [g_pedFiringData], 0
-        mov al, byte ptr [esi + 0x2b0]
-        test al, al
-        je Laf857
-        mov eax, dword ptr [g_aimInternalCameraMode]
-        mov cl, byte ptr [esp + 0xb]
-        mov byte ptr [eax], cl
-        mov edx, dword ptr [g_hookCameraModeWord]
-        mov word ptr [edx], di
-        call AimStuff::ApplyLocalCamera
-        call AimStuff::ApplyLocalAim
-        call AimStuff::ApplyLocalSkills
-    Laf857:
-        pop edi
-        mov eax, 1
-        pop esi
-        add esp, 0x20
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000af670
 BOOL CPed::FireWeapon()
 {
@@ -3773,22 +3614,22 @@ BOOL CPed::FireWeapon()
         AimStuff::ApplyPlayerSkills(m_nPlayerNumber);
     }
     g_pedFiringContext = this;
-    g_pedFiringData = m_bHasBulletData ? &m_bulletData : 0;
+    PedBulletData* data = m_bHasBulletData ? &m_bulletData : 0;
+    g_pedFiringData = data;
     CVector origin = {0, 0, 0}, muzzle = {0, 0, 0};
     DWORD weapon;
-    bool sniper = false;
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
     {
         Scripting::ProcessCommand(&g_pedGetCurrentWeaponCommand, m_nHandle, &weapon);
-        sniper = (BYTE)weapon == 34;
+        if ((BYTE)weapon == 34)
+        {
+            GameWeaponFireSniper((m_pGamePed ? (BYTE*)m_pGamePed + 0x5a0 + ((BYTE*)m_pGamePed)[0x718] * 0x1c : 0), m_pGamePed);
+            goto fired;
+        }
     }
-    if (sniper)
-        GameWeaponFireSniper(GetCurrentWeaponSlot(), m_pGamePed);
-    else
-    {
-        GetWeaponAimOffsets(0, &origin, &muzzle);
-        GameWeaponFireInstantHit(GetCurrentWeaponSlot(), m_pGamePed, &origin, &muzzle, 0, 0, 0, 0, 1);
-    }
+    GetWeaponAimOffsets(0, &origin, &muzzle);
+    GameWeaponFireInstantHit((m_pGamePed ? (BYTE*)m_pGamePed + 0x5a0 + ((BYTE*)m_pGamePed)[0x718] * 0x1c : 0), m_pGamePed, &origin, &muzzle, 0, 0, 0, 0, 1);
+fired:
     g_pedFiringContext = 0;
     g_pedFiringData = 0;
     if (m_nPlayerNumber)
@@ -3801,7 +3642,6 @@ BOOL CPed::FireWeapon()
     }
     return TRUE;
 }
-#endif
 
 // 0x000af870
 void CPed::GetCameraAimRay(CVector* origin, CVector* target)
