@@ -15,7 +15,6 @@
 #include "DXUTgui.h"
 #include "DXUTsettingsDlg.h"
 
-
 #define WM_XBUTTONDOWN 0x020B // (not always defined)
 #define WM_XBUTTONUP 0x020C // (not always defined)
 #define WM_MOUSEWHEEL 0x020A // (not always defined)
@@ -59,8 +58,6 @@
 #define IMEID_CHS_VER53 ( LANG_CHS | MAKEIMEVERSION( 5, 3 ) )   // MSPY3    // WinXP
 #define LCID_INVARIANT MAKELCID(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), SORT_DEFAULT)
 
-
-
 // 0x00181a8d
 static bool g_dxutScrollDragging;
 // 0x00181a90
@@ -83,11 +80,6 @@ bool g_dxutListScrollInitialized;
 
 // Delay and repeat period when clicking on the scroll bar arrows
 
-
-
-
-
-
 // DXUT_MAX_EDITBOXLENGTH is the maximum string length allowed in edit boxes,
 // including the NULL terminator.
 // 
@@ -95,11 +87,9 @@ bool g_dxutListScrollInitialized;
 // This means that the string must be less than 65536 characters long,
 // including the NULL terminator.
 
-
 double        CDXUTDialog::s_fTimeRefresh = 0.0f;
 CDXUTControl* CDXUTDialog::s_pControlFocus = NULL;        // The control which has focus
 CDXUTControl* CDXUTDialog::s_pControlPressed = NULL;      // The control currently pressed
-
 
 struct DXUT_SCREEN_VERTEX
 {
@@ -110,7 +100,6 @@ struct DXUT_SCREEN_VERTEX
     static DWORD FVF;
 };
 DWORD DXUT_SCREEN_VERTEX::FVF = D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1;
-
 
 inline int RectWidth( RECT &rc ) { return ( (rc).right - (rc).left ); }
 inline int RectHeight( RECT &rc ) { return ( (rc).bottom - (rc).top ); }
@@ -151,13 +140,6 @@ CDXUTDialog::CDXUTDialog()
     m_bMouseInput = true;
 }
 
-
-
-
-
-
-
-
 //--------------------------------------------------------------------------------------
 // CDXUTDialog class
 //--------------------------------------------------------------------------------------
@@ -181,9 +163,6 @@ CDXUTDialog::~CDXUTDialog()
     m_DefaultElements.RemoveAll();
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 CDXUTDialogResourceManager::CDXUTDialogResourceManager()
 {
@@ -191,7 +170,6 @@ CDXUTDialogResourceManager::CDXUTDialogResourceManager()
     m_pStateBlock = NULL;
     m_pSprite = NULL;
 }
-
 
 //--------------------------------------------------------------------------------------
 CDXUTDialogResourceManager::~CDXUTDialogResourceManager()
@@ -215,16 +193,10 @@ CDXUTDialogResourceManager::~CDXUTDialogResourceManager()
     CDXUTIMEEditBox::Uninitialize();
 }
 
+//--------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------
 
-
-//--------------------------------------------------------------------------------------
-
-
-
-
-    
 // 0x0008c860
 HRESULT CDXUTDialogResourceManager::OnCreateDevice(IDirect3DDevice9* device)
 {
@@ -249,7 +221,6 @@ HRESULT CDXUTDialogResourceManager::OnCreateDevice(IDirect3DDevice9* device)
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00084440
 void CDXUTDialog::SetCallback( PCALLBACKDXUTGUIEVENT pCallback, void* pUserContext )
@@ -263,7 +234,6 @@ void CDXUTDialog::SetCallback( PCALLBACKDXUTGUIEVENT pCallback, void* pUserConte
     m_pCallbackEvent = pCallback; 
     m_pCallbackEventUserContext = pUserContext; 
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00086970
@@ -293,7 +263,6 @@ void CDXUTDialog::RemoveControl( int ID )
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0008c050
 void CDXUTDialog::RemoveAllControls()
@@ -313,7 +282,6 @@ void CDXUTDialog::RemoveAllControls()
     m_Controls.RemoveAll();
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0008c8d0
 bool CDXUTDialogResourceManager::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
@@ -327,7 +295,6 @@ bool CDXUTDialogResourceManager::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, L
 
     return false;
 }
-
 
 // 0x00086a00
 HRESULT CDXUTDialogResourceManager::OnResetDevice()
@@ -343,8 +310,6 @@ HRESULT CDXUTDialogResourceManager::OnResetDevice()
     m_pd3dDevice->CreateStateBlock(D3DSBT_ALL, &m_pStateBlock);
     return S_OK;
 }
-
-
 
 // 0x0008c8f0
 int CDXUTDialogResourceManager::AddFont(const char* face, LONG height, LONG weight)
@@ -387,7 +352,6 @@ void CDXUTDialogResourceManager::OnLostDevice()
     SAFE_RELEASE( m_pStateBlock  );
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00086ac0
 void CDXUTDialogResourceManager::OnDestroyDevice()
@@ -413,8 +377,6 @@ void CDXUTDialogResourceManager::OnDestroyDevice()
     SAFE_RELEASE( m_pSprite );
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00089750
 void CDXUTDialog::Refresh()
@@ -439,7 +401,6 @@ void CDXUTDialog::Refresh()
         FocusDefaultControl();
 }
 
-
 // 0x0008c9e0
 int CDXUTDialogResourceManager::UpdateFont(UINT index, const char* face, LONG height, LONG weight)
 {
@@ -455,7 +416,6 @@ int CDXUTDialogResourceManager::UpdateFont(UINT index, const char* face, LONG he
     }
     return -1;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00084460
@@ -473,7 +433,6 @@ VOID CDXUTDialog::SendEvent( UINT nEvent, bool bTriggeredByUser, CDXUTControl* p
     m_pCallbackEvent( nEvent, pControl->GetID(), pControl, m_pCallbackEventUserContext );
 }
 
-
 // 0x0008ca50
 HRESULT CDXUTDialog::SetFont(UINT index, const char* face, LONG height, LONG weight)
 {
@@ -483,7 +442,6 @@ HRESULT CDXUTDialog::SetFont(UINT index, const char* face, LONG height, LONG wei
     m_Fonts.SetAt(index, font);
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008cac0
@@ -496,8 +454,6 @@ void CDXUTDialog::ClearComboBox( int ID )
     pComboBox->RemoveAllItems();
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00086B40
 // 0x00086b40
@@ -507,7 +463,6 @@ DXUTFontNode* CDXUTDialog::GetFont( UINT index )
         return NULL;
     return m_pManager->GetFontNode( m_Fonts.GetAt( index ) );
 }
-
 
 // 0x000897d0
 int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
@@ -540,7 +495,6 @@ int CDXUTDialogResourceManager::AddTexture(const char* strFilename)
     return iTexture;
 }
 
-
 // 0x00089890
 HRESULT CDXUTDialog::SetTexture(UINT index, const char* strFilename)
 {
@@ -562,8 +516,6 @@ HRESULT CDXUTDialog::SetTexture(UINT index, const char* strFilename)
     return S_OK;
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00086b70
 DXUTTextureNode* CDXUTDialog::GetTexture( UINT index )
@@ -572,9 +524,6 @@ DXUTTextureNode* CDXUTDialog::GetTexture( UINT index )
         return NULL;
     return m_pManager->GetTextureNode( m_Textures.GetAt( index ) );
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00089900
@@ -713,7 +662,6 @@ bool CDXUTDialog::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
             break;
         }
 
-
         // Mouse messages
         case WM_MOUSEMOVE:
         case WM_LBUTTONDOWN:
@@ -789,8 +737,6 @@ bool CDXUTDialog::MsgProc( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam )
     return false;
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00086ba0
 CDXUTControl* CDXUTDialog::GetControlAtPoint( POINT pt )
@@ -818,8 +764,6 @@ CDXUTControl* CDXUTDialog::GetControlAtPoint( POINT pt )
     return NULL;
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00089c70
 bool CDXUTDialog::GetControlEnabled( int ID )
@@ -830,8 +774,6 @@ bool CDXUTDialog::GetControlEnabled( int ID )
 
     return pControl->GetEnabled();
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00089c90
@@ -844,8 +786,6 @@ void CDXUTDialog::SetControlEnabled( int ID, bool bEnabled )
     pControl->SetEnabled( bEnabled );
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x000844a0
 void CDXUTDialog::OnMouseUp( POINT pt )
@@ -853,8 +793,6 @@ void CDXUTDialog::OnMouseUp( POINT pt )
     s_pControlPressed = NULL;
     m_pControlMouseOver = NULL;
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00086c20
@@ -876,7 +814,6 @@ void CDXUTDialog::OnMouseMove( POINT pt )
     if( pControl != NULL )
         m_pControlMouseOver->OnMouseEnter();
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00089cb0
@@ -909,8 +846,6 @@ HRESULT CDXUTDialog::SetDefaultElement( UINT nControlType, UINT iElement, CDXUTE
     return S_OK;
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00086c70
 CDXUTElement* CDXUTDialog::GetDefaultElement( UINT nControlType, UINT iElement )
@@ -928,8 +863,6 @@ CDXUTElement* CDXUTDialog::GetDefaultElement( UINT nControlType, UINT iElement )
     
     return NULL;
 }
-
-
 
 // 0x0008cae0
 HRESULT CDXUTDialog::DrawTextA(const char* strText, CDXUTElement* pElement, RECT* prcDest, bool bShadow, int nCount)
@@ -1048,7 +981,6 @@ HRESULT CDXUTDialog::DrawTextW( LPCWSTR strText, CDXUTElement* pElement, RECT* p
     return S_OK;
 }
 
-
 // 0x0008d1c0
 void CDXUTDialog::InitFont()
 {
@@ -1057,8 +989,6 @@ void CDXUTDialog::InitFont()
     SetFont(0, FontGetFace(), height, weight);
     SetFont(1, FontGetFace(), height - 2, weight);
 }
-
-
 
 // 0x0008d200
 void CDXUTDialog::InitDefaultElements()
@@ -1245,9 +1175,6 @@ void CDXUTDialog::InitDefaultElements()
     SetDefaultElement(DXUT_CONTROL_LISTBOX, 1, &element);
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // 0x0008DCC0
 CDXUTControl::CDXUTControl( CDXUTDialog *pDialog )
@@ -1274,7 +1201,6 @@ CDXUTControl::CDXUTControl( CDXUTDialog *pDialog )
    ZeroMemory( &m_rcBoundingBox, sizeof( m_rcBoundingBox ) );
 }
 
-
 CDXUTControl::~CDXUTControl()
 {
     for( int i = 0; i < m_Elements.GetSize(); ++i )
@@ -1283,7 +1209,6 @@ CDXUTControl::~CDXUTControl()
     }
     m_Elements.RemoveAll();
 }
-
 
 //--------------------------------------------------------------------------------------
 CDXUTStatic::CDXUTStatic( CDXUTDialog *pDialog )
@@ -1301,8 +1226,6 @@ CDXUTStatic::CDXUTStatic( CDXUTDialog *pDialog )
 
     m_Elements.RemoveAll();
 }
- 
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008ded0
@@ -1323,7 +1246,6 @@ void CDXUTStatic::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     m_pDialog->DrawTextA( m_strText, pElement, &m_rcBoundingBox, true );
 }
 
-
 //--------------------------------------------------------------------------------------
 CDXUTButton::CDXUTButton( CDXUTDialog *pDialog )
 {
@@ -1333,7 +1255,6 @@ CDXUTButton::CDXUTButton( CDXUTDialog *pDialog )
     m_bPressed = false;
     m_nHotkey = 0;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008c0d0
@@ -1356,7 +1277,6 @@ HRESULT CDXUTDialog::InitControl( CDXUTControl* pControl )
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0008c140
 HRESULT CDXUTDialog::AddControl( CDXUTControl* pControl )
@@ -1377,7 +1297,6 @@ HRESULT CDXUTDialog::AddControl( CDXUTControl* pControl )
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 CDXUTControl* CDXUTDialog::GetControl( int ID )
 {
@@ -1396,7 +1315,6 @@ CDXUTControl* CDXUTDialog::GetControl( int ID )
     return NULL;
 }
 
-
 //--------------------------------------------------------------------------------------
 CDXUTControl* CDXUTDialog::GetControl( int ID, UINT nControlType )
 {
@@ -1414,7 +1332,6 @@ CDXUTControl* CDXUTDialog::GetControl( int ID, UINT nControlType )
     // Not found
     return NULL;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00086d30
@@ -1435,8 +1352,6 @@ CDXUTControl* CDXUTDialog::GetNextControl( CDXUTControl* pControl )
     
     return pDialog->m_Controls.GetAt( index );    
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00086d80
@@ -1461,15 +1376,11 @@ CDXUTControl* CDXUTDialog::GetPrevControl( CDXUTControl* pControl )
     return pDialog->m_Controls.GetAt( index );    
 }
 
-
 //--------------------------------------------------------------------------------------
 
 //--------------------------------------------------------------------------------------
 
-
 //--------------------------------------------------------------------------------------
-
-
 
 //--------------------------------------------------------------------------------------
 // CDXUTControl class
@@ -1495,7 +1406,6 @@ void CDXUTDialog::ClearRadioButtonGroup( UINT nButtonGroup )
 }
 
 // 0x0008DE00
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008dfd0
@@ -1542,7 +1452,6 @@ void CDXUTButton::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     RECT rcWindow = m_rcBoundingBox;
     OffsetRect( &rcWindow, nOffsetX, nOffsetY );
 
- 
     // Blend current color
     pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
     pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
@@ -1553,7 +1462,6 @@ void CDXUTButton::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     // Main button
     pElement = m_Elements.GetAt( 1 );
 
-
     // Blend current color
     pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
     pElement->FontColor.Blend( iState, fElapsedTime, fBlendRate );
@@ -1561,7 +1469,6 @@ void CDXUTButton::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     m_pDialog->DrawSprite( pElement, &rcWindow );
     m_pDialog->DrawTextA( m_strText, pElement, &rcWindow );
 }
-
 
 //--------------------------------------------------------------------------------------
 CDXUTCheckBox::CDXUTCheckBox( CDXUTDialog *pDialog )
@@ -1571,7 +1478,6 @@ CDXUTCheckBox::CDXUTCheckBox( CDXUTDialog *pDialog )
 
     m_bChecked = false;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000844b0
@@ -1589,7 +1495,6 @@ void CDXUTDialog::RequestFocus( CDXUTControl* pControl )
     pControl->OnFocusIn();
     s_pControlFocus = pControl;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000844f0
@@ -1632,7 +1537,6 @@ HRESULT CDXUTDialog::DrawRect( RECT* pRect, D3DCOLOR color )
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000846f0
@@ -1682,7 +1586,6 @@ HRESULT CDXUTDialog::DrawPolyLine( POINT* apPoints, UINT nNumPoints, D3DCOLOR co
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // CDXUTStatic class
 //--------------------------------------------------------------------------------------
@@ -1722,7 +1625,6 @@ void CDXUTCheckBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     pElement->TextureColor.Blend( iState, fElapsedTime, fBlendRate );
     m_pDialog->DrawSprite( pElement, &m_rcButton );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00086e20
@@ -1780,7 +1682,6 @@ HRESULT CDXUTDialog::CalcTextRect( LPCSTR strText, CDXUTElement* pElement, RECT*
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00087260
 HRESULT CDXUTDialog::CalcTextRect( LPCWSTR strText, CDXUTElement* pElement, RECT* prcDest, int nCount )
@@ -1800,7 +1701,6 @@ HRESULT CDXUTDialog::CalcTextRect( LPCWSTR strText, CDXUTElement* pElement, RECT
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00084820
 void CDXUTDialog::SetBackgroundColors( D3DCOLOR colorTopLeft, D3DCOLOR colorTopRight, D3DCOLOR colorBottomLeft, D3DCOLOR colorBottomRight )
@@ -1810,7 +1710,6 @@ void CDXUTDialog::SetBackgroundColors( D3DCOLOR colorTopLeft, D3DCOLOR colorTopR
     m_colorBottomLeft = colorBottomLeft;
     m_colorBottomRight = colorBottomRight;
 }
-
 
 //--------------------------------------------------------------------------------------
 // CDXUTButton class
@@ -1833,7 +1732,6 @@ void CDXUTDialog::SetNextDialog( CDXUTDialog* pNextDialog )
     m_pNextDialog = pNextDialog;
     m_pNextDialog->m_pPrevDialog = this;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00084880
@@ -1868,8 +1766,6 @@ void CDXUTDialog::FocusDefaultControl()
         }
     }
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // CDXUTCheckBox class
@@ -2021,7 +1917,6 @@ void CDXUTComboBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
         }
     }
 }
-    
 
 //--------------------------------------------------------------------------------------
 // 0x00087420
@@ -2056,9 +1951,6 @@ bool CDXUTDialog::OnCycleFocus( bool bForward )
     DXUT_ERR( "CDXUTDialog: Multiple dialogs are improperly chained together", E_FAIL );
     return false;
 }
-
-
-
 
 // 0x000874b0
 HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
@@ -2099,6 +1991,26 @@ HRESULT CDXUTDialogResourceManager::CreateTexture(UINT iTexture)
     return S_OK;
 }
 
+//--------------------------------------------------------------------------------------
+CDXUTComboBox::CDXUTComboBox( CDXUTDialog *pDialog ) :
+    m_ScrollBar( pDialog )
+{
+    m_Type = DXUT_CONTROL_COMBOBOX;
+    m_pDialog = pDialog;
+
+    m_nDropHeight = 100;
+
+    m_nSBWidth = 16;
+    m_bOpened = false;
+    m_iSelected = -1;
+    m_iFocused = -1;
+}
+
+//--------------------------------------------------------------------------------------
+CDXUTComboBox::~CDXUTComboBox()
+{
+    RemoveAllItems();
+}
 
 //--------------------------------------------------------------------------------------
 CDXUTSlider::CDXUTSlider( CDXUTDialog *pDialog )
@@ -2114,8 +2026,6 @@ CDXUTSlider::CDXUTSlider( CDXUTDialog *pDialog )
     m_bColorOverride = false;
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00087540
 void CDXUTControl::SetTextColor( D3DCOLOR Color )
@@ -2125,8 +2035,6 @@ void CDXUTControl::SetTextColor( D3DCOLOR Color )
     if( pElement )
         pElement->FontColor.States[DXUT_STATE_NORMAL] = Color;
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00089D50
@@ -2160,9 +2068,6 @@ HRESULT CDXUTControl::SetElement( UINT iElement, CDXUTElement* pElement )
     return S_OK;
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // CDXUTRadioButton class
 //--------------------------------------------------------------------------------------
@@ -2188,8 +2093,6 @@ CDXUTScrollBar::CDXUTScrollBar( CDXUTDialog *pDialog )
     m_dArrowTS = 0.0;
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // 0x00087560
 void CDXUTControl::Refresh()
@@ -2203,7 +2106,6 @@ void CDXUTControl::Refresh()
         pElement->Refresh();
     }
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000848A0
@@ -2219,16 +2121,9 @@ CDXUTScrollBar::~CDXUTScrollBar()
 {
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // CDXUTComboBox class
 //--------------------------------------------------------------------------------------
-
-
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087590
@@ -2246,7 +2141,6 @@ HRESULT CDXUTStatic::GetTextCopy( LPSTR strDest, UINT bufferCount )
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x000875c0
 HRESULT CDXUTStatic::SetText( LPCSTR strText )
@@ -2260,7 +2154,6 @@ HRESULT CDXUTStatic::SetText( LPCSTR strText )
     StringCchCopy( m_strText, MAX_PATH, strText); 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000848d0
@@ -2297,7 +2190,6 @@ bool CDXUTButton::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
     }
     return false;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00084930
@@ -2353,7 +2245,6 @@ bool CDXUTButton::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam
     return false;
 }
 
-
 // 0x0008e810
 CDXUTListBox::CDXUTListBox(CDXUTDialog* parent) : CDXUTControl(0), m_ScrollBar(parent)
 {
@@ -2371,7 +2262,6 @@ CDXUTListBox::CDXUTListBox(CDXUTDialog* parent) : CDXUTControl(0), m_ScrollBar(p
     for (int i = 0; i < 3; ++i)
         m_nColumnWidth[i] = 0;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00084a00
@@ -2408,7 +2298,6 @@ bool CDXUTCheckBox::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
     }
     return false;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00084a70
@@ -2458,7 +2347,6 @@ bool CDXUTCheckBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPar
     return false;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00084b20
 void CDXUTCheckBox::SetCheckedInternal( bool bChecked, bool bFromInput ) 
@@ -2468,7 +2356,6 @@ void CDXUTCheckBox::SetCheckedInternal( bool bChecked, bool bFromInput )
     m_pDialog->SendEvent( EVENT_CHECKBOX_CHANGED, bFromInput, this ); 
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00084b40
 BOOL CDXUTCheckBox::ContainsPoint( POINT pt ) 
@@ -2476,7 +2363,6 @@ BOOL CDXUTCheckBox::ContainsPoint( POINT pt )
     return ( PtInRect( &m_rcBoundingBox, pt ) || 
              PtInRect( &m_rcButton, pt ) ); 
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00084b90
@@ -2491,14 +2377,11 @@ void CDXUTCheckBox::UpdateRects()
     m_rcText.left += (int) ( 1.25f * RectWidth( m_rcButton ) );
 }
 
-
-
 // 0x0008e8d0
 CDXUTListBox::~CDXUTListBox()
 {
     RemoveAllItems();
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087610
@@ -2539,7 +2422,6 @@ bool CDXUTRadioButton::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
     }
     return false;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000876a0
@@ -2594,7 +2476,6 @@ bool CDXUTRadioButton::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM l
     return false;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00087770
 void CDXUTRadioButton::SetCheckedInternal( bool bChecked, bool bClearGroup, bool bFromInput )
@@ -2605,7 +2486,6 @@ void CDXUTRadioButton::SetCheckedInternal( bool bChecked, bool bClearGroup, bool
     m_bChecked = bChecked;
     m_pDialog->SendEvent( EVENT_RADIOBUTTON_CHANGED, bFromInput, this );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000877c0
@@ -2621,7 +2501,6 @@ void CDXUTComboBox::SetTextColor( D3DCOLOR Color )
     if( pElement )
         pElement->FontColor.States[DXUT_STATE_NORMAL] = Color;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000877e0
@@ -2661,7 +2540,6 @@ void CDXUTComboBox::UpdateRects()
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00084c20
 void CDXUTComboBox::OnFocusOut()
@@ -2670,8 +2548,6 @@ void CDXUTComboBox::OnFocusOut()
 
     m_bOpened = false;
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x000879f0
@@ -2758,8 +2634,6 @@ bool CDXUTComboBox::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
 
     return false;
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00089df0
@@ -2918,8 +2792,6 @@ bool CDXUTComboBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPar
     return false;
 }
 
-
-
 // 0x0008e900
 void CDXUTListBox::Render(IDirect3DDevice9* device, float elapsed)
 {
@@ -3007,7 +2879,6 @@ void CDXUTListBox::Render(IDirect3DDevice9* device, float elapsed)
     m_ScrollBar.Render(device, elapsed);
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00087bf0
 void CDXUTComboBox::OnHotkey()
@@ -3028,7 +2899,6 @@ void CDXUTComboBox::OnHotkey()
     m_iFocused = m_iSelected;
     m_pDialog->SendEvent( EVENT_COMBOBOX_SELECTION_CHANGED, true, this );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008ed00
@@ -3105,9 +2975,6 @@ void CDXUTComboBox::RemoveItem( UINT index )
         m_iSelected = m_Items.GetSize() - 1;
 }
 
-
-
-
 // 0x0008c170
 inline HRESULT CDXUTDialogResourceManager::CreateFont(UINT index)
 {
@@ -3142,14 +3009,12 @@ void CDXUTComboBox::RemoveAllItems()
     m_iFocused = m_iSelected = -1;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0008a250
 bool CDXUTComboBox::ContainsItem( const CHAR* strText, UINT iStart )
 {
     return ( -1 != FindItem( strText, iStart ) );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087c50
@@ -3171,7 +3036,6 @@ int CDXUTComboBox::FindItem( const CHAR* strText, UINT iStart )
     return -1;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00087cd0
 void* CDXUTComboBox::GetSelectedData()
@@ -3182,7 +3046,6 @@ void* CDXUTComboBox::GetSelectedData()
     DXUTComboBoxItem* pItem = m_Items.GetAt( m_iSelected );
     return pItem->pData;
 }
-
 
 //--------------------------------------------------------------------------------------
 // CDXUTScrollBar class
@@ -3197,7 +3060,6 @@ DXUTComboBoxItem* CDXUTComboBox::GetSelectedItem()
 
     return m_Items.GetAt( m_iSelected );
 }
-
 
 //--------------------------------------------------------------------------------------
 void* CDXUTComboBox::GetItemData( const CHAR* strText )
@@ -3218,7 +3080,6 @@ void* CDXUTComboBox::GetItemData( const CHAR* strText )
     return pItem->pData;
 }
 
-
 //--------------------------------------------------------------------------------------
 void* CDXUTComboBox::GetItemData( int nIndex )
 {
@@ -3227,7 +3088,6 @@ void* CDXUTComboBox::GetItemData( int nIndex )
 
     return m_Items.GetAt( nIndex )->pData;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087d80
@@ -3241,7 +3101,6 @@ HRESULT CDXUTComboBox::SetSelectedByIndex( UINT index )
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087dc0
@@ -3259,7 +3118,6 @@ HRESULT CDXUTComboBox::SetSelectedByText( const CHAR* strText )
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087e10
@@ -3280,7 +3138,6 @@ HRESULT CDXUTComboBox::SetSelectedByData( void* pData )
     return E_FAIL;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00084c30
 BOOL CDXUTSlider::ContainsPoint( POINT pt ) 
@@ -3288,7 +3145,6 @@ BOOL CDXUTSlider::ContainsPoint( POINT pt )
     return ( PtInRect( &m_rcBoundingBox, pt ) || 
              PtInRect( &m_rcButton, pt ) ); 
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00084c70
@@ -3304,14 +3160,12 @@ void CDXUTSlider::UpdateRects()
     OffsetRect( &m_rcButton, m_nButtonX, 0 );
 }
 
-
 // 0x00084d10
 int CDXUTSlider::ValueFromPos( int x )
 { 
     float fValuePerPixel = (float)(m_nMax - m_nMin) / RectWidth( m_rcBoundingBox );
     return (int) (0.5f + m_nMin + fValuePerPixel * (x - m_rcBoundingBox.left)) ; 
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087e80
@@ -3349,11 +3203,9 @@ bool CDXUTSlider::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
             break;
         }
     }
-    
 
     return false;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00087f20
@@ -3796,7 +3648,6 @@ void CDXUTScrollBar::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     else if( m_bHasFocus )
         iState = DXUT_STATE_FOCUS;
 
-
     float fBlendRate = ( iState == DXUT_STATE_PRESSED ) ? 0.0f : 0.8f;
 
     // Background track layer
@@ -3876,7 +3727,6 @@ void CDXUTListBox::UpdateRects()
     }
 }
 
-
 // 0x00088800
 void CDXUTListBox::RemoveItem(int index)
 {
@@ -3890,7 +3740,6 @@ void CDXUTListBox::RemoveItem(int index)
     m_pDialog->SendEvent(EVENT_LISTBOX_SELECTION, true, this);
 }
 
-
 // 0x00088880
 void CDXUTListBox::SetSubItemText(int row, int column, const char* value)
 {
@@ -3899,7 +3748,6 @@ void CDXUTListBox::SetSubItemText(int row, int column, const char* value)
     memset(m_Items.GetAt(row)->strSubItems[column], 0, 128);
     strncpy(m_Items.GetAt(row)->strSubItems[column], value, 128);
 }
-
 
 // 0x000888f0
 int CDXUTListBox::GetSelectedIndex(int previous)
@@ -3916,7 +3764,6 @@ int CDXUTListBox::GetSelectedIndex(int previous)
     }
     return m_nSelected;
 }
-
 
 // 0x0008a270
 HRESULT CDXUTListBox::AddItem(const char* value, void* data, DWORD color)
@@ -3964,7 +3811,6 @@ HRESULT CDXUTListBox::InsertItem(int index, const char* value, void* data, DWORD
     return result;
 }
 
-
 // 0x0008c270
 void CDXUTListBox::RemoveAllItems()
 {
@@ -3981,7 +3827,6 @@ DXUTListBoxItem* CDXUTListBox::GetItem(int row)
         return 0;
     return m_Items[row];
 }
-
 
 // 0x0008a470
 void CDXUTListBox::SelectItem(int index)
@@ -4252,7 +4097,6 @@ bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lp
     return false;
 }
 
-
 // Static member initialization
 // 0x00180618
 HINSTANCE CUniBuffer::s_hDll = NULL;
@@ -4273,8 +4117,6 @@ const int* (WINAPI *CUniBuffer::_ScriptString_pcOutChars)( SCRIPT_STRING_ANALYSI
 // 0x0017f694
 bool CDXUTEditBox::s_bHideCaret;   // If true, we don't render the caret.
 
-
-
 //--------------------------------------------------------------------------------------
 // CDXUTEditBox class
 //--------------------------------------------------------------------------------------
@@ -4287,7 +4129,6 @@ bool CDXUTEditBox::s_bHideCaret;   // If true, we don't render the caret.
 CDXUTEditBox::~CDXUTEditBox()
 {
 }
-
 
 //--------------------------------------------------------------------------------------
 // PlaceCaret: Set the caret to a character position, and adjust the scrolling if
@@ -4340,7 +4181,6 @@ void CDXUTEditBox::PlaceCaret( int nCP )
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00084fd0
 void CDXUTEditBox::ClearText()
@@ -4351,7 +4191,6 @@ void CDXUTEditBox::ClearText()
     m_nSelStart = 0;
 }
 
-
 // 0x00085000
 void CDXUTEditBox::SetText(const char* text, bool selected)
 {
@@ -4360,7 +4199,6 @@ void CDXUTEditBox::SetText(const char* text, bool selected)
     PlaceCaret(m_Buffer.GetTextSize());
     m_nSelStart = selected ? 0 : m_nCaret;
 }
-
 
 // 0x00085060
 const char* InputWideToAnsi(const wchar_t* text)
@@ -4381,7 +4219,6 @@ const char* CDXUTEditBox::GetText()
     return InputWideToAnsi(m_Buffer.GetBuffer());
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00088950
 HRESULT CDXUTEditBox::GetTextCopy( LPWSTR strDest, UINT bufferCount )
@@ -4392,7 +4229,6 @@ HRESULT CDXUTEditBox::GetTextCopy( LPWSTR strDest, UINT bufferCount )
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000850e0
@@ -4407,7 +4243,6 @@ void CDXUTEditBox::DeleteSelectionText()
     for( int i = nFirst; i < nLast; ++i )
         m_Buffer.RemoveChar( nFirst );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00085130
@@ -4436,7 +4271,6 @@ void CDXUTEditBox::UpdateRects()
 }
 
 // 0x00085260
-
 
 // 0x00085260
 void CDXUTEditBox::CopyToClipboard()
@@ -4470,7 +4304,6 @@ void CDXUTEditBox::CopyToClipboard()
 
 // 0x00085320
 
-
 // 0x00085320
 void CDXUTEditBox::PasteFromClipboard()
 {
@@ -4497,7 +4330,6 @@ void CDXUTEditBox::PasteFromClipboard()
     }
 }
 
-
 // 0x000853a0
 const wchar_t* InputMaskWideText(const wchar_t* text)
 {
@@ -4512,7 +4344,6 @@ const wchar_t* InputMaskWideText(const wchar_t* text)
     }
     return g_inputMaskedText;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00088970
@@ -4641,7 +4472,6 @@ bool CDXUTEditBox::HandleKeyboard( UINT uMsg, WPARAM wParam, LPARAM lParam )
     return bHandled;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00088be0
 bool CDXUTEditBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lParam )
@@ -4704,7 +4534,6 @@ bool CDXUTEditBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lPara
     return false;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00088d90
 void CDXUTEditBox::OnFocusIn()
@@ -4713,7 +4542,6 @@ void CDXUTEditBox::OnFocusIn()
 
     ResetCaretBlink();
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00088da0
@@ -4848,8 +4676,6 @@ bool CDXUTEditBox::MsgProc( UINT message, WPARAM wparam, LPARAM lparam )
     return false;
 }
 
-
-
 // 0x00089000
 
 //--------------------------------------------------------------------------------------
@@ -4941,7 +4767,6 @@ void CDXUTEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     }
 }
 
-
 // 0x00089000
 void CDXUTEditBox::ParseFloatArray( float *pNumbers, int nCount )
 {
@@ -4974,13 +4799,10 @@ void CDXUTEditBox::ParseFloatArray( float *pNumbers, int nCount )
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // CDXUTIMEEditBox class
 //--------------------------------------------------------------------------------------
 // IME constants
-
-
 
 // Function pointers
 // 0x00140c18
@@ -5092,7 +4914,6 @@ CGrowableArray< CDXUTIMEEditBox::CInputLocale > CDXUTIMEEditBox::s_Locale; // Ar
 bool      CDXUTIMEEditBox::m_bIMEStaticMsgProcCalled = false;
 #endif
 
-
 // 0x0008ab80
 void CDXUTEditBox::SetTextFloatArray( const float *pNumbers, int nCount )
 {
@@ -5115,7 +4936,6 @@ void CDXUTEditBox::SetTextFloatArray( const float *pNumbers, int nCount )
     SetText( szBuffer );
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00085430
 void CDXUTIMEEditBox::SendKey( BYTE nVirtKey )
@@ -5123,7 +4943,6 @@ void CDXUTIMEEditBox::SendKey( BYTE nVirtKey )
     keybd_event( nVirtKey, 0, 0,               0 );
     keybd_event( nVirtKey, 0, KEYEVENTF_KEYUP, 0 );
 }
-
 
 //--------------------------------------------------------------------------------------
 // Called by CDXUTResourceCache's OnCreateDevice.  This gives the class a
@@ -5138,7 +4957,6 @@ HRESULT CDXUTIMEEditBox::StaticOnCreateDevice()
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00085490
@@ -5162,7 +4980,6 @@ void CDXUTIMEEditBox::UpdateRects()
     else
         CDXUTEditBox::UpdateRects();
 }
-
 
 // 0x00085500
 DWORD CDXUTIMEEditBox::GetImeId( UINT uIndex )
@@ -5256,7 +5073,6 @@ DWORD CDXUTIMEEditBox::GetImeId( UINT uIndex )
     return dwID[uIndex];
 }
 
-
 //--------------------------------------------------------------------------------------
 //  GetImeId( UINT uIndex )
 //      returns 
@@ -5338,7 +5154,6 @@ void CDXUTIMEEditBox::CheckInputLocale()
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00085860
 void CDXUTIMEEditBox::CheckToggleState()
@@ -5366,7 +5181,6 @@ void CDXUTIMEEditBox::CheckToggleState()
         s_ImeState = IMEUI_STATE_OFF;
 }
 
-
 //--------------------------------------------------------------------------------------
 // Enable/disable the entire IME system.  When disabled, the default IME handling
 // kicks in.
@@ -5375,7 +5189,6 @@ void CDXUTIMEEditBox::EnableImeSystem( bool bEnable )
 {
     s_bEnableImeSystem = bEnable;
 }
-
 
 //--------------------------------------------------------------------------------------
 // Sets up IME-specific APIs for the IME edit controls.  This is called every time
@@ -5400,7 +5213,6 @@ void CDXUTIMEEditBox::SetupImeApi()
         ( GetProcAddress( s_hDllIme, "ShowReadingWindow" ) );
 }
 
-
 //--------------------------------------------------------------------------------------
 // Resets the composition string.
 // 0x000859E0
@@ -5411,7 +5223,6 @@ void CDXUTIMEEditBox::ResetCompositionString()
     s_CompString.SetText( L"" );
     ZeroMemory( s_abCompStringAttr, sizeof(s_abCompStringAttr) );
 }
-
 
 //--------------------------------------------------------------------------------------
 // Truncate composition string by sending keystrokes to the window.
@@ -5459,7 +5270,6 @@ void CDXUTIMEEditBox::TruncateCompString( bool bUseBackSpace, int iNewStrLen )
     SendMessageA((HWND)g_pGame->GetWindowHandle(), WM_KEYUP, VK_LEFT, 0 );
 }
 
-
 //--------------------------------------------------------------------------------------
 // Sends the current composition string to the application by sending keystroke
 // messages.
@@ -5470,7 +5280,6 @@ void CDXUTIMEEditBox::SendCompString()
     for( int i = 0; i < lstrlenW( s_CompString.GetBuffer() ); ++i )
         MsgProc( WM_CHAR, (WPARAM)s_CompString[i], 0 );
 }
-
 
 //--------------------------------------------------------------------------------------
 // Outputs current composition string then cleans up the composition task.
@@ -5516,7 +5325,6 @@ void CDXUTIMEEditBox::FinalizeString( bool bSend )
     bProcessing = false;
 }
 
-
 //--------------------------------------------------------------------------------------
 // This function is used only briefly in CHT IME handling,
 // so accelerator isn't processed.
@@ -5537,7 +5345,6 @@ void CDXUTIMEEditBox::PumpMessage()
         DispatchMessageA( &msg );
     }
 }
-
 
 //--------------------------------------------------------------------------------------
 // Determine whether the reading window should be vertical or horizontal.
@@ -5574,7 +5381,6 @@ void CDXUTIMEEditBox::GetReadingWindowOrientation( DWORD dwId )
         }
     }
 }
-
 
 //--------------------------------------------------------------------------------------
 // Obtain the reading string upon WM_IME_NOTIFY/INM_PRIVATE notification.
@@ -5786,7 +5592,6 @@ void CDXUTIMEEditBox::GetPrivateReadingString()
     s_CandList.dwPageSize = MAX_CANDLIST;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x000890B0
 // 0x000890b0
@@ -5813,7 +5618,6 @@ void CDXUTIMEEditBox::OnFocusIn()
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00085CC0
 // 0x00085cc0
@@ -5828,7 +5632,6 @@ void CDXUTIMEEditBox::OnFocusOut()
 
     _ImmAssociateContext((HWND)g_pGame->GetWindowHandle(), NULL );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008C2C0
@@ -5979,7 +5782,6 @@ bool CDXUTIMEEditBox::StaticMsgProc( UINT uMsg, WPARAM wParam, LPARAM lParam )
 
     return false;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00089110
@@ -6156,7 +5958,6 @@ bool CDXUTIMEEditBox::HandleMouse( UINT uMsg, POINT pt, WPARAM wParam, LPARAM lP
     return CDXUTEditBox::HandleMouse( uMsg, pt, wParam, lParam );
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0008F370
 CDXUTIMEEditBox::CDXUTIMEEditBox( CDXUTDialog *pDialog )
@@ -6187,7 +5988,6 @@ CDXUTIMEEditBox::CDXUTIMEEditBox( CDXUTDialog *pDialog )
     m_IndicatorEngColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
     m_IndicatorBkColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008B300
@@ -6613,13 +6413,11 @@ bool CDXUTIMEEditBox::MsgProc( UINT uMsg, WPARAM wParam, LPARAM lParam )
     return *trapped;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0008F470
 CDXUTIMEEditBox::~CDXUTIMEEditBox()
 {
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008F480
@@ -6751,7 +6549,6 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow( IDirect3DDevice9* pd3dDevice
         }
     }
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008FAA0
@@ -6917,7 +6714,6 @@ void CDXUTIMEEditBox::RenderComposition( IDirect3DDevice9* pd3dDevice, float fEl
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x000900E0
 // 0x000900e0
@@ -6937,9 +6733,6 @@ void CDXUTIMEEditBox::RenderIndicator( IDirect3DDevice9* pd3dDevice, float fElap
     m_pDialog->CalcTextRect( pwszIndicator, pElement, &rcCalc );
     m_pDialog->DrawTextW( pwszIndicator, pElement, &rc );
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00090230
@@ -6998,7 +6791,6 @@ void CDXUTIMEEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00090340
 void CDXUTDialog::Init( CDXUTDialogResourceManager* pManager )
@@ -7006,7 +6798,6 @@ void CDXUTDialog::Init( CDXUTDialogResourceManager* pManager )
     m_pManager = pManager;
     InitDefaultElements(); // requires a CDXUTDialogResourceManager to store textures/fonts
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x00090360
@@ -7066,7 +6857,6 @@ HRESULT CDXUTDialog::OnRender( float fElapsedTime )
         pd3dDevice->DrawPrimitiveUP( D3DPT_TRIANGLEFAN, 2, vertices, sizeof(DXUT_SCREEN_VERTEX) );
     }
 
-
     pd3dDevice->SetTextureStageState( 0, D3DTSS_COLOROP, D3DTOP_MODULATE );
     pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE );
     pd3dDevice->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE );
@@ -7120,7 +6910,6 @@ HRESULT CDXUTDialog::OnRender( float fElapsedTime )
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x000906f0
 HRESULT CDXUTDialog::AddStatic( int ID, LPCSTR strText, int x, int y, int width, int height, bool bIsDefault, CDXUTStatic** ppCreated )
@@ -7149,7 +6938,6 @@ HRESULT CDXUTDialog::AddStatic( int ID, LPCSTR strText, int x, int y, int width,
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x00085cf0
 void CDXUTEditBox::ResetCaretBlink()
@@ -7157,8 +6945,6 @@ void CDXUTEditBox::ResetCaretBlink()
     m_bCaretOn = true;
     m_dfLastBlink = DXUTGetGlobalTimer()->GetAbsoluteTime();
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // 0x00090790
@@ -7188,7 +6974,6 @@ HRESULT CDXUTDialog::AddButton( int ID, LPCSTR strText, int x, int y, int width,
 
     return S_OK;
 }
-    
 
 //--------------------------------------------------------------------------------------
 // 0x00090830
@@ -7219,7 +7004,6 @@ HRESULT CDXUTDialog::AddCheckBox( int ID, LPCSTR strText, int x, int y, int widt
     
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0008bcc0
@@ -7273,8 +7057,6 @@ void CDXUTIMEEditBox::Initialize()
         GETPROCADDRESS( s_hDllVer, GetFileVersionInfoSizeA, Temp );
     }
 }
-
-
 
 #include "d3dhook/ID3DXFontHook.h"
 #include "dxstdafx.h"
@@ -7563,10 +7345,6 @@ HRESULT CDXUTDialog::AddListBox( int ID, int x, int y, int width, int height, DW
 // 0x0017f698
 DWORD g_inputImeActivityTick;
 
-
-
-
-
 //--------------------------------------------------------------------------------------
 // 0x00090ed0
 HRESULT CDXUTDialog::AddComboBox( int ID, int x, int y, int width, int height, UINT nHotkey, bool bIsDefault, CDXUTComboBox** ppCreated )
@@ -7595,30 +7373,6 @@ HRESULT CDXUTDialog::AddComboBox( int ID, int x, int y, int width, int height, U
     return S_OK;
 }
 
-
-//--------------------------------------------------------------------------------------
-CDXUTComboBox::CDXUTComboBox( CDXUTDialog *pDialog ) :
-    m_ScrollBar( pDialog )
-{
-    m_Type = DXUT_CONTROL_COMBOBOX;
-    m_pDialog = pDialog;
-
-    m_nDropHeight = 100;
-
-    m_nSBWidth = 16;
-    m_bOpened = false;
-    m_iSelected = -1;
-    m_iFocused = -1;
-}
-
-
-//--------------------------------------------------------------------------------------
-CDXUTComboBox::~CDXUTComboBox()
-{
-    RemoveAllItems();
-}
-
-
 #include "gui/chatwindow.h"
 #include "gui/cmdwindow.h"
 #include "config.h"
@@ -7628,3 +7382,4 @@ CDXUTComboBox::~CDXUTComboBox()
 #include <assert.h>
 #include <new>
 #include <string.h>
+

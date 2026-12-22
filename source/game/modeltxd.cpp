@@ -10,7 +10,6 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
-extern const float g_textDrawHalf;
 extern "C" __int64 __cdecl _ftol2();
 
 // 0x000bda10
@@ -57,8 +56,7 @@ DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
     native.platform = input->ReadDword();
     if (native.platform != 8 && native.platform != 9)
     {
-        if (!error)
-            error = 0xd2f6;
+        SetError(0xd2f6);
         return 0;
     }
     native.filtering = input->ReadDword();
@@ -68,31 +66,32 @@ DWORD CTxdFile::ReadTexture(CModelFileChunk* chunk)
     input->Read(name, 32);
     if (strlen(name) > 31)
     {
-        if (!error)
-            error = 0xd2f5;
+        SetError(0xd2f5);
         return 0;
     }
     strncpy(native.name, name, 31);
     input->Read(mask, 32);
     if (strlen(mask) > 31)
     {
-        if (!error)
-            error = 0xd2f5;
+        SetError(0xd2f5);
         return 0;
     }
     strncpy(native.mask, mask, 31);
     native.rasterFormat = input->ReadDword();
     native.format = input->ReadDword();
-    DWORD value = 0;
-    input->Read(&value, 2);
-    native.width = (WORD)value;
-    value = 0;
-    input->Read(&value, 2);
-    native.height = (WORD)value;
+    {
+        DWORD value = 0;
+        input->Read(&value, 2);
+        native.width = (WORD)value;
+    }
+    {
+        DWORD value = 0;
+        input->Read(&value, 2);
+        native.height = (WORD)value;
+    }
     if (native.width > 2048 || native.height > 2048)
     {
-        if (!error)
-            error = 0xd2f7;
+        SetError(0xd2f7);
         return 0;
     }
     native.depth = input->ReadByte();
@@ -120,8 +119,7 @@ DWORD CTxdFile::ReadChildren(CModelFileChunk* parent)
             if (!ReadTexture(chunk))
             {
                 delete chunk;
-                if (!error)
-                    error = 0xd2f2;
+                SetError(0xd2f2);
                 return 0;
             }
             // Native retains successful texture chunks without publishing a pointer.
@@ -149,15 +147,13 @@ DWORD CTxdFile::LoadFile(const char* filename)
             ReadChildren(root);
             if (textureCount != parsedCount)
             {
-                if (!error)
-                    error = 0xd2f2;
+                SetError(0xd2f2);
                 return 0;
             }
         }
         else
         {
-            if (!error)
-                error = 54000;
+            SetError(54000);
             return 0;
         }
     }

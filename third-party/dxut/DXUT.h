@@ -158,8 +158,8 @@ const D3DCAPS9*         DXUTGetDeviceCaps();
 HINSTANCE               DXUTGetHINSTANCE();
 HWND                    DXUTGetHWND();
 HWND                    DXUTGetHWNDFocus();
-HWND                    DXUTGetHWNDDeviceFullScreen();
 HWND                    DXUTGetHWNDDeviceWindowed();
+HWND                    DXUTGetHWNDDeviceFullScreen();
 RECT                    DXUTGetWindowClientRect();
 RECT                    DXUTGetWindowClientRectAtModeChange(); // Useful for returning to windowed mode with the same resolution as before toggle to full screen mode
 RECT                    DXUTGetFullsceenClientRectAtModeChange(); // Useful for returning to full screen mode with the same resolution as before toggle to windowed mode

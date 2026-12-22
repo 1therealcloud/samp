@@ -9,8 +9,6 @@
 #include "net/remoteplayer.h"
 
 #include <string.h>
-// 0x0011bcc8
-const float g_chatBubbleHeightLift = 0.2f;
 
 // 0x00066860
 CChatBubble::CChatBubble()
@@ -79,9 +77,9 @@ void CChatBubble::Draw()
             CVector bone;
             ped->GetBonePosition(8, &bone);
             CVector position = bone;
-            float padding = (int)(entry->rows - 1) * g_pedDrunkShakeScale;
+            float padding = (int)(entry->rows - 1) * 0.02f;
             float factor = (int)(entry->rows - 1) * 0.0125f;
-            position.z = (ped->GetDistanceToCamera() * (factor + 0.065f) + padding) + position.z + g_chatBubbleHeightLift;
+            position.z = (ped->GetDistanceToCamera() * (factor + 0.065f) + padding) + position.z + 0.2f;
             g_deviceLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
         }
     }

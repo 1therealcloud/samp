@@ -58,7 +58,7 @@ public:
     // 0x0001da20
     void SetName(const char* text)
     {
-        name.assign(text, strlen(text));
+        name = text;
     }
     // 0x00014060
     CPlayerInfo(const char* text, DWORD isNpc)
@@ -66,7 +66,7 @@ public:
         npc = isNpc;
         ping = 0;
         score = 0;
-        name.assign(text, strlen(text));
+        name = text;
         remote = new CRemotePlayer;
     }
     // 0x00013e10

@@ -37,6 +37,5 @@ STATIC_ASSERT(sizeof(CChatBubble) == 0x44a20);
 // 0x000171a0
 int FormatChatBubbleText(char* text, int width, int tolerance);
 // 0x0011bcc8
-extern const float g_chatBubbleHeightLift;
 
 #endif // CHATBUBBLE_H

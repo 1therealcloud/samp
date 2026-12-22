@@ -19,14 +19,23 @@
 
 #include <static_assert.h>
 
-extern CDXUTDialog* g_guiScoreboardDialog;
-extern IDirect3DSurface9* g_deviceCursorSurface;
-extern CDXUTDialog* g_guiDownloadDialog;
-extern CDXUTDialog* g_guiPanelDialog;
-extern CDXUTDialog* g_guiServerDialog;
-extern CDXUTDialog* g_renderSecondDialog;
-extern CDXUTDialog* g_renderFirstDialog;
-extern CDXUTDialogResourceManager* g_deviceDialogResources;
+// 0x002acab0
+CDXUTDialogResourceManager* g_deviceDialogResources = 0;
+// 0x002acab4
+CDXUTDialog* g_renderFirstDialog = 0;
+// 0x002acab8
+CDXUTDialog* g_guiScoreboardDialog = 0;
+// 0x002acabc
+CDXUTDialog* g_renderSecondDialog = 0;
+// 0x002acac0
+CDXUTDialog* g_guiServerDialog = 0;
+// 0x002acac4
+CDXUTDialog* g_guiPanelDialog = 0;
+// 0x002acac8
+CDXUTDialog* g_guiDownloadDialog = 0;
+// 0x002acacc
+IDirect3DSurface9* g_deviceCursorSurface = 0;
+
 extern CObjectMaterialText* g_deviceMaterialText;
 extern CSpawnScreen* g_deviceSpawnScreen;
 extern CAudioStream* g_renderAudioStream;

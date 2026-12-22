@@ -17,7 +17,6 @@
         p = 0;                                                                                                                                                                     \
     }
 
-extern const char g_fontMeasureProbe[];
 extern CFonts* g_deviceFonts;
 
 // 0x0006ab40
@@ -89,8 +88,8 @@ void CFonts::Reset()
     wrapper = new CFontWrapper;
     wrapper->font = m_pLicensePlateFont;
     m_pLicensePlateFont = wrapper;
-    m_nFontHeight = GetTextScreenSize(g_fontMeasureProbe, 0).cy;
-    m_nLittleFontHeight = GetLittleTextScreenSize(g_fontMeasureProbe, 0).cy;
+    m_nFontHeight = GetTextScreenSize("Y", 0).cy;
+    m_nLittleFontHeight = GetLittleTextScreenSize("Y", 0).cy;
 }
 
 // 0x0006abc0

@@ -9,6 +9,7 @@
 #include "gui/gui.h"
 #include "main.h"
 #include "runutil.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <DXUT.h>
@@ -27,10 +28,6 @@ struct DialogControlAccess : CDXUTControl
 {
     using CDXUTControl::UpdateRects;
 };
-
-extern const float g_dialogLineScale;
-// 0x0011c348
-const int g_dialogResponseRpcId = 62;
 
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)
@@ -91,7 +88,7 @@ void CDialog::Recalc()
     }
     int editHeight = 14 - (int)(dialog->GetFont(0)->nHeight * (-1.5f));
     input->SetSize(width - 10, editHeight);
-    int editFontOffset = (int)(dialog->GetFont(0)->nHeight * g_dialogLineScale);
+    int editFontOffset = (int)(dialog->GetFont(0)->nHeight * 1.5f);
     input->SetLocation(5, contentHeight - editFontOffset - buttonHeight - 24);
 }
 
@@ -146,7 +143,7 @@ void CDialog::ResetDialogControls(CDXUTDialog* parent)
     ((CDXUTControl*)list)->SetVisible(false);
     dialog->AddButton(20, "BUTTON1", 10, 5, buttonWidth, buttonHeight, 0, false, 0);
     dialog->AddButton(21, "BUTTON2", 110, 5, buttonWidth, buttonHeight, 0, false, 0);
-    dialog->AddIMEEditBox(19, g_pedEmptyDanceAnimation, 10, 175, 570, 40, true, &input);
+    dialog->AddIMEEditBox(19, "", 10, 175, 570, 40, true, &input);
     if (g_pConfig->GetIntValue("ime"))
     {
         CDXUTIMEEditBox::EnableImeSystem(true);
@@ -205,10 +202,7 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
     int columns = 0;
     int totalHeight = 0;
     int widths[4];
-    widths[3] = 0;
-    widths[0] = 0;
-    widths[1] = 0;
-    widths[2] = 0;
+    memset(widths, 0, sizeof(widths));
     char line[MAX_PATH];
     memset(line, 0, 256);
     char cell[129];
@@ -388,7 +382,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
     textSize = g_deviceFonts->GetLittleTextScreenSize(text, 0x40);
     if (strlen(caption))
     {
-        SIZE titleSize = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+        SIZE titleSize = g_deviceFonts->GetTextScreenSize("Y", 0);
         dialog->SetCaptionText(caption);
         dialog->EnableCaption(true);
         dialog->SetCaptionHeight(titleSize.cy + 4);
@@ -409,11 +403,11 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         {
             width = textSize.cx + 40;
             int captionHeight = dialog->GetCaptionHeight();
-            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + 14.0f) + textSize.cy + buttonHeight + captionHeight + 25;
+            height = (int)(dialog->GetFont(1)->nHeight * 1.6f + 14.0f) + textSize.cy + buttonHeight + captionHeight + 25;
             input->SetVisible(true);
             input->SetEnabled(true);
             input->SetPasswordMode(false);
-            input->SetText(g_pedEmptyDanceAnimation, false);
+            input->SetText("", false);
             ((CDXUTControl*)list)->SetVisible(false);
             ((CDXUTControl*)list)->SetEnabled(false);
             break;
@@ -422,11 +416,11 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         {
             width = textSize.cx + 40;
             int captionHeight = dialog->GetCaptionHeight();
-            height = (int)(dialog->GetFont(1)->nHeight * g_hookHudAspectThreshold + 14.0f) + textSize.cy + buttonHeight + captionHeight + 25;
+            height = (int)(dialog->GetFont(1)->nHeight * 1.6f + 14.0f) + textSize.cy + buttonHeight + captionHeight + 25;
             input->SetVisible(true);
             input->SetEnabled(true);
             input->SetPasswordMode(true);
-            input->SetText(g_pedEmptyDanceAnimation, false);
+            input->SetText("", false);
             ((CDXUTControl*)list)->SetVisible(false);
             ((CDXUTControl*)list)->SetEnabled(false);
             break;
@@ -468,12 +462,14 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 {
                     int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (; i != list->m_nColumnCount; i++)
+                    while (i != list->GetColumnCount())
                     {
                         int a = columnWidths[i] + extra;
-                        int b = list->m_nColumnWidth[i] + extra;
+                        int b = list->GetColumnWidth(i);
+                        b += extra;
                         columnWidths[i] = a;
-                        list->m_nColumnWidth[i] = b;
+                        list->SetColumnWidth(i, b);
+                        i++;
                     }
                 }
             }
@@ -506,12 +502,14 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 {
                     int i = 0;
                     int extra = (360 - size.cx) / columns;
-                    for (; i != list->m_nColumnCount; i++)
+                    while (i != list->GetColumnCount())
                     {
                         int a = columnWidths[i] + extra;
-                        int b = list->m_nColumnWidth[i] + extra;
+                        int b = list->GetColumnWidth(i);
+                        b += extra;
                         columnWidths[i] = a;
-                        list->m_nColumnWidth[i] = b;
+                        list->SetColumnWidth(i, b);
+                        i++;
                     }
                 }
             }
@@ -522,7 +520,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 listHeight = 200;
             else if (listHeight > 400)
                 listHeight = 400;
-            SIZE headerSize = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
+            SIZE headerSize = g_deviceFonts->GetLittleTextScreenSize("Y", 0);
             height = dialog->GetCaptionHeight() + buttonHeight + headerSize.cy + listHeight + 15;
             ((CDXUTControl*)list)->SetLocation(5, headerSize.cy + 5);
             ((CDXUTControl*)list)->SetSize(width - 10, listHeight);
@@ -543,7 +541,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
     else
     {
         ((CDXUTStatic*)dialog->GetButton(20))->SetText(firstButton);
-        ((CDXUTStatic*)dialog->GetButton(21))->SetText(g_pedEmptyDanceAnimation);
+        ((CDXUTStatic*)dialog->GetButton(21))->SetText("");
         dialog->GetButton(21)->SetVisible(false);
     }
     dialog->SetVisible(true);
@@ -596,7 +594,7 @@ void CDialog::Close(char response)
         stream.Write(length);
         if (length)
             stream.Write(reply, length);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_dialogResponseRpcId, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_DialogResponse, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Hide();
 }

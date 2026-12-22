@@ -33,7 +33,5 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CObjectSelection) == 6);
-// 0x00117f28
-extern const int g_objectSelectionRpc;
 
 #endif // OBJECTSELECTION_H

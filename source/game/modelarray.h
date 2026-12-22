@@ -27,19 +27,21 @@ struct CModelArray
     {
         return count;
     }
-    // 0x0000cf80 (geometry), 0x0000cfa0 (material), 0x0000cfb0 (mesh)
-    void Clear()
-    {
-        Resize(0);
-    }
     // 0x0000d610 (geometry), 0x0000d5f0 (material), 0x0000d600 (mesh)
     ~CModelArray()
     {
         Clear();
     }
+    // 0x0000cf80 (geometry), 0x0000cfa0 (material), 0x0000cfb0 (mesh)
+    void Clear()
+    {
+        Resize(0);
+    }
 
     T* items;
     DWORD count;
+    // 0x000bbe20 (geometry), 0x000bcdb0 (material), 0x000bce10 (mesh)
+    DWORD Insert(T value);
     // 0x0000cfc0 (records)
     bool Remove(DWORD index);
     // 0x0000cff0 (records)
@@ -48,9 +50,37 @@ struct CModelArray
     bool Resize(DWORD size);
     // 0x0000c6a0 (records)
     void Trim();
-    // 0x000bbe20 (geometry), 0x000bcdb0 (material), 0x000bce10 (mesh)
-    DWORD Insert(T value);
 };
+
+template <class T>
+DWORD CModelArray<T>::Insert(T value)
+{
+    DWORD previous = count, index = 0;
+    if (previous)
+    {
+        T* entries = items;
+        T* slot = entries;
+        do
+        {
+            if (!*slot)
+            {
+                if ((LONG)index >= 0)
+                {
+                    entries[index] = value;
+                    return index;
+                }
+                break;
+            }
+            ++index;
+            ++slot;
+        }
+        while (index != previous);
+    }
+    if (!Resize(previous + 1))
+        return 0xffffffff;
+    items[previous] = value;
+    return previous;
+}
 
 template <class T>
 bool CModelArray<T>::Resize(DWORD size)
@@ -123,36 +153,6 @@ bool CModelArray<T>::Set(DWORD index, T value)
         return false;
     items[index] = value;
     return true;
-}
-
-template <class T>
-DWORD CModelArray<T>::Insert(T value)
-{
-    DWORD previous = count, index = 0;
-    if (previous)
-    {
-        T* entries = items;
-        T* slot = entries;
-        do
-        {
-            if (!*slot)
-            {
-                if ((LONG)index >= 0)
-                {
-                    entries[index] = value;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
-        }
-        while (index != previous);
-    }
-    if (!Resize(previous + 1))
-        return 0xffffffff;
-    items[previous] = value;
-    return previous;
 }
 
 #endif // MODELARRAY_H

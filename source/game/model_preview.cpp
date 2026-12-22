@@ -12,19 +12,7 @@
 
 #include <string.h>
 extern CModelPreview* g_modelPreview;
-// 0x0011c65c
-extern const float g_hookTrainExitOffset = 2.5f;
-// 0x0011c660
-extern const float g_entityEulerSign = -1.0f;
-// 0x0011c664
-extern const float g_frameScaleNumerator = 50.0f;
-// 0x0011c668
-const float g_previewObjectDistance = -0.1f;
-// 0x0011c66c
-const float g_previewObjectRadiusScale = 2.25f;
 
-#define g_previewObjectDistanceAsm g_previewObjectDistance
-#define g_previewObjectRadiusScaleAsm g_previewObjectRadiusScale
 // 0x0006c700
 CModelPreview::CModelPreview()
 {
@@ -207,7 +195,7 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVect
     CObject* object = new CObject(model, initialPosition.x, initialPosition.y, initialPosition.z, initialRotation, 0, 0, 0, 0);
     if (!object || !object->m_pGameEntity)
         return result;
-    float distance = (g_previewObjectDistance - g_previewObjectRadiusScale * GameGetModelCollisionRadius(model)) * zoom;
+    float distance = (-0.1f - 2.25f * GameGetModelCollisionRadius(model)) * zoom;
     CMatrix matrix;
     memset(&matrix, 0, sizeof(matrix));
     object->GetMatrix(&matrix);
@@ -257,12 +245,18 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     void* result = GameRwCreateTexture(raster);
     if (!raster || !result)
         return 0;
-    if (model == 1373 || model == 3118 || model == 3552 || model == 3553)
+    if (model == 1373)
         model = 18631;
-    BOOL requested = FALSE;
+    else if (model == 3118)
+        model = 18631;
+    else if (model == 3552)
+        model = 18631;
+    else if (model == 3553)
+        model = 18631;
+    BOOL requested = 0;
     if (!g_pGame->IsModelAvailable(model))
     {
-        requested = TRUE;
+        requested = 1;
         g_pGame->RequestModel(model, 2);
         g_pGame->LoadRequestedModels();
         while (!g_pGame->IsModelAvailable(model))
@@ -271,7 +265,8 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     void* object = (void*)GameQueryModelVirtual2c(model);
     if (!object)
         return result;
-    const float distance = (g_previewObjectDistance - g_previewObjectRadiusScale * GameGetModelCollisionRadius(model)) * zoom;
+    float distance = GameGetModelCollisionRadius(model) * 2.25f;
+    distance = (-0.1f - distance) * zoom;
     CVector centre = {0, 0, 0};
     GameGetModelCollisionCentre(model, &centre);
     void* objectFrame = *(void**)((BYTE*)object + 4);
@@ -326,3 +321,4 @@ void CModelPreview::Draw()
         GameDrawTextDrawTexture(texture, &rect, &color);
     }
 }
+

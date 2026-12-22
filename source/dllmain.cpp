@@ -12,5 +12,4 @@ DWORD g_clientIntegrityFrameMarker = 69;
 extern CArchiveFS* g_pArchive;
 extern HMODULE g_clientModule;
 
-
 extern DWORD g_clientStartupMarker;

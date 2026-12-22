@@ -105,12 +105,6 @@ extern const Scripting::OpcodeInfo g_objectIsAttachedCommand = {0x685, "i"};
 extern const Scripting::OpcodeInfo g_objectAttachObjectCommand = {0x69a, "iiffffff"};
 // 0x0011ee4c
 extern const Scripting::OpcodeInfo g_objectDestroyCommand = {0x108, "i"};
-// 0x0011e648
-extern const float g_objectDegreesToRadians = 0.01745329238474369f;
-extern const float g_objectStreamingNearDistance;
-// 0x00117878
-extern const float g_objectStreamingVehicleMargin = 30.0f;
-extern const float g_objectTurnVelocityScale;
 // 0x00154698
 DWORD g_commandObjectLighting = 1;
 // 0x001e0450
@@ -292,9 +286,9 @@ void CObject::AttachToBackend(void* target, const CVector* offset, const CVector
     DWORD other = (DWORD)target;
     if (!entity || !other)
         return;
-    float rx = rotation->x * g_objectDegreesToRadians;
-    float ry = rotation->y * g_objectDegreesToRadians;
-    float rz = rotation->z * g_objectDegreesToRadians;
+    float rx = rotation->x * 0.017453292f;
+    float ry = rotation->y * 0.017453292f;
+    float rz = rotation->z * 0.017453292f;
     float x = offset->x, y = offset->y, z = offset->z;
     // GTA SA virtual address54D570: ECX receiver, seven callee-popped words.
     // clang-format off
@@ -321,9 +315,9 @@ void CObject::Rotate(float x, float y, float z)
     eulerRotation.x = x;
     eulerRotation.y = y;
     eulerRotation.z = z;
-    x *= g_objectDegreesToRadians;
-    y *= g_objectDegreesToRadians;
-    z *= g_objectDegreesToRadians;
+    x *= 0.017453292f;
+    y *= 0.017453292f;
+    z *= 0.017453292f;
     float cx = (float)cos(x), sx = (float)sin(x);
     float cy = (float)cos(y), sy = (float)sin(y);
     float cz = (float)cos(z), sz = (float)sin(z);
@@ -347,7 +341,7 @@ BOOL CObject::IsMoving()
     {
         if (g_pNetGame)
         {
-            CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+            CNetGamePools* pools = g_pNetGame->pools;
             BYTE* pool = (BYTE*)pools->objects;
             // The original also accepts object ID 2100.
             if (pool && object <= 2100 && *(DWORD*)(pool + 4 + object * 4))
@@ -383,7 +377,11 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
     }
     if (model > 0)
     {
-        if (!g_pGame->IsModelAvailable(model))
+        if (g_pGame->IsModelAvailable(model))
+        {
+            materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
+        }
+        else
         {
             g_pGame->RequestModel(model, 2);
             g_pGame->LoadRequestedModels();
@@ -397,8 +395,8 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
                 }
                 Sleep(2);
             }
+            materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
         }
-        materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
     releaseModel:
         if (!GameGetModelReferenceCount(model) && g_pGame->IsModelAvailable(model))
             g_pGame->ReleaseModel(model, 0);
@@ -470,42 +468,40 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
 // 0x000a8430
 void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* a = (ObjectRwAtomicPrefix*)atomic;
-    if (a->object.type != ObjectRwAtomicType)
+    ObjectRwAtomicPrefix* rwAtomic = (ObjectRwAtomicPrefix*)atomic;
+    CObject* state = (CObject*)object;
+    if (rwAtomic->object.type != ObjectRwAtomicType)
         return atomic;
-    if (a->geometry)
+    if (rwAtomic->geometry && state)
     {
-        CObject* state = (CObject*)object;
-        if (state)
+        int i = 0;
+        int count = rwAtomic->geometry->materialList.count;
+        if (count > 16)
+            count = 16;
+        for (i = 0; i < count; ++i)
         {
-            int count = a->geometry->materialList.count;
-            if (count > 16)
-                count = 16;
-            for (int i = 0; i < count; ++i)
+            ObjectRwMaterialPrefix* material = rwAtomic->geometry->materialList.materials[i];
+            if (!material)
+                continue;
+            void* texture = state->materials.textures[i];
+            if (texture)
             {
-                ObjectRwMaterialPrefix* material = a->geometry->materialList.materials[i];
-                if (!material)
-                    continue;
-                void* texture = state->materials.textures[i];
-                if (texture)
-                {
-                    material->texture = texture;
-                    state->materials.texturesChanged = 1;
-                }
-                if (state->materials.colors[i])
-                {
-                    a->geometry->flags |= ObjectRwGeometryModulateMaterialColor;
-                    a->geometry->flags &= ~ObjectRwGeometryPrelit;
-                    material->surface.ambient = 1.0f;
-                    material->surface.specular = 0.0f;
-                    material->surface.diffuse = 1.0f;
-                    memcpy(&material->color, &state->materials.colors[i], sizeof(material->color));
-                    state->materials.colorsChanged = 1;
-                }
+                material->texture = texture;
+                state->materials.texturesChanged = 1;
+            }
+            if (state->materials.colors[i])
+            {
+                rwAtomic->geometry->flags |= ObjectRwGeometryModulateMaterialColor;
+                rwAtomic->geometry->flags &= ~ObjectRwGeometryPrelit;
+                material->surface.ambient = 1.0f;
+                material->surface.specular = 0.0f;
+                material->surface.diffuse = 1.0f;
+                memcpy(&material->color, &state->materials.colors[i], sizeof(material->color));
+                state->materials.colorsChanged = 1;
             }
         }
     }
-    return atomic;
+    return rwAtomic;
 }
 
 // 0x000a86c0
@@ -991,11 +987,11 @@ void CObject::ProcessStreaming()
 // 0x000a9240
 void CObject::Process(float elapsedSeconds)
 {
-    if (!hasMaterials && !(streamingDistance > g_objectStreamingNearDistance) && !timeVisibilityEnabled)
+    if (!hasMaterials && !(streamingDistance > 300.0f) && !timeVisibilityEnabled)
     {
         if (!GetRwObject() && g_pGame->GetPlayerPed()->IsInVehicle())
         {
-            if (GetDistanceToCamera() < streamingDistance - g_objectStreamingVehicleMargin && !g_pGame->IsModelAvailable(modelIndex))
+            if (GetDistanceToCamera() < streamingDistance - 30.0f && !g_pGame->IsModelAvailable(modelIndex))
                 g_pGame->RequestModel(modelIndex, 2);
         }
     }
@@ -1006,7 +1002,7 @@ void CObject::Process(float elapsedSeconds)
     {
         if (!g_pNetGame)
             return;
-        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+        CNetGamePools* pools = g_pNetGame->pools;
         CVehiclePool* pool = pools->vehicles;
         if (!pool || vehicle >= 2000 || !pool->m_bNotEmpty[vehicle])
             return;
@@ -1020,7 +1016,7 @@ void CObject::Process(float elapsedSeconds)
     {
         if (!g_pNetGame)
             return;
-        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+        CNetGamePools* pools = g_pNetGame->pools;
         CObjectPool* pool = pools->objects;
         if (!pool)
             return;
@@ -1110,7 +1106,7 @@ void CObject::Process(float elapsedSeconds)
         GetEulerInverted(&x, &y, &z);
         float desired = targetEuler.z - remainingFraction * angleDelta.z;
         CVector turn;
-        turn.z = GetAngleDifference(z, desired) * g_objectTurnVelocityScale;
+        turn.z = GetAngleDifference(z, desired) * 0.01f;
         turn.x = 0;
         turn.y = 0;
         if (turn.z > 0.001f)
@@ -1177,7 +1173,7 @@ void CObject::Move(float x, float y, float z, float speed, float rotationX, floa
     moveDistance = GetDistanceToPoint(targetMatrix.position.x, targetMatrix.position.y, targetMatrix.position.z);
     if (g_pNetGame)
     {
-        CNetGamePools* pools = ((CNetGame*)g_pNetGame)->pools;
+        CNetGamePools* pools = g_pNetGame->pools;
         CPlayerPool* players = pools->players;
         if (players)
             players->GetLocalPlayer()->ProcessSurfing();

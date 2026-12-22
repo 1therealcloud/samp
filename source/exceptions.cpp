@@ -26,7 +26,7 @@ extern WORD g_clientCrashLastRenderedObject;
 // 0x0005fc20
 void ClientDumpNetworkState(char* text)
 {
-    CPlayerPool* pool = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
     char line[16384];
     text[0] = 0;
     sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*g_clientCrashPedContext);

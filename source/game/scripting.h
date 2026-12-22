@@ -86,7 +86,6 @@ extern const Scripting::OpcodeInfo g_pedArrowColorCommand;
 // 0x0011f184
 extern const Scripting::OpcodeInfo g_pedArrowModeCommand;
 // 0x0011ae68
-extern const double g_pedParachuteZero;
 // 0x0011f1e8
 extern const Scripting::OpcodeInfo g_pedStopUrinationEffectCommand;
 // 0x0011f008
@@ -96,7 +95,6 @@ extern const Scripting::OpcodeInfo g_pedApplyAnimationCommand;
 // 0x0011f0bc
 extern const Scripting::OpcodeInfo g_pedIsPerformingAnimationCommand;
 // 0x0011e324
-extern const char g_pedBlockedAnimationLibrary[4];
 // 0x00154db0
 extern char g_pedDanceLibraries[4][16];
 // 0x00154df0
@@ -104,7 +102,6 @@ extern char g_pedDanceNames[4][16];
 // 0x00154e30
 extern char g_pedDanceMoveTables[3][16][16];
 // 0x00117a39
-extern const char g_pedEmptyDanceAnimation[1];
 // 0x0011eec8
 extern const Scripting::OpcodeInfo g_pedSelectInteriorCommand;
 // 0x0011f0f8
@@ -128,25 +125,17 @@ extern const Scripting::OpcodeInfo g_pedCreateUrinationEffectCommand;
 // 0x0011f210
 extern const Scripting::OpcodeInfo g_pedStartUrinationEffectCommand;
 // 0x0011eacc
-extern const char g_pedUrinationLibrary[9];
 // 0x0011f378
-extern const char g_pedUrinationAnimation[10];
 // 0x0011f354
-extern const char g_pedUrinationEffect[10];
 // 0x0011ef68
 extern const Scripting::OpcodeInfo g_pedWarpDriverCommand;
 // 0x0011eedc
 extern const Scripting::OpcodeInfo g_pedTrainCameraCommand;
 // 0x0011ead8
-extern const char g_pedSmokeLibrary[6];
 // 0x0011f348
-extern const char g_pedSmokeAnimation[12];
 // 0x0011eae0
-extern const char g_pedDrinkLibrary[4];
 // 0x0011f338
-extern const char g_pedDrinkAnimationM[15];
 // 0x0011f328
-extern const char g_pedDrinkAnimationF[15];
 // 0x0011f224
 extern const Scripting::OpcodeInfo g_pedDrunkShakeCommand;
 #endif
@@ -276,16 +265,10 @@ extern const Scripting::OpcodeInfo g_gameCreatePickupCommand;
 // 0x0011e7a4
 extern const Scripting::OpcodeInfo g_gameReleaseModelCommand;
 // 0x0011eae4
-extern const char g_gameParachuteLibrary[10];
 // 0x00118224
-extern const char g_gameVendingLibrary[8];
 // 0x0011eac4
-extern const char g_gameFightBLibrary[8];
 // 0x0011eabc
-extern const char g_gameFightCLibrary[8];
 // 0x0011eab4
-extern const char g_gameFightDLibrary[8];
 // 0x0011eaac
-extern const char g_gameFightELibrary[8];
 
 #endif // SCRIPTING_H

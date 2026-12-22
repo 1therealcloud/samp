@@ -1,6 +1,6 @@
 #include "filechecks.h"
 
-#include "main.h"
+#include <windows.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,7 +29,6 @@ DWORD g_customCrcTable[256] = {
     0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d,
 };
 
-
 // 0x000628a0
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length)
 {
@@ -46,7 +45,7 @@ DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length)
 DWORD __cdecl CustomModelFileCrc(const char* filename)
 {
     DWORD crc = 0;
-    FILE* file = fopen(filename, g_customDownloadReadMode);
+    FILE* file = fopen(filename, "rb");
     if (!file)
         return crc;
     BYTE data[1024];
@@ -74,7 +73,7 @@ void ArchiveComputeFileDigest(const char* filename, DWORD* digest)
         {
             int count = (int)fread(buffer, 1, 0x8000, file);
             if (count > 0)
-                sha.Input(buffer, count);
+                sha.Input((const char*)buffer, count);
         }
         fclose(file);
         free(buffer);
@@ -89,7 +88,7 @@ void ArchiveComputeNameDigest(const void* data, DWORD length, DWORD* digest)
     memset(digest, 0, 20);
     if (IsBadReadPtr(data, length))
         return;
-    sha.Input((const BYTE*)data, length);
+    sha.Input((const char*)data, length);
     sha.Result(digest);
 }
 

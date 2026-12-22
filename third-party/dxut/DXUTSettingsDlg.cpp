@@ -1272,7 +1272,7 @@ CHAR* DXUTD3DDeviceTypeToString(D3DDEVTYPE devType)
 {
     switch (devType)
     {
-        case D3DDEVTYPE_HAL:        return "D3DDEVTYPE_HAL";
+        case D3DDEVTYPE_HAL:        return "D3DDEVTYPE_HA"; // sic
         case D3DDEVTYPE_SW:         return "D3DDEVTYPE_SW";
         case D3DDEVTYPE_REF:        return "D3DDEVTYPE_REF";
         default:                    return "Unknown devType";

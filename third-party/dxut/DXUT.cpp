@@ -2710,11 +2710,11 @@ HRESULT DXUTChangeDevice( DXUTDeviceSettings* pNewDeviceSettings, IDirect3DDevic
 
         // If different device windows are used for windowed mode and fullscreen mode,
         // hide the fullscreen window so that it doesn't obscure the screen.
-        if( DXUTGetHWNDDeviceWindowed() != DXUTGetHWNDDeviceFullScreen() )
+        if( DXUTGetHWNDDeviceFullScreen() != DXUTGetHWNDDeviceWindowed() )
             ShowWindow( DXUTGetHWNDDeviceFullScreen(), SW_HIDE );
 
         // If using the same window for windowed and fullscreen mode, reattach menu if one exists
-        if( DXUTGetHWNDDeviceWindowed() == DXUTGetHWNDDeviceFullScreen() )
+        if( DXUTGetHWNDDeviceFullScreen() == DXUTGetHWNDDeviceWindowed() )
         {
             if( GetDXUTState().GetMenu() != NULL )
                 SetMenu( DXUTGetHWNDDeviceWindowed(), GetDXUTState().GetMenu() );
@@ -2749,7 +2749,7 @@ HRESULT DXUTChangeDevice( DXUTDeviceSettings* pNewDeviceSettings, IDirect3DDevic
         SetWindowLongW( DXUTGetHWNDDeviceFullScreen(), GWL_STYLE, WS_POPUP|WS_SYSMENU );
 
         // If using the same window for windowed and fullscreen mode, save and remove menu 
-        if( DXUTGetHWNDDeviceWindowed() == DXUTGetHWNDDeviceFullScreen() )
+        if( DXUTGetHWNDDeviceFullScreen() == DXUTGetHWNDDeviceWindowed() )
         {
             HMENU hMenu = GetMenu( DXUTGetHWNDDeviceFullScreen() );
             GetDXUTState().SetMenu( hMenu );

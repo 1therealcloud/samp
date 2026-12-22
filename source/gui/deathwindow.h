@@ -19,7 +19,10 @@ class CDeathWindow
 public:
     // Raw initialization DWORD, without normalization.
     // 0x0006c720
-    BOOL AreAuxiliaryFontsInitialized();
+    BOOL AreAuxiliaryFontsInitialized()
+    {
+        return auxiliaryFontsInitialized;
+    }
     // 0x00069580
     ~CDeathWindow();
     // 0x000695f0
@@ -71,6 +74,5 @@ STATIC_ASSERT(sizeof(DeathWindowEntry) == 59);
 STATIC_ASSERT(sizeof(CDeathWindow) == 0x157);
 STATIC_ASSERT(offsetof(CDeathWindow, font) == 0x137);
 // 0x00118354
-extern const char g_deathWeaponBackgroundGlyph[2];
 
 #endif // DEATHWINDOW_H

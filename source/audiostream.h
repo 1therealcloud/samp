@@ -41,8 +41,6 @@ void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output);
 extern char g_audioStreamTitle[257];
 // 0x0016c3b0
 extern char g_audioStreamStation[257];
-// 0x0011bbf0
-extern const char g_audioStreamInfoFormat[8];
 // 0x0016c7cc
 extern DWORD g_audioStreamHandle;
 // 0x001407b0
@@ -52,14 +50,6 @@ extern char g_audioStreamAgent[10];
 extern BYTE g_audioStreamRadioActive;
 // 0x001407ba
 extern BYTE g_audioStreamStopRequested;
-// 0x0011bc08
-extern const char g_audioStreamIcyTitleMarker[14];
-// 0x0011bc00
-extern const char g_audioStreamArtistMarker[8];
-// 0x0011bbf8
-extern const char g_audioStreamTitleMarker[7];
-// 0x001185d8
-extern const char g_audioStreamStringFormat[3];
 // 0x0016c4b8
 extern char g_audioStreamUrl[257];
 // 0x0016c6c8
@@ -70,11 +60,5 @@ extern CVector g_audioStreamPosition;
 extern BYTE g_audioStreamSpatial;
 // 0x001407bc
 extern float g_audioStreamRadius;
-// 0x0011bc98
-extern const char g_audioStreamOffsetFormat[45];
-// 0x0011bc74
-extern const char g_audioStreamAttributesError[34];
-// 0x0011bc54
-extern const char g_audioStreamPositionError[32];
 
 #endif // AUDIOSTREAM_H

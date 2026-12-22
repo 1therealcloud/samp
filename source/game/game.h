@@ -398,11 +398,8 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length);
 // 0x000a7980
 void GameRegisterCustomCollisionPlugin();
 // 0x0011edc8
-extern const char g_customCollisionWrongType[];
 // 0x0011ed9c
-extern const char g_customCollisionLoadFailed[];
 // 0x0011ed68
-extern const char g_customCollisionAllocationFailed[];
 // 0x0011e7b8
 extern const Scripting::OpcodeInfo g_gameCurrentInteriorCommand;
 
@@ -413,7 +410,6 @@ extern const Scripting::OpcodeInfo g_gameLoadModelsCommand;
 // 0x0011e6a0
 extern const Scripting::OpcodeInfo g_gameModelAvailableCommand;
 // 0x0011e618
-extern const char g_gameModelTimeoutWarning[41];
 // 0x000a7630
 void* __stdcall GameGetModelInfo(int model);
 // Observed raw DWORD at model-info +0x1c. No additional null guard is native.
@@ -482,7 +478,6 @@ extern DWORD g_gamePhysicalMegabytes;
 // 0x002a9274
 extern DWORD g_gameStreamingBytes;
 // 0x0011ee84
-extern const char g_gameStartupTitle[6];
 // 0x0018f388
 extern char g_gameFrameNodeError[256];
 // 0x0018f6b4
@@ -501,10 +496,7 @@ extern DWORD g_frameSampleTick;
 extern DWORD g_frameSleepTick;
 // 0x0018e534
 extern float g_frameScale;
-// 0x001181d8
-extern const float g_frameScaleMultiplier;
 // 0x0011c664
-extern const float g_frameScaleNumerator;
 // 0x000b5d10
 void GameSetVideoMode(DWORD mode);
 

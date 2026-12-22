@@ -5,10 +5,6 @@
 #include <d3dx9.h>
 
 #include <string.h>
-// 0x00117b9c
-static const float g_aimCameraAspectBase = 1.0f;
-// 0x0011e32c
-static const float g_aimCameraZoomRange = 35.0f;
 // 0x001419b0
 CameraAim* g_aimInternal = (CameraAim*)0xb6f32c;
 // 0x001419b4
@@ -71,23 +67,9 @@ float __stdcall AimStuff::GetCameraExtZoom()
 // 0x0009c2d0
 void __stdcall AimStuff::ApplyPlayerCamera(BYTE player)
 {
-    // clang-format off
-    // VC7 reassociates zoom*35+35 into (zoom+1)*35 under /O2.
-    // Preserve native x87 order, including the caller's precision control.
-    __asm {
-        movzx eax,player
-        mov ecx,g_aimInternalZoom
-        shl eax,2
-        fld dword ptr g_aimPlayerZoom[eax]
-        fmul g_aimCameraZoomRange
-        fadd g_aimCameraZoomRange
-        fstp dword ptr [ecx]
-        mov edx,g_aimInternalAspect
-        fld dword ptr g_aimPlayerAspect[eax]
-        fadd g_aimCameraAspectBase
-        fstp dword ptr [edx]
-    }
-    // clang-format on
+    float zoom = g_aimPlayerZoom[player] * 35.0f;
+    *g_aimInternalZoom = zoom + 35.0f;
+    *g_aimInternalAspect = g_aimPlayerAspect[player] + 1.0f;
 }
 
 // 0x0009c310

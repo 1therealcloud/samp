@@ -479,15 +479,11 @@ void* __stdcall GamePoolPedGetAt(int handle);
 // 0x002a92a0
 extern void* g_pedCommandTaskSnapshot;
 // 0x0011f258
-extern const float g_pedFloorRayLength;
 // 0x0018f4a4
 extern DWORD g_pedVehicleEntryFlag;
 // 0x002a92a4
 extern DWORD g_pedDrunkVehicleTick;
 // 0x001181c0
-extern const float g_pedDrunkShakeScale;
-// 0x00117668
-extern const float g_pedDrunkSpeedThreshold;
 #endif
 
 // 0x000b3dc0
@@ -530,23 +526,7 @@ extern const Scripting::OpcodeInfo g_pedBehaviorObjectAnimationCommand;
 // 0x0011efb8
 extern const Scripting::OpcodeInfo g_pedBehaviorEffectCommand;
 
-
-
-
-
-
-
 // 0x0011a928
-extern const double g_pedParachuteOne;
-
-
-
-
-
-
-
-
-
 
 // 0x002a9280
 extern char g_pedShoppingName[32];
@@ -554,9 +534,7 @@ extern char g_pedShoppingName[32];
 // 0x0018f664
 extern CPed* g_pedFiringContext;
 // 0x0018f668
-extern void* g_pedFiringData;
-// 0x0011c6d4
-extern const char g_pedBoneIdFormat[3];
+extern PedBulletData* g_pedFiringData;
 
 // 0x000b3fd0
 BYTE* __stdcall GameGetPlayerControlFlags(BYTE player);

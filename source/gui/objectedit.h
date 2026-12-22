@@ -22,6 +22,11 @@ public:
     {
         return editing;
     }
+    // 0x00002eb0
+    BOOL IsAvailable()
+    {
+        return TRUE;
+    }
     BYTE unknown00[0x78];
     DWORD unknown78, unknown7c, editing, unknown84;
     WORD objectId;
@@ -34,7 +39,7 @@ public:
     ID3DXFont *smallFont, *largeFont;
     DWORD unknown113;
     // 0x00071a30
-    static const char* GetMaxSizeChar();
+    const char* GetMaxSizeChar();
     // Selector is an axis (0..2), not a boolean font selector.
     // 0x00071a40
     const char* GetRenderChar(int axis);
@@ -89,36 +94,5 @@ STATIC_ASSERT(sizeof(CObjectEdit) == 0x117);
 // Output stores may alias. API failures are ignored.
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end);
-// 0x00118388
-extern const char g_objectEditGlyphMax[4];
-// 0x0011c340
-extern const char g_objectEditGlyphXPosition[4];
-// 0x0011c33c
-extern const char g_objectEditGlyphXRotation[4];
-// 0x00118394
-extern const char g_objectEditGlyphXScale[4];
-// 0x00118304
-extern const char g_objectEditGlyphYPosition[4];
-// 0x00117880
-extern const char g_objectEditGlyphYRotation[4];
-// 0x00118308
-extern const char g_objectEditGlyphYScale[4];
-// 0x001183e0
-extern const char g_objectEditGlyphZPosition[4];
-// 0x00117950
-extern const char g_objectEditGlyphZRotation[4];
-// 0x001184c0
-extern const char g_objectEditGlyphZScale[4];
-// 0x001182d8
-extern const char g_objectEditGlyphDefault[4];
-// 0x0011c344
-extern const char g_objectEditGlyphScale[4];
-// 0x00118350
-extern const char g_objectEditGlyphSave[4];
-// 0x00117f2c
-extern const int g_objectEditRpc;
-// 0x00117f30
-extern const int g_objectEditAttachedRpc;
-
 
 #endif // OBJECTEDIT_H

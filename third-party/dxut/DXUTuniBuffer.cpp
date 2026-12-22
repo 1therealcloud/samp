@@ -5,6 +5,7 @@
 //--------------------------------------------------------------------------------------
 #include "dxstdafx.h"
 #include "DXUTgui.h"
+#include <new>
 #undef min // use __min instead
 #undef max // use __max instead
 
@@ -34,7 +35,6 @@ bool CUniBuffer::SetText(const char* text)
     return true;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0009ba60
 void CUniBuffer::Initialize()
@@ -63,7 +63,6 @@ void CUniBuffer::Initialize()
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0009b1d0
 void CUniBuffer::Uninitialize()
@@ -83,7 +82,6 @@ void CUniBuffer::Uninitialize()
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0009b240
 bool CUniBuffer::SetBufferSize( int nNewSize )
@@ -99,13 +97,13 @@ bool CUniBuffer::SetBufferSize( int nNewSize )
     if( nAllocateSize > DXUT_MAX_EDITBOXLENGTH )
         nAllocateSize = DXUT_MAX_EDITBOXLENGTH;
 
-    WCHAR *pTempBuffer = new WCHAR[nAllocateSize];
+    WCHAR *pTempBuffer = (WCHAR*)::operator new[](nAllocateSize * sizeof(WCHAR));
     if( !pTempBuffer )
         return false;
     if( m_pwszBuffer )
     {
         CopyMemory( pTempBuffer, m_pwszBuffer, m_nBufferSize * sizeof(WCHAR) );
-        delete[] m_pwszBuffer;
+        ::operator delete[](m_pwszBuffer);
     }
     else
     {
@@ -116,7 +114,6 @@ bool CUniBuffer::SetBufferSize( int nNewSize )
     m_nBufferSize = nAllocateSize;
     return true;
 }
-
 
 //--------------------------------------------------------------------------------------
 // Uniscribe -- Analyse() analyses the string in the buffer
@@ -171,7 +168,6 @@ HRESULT CUniBuffer::Analyse()
     return result;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0009bbb0
 CUniBuffer::CUniBuffer( int nInitialSize )
@@ -190,16 +186,14 @@ CUniBuffer::CUniBuffer( int nInitialSize )
         SetBufferSize( nInitialSize );
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0009b440
 CUniBuffer::~CUniBuffer()
 {
-    delete[] m_pwszBuffer;
+    ::operator delete[](m_pwszBuffer);
     if( m_Analysis )
         _ScriptStringFree( &m_Analysis );
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0009b470
@@ -211,7 +205,6 @@ WCHAR& CUniBuffer::operator[]( int n )  // No param checking
     m_bAnalyseRequired = true;
     return m_pwszBuffer[n];
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0009b480
@@ -285,7 +278,6 @@ bool CUniBuffer::InsertChar( int nIndex, WCHAR wChar )
     return true;
 }
 
-
 //--------------------------------------------------------------------------------------
 // Inserts the char at specified index.
 // If nIndex == -1, insert to the end.
@@ -315,7 +307,6 @@ bool CUniBuffer::InsertChar(int index, char value)
     return true;
 }
 
-
 //--------------------------------------------------------------------------------------
 // Removes the char at specified index.
 // If nIndex == -1, remove the last char.
@@ -330,7 +321,6 @@ bool CUniBuffer::RemoveChar( int nIndex )
     m_bAnalyseRequired = true;
     return true;
 }
-
 
 //--------------------------------------------------------------------------------------
 // Inserts the first nCount characters of the string pStr at specified index.
@@ -374,7 +364,6 @@ void InputBufferAnsiToWide(const char* text, wchar_t* output, int capacity)
         MultiByteToWideChar(CP_ACP, 0, text, (int)strlen(text), output, length);
 }
 
-
 // 0x0009b9a0
 bool CUniBuffer::SetText( LPCWSTR wszText )
 {
@@ -400,7 +389,6 @@ bool CUniBuffer::SetText( LPCWSTR wszText )
         return false;
 }
 
-
 //--------------------------------------------------------------------------------------
 // 0x0009b770
 HRESULT CUniBuffer::CPtoX( int nCP, BOOL bTrail, int *pX )
@@ -417,7 +405,6 @@ HRESULT CUniBuffer::CPtoX( int nCP, BOOL bTrail, int *pX )
 
     return hr;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x0009b7b0
@@ -447,7 +434,6 @@ HRESULT CUniBuffer::XtoCP( int nX, int *pCP, int *pnTrail )
 
     return hr;
 }
-    
 
 //--------------------------------------------------------------------------------------
 // 0x0009b840
@@ -519,3 +505,4 @@ void CUniBuffer::GetNextItemPos( int nCP, int *pPrior )
     // We have reached the end. It's always a word stop, so simply return it.
     *pPrior = *_ScriptString_pcOutChars( m_Analysis ) - 1;
 }
+

@@ -3005,18 +3005,6 @@
 			</File>
 			<File
 				RelativePath="gui\downloadwindow.cpp">
-				<FileConfiguration
-					Name="Release|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						InlineFunctionExpansion="2"/>
-				</FileConfiguration>
-				<FileConfiguration
-					Name="Release DL|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						InlineFunctionExpansion="2"/>
-				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="gui\downloadwindow.h">
@@ -4010,6 +3998,34 @@
 				RelativePath="game\vehicle.h">
 			</File>
 			<File
+				RelativePath="game\currentplayer.cpp">
+				<FileConfiguration
+					Name="Release|Win32"
+					ExcludedFromBuild="TRUE">
+					<Tool Name="VCCLCompilerTool"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						InlineFunctionExpansion="2"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="game\skinhierarchy.cpp">
+				<FileConfiguration
+					Name="Release|Win32"
+					ExcludedFromBuild="TRUE">
+					<Tool Name="VCCLCompilerTool"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						InlineFunctionExpansion="2"/>
+				</FileConfiguration>
+			</File>
+			<File
 				RelativePath="game\skinnedmesh.cpp">
 				<FileConfiguration
 					Name="Release|Win32"
@@ -4028,9 +4044,6 @@
 			</File>
 			<File
 				RelativePath="game\modelcollision.cpp">
-			</File>
-			<File
-				RelativePath="game\modelstreambuffer.cpp">
 			</File>
 			<File
 				RelativePath="game\modelfile.cpp">

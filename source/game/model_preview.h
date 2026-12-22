@@ -34,8 +34,6 @@ STATIC_ASSERT(sizeof(CModelPreview) == 28);
 // 0x002aca38
 extern CModelPreview* g_modelPreview;
 // 0x0011c668
-extern const float g_previewObjectDistance;
 // 0x0011c66c
-extern const float g_previewObjectRadiusScale;
 
 #endif // MODEL_PREVIEW_H

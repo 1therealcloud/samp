@@ -12,11 +12,46 @@
 #include <stdlib.h>
 #include <string.h>
 
+// 0x0006aa10
+CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)
+{
+    DWORD* state = (DWORD*)this;
+    state[2] = (DWORD)device;
+    state[10] = 0;
+    state[12] = 0;
+    state[5] = 640;
+    state[6] = 300;
+    state[7] = 210;
+    state[8] = 30;
+    state[13] = 3;
+    memcpy((BYTE*)this + 0x38, "Type", 5);
+    memcpy((BYTE*)this + 0xb9, "ID", 3);
+    memcpy((BYTE*)this + 0x13a, "Progress", 9);
+    state[0x8f] = 180;
+    state[0x90] = 220;
+    state[0x93] = 0;
+    state[0x94] = 0xffffffff;
+    DWORD started = RakNet::GetTime();
+    state[0x97] = 0;
+    state[0x96] = 0;
+    state[0x95] = started;
+}
+
+// 0x0006ab10
+void CDownloadWindow::Hide()
+{
+    DWORD* state = (DWORD*)this;
+    ((BYTE*)state[10])[0x13] = 0;
+    state[12] = 0;
+    ClearRecords();
+    state[0x93] = 0;
+    state[0x94] = 0xffffffff;
+}
 
 // 0x0006a1a0
 void CDownloadWindow::ResetFonts()
 {
-    DWORD* state = (DWORD*)nativeState;
+    DWORD* state = (DWORD*)this;
     ((CDXUTDialog*)state[10])->SetSize((int)state[5], (int)state[6]);
     RECT client;
     GetClientRect((*(HWND*)0x00c97c1c), &client);
@@ -26,7 +61,7 @@ void CDownloadWindow::ResetFonts()
     state[4] = top;
     ((CDXUTDialog*)state[10])->SetLocation((int)left, (int)top);
     state[9] = state[6] - ((CDXUTDialog*)state[10])->GetCaptionHeight();
-    SIZE measured = g_deviceFonts->GetLittleTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetLittleTextScreenSize("Y", 0);
     CDXUTControl* list = (CDXUTControl*)state[11];
     list->SetLocation(2, (LONG)((DWORD)measured.cy + 2));
     DWORD listHeight = state[9] - (DWORD)measured.cy - 4;
@@ -36,9 +71,9 @@ void CDownloadWindow::ResetFonts()
 }
 
 // 0x0006a280
-__declspec(noinline) void CDownloadWindow::GetRect(RECT* out)
+void CDownloadWindow::GetRect(RECT* out)
 {
-    DWORD* state = (DWORD*)nativeState;
+    DWORD* state = (DWORD*)this;
     out->left = state[3];
     out->right = (LONG)(state[5] + (DWORD)out->left);
     out->top = state[4];
@@ -48,9 +83,9 @@ __declspec(noinline) void CDownloadWindow::GetRect(RECT* out)
 // 0x0006a2b0
 void CDownloadWindow::Show(DWORD mode)
 {
-    DWORD* state = (DWORD*)nativeState;
+    DWORD* state = (DWORD*)this;
     state[0x94] = mode;
-    SIZE measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetTextScreenSize("Y", 0);
     ((CDXUTDialog*)state[10])->SetCaptionText("Updating models..");
     ((CDXUTDialog*)state[10])->EnableCaption(true);
     ((CDXUTDialog*)state[10])->SetCaptionHeight(measured.cy + 4);
@@ -69,7 +104,7 @@ void CDownloadWindow::Show(DWORD mode)
 // 0x0006a350
 void CDownloadWindow::Draw()
 {
-    DWORD* state = (DWORD*)nativeState;
+    DWORD* state = (DWORD*)this;
     if (!state[12])
         return;
     CDXUTDialog* dialog = (CDXUTDialog*)state[10];
@@ -82,8 +117,8 @@ void CDownloadWindow::Draw()
     int column = 0;
     if ((LONG)state[13] > 0)
     {
-        const DWORD* width = (const DWORD*)(nativeState + 0x23c);
-        const char* title = (const char*)nativeState + 0x38;
+        const DWORD* width = (const DWORD*)((BYTE*)this + 0x23c);
+        const char* title = (const char*)this + 0x38;
         do
         {
             g_deviceFonts->DrawLittleText(0, title, rect, 0x120, 0xffa9c4e4, TRUE);
@@ -96,89 +131,10 @@ void CDownloadWindow::Draw()
     }
 }
 
-// 0x0006a410
-template <class T>
-inline DownloadRecordStorage<T>::DownloadRecordStorage()
-{
-    *(DWORD*)nativeState = 0;
-    *(DWORD*)(nativeState + 4) = 0;
-}
-
-// 0x0006a420
-template <class T>
-T* DownloadRecordStorage<T>::GetRecord(DWORD index)
-{
-    DWORD* state = (DWORD*)nativeState;
-    if (index >= state[1])
-        return 0;
-    return ((T**)state[0])[index];
-}
-
-// 0x0006a440
-template <class T>
-int DownloadRecordStorage<T>::GetFilesCount()
-{
-    return *(int*)(nativeState + 4);
-}
-
-// 0x0006a450
-template <class T>
-bool DownloadRecordStorage<T>::ResizeRecords(DWORD count)
-{
-    DWORD* state = (DWORD*)nativeState;
-    if (!count)
-    {
-        if (state[0])
-        {
-            free((void*)state[0]);
-            state[0] = 0;
-        }
-        state[1] = 0;
-        return true;
-    }
-    DownloadRecord** records = (DownloadRecord**)realloc((void*)state[0], count * 4);
-    if (!records)
-        return false;
-    state[0] = (DWORD)records;
-    DWORD i = state[1];
-    if (i < count)
-    {
-        do
-        {
-            ((DownloadRecord**)state[0])[i] = 0;
-        }
-        while (++i != count);
-    }
-    state[1] = count;
-    return true;
-}
-
-// 0x0006a4c0
-void CDownloadWindow::TrimRecords()
-{
-    DWORD* state = (DWORD*)nativeState;
-    DWORD count = state[1];
-    DWORD i = 0;
-    DWORD last = 0xffffffff;
-    if (count)
-    {
-        do
-        {
-            if (((DownloadRecord**)state[0])[i])
-                last = i;
-        }
-        while (++i != count);
-    }
-    if (last == 0xffffffff)
-        ResizeRecords(0);
-    else
-        ResizeRecords(++last);
-}
-
 // 0x0006a500
 void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
 {
-    DWORD* state = (DWORD*)nativeState;
+    DWORD* state = (DWORD*)this;
     state[10] = (DWORD)dialog;
     if (!dialog)
         return;
@@ -197,88 +153,35 @@ void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
 }
 
 // 0x0006a610
-__declspec(noinline) int CDownloadWindow::FindRecord(DWORD id)
+int CDownloadWindow::FindRecord(DWORD id)
 {
-    DWORD* state = (DWORD*)nativeState;
-    DWORD count = state[1];
-    DWORD i = 0;
-    if (count)
-    {
-        do
-        {
-            if (GetRecord(i)->id == id)
-                return (int)i;
-        }
-        while (++i != count);
-    }
+    DWORD count = records.GetCount();
+    for (DWORD i = 0; i != count; ++i)
+        if (records.Get(i)->id == id)
+            return (int)i;
     return -1;
 }
 
-// 0x0006a640
-void CDownloadWindow::ResetRecordStorage()
-{
-    ResizeRecords(0);
-}
-
-// 0x0006a650
-int CDownloadWindow::AddRecord(DownloadRecord* record)
-{
-    DWORD* state = (DWORD*)nativeState;
-    DWORD count = state[1];
-    DWORD i = 0;
-    if (count)
-    {
-        do
-        {
-            if (!((DownloadRecord**)state[0])[i])
-            {
-                if ((LONG)i < 0)
-                    break;
-                ((DownloadRecord**)state[0])[i] = record;
-                return (int)i;
-            }
-        }
-        while (++i != count);
-    }
-    if (!ResizeRecords(count + 1))
-        return -1;
-    ((DownloadRecord**)state[0])[count] = record;
-    return (int)count;
-}
-
-// 0x0006a6b0
-__declspec(noinline) bool CDownloadWindow::RemoveRecord(DWORD index)
-{
-    DWORD* state = (DWORD*)nativeState;
-    if (index >= state[1])
-        return false;
-    ((DownloadRecord**)state[0])[index] = 0;
-    TrimRecords();
-    return true;
-}
-
 // 0x0006a6e0
-__declspec(noinline) void CDownloadWindow::ClearRecords()
+void CDownloadWindow::ClearRecords()
 {
-    DWORD* state = (DWORD*)nativeState;
-    int count = (int)state[1];
+    int count = (int)records.GetCount();
     for (int i = 0; i < count; i++)
-        if ((DWORD)i < state[1])
+    {
+        DownloadRecord* record = records.Get(i);
+        if (record)
         {
-            DownloadRecord* record = ((DownloadRecord**)state[0])[i];
-            if (record)
-            {
-                free(record);
-                RemoveRecord(i);
-            }
+            free(record);
+            records.Remove(i);
         }
-    ((CDXUTListBox*)state[11])->RemoveAllItems();
+    }
+    ((CDXUTListBox*)((DWORD*)this)[11])->RemoveAllItems();
 }
 
 // 0x0006a720
 void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail)
 {
-    DWORD* state = (DWORD*)nativeState;
+    DWORD* state = (DWORD*)this;
     int index = FindRecord(id);
     DownloadRecord* record;
     DWORD delta;
@@ -298,8 +201,8 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
         else
             _snprintf(text, 64, "Texture");
         ((CDXUTListBox*)state[11])->AddItem(text, (void*)0xffffffff, -1);
-        record->row = state[1];
-        AddRecord(record);
+        record->row = records.GetCount();
+        records.Insert(record);
         _snprintf(text, 64, "0x%X", id);
         ((CDXUTListBox*)state[11])->SetSubItemText(record->row, 0, text);
         ((CDXUTListBox*)state[11])->SelectItem(record->row);
@@ -308,7 +211,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     }
     else
     {
-        record = GetRecord(index);
+        record = records.Get(index);
         DWORD previousDownloaded = record->downloaded;
         currentStatus = status;
         record->status = currentStatus;
@@ -317,7 +220,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     }
     float percentage = 0.0f;
     if (downloaded > 0 && record->total > 0)
-        percentage = (float)downloaded * g_vehicleTrainSpeedMaximum / (float)record->total;
+        percentage = (float)downloaded * 100.0f / (float)record->total;
     state[0x96] += delta;
     if ((LONG)(RakNet::GetTime() - state[0x95]) > 1000)
     {
@@ -356,49 +259,3 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
         strcpy((char*)state[10] + 0x16, title);
     }
 }
-
-// 0x0006aa00
-template <class T>
-DownloadRecordStorage<T>::~DownloadRecordStorage()
-{
-    ResizeRecords(0);
-}
-
-// 0x0006aa10
-CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)
-{
-    DWORD* state = (DWORD*)nativeState;
-    state[2] = (DWORD)device;
-    state[10] = 0;
-    state[12] = 0;
-    state[5] = 640;
-    state[6] = 300;
-    state[7] = 210;
-    state[8] = 30;
-    state[13] = 3;
-    memcpy(nativeState + 0x38, "Type", 5);
-    memcpy(nativeState + 0xb9, "ID", 3);
-    memcpy(nativeState + 0x13a, "Progress", 9);
-    state[0x8f] = 180;
-    state[0x90] = 220;
-    state[0x93] = 0;
-    state[0x94] = 0xffffffff;
-    DWORD started = RakNet::GetTime();
-    state[0x97] = 0;
-    state[0x96] = 0;
-    state[0x95] = started;
-}
-
-// 0x0006ab10
-void CDownloadWindow::Hide()
-{
-    DWORD* state = (DWORD*)nativeState;
-    ((BYTE*)state[10])[0x13] = 0;
-    state[12] = 0;
-    ClearRecords();
-    state[0x93] = 0;
-    state[0x94] = 0xffffffff;
-}
-
-// emits the unreferenced members too
-template struct DownloadRecordStorage<DownloadRecord>;

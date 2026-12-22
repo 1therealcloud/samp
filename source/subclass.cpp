@@ -25,7 +25,6 @@ DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88
 DWORD g_clientScoreboardOutsideClick = 0;
 
-
 // 0x000610d0
 LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {

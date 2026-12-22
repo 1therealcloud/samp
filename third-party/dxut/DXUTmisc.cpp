@@ -7,7 +7,6 @@
 //--------------------------------------------------------------------------------------
 #include "dxstdafx.h"
 
-
 #undef min // use __min instead
 #undef max // use __max instead
 
@@ -27,12 +26,10 @@ CDXUTTimer* DXUTGetGlobalTimer()
     return &timer;
 }
 
-
 //--------------------------------------------------------------------------------------
 // Internal functions forward declarations
 //--------------------------------------------------------------------------------------
 INT_PTR CALLBACK DisplaySwitchToREFWarningProc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam);
-
 
 //--------------------------------------------------------------------------------------
 // Shared code for samples to ask user if they want to use a REF device or quit
@@ -92,7 +89,6 @@ void DXUTDisplaySwitchingToREFWarning()
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 // MsgProc for DXUTDisplaySwitchingToREFWarning() dialog box
 //--------------------------------------------------------------------------------------
@@ -123,7 +119,6 @@ INT_PTR CALLBACK DisplaySwitchToREFWarningProc(HWND hDlg, UINT message, WPARAM w
     return FALSE; 
 } 
 
-
 //--------------------------------------------------------------------------------------
 CDXUTTimer::CDXUTTimer()
 {
@@ -140,7 +135,6 @@ CDXUTTimer::CDXUTTimer()
     m_bUsingQPF = (bool) (QueryPerformanceFrequency( &qwTicksPerSec ) != 0);
     m_llQPFTicksPerSec = qwTicksPerSec.QuadPart;
 }
-
 
 //--------------------------------------------------------------------------------------
 void CDXUTTimer::Reset()
@@ -161,7 +155,6 @@ void CDXUTTimer::Reset()
     m_bTimerStopped     = FALSE;
 }
 
-
 //--------------------------------------------------------------------------------------
 void CDXUTTimer::Start()
 {
@@ -178,7 +171,6 @@ void CDXUTTimer::Start()
     m_llLastElapsedTime = qwTime.QuadPart;
     m_bTimerStopped = FALSE;
 }
-
 
 //--------------------------------------------------------------------------------------
 void CDXUTTimer::Stop()
@@ -201,7 +193,6 @@ void CDXUTTimer::Stop()
     }
 }
 
-
 //--------------------------------------------------------------------------------------
 void CDXUTTimer::Advance()
 {
@@ -210,7 +201,6 @@ void CDXUTTimer::Advance()
 
     m_llStopTime += m_llQPFTicksPerSec/10;
 }
-
 
 //--------------------------------------------------------------------------------------
 double CDXUTTimer::GetAbsoluteTime()
@@ -230,7 +220,6 @@ double CDXUTTimer::GetAbsoluteTime()
     return fTime;
 }
 
-
 //--------------------------------------------------------------------------------------
 double CDXUTTimer::GetTime()
 {
@@ -248,7 +237,6 @@ double CDXUTTimer::GetTime()
 
     return fAppTime;
 }
-
 
 //--------------------------------------------------------------------------------------
 double CDXUTTimer::GetElapsedTime()
@@ -269,13 +257,11 @@ double CDXUTTimer::GetElapsedTime()
     return fElapsedTime;
 }
 
-
 //--------------------------------------------------------------------------------------
 bool CDXUTTimer::IsStopped()
 {
     return m_bTimerStopped;
 }
-
 
 // 0x00181ac8
 char g_dxutMediaSearchPath[MAX_PATH];
@@ -294,7 +280,6 @@ LPCSTR DXUTGetMediaSearchPath()
 {
     return DXUTMediaSearchPath();
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT DXUTSetMediaSearchPath( LPCSTR strPath )
@@ -317,7 +302,6 @@ HRESULT DXUTSetMediaSearchPath( LPCSTR strPath )
 
     return hr;
 }
-
 
 //--------------------------------------------------------------------------------------
 // 0x000972b0
@@ -506,11 +490,8 @@ bool DXUTFindMediaSearchParentDirs(char* strSearchPath, int cchSearch, char* str
     return false;
 }
 
-
-
 //--------------------------------------------------------------------------------------
 //--------------------------------------------------------------------------------------
-
 
 CDXUTResourceCache::~CDXUTResourceCache()
 {
@@ -521,14 +502,12 @@ CDXUTResourceCache::~CDXUTResourceCache()
     m_FontCache.RemoveAll();
 }
 
-
 HRESULT CDXUTResourceCache::CreateTextureFromFile( LPDIRECT3DDEVICE9 pDevice, LPCTSTR pSrcFile, LPDIRECT3DTEXTURE9 *ppTexture )
 {
     return CreateTextureFromFileEx( pDevice, pSrcFile, D3DX_DEFAULT, D3DX_DEFAULT, D3DX_DEFAULT,
                                     0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT,
                                     0, NULL, NULL, ppTexture );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateTextureFromFileEx( LPDIRECT3DDEVICE9 pDevice, LPCTSTR pSrcFile, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter, D3DCOLOR ColorKey, D3DXIMAGE_INFO *pSrcInfo, PALETTEENTRY *pPalette, LPDIRECT3DTEXTURE9 *ppTexture )
@@ -576,7 +555,6 @@ HRESULT CDXUTResourceCache::CreateTextureFromFileEx( LPDIRECT3DDEVICE9 pDevice, 
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateTextureFromResource( LPDIRECT3DDEVICE9 pDevice, HMODULE hSrcModule, LPCTSTR pSrcResource, LPDIRECT3DTEXTURE9 *ppTexture )
 {
@@ -584,7 +562,6 @@ HRESULT CDXUTResourceCache::CreateTextureFromResource( LPDIRECT3DDEVICE9 pDevice
                                         D3DX_DEFAULT, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT,
                                         D3DX_DEFAULT, 0, NULL, NULL, ppTexture );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateTextureFromResourceEx( LPDIRECT3DDEVICE9 pDevice, HMODULE hSrcModule, LPCTSTR pSrcResource, UINT Width, UINT Height, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter, D3DCOLOR ColorKey, D3DXIMAGE_INFO *pSrcInfo, PALETTEENTRY *pPalette, LPDIRECT3DTEXTURE9 *ppTexture )
@@ -634,7 +611,6 @@ HRESULT CDXUTResourceCache::CreateTextureFromResourceEx( LPDIRECT3DDEVICE9 pDevi
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateCubeTextureFromFile( LPDIRECT3DDEVICE9 pDevice, LPCTSTR pSrcFile, LPDIRECT3DCUBETEXTURE9 *ppCubeTexture )
 {
@@ -642,7 +618,6 @@ HRESULT CDXUTResourceCache::CreateCubeTextureFromFile( LPDIRECT3DDEVICE9 pDevice
                                         D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT,
                                         0, NULL, NULL, ppCubeTexture );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateCubeTextureFromFileEx( LPDIRECT3DDEVICE9 pDevice, LPCTSTR pSrcFile, UINT Size, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter, D3DCOLOR ColorKey, D3DXIMAGE_INFO *pSrcInfo, PALETTEENTRY *pPalette, LPDIRECT3DCUBETEXTURE9 *ppCubeTexture )
@@ -688,7 +663,6 @@ HRESULT CDXUTResourceCache::CreateCubeTextureFromFileEx( LPDIRECT3DDEVICE9 pDevi
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateCubeTextureFromResource( LPDIRECT3DDEVICE9 pDevice, HMODULE hSrcModule, LPCTSTR pSrcResource, LPDIRECT3DCUBETEXTURE9 *ppCubeTexture )
 {
@@ -696,7 +670,6 @@ HRESULT CDXUTResourceCache::CreateCubeTextureFromResource( LPDIRECT3DDEVICE9 pDe
                                             0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT,
                                             0, NULL, NULL, ppCubeTexture );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateCubeTextureFromResourceEx( LPDIRECT3DDEVICE9 pDevice, HMODULE hSrcModule, LPCTSTR pSrcResource, UINT Size, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter, D3DCOLOR ColorKey, D3DXIMAGE_INFO *pSrcInfo, PALETTEENTRY *pPalette, LPDIRECT3DCUBETEXTURE9 *ppCubeTexture )
@@ -744,7 +717,6 @@ HRESULT CDXUTResourceCache::CreateCubeTextureFromResourceEx( LPDIRECT3DDEVICE9 p
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateVolumeTextureFromFile( LPDIRECT3DDEVICE9 pDevice, LPCTSTR pSrcFile, LPDIRECT3DVOLUMETEXTURE9 *ppVolumeTexture )
 {
@@ -752,7 +724,6 @@ HRESULT CDXUTResourceCache::CreateVolumeTextureFromFile( LPDIRECT3DDEVICE9 pDevi
                                           0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED, D3DX_DEFAULT, D3DX_DEFAULT,
                                           0, NULL, NULL, ppVolumeTexture );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateVolumeTextureFromFileEx( LPDIRECT3DDEVICE9 pDevice, LPCTSTR pSrcFile, UINT Width, UINT Height, UINT Depth, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter, D3DCOLOR ColorKey, D3DXIMAGE_INFO *pSrcInfo, PALETTEENTRY *pPalette, LPDIRECT3DVOLUMETEXTURE9 *ppTexture )
@@ -802,7 +773,6 @@ HRESULT CDXUTResourceCache::CreateVolumeTextureFromFileEx( LPDIRECT3DDEVICE9 pDe
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateVolumeTextureFromResource( LPDIRECT3DDEVICE9 pDevice, HMODULE hSrcModule, LPCTSTR pSrcResource, LPDIRECT3DVOLUMETEXTURE9 *ppVolumeTexture )
 {
@@ -810,7 +780,6 @@ HRESULT CDXUTResourceCache::CreateVolumeTextureFromResource( LPDIRECT3DDEVICE9 p
                                               D3DX_DEFAULT, D3DX_DEFAULT, 0, D3DFMT_UNKNOWN, D3DPOOL_MANAGED,
                                               D3DX_DEFAULT, D3DX_DEFAULT, 0, NULL, NULL, ppVolumeTexture );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateVolumeTextureFromResourceEx( LPDIRECT3DDEVICE9 pDevice, HMODULE hSrcModule, LPCTSTR pSrcResource, UINT Width, UINT Height, UINT Depth, UINT MipLevels, DWORD Usage, D3DFORMAT Format, D3DPOOL Pool, DWORD Filter, DWORD MipFilter, D3DCOLOR ColorKey, D3DXIMAGE_INFO *pSrcInfo, PALETTEENTRY *pPalette, LPDIRECT3DVOLUMETEXTURE9 *ppVolumeTexture )
@@ -862,7 +831,6 @@ HRESULT CDXUTResourceCache::CreateVolumeTextureFromResourceEx( LPDIRECT3DDEVICE9
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateFont( LPDIRECT3DDEVICE9 pDevice, UINT Height, UINT Width, UINT Weight, UINT MipLevels, BOOL Italic, DWORD CharSet, DWORD OutputPrecision, DWORD Quality, DWORD PitchAndFamily, LPCTSTR pFacename, LPD3DXFONT *ppFont )
 {
@@ -881,7 +849,6 @@ HRESULT CDXUTResourceCache::CreateFont( LPDIRECT3DDEVICE9 pDevice, UINT Height, 
 
     return CreateFontIndirect( pDevice, &Desc, ppFont );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateFontIndirect( LPDIRECT3DDEVICE9 pDevice, CONST D3DXFONT_DESC *pDesc, LPD3DXFONT *ppFont )
@@ -927,7 +894,6 @@ HRESULT CDXUTResourceCache::CreateFontIndirect( LPDIRECT3DDEVICE9 pDevice, CONST
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateEffectFromFile( LPDIRECT3DDEVICE9 pDevice, LPCTSTR pSrcFile, const D3DXMACRO *pDefines, LPD3DXINCLUDE pInclude, DWORD Flags, LPD3DXEFFECTPOOL pPool, LPD3DXEFFECT *ppEffect, LPD3DXBUFFER *ppCompilationErrors )
 {
@@ -964,7 +930,6 @@ HRESULT CDXUTResourceCache::CreateEffectFromFile( LPDIRECT3DDEVICE9 pDevice, LPC
     m_EffectCache.Add( NewEntry );
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::CreateEffectFromResource( LPDIRECT3DDEVICE9 pDevice, HMODULE hSrcModule, LPCTSTR pSrcResource, const D3DXMACRO *pDefines, LPD3DXINCLUDE pInclude, DWORD Flags, LPD3DXEFFECTPOOL pPool, LPD3DXEFFECT *ppEffect, LPD3DXBUFFER *ppCompilationErrors )
@@ -1006,18 +971,15 @@ HRESULT CDXUTResourceCache::CreateEffectFromResource( LPDIRECT3DDEVICE9 pDevice,
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 // Device event callbacks
 //--------------------------------------------------------------------------------------
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::OnCreateDevice( IDirect3DDevice9 *pd3dDevice )
 {
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::OnResetDevice( IDirect3DDevice9 *pd3dDevice )
@@ -1028,10 +990,8 @@ HRESULT CDXUTResourceCache::OnResetDevice( IDirect3DDevice9 *pd3dDevice )
     for( int i = 0; i < m_FontCache.GetSize(); ++i )
         m_FontCache[i].pFont->OnResetDevice();
 
-
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::OnLostDevice()
@@ -1052,7 +1012,6 @@ HRESULT CDXUTResourceCache::OnLostDevice()
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTResourceCache::OnDestroyDevice()
@@ -1077,7 +1036,6 @@ HRESULT CDXUTResourceCache::OnDestroyDevice()
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 CD3DArcBall::CD3DArcBall()
 {
@@ -1091,10 +1049,6 @@ CD3DArcBall::CD3DArcBall()
     SetWindow( rc.right, rc.bottom );
 }
 
-
-
-
-
 //--------------------------------------------------------------------------------------
 void CD3DArcBall::Reset()
 {
@@ -1107,9 +1061,6 @@ void CD3DArcBall::Reset()
     m_fRadiusTranslation = 1.0f;
     m_fRadius = 1.0f;
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 D3DXVECTOR3 CD3DArcBall::ScreenToVector( float fScreenPtX, float fScreenPtY )
@@ -1134,9 +1085,6 @@ D3DXVECTOR3 CD3DArcBall::ScreenToVector( float fScreenPtX, float fScreenPtY )
     return D3DXVECTOR3( x, y, z );
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 D3DXQUATERNION CD3DArcBall::QuatFromBallPoints(const D3DXVECTOR3 &vFrom, const D3DXVECTOR3 &vTo)
 {
@@ -1146,9 +1094,6 @@ D3DXQUATERNION CD3DArcBall::QuatFromBallPoints(const D3DXVECTOR3 &vFrom, const D
 
     return D3DXQUATERNION(vPart.x, vPart.y, vPart.z, fDot);
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 void CD3DArcBall::OnBegin( int nX, int nY )
@@ -1166,9 +1111,6 @@ void CD3DArcBall::OnBegin( int nX, int nY )
     }
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 void CD3DArcBall::OnMove( int nX, int nY )
 {
@@ -1179,17 +1121,11 @@ void CD3DArcBall::OnMove( int nX, int nY )
     }
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 void CD3DArcBall::OnEnd()
 {
     m_bDrag = false;
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // Desc:
@@ -1260,9 +1196,6 @@ LRESULT CD3DArcBall::HandleMessages( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
     return FALSE;
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // Constructor
 //--------------------------------------------------------------------------------------
@@ -1315,7 +1248,6 @@ CBaseCamera::CBaseCamera()
     m_bResetCursorAfterMove = false;
 }
 
-
 //--------------------------------------------------------------------------------------
 // Client can call this to change the position and direction of camera
 //--------------------------------------------------------------------------------------
@@ -1344,9 +1276,6 @@ VOID CBaseCamera::SetViewParams( D3DXVECTOR3* pvEyePt, D3DXVECTOR3* pvLookatPt )
     m_fCameraPitchAngle = -atan2f( pZBasis->y, fLen );
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // Calculates the projection matrix based on input params
 //--------------------------------------------------------------------------------------
@@ -1361,9 +1290,6 @@ VOID CBaseCamera::SetProjParams( FLOAT fFOV, FLOAT fAspect, FLOAT fNearPlane,
 
     D3DXMatrixPerspectiveFovLH( &m_mProj, fFOV, fAspect, fNearPlane, fFarPlane );
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // Call this from your message proc so this class can handle window messages
@@ -1452,9 +1378,6 @@ LRESULT CBaseCamera::HandleMessages( HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM
     return FALSE;
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // Figure out the mouse delta based on mouse movement
 //--------------------------------------------------------------------------------------
@@ -1500,9 +1423,6 @@ void CBaseCamera::UpdateMouseDelta( float fElapsedTime )
 
     m_vRotVelocity = m_vMouseDelta * m_fRotationScaler;
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // Figure out the velocity based on keyboard input & drag if any
@@ -1575,9 +1495,6 @@ void CBaseCamera::UpdateVelocity( float fElapsedTime )
     }
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // Clamps pV to lie inside m_vMinBoundary & m_vMaxBoundary
 //--------------------------------------------------------------------------------------
@@ -1592,9 +1509,6 @@ void CBaseCamera::ConstrainToBoundary( D3DXVECTOR3* pV )
     pV->y = __min(pV->y, m_vMaxBoundary.y);
     pV->z = __min(pV->z, m_vMaxBoundary.z);
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // Maps a windows virtual key to an enum
@@ -1633,9 +1547,6 @@ D3DUtil_CameraKeys CBaseCamera::MapKey( UINT nKey )
     return CAM_UNKNOWN;
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // Reset the camera's position back to the default
 //--------------------------------------------------------------------------------------
@@ -1644,9 +1555,6 @@ VOID CBaseCamera::Reset()
     SetViewParams( &m_vDefaultEye, &m_vDefaultLookAt );
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // Constructor
 //--------------------------------------------------------------------------------------
@@ -1654,9 +1562,6 @@ CFirstPersonCamera::CFirstPersonCamera() :
     m_nActiveButtonMask( 0x07 )
 {
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // Update the view matrix based on user input & elapsed time
@@ -1733,7 +1638,6 @@ VOID CFirstPersonCamera::FrameMove( FLOAT fElapsedTime )
     D3DXMatrixInverse( &m_mCameraWorld, NULL, &m_mView );
 }
 
-
 //--------------------------------------------------------------------------------------
 // Enable or disable each of the mouse buttons for rotation drag.
 //--------------------------------------------------------------------------------------
@@ -1743,7 +1647,6 @@ void CFirstPersonCamera::SetRotateButtons( bool bLeft, bool bMiddle, bool bRight
                           ( bMiddle ? MOUSE_MIDDLE_BUTTON : 0 ) |
                           ( bRight ? MOUSE_RIGHT_BUTTON : 0 );
 }
-
 
 //--------------------------------------------------------------------------------------
 // Constructor 
@@ -1768,9 +1671,6 @@ CModelViewerCamera::CModelViewerCamera()
     m_nRotateCameraButtonMask = MOUSE_RIGHT_BUTTON;
     m_bDragSinceLastUpdate    = true;
 }
-
-
-
 
 //--------------------------------------------------------------------------------------
 // Update the view matrix & the model's world matrix based 
@@ -1877,7 +1777,6 @@ VOID CModelViewerCamera::FrameMove( FLOAT fElapsedTime )
     m_mWorld = mTrans * m_mModelRot;
 }
 
-
 void CModelViewerCamera::SetDragRect( RECT &rc )
 {
     CBaseCamera::SetDragRect( rc );
@@ -1886,7 +1785,6 @@ void CModelViewerCamera::SetDragRect( RECT &rc )
     m_ViewArcBall.SetOffset( rc.left, rc.top );
     SetWindow( rc.right - rc.left, rc.bottom - rc.top );
 }
-
 
 //--------------------------------------------------------------------------------------
 // Reset the camera's position back to the default
@@ -1904,7 +1802,6 @@ VOID CModelViewerCamera::Reset()
     m_WorldArcBall.Reset();
     m_ViewArcBall.Reset();
 }
-
 
 //--------------------------------------------------------------------------------------
 // Override for setting the view parameters
@@ -1929,8 +1826,6 @@ void CModelViewerCamera::SetViewParams( D3DXVECTOR3* pvEyePt, D3DXVECTOR3* pvLoo
     // View information changed. FrameMove should be called.
     m_bDragSinceLastUpdate = true;
 }
-
-
 
 //--------------------------------------------------------------------------------------
 // Call this from your message proc so this class can handle window messages
@@ -1997,9 +1892,6 @@ LRESULT CModelViewerCamera::HandleMessages( HWND hWnd, UINT uMsg, WPARAM wParam,
     return FALSE;
 }
 
-
-
-
 //--------------------------------------------------------------------------------------
 // Desc: Returns a view matrix for rendering to a face of a cubemap.
 //--------------------------------------------------------------------------------------
@@ -2042,7 +1934,6 @@ D3DXMATRIX DXUTGetCubeMapViewMatrix( DWORD dwFace )
     D3DXMatrixLookAtLH( &mView, &vEyePt, &vLookDir, &vUpDir );
     return mView;
 }
-
 
 //--------------------------------------------------------------------------------------
 // Returns the string for the given D3DFORMAT.
@@ -2116,8 +2007,6 @@ LPCSTR DXUTD3DFormatToString( D3DFORMAT format, bool bWithPrefix )
         return pstr + lstrlen( "D3DFMT_" );
 }
 
-
-
 //--------------------------------------------------------------------------------------
 // Outputs to the debug stream a formatted Unicode string with a variable-argument list.
 //--------------------------------------------------------------------------------------
@@ -2137,7 +2026,6 @@ VOID DXUTOutputDebugStringW( LPCWSTR strMsg, ... )
     UNREFERENCED_PARAMETER(strMsg);
 #endif
 }
-
 
 //--------------------------------------------------------------------------------------
 // Outputs to the debug stream a formatted MBCS string with a variable-argument list.
@@ -2159,7 +2047,6 @@ VOID DXUTOutputDebugStringA( LPCSTR strMsg, ... )
 #endif
 }
 
-
 //--------------------------------------------------------------------------------------
 CDXUTLineManager::CDXUTLineManager()
 {
@@ -2167,13 +2054,11 @@ CDXUTLineManager::CDXUTLineManager()
     m_pD3DXLine = NULL;
 }
 
-
 //--------------------------------------------------------------------------------------
 CDXUTLineManager::~CDXUTLineManager()
 {
     OnDeletedDevice();
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::OnCreatedDevice( IDirect3DDevice9* pd3dDevice )
@@ -2188,7 +2073,6 @@ HRESULT CDXUTLineManager::OnCreatedDevice( IDirect3DDevice9* pd3dDevice )
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::OnResetDevice()
 {
@@ -2197,7 +2081,6 @@ HRESULT CDXUTLineManager::OnResetDevice()
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::OnRender()
@@ -2254,7 +2137,6 @@ HRESULT CDXUTLineManager::OnRender()
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::OnLostDevice()
 {
@@ -2264,7 +2146,6 @@ HRESULT CDXUTLineManager::OnLostDevice()
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::OnDeletedDevice()
 {
@@ -2273,7 +2154,6 @@ HRESULT CDXUTLineManager::OnDeletedDevice()
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::AddLine( int* pnLineID, D3DXVECTOR2* pVertexList, DWORD dwVertexListCount, D3DCOLOR Color, float fWidth, float fScaleRatio, bool bAntiAlias )
@@ -2310,7 +2190,6 @@ HRESULT CDXUTLineManager::AddLine( int* pnLineID, D3DXVECTOR2* pVertexList, DWOR
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::AddRect( int* pnLineID, RECT rc, D3DCOLOR Color, float fWidth, float fScaleRatio, bool bAntiAlias )
@@ -2367,8 +2246,6 @@ HRESULT CDXUTLineManager::AddRect( int* pnLineID, RECT rc, D3DCOLOR Color, float
     }
 }
 
-
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::RemoveLine( int nLineID )
 {
@@ -2385,7 +2262,6 @@ HRESULT CDXUTLineManager::RemoveLine( int nLineID )
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTLineManager::RemoveAllLines()
@@ -2404,7 +2280,6 @@ HRESULT CDXUTLineManager::RemoveAllLines()
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 CDXUTTextHelper::CDXUTTextHelper( ID3DXFont* pFont, ID3DXSprite* pSprite, int nLineHeight )
 {
@@ -2415,7 +2290,6 @@ CDXUTTextHelper::CDXUTTextHelper( ID3DXFont* pFont, ID3DXSprite* pSprite, int nL
     m_pt.y = 0; 
     m_nLineHeight = nLineHeight;
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTTextHelper::DrawFormattedTextLine( const CHAR* strMsg, ... )
@@ -2430,7 +2304,6 @@ HRESULT CDXUTTextHelper::DrawFormattedTextLine( const CHAR* strMsg, ... )
 
     return DrawTextLine( strBuffer );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTTextHelper::DrawTextLine( const CHAR* strMsg )
@@ -2450,7 +2323,6 @@ HRESULT CDXUTTextHelper::DrawTextLine( const CHAR* strMsg )
     return S_OK;
 }
 
-
 HRESULT CDXUTTextHelper::DrawFormattedTextLine( RECT &rc, DWORD dwFlags, const CHAR* strMsg, ... )
 {
     CHAR strBuffer[512];
@@ -2463,7 +2335,6 @@ HRESULT CDXUTTextHelper::DrawFormattedTextLine( RECT &rc, DWORD dwFlags, const C
 
     return DrawTextLine( rc, dwFlags, strBuffer );
 }
-
 
 HRESULT CDXUTTextHelper::DrawTextLine( RECT &rc, DWORD dwFlags, const CHAR* strMsg )
 {
@@ -2480,7 +2351,6 @@ HRESULT CDXUTTextHelper::DrawTextLine( RECT &rc, DWORD dwFlags, const CHAR* strM
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 void CDXUTTextHelper::Begin()
 {
@@ -2493,12 +2363,10 @@ void CDXUTTextHelper::End()
         m_pSprite->End();
 }
 
-
 //--------------------------------------------------------------------------------------
 IDirect3DDevice9* CDXUTDirectionWidget::s_pd3dDevice = NULL;
 ID3DXEffect*      CDXUTDirectionWidget::s_pEffect = NULL;       
 ID3DXMesh*        CDXUTDirectionWidget::s_pMesh = NULL;    
-
 
 //--------------------------------------------------------------------------------------
 CDXUTDirectionWidget::CDXUTDirectionWidget()
@@ -2512,7 +2380,6 @@ CDXUTDirectionWidget::CDXUTDirectionWidget()
     D3DXMatrixIdentity( &m_mRot );
     D3DXMatrixIdentity( &m_mRotSnapshot );
 }
-
 
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTDirectionWidget::StaticOnCreateDevice( IDirect3DDevice9* pd3dDevice )
@@ -2552,14 +2419,12 @@ HRESULT CDXUTDirectionWidget::StaticOnCreateDevice( IDirect3DDevice9* pd3dDevice
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTDirectionWidget::OnResetDevice( const D3DSURFACE_DESC* pBackBufferSurfaceDesc )
 {
     m_ArcBall.SetWindow( pBackBufferSurfaceDesc->Width, pBackBufferSurfaceDesc->Height );
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 void CDXUTDirectionWidget::StaticOnLostDevice()
@@ -2568,14 +2433,12 @@ void CDXUTDirectionWidget::StaticOnLostDevice()
         s_pEffect->OnLostDevice();
 }
 
-
 //--------------------------------------------------------------------------------------
 void CDXUTDirectionWidget::StaticOnDestroyDevice()
 {
     SAFE_RELEASE(s_pEffect);
     SAFE_RELEASE(s_pMesh);
 }    
-
 
 //--------------------------------------------------------------------------------------
 LRESULT CDXUTDirectionWidget::HandleMessages( HWND hWnd, UINT uMsg, 
@@ -2631,7 +2494,6 @@ LRESULT CDXUTDirectionWidget::HandleMessages( HWND hWnd, UINT uMsg,
     return 0;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTDirectionWidget::OnRender( D3DXCOLOR color, const D3DXMATRIX* pmView, 
                                         const D3DXMATRIX* pmProj, const D3DXVECTOR3* pEyePt )
@@ -2673,7 +2535,6 @@ HRESULT CDXUTDirectionWidget::OnRender( D3DXCOLOR color, const D3DXMATRIX* pmVie
     return S_OK;
 }
 
-
 //--------------------------------------------------------------------------------------
 HRESULT CDXUTDirectionWidget::UpdateLightDir()
 {
@@ -2706,7 +2567,6 @@ HRESULT CDXUTDirectionWidget::UpdateLightDir()
 
     return S_OK;
 }
-
 
 //--------------------------------------------------------------------------------------
 // The client ships a no-op DXTraceA with the original stdcall signature.
@@ -2826,3 +2686,4 @@ DWORD WINAPI DXUT_Dynamic_D3DPERF_GetStatus( void )
     else
         return 0;
 }
+

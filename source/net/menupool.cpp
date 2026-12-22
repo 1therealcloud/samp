@@ -3,6 +3,7 @@
 
 #include "game/keystuff.h"
 #include "net/netgame.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
@@ -14,10 +15,6 @@
 // 0x0013c0c8
 char g_menuItemKeys[24][32] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
                                             "SAMP006", "SAMP106", "SAMP007", "SAMP107", "SAMP008", "SAMP108", "SAMP009", "SAMP109", "SAMP010", "SAMP110", "SAMP011", "SAMP111"};
-// 0x001179c4
-const int g_menuSelectedRpc = 132;
-// 0x001179c0
-const int g_menuExitedRpc = 140;
 // 0x00156ac0
 DWORD g_cachedActivePlayerCount = 0;
 // 0x00156ac4
@@ -133,7 +130,7 @@ void CMenuPool::Process()
     if (currentMenu == 128)
         return;
     KeyPad* keys = KeyStuff::GetInternalKeys();
-    RakClientInterface* client = ((CNetGame*)g_pNetGame)->rakClient;
+    RakClientInterface* client = g_pNetGame->rakClient;
     if (keys->keys1[16] && !keys->keys2[16])
     {
         BYTE row = menus[currentMenu]->GetActiveRow();
@@ -142,13 +139,13 @@ void CMenuPool::Process()
             pendingClose = 1;
             RakNet::BitStream stream;
             stream.Write(row);
-            client->RPC((int*)&g_menuSelectedRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+            client->RPC(RPC_MenuSelected, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
         }
     }
     else if (keys->keys1[15] && !keys->keys2[15])
     {
         pendingClose = 1;
-        client->RPC((int*)&g_menuExitedRpc, (RakNet::BitStream*)0, HIGH_PRIORITY, RELIABLE, 0, false);
+        client->RPC(RPC_MenuExited, (RakNet::BitStream*)0, HIGH_PRIORITY, RELIABLE, 0, false);
     }
     else if (pendingClose)
     {

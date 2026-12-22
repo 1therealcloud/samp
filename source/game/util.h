@@ -16,17 +16,11 @@ inline IDirect3DDevice9* GameGetCurrentD3DDevice()
 // 0x000c5510
 DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second);
 // 0x001181ac
-extern const float g_objectMutationStep;
 // 0x001181c4
-extern const float g_objectRotationFactor;
 // 0x0011f578
-extern const float g_angleUpperBound;
 // 0x0011f574
-extern const float g_angleLowerBound;
 // 0x001181b4
-extern const float g_anglePeriod;
 // 0x001179b0
-extern const float g_objectScaleLowerBound;
 // Native ST0 retains extended precision until the caller chooses its store.
 // 0x000b44e0
 float __cdecl GameNormalizeAngle(float angle);
@@ -37,9 +31,7 @@ void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delt
 float FloatOffset(float first, float second);
 // Descriptive native helper; preserves repeated input reads when output aliases it.
 // 0x000b6440
-void __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
-// 0x0011e3a0
-extern const double g_aimVectorHalfPi;
+CVector* __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
 
 // Native axis table is indexed without a bounds check.
 // 0x001553d8
@@ -79,9 +71,7 @@ extern GameRwPointTransformBackend g_rwPointTransformBackend;
 // 0x001553fc
 extern GameRwAxisRotateBackend g_rwAxisRotateBackend;
 // 0x0011f58c
-extern const float g_headingInverseHalfTurn;
 // 0x0011f590
-extern const float g_headingPi;
 // 0x000b5210
 CVector* GameTransformRwVector(CVector* out, const CVector* vector, const CMatrix* matrix);
 // 0x000b5230
@@ -313,18 +303,13 @@ void* GameRwGetClumpWord8Minus64(void* clump, int index);
 
 // Shared original float storage, already defined by textdraw/dialog units.
 // 0x00117884
-extern const float g_textDrawHalf;
 // 0x00118490
-extern const float g_dialogLineScale;
 // Native Newton approximation, not CRT sqrt; preserves signed bit shift and x87.
 // 0x000b55a0
 float GameApproximateSqrt(float value);
 // 0x0011f414
-extern const char g_rwMaterialCountText[];
 // 0x0011f3f0
-extern const char g_rwMaterialNameText[];
 // 0x0011f3cc
-extern const char g_rwMaterialNullText[];
 
 // Opaque GTA entity/clump/hierarchy layout, not SA-MP wrapper pointers.
 // 0x000b62f0

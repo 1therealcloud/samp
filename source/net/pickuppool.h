@@ -72,9 +72,5 @@ public:
 STATIC_ASSERT(sizeof(Pickup) == 20);
 STATIC_ASSERT(sizeof(WeaponPickupState) == 3);
 STATIC_ASSERT(sizeof(CPickupPool) == 0x23004);
-// 0x0011816c
-extern const int g_pickupCollectedRpc;
-// 0x00118170
-extern const int g_weaponPickupCollectedRpc;
 
 #endif // PICKUPPOOL_H

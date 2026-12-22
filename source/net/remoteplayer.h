@@ -250,7 +250,6 @@ STATIC_ASSERT(offsetof(RemotePlayerState, marker) == 0x1f9);
 STATIC_ASSERT(sizeof(RemotePlayerState) == 0x1fd);
 STATIC_ASSERT(sizeof(CRemotePlayer) == 0x1fd);
 // 0x001181e4
-extern const float g_remoteAbsentDistance;
 // Raw native switch, default1. Other native writers remain unreviewed.
 // 0x0013c4a0
 extern DWORD g_remoteClampTurnSpeed;
@@ -260,24 +259,10 @@ extern float g_remoteOnfootCorrection;
 // 0x0013c49c
 extern float g_remoteIncarCorrection;
 // 0x0011797c
-extern const float g_remoteIncarTeleportDistance;
 // 0x00117868
-extern const char g_remoteHeadTask[];
-// 0x00118218
-extern const char g_remoteVendingAnimation[];
-// 0x00118224
-extern const char g_remoteVendingLibrary[];
-// 0x00118204
-extern const char g_remoteCarryAnimation[];
-// 0x00118210
-extern const char g_remoteCarryLibrary[];
 // 0x001181fc
-extern const float g_remoteBulletOffsetMinimum;
 // 0x00118200
-extern const float g_remoteBulletOffsetMaximum;
 // 0x001181dc
-extern const float g_remoteVehicleAxisTeleportDistance;
 // 0x001181e0
-extern const float g_remoteTrailerCorrection;
 
 #endif // REMOTEPLAYER_H

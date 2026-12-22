@@ -35,7 +35,7 @@ DWORD CModelFileStream::WriteFileChunks(FILE* file)
 // 0x000bc0c0
 DWORD CModelFileStream::SaveFile(const char* filename)
 {
-    FILE* file = fopen(filename, g_customDownloadWriteMode);
+    FILE* file = fopen(filename, "wb");
     if (!file)
         return 0;
     WriteFileChunks(file);
@@ -159,7 +159,7 @@ DWORD CModelFileStream::LoadFile(const char* filename)
         free(data);
         data = 0;
     }
-    FILE* file = fopen(filename, g_customDownloadReadMode);
+    FILE* file = fopen(filename, "rb");
     if (!file)
         return 0;
     owned = 1;
@@ -176,3 +176,4 @@ DWORD CModelFileStream::LoadFile(const char* filename)
     ended = 0;
     return length;
 }
+

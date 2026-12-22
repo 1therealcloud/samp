@@ -229,11 +229,8 @@ int GameGetVehicleSubtype(void* vehicle);
 // 0x0018f5dc
 extern DWORD g_vehicleDetachingTrailer;
 // 0x001181a0
-extern const float g_vehicleTrainSpeedMinimum;
 // 0x001181a4
-extern const float g_vehicleTrainSpeedMaximum;
 // 0x0011812c
-extern const float g_vehicleMarkerDistance;
 // 0x000b3eb0
 void __stdcall GameRemoveDriverByState598(void* vehicle);
 // 0x002abe64
@@ -241,7 +238,6 @@ extern void* g_vehicleTrainCursor;
 // 0x002abe68
 extern DWORD g_vehicleLastCreatedHandle;
 // 0x0011e33c
-extern const float g_vehicleCreationLift;
 #endif
 
 // 0x0011f704

@@ -28,6 +28,7 @@
 #include "net/scriptrpc.h"
 #include "net/textdrawpool.h"
 #include "net/vehiclepool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <GetTime.h>
@@ -35,6 +36,7 @@
 #include <RakClientInterface.h>
 #include <RakNetworkFactory.h>
 #include <DatagramEncryption.h>
+#include <ttmathuint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -43,16 +45,11 @@
 // 0x001179c8
 const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x00117a39
-extern const char g_pedEmptyDanceAnimation[1] = {0x0};
-// 0x00117a39
-const char g_netEmptyShoppingSubsection[] = "";
 #if defined(DL_BUILD)
 #else
 // 0x000E5B8C (0.3.7-r5 samp.dll)
 const char "0.3.DL-R1"[] = "0.3.7-R5";
 #endif
-// 0x00117bf8
-const int g_netJoinRpc = 25;
 
 // 0x00156b2c
 DWORD g_netVehicleProcessCounter = 0;
@@ -65,10 +62,6 @@ DWORD g_netPlayersInfoTick = 0;
 // 0x000E596C (0.3.7-r5 samp.dll)
 const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
 #endif // DL_BUILD
-// 0x00117b98
-const int g_netPlayersInfoRpc = 155;
-// 0x00117b9c
-extern const float g_quaternionMatrixOne = 1.0f;
 
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
@@ -263,6 +256,109 @@ void CNetGame::InitializeGameLogic()
     *(DWORD*)&settings->worldBounds[3] = 0xc69c4000;
 }
 
+// 0x0000b290
+void CNetGame::Process()
+{
+    ClientGetFrameElapsed();
+    DWORD start = ClientIntegrityFrame(1);
+    UpdateNetwork();
+    CNetGameSettings* settings = this->settings;
+    if (settings->holdWorldTime)
+        g_pGame->SetWorldTime(settings->worldHour, settings->worldMinute);
+    g_pGame->LoadAnimationsAndModels();
+    if (gameState == StateConnected)
+    {
+        if (g_customModels && !g_customModels->GetStopFlag())
+        {
+            g_customModels->Process();
+            ProcessCustomModelWait();
+        }
+        else
+        {
+            if (g_renderDownloadWindow && g_renderDownloadWindow->IsShown())
+                g_renderDownloadWindow->Hide();
+            ProcessPools();
+        }
+    }
+    else
+        SpawnScreen();
+    if (gameState == StateWaitingToConnect)
+        Connect();
+    if ((int)(ClientIntegrityFrame(0) - start) < 1 && GameIntegrityMismatch(69, 1, 6, 12, 17, 2, 50) != 69)
+        exit(0);
+    if (g_clientIntegrityFrameMarker == 69 && GameIntegrityMismatch(77, 1, 6, 12, 17, 2, 50) != 69)
+        exit(0);
+}
+
+// 0x0000af40
+void CNetGame::UpdateNetwork()
+{
+    Packet* packet = rakClient->Receive();
+    while (packet)
+    {
+        BYTE id = GetPacketID(packet);
+        switch (id)
+        {
+            case 207:
+                Packet_OnfootSync(packet);
+                break;
+            case 200:
+                Packet_IncarSync(packet);
+                break;
+            case 211:
+                Packet_PassengerSync(packet);
+                break;
+            case 206:
+                Packet_BulletSync(packet);
+                break;
+            case 203:
+                Packet_AimSync(packet);
+                break;
+            case 210:
+                Packet_TrailerSync(packet);
+                break;
+            case 209:
+                Packet_UnoccupiedSync(packet);
+                break;
+            case 208:
+                Packet_MarkersSync(packet);
+                break;
+            case 12:
+                Packet_AuthKey(packet);
+                break;
+            case 38:
+                Packet_ModifiedPacket(packet);
+                break;
+            case 36:
+                Packet_ConnectionBanned(packet);
+                break;
+            case 35:
+                Packet_RSAPublicKeyMismatch(packet);
+                break;
+            case 31:
+                Packet_NoFreeIncomingConnections(packet);
+                break;
+            case 32:
+                Packet_DisconnectionNotification(packet);
+                break;
+            case 33:
+                Packet_ConnectionLost(packet);
+                break;
+            case 37:
+                Packet_InvalidPassword(packet);
+                break;
+            case 29:
+                Packet_ConnectionAttemptFailed(packet);
+                break;
+            case 34:
+                Packet_ConnectionSucceeded(packet);
+                break;
+        }
+        rakClient->DeallocatePacket(packet);
+        packet = rakClient->Receive();
+    }
+}
+
 // 0x00008630
 void CNetGame::Connect()
 {
@@ -325,7 +421,7 @@ void CNetGame::ProcessPools()
     {
         CPed* ped = g_pGame->GetPlayerPed();
         if (ped && !ped->GetBackendShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
-            ped->LoadShoppingDataSubsection(g_netEmptyShoppingSubsection);
+            ped->LoadShoppingDataSubsection("");
     }
     if (GetPlayerPool())
         GetPlayerPool()->Process();
@@ -458,14 +554,14 @@ void CNetGame::UpdatePlayersInfo()
         g_netPlayersInfoTick = GetTickCount();
         RakNet::BitStream stream;
         if (rakClient)
-            rakClient->RPC((int*)&g_netPlayersInfoRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+            rakClient->RPC(RPC_UpdateScoresPingsIPs, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 
 // 0x00009730
 void CNetGame::Packet_UnoccupiedSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -483,7 +579,7 @@ void CNetGame::Packet_UnoccupiedSync(Packet* packet)
 // 0x00009830
 void CNetGame::Packet_BulletSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
@@ -502,7 +598,7 @@ void CNetGame::Packet_BulletSync(Packet* packet)
 // 0x00009930
 void CNetGame::Packet_AimSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -519,7 +615,7 @@ void CNetGame::Packet_AimSync(Packet* packet)
 // 0x00009a20
 void CNetGame::Packet_PassengerSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -536,7 +632,7 @@ void CNetGame::Packet_PassengerSync(Packet* packet)
 // 0x00009b10
 void CNetGame::Packet_TrailerSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
@@ -617,19 +713,18 @@ void CNetGame::ShutdownForRestart()
 }
 
 // 0x0000a420
-// 0x0000a420
 void CNetGame::Packet_OnfootSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
-    bool animation = false, surfing = false;
+    bool surfing = false, animation = false;
     if (gameState != StateConnected)
         return;
     LocalOnfootSyncData data;
     memset(&data, 0, sizeof(LocalOnfootSyncData));
     long timestamp = 0;
     WORD player;
-    bool present;
+    bool hasLeftRight, hasUpDown;
     BYTE health;
     if (packet->data[0] == 40)
     {
@@ -638,11 +733,11 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
     }
     stream.Read(packetId);
     stream.Read(player);
-    stream.Read(present);
-    if (present)
+    stream.Read(hasLeftRight);
+    if (hasLeftRight)
         stream.Read(data.leftRight);
-    stream.Read(present);
-    if (present)
+    stream.Read(hasUpDown);
+    if (hasUpDown)
         stream.Read(data.upDown);
     stream.Read(data.keys);
     stream.Read((char*)&data.position, 12);
@@ -685,11 +780,9 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
 }
 
 // 0x0000a6f0
-// 0x0000a6f0
 void CNetGame::Packet_IncarSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
-    BYTE weapon = 0;
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -698,7 +791,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
     long timestamp = 0;
     WORD player, vehicleHealth;
     BYTE health;
-    bool present;
+    bool hasSiren, hasLandingGear, hasModelData, hasTrailer;
     if (packet->data[0] == 40)
     {
         stream.Read(packetId);
@@ -729,19 +822,20 @@ void CNetGame::Packet_IncarSync(Packet* packet)
         data.pedHealth = 0;
     else
         data.pedHealth = pedHealth * 7;
+    BYTE weapon = 0;
     stream.Read(weapon);
     data.weapon = weapon;
-    stream.Read(present);
-    if (present)
+    stream.Read(hasSiren);
+    if (hasSiren)
         data.siren = 1;
-    stream.Read(present);
-    if (present)
+    stream.Read(hasLandingGear);
+    if (hasLandingGear)
         data.landingGear = 1;
-    stream.Read(present);
-    if (present)
+    stream.Read(hasModelData);
+    if (hasModelData)
         stream.Read(data.modelData);
-    stream.Read(present);
-    if (present)
+    stream.Read(hasTrailer);
+    if (hasTrailer)
         stream.Read(data.trailer);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
     if (remote)
@@ -751,7 +845,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
 // 0x00009c00
 void CNetGame::Packet_MarkersSync(Packet* packet)
 {
-    RakNet::BitStream stream(packet->data, (int)packet->length, false);
+    RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
@@ -786,7 +880,7 @@ void CNetGame::Packet_MarkersSync(Packet* packet)
 // 0x00009df0
 void CNetGame::Packet_AuthKey(Packet* packet)
 {
-    RakNet::BitStream input(packet->data, (int)packet->length, false);
+    RakNet::BitStream input((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
     if (gameState < 1 || gameState > 6)
         return;
@@ -947,7 +1041,7 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
 // 0x0000aa60
 void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
 {
-    RakNet::BitStream input(packet->data, (int)packet->length, true);
+    RakNet::BitStream input((char*)packet->data, (int)packet->length, true);
     char serial[101];
     memset(serial, 0, sizeof(serial));
     BYTE packetId = 0;
@@ -994,108 +1088,5 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     output.Write("0.3.DL-R1", 8);
 #endif // DL_BUILD
     output.Write(challenge);
-    rakClient->RPC((int*)&g_netJoinRpc, &output, HIGH_PRIORITY, RELIABLE, 0, false);
-}
-
-// 0x0000af40
-void CNetGame::UpdateNetwork()
-{
-    Packet* packet = rakClient->Receive();
-    while (packet)
-    {
-        BYTE id = GetPacketID(packet);
-        switch (id)
-        {
-            case 207:
-                Packet_OnfootSync(packet);
-                break;
-            case 200:
-                Packet_IncarSync(packet);
-                break;
-            case 211:
-                Packet_PassengerSync(packet);
-                break;
-            case 206:
-                Packet_BulletSync(packet);
-                break;
-            case 203:
-                Packet_AimSync(packet);
-                break;
-            case 210:
-                Packet_TrailerSync(packet);
-                break;
-            case 209:
-                Packet_UnoccupiedSync(packet);
-                break;
-            case 208:
-                Packet_MarkersSync(packet);
-                break;
-            case 12:
-                Packet_AuthKey(packet);
-                break;
-            case 38:
-                Packet_ModifiedPacket(packet);
-                break;
-            case 36:
-                Packet_ConnectionBanned(packet);
-                break;
-            case 35:
-                Packet_RSAPublicKeyMismatch(packet);
-                break;
-            case 31:
-                Packet_NoFreeIncomingConnections(packet);
-                break;
-            case 32:
-                Packet_DisconnectionNotification(packet);
-                break;
-            case 33:
-                Packet_ConnectionLost(packet);
-                break;
-            case 37:
-                Packet_InvalidPassword(packet);
-                break;
-            case 29:
-                Packet_ConnectionAttemptFailed(packet);
-                break;
-            case 34:
-                Packet_ConnectionSucceeded(packet);
-                break;
-        }
-        rakClient->DeallocatePacket(packet);
-        packet = rakClient->Receive();
-    }
-}
-
-// 0x0000b290
-void CNetGame::Process()
-{
-    ClientGetFrameElapsed();
-    DWORD start = ClientIntegrityFrame(1);
-    UpdateNetwork();
-    CNetGameSettings* settings = this->settings;
-    if (settings->holdWorldTime)
-        g_pGame->SetWorldTime(settings->worldHour, settings->worldMinute);
-    g_pGame->LoadAnimationsAndModels();
-    if (gameState == StateConnected)
-    {
-        if (g_customModels && !g_customModels->GetStopFlag())
-        {
-            g_customModels->Process();
-            ProcessCustomModelWait();
-        }
-        else
-        {
-            if (g_renderDownloadWindow && g_renderDownloadWindow->IsShown())
-                g_renderDownloadWindow->Hide();
-            ProcessPools();
-        }
-    }
-    else
-        SpawnScreen();
-    if (gameState == StateWaitingToConnect)
-        Connect();
-    if ((int)(ClientIntegrityFrame(0) - start) < 1 && GameIntegrityMismatch(69, 1, 6, 12, 17, 2, 50) != 69)
-        exit(0);
-    if (g_clientIntegrityFrameMarker == 69 && GameIntegrityMismatch(77, 1, 6, 12, 17, 2, 50) != 69)
-        exit(0);
+    rakClient->RPC(RPC_ClientJoin, &output, HIGH_PRIORITY, RELIABLE, 0, false);
 }

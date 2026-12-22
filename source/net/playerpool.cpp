@@ -14,7 +14,6 @@
 // 0x00156b84
 DWORD g_playerPoolProcessCount = 0;
 
-
 // 0x00013630
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
 {
@@ -229,63 +228,45 @@ void CPlayerPool::RestoreCollision()
 }
 
 // 0x00013c50
-WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
+WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius)
 {
-    struct RayPoint
+    struct RaySphere
     {
-        CVector point;
-        DWORD word;
+        CVector centre;
+        float radius;
+        DWORD surface; // never set
     };
-    RayPoint from = {*origin, rayWord}, to = {*end, rayWord};
-    WORD selected = 0xffff;
+    RaySphere from, to;
+    from.centre.x = origin->x;
+    from.centre.y = origin->y;
+    from.centre.z = origin->z;
+    from.radius = radius;
+    to.centre.x = end->x;
+    to.centre.y = end->y;
+    to.centre.z = end->z;
+    to.radius = radius;
     float closest = 100000.0f;
-    for (int i = 0; i <= largestId; ++i)
+    int selected = 0xffff;
+    for (int i = 0; i <= largestId; i++)
     {
         if (!connected[i])
             continue;
-        // Native GetPlayer admits low-WORD ID1004; remote itself is not guarded.
         CRemotePlayer* remote = GetPlayer((WORD)i);
         CPed* ped = remote->GetPed();
         if (!ped || !ped->DoesExist())
             continue;
-        BYTE nearer;
-        // clang-format off
-        __asm {
-            mov ecx,ped
-            call CEntity::GetDistanceToCamera
-            fcomp maxCameraDistance
-            fnstsw ax
-            test ah,5
-            setnp nearer
-        }
-        // clang-format on
-        if (!nearer) continue;
+        if (!(ped->GetDistanceToCamera() < maxCameraDistance))
+            continue;
         CVector centre;
         ped->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.point, &to.point, ped->m_pGameEntity, &centre, 1.5f, 1))
+        if (!GameTestEntityLineSphere(&from.centre, &to.centre, ped->m_pGameEntity, &centre, 1.5f, 1))
             continue;
-        // clang-format off
-        __asm {
-            mov eax,origin
-            push dword ptr [eax+8]
-            push dword ptr [eax+4]
-            push dword ptr [eax]
-            mov ecx,ped
-            call CEntity::GetDistanceToPoint
-            fcom closest
-            fnstsw ax
-            test ah,5
-            jp player_ray_not_closer
-            fstp closest
-            mov nearer,1
-            jmp player_ray_distance_done
-        player_ray_not_closer:
-            fstp st(0)
-            mov nearer,0
-        player_ray_distance_done:
+        float distance = ped->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        if (distance < closest)
+        {
+            closest = distance;
+            selected = i;
         }
-        // clang-format on
-        if (nearer) selected = (WORD)i;
     }
     return selected;
 }
@@ -339,3 +320,4 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     }
     return FALSE;
 }
+

@@ -17,6 +17,7 @@
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "net/vehiclepool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <DXUT.h>
@@ -59,19 +60,17 @@ DWORD g_deviceMaterialIndex = 0;
 // 0x0017ebf4
 CVector g_nametagDrawPosition = {0};
 // 0x0017ec00
-D3DMATRIX g_deviceViewMatrix = {0};
+D3DXMATRIX g_deviceViewMatrix;
 // 0x0017ec40
-D3DMATRIX g_deviceProjectionMatrix = {0};
+D3DXMATRIX g_deviceProjectionMatrix;
 // 0x0017ec80
-D3DMATRIX g_deviceWorldMatrix = {0};
+D3DXMATRIX g_deviceWorldMatrix;
 // 0x0011c7a4
 const Scripting::OpcodeInfo g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 extern void* g_devicePlateTexture;
 extern CAudioStream* g_renderAudioStream;
 extern CDXUTDialog* g_renderFirstDialog;
 extern CDXUTDialog* g_renderSecondDialog;
-// 0x0011bbd4
-const int g_renderMapClickRpc = 119;
 
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end)
@@ -84,12 +83,12 @@ void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector*
     POINT point;
     GetCursorPos(&point);
     ScreenToClient((*(HWND*)0x00c97c1c), &point);
-    const D3DXMATRIX* projection = (const D3DXMATRIX*)&g_deviceProjectionMatrix;
+    const D3DXMATRIX* projection = &g_deviceProjectionMatrix;
     D3DXVECTOR3 v;
     v.x = (((2.0f * point.x) / description.Width) - 1) / projection->_11;
     v.y = -(((2.0f * point.y) / description.Height) - 1) / projection->_22;
     v.z = 1.0f;
-    D3DXMATRIX worldView = *(const D3DXMATRIX*)&g_deviceWorldMatrix * *(const D3DXMATRIX*)&g_deviceViewMatrix;
+    D3DXMATRIX worldView = g_deviceWorldMatrix * g_deviceViewMatrix;
     D3DXMATRIX m;
     D3DXMatrixInverse(&m, 0, &worldView);
     end->x = v.x * m._11 + v.y * m._21 + v.z * m._31;
@@ -133,7 +132,7 @@ int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename)
 // 0x00073cb0
 void ClientDrawPlayerTags()
 {
-    if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
+    if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
         return;
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
     CPlayerPool* players = *(CPlayerPool**)(pools + 8);
@@ -154,7 +153,7 @@ void ClientDrawPlayerTags()
         CPed* ped = remote->GetPed();
         if (!ped || !remote->GetState() || !remote->m_state.showNameTag)
             continue;
-        if (!(ped->GetDistanceToCamera() <= ((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance))
+        if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
             continue;
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
         {
@@ -171,10 +170,10 @@ void ClientDrawPlayerTags()
         memcpy(&g_nametagDrawPosition, &g_nametagBone, 12);
         CameraAim* aim = AimStuff::GetInternalAim();
         DWORD visible = 0;
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
+        if (g_pNetGame->settings->nameTagLineOfSight)
             visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
+        if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
         if (remote->m_state.rawFlag1c)
             continue;
@@ -481,13 +480,13 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTransform(D3DTRANSFORMSTATETYPE State
     switch (State)
     {
     case D3DTS_VIEW:
-        memcpy(&g_deviceViewMatrix, mat, 64);
+        g_deviceViewMatrix = *mat;
         break;
     case D3DTS_PROJECTION:
-        memcpy(&g_deviceProjectionMatrix, mat, 64);
+        g_deviceProjectionMatrix = *mat;
         break;
     case D3DTS_WORLD:
-        memcpy(&g_deviceWorldMatrix, mat, 64);
+        g_deviceWorldMatrix = *mat;
         break;
     }
     return g_gameD3DDevice->SetTransform(State, mat);
@@ -976,7 +975,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::CreateQuery(D3DQUERYTYPE Type, IDirect3D
 // 0x00074dc0
 void ClientDrawLabels()
 {
-    if (!g_pNetGame || !((CNetGame*)g_pNetGame)->settings->showNameTags)
+    if (!g_pNetGame || !g_pNetGame->settings->showNameTags)
         return;
     g_devicePlayerTags->BeginLabel();
     BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
@@ -997,7 +996,7 @@ void ClientDrawLabels()
         CPed* ped = remote->GetPed();
         if (!ped || !remote->GetState() || !remote->m_state.showNameTag)
             continue;
-        if (!(ped->GetDistanceToCamera() <= ((CNetGame*)g_pNetGame)->settings->nameTagDrawDistance))
+        if (!(ped->GetDistanceToCamera() <= g_pNetGame->settings->nameTagDrawDistance))
             continue;
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRC())
         {
@@ -1016,16 +1015,16 @@ void ClientDrawLabels()
         g_nametagDrawPosition.z = g_nametagBone.z;
         CameraAim* aim = AimStuff::GetInternalAim();
         int visible = 0;
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight)
+        if (g_pNetGame->settings->nameTagLineOfSight)
             visible = Scripting::ProcessCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.x, g_nametagDrawPosition.y, g_nametagDrawPosition.z, aim->source.x,
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
-        if (((CNetGame*)g_pNetGame)->settings->nameTagLineOfSight && !visible)
+        if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
         sprintf(g_nametagName, "%s (%d)", players->GetName(id), i);
         if (remote->m_state.rawFlag1c)
             continue;
         g_devicePlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetColorAsARGB(), ped->GetDistanceToCamera(),
-                                      ((CNetGame*)g_pNetGame)->showNameTagStatus, remote->GetStatus());
+                                      g_pNetGame->showNameTagStatus, remote->GetStatus());
     }
     g_devicePlayerTags->EndLabel();
 }
@@ -1090,12 +1089,11 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
                         CMatrix matrix;
                         entity->GetMatrix(&matrix);
                         CVector position = matrix.position;
-                        CVector* sync = (CVector*)((BYTE*)vehicles + 0x11ad4 + i * 12);
-                        char text[256];
+                        char text[260];
                         sprintf(text, "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f", i,
                                 entity->GetModelIndex(), vehicle->GetSubtype(), vehicle->GetHealth(), g_pGame->m_aKeepLoadedVehicleModels[entity->GetModelIndex() - 400],
-                                entity->GetDistanceToLocalPlayer(), vehicle->GetMaxPassengers(), matrix.position.x, matrix.position.y, matrix.position.z, sync->x, sync->y,
-                                sync->z);
+                                entity->GetDistanceToLocalPlayer(), vehicle->GetMaxPassengers(), matrix.position.x, matrix.position.y, matrix.position.z, vehicles->spawnPosition[i].x,
+                                vehicles->spawnPosition[i].y, vehicles->spawnPosition[i].z);
                         g_deviceLabel->Draw(&position, text, 0xff358bd4, TRUE, FALSE);
                     }
                 }
@@ -1174,25 +1172,22 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
     }
     else if (g_pGame->IsMenuVisible() && g_pNetGame && *(DWORD*)0xba6774 && (GetAsyncKeyState(VK_RBUTTON) & 1) && !*(BYTE*)0xba8298)
     {
-        // native leaves both coordinates uninitialized if no marker matches
+        // both coordinates stay uninitialized if no marker matches
         float x, y;
-        BYTE* marker = (BYTE*)0xba873d;
-        int count = 175;
-        do
+        for (int i = 0; i < 0xaf * 0x28; i += 0x28)
         {
-            if (*(WORD*)marker == 0x1203)
+            if (*(short*)(0xba873d + i) == 4611)
             {
-                x = *(float*)(marker - 0x1d);
-                y = *(float*)(marker - 0x19);
+                float* pos = (float*)(0xba86f8 + 0x28 + i);
+                x = *pos;
+                y = *(pos + 1);
             }
-            marker += 40;
-        } while (--count);
+        }
         RakNet::BitStream stream;
         stream.Write(x);
         stream.Write(y);
-        float z = g_renderGroundHeight(x, y) + 2.0f;
-        stream.Write(z);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_renderMapClickRpc, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        stream.Write(g_renderGroundHeight(x, y) + 2.0f);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_MapClick, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 present:
     if (g_clientSettings.debug)

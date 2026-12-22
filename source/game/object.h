@@ -40,6 +40,7 @@ struct ObjectMaterialState
 class CObject : public CEntity
 {
     friend class CObjectPool;
+    friend void GameHook_000a4e70();
     // 0x000a8430
     friend void* __cdecl ObjectApplyMaterials(void* atomic, void* object);
     // 0x000a86c0
@@ -190,12 +191,9 @@ STATIC_ASSERT(offsetof(ObjectMaterialState, rasterField34) == 0xf48);
 STATIC_ASSERT(offsetof(ObjectMaterialState, renderedText) == 0xf88);
 STATIC_ASSERT(sizeof(CObject) == 0x119c);
 // 0x00118200
-extern const float g_objectStreamingNearDistance;
 // 0x00117878
-extern const float g_objectStreamingVehicleMargin;
 // Shared native0.01 constant, also used by remote movement gates.
 // 0x001181b0
-extern const float g_objectTurnVelocityScale;
 // 0x001e04a8
 extern BYTE g_objectRenderFlag;
 // 0x001e0450

@@ -16,9 +16,6 @@ GameEntityCollisionShape g_objectPoolRayOrigin = {0};
 CObject* g_objectPoolRayDebugObject = 0;
 // 0x00156b74
 DWORD g_objectPoolLastTick = 0;
-// 0x00118130
-const float g_objectPoolSecondsPerTick = 0.001f;
-
 
 // 0x00012670
 int CObjectPool::GetLargestId()
@@ -75,7 +72,7 @@ int CObjectPool::GetCount()
 BOOL CObjectPool::Delete(WORD id)
 {
     BYTE* state = (BYTE*)this;
-    if (id > 2100 || !*(DWORD*)(state + 4 + id * 4) || !*(CObject**)(state + 0x20d4 + id * 4))
+    if (!IsActive(id) || !*(CObject**)(state + 0x20d4 + id * 4))
         return FALSE;
     CObject* object = *(CObject**)(state + 0x20d4 + id * 4);
     CCamera* camera = g_pGame->m_pCamera;
@@ -141,7 +138,7 @@ void CObjectPool::Process()
         g_objectPoolLastTick = RakNet::GetTime();
     DWORD now = RakNet::GetTime();
     LONG delta = (LONG)(now - g_objectPoolLastTick);
-    float seconds = (float)delta * g_objectPoolSecondsPerTick;
+    float seconds = (float)delta * 0.001f;
     DWORD i = 0;
     if ((LONG)i <= largestId)
     {
@@ -275,62 +272,52 @@ bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, con
 // 0x00012d70
 WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVector* end)
 {
-    GameEntityCollisionShape from, to;
-    memcpy(from.words, origin, 12);
-    from.words[3] = 0x3e800000;
-    memcpy(to.words, end, 12);
-    to.words[3] = 0x3e800000;
-    // Neither native fifth word is written. Copy the opaque representations,
-    // including those stack bytes, rather than inventing a zero/default value.
-    memcpy(&g_objectPoolRayOrigin, &from, sizeof(from));
-    memcpy(&g_objectPoolRayEnd, &to, sizeof(to));
+    struct RaySphere
+    {
+        CVector centre;
+        float radius;
+        DWORD surface; // never set, copied as it is
+    };
+    RaySphere from, to;
+    from.centre.x = origin->x;
+    from.centre.y = origin->y;
+    from.centre.z = origin->z;
+    from.radius = 0.25f;
+    to.centre.x = end->x;
+    to.centre.y = end->y;
+    to.centre.z = end->z;
+    to.radius = 0.25f;
+    *(RaySphere*)&g_objectPoolRayOrigin = from;
+    *(RaySphere*)&g_objectPoolRayEnd = to;
     WORD selected = 0xffff;
     float closest = maxDistance;
-    for (int i = 0; i <= largestId; ++i)
-        if (active[i])
+    for (int i = 0; i <= GetLargestId(); i++)
+    {
+        if (!active[i])
+            continue;
+        CObject* object = objects[i];
+        // the distance is taken before the null check
+        float distance = object->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        if (!object || !object->IsAdded() || object->GetModelIndex() == 19300 || !(distance < closest))
+            continue;
+        BYTE* collision = (BYTE*)GameGetModelCollision(object->GetModelIndex());
+        if (!collision)
+            continue;
+        if (object->GetCollisionFlag() && *(DWORD*)(collision + 0x2c))
         {
-            CObject* object = objects[i];
-            float distance;
-            // clang-format off
-        // Native calls the distance method even before checking a null object.
-        // It also stores ST0 to float before the later comparison.
-        __asm {
-            mov eax,origin
-            push dword ptr [eax+8]
-            push dword ptr [eax+4]
-            push dword ptr [eax]
-            mov ecx,object
-            call CEntity::GetDistanceToPoint
-            fstp distance
-        }
-            // clang-format on
-            if (!object || !object->IsAdded() || object->GetModelIndex() == 19300 || !(distance < closest)) continue;
-            BYTE* collision = (BYTE*)GameGetModelCollision(object->GetModelIndex());
-            if (!collision)
+            if (!object->CEntity::TestCollisionShapes((GameEntityCollisionShape*)&from, (GameEntityCollisionShape*)&to, 0))
                 continue;
-            DWORD collisionEnabled;
-            // clang-format off
-        __asm {
-            mov ecx,object
-            call CEntity::GetCollisionFlag
-            mov collisionEnabled,eax
         }
-            // clang-format on
-            BYTE hit;
-            if (collisionEnabled && *(DWORD*)(collision + 0x2c))
-                hit = object->CEntity::TestCollisionShapes(&from, &to, 0);
-            else
-            {
-                CVector centre;
-                object->GetBoundCentre(&centre);
-                hit = GameTestEntityLineSphere((const CVector*)from.words, (const CVector*)to.words, object->m_pGameEntity, &centre, 1.0f, 1);
-            }
-            if (hit)
-            {
-                closest = distance;
-                selected = (WORD)i;
-            }
+        else
+        {
+            CVector centre;
+            object->GetBoundCentre(&centre);
+            if (!GameTestEntityLineSphere((const CVector*)&from, (const CVector*)&to, object->m_pGameEntity, &centre, 1.0f, 1))
+                continue;
         }
+        closest = distance;
+        selected = (WORD)i;
+    }
     return selected;
 }
 
@@ -340,8 +327,8 @@ void DrawObjectPoolCollisionDebug()
     if (!g_deviceLabel)
         return;
     CVector origin, end;
-    memcpy(&origin, g_objectPoolRayOrigin.words, 12);
-    memcpy(&end, g_objectPoolRayEnd.words, 12);
+    memcpy(&origin, &g_objectPoolRayOrigin.position, 12);
+    memcpy(&end, &g_objectPoolRayEnd.position, 12);
     g_deviceLabel->Draw(&origin, "Sphere1", 0xffffffff, TRUE, FALSE);
     g_deviceLabel->Draw(&end, "Sphere2", 0xffffffff, TRUE, FALSE);
     if (!g_objectPoolRayDebugObject)

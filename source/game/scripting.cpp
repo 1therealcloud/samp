@@ -20,22 +20,21 @@ BOOL g_scriptLocalDebug = 0;
 
 
 // 0x000b1ed0
-__declspec(naked) DWORD Scripting::ExecBuffer()
+DWORD Scripting::ExecBuffer()
 {
-    // The backend receives the script thread in ECX and can replace it.
+    g_scriptLocalDebug = TRUE;
     // clang-format off
-    __asm {
-        mov dword ptr [g_scriptLocalDebug],1
-        mov eax,offset g_scriptBuffer
-        mov ecx,g_scriptThread
-        mov [ecx+0x14],eax
+    __asm
+    {
+        mov eax, OFFSET g_scriptBuffer
+        mov ecx, g_scriptThread
+        mov [ecx + 0x14], eax
         call g_scriptProcessOneCommand
-        mov ecx,g_scriptThread
-        mov eax,[ecx+0xc5]
-        mov dword ptr [g_scriptLocalDebug],0
-        ret
+        mov ecx, g_scriptThread
+        mov eax, [ecx + 0xC5] // the thread's condition flag
     }
     // clang-format on
+    g_scriptLocalDebug = FALSE;
 }
 
 // 0x000b1f10

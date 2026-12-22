@@ -180,8 +180,8 @@ void GameDebugWriteEntityPlacement(void* entity, FILE* file)
         position.z = *(float*)(backend + 0xc);
     }
     float distance = GameGetModelDrawDistance(GameGetModelInfo(*(short*)(backend + 0x22)));
-    if (distance <= g_debugPlacementMaxDrawDistance && position.z < g_debugPlacementMaxZ)
-        fprintf(file, g_debugEntityPlacementFormat, (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
+    if (distance <= 299.0f && position.z < 500.0f)
+        fprintf(file, "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n", (int)*(short*)(backend + 0x22), position.x, position.y, position.z, heading, distance);
 }
 
 // CRT helper uses x87 ST0 for its argument/result, rather than a C stack argument.
@@ -191,7 +191,7 @@ extern "C" void __cdecl _CIasin();
 // 0x0009cf80
 void GameDebugExportWorldPlacements()
 {
-    FILE* file = fopen(g_debugAllBuildingsFilename, (const char*)&g_renderMapClickRpc);
+    FILE* file = fopen("c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt", "w");
     if (!file)
         return;
     BYTE* cursor = (BYTE*)GamePoolBuildingGetArray();
@@ -216,7 +216,7 @@ void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double*
     double yy = y * y;
     *roll = atan2(2.0 * (y * z + x * w), 1.0 - 2.0 * (x * x + yy));
     double sinp = 2.0 * (y * w - x * z);
-    if (fabs(sinp) >= 1.0)
+    if (abs(sinp) >= 1.0)
         *pitch = sin(sinp) * 1.5707963705062866;
     else
         *pitch = asin(sinp);
@@ -228,34 +228,32 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 {
     if (!g_debugPlacementFile)
     {
-        // Native mode address11BBD4 shares its bytes with RPC integer119 ("w").
-        g_debugPlacementFile = fopen(g_debugPlacementFilename, (const char*)&g_renderMapClickRpc);
+        g_debugPlacementFile = fopen("c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt", "w");
         if (!g_debugPlacementFile)
             return 0;
     }
     double roll, pitch, yaw;
-    GameQuaternionDoubleToEuler(record->qx, record->qy, record->qz, record->qw, &roll, &pitch, &yaw);
-    float heading;
-    // clang-format off
-    __asm {
-        fld yaw
-        fmul g_debugEulerNegativeOne
-        fstp heading
-    }
-    // clang-format on
+    struct
+    {
+        double x, y, z, w;
+    } qd;
+    qd.x = record->qx;
+    qd.y = record->qy;
+    qd.z = record->qz;
+    qd.w = record->qw;
+    GameQuaternionDoubleToEuler(qd.x, qd.y, qd.z, qd.w, &roll, &pitch, &yaw);
+    CVector rot;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = (float)(yaw * -1.0);
     float distance = GameGetModelDrawDistance(GameGetModelInfo(record->model));
     WORD flags = GameGetModelFlagsWord(record->model);
-    DWORD nonnegative = record->raw24 >= 0 ? 1 : 0;
-    double angle;
-    // clang-format off
-    __asm {
-        fld heading
-        fmul g_entityRadiansToDegrees
-        fstp angle
-    }
-    // clang-format on
-    fprintf(g_debugPlacementFile, g_debugPlacementFormat, record->model, (double)record->x, (double)record->y, (double)record->z, g_pedParachuteZero, g_pedParachuteZero, angle,
-            (double)distance, nonnegative, (DWORD)flags);
+    int nonnegative = 0;
+    if (record->raw24 >= 0)
+        nonnegative = 1;
+    float angle = rot.z * 57.2957763671875f;
+    fprintf(g_debugPlacementFile, "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n", record->model, record->x, record->y, record->z,
+            rot.x, rot.y, angle, distance, nonnegative, flags);
     return 0;
 }
 

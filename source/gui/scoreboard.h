@@ -61,7 +61,5 @@ STATIC_ASSERT(sizeof(CScoreboard) == 0x44);
 STATIC_ASSERT(sizeof(ScoreboardRow) == 45);
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second);
-// 0x0011c6d0
-extern const int g_scoreboardNotificationRpc;
 
 #endif // SCOREBOARD_H

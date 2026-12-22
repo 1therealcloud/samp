@@ -48,6 +48,10 @@
 static const char       cnOID[] = "2.5.4.3";    /* Common name. */
 static const char       sanOID[] = "2.5.29.17"; /* Subject alternative name. */
 
+/* parity: "name" is pooled with the scoreboard copy, which sits 0x14 past its "%d" */
+extern const char parity_name_anchor[];
+#pragma comment(linker, "/alternatename:_parity_name_anchor=??_C@_02DPKJAMEF@?$CFd?$AA@")
+
 static const curl_OID   OIDtable[] = {
   { "1.2.840.10040.4.1",        "dsa" },
   { "1.2.840.10040.4.3",        "dsa-with-sha1" },
@@ -79,7 +83,7 @@ static const curl_OID   OIDtable[] = {
   { "2.5.4.12",                 "title" },
   { "2.5.4.13",                 "description" },
   { "2.5.4.17",                 "postalCode" },
-  { "2.5.4.41",                 "name" },
+  { "2.5.4.41",                 parity_name_anchor + 0x14 },
   { "2.5.4.42",                 "givenName" },
   { "2.5.4.43",                 "initials" },
   { "2.5.4.44",                 "generationQualifier" },

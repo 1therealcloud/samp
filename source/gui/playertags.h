@@ -39,11 +39,6 @@ public:
     void OnResetDevice();
 };
 // 0x0011c670
-extern const float g_playerTagDistanceHeight;
-// 0x00118388
-extern const char g_playerTagStatusBack[2];
-// 0x00118370
-extern const char g_playerTagStatusFront[2];
 // 0x0017e988
 extern CMatrix g_nametagVehicleMatrix;
 // 0x0017eb08
@@ -65,21 +60,13 @@ void ClientDrawPlayerTags();
 // 0x00140878
 extern PlayerTagVertex g_playerTagVertices[12];
 // 0x0011c674
-extern const float g_playerTagFillScale;
 // 0x0011c678
-extern const float g_playerTagInnerBottom;
 // 0x0011c67c
-extern const float g_playerTagHalfWidth;
 // 0x0011c680
-extern const float g_playerTagOuterRight;
 // 0x0011c684
-extern const float g_playerTagOuterBottom;
 // 0x0011c688
-extern const float g_playerTagOuterTop;
 // 0x00117874
-extern const float g_playerTagOuterLeft;
 // 0x0011797c
-extern const float g_playerTagArmourOffset;
 #endif
 
 #ifndef SAMP_LEGACY_PLAYER_TAGS_H

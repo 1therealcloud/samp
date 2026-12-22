@@ -3,6 +3,7 @@
 #include "cmdprocs.h"
 #include "config.h"
 #include "d3dhook/ID3DXFontHook.h"
+#include "d3dhook/ID3DXSpriteHook.h"
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "game/game.h"
 #include "game/hooks.h"
@@ -89,7 +90,7 @@ CAudioStream* g_renderAudioStream = 0;
 // 0x002aca20
 CSpawnScreen* g_deviceSpawnScreen = 0;
 // 0x002aca24
-void* g_pNetGame = 0;
+CNetGame* g_pNetGame = 0;
 // 0x002aca28
 CCustomModels* g_customModels = 0;
 // 0x002aca2c
@@ -132,34 +133,6 @@ DWORD g_clientIntegrityFramePrevious = 0;
 DWORD g_clientIntegrityFrameFirst = 0;
 // 0x002aca80
 DWORD g_clientIntegrityFrameCounter = 0;
-// 0x002aca88
-double g_clientTimerPreviousSeconds = 0;
-// 0x002aca90
-__int64 g_clientTimerPreviousCounter = 0;
-// 0x002aca98
-DWORD g_clientTimerFlags = 0;
-// 0x002acaa0
-__int64 g_clientTimerFrequency = 0;
-// 0x002acaa8
-DWORD g_clientTimerUsePerformanceCounter = 0;
-// 0x002acaac
-DWORD g_clientTimerFrequencyAttempted = 0;
-// 0x002acab0
-CDXUTDialogResourceManager* g_deviceDialogResources = 0;
-// 0x002acab4
-CDXUTDialog* g_renderFirstDialog = 0;
-// 0x002acab8
-CDXUTDialog* g_guiScoreboardDialog = 0;
-// 0x002acabc
-CDXUTDialog* g_renderSecondDialog = 0;
-// 0x002acac0
-CDXUTDialog* g_guiServerDialog = 0;
-// 0x002acac4
-CDXUTDialog* g_guiPanelDialog = 0;
-// 0x002acac8
-CDXUTDialog* g_guiDownloadDialog = 0;
-// 0x002acacc
-IDirect3DSurface9* g_deviceCursorSurface = 0;
 
 // Client runtime globals, initialization and frame coordination.
 
@@ -328,22 +301,16 @@ void ClientSetRenderState(DWORD state, DWORD value)
 }
 
 // 0x000c5510
-__declspec(naked) DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
+DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
 {
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        push ebx
-        push dword ptr [ebp+0xc]
-        push dword ptr [ebp+8]
-        mov ebx,0xc97b24
-        mov eax,dword ptr [ebx]
+        push second
+        push first
+        mov ebx, 0xc97b24
+        mov eax, [ebx]
         call dword ptr [eax+0x24]
-        add esp,8
-        pop ebx
-        pop ebp
-        ret
+        add esp, 8
     }
     // clang-format on
 }
@@ -366,15 +333,15 @@ void ClientGameLoop()
     // clang-format off
     __asm pushad
     // clang-format on
-    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && ((CNetGame*)g_pNetGame)->GetTextDrawPool())
-        ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Draw();
+    if (g_pGame && !g_pGame->IsMenuVisible() && g_pNetGame && g_pNetGame->GetTextDrawPool())
+        g_pNetGame->GetTextDrawPool()->Draw();
     if (g_clientQuitRequested)
     {
         if (GetTickCount() - g_clientQuitStarted > 1000)
         {
             if (g_pNetGame)
             {
-                delete (CNetGame*)g_pNetGame;
+                delete g_pNetGame;
                 g_pNetGame = 0;
             }
             ExitProcess(0);
@@ -557,97 +524,39 @@ void ClientDeviceObjectsReset()
 
 // Native clock initialization, QPC delta and multimedia fallback; preserve ST0.
 // 0x000c5b00
-__declspec(naked) double __cdecl ClientGetFrameElapsed()
+double __cdecl ClientGetFrameElapsed()
 {
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [g_clientTimerFrequencyAttempted]
-        sub esp, 8
-        test eax, eax
-        jne timer_c5b42
-        lea eax, [esp]
-        push eax
-        mov dword ptr [g_clientTimerFrequencyAttempted], 1
-        call dword ptr [QueryPerformanceFrequency]
-        test eax, eax
-        mov dword ptr [g_clientTimerUsePerformanceCounter], eax
-        je timer_c5baf
-        mov ecx, dword ptr [esp]
-        mov edx, dword ptr [esp + 4]
-        mov dword ptr [g_clientTimerFrequency], ecx
-        mov dword ptr [g_clientTimerFrequency+4], edx
-        jmp timer_c5b47
-    timer_c5b42:
-        mov eax, dword ptr [g_clientTimerUsePerformanceCounter]
-    timer_c5b47:
-        test eax, eax
-        je timer_c5baf
-        push esi
-        push edi
-        lea eax, [esp + 8]
-        push eax
-        call dword ptr [QueryPerformanceCounter]
-        mov al, byte ptr [g_clientTimerFlags]
-        mov ecx, dword ptr [esp + 8]
-        test al, 1
-        mov eax, dword ptr [esp + 0ch]
-        jne timer_c5b76
-        or dword ptr [g_clientTimerFlags], 1
-        mov esi, ecx
-        mov edx, eax
-        jmp timer_c5b82
-    timer_c5b76:
-        mov edx, dword ptr [g_clientTimerPreviousCounter+4]
-        mov esi, dword ptr [g_clientTimerPreviousCounter]
-    timer_c5b82:
-        mov edi, ecx
-        sub edi, esi
-        mov esi, eax
-        sbb esi, edx
-        mov dword ptr [esp + 8], edi
-        mov dword ptr [esp + 0ch], esi
-        fild qword ptr [esp + 8]
-        fild qword ptr [g_clientTimerFrequency]
-        pop edi
-        mov dword ptr [g_clientTimerPreviousCounter], ecx
-        mov dword ptr [g_clientTimerPreviousCounter+4], eax
-        fdivp st(1),st(0)
-        pop esi
-        add esp, 8
-        ret
-    timer_c5baf:
-        call dword ptr [timeGetTime]
-        test eax, eax
-        mov dword ptr [esp], eax
-        fild dword ptr [esp]
-        jge timer_c5bc5
-        fadd qword ptr [g_clientTimerUnsignedBias]
-    timer_c5bc5:
-        mov cl, byte ptr [g_clientTimerFlags]
-        fmul qword ptr [g_clientTimerMillisecondScale]
-        mov eax, 2
-        test cl, al
-        jne timer_c5bfa
-        mov ecx, dword ptr [g_clientTimerFlags]
-        fld st(0)
-        fld st(1)
-        or ecx, eax
-        fsubrp st(1),st(0)
-        mov dword ptr [g_clientTimerFlags], ecx
-        fxch st(1)
-        fstp qword ptr [g_clientTimerPreviousSeconds]
-        add esp, 8
-        ret
-    timer_c5bfa:
-        fld qword ptr [g_clientTimerPreviousSeconds]
-        fld st(1)
-        fsubrp st(1),st(0)
-        fxch st(1)
-        fstp qword ptr [g_clientTimerPreviousSeconds]
-        add esp, 8
-        ret
+    static BOOL initialized = FALSE;
+    static BOOL usePerformanceCounter = FALSE;
+    static __int64 ticksPerSecond = 0;
+    double result;
+    if (!initialized)
+    {
+        LARGE_INTEGER frequency;
+        initialized = TRUE;
+        usePerformanceCounter = QueryPerformanceFrequency(&frequency);
+        if (usePerformanceCounter)
+            ticksPerSecond = frequency.QuadPart;
     }
-    // clang-format on
+    if (usePerformanceCounter)
+    {
+        LARGE_INTEGER counter;
+        QueryPerformanceCounter(&counter);
+        static __int64 previous = counter.QuadPart;
+        __int64 elapsed = counter.QuadPart - previous;
+        previous = counter.QuadPart;
+        result = (double)elapsed / (double)ticksPerSecond;
+    }
+    else
+    {
+        double seconds = timeGetTime() * 0.001;
+        static double previousSeconds = seconds;
+        // long double keeps the value in the register
+        long double elapsed = seconds - previousSeconds;
+        previousSeconds = seconds;
+        result = elapsed;
+    }
+    return result;
 }
 
 // 0x000c5c10
@@ -837,7 +746,7 @@ void ClientProcessFrame()
         g_gameD3DDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
     }
     if (g_pNetGame)
-        ((CNetGame*)g_pNetGame)->Process();
+        g_pNetGame->Process();
     if (g_renderAudioStream)
         g_renderAudioStream->ControlGameRadio();
     if (g_pGame)

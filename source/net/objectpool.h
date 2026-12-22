@@ -117,6 +117,5 @@ void DrawObjectPoolCollisionDebug();
 // 0x00156b74
 extern DWORD g_objectPoolLastTick;
 // 0x00118130
-extern const float g_objectPoolSecondsPerTick;
 
 #endif // OBJECTPOOL_H

@@ -10,6 +10,10 @@
 struct SkinFrame : D3DXFRAME
 {
     D3DXMATRIX combined;
+    // 0x000b87f0
+    SkinFrame()
+    {
+    }
 };
 struct SkinMeshContainer : D3DXMESHCONTAINER
 {
@@ -98,13 +102,5 @@ STATIC_ASSERT(sizeof(D3DMATERIAL9) == 68);
 STATIC_ASSERT(sizeof(CSkinHierarchyAllocator) == 4);
 
 // Original development path is retained; no alternate texture search is invented.
-// 0x0011f860
-extern const char g_skinTextureDirectory[];
-// 0x0011f84c
-extern const char g_skinTextureFailed[];
-// 0x0011f838
-extern const char g_skinTextureLoaded[];
-// 0x0011c92c
-extern const char g_skinTexturePathFormat[];
 
 #endif // SKINNEDMESH_H

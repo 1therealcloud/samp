@@ -56,13 +56,6 @@ IUnknown* g_gameLastReleasedResource = 0;
 // 0x0018e53c
 BYTE g_gameTimerOverridden = 0;
 
-
-// 0x001181d8
-const float g_frameScaleMultiplier = 3.0f;
-extern const char g_gameVendingLibrary[];
-extern const float g_frameScaleNumerator;
-// 0x0011e618
-const char g_gameModelTimeoutWarning[41] = "Warning: Model %u wouldn't load in time!";
 // 0x0011e664
 const Scripting::OpcodeInfo g_gameRequestModelCommand = {0x247, "i"};
 // 0x0011e678
@@ -118,17 +111,10 @@ const Scripting::OpcodeInfo g_gameCreateMarkerType2Command = {0x570, {0x66, 0x66
 // 0x0011e86c
 const Scripting::OpcodeInfo g_gameZoneDisplayCommand = {0x9ba, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011eaac
-const char g_gameFightELibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x45, 0x0};
 // 0x0011eab4
-const char g_gameFightDLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x44, 0x0};
 // 0x0011eabc
-const char g_gameFightCLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x43, 0x0};
 // 0x0011eac4
-const char g_gameFightBLibrary[8] = {0x46, 0x49, 0x47, 0x48, 0x54, 0x5f, 0x42, 0x0};
 // 0x0011eae4
-const char g_gameParachuteLibrary[10] = {0x50, 0x41, 0x52, 0x41, 0x43, 0x48, 0x55, 0x54, 0x45, 0x0};
-// 0x0011ee84
-const char g_gameStartupTitle[6] = "title";
 extern char g_gameFrameNodeError[];
 extern float g_gameFarClipDistance;
 
@@ -179,7 +165,7 @@ void CGame::SetTimeScale(float scale)
 {
     *(float*)0xb7cb5c = scale;
     *(float*)0xb7cb58 = scale;
-    g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
+    g_gamePatchValue1546f0 = scale * 3.0f;
 }
 
 // 0x0009fed0
@@ -948,7 +934,7 @@ const char* CGame::GetWeaponName(int weapon)
         case 50:
         case 51:
         case 52:
-            return g_pedEmptyDanceAnimation;
+            return "";
         case 22:
             return "Colt 45";
         case 23:
@@ -1002,7 +988,7 @@ const char* CGame::GetWeaponName(int weapon)
         case 54:
             return "Splat";
         default:
-            return g_pedEmptyDanceAnimation;
+            return "";
     }
 }
 
@@ -1169,7 +1155,6 @@ void CGame::EnableZoneDisplaying(BYTE enabled)
 {
     Scripting::ProcessCommand(&g_gameZoneDisplayCommand, (DWORD)enabled);
 }
-
 
 // 0x000a1360
 void CGame::EnableStuntBonus(BYTE enabled)
@@ -1371,24 +1356,24 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
 // 0x000a16c0
 void CGame::LoadAnimationsAndModels()
 {
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameParachuteLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameParachuteLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_pedDrinkLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_pedDrinkLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_pedSmokeLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_pedSmokeLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_pedUrinationLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_pedUrinationLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameVendingLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameVendingLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightBLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightBLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightCLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightCLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightDLibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightDLibrary);
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, g_gameFightELibrary))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, g_gameFightELibrary);
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "PARACHUTE"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "PARACHUTE");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "BAR"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "BAR");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "GANGS"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "GANGS");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "PAULNMAC"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "PAULNMAC");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "VENDING"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "VENDING");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_B"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_B");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_C"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_C");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_D"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_D");
+    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_E"))
+        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_E");
     if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 3131))
         Scripting::ProcessCommand(&g_gameRequestModelCommand, 3131);
     if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1485))
@@ -1477,10 +1462,11 @@ void CGame::ProcessFrameLimiter()
     if ((LONG)(now - g_frameSampleTick) > 250)
     {
         LONG frames = (LONG)(g_frameSampleCount * 4u - 4u);
-        float scale = g_frameScale = frames > 16 ? g_frameScaleNumerator / frames : g_frameScaleMultiplier;
-        *(float*)0xb7cb5c = scale;
+        g_frameScale = frames > 16 ? 50.0f / frames : 3.0f;
+        float scale = g_frameScale;
+        *(float*)0xb7cb5c = g_frameScale;
         *(float*)0xb7cb58 = scale;
-        g_gamePatchValue1546f0 = scale * g_frameScaleMultiplier;
+        g_gamePatchValue1546f0 = scale * 3.0f;
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }
@@ -1661,3 +1647,4 @@ void CGame::SetRacingCheckpoint(BYTE type, const CVector* position, const CVecto
 
 // Eight bytes are read by the native getter; the wrapper also permits8 chars
 // plus the terminating NUL. Longer native-helper overflow adjacency is unproven.
+

@@ -7,7 +7,6 @@
 // 0x000b3cf0
 const char* GameGetTaskName(void* task);
 // 0x0011f56c
-extern const char g_taskNoneName[5];
 // 0x000b3ca0
 DWORD GameGetTaskType(void* task);
 // Validates the raw GTA vtable range before calling virtual slot +8.
@@ -36,7 +35,6 @@ extern DWORD g_debugSelectionFlagA;
 // 0x0018ddf0
 extern DWORD g_debugSelectionFlagB;
 // 0x0011c198
-extern const char g_debugVehicleTypeFormat[8];
 // 0x0009df10
 void GameRebuildDebugVehicle();
 // Historical public name; the body is the native vehicle selector.
@@ -61,7 +59,6 @@ extern DWORD g_debugHeightmapFlagCopy;
 extern FILE* g_debugHeightmapFile;
 // Existing shared mode storage in custommodels.cpp.
 // 0x00117d30
-extern const char g_customDownloadWriteMode[];
 // 0x0009dc80
 float GameDebugGroundHeight(const CVector* position);
 // 0x0009dcd0
@@ -84,18 +81,10 @@ struct GameDebugPlacementRecord
 #pragma pack(pop)
 // 0x0018dc1c
 extern FILE* g_debugPlacementFile;
-// 0x0011e3d8
-extern const char g_debugPlacementFilename[];
-// 0x0011e3a8
-extern const char g_debugPlacementFormat[];
 // 0x0011e340
-extern const char g_debugEntityPlacementFormat[];
 // 0x0011d7c0
-extern const double g_debugEulerNegativeOne;
 // 0x0011e36c
-extern const float g_debugPlacementMaxDrawDistance;
 // 0x0011e368
-extern const float g_debugPlacementMaxZ;
 // Raw GTA backend entity; not a SA-MP CEntity wrapper pointer.
 // 0x0009ce60
 void GameDebugWriteEntityPlacement(void* entity, FILE* file);
@@ -119,16 +108,10 @@ void GameDebugMoveToHeightmapBlock();
 // 0x0009ddd0
 void GameDebugProcessHeightmap();
 
-// 0x0011e370
-extern const char g_debugAllBuildingsFilename[];
 // 0x0011f594
-extern const char g_debugRasterMissingText[];
 // 0x0011f5cc
-extern const char g_debugRasterFirstFilename[];
 // 0x0011f5a0
-extern const char g_debugRasterSecondFilename[];
 // 0x0011f5ac
-extern const char g_debugRasterDimensionsFormat[];
 // 0x0009cf80
 void GameDebugExportWorldPlacements();
 // 0x000b5610

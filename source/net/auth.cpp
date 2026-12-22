@@ -42,7 +42,7 @@ void __cdecl NetGenerateGpci(char* output, const char* seed, DWORD factor)
     ArchiveNameSha1 sha;
     DWORD digest[5];
     memset(digest, 0, sizeof(digest));
-    sha.Input((const BYTE*)seed, (DWORD)strlen(seed));
+    sha.Input(seed, (DWORD)strlen(seed));
     sha.Result(digest);
     BYTE transformed[20];
     memcpy(transformed, digest, 20);
@@ -75,7 +75,7 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
     g_pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
     DWORD digest[5];
     memset(digest, 0, sizeof(digest));
-    sha.Input((const BYTE*)challenge, (DWORD)strlen(challenge));
+    sha.Input(challenge, (DWORD)strlen(challenge));
     sha.Result(digest);
     BYTE result[20];
     memcpy(result, digest, 20);

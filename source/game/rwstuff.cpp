@@ -10,21 +10,17 @@ CVector g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 // GTA SA engine slot C97B24, entry+20; slot purpose remains unresolved.
 // Two raw words are passed, and the final popped second word is returned.
 // 0x000b0ff0
-__declspec(naked) DWORD GameRwInvokeEngineSlot20(DWORD first, DWORD second)
+DWORD GameRwInvokeEngineSlot20(DWORD first, DWORD second)
 {
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        mov edx,0xc97b24
-        mov eax,dword ptr [edx]
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp + 0x8]
-        call dword ptr [eax + 0x20]
+        mov edx, 0xc97b24
+        mov eax, [edx]
+        push second
+        push first
+        call dword ptr [eax+0x20]
         pop eax
         pop eax
-        pop ebp
-        ret
     }
     // clang-format on
 }
@@ -118,38 +114,30 @@ void* GameRwForAllFrameObjects(void* frame, GameRwObjectCallback callback, void*
 
 // GTA SA virtual address74C800. Return input word, not backend result.
 // 0x000b1100
-__declspec(naked) void* GameRwUnlockGeometry(void* geometry)
+void* GameRwUnlockGeometry(void* geometry)
 {
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        push dword ptr [ebp + 0x8]
-        mov eax,0x74c800
+        push geometry
+        mov eax, 0x74c800
         call eax
         pop eax
-        pop ebp
-        ret
     }
     // clang-format on
 }
 
 // GTA SA virtual address74C7D0. Pass lock maskFFF, then return that word.
 // 0x000b1110
-__declspec(naked) DWORD GameRwLockGeometry(void* geometry)
+DWORD GameRwLockGeometry(void* geometry)
 {
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
         push 0xfff
-        push dword ptr [ebp + 0x8]
-        mov eax,0x74c7d0
+        push geometry
+        mov eax, 0x74c7d0
         call eax
         pop eax
         pop eax
-        pop ebp
-        ret
     }
     // clang-format on
 }
@@ -217,7 +205,7 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
         {
             int count = *(int*)(*(BYTE**)(atomic + 0x18) + 0x24);
             if (g_pChat)
-                g_pChat->AddDebugMessage(g_rwMaterialCountText, count);
+                g_pChat->AddDebugMessage("NumMaterials = %d", count);
             for (int i = 0; i < count; ++i)
             {
                 BYTE* geometry = *(BYTE**)(atomic + 0x18);
@@ -228,10 +216,10 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
                     if (texture)
                     {
                         if (g_pChat)
-                            g_pChat->AddDebugMessage(g_rwMaterialNameText, i, (char*)texture + 0x10);
+                            g_pChat->AddDebugMessage("Material Index: %d TextureName: %s", i, (char*)texture + 0x10);
                     }
                     else if (g_pChat)
-                        g_pChat->AddDebugMessage(g_rwMaterialNullText, i);
+                        g_pChat->AddDebugMessage("Material Index: %d Texture: NULL", i);
                 }
             }
         }

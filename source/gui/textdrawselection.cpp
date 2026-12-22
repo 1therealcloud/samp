@@ -2,17 +2,17 @@
 
 #include "gui/cmdwindow.h"
 #include "main.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
-extern const int g_textDrawClickRpc;
 
 // 0x00070d50
 void CTextDrawSelection::ResetTextDraws()
 {
     if (!g_pNetGame)
         return;
-    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
+    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     for (int i = 0; i != 2304; ++i)
@@ -32,7 +32,7 @@ void CTextDrawSelection::UpdateHovered()
     ScreenToClient(*(HWND*)0xc97c1c, &point);
     if (!g_pNetGame)
         return;
-    CTextDrawPool* pool = ((CNetGame*)g_pNetGame)->GetTextDrawPool();
+    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     int i = 0;
@@ -76,7 +76,7 @@ void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
     stream.Write(unknown08);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_textDrawClickRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_ClickTextDraw, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00070fc0

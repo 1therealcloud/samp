@@ -150,11 +150,7 @@ CVehiclePool* g_hookEventVehiclePool = 0;
 // 0x0018e5d8
 DWORD g_hookCapture0018E5D8 = 0;
 // 0x0018e7e4
-DWORD g_hookCapture0018E7E4 = 0;
-// 0x0018e7e8
-DWORD g_hookCapture0018E7E8 = 0;
-// 0x0018e7ec
-DWORD g_hookCapture0018E7EC = 0;
+DWORD g_hookCapture0018E7E4[3] = {0};
 // 0x0018e7f0
 WORD g_hookTrailerId = 0;
 // 0x0018e7f4
@@ -476,7 +472,7 @@ DWORD g_hookCapture0018F660 = 0;
 // 0x0018f664
 CPed* g_pedFiringContext = 0;
 // 0x0018f668
-void* g_pedFiringData = 0;
+PedBulletData* g_pedFiringData = 0;
 // 0x0018f66c
 DWORD g_hookShotArguments[8] = {0};
 // 0x0018f68c
@@ -507,24 +503,13 @@ extern DWORD g_clientRenderState;
 extern DWORD g_clientRenderCaller;
 extern DWORD g_clientPreviousRenderState;
 extern DWORD g_gameLoopAddress;
-extern const float g_hookTrainExitOffset;
-// 0x0011c728
-const float g_hookHudAspectThreshold = 1.6f;
-extern const float g_hookCollisionBoundHigh;
-// 0x0011ebe4
-const char g_hookPedSayFormat[] = "CPed::Say(%u,%u,%f,%u,%u,%u)";
-// 0x0011ec04
-const char g_hookGamepadAimFormat[] = "Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f";
-// 0x0011ec3c
-const float g_hookCollisionBoundLow = -3000.0f;
-// 0x0011f5dc
-const float g_gameStreamingDistanceSquared = 40000.0f;
 // 0x00151a70
 const BYTE g_hookPedRestoreA[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 // 0x00151a88
 const BYTE g_hookPedRestoreB[6] = {0xd9, 0x96, 0x5c, 0x05, 0, 0};
 // 0x00151a90
 const BYTE g_hookPedRemoteRestore[5] = {0xe8, 0x17, 0x88, 0xff, 0xff};
+
 // 0x0018f6b4
 bool g_gameCustomStreamRead = 0;
 // 0x0018f6b8
@@ -568,7 +553,7 @@ void GamePrepareHudDraw()
     g_hookHudScaleY = *(DWORD*)0x859524;
     g_hookHudWidth = (float)*(int*)0xc17044;
     g_hookHudHeight = (float)*(int*)0xc17048;
-    if (g_hookHudAspectFix && g_hookHudWidth / g_hookHudHeight >= g_hookHudAspectThreshold)
+    if (g_hookHudAspectFix && g_hookHudWidth / g_hookHudHeight >= 1.6f)
     {
         *(DWORD*)0x859524 = 0x3b1e98dd;
         *(float*)0x859520 = 0.00221999991f / (g_hookHudWidth / g_hookHudHeight);
@@ -608,94 +593,52 @@ __declspec(naked) void GameHook_000a22c0()
 // 0x000a22f0
 __declspec(naked) void GameHook_000a22f0()
 {
-    // clang-format off
+    __asm pushad
+    g_hookCameraHudPrepared = 0;
+    if (g_pGame && g_pGame->GetPlayerPed())
+    {
+        if (g_pGame->GetPlayerPed()->GetCameraMode() == 0x35)
+        {
+            GamePrepareHudDraw();
+            g_hookCameraHudPrepared = 1;
+        }
+    }
     __asm {
-        pushad
-        mov ecx,g_pGame
-        test ecx,ecx
-        mov g_hookCameraHudPrepared,0
-        jz draw
-        call CGame::GetPlayerPed
-        test eax,eax
-        jz draw
-        mov ecx,g_pGame
-        call CGame::GetPlayerPed
-        mov al,[eax+0x2b0]
-        test al,al
-        jnz player_mode
-        call AimStuff::GetCameraMode
-        jmp check_mode
-    player_mode:
-        push eax
-        call AimStuff::GetPlayerCameraMode
-    check_mode:
-        cmp al,0x35
-        jne draw
-        call GamePrepareHudDraw
-        mov g_hookCameraHudPrepared,1
-    draw:
         popad
-        mov edx,0x58e020
+        mov edx, 0x58e020
         call edx
         pushad
-        mov al,g_hookCameraHudPrepared
-        test al,al
-        jz finish
     }
-    // clang-format on
-    *(DWORD*)0x859520 = g_hookHudScaleX;
-    *(DWORD*)0x859524 = g_hookHudScaleY;
-    g_hookCameraHudPrepared = 0;
-    // clang-format off
-    __asm {
-    finish:
-        popad
-        ret
+    if (g_hookCameraHudPrepared)
+    {
+        GameRestoreHudDraw();
+        g_hookCameraHudPrepared = 0;
     }
-    // clang-format on
+    __asm popad
+    __asm ret
 }
 
 // 0x000a2370
 __declspec(naked) void GameHook_000a2370()
 {
-    // clang-format off
-    __asm {
-        mov edx,0x563430
-        call edx
-        pushad
-        mov eax,g_pNetGame
-        test eax,eax
-        jz finish
-        mov eax,[eax+0x3de]
-        mov ecx,[eax+8]
-        test ecx,ecx
-        jz finish
-        call CPlayerPool::Native013840
-    finish:
-        popad
-        ret
-    }
-    // clang-format on
+    __asm mov edx, 0x563430
+    __asm call edx
+    __asm pushad
+    if (g_pNetGame && g_pNetGame->GetPlayerPool())
+        g_pNetGame->GetPlayerPool()->Native013840();
+    __asm popad
+    __asm ret
 }
 
 // 0x000a23a0
 __declspec(naked) void GameHook_000a23a0()
 {
-    // clang-format off
-    __asm {
-        pushad
-        cmp g_pGame,0
-        je continue_game
-        mov ecx,g_pGame
-        call CGame::GetCamera
-        mov ecx,eax
-        call CCamera::SetToOwner
-    continue_game:
-        popad
-        mov eax,0x52b730
-        jmp eax
-    }
-    // clang-format on
+    __asm pushad
+    if (g_pGame)
+        g_pGame->GetCamera()->SetToOwner();
+    __asm popad
+    __asm mov eax, 0x52b730
+    __asm jmp eax
 }
 
 // 0x000a23d0
@@ -705,11 +648,11 @@ void GameHook_000a23d0()
         g_pGame->ProcessFrameLimiter();
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetObjectPool())
+        if (g_pNetGame->GetObjectPool())
         {
             __try
             {
-                ((CNetGame*)g_pNetGame)->GetObjectPool()->Process();
+                g_pNetGame->GetObjectPool()->Process();
             }
             __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s003"))
             {}
@@ -726,13 +669,13 @@ void GameHook_000a23d0()
     }
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetVehiclePool())
-            ((CNetGame*)g_pNetGame)->GetVehiclePool()->ConstructLicensePlates();
+        if (g_pNetGame->GetVehiclePool())
+            g_pNetGame->GetVehiclePool()->ConstructLicensePlates();
     }
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetObjectPool())
-            ((CNetGame*)g_pNetGame)->GetObjectPool()->ConstructMaterials();
+        if (g_pNetGame->GetObjectPool())
+            g_pNetGame->GetObjectPool()->ConstructMaterials();
     }
     if (g_pChat)
         g_pChat->RenderToSurface();
@@ -749,8 +692,8 @@ void GameHook_000a23d0()
     {}
     if (g_pNetGame)
     {
-        if (((CNetGame*)g_pNetGame)->GetTextDrawPool())
-            ((CNetGame*)g_pNetGame)->GetTextDrawPool()->Native01E330();
+        if (g_pNetGame->GetTextDrawPool())
+            g_pNetGame->GetTextDrawPool()->Native01E330();
     }
 }
 
@@ -791,41 +734,17 @@ void GameRunPedControlBackend()
 }
 
 // 0x000a2630
-__declspec(naked) void GameDisablePedControlCalls()
+void GameDisablePedControlCalls()
 {
-    // clang-format off
-    __asm {
-        mov eax, 0x90909090
-        mov ecx, 0x6884c4
-        mov dword ptr [ecx], eax
-        mov word ptr [ecx + 4], ax
-        mov edx, eax
-        mov eax, 0x688200
-        mov dword ptr [eax], edx
-        mov word ptr [eax + 4], dx
-        ret
-    }
-    // clang-format on
+    memset((void*)0x6884c4, 0x90, 6);
+    memset((void*)0x688200, 0x90, 6);
 }
 
 // 0x000a2650
-__declspec(naked) void GameRestorePedControlCalls()
+void GameRestorePedControlCalls()
 {
-    // clang-format off
-    __asm {
-        mov ecx, dword ptr [g_hookPedRestoreA]
-        mov eax, 0x6884c4
-        mov dword ptr [eax], ecx
-        mov dx, word ptr [g_hookPedRestoreA+4]
-        mov word ptr [eax + 4], dx
-        mov ecx, dword ptr [g_hookPedRestoreB]
-        mov eax, 0x688200
-        mov dword ptr [eax], ecx
-        mov dx, word ptr [g_hookPedRestoreB+4]
-        mov word ptr [eax + 4], dx
-        ret
-    }
-    // clang-format on
+    memcpy((void*)0x6884c4, g_hookPedRestoreA, 6);
+    memcpy((void*)0x688200, g_hookPedRestoreB, 6);
 }
 
 // 0x000a2690
@@ -942,218 +861,123 @@ __declspec(naked) void GameHook_000a26d0()
 // 0x000a29d0
 __declspec(naked) void GameHook_000a29d0()
 {
-    // clang-format off
-    __asm {
-        mov g_hookCameraPed,ecx
-        pushad
-        mov ecx,g_hookCameraPed
-        mov edx,ecx
-        mov g_hookCollisionPed,edx
-        mov eax,[ecx+0x40]
-        xor ebx,ebx
-        test eax,0x40000
-        jz save
-        test eax,0x800000
-        jz save
-        test eax,0x200000
-        jz save
-        mov [ecx+0x44],ebx
-        mov eax,g_hookCollisionPed
-        mov [eax+0x48],ebx
-        mov edx,g_hookCollisionPed
-    save:
-        mov esi,[edx+0x14]
-        cmp esi,ebx
-        jz original
-        mov ecx,16
-        mov edi,offset g_hookSavedMatrix
-        rep movsd
-        mov ecx,[edx+0x44]
-        mov g_hookSavedSpeed[0],ecx
-        mov eax,[edx+0x48]
-        mov g_hookSavedSpeed[4],eax
-        mov ecx,[edx+0x4c]
-        mov g_hookSavedSpeed[8],ecx
-    original:
-        mov ecx,g_hookCameraPed
-        mov edx,0x5ddbf0
-        call edx
-        mov ecx,g_hookCollisionPed
-        mov eax,[ecx+0x40]
-        test eax,0x40000
-        jz done
-        test eax,0x800000
-        jz done
-        test eax,0x200000
-        jz done
-        mov eax,[ecx+0x14]
-        cmp eax,ebx
-        jz zero_speed
-        mov edx,g_hookSavedMatrix[48]
-        mov [eax+0x30],edx
-        mov eax,g_hookCollisionPed
-        mov ecx,[eax+0x14]
-        mov edx,g_hookSavedMatrix[52]
-        mov [ecx+0x34],edx
-        mov eax,g_hookCollisionPed
-        mov ecx,[eax+0x14]
-        mov edx,g_hookSavedMatrix[56]
-        mov [ecx+0x38],edx
-        mov ecx,g_hookCollisionPed
-    zero_speed:
-        mov [ecx+0x44],ebx
-        mov eax,g_hookCollisionPed
-        mov [eax+0x48],ebx
-    done:
-        popad
-        ret
+    __asm mov g_hookCameraPed, ecx
+    __asm pushad
+    g_hookCollisionPed = g_hookCameraPed;
+    if (*(DWORD*)(g_hookCollisionPed + 0x40) & 0x40000 && *(DWORD*)(g_hookCollisionPed + 0x40) & 0x800000 && *(DWORD*)(g_hookCollisionPed + 0x40) & 0x200000)
+    {
+        *(DWORD*)(g_hookCollisionPed + 0x44) = 0;
+        *(DWORD*)(g_hookCollisionPed + 0x48) = 0;
     }
-    // clang-format on
+    if (*(DWORD**)(g_hookCollisionPed + 0x14))
+    {
+        memcpy(g_hookSavedMatrix, *(DWORD**)(g_hookCollisionPed + 0x14), sizeof(g_hookSavedMatrix));
+        g_hookSavedSpeed[0] = *(DWORD*)(g_hookCollisionPed + 0x44);
+        g_hookSavedSpeed[1] = *(DWORD*)(g_hookCollisionPed + 0x48);
+        g_hookSavedSpeed[2] = *(DWORD*)(g_hookCollisionPed + 0x4c);
+    }
+    __asm mov ecx, g_hookCameraPed
+    __asm mov edx, 0x5ddbf0
+    __asm call edx
+    if (*(DWORD*)(g_hookCollisionPed + 0x40) & 0x40000 && *(DWORD*)(g_hookCollisionPed + 0x40) & 0x800000 && *(DWORD*)(g_hookCollisionPed + 0x40) & 0x200000)
+    {
+        if (*(DWORD**)(g_hookCollisionPed + 0x14))
+        {
+            (*(DWORD**)(g_hookCollisionPed + 0x14))[12] = g_hookSavedMatrix[12];
+            (*(DWORD**)(g_hookCollisionPed + 0x14))[13] = g_hookSavedMatrix[13];
+            (*(DWORD**)(g_hookCollisionPed + 0x14))[14] = g_hookSavedMatrix[14];
+        }
+        *(DWORD*)(g_hookCollisionPed + 0x44) = 0;
+        *(DWORD*)(g_hookCollisionPed + 0x48) = 0;
+    }
+    __asm popad
+    __asm ret
 }
 
 // 0x000a2ab0
 __declspec(naked) void GameHook_000a2ab0()
 {
-    // clang-format off
-    __asm {
-        mov dword ptr [g_hookCameraPed],ecx
-        mov eax,[g_hookCameraPed]
-        mov ecx,dword ptr [g_clientCrashPedContext]
-        mov [g_hookCollisionPed],eax
-        mov dl,byte ptr [ecx]
-        push eax
-        mov byte ptr [g_hookSavedPlayer],dl
-        call GameFindPlayerPedIndex
-        mov ecx,dword ptr [g_hookCameraPed]
-        test ecx,ecx
-        mov [g_hookPlayerIndex],al
-        jz branch_100a2b0c
-        test al,al
-        jz branch_100a2b0c
-        mov al,[g_hookSavedPlayer]
-        test al,al
-        jnz branch_100a2b0c
-        call UpdateLocalSkills
-        movzx eax,byte ptr [g_hookPlayerIndex]
-        push eax
-        call ApplyPlayerSkills
-        mov dword ptr [g_hookRestoreSkills],0x1
-    branch_100a2b0c:
-        mov ecx,dword ptr [g_hookCameraPed]
-        movsx eax,byte ptr [ecx + 0x718]
-        imul eax,eax,0x1c
-        mov eax,dword ptr [eax + ecx*0x1 + 0x5a0]
-        push eax
-        mov edx,0x5e3b60
-        call edx
-        mov [g_hookWeaponResult],eax
-        mov eax,[g_hookRestoreSkills]
-        test eax,eax
-        jz branch_100a2b48
-        call ApplyLocalSkills
-        mov dword ptr [g_hookRestoreSkills],0x0
-    branch_100a2b48:
-        mov eax,[g_hookWeaponResult]
-        ret
+    __asm mov g_hookCameraPed, ecx
+    g_hookCollisionPed = g_hookCameraPed;
+    g_hookSavedPlayer = *g_clientCrashPedContext;
+    g_hookPlayerIndex = GameFindPlayerPedIndex((void*)g_hookCameraPed);
+    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    {
+        UpdateLocalSkills();
+        ApplyPlayerSkills(g_hookPlayerIndex);
+        g_hookRestoreSkills = 1;
     }
-    // clang-format on
+    __asm {
+        mov ecx, g_hookCameraPed
+        movsx eax, byte ptr [ecx+0x718]
+        imul eax, eax, 0x1c
+        mov eax, [eax+ecx+0x5a0]
+        push eax
+        mov edx, 0x5e3b60
+        call edx
+        mov g_hookWeaponResult, eax
+    }
+    if (g_hookRestoreSkills)
+    {
+        ApplyLocalSkills();
+        g_hookRestoreSkills = 0;
+    }
+    __asm mov eax, g_hookWeaponResult
+    __asm ret
 }
 // 0x000a2b50
 __declspec(naked) void GameHook_000a2b50()
 {
-    // clang-format off
     __asm {
-        mov dword ptr [g_hookPedControlThis],ecx
-        mov eax,dword ptr [esp + 0x4]
-        mov [g_hookCameraPed],eax
-        mov eax,[g_clientCrashPedContext]
-        mov edx,dword ptr [g_hookCameraPed]
-        mov cl,byte ptr [eax]
-        push edx
-        mov byte ptr [g_hookSavedPlayer],cl
-        call GameFindPlayerPedIndex
-        mov ecx,dword ptr [g_hookCameraPed]
-        test ecx,ecx
-        mov [g_hookPlayerIndex],al
-        jz branch_100a2ca4
-        test al,al
-        jz branch_100a2ca4
-        mov al,[g_hookSavedPlayer]
-        test al,al
-        jnz branch_100a2ca4
-        call UpdateKeys
-        movzx eax,byte ptr [g_hookPlayerIndex]
-        push eax
-        call ApplyPlayerKeys
-        mov ecx,dword ptr [g_aimInternalCameraMode]
-        mov dl,byte ptr [ecx]
-        xor eax,eax
-        mov al,[g_hookPlayerIndex]
-        add esp,0x4
-        mov byte ptr [g_hookSavedCameraMode],dl
-        push eax
-        call GetPlayerCameraMode
-        mov ecx,dword ptr [g_aimInternalCameraMode]
-        mov byte ptr [ecx],al
-        mov edx,dword ptr [g_hookCameraModeWord]
-        mov ax,word ptr [edx]
-        xor ecx,ecx
-        mov cl,byte ptr [g_hookPlayerIndex]
-        mov [g_hookSavedCameraModeWord],ax
-        push ecx
-        call GetPlayerCameraMode
-        movzx dx,al
-        mov eax,[g_hookCameraModeWord]
-        mov word ptr [eax],dx
-        mov eax,[g_hookCameraModeWord]
-        cmp word ptr [eax],0x4
-        jnz branch_100a2c11
-        mov word ptr [eax],0x0
-    branch_100a2c11:
-        call UpdateCamera
-        xor ecx,ecx
-        mov cl,byte ptr [g_hookPlayerIndex]
-        push ecx
-        call ApplyPlayerCamera
-        call UpdateAim
-        movzx edx,byte ptr [g_hookPlayerIndex]
-        push edx
-        call ApplyPlayerAim
-        call UpdateLocalSkills
-        movzx eax,byte ptr [g_hookPlayerIndex]
-        push eax
-        call ApplyPlayerSkills
-        mov ecx,dword ptr [g_clientCrashPedContext]
-        mov dl,byte ptr [g_hookPlayerIndex]
-        mov byte ptr [ecx],dl
-        mov ecx,dword ptr [g_hookPedControlThis]
-        push dword ptr [g_hookCameraPed]
-        mov eax,0x624ed0
-        call eax
-        mov al,[g_hookSavedCameraMode]
-        mov ecx,dword ptr [g_aimInternalCameraMode]
-        mov byte ptr [ecx],al
-        mov dx,word ptr [g_hookSavedCameraModeWord]
-        mov eax,[g_hookCameraModeWord]
-        mov word ptr [eax],dx
-        call ApplyLocalSkills
-        call ApplyLocalCamera
-        mov ecx,dword ptr [g_clientCrashPedContext]
-        mov byte ptr [ecx],0x0
-        call ApplyLocalAim
-        call ApplyLocalKeys
-        jmp branch_100a2ccb
-    branch_100a2ca4:
-        mov dword ptr [g_hookLocalPedControl],0x1
-        mov ecx,dword ptr [g_hookPedControlThis]
-        push dword ptr [g_hookCameraPed]
-        mov eax,0x624ed0
-        call eax
-        mov dword ptr [g_hookLocalPedControl],0x0
-    branch_100a2ccb:
-        ret 0x4
+        mov g_hookPedControlThis, ecx
+        mov eax, [esp+4]
+        mov g_hookCameraPed, eax
     }
-    // clang-format on
+    g_hookSavedPlayer = *g_clientCrashPedContext;
+    g_hookPlayerIndex = GameFindPlayerPedIndex((void*)g_hookCameraPed);
+    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    {
+        UpdateKeys();
+        ApplyPlayerKeys(g_hookPlayerIndex);
+        g_hookSavedCameraMode = *g_aimInternalCameraMode;
+        *g_aimInternalCameraMode = GetPlayerCameraMode(g_hookPlayerIndex);
+        g_hookSavedCameraModeWord = *g_hookCameraModeWord;
+        *g_hookCameraModeWord = GetPlayerCameraMode(g_hookPlayerIndex);
+        if (*g_hookCameraModeWord == 4)
+            *g_hookCameraModeWord = 0;
+        UpdateCamera();
+        ApplyPlayerCamera(g_hookPlayerIndex);
+        UpdateAim();
+        ApplyPlayerAim(g_hookPlayerIndex);
+        UpdateLocalSkills();
+        ApplyPlayerSkills(g_hookPlayerIndex);
+        *g_clientCrashPedContext = g_hookPlayerIndex;
+        __asm {
+            mov ecx, g_hookPedControlThis
+            push g_hookCameraPed
+            mov eax, 0x624ed0
+            call eax
+        }
+        *g_aimInternalCameraMode = g_hookSavedCameraMode;
+        *g_hookCameraModeWord = g_hookSavedCameraModeWord;
+        ApplyLocalSkills();
+        ApplyLocalCamera();
+        *g_clientCrashPedContext = 0;
+        ApplyLocalAim();
+        ApplyLocalKeys();
+    }
+    else
+    {
+        g_hookLocalPedControl = 1;
+        __asm {
+            mov ecx, g_hookPedControlThis
+            push g_hookCameraPed
+            mov eax, 0x624ed0
+            call eax
+        }
+        g_hookLocalPedControl = 0;
+    }
+    __asm ret 4
 }
 
 // 0x000a2cd0
@@ -1189,96 +1013,76 @@ __declspec(naked) void GameHook_000a2cd0()
 // 0x000a2d30
 __declspec(naked) void GameHook_000a2d30()
 {
-    // clang-format off
     __asm {
-        mov dword ptr [g_hookCapture0018F48C], ecx
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCameraPed], eax
-        mov eax, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018E548], eax
-        mov eax, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookCapture0018F364], eax
-        mov eax, dword ptr [g_clientCrashPedContext]
-        mov edx, dword ptr [g_hookCameraPed]
-        mov cl, byte ptr [eax]
-        push edx
-        mov byte ptr [g_hookSavedPlayer], cl
-        call GameFindPlayerPedIndex
-        mov ecx, dword ptr [g_hookCameraPed]
-        test ecx, ecx
-        mov byte ptr [g_hookPlayerIndex], al
-        je context_a2dbe
-        test al, al
-        je context_a2dbe
-        mov al, byte ptr [g_hookSavedPlayer]
-        test al, al
-        jne context_a2dbe
-        call AimStuff::UpdateLocalSkills
-        movzx eax, byte ptr [g_hookPlayerIndex]
-        push eax
-        call AimStuff::ApplyPlayerSkills
-        push dword ptr [g_hookCapture0018F364]
-        push dword ptr [g_hookCapture0018E548]
-        push dword ptr [g_hookCameraPed]
-        mov ecx, dword ptr [g_hookCapture0018F48C]
-        mov edx, 0x6857e0
-        call edx
-        call AimStuff::ApplyLocalSkills
-        jmp context_a2ddd
-    context_a2dbe:
-        push dword ptr [g_hookCapture0018F364]
-        push dword ptr [g_hookCapture0018E548]
-        push dword ptr [g_hookCameraPed]
-        mov ecx, dword ptr [g_hookCapture0018F48C]
-        mov edx, 0x6857e0
-        call edx
-    context_a2ddd:
-        ret 0xc
+        mov g_hookCapture0018F48C, ecx
+        mov eax, [esp+4]
+        mov g_hookCameraPed, eax
+        mov eax, [esp+8]
+        mov g_hookCapture0018E548, eax
+        mov eax, [esp+0xc]
+        mov g_hookCapture0018F364, eax
     }
-    // clang-format on
+    g_hookSavedPlayer = *g_clientCrashPedContext;
+    g_hookPlayerIndex = GameFindPlayerPedIndex((void*)g_hookCameraPed);
+    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    {
+        UpdateLocalSkills();
+        ApplyPlayerSkills(g_hookPlayerIndex);
+        __asm {
+            push g_hookCapture0018F364
+            push g_hookCapture0018E548
+            push g_hookCameraPed
+            mov ecx, g_hookCapture0018F48C
+            mov edx, 0x6857e0
+            call edx
+        }
+        ApplyLocalSkills();
+    }
+    else
+    {
+        __asm {
+            push g_hookCapture0018F364
+            push g_hookCapture0018E548
+            push g_hookCameraPed
+            mov ecx, g_hookCapture0018F48C
+            mov edx, 0x6857e0
+            call edx
+        }
+    }
+    __asm ret 0xc
 }
 // 0x000a2de0
 __declspec(naked) void GameHook_000a2de0()
 {
-    // clang-format off
     __asm {
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCameraPed], eax
-        mov dword ptr [g_hookCapture0018F48C], ecx
-        mov eax, dword ptr [g_clientCrashPedContext]
-        mov edx, dword ptr [g_hookCameraPed]
-        mov cl, byte ptr [eax]
-        push edx
-        mov byte ptr [g_hookSavedPlayer], cl
-        call GameFindPlayerPedIndex
-        mov ecx, dword ptr [g_hookCameraPed]
-        test ecx, ecx
-        mov byte ptr [g_hookPlayerIndex], al
-        je context_a2e50
-        test al, al
-        je context_a2e50
-        mov al, byte ptr [g_hookSavedPlayer]
-        test al, al
-        jne context_a2e50
-        call AimStuff::UpdateLocalSkills
-        movzx eax, byte ptr [g_hookPlayerIndex]
-        push eax
-        call AimStuff::ApplyPlayerSkills
-        push dword ptr [g_hookCameraPed]
-        mov ecx, dword ptr [g_hookCapture0018F48C]
-        mov edx, 0x688810
-        call edx
-        call AimStuff::ApplyLocalSkills
-        jmp context_a2e63
-    context_a2e50:
-        push dword ptr [g_hookCameraPed]
-        mov ecx, dword ptr [g_hookCapture0018F48C]
-        mov edx, 0x688810
-        call edx
-    context_a2e63:
-        ret 4
+        mov eax, [esp+4]
+        mov g_hookCameraPed, eax
+        mov g_hookCapture0018F48C, ecx
     }
-    // clang-format on
+    g_hookSavedPlayer = *g_clientCrashPedContext;
+    g_hookPlayerIndex = GameFindPlayerPedIndex((void*)g_hookCameraPed);
+    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    {
+        UpdateLocalSkills();
+        ApplyPlayerSkills(g_hookPlayerIndex);
+        __asm {
+            push g_hookCameraPed
+            mov ecx, g_hookCapture0018F48C
+            mov edx, 0x688810
+            call edx
+        }
+        ApplyLocalSkills();
+    }
+    else
+    {
+        __asm {
+            push g_hookCameraPed
+            mov ecx, g_hookCapture0018F48C
+            mov edx, 0x688810
+            call edx
+        }
+    }
+    __asm ret 4
 }
 // 0x000a2e70
 __declspec(naked) void GameHook_000a2e70()
@@ -1391,9 +1195,9 @@ __declspec(naked) void GameHook_000a2e70()
             *(float*)(g_hookControlVehicle + 0x64c) = *(float*)&g_hookVehicleLeanTarget;
             float* lean = (float*)(g_hookControlVehicle + 0x648);
             if (lean[1] > lean[0])
-                lean[0] = (lean[1] - lean[0]) * g_textDrawHalf + lean[0];
+                lean[0] = (lean[1] - lean[0]) * 0.5f + lean[0];
             else if (lean[1] < lean[0])
-                lean[0] = lean[0] - (lean[0] - lean[1]) * g_textDrawHalf;
+                lean[0] = lean[0] - (lean[0] - lean[1]) * 0.5f;
         }
         *g_clientCrashPedContext = 0;
         ApplyLocalKeys();
@@ -1494,45 +1298,34 @@ __declspec(naked) void GameHook_000a2e70()
 // 0x000a33c0
 __declspec(naked) void GameHook_000a33c0()
 {
-    // clang-format off
     __asm {
-        mov g_hookHornThis,ecx
-        mov edx,[esp+4]
-        mov g_hookHornArgument,edx
-        mov eax,[edx+0x10]
-        mov g_hookHornVehicle,eax
-        mov eax,g_hookHornVehicle
-        mov cl,[eax+0x36]
-        mov g_hookHornStatus,cl
-        mov ecx,[eax+0x460]
-        test ecx,ecx
-        jz non_player
-        mov edx,[ecx+0x46c]
-        test dh,1
-        jz non_player
-        mov byte ptr [eax+0x36],2
-        jmp original
-    non_player:
-        mov byte ptr [eax+0x36],0x22
-    original:
-        push g_hookHornArgument
-        mov ecx,g_hookHornThis
-        mov edx,0x5002c0
-        call edx
-        mov edx,g_hookHornVehicle
-        mov al,g_hookHornStatus
-        mov [edx+0x36],al
-        ret 4
+        mov g_hookHornThis, ecx
+        mov edx, [esp+4]
+        mov g_hookHornArgument, edx
+        mov eax, [edx+0x10]
+        mov g_hookHornVehicle, eax
     }
-    // clang-format on
+    g_hookHornStatus = *(BYTE*)(g_hookHornVehicle + 0x36);
+    if (*(BYTE**)(g_hookHornVehicle + 0x460) && *(DWORD*)(*(BYTE**)(g_hookHornVehicle + 0x460) + 0x46c) & 0x100)
+        *(BYTE*)(g_hookHornVehicle + 0x36) = 2;
+    else
+        *(BYTE*)(g_hookHornVehicle + 0x36) = 0x22;
+    __asm {
+        push g_hookHornArgument
+        mov ecx, g_hookHornThis
+        mov edx, 0x5002c0
+        call edx
+    }
+    *(BYTE*)(g_hookHornVehicle + 0x36) = g_hookHornStatus;
+    __asm ret 4
 }
 // 0x000a3430
 BOOL GameNotifyEnterVehicle()
 {
     if (g_pNetGame)
     {
-        g_hookEventVehiclePool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
-        CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
+        g_hookEventVehiclePool = g_pNetGame->GetVehiclePool();
+        CPlayerPool* players = g_pNetGame->GetPlayerPool();
         g_hookEventLocalPlayer = players->GetLocalPlayer();
         g_hookEventVehicleId = g_hookEventVehiclePool->Find((void*)g_hookControlVehicle);
         if (g_hookEventVehicleId == 0xffff)
@@ -1568,41 +1361,37 @@ BOOL GameNotifyEnterVehicle()
 // 0x000a3580
 __declspec(naked) void GameHook_000a3580()
 {
-    // clang-format off
     __asm {
-        mov eax,[esp]
-        mov g_hookAnimationReturn,eax
-        mov eax,[esp+4]
-        mov g_hookControlVehicle,eax
+        mov eax, [esp]
+        mov g_hookAnimationReturn, eax
+        mov eax, [esp+4]
+        mov g_hookControlVehicle, eax
         pushad
-        cmp g_hookAnimationReturn,0x570a20
-        je notify
-        cmp g_hookAnimationReturn,0x570a99
-        jne original
-    notify:
-        call GameNotifyEnterVehicle
-        test eax,eax
-        jne original
+    }
+    if ((g_hookAnimationReturn == 0x570a20 || g_hookAnimationReturn == 0x570a99) && !GameNotifyEnterVehicle())
+    {
+        __asm {
+            popad
+            mov ebx, [ecx]
+            test ebx, ebx
+            jz cancelled
+            push 1
+            call dword ptr [ebx]
+        cancelled:
+            pop eax
+            pop eax
+            mov eax, 0x570a9e
+            jmp eax
+        }
+    }
+    __asm {
         popad
-        mov ebx,[ecx]
-        test ebx,ebx
-        jz cancelled
-        push 1
-        call dword ptr [ebx]
-    cancelled:
-        pop eax
-        pop eax
-        mov eax,0x570a9e
-        jmp eax
-    original:
-        popad
-        mov eax,[esp+4]
+        mov eax, [esp+4]
         push esi
         push 0
-        mov ebx,0x6402f7
+        mov ebx, 0x6402f7
         jmp ebx
     }
-    // clang-format on
 }
 
 // 0x000a35e0
@@ -1623,19 +1412,19 @@ __declspec(naked) void GameHook_000a35e0()
     {
         if (g_pNetGame && *(DWORD*)((BYTE*)GameFindLocalPed() + 0x58c) == g_hookControlVehicle)
         {
-            g_hookEventVehiclePool = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+            g_hookEventVehiclePool = g_pNetGame->GetVehiclePool();
             g_hookEventVehicleId = g_hookEventVehiclePool->Find(*(void**)((BYTE*)GameFindLocalPed() + 0x58c));
             if (g_hookEventVehicleId != 0xffff)
             {
                 g_hookExitVehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
-                g_hookEventLocalPlayer = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+                g_hookEventLocalPlayer = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
                 if (g_hookExitVehicle && g_hookEventLocalPlayer)
                 {
                     if (g_hookExitVehicle->IsTrainPart())
                     {
                         g_hookExitTaskArgument = 1;
                         g_hookExitVehicle->GetMatrix(&g_hookExitMatrix);
-                        g_hookEventLocalPlayer->GetPed()->WarpFromVehicle(g_hookExitMatrix.position.x + g_hookTrainExitOffset, g_hookExitMatrix.position.y + g_hookTrainExitOffset, g_hookExitMatrix.position.z);
+                        g_hookEventLocalPlayer->GetPed()->WarpFromVehicle(g_hookExitMatrix.position.x + 2.5f, g_hookExitMatrix.position.y + 2.5f, g_hookExitMatrix.position.z);
                     }
                     else
                     {
@@ -1663,33 +1452,25 @@ __declspec(naked) void GameHook_000a35e0()
 // 0x000a3780
 __declspec(naked) void GameHook_000a3780()
 {
-    // clang-format off
-    __asm {
-        pushad
-        cmp dword ptr [g_hookGate18F4D0], 0
-        jne hook_a378e
-        popad
-        xor eax, eax
-        ret
-    hook_a378e:
-        popad
-        mov eax, 0x421446
-        jmp eax
+    __asm pushad
+    if (!g_hookGate18F4D0)
+    {
+        __asm popad
+        __asm xor eax, eax
+        __asm ret
     }
-    // clang-format on
+    __asm popad
+    __asm mov eax, 0x421446
+    __asm jmp eax
 }
 // The original argument remains on the caller's stack; Get consumes its copy.
 // 0x000a37a0
 __declspec(naked) void GameHook_000a37a0()
 {
-    // clang-format off
-    __asm { mov eax,[esp+4]
-        mov g_hookRadarIndex,eax
-        mov eax,g_hookRadarIndex
-        push eax
-        call PlayerColors::Get
-        ret }
-    // clang-format on
+    __asm mov eax, [esp+4]
+    __asm mov g_hookRadarIndex, eax
+    PlayerColors::Get(g_hookRadarIndex);
+    __asm ret
 }
 
 // 0x000a37c0
@@ -1725,28 +1506,11 @@ __declspec(naked) void GameHook_000a37e0()
 // 0x000a3800
 __declspec(naked) void GameHook_000a3800()
 {
-    // clang-format off
-    __asm {
-        mov esi,dword ptr [GetTickCount]
-        call esi
-        add eax,2000
-        mov g_hookQuitDeadline,eax
-        call ClientRequestQuit
-        call esi
-        cmp eax,g_hookQuitDeadline
-        jae exit_game
-        mov edi,dword ptr [Sleep]
-    wait_loop:
-        push 100
-        call edi
-        call esi
-        cmp eax,g_hookQuitDeadline
-        jb wait_loop
-    exit_game:
-        push 0
-        call dword ptr [ExitProcess]
-    }
-    // clang-format on
+    g_hookQuitDeadline = GetTickCount() + 2000;
+    ClientRequestQuit();
+    while (GetTickCount() < g_hookQuitDeadline)
+        Sleep(100);
+    ExitProcess(0);
 }
 // 0x000a3840
 WORD GameResolveDamagePlayer(void* entity)
@@ -1813,7 +1577,7 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
         return FALSE;
     if (ped == local)
         taken = 1;
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->pools->players;
+    CPlayerPool* players = g_pNetGame->pools->players;
     WORD player;
     if (taken)
     {
@@ -1845,12 +1609,12 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
             }
         }
     }
-    if (((CNetGame*)g_pNetGame)->settings->unknown22)
+    if (g_pNetGame->settings->unknown22)
     {
         BYTE team = players->local->m_state.team;
         if (team != 0xff && player != 0xffff)
         {
-            if (((CNetGame*)g_pNetGame)->pools->players->GetPlayer(player)->m_state.team == team)
+            if (g_pNetGame->pools->players->GetPlayer(player)->m_state.team == team)
                 return TRUE;
         }
     }
@@ -1861,33 +1625,28 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
 // 0x000a3a70
 __declspec(naked) void GameHook_000a3a70()
 {
-    // clang-format off
     __asm {
-        mov eax,fs:[0]
-        test ecx,ecx
+        mov eax, fs:[0]
+        test ecx, ecx
         jz original
-        mov g_hookDamageResponse,ecx
-        mov ebx,[esp+4]
-        test ebx,ebx
+        mov g_hookDamageResponse, ecx
+        mov ebx, [esp+4]
+        test ebx, ebx
         jz original
-        mov g_hookDamagePed,ebx
+        mov g_hookDamagePed, ebx
         pushad
-        mov eax,g_hookDamagePed
-        push eax
-        mov ecx,g_hookDamageResponse
-        push ecx
-        call GameNotifyPedDamage
-        test eax,eax
-        jz continue_original
-        popad
-        ret 12
-    continue_original:
+    }
+    if (GameNotifyPedDamage((void*)g_hookDamageResponse, (void*)g_hookDamagePed))
+    {
+        __asm popad
+        __asm ret 12
+    }
+    __asm {
         popad
     original:
-        mov edx,0x4b5ac6
+        mov edx, 0x4b5ac6
         jmp edx
     }
-    // clang-format on
 }
 
 // clang-format off
@@ -1898,23 +1657,17 @@ __declspec(naked) void GameHook_000a3ac0() { __asm ret }
 // 0x000a3ad0
 __declspec(naked) void GameHook_000a3ad0()
 {
-    // clang-format off
-    __asm { mov ebx,[esp+8]
-        mov g_hookCameraPed,ebx
-        pushad
-        call GameFindLocalPed
-        cmp g_hookCameraPed,eax
-        jne original }
-    // clang-format on
-    *(BYTE*)0xc8a7c0 = 1;
-    *(BYTE*)0xc8a7c1 = 1;
-    // clang-format off
-    __asm {
-    original:
-        popad
-        mov ebx,0x73c260
-        jmp ebx }
-    // clang-format on
+    __asm mov ebx, [esp+8]
+    __asm mov g_hookCameraPed, ebx
+    __asm pushad
+    if (g_hookCameraPed == (DWORD)GameFindLocalPed())
+    {
+        *(BYTE*)0xc8a7c0 = 1;
+        *(BYTE*)0xc8a7c1 = 1;
+    }
+    __asm popad
+    __asm mov ebx, 0x73c260
+    __asm jmp ebx
 }
 // Preserve the sign bit while replacing the remaining float bits by 1.0f.
 // 0x000a3b00
@@ -1987,80 +1740,50 @@ __declspec(naked) void GameHook_000a3b60()
 // 0x000a3b90
 __declspec(naked) void GameHook_000a3b90()
 {
-    // clang-format off
+    __asm pushad
+    GameSetupD3DFog(0);
     __asm {
-        pushad
-        push 0
-        call GameSetupD3DFog
-        add esp,4
         popad
-        mov edx,0x5e7680
+        mov edx, 0x5e7680
         call edx
         pushad
-        mov eax,g_hookFogEnabled
-        test eax,eax
-        jz disabled
-        push 1
-        jmp restore
-    disabled:
-        push 0
-    restore:
-        call GameSetupD3DFog
-        add esp,4
-        popad
-        ret
     }
-    // clang-format on
+    if (g_hookFogEnabled)
+        GameSetupD3DFog(1);
+    else
+        GameSetupD3DFog(0);
+    __asm popad
+    __asm ret
 }
 
 // 0x000a3bc0
 __declspec(naked) void GameHook_000a3bc0()
 {
-    // clang-format off
     __asm {
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018E8C8], eax
-        mov eax, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018F340], eax
-        mov eax, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookCapture0018EAA4], eax
-        mov eax, dword ptr [esp + 0x10]
-        mov dword ptr [g_hookCapture0018F33C], eax
-        mov eax, dword ptr [esp + 0x14]
-        mov dword ptr [g_hookCapture0018E544], eax
-        mov eax, dword ptr [esp + 0x18]
-        mov dword ptr [g_hookCapture0018E928], eax
+        mov eax, [esp+4]
+        mov g_hookCapture0018E8C8, eax
+        mov eax, [esp+8]
+        mov g_hookCapture0018F340, eax
+        mov eax, [esp+0xc]
+        mov g_hookCapture0018EAA4, eax
+        mov eax, [esp+0x10]
+        mov g_hookCapture0018F33C, eax
+        mov eax, [esp+0x14]
+        mov g_hookCapture0018E544, eax
+        mov eax, [esp+0x18]
+        mov g_hookCapture0018E928, eax
         pushad
-        cmp dword ptr [g_hookCapture0018E8C8], 0x2d
-        je raw_a3c4a
-        cmp dword ptr [g_pChat], 0
-        je raw_a3c4a
-        mov eax, dword ptr [g_hookCapture0018E928]
-        push eax
-        mov ecx, dword ptr [g_hookCapture0018E544]
-        push ecx
-        mov edx, dword ptr [g_hookCapture0018F33C]
-        push edx
-        fld dword ptr [g_hookCapture0018EAA4]
-        sub esp, 8
-        fstp qword ptr [esp]
-        mov eax, dword ptr [g_hookCapture0018F340]
-        push eax
-        mov ecx, dword ptr [g_hookCapture0018E8C8]
-        push ecx
-        push offset g_hookPedSayFormat
-        mov edx, dword ptr [g_pChat]
-        push edx
-        call CChat::AddDebugMessage
-        add esp, 0x24
-    raw_a3c4a:
+    }
+    if (g_hookCapture0018E8C8 != 45 && g_pChat)
+        g_pChat->AddDebugMessage("CPed::Say(%u,%u,%f,%u,%u,%u)", g_hookCapture0018E8C8, g_hookCapture0018F340, *(float*)&g_hookCapture0018EAA4, g_hookCapture0018F33C,
+                                 g_hookCapture0018E544, g_hookCapture0018E928);
+    __asm {
         popad
-        mov eax, dword ptr [esp + 4]
+        mov eax, [esp+4]
         test ax, ax
         mov edx, 0x5effe7
         jmp edx
     }
-    // clang-format on
 }
 
 // 0x0018f514
@@ -2069,104 +1792,74 @@ __declspec(naked) void GameHook_000a3bc0()
 // 0x000a3c60
 __declspec(naked) void GameHook_000a3c60()
 {
-    // clang-format off
-    __asm {
-        pushad
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        je hook_a3c60_a3c7c
-        mov eax, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [eax + 0x18]
-        test ecx, ecx
-        je hook_a3c60_a3c7c
-        call CGangZonePool::Draw
-    hook_a3c60_a3c7c:
-        popad
-        ret
-    }
-    // clang-format on
+    __asm pushad
+    if (g_pNetGame && g_pNetGame->GetGangZonePool())
+        g_pNetGame->GetGangZonePool()->Draw();
+    __asm popad
+    __asm ret
 }
 
 // Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a3c80
 __declspec(naked) void GameHook_000a3c80()
 {
-    // clang-format off
-    __asm {
-        pushad
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        je hook_a3c80_a3c9e
-        mov eax, dword ptr [eax + 0x3d5]
-        cmp byte ptr [eax], 0
-        je hook_a3c80_a3c9e
-        popad
-        mov dword ptr [esi + 0x4d4], eax
-        jmp hook_a3c80_a3c9f
-    hook_a3c80_a3c9e:
-        popad
-    hook_a3c80_a3c9f:
-        ret
+    __asm pushad
+    if (g_pNetGame && g_pNetGame->settings->useCJWalk)
+    {
+        __asm popad
+        __asm mov [esi+0x4d4], eax
     }
-    // clang-format on
+    else
+    {
+        __asm popad
+    }
+    __asm ret
 }
 
 // Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a3ca0
 __declspec(naked) void GameHook_000a3ca0()
 {
-    // clang-format off
+    __asm mov g_hookPickupBackend, esi
+    __asm pushad
+    if (g_pNetGame && g_pNetGame->GetPickupPool())
+        g_pNetGame->GetPickupPool()->SendNotification((g_hookPickupBackend - 0x9788c0) / 32);
     __asm {
-        mov dword ptr [g_hookPickupBackend], esi
-        pushad
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        je hook_a3ca0_a3cd2
-        mov eax, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [eax + 0x10]
-        test ecx, ecx
-        je hook_a3ca0_a3cd2
-        mov edx, dword ptr [g_hookPickupBackend]
-        add edx, 0xff687740
-        shr edx, 5
-        push edx
-        call CPickupPool::SendNotification
-    hook_a3ca0_a3cd2:
         popad
-        mov al, byte ptr [esi + 0x1c]
+        mov al, [esi+0x1c]
         cmp al, 6
         push 0x4579cb
         ret
     }
-    // clang-format on
 }
 
 // 0x000a3ce0
 __declspec(naked) void GameHook_000a3ce0()
 {
-    // clang-format off
-    __asm { mov g_hookRenderEsi,esi
-        mov g_hookRenderEbx,ebx
-        pushad
-        mov eax,g_hookRenderEbx
-        mov ecx,[eax+4]
-        test ecx,ecx
-        jnz present
-        push g_hookRenderEsi
-        mov eax,0x739a40
-        call eax
-        add esp,4
-        popad
-        mov dl,0xff
-        jmp resume
-    present:
-        popad
-        mov ecx,[ebx+4]
-        mov dl,[ecx+0x36]
-    resume:
-        push 0x738f40
-        ret }
-    // clang-format on
+    __asm mov g_hookRenderEsi, esi
+    __asm mov g_hookRenderEbx, ebx
+    __asm pushad
+    if (!*(DWORD*)(g_hookRenderEbx + 4))
+    {
+        __asm {
+            push g_hookRenderEsi
+            mov eax, 0x739a40
+            call eax
+            add esp, 4
+            popad
+            mov dl, 0xff
+        }
+    }
+    else
+    {
+        __asm {
+            popad
+            mov ecx, [ebx+4]
+            mov dl, [ecx+0x36]
+        }
+    }
+    __asm push 0x738f40
+    __asm ret
 }
 
 // 0x0018de44
@@ -2233,71 +1926,39 @@ __declspec(naked) void GameHook_000a3d70()
 // 0x000a3d90
 __declspec(naked) void GameHook_000a3d90()
 {
-    // clang-format off
     __asm {
         sub esp, 0x20
         push esi
         push edi
-        mov edi, dword ptr [esp + 0x2c]
+        mov edi, [esp+0x2c]
         pushad
-        mov dword ptr [g_hookPedControlThis], edi
-        mov dword ptr [g_hookMenuTextResult], 0
-        cmp dword ptr [g_pNetGame], 0
-        je hook_a3d90_a3e1c
-        mov eax, dword ptr [g_hookPedControlThis]
-        movsx ecx, byte ptr [eax]
-        cmp ecx, 0x53
-        jne hook_a3d90_a3e1c
-        mov edx, dword ptr [g_hookPedControlThis]
-        movsx eax, byte ptr [edx + 1]
-        cmp eax, 0x41
-        jne hook_a3d90_a3e1c
-        mov ecx, dword ptr [g_hookPedControlThis]
-        movsx edx, byte ptr [ecx + 2]
-        cmp edx, 0x4d
-        jne hook_a3d90_a3e1c
-        mov eax, dword ptr [g_hookPedControlThis]
-        movsx ecx, byte ptr [eax + 3]
-        cmp ecx, 0x50
-        jne hook_a3d90_a3e1c
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetMenuPool
-        test eax, eax
-        je hook_a3d90_a3e1c
-        mov edx, dword ptr [g_hookPedControlThis]
-        add edx, 4
-        push edx
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetMenuPool
-        mov ecx, eax
-        call CMenuPool::GetTextPointer
-        mov dword ptr [g_hookMenuTextResult], eax
-    hook_a3d90_a3e1c:
-        popad
-        cmp dword ptr [g_hookMenuTextResult], 0
-        je hook_a3d90_a3e33
-        mov eax, dword ptr [g_hookMenuTextResult]
-        pop edi
-        pop esi
-        add esp, 0x20
-        ret 4
-    hook_a3d90_a3e33:
-        mov eax, 0x6a0059
-        jmp eax
+        mov g_hookPedControlThis, edi
     }
-    // clang-format on
+    g_hookMenuTextResult = 0;
+    if (g_pNetGame && ((char*)g_hookPedControlThis)[0] == 'S' && ((char*)g_hookPedControlThis)[1] == 'A' && ((char*)g_hookPedControlThis)[2] == 'M' &&
+        ((char*)g_hookPedControlThis)[3] == 'P' && g_pNetGame->GetMenuPool())
+        g_hookMenuTextResult = (DWORD)g_pNetGame->GetMenuPool()->GetTextPointer((char*)g_hookPedControlThis + 4);
+    __asm popad
+    if (g_hookMenuTextResult)
+    {
+        __asm {
+            mov eax, g_hookMenuTextResult
+            pop edi
+            pop esi
+            add esp, 0x20
+            ret 4
+        }
+    }
+    __asm mov eax, 0x6a0059
+    __asm jmp eax
 }
 // 0x000a3e40
 __declspec(naked) void GameHook_000a3e40()
 {
-    // clang-format off
-    __asm {
-        mov eax, dword ptr [esp]
-        mov dword ptr [g_hookRandomReturn], eax
-        call rand
-        ret
-    }
-    // clang-format on
+    __asm mov eax, [esp]
+    __asm mov g_hookRandomReturn, eax
+    rand();
+    __asm ret
 }
 
 // 0x000a3e50
@@ -2322,32 +1983,25 @@ __declspec(naked) void GameHook_000a3e50()
 // 0x000a3e70
 __declspec(naked) void GameHook_000a3e70()
 {
-    // clang-format off
     __asm {
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018EAB0], eax
-        mov eax, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018F350], eax
-        push 1
-        push 0x6d64f0
-        call UnFuck
-        add esp, 8
+        mov eax, [esp+4]
+        mov g_hookCapture0018EAB0, eax
+        mov eax, [esp+8]
+        mov g_hookCapture0018F350, eax
     }
-    // clang-format on
+    UnFuck((void*)0x6d64f0, 1);
     *(BYTE*)0x6d64f0 = 0xc3;
-    // clang-format off
     __asm {
         push 0
-        push dword ptr [g_hookCapture0018EAB0]
+        push g_hookCapture0018EAB0
         mov edx, 0x811c80
         call edx
         pop edx
         pop edx
         mov edx, 0x4c8848
-        cmp byte ptr [esp + 8], 0xff
+        cmp byte ptr [esp+8], 0xff
         jmp edx
     }
-    // clang-format on
 }
 
 // Raw installed callback: EAX returns the preview-ped backing storage.
@@ -2379,165 +2033,119 @@ bool GameCopyEightByteName(void* output)
 // 0x000a3f30
 __declspec(naked) void GameHook_000a3f30()
 {
-    // clang-format off
     __asm {
-        mov edx,[esp]
-        mov g_hookAnimationReturn,edx
-        mov edx,[esp+4]
-        mov g_hookAnimationClump,edx
-        mov edx,[esp+8]
-        mov g_hookAnimationGroup,edx
-        mov edx,[esp+12]
-        mov g_hookAnimationId,edx
+        mov edx, [esp]
+        mov g_hookAnimationReturn, edx
+        mov edx, [esp+4]
+        mov g_hookAnimationClump, edx
+        mov edx, [esp+8]
+        mov g_hookAnimationGroup, edx
+        mov edx, [esp+12]
+        mov g_hookAnimationId, edx
         pushad
-        call GameFindLocalPed
-        mov g_hookAnimationPed,eax
-        cmp g_hookAnimationPed,0
-        jz missing
-        mov eax,g_hookAnimationPed
-        mov ecx,[eax+0x18]
-        mov g_hookAnimationLocalClump,ecx
-        jmp test_clump
-    missing:
-        mov g_hookAnimationLocalClump,0
-    test_clump:
-        mov edx,g_hookAnimationClump
-        cmp edx,g_hookAnimationLocalClump
-        jne original
-        cmp g_hookAnimationGroup,0
-        jne queue
-        cmp g_hookAnimationId,0xa0
-        je original
-    queue:
-        mov g_hookAnimationType,1
-        mov eax,g_hookAnimationGroup
-        mov g_hookQueuedAnimationGroup,eax
-        mov ecx,g_hookAnimationId
-        mov g_hookQueuedAnimationId,ecx
-    original:
-        popad
-        mov eax,[esp+12]
-        mov edx,dword ptr ds:[0xb4ea34]
-        jmp dword ptr [g_hookAnimationContinueA]
     }
-    // clang-format on
+    g_hookAnimationPed = (DWORD)GameFindLocalPed();
+    if (g_hookAnimationPed)
+        g_hookAnimationLocalClump = *(DWORD*)(g_hookAnimationPed + 0x18);
+    else
+        g_hookAnimationLocalClump = 0;
+    if (g_hookAnimationClump == g_hookAnimationLocalClump && (g_hookAnimationGroup || g_hookAnimationId != 0xa0))
+    {
+        g_hookAnimationType = 1;
+        g_hookQueuedAnimationGroup = g_hookAnimationGroup;
+        g_hookQueuedAnimationId = g_hookAnimationId;
+    }
+    __asm {
+        popad
+        mov eax, [esp+12]
+        mov edx, ds:[0xb4ea34]
+        jmp g_hookAnimationContinueA
+    }
 }
 
 // 0x000a3fe0
 __declspec(naked) void GameHook_000a3fe0()
 {
-    // clang-format off
     __asm {
-        mov edx,[esp]
-        mov g_hookAnimationReturn,edx
-        mov edx,[esp+4]
-        mov g_hookAnimationClump,edx
-        mov edx,[esp+8]
-        mov g_hookAnimationGroup,edx
-        mov edx,[esp+12]
-        mov g_hookAnimationId,edx
-        mov edx,[esp+16]
-        mov g_hookAnimationBlend,edx
+        mov edx, [esp]
+        mov g_hookAnimationReturn, edx
+        mov edx, [esp+4]
+        mov g_hookAnimationClump, edx
+        mov edx, [esp+8]
+        mov g_hookAnimationGroup, edx
+        mov edx, [esp+12]
+        mov g_hookAnimationId, edx
+        mov edx, [esp+16]
+        mov g_hookAnimationBlend, edx
         pushad
-        call GameFindLocalPed
-        mov g_hookAnimationPed,eax
-        cmp g_hookAnimationPed,0
-        jz missing
-        mov eax,g_hookAnimationPed
-        mov ecx,[eax+0x18]
-        mov g_hookAnimationLocalClump,ecx
-        jmp test_clump
-    missing:
-        mov g_hookAnimationLocalClump,0
-    test_clump:
-        mov edx,g_hookAnimationClump
-        cmp edx,g_hookAnimationLocalClump
-        jne original
-        cmp g_hookAnimationGroup,0
-        jne queue
-        cmp g_hookAnimationId,0xa0
-        je original
-    queue:
-        mov g_hookAnimationType,2
-        mov eax,g_hookAnimationGroup
-        mov g_hookQueuedAnimationGroup,eax
-        mov ecx,g_hookAnimationId
-        mov g_hookQueuedAnimationId,ecx
-        mov edx,g_hookAnimationBlend
-        mov g_hookQueuedAnimationBlend,edx
-    original:
-        popad
-        sub esp,0x14
-        mov ecx,[esp+0x18]
-        jmp dword ptr [g_hookAnimationContinueB]
     }
-    // clang-format on
+    g_hookAnimationPed = (DWORD)GameFindLocalPed();
+    if (g_hookAnimationPed)
+        g_hookAnimationLocalClump = *(DWORD*)(g_hookAnimationPed + 0x18);
+    else
+        g_hookAnimationLocalClump = 0;
+    if (g_hookAnimationClump == g_hookAnimationLocalClump && (g_hookAnimationGroup || g_hookAnimationId != 0xa0))
+    {
+        g_hookAnimationType = 2;
+        g_hookQueuedAnimationGroup = g_hookAnimationGroup;
+        g_hookQueuedAnimationId = g_hookAnimationId;
+        g_hookQueuedAnimationBlend = g_hookAnimationBlend;
+    }
+    __asm {
+        popad
+        sub esp, 0x14
+        mov ecx, [esp+0x18]
+        jmp g_hookAnimationContinueB
+    }
 }
 
 // 0x000a40a0
 __declspec(naked) void GameHook_000a40a0()
 {
-    // clang-format off
     __asm {
-        mov edx, dword ptr [esp]
-        mov dword ptr [g_hookAnimationReturn], edx
-        mov edx, dword ptr [esp + 4]
-        mov dword ptr [g_hookAnimationClump], edx
-        mov edx, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018EB1C], edx
-        mov edx, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookAnimationId], edx
-        mov edx, dword ptr [esp + 0x10]
-        mov dword ptr [g_hookAnimationBlend], edx
+        mov edx, [esp]
+        mov g_hookAnimationReturn, edx
+        mov edx, [esp+4]
+        mov g_hookAnimationClump, edx
+        mov edx, [esp+8]
+        mov g_hookCapture0018EB1C, edx
+        mov edx, [esp+12]
+        mov g_hookAnimationId, edx
+        mov edx, [esp+16]
+        mov g_hookAnimationBlend, edx
         pushad
-        call GameFindLocalPed
-        mov dword ptr [g_hookAnimationPed], eax
-        cmp dword ptr [g_hookAnimationPed], 0
-        je raw_a40f5
-        mov eax, dword ptr [g_hookAnimationPed]
-        mov ecx, dword ptr [eax + 0x18]
-        mov dword ptr [g_hookAnimationLocalClump], ecx
-        jmp raw_a40ff
-    raw_a40f5:
-        mov dword ptr [g_hookAnimationLocalClump], 0
-    raw_a40ff:
+    }
+    g_hookAnimationPed = (DWORD)GameFindLocalPed();
+    if (g_hookAnimationPed)
+        g_hookAnimationLocalClump = *(DWORD*)(g_hookAnimationPed + 0x18);
+    else
+        g_hookAnimationLocalClump = 0;
+    __asm {
         popad
         push -1
         push 0x83bd6b
-        jmp dword ptr [g_hookCapture00151AAC]
+        jmp g_hookCapture00151AAC
     }
-    // clang-format on
 }
 
 // 0x000a4110
 __declspec(naked) void GameHook_000a4110()
 {
-    // clang-format off
     __asm {
-        mov edx, dword ptr [esp + 4]
-        mov dword ptr [g_hookAnimationClump], edx
-        mov edx, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018F558], edx
-        mov edx, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookAnimationGroup], edx
-        mov edx, dword ptr [esp + 0x10]
-        mov dword ptr [g_hookAnimationId], edx
+        mov edx, [esp+4]
+        mov g_hookAnimationClump, edx
+        mov edx, [esp+8]
+        mov g_hookCapture0018F558, edx
+        mov edx, [esp+0xc]
+        mov g_hookAnimationGroup, edx
+        mov edx, [esp+0x10]
+        mov g_hookAnimationId, edx
         pushad
-        mov eax, dword ptr [g_hookAnimationId]
-        push eax
-        mov ecx, dword ptr [g_hookAnimationGroup]
-        push ecx
-        call GameGetAnimationGroupKey
-        mov dword ptr [g_hookCapture0018F55C], eax
-        mov edx, dword ptr [g_hookCapture0018F55C]
-        push edx
-        call GameFindAnimationByKey
-        add esp, 4
-        mov word ptr [g_hookCapture00151AB4], ax
-        popad
-        jmp dword ptr [g_hookCapture00151AB0]
     }
-    // clang-format on
+    g_hookCapture0018F55C = GameGetAnimationGroupKey(g_hookAnimationGroup, g_hookAnimationId);
+    g_hookCapture00151AB4 = GameFindAnimationByKey(g_hookCapture0018F55C);
+    __asm popad
+    __asm jmp g_hookCapture00151AB0
 }
 // 0x000a4170
 __declspec(naked) void GameHook_000a4170()
@@ -2557,28 +2165,23 @@ __declspec(naked) void GameHook_000a4170()
 // 0x000a4190
 __declspec(naked) void GameHook_000a4190()
 {
-    // clang-format off
-    __asm { mov eax,[esp+4]
-        mov g_hookFreedBuffer,eax
-        pushad
-        cmp g_hookKeepBuffer,0
-        je original
-        cmp g_hookCachedBuffer,0
-        je original
-        mov eax,g_hookFreedBuffer
-        cmp eax,g_hookCachedBuffer
-        jne original
-        popad
-        mov eax,1
-        ret
-    original:
+    __asm mov eax, [esp+4]
+    __asm mov g_hookFreedBuffer, eax
+    __asm pushad
+    if (g_hookKeepBuffer && g_hookCachedBuffer && g_hookFreedBuffer == g_hookCachedBuffer)
+    {
+        __asm popad
+        __asm mov eax, 1
+        __asm ret
+    }
+    __asm {
         popad
         push esi
-        mov esi,[esp+8]
+        mov esi, [esp+8]
         push esi
-        mov edx,g_gameHookFarClipReturn
-        jmp edx }
-    // clang-format on
+        mov edx, g_gameHookFarClipReturn
+        jmp edx
+    }
 }
 
 // 0x000a41d0
@@ -2622,59 +2225,49 @@ void GameReleaseCachedRasterBuffer()
 }
 
 // 0x000a4240
-__declspec(naked) void* GameAllocateHookBuffer()
+void* GameAllocateHookBuffer()
 {
-    // clang-format off
+    if (g_gameVersion == 1)
+        g_hookAllocateFunction = 0x7fb230;
     __asm {
-        cmp dword ptr [g_gameVersion], 1
-        push ebx
-        jne hook_a4254
-        mov dword ptr [g_hookAllocateFunction], 0x7fb230
-    hook_a4254:
         push 0x604
         push 0x20
         push 0x10
         push 0x40
-        mov ebx, dword ptr [g_hookAllocateFunction]
+        mov ebx, g_hookAllocateFunction
         call ebx
-        mov dword ptr [g_hookCachedBuffer], eax
+        mov g_hookCachedBuffer, eax
         pop ebx
         pop ebx
         pop ebx
         pop ebx
-        pop ebx
-        ret
     }
-    // clang-format on
 }
 
 // Preserve the native sticky allocator selection and four POP EBX operations.
 // 0x000a4280
 __declspec(naked) void GameHook_000a4280()
 {
-    // clang-format off
-    __asm { mov eax,g_hookCachedBuffer
-        test eax,eax
-        jnz cached
-        cmp g_gameVersion,1
-        jne allocate
-        mov g_hookAllocateFunction,0x7fb230
-    allocate:
-        push 0x604
-        push 0x20
-        push 0x10
-        push 0x40
-        mov ebx,g_hookAllocateFunction
-        call ebx
-        mov g_hookCachedBuffer,eax
-        pop ebx
-        pop ebx
-        pop ebx
-        pop ebx
-    cached:
-        mov eax,g_hookCachedBuffer
-        ret }
-    // clang-format on
+    if (!g_hookCachedBuffer)
+    {
+        if (g_gameVersion == 1)
+            g_hookAllocateFunction = 0x7fb230;
+        __asm {
+            push 0x604
+            push 0x20
+            push 0x10
+            push 0x40
+            mov ebx, g_hookAllocateFunction
+            call ebx
+            mov g_hookCachedBuffer, eax
+            pop ebx
+            pop ebx
+            pop ebx
+            pop ebx
+        }
+    }
+    __asm mov eax, g_hookCachedBuffer
+    __asm ret
 }
 
 // 0x000a42c0
@@ -2690,275 +2283,154 @@ __declspec(naked) void GameHook_000a42c0()
 // 0x000a42d0
 __declspec(naked) void GameHook_000a42d0()
 {
-    // clang-format off
     __asm {
-        mov eax, dword ptr [esp]
-        mov dword ptr [g_hookMaterialReturn], eax
-        mov dword ptr [g_hookMaterialBackend], ecx
+        mov eax, [esp]
+        mov g_hookMaterialReturn, eax
+        mov g_hookMaterialBackend, ecx
         pushad
-        mov eax, dword ptr [g_hookMaterialBackend]
-        test eax, eax
-        je hook_a42d0_a42f3
-        mov cx, word ptr [eax + 0x22]
-        mov word ptr [g_clientCrashLastRenderedObject], cx
-    hook_a42d0_a42f3:
-        mov ecx, dword ptr [g_pNetGame]
-        test ecx, ecx
-        mov dword ptr [g_hookObjectDrawWrapper], 0
-        mov esi, 0x80000000
-        je hook_a42d0_a4366
-        test eax, eax
-        je hook_a42d0_a4366
-        test dword ptr [eax + 0x1c], esi
-        je hook_a42d0_a4366
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 0x14]
-        push eax
-        call CObjectPool::Find
-        test eax, eax
-        mov dword ptr [g_hookObjectDrawWrapper], eax
-        jne hook_a42d0_a435a
-        mov eax, dword ptr [g_pNetGame]
-        mov ecx, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [ecx + 8]
-        test ecx, ecx
-        mov dword ptr [g_hookMaterialPlayerPool], ecx
-        je hook_a42d0_a4361
-        mov edx, dword ptr [g_hookMaterialBackend]
-        push edx
-        call CPlayerPool::FindAccessory
-        test eax, eax
-        mov dword ptr [g_hookObjectDrawWrapper], eax
-        je hook_a42d0_a4361
-    hook_a42d0_a435a:
-        mov ecx, eax
-        call CObject::BeforeMaterialRender
-    hook_a42d0_a4361:
-        mov eax, dword ptr [g_hookMaterialBackend]
-    hook_a42d0_a4366:
-        mov ecx, dword ptr [g_debugScriptObjects]
-        test ecx, ecx
-        je hook_a42d0_a438f
-        test eax, eax
-        je hook_a42d0_a438f
-        test dword ptr [eax + 0x1c], esi
-        je hook_a42d0_a438f
-        push eax
-        call CObjectPool::Find
-        test eax, eax
-        mov dword ptr [g_hookObjectDrawWrapper], eax
-        je hook_a42d0_a438f
-        mov ecx, eax
-        call CObject::BeforeMaterialRender
-    hook_a42d0_a438f:
+    }
+    if (g_hookMaterialBackend)
+        g_clientCrashLastRenderedObject = *(WORD*)(g_hookMaterialBackend + 0x22);
+    g_hookObjectDrawWrapper = 0;
+    if (g_pNetGame && g_hookMaterialBackend && *(DWORD*)(g_hookMaterialBackend + 0x1c) & 0x80000000)
+    {
+        g_hookObjectDrawWrapper = g_pNetGame->GetObjectPool()->Find((void*)g_hookMaterialBackend);
+        if (g_hookObjectDrawWrapper)
+        {
+            g_hookObjectDrawWrapper->BeforeMaterialRender();
+        }
+        else
+        {
+            g_hookMaterialPlayerPool = g_pNetGame->GetPlayerPool();
+            if (g_hookMaterialPlayerPool)
+            {
+                g_hookObjectDrawWrapper = g_hookMaterialPlayerPool->FindAccessory((void*)g_hookMaterialBackend);
+                if (g_hookObjectDrawWrapper)
+                    g_hookObjectDrawWrapper->BeforeMaterialRender();
+            }
+        }
+    }
+    if (g_debugScriptObjects && g_hookMaterialBackend && *(DWORD*)(g_hookMaterialBackend + 0x1c) & 0x80000000)
+    {
+        g_hookObjectDrawWrapper = g_debugScriptObjects->Find((void*)g_hookMaterialBackend);
+        if (g_hookObjectDrawWrapper)
+            g_hookObjectDrawWrapper->BeforeMaterialRender();
+    }
+    __asm {
         popad
         mov eax, 0x59f180
         call eax
         pushad
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        mov ecx, dword ptr [g_hookObjectDrawWrapper]
-        je hook_a42d0_a43b6
-        test ecx, ecx
-        je hook_a42d0_a43b6
-        call CObject::AfterMaterialRender
-        mov ecx, dword ptr [g_hookObjectDrawWrapper]
-    hook_a42d0_a43b6:
-        mov eax, dword ptr [g_debugScriptObjects]
-        test eax, eax
-        je hook_a42d0_a43c8
-        test ecx, ecx
-        je hook_a42d0_a43c8
-        call CObject::AfterMaterialRender
-    hook_a42d0_a43c8:
-        popad
-        ret
     }
-    // clang-format on
+    if (g_pNetGame && g_hookObjectDrawWrapper)
+        g_hookObjectDrawWrapper->AfterMaterialRender();
+    if (g_debugScriptObjects && g_hookObjectDrawWrapper)
+        g_hookObjectDrawWrapper->AfterMaterialRender();
+    __asm popad
+    __asm ret
 }
 
 // 0x000a43d0
 __declspec(naked) void GameHook_000a43d0()
 {
-    // clang-format off
     __asm {
-        mov eax, dword ptr [esp]
-        mov dword ptr [g_hookCapture0018EAA8], eax
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018F594], eax
-        mov eax, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018EB78], eax
-        mov eax, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookCapture0018E5C4], eax
-        mov eax, dword ptr [esp + 0x10]
-        mov dword ptr [g_hookCapture0018E5D8], eax
-        mov eax, dword ptr [esp + 0x14]
-        mov dword ptr [g_hookCapture0018F354], eax
+        mov eax, [esp]
+        mov g_hookCapture0018EAA8, eax
+        mov eax, [esp+4]
+        mov g_hookCapture0018F594, eax
+        mov eax, [esp+8]
+        mov g_hookCapture0018EB78, eax
+        mov eax, [esp+0xc]
+        mov g_hookCapture0018E5C4, eax
+        mov eax, [esp+0x10]
+        mov g_hookCapture0018E5D8, eax
+        mov eax, [esp+0x14]
+        mov g_hookCapture0018F354, eax
         pushad
-        call GameFindLocalPed
-        cmp dword ptr [g_hookCapture0018F594], eax
-        jne raw_a4444
-        cmp dword ptr [g_pNetGame], 0
-        je raw_a4444
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetPlayerPool
-        mov ecx, eax
-        call CPlayerPool::GetLocalPlayer
-        mov ecx, eax
-        call CLocalPlayer::GetPed
-        mov ecx, eax
-        call CPed::HasDanceState
-        test eax, eax
-        je raw_a4444
-        popad
-        ret 0x14
-    raw_a4444:
-        popad
-        mov eax, 0x6a6ae0
-        jmp eax
     }
-    // clang-format on
+    if (g_hookCapture0018F594 == (DWORD)GameFindLocalPed() && g_pNetGame && g_pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed()->HasDanceState())
+    {
+        __asm popad
+        __asm ret 0x14
+    }
+    __asm popad
+    __asm mov eax, 0x6a6ae0
+    __asm jmp eax
 }
 
 // 0x000a4450
 __declspec(naked) void GameHook_000a4450()
 {
-    // clang-format off
-    __asm {
-        mov dword ptr [g_hookCapture0018F598], esi
-        pushad
-        cmp dword ptr [g_pNetGame], 0
-        je raw_a4505
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetVehiclePool
-        mov dword ptr [g_hookCapture0018F59C], eax
-        mov eax, dword ptr [g_hookCapture0018F598]
-        push eax
-        mov ecx, dword ptr [g_hookCapture0018F59C]
-        call CVehiclePool::Find
-        mov word ptr [g_hookCapture00151AC4], ax
-        movzx ecx, word ptr [g_hookCapture00151AC4]
-        cmp ecx, 0xffff
-        je raw_a4505
-        mov dx, word ptr [g_hookCapture00151AC4]
-        push edx
-        mov ecx, dword ptr [g_hookCapture0018F59C]
-        call CVehiclePool::Get
-        mov dword ptr [g_hookCapture0018F5A0], eax
-        cmp dword ptr [g_hookCapture0018F5A0], 0
-        je raw_a4505
-        mov ecx, dword ptr [g_hookCapture0018F5A0]
-        call CVehicle::GetField54
-        test eax, eax
-        je raw_a44e7
-        mov eax, dword ptr [g_hookCapture0018F598]
-        movzx ecx, byte ptr [eax + 0x428]
-        or ecx, 0x40
-        mov edx, dword ptr [g_hookCapture0018F598]
-        mov byte ptr [edx + 0x428], cl
-        jmp raw_a4505
-    raw_a44e7:
-        mov eax, dword ptr [g_hookCapture0018F598]
-        movzx ecx, byte ptr [eax + 0x428]
-        and ecx, 0xbf
-        mov edx, dword ptr [g_hookCapture0018F598]
-        mov byte ptr [edx + 0x428], cl
-    raw_a4505:
-        popad
-        mov eax, 0x6d55c0
-        jmp eax
+    __asm mov g_hookCapture0018F598, esi
+    __asm pushad
+    if (g_pNetGame)
+    {
+        g_hookCapture0018F59C = (DWORD)g_pNetGame->GetVehiclePool();
+        g_hookCapture00151AC4 = ((CVehiclePool*)g_hookCapture0018F59C)->Find((void*)g_hookCapture0018F598);
+        if (g_hookCapture00151AC4 != 0xffff)
+        {
+            g_hookCapture0018F5A0 = (DWORD)((CVehiclePool*)g_hookCapture0018F59C)->Get(g_hookCapture00151AC4);
+            if (g_hookCapture0018F5A0)
+            {
+                if (((CVehicle*)g_hookCapture0018F5A0)->GetField54())
+                    *(BYTE*)(g_hookCapture0018F598 + 0x428) |= 0x40;
+                else
+                    *(BYTE*)(g_hookCapture0018F598 + 0x428) &= 0xbf;
+            }
+        }
     }
-    // clang-format on
+    __asm popad
+    __asm mov eax, 0x6d55c0
+    __asm jmp eax
 }
 
 // 0x000a4510
 __declspec(naked) void GameHook_000a4510()
 {
-    // clang-format off
     __asm {
-        mov dword ptr [g_hookCapture0018E80C], ecx
-        mov eax, dword ptr [esp]
-        mov dword ptr [g_hookCapture0018F35C], eax
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018F358], eax
-        mov eax, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018E54C], eax
-        mov eax, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookCapture0018E92C], eax
-        mov eax, dword ptr [esp + 0x10]
-        mov dword ptr [g_hookCapture0018F338], eax
+        mov g_hookCapture0018E80C, ecx
+        mov eax, [esp]
+        mov g_hookCapture0018F35C, eax
+        mov eax, [esp+4]
+        mov g_hookCapture0018F358, eax
+        mov eax, [esp+8]
+        mov g_hookCapture0018E54C, eax
+        mov eax, [esp+0xc]
+        mov g_hookCapture0018E92C, eax
+        mov eax, [esp+0x10]
+        mov g_hookCapture0018F338, eax
         pushad
-        push dword ptr [g_hookCapture0018F338]
-        push dword ptr [g_hookCapture0018E92C]
-        push dword ptr [g_hookCapture0018E54C]
-        push dword ptr [g_hookCapture0018F358]
-        mov ecx, dword ptr [g_hookCapture0018E80C]
+        push g_hookCapture0018F338
+        push g_hookCapture0018E92C
+        push g_hookCapture0018E54C
+        push g_hookCapture0018F358
+        mov ecx, g_hookCapture0018E80C
         mov edx, 0x521500
         call edx
-        mov ecx, dword ptr [g_pGame]
-        push offset g_hookAimOffsetMatrix
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CPed::GetAimOffsetMatrix
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CPed::IsInVehicle
-        test eax, eax
-        je context_a4647
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CPed::GetVehicle
-        test eax, eax
-        mov dword ptr [g_hookCapture0018F380], eax
-        je context_a4647
-        mov esi, dword ptr [eax + 0x14]
-        push 0x42b40000
-        push 2
-        mov ecx, 0x10
-        mov edi, offset g_hookMountedMatrix
-        push offset g_hookMountedMatrix
-        rep movsd
-        call GameRotateRwMatrixOnAxis
-        push 0x42b40000
-        push 0
-        push offset g_hookMountedMatrix
-        call GameRotateRwMatrixOnAxis
-        add esp, 0x18
-        call AimStuff::GetInternalAim
-        mov ecx, dword ptr [g_hookMountedMatrix]
-        mov dword ptr [g_hookCapture0018EB74], eax
-        mov dword ptr [eax], ecx
-        fld dword ptr [g_hookMountedMatrix+0x4]
-        mov edx, dword ptr [g_hookCapture0018EB74]
-        fstp dword ptr [edx + 4]
-        mov eax, dword ptr [g_hookCapture0018EB74]
-        fld dword ptr [g_hookMountedMatrix+0x8]
-        fstp dword ptr [eax + 8]
-        mov ecx, dword ptr [g_hookCapture0018EB74]
-        fld dword ptr [g_hookMountedMatrix+0x10]
-        fstp dword ptr [ecx + 0x24]
-        mov edx, dword ptr [g_hookCapture0018EB74]
-        fld dword ptr [g_hookMountedMatrix+0x14]
-        fstp dword ptr [edx + 0x28]
-        mov eax, dword ptr [g_hookCapture0018EB74]
-        fld dword ptr [g_hookMountedMatrix+0x18]
-        fstp dword ptr [eax + 0x2c]
-    context_a4647:
-        fld dword ptr [g_hookAimOffsetMatrix+0x30]
-        mov ecx, dword ptr [g_hookCapture0018E80C]
-        fstp dword ptr [ecx + 0x19c]
-        mov edx, dword ptr [g_hookCapture0018E80C]
-        fld dword ptr [g_hookAimOffsetMatrix+0x34]
-        fstp dword ptr [edx + 0x1a0]
-        mov eax, dword ptr [g_hookCapture0018E80C]
-        fld dword ptr [g_hookAimOffsetMatrix+0x38]
-        fstp dword ptr [eax + 0x1a4]
-        popad
-        ret 0x10
     }
-    // clang-format on
+    g_pGame->GetPlayerPed()->GetAimOffsetMatrix(&g_hookAimOffsetMatrix);
+    if (g_pGame->GetPlayerPed()->IsInVehicle())
+    {
+        g_hookCapture0018F380 = (DWORD)g_pGame->GetPlayerPed()->GetVehicle();
+        if (g_hookCapture0018F380)
+        {
+            memcpy(&g_hookMountedMatrix, *(void**)(g_hookCapture0018F380 + 0x14), sizeof(CMatrix));
+            GameRotateRwMatrixOnAxis(&g_hookMountedMatrix, 2, 90.0f);
+            GameRotateRwMatrixOnAxis(&g_hookMountedMatrix, 0, 90.0f);
+            g_hookCapture0018EB74 = (DWORD)AimStuff::GetInternalAim();
+            ((CameraAim*)g_hookCapture0018EB74)->front.x = g_hookMountedMatrix.right.x;
+            ((CameraAim*)g_hookCapture0018EB74)->front.y = g_hookMountedMatrix.right.y;
+            ((CameraAim*)g_hookCapture0018EB74)->front.z = g_hookMountedMatrix.right.z;
+            ((CameraAim*)g_hookCapture0018EB74)->up.x = g_hookMountedMatrix.up.x;
+            ((CameraAim*)g_hookCapture0018EB74)->up.y = g_hookMountedMatrix.up.y;
+            ((CameraAim*)g_hookCapture0018EB74)->up.z = g_hookMountedMatrix.up.z;
+        }
+    }
+    *(float*)(g_hookCapture0018E80C + 0x19c) = g_hookAimOffsetMatrix.position.x;
+    *(float*)(g_hookCapture0018E80C + 0x1a0) = g_hookAimOffsetMatrix.position.y;
+    *(float*)(g_hookCapture0018E80C + 0x1a4) = g_hookAimOffsetMatrix.position.z;
+    __asm popad
+    __asm ret 0x10
 }
 
 // 0x000a4680
@@ -2991,12 +2463,12 @@ __declspec(naked) void GameHook_000a46b0()
         pushad
     }
     // clang-format on
-    if (g_pNetGame && ((CNetGame*)g_pNetGame)->GetPlayerPool())
-        ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
-    if (g_pNetGame && ((CNetGame*)g_pNetGame)->GetPlayerPool()) {
+    if (g_pNetGame && g_pNetGame->GetPlayerPool())
+        g_pNetGame->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
+    if (g_pNetGame && g_pNetGame->GetPlayerPool()) {
         for (g_hookSurfingIndex = 0; g_hookSurfingIndex != 1004; g_hookSurfingIndex++) {
-            if (((CNetGame*)g_pNetGame)->GetPlayerPool()->IsConnected((WORD)g_hookSurfingIndex)) {
-                g_hookSurfingRemote = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetPlayer((WORD)g_hookSurfingIndex);
+            if (g_pNetGame->GetPlayerPool()->IsConnected((WORD)g_hookSurfingIndex)) {
+                g_hookSurfingRemote = g_pNetGame->GetPlayerPool()->GetPlayer((WORD)g_hookSurfingIndex);
                 if (g_hookSurfingRemote && g_hookSurfingRemote->m_state.ped && g_hookSurfingRemote->m_state.playerState)
                     g_hookSurfingRemote->ApplySurfingMatrix();
             }
@@ -3014,107 +2486,55 @@ __declspec(naked) void GameHook_000a46b0()
 // 0x000a4770
 __declspec(naked) void GameHook_000a4770()
 {
-    // clang-format off
-    __asm {
-        cmp dword ptr [g_pGame], 0
-        je hook_a4770_a47bb
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        test eax, eax
-        je hook_a4770_a47bb
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CPed::IsInVehicle
-        test eax, eax
-        je hook_a4770_a47bb
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CPed::IsPassenger
-        test eax, eax
-        je hook_a4770_a47bb
-        lea eax, [g_hookPassengerCameraPosition]
-        ret
-    hook_a4770_a47bb:
-        mov edx, 0x56e090
-        jmp edx
+    if (g_pGame && g_pGame->GetPlayerPed() && g_pGame->GetPlayerPed()->IsInVehicle() && g_pGame->GetPlayerPed()->IsPassenger())
+    {
+        __asm lea eax, g_hookPassengerCameraPosition
+        __asm ret
     }
-    // clang-format on
+    __asm mov edx, 0x56e090
+    __asm jmp edx
 }
 
 // 0x000a47d0
 __declspec(naked) void GameHook_000a47d0()
 {
-    // clang-format off
     __asm {
-        mov eax,[esp+4]
-        mov g_hookMarker,eax
-        mov eax,[esp+8]
-        mov g_hookMarkerArgument,eax
+        mov eax, [esp+4]
+        mov g_hookMarker, eax
+        mov eax, [esp+8]
+        mov g_hookMarkerArgument, eax
         pushad
-        cmp g_hookMarker,0
-        je override_all
-        mov eax,g_hookMarker
-        mov ecx,[eax+8]
-        push ecx
-        mov edx,g_hookMarker
-        mov eax,[edx+4]
-        push eax
-        mov ecx,g_hookMarker
-        mov edx,[ecx]
-        push edx
-        mov eax,g_hookMarker
-        mov ecx,[eax+0x1c]
-        push ecx
-        call GameShouldSuppressMarker
-        add esp,16
-        test eax,eax
-        je override_all
-        mov edx,g_hookMarker
-        mov dword ptr [edx+0x1c],0x4b64
-    override_all:
-        cmp g_hookSuppressAllMarkers,0
-        je original
-        mov eax,g_hookMarker
-        mov dword ptr [eax+0x1c],0x4b64
-    original:
+    }
+    if (g_hookMarker && GameShouldSuppressMarker(*(int*)(g_hookMarker + 0x1c), *(float*)g_hookMarker, *(float*)(g_hookMarker + 4), *(float*)(g_hookMarker + 8)))
+        *(DWORD*)(g_hookMarker + 0x1c) = 19300;
+    if (g_hookSuppressAllMarkers)
+        *(DWORD*)(g_hookMarker + 0x1c) = 19300;
+    __asm {
         popad
         push -1
         push 0x83c931
-        mov eax,0x538097
+        mov eax, 0x538097
         jmp eax
     }
-    // clang-format on
 }
 
 // 0x000a4850
 __declspec(naked) void GameHook_000a4850()
 {
-    // clang-format off
-    __asm { mov eax,[esp]
-        mov g_hookRenderReturn,eax
-        pushad
-        push 3
-        push 0x4096aa
-        call UnFuck
-        mov eax,0x90909090
-        mov ecx,0x4096aa
-        mov word ptr [ecx],ax
-        add esp,8
-        mov byte ptr [ecx+2],al
+    __asm mov eax, [esp]
+    __asm mov g_hookRenderReturn, eax
+    __asm pushad
+    UnFuck((void*)0x4096aa, 3);
+    memset((void*)0x4096aa, 0x90, 3);
+    __asm {
         popad
-        mov eax,0x533d30
+        mov eax, 0x533d30
         call eax
         pushad
-        mov ax,word ptr g_hookRenderRestore
-        mov edx,0x4096aa
-        mov word ptr [edx],ax
-        mov cl,byte ptr g_hookRenderRestore[2]
-        mov byte ptr [edx+2],cl
-        popad
-        ret }
-    // clang-format on
+    }
+    memcpy((void*)0x4096aa, g_hookRenderRestore, 3);
+    __asm popad
+    __asm ret
 }
 
 // 0x000a48a0
@@ -3133,58 +2553,33 @@ __declspec(naked) void GameHook_000a48a0()
     // clang-format on
 }
 
-
 // 0x000a48c0
 __declspec(naked) void GameHook_000a48c0()
 {
-    // clang-format off
     __asm {
-        mov eax,[esp]
-        mov g_hookRenderReturn,eax
-        mov g_hookRenderObject,ecx
+        mov eax, [esp]
+        mov g_hookRenderReturn, eax
+        mov g_hookRenderObject, ecx
         pushad
-        mov eax,g_hookRenderObject
-        movsx ecx,word ptr [eax+0x22]
-        cmp ecx,0xe02
-        je patch
-        mov edx,g_hookRenderObject
-        movsx eax,word ptr [edx+0x22]
-        cmp eax,0xe9f
-        je patch
-        mov ecx,g_hookRenderObject
-        movsx edx,word ptr [ecx+0x22]
-        cmp edx,0x2314
-        je patch
-        mov eax,g_hookRenderObject
-        movsx ecx,word ptr [eax+0x22]
-        cmp ecx,0x2313
-        jne original
-    patch:
-        push 5
-        push 0x71791f
-        call UnFuck
-        add esp,8
-        mov edx,0x90909090
-        mov eax,0x71791f
-        mov [eax],edx
-        mov [eax+4],dl
-        popad
-        mov eax,0x534030
-        call eax
-        pushad
-        mov ecx,0x71791f
-        mov edx,dword ptr g_hookObjectRestore
-        mov [ecx],edx
-        mov al,byte ptr g_hookObjectRestore[4]
-        mov [ecx+4],al
-        popad
-        ret
-    original:
-        popad
-        mov eax,0x534030
-        jmp eax
     }
-    // clang-format on
+    if (*(short*)(g_hookRenderObject + 0x22) == 3586 || *(short*)(g_hookRenderObject + 0x22) == 3743 || *(short*)(g_hookRenderObject + 0x22) == 8980 ||
+        *(short*)(g_hookRenderObject + 0x22) == 8979)
+    {
+        UnFuck((void*)0x71791f, 5);
+        memset((void*)0x71791f, 0x90, 5);
+        __asm {
+            popad
+            mov eax, 0x534030
+            call eax
+            pushad
+        }
+        memcpy((void*)0x71791f, g_hookObjectRestore, 5);
+        __asm popad
+        __asm ret
+    }
+    __asm popad
+    __asm mov eax, 0x534030
+    __asm jmp eax
 }
 
 // 0x000a4960
@@ -3221,56 +2616,25 @@ __declspec(naked) void GameHook_000a4960()
 // 0x000a49d0
 __declspec(naked) void GameHook_000a49d0()
 {
-    // clang-format off
-    __asm {
-        mov dword ptr [g_hookTrailerBackend], ecx
-        pushad
-        cmp dword ptr [g_pNetGame], 0
-        je hook_a49d0_a4a90
-        cmp dword ptr [g_vehicleDetachingTrailer], 0
-        jne hook_a49d0_a4a90
-        cmp dword ptr [g_hookTrailerBackend], 0
-        je hook_a49d0_a4a90
-        mov eax, dword ptr [g_hookTrailerBackend]
-        fld dword ptr [eax + 0x4c0]
-        fcomp dword ptr [g_objectScaleLowerBound]
-        fnstsw ax
-        test ah, 0x41
-        jne hook_a49d0_a4a90
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetVehiclePool
-        mov dword ptr [g_hookTrailerPool], eax
-        mov ecx, dword ptr [g_hookTrailerBackend]
-        mov edx, dword ptr [ecx + 0x4c4]
-        push edx
-        mov ecx, dword ptr [g_hookTrailerPool]
-        call CVehiclePool::Find
-        mov word ptr [g_hookTrailerId], ax
-        movzx eax, word ptr [g_hookTrailerId]
-        cmp eax, 0xffff
-        je hook_a49d0_a4a90
-        mov cx, word ptr [g_hookTrailerId]
-        push ecx
-        mov ecx, dword ptr [g_hookTrailerPool]
-        call CVehiclePool::Get
-        mov dword ptr [g_hookTrailerVehicle], eax
-        cmp dword ptr [g_hookTrailerVehicle], 0
-        je hook_a49d0_a4a90
-        mov ecx, dword ptr [g_hookTrailerVehicle]
-        call CVehicle::DriverIsPlayerPed
-        test eax, eax
-        jne hook_a49d0_a4a90
-        mov edx, dword ptr [g_hookTrailerVehicle]
-        cmp dword ptr [edx + 0x48], 0
-        je hook_a49d0_a4a90
-        popad
-        ret
-    hook_a49d0_a4a90:
-        popad
-        mov eax, 0x6a4400
-        jmp eax
+    __asm mov g_hookTrailerBackend, ecx
+    __asm pushad
+    if (g_pNetGame && !g_vehicleDetachingTrailer && g_hookTrailerBackend && *(float*)(g_hookTrailerBackend + 0x4c0) > 0.0f)
+    {
+        g_hookTrailerPool = g_pNetGame->GetVehiclePool();
+        g_hookTrailerId = g_hookTrailerPool->Find(*(void**)(g_hookTrailerBackend + 0x4c4));
+        if (g_hookTrailerId != 0xffff)
+        {
+            g_hookTrailerVehicle = g_hookTrailerPool->Get(g_hookTrailerId);
+            if (g_hookTrailerVehicle && !g_hookTrailerVehicle->DriverIsPlayerPed() && g_hookTrailerVehicle->m_pTrailer)
+            {
+                __asm popad
+                __asm ret
+            }
+        }
     }
-    // clang-format on
+    __asm popad
+    __asm mov eax, 0x6a4400
+    __asm jmp eax
 }
 
 // 0x000a4aa0
@@ -3312,148 +2676,97 @@ __declspec(naked) void GameHook_000a4aa0()
 // 0x000a4b20
 __declspec(naked) void GameHook_000a4b20()
 {
-    // clang-format off
     __asm {
-        mov ebx, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018F5E4], ebx
-        mov ebx, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018E564], ebx
-        mov ebx, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookCapture0018E814], ebx
+        mov ebx, [esp+4]
+        mov g_hookCapture0018F5E4, ebx
+        mov ebx, [esp+8]
+        mov g_hookCapture0018E564, ebx
+        mov ebx, [esp+0xc]
+        mov g_hookCapture0018E814, ebx
         pushad
-        cmp dword ptr [g_pGame], 0
-        je raw_a4b73
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        test eax, eax
-        je raw_a4b73
-        push offset g_hookAimRayTarget
-        push offset g_hookAimRayOrigin
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CPed::GetCameraAimRay
-    raw_a4b73:
-        popad
-        mov ebx, 0x742300
-        jmp ebx
     }
-    // clang-format on
+    if (g_pGame && g_pGame->GetPlayerPed())
+        g_pGame->GetPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
+    __asm popad
+    __asm mov ebx, 0x742300
+    __asm jmp ebx
 }
 
 // 0x000a4b80
 __declspec(naked) void GameHook_000a4b80()
 {
-    // clang-format off
     __asm {
-        mov ebx, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018F5E4], ebx
-        mov ebx, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018E564], ebx
-        mov ebx, dword ptr [esp + 0xc]
-        mov dword ptr [g_hookCapture0018E814], ebx
-        mov ebx, dword ptr [esp + 0x10]
-        mov dword ptr [g_hookCapture0018E8D4], ebx
-        mov ebx, dword ptr [esp + 0x14]
-        mov dword ptr [g_hookCapture0018F34C], ebx
-        mov ebx, dword ptr [esp + 0x18]
-        mov dword ptr [g_hookCapture0018E86C], ebx
-        mov ebx, dword ptr [esp + 0x1c]
-        mov dword ptr [g_hookCapture0018F368], ebx
+        mov ebx, [esp+4]
+        mov g_hookCapture0018F5E4, ebx
+        mov ebx, [esp+8]
+        mov g_hookCapture0018E564, ebx
+        mov ebx, [esp+0xc]
+        mov g_hookCapture0018E814, ebx
+        mov ebx, [esp+0x10]
+        mov g_hookCapture0018E8D4, ebx
+        mov ebx, [esp+0x14]
+        mov g_hookCapture0018F34C, ebx
+        mov ebx, [esp+0x18]
+        mov g_hookCapture0018E86C, ebx
+        mov ebx, [esp+0x1c]
+        mov g_hookCapture0018F368, ebx
         pushad
-        cmp dword ptr [g_pGame], 0
-        je raw_a4bfb
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        test eax, eax
-        je raw_a4bfb
-        push offset g_hookAimRayTarget
-        push offset g_hookAimRayOrigin
-        mov ecx, dword ptr [g_pGame]
-        call CGame::GetPlayerPed
-        mov ecx, eax
-        call CPed::GetCameraAimRay
-    raw_a4bfb:
-        popad
-        mov ebx, 0x73fb10
-        jmp ebx
     }
-    // clang-format on
+    if (g_pGame && g_pGame->GetPlayerPed())
+        g_pGame->GetPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
+    __asm popad
+    __asm mov ebx, 0x73fb10
+    __asm jmp ebx
 }
 
 // 0x000a4c10
 __declspec(naked) void GameHook_000a4c10()
 {
-    // clang-format off
     __asm {
-        mov eax, dword ptr [esp + 4]
+        mov eax, [esp+4]
         push eax
         mov eax, 0x5618d0
         call eax
         pop edx
         pushad
-        mov ecx, dword ptr [g_pGame]
-        test ecx, ecx
-        je hook_a4c2d
-        call CGame::ProcessFrameLimiter
-    hook_a4c2d:
-        popad
-        ret
     }
-    // clang-format on
+    if (g_pGame)
+        g_pGame->ProcessFrameLimiter();
+    __asm popad
+    __asm ret
 }
 
 // Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4c30
 __declspec(naked) void GameHook_000a4c30()
 {
-    // clang-format off
     __asm {
-        mov dword ptr [g_hookObjectSavedStack], esp
-        mov dword ptr [g_hookObjectBackend], ecx
+        mov g_hookObjectSavedStack, esp
+        mov g_hookObjectBackend, ecx
         pushad
-        mov ecx, dword ptr [g_hookObjectBackend]
+        mov ecx, g_hookObjectBackend
         mov ebx, 0x546ff0
         call ebx
-        mov dword ptr [g_hookObjectResult], eax
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        je hook_a4c30_a4c81
-        mov eax, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [eax + 0x14]
-        test ecx, ecx
-        je hook_a4c30_a4c81
-        mov edx, dword ptr [g_hookObjectBackend]
-        push edx
-        call CObjectPool::Find
-        test eax, eax
-        mov dword ptr [g_hookObjectRotationWrapper], eax
-        je hook_a4c30_a4c81
-        mov ecx, eax
-        call CObject::UpdateAttachedObjectRotation
-    hook_a4c30_a4c81:
-        popad
-        mov eax, dword ptr [g_hookObjectResult]
-        ret
+        mov g_hookObjectResult, eax
     }
-    // clang-format on
+    if (g_pNetGame && g_pNetGame->GetObjectPool())
+    {
+        g_hookObjectRotationWrapper = g_pNetGame->GetObjectPool()->Find((void*)g_hookObjectBackend);
+        if (g_hookObjectRotationWrapper)
+            g_hookObjectRotationWrapper->UpdateAttachedObjectRotation();
+    }
+    __asm popad
+    __asm mov eax, g_hookObjectResult
+    __asm ret
 }
 
 // 0x000a4c90
 __declspec(naked) void GameHook_000a4c90()
 {
-    // clang-format off
-    __asm {
-        mov ecx, dword ptr [g_pGame]
-        call CGame::IsMenuVisible
-        test eax, eax
-        je hook_a4ca0
-        ret
-    hook_a4ca0:
-        mov edx, 0x69efc0
-        jmp edx
-    }
-    // clang-format on
+    if (g_pGame->IsMenuVisible())
+        __asm ret
+    __asm mov edx, 0x69efc0
+    __asm jmp edx
 }
 
 // 0x000a4cb0
@@ -3472,226 +2785,108 @@ __declspec(naked) void GameHook_000a4cb0()
 // 0x000a4cc0
 __declspec(naked) void GameHook_000a4cc0()
 {
-    // clang-format off
     __asm {
-        mov eax, dword ptr [esp + 4]
-        mov edx, dword ptr [g_hookCapture0018F608]
+        mov eax, [esp+4]
+        mov edx, g_hookCapture0018F608
         cmp eax, edx
-        je context_a4cd5
+        je patched
         mov edx, 0x554230
         jmp edx
-    context_a4cd5:
-        mov edx, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018F60C], edx
-        mov edx, dword ptr [esp + 8]
-        mov dword ptr [g_hookCapture0018F348], edx
+    patched:
+        mov edx, [esp+4]
+        mov g_hookCapture0018F60C, edx
+        mov edx, [esp+8]
+        mov g_hookCapture0018F348, edx
         pushad
-        mov eax, 0xb76870
-        mov ecx, dword ptr [eax]
-        mov dword ptr [g_hookCapture0018E7E4], ecx
-        mov edx, dword ptr [eax + 4]
-        mov dword ptr [g_hookCapture0018E7E8], edx
-        mov eax, dword ptr [eax + 8]
-        mov dword ptr [g_hookCapture0018E7EC], eax
-        mov ecx, 0xb76870
-        mov edx, dword ptr [g_hookPatchOverride151AD4]
-        mov dword ptr [ecx], edx
-        mov eax, dword ptr [g_hookPatchOverride151AD4+0x4]
-        mov dword ptr [ecx + 4], eax
-        mov edx, dword ptr [g_hookPatchOverride151AD4+0x8]
-        mov dword ptr [ecx + 8], edx
-        push 0x20
-        push 0x5543c0
-        call UnFuck
-        add esp, 8
-        mov eax, 0x90909090
-        mov ecx, 0x5543c0
-        mov dword ptr [ecx], eax
-        mov dword ptr [ecx + 4], eax
-        mov dword ptr [ecx + 8], eax
-        mov dword ptr [ecx + 0xc], eax
-        mov dword ptr [ecx + 0x10], eax
-        mov word ptr [ecx + 0x14], ax
-        mov edx, 0x90909090
-        mov eax, 0x5543dc
-        mov word ptr [eax], dx
-        push dword ptr [g_hookCapture0018F348]
-        push dword ptr [g_hookCapture0018F60C]
+    }
+    memcpy(g_hookCapture0018E7E4, (void*)0xb76870, 12);
+    memcpy((void*)0xb76870, g_hookPatchOverride151AD4, 12);
+    UnFuck((void*)0x5543c0, 32);
+    memset((void*)0x5543c0, 0x90, 22);
+    memset((void*)0x5543dc, 0x90, 2);
+    __asm {
+        push g_hookCapture0018F348
+        push g_hookCapture0018F60C
         mov edx, 0x554230
         call edx
-        mov dword ptr [g_hookCapture0018F610], eax
+        mov g_hookCapture0018F610, eax
         pop edx
         pop edx
-        mov ecx, 0xb76870
-        mov edx, dword ptr [g_hookCapture0018E7E4]
-        mov dword ptr [ecx], edx
-        mov eax, dword ptr [g_hookCapture0018E7E8]
-        mov dword ptr [ecx + 4], eax
-        mov edx, dword ptr [g_hookCapture0018E7EC]
-        mov dword ptr [ecx + 8], edx
-        mov eax, 0x5543c0
-        mov ecx, dword ptr [g_hookRestore5543C0]
-        mov dword ptr [eax], ecx
-        mov edx, dword ptr [g_hookRestore5543C0+0x4]
-        mov dword ptr [eax + 4], edx
-        mov ecx, dword ptr [g_hookRestore5543C0+0x8]
-        mov dword ptr [eax + 8], ecx
-        mov edx, dword ptr [g_hookRestore5543C0+0xc]
-        mov dword ptr [eax + 0xc], edx
-        mov ecx, dword ptr [g_hookRestore5543C0+0x10]
-        mov dword ptr [eax + 0x10], ecx
-        mov dx, word ptr [g_hookRestore5543C0+0x14]
-        mov word ptr [eax + 0x14], dx
     }
-    // clang-format on
-    *(WORD*)0x5543dc = g_hookRestore5543DC;
-    // clang-format off
-    __asm {
-        popad
-        mov eax, dword ptr [g_hookCapture0018F610]
-        ret
-    }
-    // clang-format on
+    memcpy((void*)0xb76870, g_hookCapture0018E7E4, 12);
+    memcpy((void*)0x5543c0, g_hookRestore5543C0, 22);
+    memcpy((void*)0x5543dc, &g_hookRestore5543DC, 2);
+    __asm popad
+    __asm mov eax, g_hookCapture0018F610
+    __asm ret
 }
 
 // Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4df0
 __declspec(naked) void GameHook_000a4df0()
 {
-    // clang-format off
-    __asm {
-        mov eax, 0x553aa0
-        call eax
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        je hook_a4df0_a4e18
-        mov eax, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [eax + 0x14]
-        test ecx, ecx
-        mov dword ptr [g_hookObjectDrawPool], ecx
-        je hook_a4df0_a4e18
-        call CObjectPool::Draw
-    hook_a4df0_a4e18:
-        mov ecx, dword ptr [g_debugScriptObjects]
-        test ecx, ecx
-        je hook_a4df0_a4e27
-        call CObjectPool::Draw
-    hook_a4df0_a4e27:
-        ret
+    __asm mov eax, 0x553aa0
+    __asm call eax
+    if (g_pNetGame)
+    {
+        g_hookObjectDrawPool = g_pNetGame->GetObjectPool();
+        if (g_hookObjectDrawPool)
+            g_hookObjectDrawPool->Draw();
     }
-    // clang-format on
+    if (g_debugScriptObjects)
+        g_debugScriptObjects->Draw();
+    __asm ret
 }
 
 // Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4e30
 __declspec(naked) void GameHook_000a4e30()
 {
-    // clang-format off
-    __asm {
-        mov eax, 0x5531e0
-        call eax
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        je hook_a4e30_a4e58
-        mov eax, dword ptr [eax + 0x3de]
-        mov ecx, dword ptr [eax + 0x14]
-        test ecx, ecx
-        mov dword ptr [g_hookObjectDrawPool], ecx
-        je hook_a4e30_a4e58
-        call CObjectPool::DrawLast
-    hook_a4e30_a4e58:
-        mov ecx, dword ptr [g_debugScriptObjects]
-        test ecx, ecx
-        je hook_a4e30_a4e67
-        call CObjectPool::DrawLast
-    hook_a4e30_a4e67:
-        ret
+    __asm mov eax, 0x5531e0
+    __asm call eax
+    if (g_pNetGame)
+    {
+        g_hookObjectDrawPool = g_pNetGame->GetObjectPool();
+        if (g_hookObjectDrawPool)
+            g_hookObjectDrawPool->DrawLast();
     }
-    // clang-format on
+    if (g_debugScriptObjects)
+        g_debugScriptObjects->DrawLast();
+    __asm ret
 }
 
 // Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4e70
 __declspec(naked) void GameHook_000a4e70()
 {
+    __asm push esi
+    __asm mov esi, [esp + 8]
+    __asm mov g_hookObjectDrawBackend, esi
+    __asm pushad
+    if (g_pNetGame && g_hookObjectDrawBackend && *(DWORD*)g_hookObjectDrawBackend == 0x866f60 && (*(DWORD*)(g_hookObjectDrawBackend + 0x1c) & 0x80000000))
+    {
+        g_hookObjectDrawWrapper = g_pNetGame->GetObjectPool()->Find((void*)g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f || g_hookObjectDrawWrapper->timeVisibilityEnabled))
+        {
+            __asm popad
+            __asm pop esi
+            __asm ret
+        }
+    }
+    if (g_debugScriptObjects && g_hookObjectDrawBackend && *(DWORD*)g_hookObjectDrawBackend == 0x866f60 && (*(DWORD*)(g_hookObjectDrawBackend + 0x1c) & 0x80000000))
+    {
+        g_hookObjectDrawWrapper = g_debugScriptObjects->Find((void*)g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f))
+        {
+            __asm popad
+            __asm pop esi
+            __asm ret
+        }
+    }
     // clang-format off
     __asm {
-        push esi
-        mov esi, dword ptr [esp + 8]
-        mov dword ptr [g_hookObjectDrawBackend], esi
-        pushad
-        cmp dword ptr [g_pNetGame], 0
-        je hook_a4e70_a4f0e
-        cmp dword ptr [g_hookObjectDrawBackend], 0
-        je hook_a4e70_a4f0e
-        mov eax, dword ptr [g_hookObjectDrawBackend]
-        cmp dword ptr [eax], 0x866f60
-        jne hook_a4e70_a4f0e
-        mov ecx, dword ptr [g_hookObjectDrawBackend]
-        mov edx, dword ptr [ecx + 0x1c]
-        and edx, 0x80000000
-        je hook_a4e70_a4f0e
-        mov eax, dword ptr [g_hookObjectDrawBackend]
-        push eax
-        mov ecx, dword ptr [g_pNetGame]
-        call CNetGame::GetObjectPool
-        mov ecx, eax
-        call CObjectPool::Find
-        mov dword ptr [g_hookObjectDrawWrapper], eax
-        cmp dword ptr [g_hookObjectDrawWrapper], 0
-        je hook_a4e70_a4f0e
-        mov ecx, dword ptr [g_hookObjectDrawWrapper]
-        cmp dword ptr [ecx + 0x118b], 0
-        jne hook_a4e70_a4f0b
-        mov edx, dword ptr [g_hookObjectDrawWrapper]
-        fld dword ptr [edx + 0x54]
-        fcomp dword ptr [g_objectStreamingNearDistance]
-        fnstsw ax
-        test ah, 0x41
-        je hook_a4e70_a4f0b
-        mov eax, dword ptr [g_hookObjectDrawWrapper]
-        movzx ecx, byte ptr [eax + 0x1199]
-        test ecx, ecx
-        je hook_a4e70_a4f0e
-    hook_a4e70_a4f0b:
         popad
-        pop esi
-        ret
-    hook_a4e70_a4f0e:
-        cmp dword ptr [g_debugScriptObjects], 0
-        je hook_a4e70_a4f85
-        cmp dword ptr [g_hookObjectDrawBackend], 0
-        je hook_a4e70_a4f85
-        mov edx, dword ptr [g_hookObjectDrawBackend]
-        cmp dword ptr [edx], 0x866f60
-        jne hook_a4e70_a4f85
-        mov eax, dword ptr [g_hookObjectDrawBackend]
-        mov ecx, dword ptr [eax + 0x1c]
-        and ecx, 0x80000000
-        je hook_a4e70_a4f85
-        mov edx, dword ptr [g_hookObjectDrawBackend]
-        push edx
-        mov ecx, dword ptr [g_debugScriptObjects]
-        call CObjectPool::Find
-        mov dword ptr [g_hookObjectDrawWrapper], eax
-        cmp dword ptr [g_hookObjectDrawWrapper], 0
-        je hook_a4e70_a4f85
-        mov eax, dword ptr [g_hookObjectDrawWrapper]
-        cmp dword ptr [eax + 0x118b], 0
-        jne hook_a4e70_a4f82
-        mov ecx, dword ptr [g_hookObjectDrawWrapper]
-        fld dword ptr [ecx + 0x54]
-        fcomp dword ptr [g_objectStreamingNearDistance]
-        fnstsw ax
-        test ah, 0x41
-        jne hook_a4e70_a4f85
-    hook_a4e70_a4f82:
-        popad
-        pop esi
-        ret
-    hook_a4e70_a4f85:
-        popad
-        mov esi, dword ptr [g_hookObjectDrawBackend]
+        mov esi, g_hookObjectDrawBackend
         movsx eax, word ptr [esi + 0x22]
         mov edx, 0x5534b9
         jmp edx
@@ -3702,24 +2897,26 @@ __declspec(naked) void GameHook_000a4e70()
 // 0x000a4fa0
 BOOL GameShouldBlockVehicleDamage(void* vehicle, void* attacker, DWORD unused)
 {
-    (void)unused;
-    if (!g_pNetGame || !g_pGame || !g_pGame->GetPlayerPed() || !g_pGame->GetPlayerPed()->IsInVehicle() || g_pGame->GetPlayerPed()->IsPassenger() ||
-        g_pGame->GetPlayerPed()->GetVehicle() != vehicle)
-        return FALSE;
-    WORD id = GameResolveDamagePlayer(attacker);
-    g_hookDamagePlayerId = id;
-    if (id == 0xffff)
-        return FALSE;
-    CNetGame* net = (CNetGame*)g_pNetGame;
-    CPlayerPool* players = net->pools->players;
-    g_hookDamagePlayerPool = players;
-    if (!players)
-        return FALSE;
-    BYTE team = (*(BYTE**)(net->nativeState + 0x3d5))[0x22];
-    if (team) {
-        team = players->GetLocalPlayer()->m_state.team;
-        if (team != 0xff && net->pools->players->GetPlayer(id)->nativeState[0x19] == team)
-            return TRUE;
+    if (g_pNetGame && g_pGame && g_pGame->GetPlayerPed() && g_pGame->GetPlayerPed()->IsInVehicle() && !g_pGame->GetPlayerPed()->IsPassenger() &&
+        g_pGame->GetPlayerPed()->GetVehicle() == vehicle)
+    {
+        g_hookDamagePlayerId = GameResolveDamagePlayer(attacker);
+        if (g_hookDamagePlayerId != 0xffff)
+        {
+            g_hookDamagePlayerPool = g_pNetGame->GetPlayerPool();
+            if (g_hookDamagePlayerPool)
+            {
+                if (g_pNetGame->settings->unknown22)
+                {
+                    BYTE team = g_hookDamagePlayerPool->local->m_state.team;
+                    if (team == 0xff)
+                        return FALSE;
+                    if (g_pNetGame->GetPlayerPool()->GetPlayer(g_hookDamagePlayerId)->m_state.team == team)
+                        return TRUE;
+                }
+                return FALSE;
+            }
+        }
     }
     return FALSE;
 }
@@ -3773,34 +2970,29 @@ __declspec(naked) void GameHook_000a5090()
 // 0x000a5100
 __declspec(naked) void GameHook_000a5100()
 {
-    // clang-format off
     __asm {
-        mov g_hookPedQueryThis,ecx
-        mov eax,[esp+4]
-        mov g_hookPedQueryPed,eax
+        mov g_hookPedQueryThis, ecx
+        mov eax, [esp+4]
+        mov g_hookPedQueryPed, eax
         pushad
-        cmp g_pNetGame,0
-        je original
-        call GameFindLocalPed
-        cmp g_hookPedQueryPed,eax
-        jne original
-        mov eax,g_clientCrashPedContext
-        movzx ecx,byte ptr [eax]
-        test ecx,ecx
-        je original
+    }
+    if (g_pNetGame && g_hookPedQueryPed == (DWORD)GameFindLocalPed() && *g_clientCrashPedContext)
+    {
+        __asm {
+            popad
+            xor eax, eax
+            mov al, 1
+            ret 4
+        }
+    }
+    __asm {
         popad
-        xor eax,eax
-        mov al,1
-        ret 4
-    original:
-        popad
-        sub esp,12
+        sub esp, 12
         push esi
-        mov esi,ecx
-        mov eax,0x4b35a6
+        mov esi, ecx
+        mov eax, 0x4b35a6
         jmp eax
     }
-    // clang-format on
 }
 
 // 0x000a5150
@@ -3854,355 +3046,163 @@ void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target,
 // 0x000a5290
 __declspec(naked) void GameHook_000a5290()
 {
-    // clang-format off
+    __asm mov g_hookCapture0018F658, ecx
+    __asm pushad
+    if (g_pGame && g_pGame->UsingGamepad())
+    {
+        __asm popad
+        __asm mov ecx, g_hookCapture0018F658
+        __asm ret
+    }
     __asm {
-        mov dword ptr [g_hookCapture0018F658], ecx
-        pushad
-        mov ecx, dword ptr [g_pGame]
-        test ecx, ecx
-        je raw_a52b2
-        call CGame::UsingGamepad
-        test eax, eax
-        je raw_a52b2
-        popad
-        mov ecx, dword ptr [g_hookCapture0018F658]
-        ret
-    raw_a52b2:
-        mov ecx, dword ptr [g_hookCapture0018F658]
+        mov ecx, g_hookCapture0018F658
         mov edx, 0x60dc50
         call edx
         popad
-        mov ecx, dword ptr [g_hookCapture0018F658]
+        mov ecx, g_hookCapture0018F658
         ret
     }
-    // clang-format on
 }
 
 // 0x000a52d0
 __declspec(naked) void GameHook_000a52d0()
 {
-    // clang-format off
     __asm {
-        mov dword ptr [g_hookCapture0018F660], ecx
-        mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCapture0018F65C], eax
+        mov g_hookCapture0018F660, ecx
+        mov eax, [esp+4]
+        mov g_hookCapture0018F65C, eax
         pushad
-        mov eax, dword ptr [g_pNetGame]
-        test eax, eax
-        je raw_a5333
-        mov eax, dword ptr [g_pChat]
-        test eax, eax
-        je raw_a5333
-        mov eax, dword ptr [g_hookCapture0018F65C]
-        fld dword ptr [eax + 8]
-        mov ecx, dword ptr [g_pGame]
-        sub esp, 0x18
-        fstp qword ptr [esp + 0x10]
-        fld dword ptr [eax + 4]
-        fstp qword ptr [esp + 8]
-        fld dword ptr [eax]
-        mov eax, dword ptr [g_hookLocalPedControl]
-        fstp qword ptr [esp]
-        push eax
-        call CGame::UsingGamepad
-        mov ecx, dword ptr [g_pChat]
-        push eax
-        push offset g_hookGamepadAimFormat
-        push ecx
-        call CChat::AddDebugMessage
-        add esp, 0x28
-    raw_a5333:
-        mov ecx, dword ptr [g_hookCapture0018F660]
-        push dword ptr [g_hookCapture0018F65C]
+    }
+    if (g_pNetGame && g_pChat)
+        g_pChat->AddDebugMessage("Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f", g_pGame->UsingGamepad(), g_hookLocalPedControl, ((CVector*)g_hookCapture0018F65C)->x,
+                                 ((CVector*)g_hookCapture0018F65C)->y, ((CVector*)g_hookCapture0018F65C)->z);
+    __asm {
+        mov ecx, g_hookCapture0018F660
+        push g_hookCapture0018F65C
         mov eax, 0x50cb10
         call eax
         popad
         ret 4
     }
-    // clang-format on
 }
 
 // 0x000a5360
-__declspec(naked) DWORD GameProcessShotLineOfSight(const CVector* origin, CVector* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
-                                                   DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
+DWORD GameProcessShotLineOfSight(const CVector* origin, CVector* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
+                                 DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
 {
-    // clang-format off
-    __asm {
-        cmp g_netStatsShotCompMode,2
-        push ebx
-        mov ebx,[esp+0ch]
-        push ebp
-        mov ebp,[esp+0ch]
-        push esi
-        push edi
-        je shot_los_backend
-        mov eax,g_pedFiringContext
-        test eax,eax
-        je shot_los_backend
-        mov ecx,g_pGame
-        call CGame::GetPlayerPed
-        cmp g_pedFiringContext,eax
-        je shot_los_backend
-        mov eax,g_pedFiringData
-        test eax,eax
-        je shot_los_backend
-        mov ecx,[eax+28h]
-        test ecx,ecx
-        je shot_los_backend
-        cmp dword ptr [ecx],863c40h
-        je shot_los_backend
-        mov ecx,[ecx+14h]
-        test ecx,ecx
-        je shot_los_backend
-        mov edx,g_netStatsShotCompMode
-        test edx,edx
-        jne shot_los_translation
-        add eax,1ch
-        push eax
-        push ecx
-        push offset g_hookAdjustedShotPoint
-        call GameTransformPoint
-        add esp,0ch
-        jmp shot_los_endpoint
-    shot_los_translation:
-        mov ecx,[eax+28h]
-        mov edx,[ecx+14h]
-        fld dword ptr [edx+30h]
-        fadd dword ptr [eax+1ch]
-        fstp dword ptr [g_hookAdjustedShotPoint]
-        mov ecx,[eax+28h]
-        mov edx,[ecx+14h]
-        fld dword ptr [edx+34h]
-        fadd dword ptr [eax+20h]
-        fstp dword ptr [g_hookAdjustedShotPoint+4]
-        mov ecx,[eax+28h]
-        mov edx,[ecx+14h]
-        fld dword ptr [edx+38h]
-        fadd dword ptr [eax+24h]
-        fstp dword ptr [g_hookAdjustedShotPoint+8]
-    shot_los_endpoint:
-        fld dword ptr [g_hookAdjustedShotPoint]
-        fsub dword ptr [ebp]
-        fadd dword ptr [g_hookAdjustedShotPoint]
-        fstp dword ptr [ebx]
-        fld dword ptr [g_hookAdjustedShotPoint+4]
-        fsub dword ptr [ebp+4]
-        fadd dword ptr [g_hookAdjustedShotPoint+4]
-        fstp dword ptr [ebx+4]
-        fld dword ptr [g_hookAdjustedShotPoint+8]
-        fsub dword ptr [ebp+8]
-        fadd dword ptr [g_hookAdjustedShotPoint+8]
-        fstp dword ptr [ebx+8]
-    shot_los_backend:
-        mov eax,[esp+40h]
-        mov ecx,[esp+3ch]
-        mov edx,[esp+38h]
-        mov edi,[esp+20h]
-        mov esi,[esp+1ch]
-        push eax
-        mov eax,[esp+38h]
-        push ecx
-        mov ecx,[esp+38h]
-        push edx
-        mov edx,[esp+38h]
-        push eax
-        mov eax,[esp+38h]
-        push ecx
-        mov ecx,[esp+38h]
-        push edx
-        push eax
-        push ecx
-        push edi
-        push esi
-        push ebx
-        push ebp
-        call GameProcessLineOfSightRaw
-        mov g_hookShotLineResult,eax
-        mov eax,g_netStatsShotCompMode
-        add esp,30h
-        cmp eax,2
-        je shot_los_record_local
-        mov eax,g_pedFiringContext
-        test eax,eax
-        je shot_los_return
-        mov ecx,g_pGame
-        call CGame::GetPlayerPed
-        cmp g_pedFiringContext,eax
-        je shot_los_record_local
-        mov eax,g_pedFiringData
-        test eax,eax
-        je shot_los_record_local
-        mov ecx,[eax+28h]
-        test ecx,ecx
-        jne shot_los_record_local
-        call GameFindLocalPed
-        cmp [edi],eax
-        je shot_los_clear_hit
-        call GameFindLocalPed
-        mov ecx,[eax+46ch]
-        test ch,1
-        je shot_los_record_local
-        call GameFindLocalPed
-        mov edx,[edi]
-        cmp edx,[eax+58ch]
-        jne shot_los_record_local
-    shot_los_clear_hit:
-        xor eax,eax
-        mov [edi],eax
-        pop edi
-        mov [esi],eax
-        mov [esi+4],eax
-        mov [esi+8],eax
-        pop esi
-        pop ebp
-        pop ebx
-        ret
-    shot_los_record_local:
-        mov eax,g_pedFiringContext
-        test eax,eax
-        je shot_los_return
-        mov ecx,g_pGame
-        call CGame::GetPlayerPed
-        cmp g_pedFiringContext,eax
-        jne shot_los_return
-        push edi
-        push esi
-        push ebx
-        push ebp
-        call GameRecordBulletHit
-    shot_los_return:
-        mov eax,g_hookShotLineResult
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        ret
+    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != g_pGame->GetPlayerPed())
+    {
+        if (g_pedFiringData && g_pedFiringData->entity && *(DWORD*)g_pedFiringData->entity != 0x863c40 && ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix)
+        {
+            if (!g_netStatsShotCompMode)
+            {
+                GameTransformPoint(&g_hookAdjustedShotPoint, ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix, &g_pedFiringData->offset);
+            }
+            else
+            {
+                g_hookAdjustedShotPoint.x = ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix->position.x + g_pedFiringData->offset.x;
+                g_hookAdjustedShotPoint.y = ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix->position.y + g_pedFiringData->offset.y;
+                g_hookAdjustedShotPoint.z = ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix->position.z + g_pedFiringData->offset.z;
+            }
+            target->x = g_hookAdjustedShotPoint.x - origin->x + g_hookAdjustedShotPoint.x;
+            target->y = g_hookAdjustedShotPoint.y - origin->y + g_hookAdjustedShotPoint.y;
+            target->z = g_hookAdjustedShotPoint.z - origin->z + g_hookAdjustedShotPoint.z;
+        }
     }
-    // clang-format on
+    g_hookShotLineResult = GameProcessLineOfSightRaw(origin, target, collision, entity, buildings, vehicles, peds, objects, dummies, seeThrough, cameraIgnore, shootThrough);
+    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != g_pGame->GetPlayerPed() && g_pedFiringData && !g_pedFiringData->entity)
+    {
+        if (*entity == GameFindLocalPed() ||
+            (*(DWORD*)((BYTE*)GameFindLocalPed() + 0x46c) & 0x100 && *entity == *(void**)((BYTE*)GameFindLocalPed() + 0x58c)))
+        {
+            *entity = 0;
+            ((CVector*)collision)->x = 0.0f;
+            ((CVector*)collision)->y = 0.0f;
+            ((CVector*)collision)->z = 0.0f;
+            return 0;
+        }
+    }
+    if (g_pedFiringContext && g_pedFiringContext == g_pGame->GetPlayerPed())
+        GameRecordBulletHit(origin, target, (CVector*)collision, entity);
+    return g_hookShotLineResult;
 }
 
 // 0x000a5540
 __declspec(naked) void GameHook_000a5540()
 {
-    // clang-format off
     __asm {
-        mov eax,[esp+4]
-        mov g_hookShotArguments,eax
-        mov eax,[esp+8]
-        mov [g_hookShotArguments+4],eax
-        mov eax,[esp+0ch]
-        mov [g_hookShotArguments+8],eax
-        mov eax,[esp+10h]
-        mov [g_hookShotArguments+12],eax
-        mov eax,[esp+14h]
-        mov [g_hookShotArguments+16],eax
-        mov eax,[esp+18h]
-        mov [g_hookShotArguments+20],eax
-        mov eax,[esp+1ch]
-        mov [g_hookShotArguments+24],eax
-        mov eax,[esp+20h]
-        mov [g_hookShotArguments+28],eax
+        mov eax, [esp+4]
+        mov g_hookShotArguments, eax
+        mov eax, [esp+8]
+        mov g_hookShotArguments[4], eax
+        mov eax, [esp+0xc]
+        mov g_hookShotArguments[8], eax
+        mov eax, [esp+0x10]
+        mov g_hookShotArguments[12], eax
+        mov eax, [esp+0x14]
+        mov g_hookShotArguments[16], eax
+        mov eax, [esp+0x18]
+        mov g_hookShotArguments[20], eax
+        mov eax, [esp+0x1c]
+        mov g_hookShotArguments[24], eax
+        mov eax, [esp+0x20]
+        mov g_hookShotArguments[28], eax
         pushad
-        call GameFindLocalPed
-        cmp g_hookShotArguments,eax
-        je shot_with_collision
-        popad
-        ret 20h
-    shot_with_collision:
-        mov eax,g_pNetGame
-        test eax,eax
-        je shot_fire_local
-        mov eax,[eax+3deh]
-        mov ecx,[eax+8]
-        test ecx,ecx
-        je shot_fire_local
-        call CPlayerPool::ForceCollision
-    shot_fire_local:
-        mov ecx,g_pGame
-        test ecx,ecx
-        je shot_restore_collision
-        call CGame::GetPlayerPed
-        test eax,eax
-        je shot_restore_collision
-        mov ecx,g_pGame
-        call CGame::GetPlayerPed
-        mov ecx,eax
-        call CPed::FireWeapon
-    shot_restore_collision:
-        mov eax,g_pNetGame
-        test eax,eax
-        je shot_finished
-        mov ecx,[eax+3deh]
-        mov ecx,[ecx+8]
-        test ecx,ecx
-        je shot_finished
-        call CPlayerPool::RestoreCollision
-    shot_finished:
-        popad
-        ret 20h
     }
-    // clang-format on
+    if (g_hookShotArguments[0] != (DWORD)GameFindLocalPed())
+    {
+        __asm popad
+        __asm ret 0x20
+    }
+    if (g_pNetGame && g_pNetGame->GetPlayerPool())
+        g_pNetGame->GetPlayerPool()->ForceCollision();
+    if (g_pGame && g_pGame->GetPlayerPed())
+        g_pGame->GetPlayerPed()->FireWeapon();
+    if (g_pNetGame && g_pNetGame->GetPlayerPool())
+        g_pNetGame->GetPlayerPool()->RestoreCollision();
+    __asm popad
+    __asm ret 0x20
 }
 
 // 0x000a5600
 __declspec(naked) void GameHook_000a5600()
 {
-    // clang-format off
-    __asm {
-        mov eax,[esp+4]
-        mov g_hookShotArguments,eax
-        pushad
-        call GameFindLocalPed
-        cmp g_hookShotArguments,eax
-        je shot_three_local
-        popad
-        ret 0ch
-    shot_three_local:
-        mov ecx,g_pGame
-        test ecx,ecx
-        je shot_three_finished
-        call CGame::GetPlayerPed
-        test eax,eax
-        je shot_three_finished
-        mov ecx,g_pGame
-        call CGame::GetPlayerPed
-        mov ecx,eax
-        call CPed::FireWeapon
-    shot_three_finished:
-        popad
-        ret 0ch
+    __asm mov eax, [esp+4]
+    __asm mov g_hookShotArguments, eax
+    __asm pushad
+    if (g_hookShotArguments[0] != (DWORD)GameFindLocalPed())
+    {
+        __asm popad
+        __asm ret 0xc
     }
-    // clang-format on
+    if (g_pGame && g_pGame->GetPlayerPed())
+        g_pGame->GetPlayerPed()->FireWeapon();
+    __asm popad
+    __asm ret 0xc
 }
 
 // 0x000a5650
-__declspec(naked) void GameHook_000a5650()
+__declspec(naked) void GameHook_000a5650(DWORD creator, DWORD weapon, float x, float y, float z, float speedX, float speedY, float speedZ)
 {
+    __asm push ebp
+    __asm mov ebp, esp
+    speedX *= 50.0f;
+    speedY *= 50.0f;
+    speedZ *= 50.0f;
     // clang-format off
     __asm {
-        push ebp
-        mov ebp,esp
-        fld dword ptr [ebp+1ch]
-        fmul dword ptr [g_frameScaleNumerator]
-        fstp dword ptr [ebp+1ch]
-        fld dword ptr [ebp+20h]
-        fmul dword ptr [g_frameScaleNumerator]
-        fstp dword ptr [ebp+20h]
-        fld dword ptr [ebp+24h]
-        fmul dword ptr [g_frameScaleNumerator]
-        fstp dword ptr [ebp+24h]
-        push dword ptr [ebp+24h]
-        push dword ptr [ebp+20h]
-        push dword ptr [ebp+1ch]
-        push dword ptr [ebp+18h]
-        push dword ptr [ebp+14h]
-        push dword ptr [ebp+10h]
-        push dword ptr [ebp+0ch]
-        push dword ptr [ebp+8]
-        mov edx,736010h
+        push speedZ
+        push speedY
+        push speedX
+        push z
+        push y
+        push x
+        push weapon
+        push creator
+        mov edx, 0x736010
         call edx
-        add esp,20h
-        mov edx,7360d0h
+        add esp, 0x20
+        mov edx, 0x7360d0
         call edx
         pop ebp
         ret
@@ -4212,151 +3212,47 @@ __declspec(naked) void GameHook_000a5650()
 
 // Raw installed GTA ABI; void() is an installation-address type only.
 // 0x000a56b0
-__declspec(naked) void GameHook_000a56b0()
+BYTE GameHook_000a56b0(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
+    g_hookCollisionFirst = *first;
+    g_hookCollisionSecond = *second;
+    g_hookCollisionResult = 0;
     // clang-format off
     __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, dword ptr [ebp + 8]
-        mov ecx, dword ptr [eax]
-        mov dword ptr [g_hookCollisionFirst], ecx
-        mov edx, dword ptr [eax + 4]
-        mov dword ptr [g_hookCollisionFirst+4], edx
-        mov ecx, dword ptr [eax + 8]
-        mov dword ptr [g_hookCollisionFirst+8], ecx
-        mov edx, dword ptr [eax + 0xc]
-        mov dword ptr [g_hookCollisionFirst+12], edx
-        mov eax, dword ptr [eax + 0x10]
-        push esi
-        mov esi, dword ptr [ebp + 0xc]
-        mov dword ptr [g_hookCollisionFirst+16], eax
-        mov ecx, esi
-        mov edx, dword ptr [ecx]
-        mov dword ptr [g_hookCollisionSecond], edx
-        mov eax, dword ptr [ecx + 4]
-        mov dword ptr [g_hookCollisionSecond+4], eax
-        mov edx, dword ptr [ecx + 8]
-        mov dword ptr [g_hookCollisionSecond+8], edx
-        mov eax, dword ptr [ecx + 0xc]
-        mov dword ptr [g_hookCollisionSecond+12], eax
-        mov ecx, dword ptr [ecx + 0x10]
-        mov dword ptr [g_hookCollisionSecond+16], ecx
-        mov byte ptr [g_hookCollisionResult], 0
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp + 8]
+        push second
+        push first
         mov edx, 0x41ac40
         call edx
-        mov byte ptr [g_hookCollisionResult], al
+        mov g_hookCollisionResult, al
         pop edx
         pop edx
-        fld dword ptr [esi]
-        fcomp dword ptr [g_hookCollisionBoundHigh]
-        fnstsw ax
-        test ah, 0x41
-        je hook_a56b0_a576e
-        fld dword ptr [esi]
-        fcomp dword ptr [g_hookCollisionBoundLow]
-        fnstsw ax
-        test ah, 5
-        jnp hook_a56b0_a576e
-        fld dword ptr [esi + 4]
-        fcomp dword ptr [g_hookCollisionBoundHigh]
-        fnstsw ax
-        test ah, 0x41
-        je hook_a56b0_a576e
-        fld dword ptr [esi + 4]
-        fcomp dword ptr [g_hookCollisionBoundLow]
-        fnstsw ax
-        test ah, 5
-        jp hook_a56b0_a5818
-    hook_a56b0_a576e:
-        mov ecx, dword ptr [g_pNetGame]
-        test ecx, ecx
-        mov al, byte ptr [g_hookCollisionResult]
-        je hook_a56b0_a57ab
-        test al, al
-        jne hook_a56b0_a57ab
-        mov edx, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [edx + 0x14]
-        push offset g_hookCollisionSecond
-        push offset g_hookCollisionFirst
-        call CObjectPool::TestCollisionShapes
-        test al, al
-        je hook_a56b0_a57a6
-        mov al, 1
-        mov byte ptr [g_hookCollisionResult], al
-        jmp hook_a56b0_a57ab
-    hook_a56b0_a57a6:
-        mov al, byte ptr [g_hookCollisionResult]
-    hook_a56b0_a57ab:
-        mov ecx, dword ptr [g_debugScriptObjects]
-        test ecx, ecx
-        je hook_a56b0_a57da
-        test al, al
-        jne hook_a56b0_a57da
-        push offset g_hookCollisionSecond
-        push offset g_hookCollisionFirst
-        call CObjectPool::TestCollisionShapes
-        test al, al
-        je hook_a56b0_a57d5
-        mov al, 1
-        mov byte ptr [g_hookCollisionResult], al
-        jmp hook_a56b0_a57da
-    hook_a56b0_a57d5:
-        mov al, byte ptr [g_hookCollisionResult]
-    hook_a56b0_a57da:
-        mov ecx, dword ptr [g_pNetGame]
-        test ecx, ecx
-        je hook_a56b0_a581d
-        mov dl, byte ptr [ecx + 0x232]
-        test dl, dl
-        jne hook_a56b0_a581d
-        test al, al
-        jne hook_a56b0_a581d
-        mov eax, dword ptr [ecx + 0x3de]
-        mov ecx, dword ptr [eax + 0xc]
-        push offset g_hookCollisionSecond
-        push offset g_hookCollisionFirst
-        call CVehiclePool::TestCollisionShapes
-        test al, al
-        je hook_a56b0_a5818
-        mov al, 1
-        mov byte ptr [g_hookCollisionResult], al
-        pop esi
-        pop ebp
-        ret
-    hook_a56b0_a5818:
-        mov al, byte ptr [g_hookCollisionResult]
-    hook_a56b0_a581d:
-        pop esi
-        pop ebp
-        ret
     }
     // clang-format on
+    if (second->position.x > 3000.0f || second->position.x < -3000.0f || second->position.y > 3000.0f || second->position.y < -3000.0f)
+    {
+        if (g_pNetGame && !g_hookCollisionResult && g_pNetGame->GetObjectPool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+            g_hookCollisionResult = 1;
+        if (g_debugScriptObjects && !g_hookCollisionResult && g_debugScriptObjects->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+            g_hookCollisionResult = 1;
+        if (g_pNetGame && !g_pNetGame->disableVehicleCollisions && !g_hookCollisionResult && g_pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+            g_hookCollisionResult = 1;
+    }
+    return g_hookCollisionResult;
 }
 
 // 0x000a5820
 __declspec(naked) void GameHook_000a5820()
 {
-    // clang-format off
-    __asm {
-        pushad
-        cmp g_pNetGame,0
-        je original
-        mov eax,g_pNetGame
-        movzx ecx,byte ptr [eax+0x232]
-        test ecx,ecx
-        je original
-        popad
-        xor eax,eax
-        ret
-    original:
-        popad
-        mov eax,0x41a990
-        jmp eax
+    __asm pushad
+    if (g_pNetGame && g_pNetGame->disableVehicleCollisions)
+    {
+        __asm popad
+        __asm xor eax, eax
+        __asm ret
     }
-    // clang-format on
+    __asm popad
+    __asm mov eax, 0x41a990
+    __asm jmp eax
 }
 
 // 0x000a5850
@@ -4381,241 +3277,131 @@ __declspec(naked) void GameHook_000a5850()
 // 0x000a5870
 __declspec(naked) void GameHook_000a5870()
 {
-    // clang-format off
     __asm {
-        mov g_hookContactThis,ecx
-        mov edx,[esp]
-        mov g_hookContactReturn,edx
-        mov edx,[esp+4]
-        mov g_hookContactOther,edx
+        mov g_hookContactThis, ecx
+        mov edx, [esp]
+        mov g_hookContactReturn, edx
+        mov edx, [esp+4]
+        mov g_hookContactOther, edx
         pushad
-        cmp g_pNetGame,0
-        je original
-        mov eax,g_pNetGame
-        movzx ecx,byte ptr [eax+0x232]
-        test ecx,ecx
-        je original
-        cmp g_hookContactThis,0
-        je original
-        cmp g_hookContactOther,0
-        je original
-        mov edx,g_hookContactOther
-        movsx eax,word ptr [edx+0x22]
-        cmp eax,400
-        jl original
-        mov ecx,g_hookContactOther
-        movsx edx,word ptr [ecx+0x22]
-        cmp edx,611
-        jg original
-        mov eax,g_hookContactThis
-        cmp dword ptr [eax+0x460],0
-        je original
-        mov ecx,g_hookContactOther
-        cmp dword ptr [ecx+0x460],0
-        je original
-        popad
-        mov eax,0
-        ret 8
-    original:
-        popad
-        mov edx,0x6ace70
-        jmp edx
     }
-    // clang-format on
+    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(DWORD*)(g_hookContactOther + 0x460))
+    {
+        __asm popad
+        __asm mov eax, 0
+        __asm ret 8
+    }
+    __asm popad
+    __asm mov edx, 0x6ace70
+    __asm jmp edx
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a5910
 __declspec(naked) void GameHook_000a5910()
 {
-    // clang-format off
     __asm {
-        mov g_hookContactThis,ecx
-        mov edx,[esp]
-        mov g_hookContactReturn,edx
-        mov edx,[esp+4]
-        mov g_hookContactOther,edx
+        mov g_hookContactThis, ecx
+        mov edx, [esp]
+        mov g_hookContactReturn, edx
+        mov edx, [esp+4]
+        mov g_hookContactOther, edx
         pushad
-        cmp g_pNetGame,0
-        je original
-        mov eax,g_pNetGame
-        movzx ecx,byte ptr [eax+0x232]
-        test ecx,ecx
-        je original
-        cmp g_hookContactThis,0
-        je original
-        cmp g_hookContactOther,0
-        je original
-        mov edx,g_hookContactOther
-        movsx eax,word ptr [edx+0x22]
-        cmp eax,400
-        jl original
-        mov ecx,g_hookContactOther
-        movsx edx,word ptr [ecx+0x22]
-        cmp edx,611
-        jg original
-        mov eax,g_hookContactThis
-        cmp dword ptr [eax+0x460],0
-        je original
-        mov ecx,g_hookContactOther
-        cmp dword ptr [ecx+0x460],0
-        je original
-        popad
-        mov eax,0
-        ret 8
-    original:
-        popad
-        mov edx,0x6bdea0
-        jmp edx
     }
-    // clang-format on
+    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(DWORD*)(g_hookContactOther + 0x460))
+    {
+        __asm popad
+        __asm mov eax, 0
+        __asm ret 8
+    }
+    __asm popad
+    __asm mov edx, 0x6bdea0
+    __asm jmp edx
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a59b0
 __declspec(naked) void GameHook_000a59b0()
 {
-    // clang-format off
     __asm {
-        mov g_hookContactThis,ecx
-        mov edx,[esp]
-        mov g_hookContactReturn,edx
-        mov edx,[esp+4]
-        mov g_hookContactOther,edx
+        mov g_hookContactThis, ecx
+        mov edx, [esp]
+        mov g_hookContactReturn, edx
+        mov edx, [esp+4]
+        mov g_hookContactOther, edx
         pushad
-        cmp g_pNetGame,0
-        je original
-        mov eax,g_pNetGame
-        movzx ecx,byte ptr [eax+0x232]
-        test ecx,ecx
-        je original
-        cmp g_hookContactThis,0
-        je original
-        cmp g_hookContactOther,0
-        je original
-        mov edx,g_hookContactOther
-        movsx eax,word ptr [edx+0x22]
-        cmp eax,400
-        jl original
-        mov ecx,g_hookContactOther
-        movsx edx,word ptr [ecx+0x22]
-        cmp edx,611
-        jg original
-        mov eax,g_hookContactThis
-        cmp dword ptr [eax+0x460],0
-        je original
-        mov ecx,g_hookContactOther
-        cmp dword ptr [ecx+0x460],0
-        je original
-        popad
-        mov eax,0
-        ret 8
-    original:
-        popad
-        mov edx,0x6c8ae0
-        jmp edx
     }
-    // clang-format on
+    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(DWORD*)(g_hookContactOther + 0x460))
+    {
+        __asm popad
+        __asm mov eax, 0
+        __asm ret 8
+    }
+    __asm popad
+    __asm mov edx, 0x6c8ae0
+    __asm jmp edx
 }
 
 // Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a5a50
 __declspec(naked) void GameHook_000a5a50()
 {
-    // clang-format off
     __asm {
-        mov g_hookContactThis,ecx
-        mov edx,[esp]
-        mov g_hookContactReturn,edx
-        mov edx,[esp+4]
-        mov g_hookContactOther,edx
+        mov g_hookContactThis, ecx
+        mov edx, [esp]
+        mov g_hookContactReturn, edx
+        mov edx, [esp+4]
+        mov g_hookContactOther, edx
         pushad
-        cmp g_pNetGame,0
-        je original
-        mov eax,g_pNetGame
-        movzx ecx,byte ptr [eax+0x232]
-        test ecx,ecx
-        je original
-        cmp g_hookContactThis,0
-        je original
-        cmp g_hookContactOther,0
-        je original
-        mov edx,g_hookContactOther
-        movsx eax,word ptr [edx+0x22]
-        cmp eax,400
-        jl original
-        mov ecx,g_hookContactOther
-        movsx edx,word ptr [ecx+0x22]
-        cmp edx,611
-        jg original
-        mov eax,g_hookContactThis
-        cmp dword ptr [eax+0x460],0
-        je original
-        mov ecx,g_hookContactOther
-        cmp dword ptr [ecx+0x460],0
-        je original
-        popad
-        mov eax,0
-        ret 8
-    original:
-        popad
-        mov edx,0x546d00
-        jmp edx
     }
-    // clang-format on
+    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        *(short*)(g_hookContactOther + 0x22) >= 400 && *(short*)(g_hookContactOther + 0x22) <= 611 && *(DWORD*)(g_hookContactThis + 0x460) &&
+        *(DWORD*)(g_hookContactOther + 0x460))
+    {
+        __asm popad
+        __asm mov eax, 0
+        __asm ret 8
+    }
+    __asm popad
+    __asm mov edx, 0x546d00
+    __asm jmp edx
 }
 
 // Raw siren query returns AL. The one-shot path deliberately leaves upper EAX.
 // 0x000a5af0
 __declspec(naked) void GameHook_000a5af0()
 {
-    // clang-format off
-    __asm {
-        mov eax,g_hookSirenOnce
-        test eax,eax
-        je backend
-        mov g_hookSirenOnce,0
-        mov al,1
-        ret
-    backend:
-        mov g_hookSirenVehicle,ecx
-        mov edx,0x6d8470
-        call edx
-        mov g_hookSirenResult,al
-        mov al,g_hookSirenResult
-        test al,al
-        jne finish
-        pushad
-        mov eax,g_pNetGame
-        test eax,eax
-        je restore
-        mov eax,[eax+0x3de]
-        mov ecx,[eax+0xc]
-        test ecx,ecx
-        je restore
-        mov edx,g_hookSirenVehicle
-        push edx
-        call CVehiclePool::Find
-        cmp ax,0xffff
-        mov g_hookSirenVehicleId,ax
-        je restore
-        mov ecx,g_pNetGame
-        mov edx,[ecx+0x3de]
-        mov ecx,[edx+0xc]
-        push eax
-        call CVehiclePool::Get
-        mov ecx,eax
-        call CVehicle::HasSiren
-        test eax,eax
-        je restore
-        mov g_hookSirenResult,1
-    restore:
-        popad
-    finish:
-        mov al,g_hookSirenResult
-        ret
+    if (g_hookSirenOnce)
+    {
+        g_hookSirenOnce = 0;
+        __asm mov al, 1
+        __asm ret
     }
-    // clang-format on
+    __asm {
+        mov g_hookSirenVehicle, ecx
+        mov edx, 0x6d8470
+        call edx
+        mov g_hookSirenResult, al
+    }
+    if (!g_hookSirenResult)
+    {
+        __asm pushad
+        if (g_pNetGame && g_pNetGame->GetVehiclePool())
+        {
+            g_hookSirenVehicleId = g_pNetGame->GetVehiclePool()->Find((void*)g_hookSirenVehicle);
+            if (g_hookSirenVehicleId != 0xffff && g_pNetGame->GetVehiclePool()->Get(g_hookSirenVehicleId)->HasSiren())
+                g_hookSirenResult = 1;
+        }
+        __asm popad
+    }
+    __asm mov al, g_hookSirenResult
+    __asm ret
 }
 
 // 0x000a5b80

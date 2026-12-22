@@ -10,6 +10,9 @@
 
 #include "game/modelarray.h"
 
+// tracing is compiled out
+#define ModelTrace 1 ? (void)0 : (void)printf
+
 #pragma pack(push, 1)
 struct CModelFileStream
 {
@@ -42,13 +45,15 @@ struct CModelFileStream
     }
 
     // 0x000bb040
-    void SetBuffer(BYTE* buffer, DWORD size)
+    // Returns the size.
+    DWORD SetBuffer(BYTE* buffer, DWORD size)
     {
         data = buffer;
         length = size;
         position = 0;
         ended = 0;
         owned = 0;
+        return size;
     }
     // 0x000bb060
     DWORD WriteByte(BYTE value)
@@ -194,14 +199,9 @@ struct CModelFileChunk
         version = 0x1803;
     }
     // 0x000bb0e0
-    void SetBuffer(BYTE* buffer, DWORD size)
+    DWORD SetBuffer(BYTE* buffer, DWORD size)
     {
-        stream.SetBuffer(buffer, size);
-    }
-    // 0x000bb100
-    void UpdateLength()
-    {
-        length = stream.length;
+        return stream.SetBuffer(buffer, size);
     }
     DWORD type, length;
     WORD build, version;
@@ -211,9 +211,20 @@ struct CModelFileChunk
     {
         // The stream member performs the native owned-buffer cleanup.
     }
+    // not in the binary, but its delete is what places the deleting destructor
+    void Release()
+    {
+        delete this;
+    }
+    void UpdateLength();
     DWORD GetType();
     DWORD GetLength();
 };
+// 0x000bb100
+inline void CModelFileChunk::UpdateLength()
+{
+    length = stream.length;
+}
 // 0x0000b8a0
 inline DWORD CModelFileChunk::GetType()
 {
@@ -268,6 +279,12 @@ struct CTxdFile
             root = 0;
         }
     }
+    // 0x000bda00
+    void SetError(DWORD value)
+    {
+        if (!error)
+            error = value;
+    }
     // 0x0000b970
     DWORD GetTextureCount()
     {
@@ -295,7 +312,8 @@ typedef CModelArray<void*> CModelMaterialArray;
 typedef CModelArray<BYTE*> CModelMeshArray;
 struct CModelMaterialRecord
 {
-    DWORD values[7];
+    DWORD values[4];
+    float ambient, specular, diffuse;
     struct Texture
     {
         DWORD flags;
@@ -470,17 +488,17 @@ struct CModelGeometry
         detail = value;
     }
     // 0x000bc4e0
-    int GetVertexCount()
+    int GetVertexCount() const
     {
         return vertexCount;
     }
     // 0x000bc4f0
-    BYTE HasVertexColors()
+    BYTE HasVertexColors() const
     {
         return hasColors;
     }
     // 0x000bc500
-    void* GetVertexColors()
+    void* GetVertexColors() const
     {
         return colors;
     }
@@ -591,7 +609,7 @@ struct CDffFile
             if (geometry)
                 delete geometry;
         }
-        geometries.Resize(0);
+        geometries.Clear();
     }
     // Native dereferences every indexed geometry without a null check.
     // 0x000bbc80
@@ -649,12 +667,37 @@ struct ModelCollisionSphere
 {
     BYTE data[20];
 };
-// Observed collision-file view only. Full construction/allocation/ownership is
-// not established; writer/group methods do not make this a complete owning type.
+typedef CModelArray<ModelCollisionBox*> CModelCollisionBoxArray;
+typedef CModelArray<ModelCollisionSphere*> CModelCollisionSphereArray;
+STATIC_ASSERT(sizeof(CModelCollisionBoxArray) == 8);
+STATIC_ASSERT(sizeof(CModelCollisionSphereArray) == 8);
 class CModelCollisionFile
 {
 public:
-    BYTE nativeState[0xa0];
+    // the COL3 header, written as is
+    DWORD magic;
+    DWORD size;
+    char name[22];
+    WORD modelId;
+    float minimum[3], maximum[3], center[3];
+    float radius;
+    WORD sphereCount, boxCount, faceCount;
+    BYTE lineCount, unknown4f;
+    DWORD flags;
+    DWORD sphereOffset, boxOffset, lineOffset, vertexOffset, faceOffset, planeOffset;
+    DWORD shadowFaceCount, shadowVertexOffset, shadowFaceOffset;
+    // what the header offsets point to
+    CModelCollisionBoxArray boxes;
+    CModelCollisionSphereArray spheres;
+    ModelCollisionTriangle* triangles;
+    DWORD triangleCount;
+    ModelCollisionVertex* vertices;
+    DWORD vertexCount;
+    ModelCollisionFaceGroup* groups;
+    DWORD groupCount;
+    ~CModelCollisionFile()
+    {
+    }
     // Returns1 even if the final file save fails; secondary API results ignored.
     // 0x000b9d50
     DWORD SaveFile(const char* filename, const char* modelName);
@@ -688,10 +731,6 @@ public:
     // 0x000b9a00
     void MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
 };
-typedef CModelArray<ModelCollisionBox*> CModelCollisionBoxArray;
-typedef CModelArray<ModelCollisionSphere*> CModelCollisionSphereArray;
-STATIC_ASSERT(sizeof(CModelCollisionBoxArray) == 8);
-STATIC_ASSERT(sizeof(CModelCollisionSphereArray) == 8);
 typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
 struct CModelCollisionNode
 {
@@ -707,7 +746,11 @@ struct CModelCollisionNode
         left = 0;
     }
     // 0x000ba750
-    ~CModelCollisionNode();
+    ~CModelCollisionNode()
+    {
+        delete left;
+        delete right;
+    }
     // Asymmetric traversal assumes paired children; no added null-right guard.
     // 0x000b9d10
     void CountLeaves(DWORD* count);
@@ -728,6 +771,7 @@ STATIC_ASSERT(sizeof(ModelCollisionFaceGroup) == 28);
 STATIC_ASSERT(sizeof(ModelCollisionBox) == 28);
 STATIC_ASSERT(sizeof(ModelCollisionSphere) == 20);
 STATIC_ASSERT(sizeof(ModelCollisionTriangleVector) == 16);
+STATIC_ASSERT(sizeof(CModelCollisionFile) == 0xa0);
 STATIC_ASSERT(sizeof(CModelCollisionNode) == 0x34);
 STATIC_ASSERT(offsetof(CModelCollisionNode, left) == 0x1c);
 STATIC_ASSERT(offsetof(CModelCollisionNode, triangles) == 0x24);

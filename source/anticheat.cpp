@@ -7,12 +7,6 @@
 #include <stdlib.h>
 #include <tlhelp32.h> // CheckDuplicateD3D9Dlls (legacy)
 
-extern DWORD g_clientTimerFrequencyAttempted;
-extern DWORD g_clientTimerUsePerformanceCounter;
-extern __int64 g_clientTimerFrequency;
-extern DWORD g_clientTimerFlags;
-extern __int64 g_clientTimerPreviousCounter;
-extern double g_clientTimerPreviousSeconds;
 extern DWORD g_clientIntegrityFrameCounter;
 extern DWORD g_clientIntegrityFrameFirst;
 extern DWORD g_clientIntegrityFramePrevious;
@@ -37,12 +31,6 @@ unsigned long g_clientD3D9BaseEncoded = 0; // CheckDuplicateD3D9Dlls (legacy)
 // 0x0018dc40
 unsigned long g_clientD3D9ImageSize = 0; // CheckDuplicateD3D9Dlls (legacy)
 
-// 0x0011a920
-const double g_clientTimerUnsignedBias = 4294967296.0;
-// 0x0011a928
-extern const double g_pedParachuteOne = 1.0;
-// 0x0011a930
-const double g_clientTimerMillisecondScale = 0.001;
 
 
 // 0x0009d690

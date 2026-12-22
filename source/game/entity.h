@@ -8,13 +8,14 @@
 #include <static_assert.h>
 
 // Five DWORDs passed to the collision adapter.
-struct GameEntityCollisionShape
-{
-    DWORD words[5];
-};
 struct CVector
 {
     float x, y, z;
+};
+struct GameEntityCollisionShape
+{
+    CVector position;
+    DWORD unknown0C, unknown10;
 };
 class CMatrix
 {
@@ -202,11 +203,8 @@ void __stdcall GameWorldAdd(void* entity);
 // 0x000b3740
 void __stdcall GameWorldRemove(void* entity);
 // 0x001181b8
-extern const float g_entityRadiansToDegrees;
 // 0x0011c660
-extern const float g_entityEulerSign;
 // 0x0011e644
-extern const float g_entityUnavailableDistance;
 #endif
 
 #ifndef SAMP_ENTITY_COLLISION_H
@@ -248,7 +246,7 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
 BYTE GameQueryBackend410ce0(const void* data);
 // Raw native flag words are forwarded without bool normalization; result is AL.
 // 0x000b3710
-BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
+DWORD GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
                                DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
 #endif
 
@@ -256,9 +254,6 @@ BYTE GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, voi
 #define SAMP_ENTITY_DETACH_H
 // Shared original constants; definitions already maintained by chatbubble/object.
 // 0x0011bcc8
-extern const float g_chatBubbleHeightLift;
-// 0x0011e648
-extern const float g_objectDegreesToRadians;
 // Original owner/name unknown; ECX unused, two cdecl stack arguments.
 // 0x0009f8b0
 void __cdecl GameDetachBackendRwObject(void* entity, void* object);

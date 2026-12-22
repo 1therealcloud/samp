@@ -1,6 +1,24 @@
 {
-  "comment": "Build metadata of the original samp.dll that the VC7.1 linker cannot reproduce: link time and the PDB signature (CodeView RSDS GUID as raw bytes, age).",
+  "comment": "Build metadata of the original samp.dll that the VC7.1 linker cannot reproduce: link time and the PDB signature (CodeView RSDS GUID as raw bytes, age), the Rich header as [product, build, count] and the .reloc VirtualSize.",
   "timestamp": "0x5a6a3130",
   "pdb_signature": "3e541b0ae18bff449a653704a9ae82b4",
-  "pdb_age": 1
+  "pdb_age": 1,
+  "rich_key": "0x8d5e576b",
+  "rich": [
+    [11, 9782, 2],
+    [105, 2067, 7],
+    [15, 3077, 41],
+    [4, 8447, 19],
+    [93, 2179, 16],
+    [25, 9210, 4],
+    [93, 2067, 2],
+    [93, 4035, 3],
+    [1, 0, 327],
+    [96, 4035, 2],
+    [95, 3077, 267],
+    [96, 3077, 189],
+    [94, 3052, 1],
+    [90, 3077, 1]
+  ],
+  "reloc_virtual_size": "0xdd06"
 }

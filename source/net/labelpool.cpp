@@ -74,8 +74,8 @@ void CLabelPool::Draw()
     CPed* local = g_pGame->GetPlayerPed();
     if (!local || !g_pNetGame)
         return;
-    CPlayerPool* players = ((CNetGame*)g_pNetGame)->GetPlayerPool();
-    CVehiclePool* vehicles = ((CNetGame*)g_pNetGame)->GetVehiclePool();
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     if (g_deviceLabel)
         g_deviceLabel->Begin();
     for (int id = 0; id < 2048; id++)
@@ -106,7 +106,7 @@ void CLabelPool::Draw()
             position.x = bone.x + entry->position.x;
             position.y = bone.y + entry->position.y;
             position.z = bone.z;
-            position.z += ped->GetDistanceToCamera() * g_pedDrunkSpeedThreshold + entry->position.z;
+            position.z += ped->GetDistanceToCamera() * 0.05f + entry->position.z;
         }
         else if (entry->attachedVehicle != 0xffff)
         {

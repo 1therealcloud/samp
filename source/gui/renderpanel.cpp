@@ -74,7 +74,7 @@ void CRenderPanel::GetRect(RECT* out)
 // 0x00071350
 void CRenderPanel::Show()
 {
-    SIZE measured = g_deviceFonts->GetTextScreenSize(g_fontMeasureProbe, 0);
+    SIZE measured = g_deviceFonts->GetTextScreenSize("Y", 0);
     DWORD* state = (DWORD*)nativeState;
     BYTE* dialog = (BYTE*)state[8];
     strcpy((char*)dialog + 0x16, g_renderPanelTitle);
@@ -102,13 +102,13 @@ void CRenderPanel::ProcessControls()
     int value;
     value = ((CDXUTDialog*)state[8])->GetSlider(30)->GetValue();
     if (value)
-        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(0, value * g_objectPoolSecondsPerTick);
+        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(0, value * 0.001f);
     value = ((CDXUTDialog*)state[8])->GetSlider(32)->GetValue();
     if (value)
-        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(1, value * g_objectPoolSecondsPerTick);
+        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(1, value * 0.001f);
     value = ((CDXUTDialog*)state[8])->GetSlider(34)->GetValue();
     if (value)
-        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(2, value * g_objectPoolSecondsPerTick);
+        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(2, value * 0.001f);
 }
 
 // 0x00071480

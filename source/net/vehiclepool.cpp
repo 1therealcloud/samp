@@ -10,13 +10,12 @@
 #include "net/localplayer.h"
 #include "net/netgame.h"
 #include "net/playerpool.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
 
 #include <string.h>
-// 0x0011851c
-const int g_vehiclePoolDestroyRpc = 136;
 
 // 0x0001e470
 void CVehiclePool::UpdateLargestId()
@@ -220,7 +219,7 @@ bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, co
         CVehicle* vehicle = m_pObjects[index];
         if (!vehicle || !vehicle->CEntity::DoesExist())
             continue;
-        if (!(vehicle->GetDistanceToCamera() < g_objectStreamingNearDistance) || vehicle->IsIgnored())
+        if (!(vehicle->GetDistanceToCamera() < 300.0f) || vehicle->IsIgnored())
             continue;
         if (vehicle->TestCollisionShapes(first, second, 1))
             return true;
@@ -240,61 +239,44 @@ WORD CVehiclePool::FindInLine(DWORD unused, const CVector* origin, const CVector
 }
 
 // 0x0001e9f0
-WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord)
+WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius)
 {
-    struct RayPoint
+    struct RaySphere
     {
-        CVector point;
-        DWORD word;
+        CVector centre;
+        float radius;
+        DWORD surface; // never set
     };
-    RayPoint from = {*origin, rayWord}, to = {*end, rayWord};
-    WORD selected = 0xffff;
+    RaySphere from, to;
+    from.centre.x = origin->x;
+    from.centre.y = origin->y;
+    from.centre.z = origin->z;
+    from.radius = radius;
+    to.centre.x = end->x;
+    to.centre.y = end->y;
+    to.centre.z = end->z;
+    to.radius = radius;
     float closest = 100000.0f;
-    for (int i = 0; i <= m_nLargestId; ++i)
+    int selected = 0xffff;
+    for (int i = 0; i <= m_nLargestId; i++)
     {
         if (!m_bNotEmpty[i])
             continue;
         CVehicle* vehicle = m_pObjects[i];
         if (!vehicle || !vehicle->CEntity::DoesExist())
             continue;
-        BYTE nearer;
-        // clang-format off
-        __asm {
-            mov ecx,vehicle
-            call CEntity::GetDistanceToCamera
-            fcomp maxCameraDistance
-            fnstsw ax
-            test ah,5
-            setnp nearer
-        }
-        // clang-format on
-        if (!nearer || vehicle->HasPlayerPed()) continue;
+        if (!(vehicle->GetDistanceToCamera() < maxCameraDistance) || vehicle->HasPlayerPed())
+            continue;
         CVector centre;
         vehicle->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.point, &to.point, vehicle->m_pGameEntity, &centre, 1.0f, 1))
+        if (!GameTestEntityLineSphere(&from.centre, &to.centre, vehicle->m_pGameEntity, &centre, 1.0f, 1))
             continue;
-        // clang-format off
-        __asm {
-            mov eax,origin
-            push dword ptr [eax+8]
-            push dword ptr [eax+4]
-            push dword ptr [eax]
-            mov ecx,vehicle
-            call CEntity::GetDistanceToPoint
-            fcom closest
-            fnstsw ax
-            test ah,5
-            jp vehicle_ray_not_closer
-            fstp closest
-            mov nearer,1
-            jmp vehicle_ray_distance_done
-        vehicle_ray_not_closer:
-            fstp st(0)
-            mov nearer,0
-        vehicle_ray_distance_done:
+        float distance = vehicle->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        if (distance < closest)
+        {
+            closest = distance;
+            selected = i;
         }
-        // clang-format on
-        if (nearer) selected = (WORD)i;
     }
     return selected;
 }
@@ -343,14 +325,14 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
 // 0x0001ecf0
 void CVehiclePool::SendDestroyNotification(WORD id)
 {
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
     if (local->m_state.lastVehicle == id)
     {
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_vehiclePoolDestroyRpc, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-        local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
         local->m_state.lastVehicle = 0xffff;
     }
 }
@@ -391,12 +373,9 @@ void CVehiclePool::ProcessWaitingList()
 void CVehiclePool::Process()
 {
     DWORD now = GetTickCount();
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
     int sent = 0;
-    if (m_nLargestId < 0)
-        return;
-    WORD id = 0;
-    do
+    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
+    for (WORD id = 0; id <= m_nLargestId; ++id)
     {
         if (id < 2000 && m_bNotEmpty[id] == 1)
         {
@@ -407,24 +386,13 @@ void CVehiclePool::Process()
                 if (*(DWORD*)(state + 0xdc54 + id * 4) && (int)(now - *(DWORD*)(state + 0xfb94 + id * 4)) > 15000)
                 {
                     Delete(id);
-                    goto next_vehicle;
+                    continue;
                 }
-                vehicle->SetInvulnerable(vehicle->DriverIsPlayerPed() ? FALSE : TRUE);
-                int destroyed = 0;
-                // clang-format off
-                __asm {
-                    mov ecx,vehicle
-                    call CVehicle::GetHealth
-                    fld dword ptr [g_objectScaleLowerBound]
-                    fucompp
-                    fnstsw ax
-                    test ah,44h
-                    jp health_not_zero
-                    mov destroyed,1
-                health_not_zero:
-                }
-                // clang-format on
-                if (destroyed)
+                if (vehicle->DriverIsPlayerPed())
+                    vehicle->SetInvulnerable(FALSE);
+                else
+                    vehicle->SetInvulnerable(TRUE);
+                if (vehicle->GetHealth() == 0.0f)
                 {
                     SendDestroyNotification(id);
                     if (!*(DWORD*)(state + 0xdc54 + id * 4))
@@ -432,15 +400,15 @@ void CVehiclePool::Process()
                         *(DWORD*)(state + 0xdc54 + id * 4) = 1;
                         *(DWORD*)(state + 0xfb94 + id * 4) = GetTickCount();
                     }
-                    goto next_vehicle;
+                    continue;
                 }
-                volatile float distance = vehicle->GetDistanceToLocalPlayer();
-                if (vehicle->GetSubtype() != 4 && distance < g_vehicleMarkerDistance && vehicle->IsSunk())
+                float distance = vehicle->GetDistanceToLocalPlayer();
+                if (vehicle->GetSubtype() != 4 && distance < 200.0f && vehicle->IsSunk())
                 {
                     SendDestroyNotification(id);
-                    goto next_vehicle;
+                    continue;
                 }
-                if (!vehicle->HasPlayerPed() && (!vehicle->IsTrailer() || !vehicle->GetTractor()) && sent < 3 && (int)(now - lastTick[id]) > 100)
+                if (!vehicle->IsTrainPart() && (!vehicle->IsTrailer() || !vehicle->GetTractor()) && sent < 3 && (int)(now - lastTick[id]) > 100)
                 {
                     if (local->ProcessUnoccupiedSync(id, vehicle))
                     {
@@ -449,15 +417,15 @@ void CVehiclePool::Process()
                     }
                 }
                 BYTE* settings = *(BYTE**)((BYTE*)g_pNetGame + 0x3d5);
-                if (settings[0x2b])
-                {
-                    vehicle->EnableEngine((int)vehicle->GetField50() > 0);
-                    vehicle->EnableLights((BYTE)((int)vehicle->GetField54() > 0));
-                }
-                else
+                if (!settings[0x2b])
                 {
                     if (vehicle->GetField50() == 0xffffffff)
-                        vehicle->EnableEngine(vehicle->HasDriver() ? TRUE : FALSE);
+                    {
+                        if (vehicle->HasDriver())
+                            vehicle->EnableEngine(TRUE);
+                        else
+                            vehicle->EnableEngine(FALSE);
+                    }
                     else if (vehicle->GetField50() == 0)
                         vehicle->EnableEngine(FALSE);
                     else if (vehicle->GetField50() == 1)
@@ -467,14 +435,22 @@ void CVehiclePool::Process()
                     else if (vehicle->GetField54() == 1)
                         vehicle->EnableLights(1);
                 }
+                else
+                {
+                    if ((int)vehicle->GetField50() <= 0)
+                        vehicle->EnableEngine(FALSE);
+                    else
+                        vehicle->EnableEngine(TRUE);
+                    if ((int)vehicle->GetField54() <= 0)
+                        vehicle->EnableLights(0);
+                    else
+                        vehicle->EnableLights(1);
+                }
                 if (vehicle->m_pGameVehicle != m_pGameObjects[id])
                     m_pGameObjects[id] = vehicle->m_pGameVehicle;
                 vehicle->UpdateColor();
                 vehicle->ProcessMarkers();
             }
         }
-    next_vehicle:
-        ++id;
     }
-    while ((int)id <= m_nLargestId);
 }

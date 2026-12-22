@@ -2,8 +2,6 @@
 #define EVENTS_H
 
 #include <windows.h>
-// 0x00117690
-extern const int g_scmEventRpcId;
 // 0x00156988
 extern DWORD g_scmEventParameters[4];
 // 0x00001aa0

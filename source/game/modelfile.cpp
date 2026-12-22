@@ -10,8 +10,8 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
+
 // 0x00117884
-extern const float g_textDrawHalf;
 
 // 0x000bb170
 CModelFileChunk* CDffFile::ReadChunk(CModelFileStream* input)

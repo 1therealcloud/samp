@@ -4,6 +4,7 @@
 #include "config.h"
 #include "gui/chatwindow.h"
 #include "runutil.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <DXUT.h>
@@ -16,10 +17,6 @@
 #include <string.h>
 
 #include <static_assert.h>
-
-
-// 0x0011c310
-extern const int g_inputCommandRpcId = 50;
 
 // 0x00068e10
 CInput::CInput(IDirect3DDevice9* device)
@@ -198,8 +195,6 @@ void CInput::ResetDialogControls(CDXUTDialog* dialog)
     }
 }
 
-// Native 0x1011c310 contains the 32-bit numeric RPC identifier 50.
-
 // The input length excludes the trailing NUL.
 // 0x00069340
 void CInput::Send(const char* text)
@@ -210,7 +205,7 @@ void CInput::Send(const char* text)
         int length = (int)strlen(text);
         stream.Write(length);
         stream.Write(text, length);
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_inputCommandRpcId, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_ServerCommand, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 }
 

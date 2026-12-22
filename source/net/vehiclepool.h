@@ -36,7 +36,7 @@ public:
 
     // Fourth raw word is copied into both native ray records.
     // 0x0001e9f0
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, DWORD rayWord);
+    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius);
     // 0x0001ee80
     void Process();
     // Native Create indexes the WORD ID without a bounds guard.
@@ -87,7 +87,8 @@ public:
     WORD unoccupiedSyncOwner[2000];
     DWORD lastTick[2000];
     DWORD stateBD14[2000];
-    BYTE unknownDC54[0x9c40];
+    BYTE unknownDC54[0x3e80];
+    CVector spawnPosition[2000];
     DWORD licensePlatesReady;
     // 0x00002df0
     void SetUnoccupiedSyncOwner(WORD vehicle, WORD player)
@@ -129,7 +130,5 @@ STATIC_ASSERT(sizeof(VehiclePoolQueueEntry) == 40);
 STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, model) == 2);
 STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, health) == 0x18);
 STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, siren) == 0x27);
-// 0x0011851c
-extern const int g_vehiclePoolDestroyRpc;
 
 #endif // VEHICLEPOOL_H

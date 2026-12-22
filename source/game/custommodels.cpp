@@ -11,6 +11,7 @@
 #include "main.h"
 #include "net/netgame.h"
 #include "net/netrpc.h"
+#include "net/samprpc.h"
 
 #include <Alloc.h>
 #include <BitStream.h>
@@ -29,30 +30,10 @@
 #include <sys/stat.h>
 
 #include <static_assert.h>
-// 0x00117d30
-const char g_customDownloadWriteMode[] = "wb";
-// 0x00118e1c
-const char g_customDownloadReadMode[] = "rb";
-// 0x0011ed68
-const char g_customCollisionAllocationFailed[] = "[Error] model loader failed to allocated a new col.";
-// 0x0011ed9c
-const char g_customCollisionLoadFailed[] = "[Error] model loader failed to load col.";
-// 0x0011edc8
-const char g_customCollisionWrongType[] = "[Error] not a COL3 collision";
-
 
 extern CCustomModels* g_customModels;
 // 0x00156b44
 CCustomModels* g_customDownloadManager = 0;
-
-#if defined(DL_BUILD)
-#endif // DL_BUILD
-// 0x00117d60
-const int g_customRequestDffRpc = 181;
-// 0x00117d5c
-const int g_customRequestTxdRpc = 182;
-// 0x00117d64
-const int g_customRequestsCompleteRpc = 184;
 
 // 0x0000b990
 void CCustomModels::ClearTransferStorage()
@@ -93,8 +74,8 @@ void CCustomModels::Initialize()
     _snprintf((char*)nativeState + 0x106, 260, "%s\\local", ClientGetCacheDirectory());
     char host[26];
     memset(host, 0, sizeof(host));
-    SanitizeCacheHost(host, 25, (const char*)((CNetGame*)g_pNetGame)->nativeState + 0x30);
-    _snprintf((char*)nativeState + 1, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, *(int*)(((CNetGame*)g_pNetGame)->nativeState + 0x235));
+    SanitizeCacheHost(host, 25, (const char*)g_pNetGame->nativeState + 0x30);
+    _snprintf((char*)nativeState + 1, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, *(int*)(g_pNetGame->nativeState + 0x235));
     if (!GameFileExists((char*)nativeState + 1))
         CreateDirectoryA((char*)nativeState + 1, 0);
     nativeState[0] = 1;
@@ -259,6 +240,7 @@ bool CCustomModels::VerifyTxd(const char* filename, DWORD hash)
         g_pChat->AddInfoMessage("[warning] Too many textures in 0x%X.txd. (%u) Deleting..", hash, file.GetTextureCount());
         return false;
     }
+    ModelTrace("txd 0x%X: root %u, %u bytes\n", hash, file.root->GetType(), file.root->GetLength());
     return true;
 }
 
@@ -399,7 +381,7 @@ BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
         return FALSE;
     }
     *(DWORD*)(nativeState + 0x1338) = 0;
-    ((CustomModelDownload*)(nativeState + 0x21a))->file = fopen(((CustomModelDownload*)(nativeState + 0x21a))->temporaryPath, g_customDownloadWriteMode);
+    ((CustomModelDownload*)(nativeState + 0x21a))->file = fopen(((CustomModelDownload*)(nativeState + 0x21a))->temporaryPath, "wb");
     if (!((CustomModelDownload*)(nativeState + 0x21a))->file)
         return FALSE;
     if (g_renderDownloadWindow)
@@ -415,14 +397,14 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     (void)size;
     if (!g_pNetGame)
         return FALSE;
-    if (!*(DWORD*)(g_renderDownloadWindow->nativeState + 0x30))
+    if (!*(DWORD*)((BYTE*)g_renderDownloadWindow + 0x30))
         g_renderDownloadWindow->Show(MarkResourceRequests());
     RakNet::BitStream stream;
     stream.Write(hash);
     if (type == 1)
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_customRequestDffRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_RequestDFF, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     else if (type == 2)
-        ((CNetGame*)g_pNetGame)->GetRakClient()->RPC((int*)&g_customRequestTxdRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_RequestTXD, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     *(DWORD*)((BYTE*)this + 0x213) = 1;
     PauseReadyWorker();
     return TRUE;
@@ -475,7 +457,7 @@ void CCustomModels::Process()
         RakNet::BitStream stream;
         stream.Write(true);
         if (g_pNetGame)
-            (*(RakClientInterface**)(((CNetGame*)g_pNetGame)->nativeState + 0x2c))->RPC((int*)&g_customRequestsCompleteRpc, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+            (*(RakClientInterface**)(g_pNetGame->nativeState + 0x2c))->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     }
 }
 
@@ -1052,7 +1034,7 @@ BOOL __cdecl CustomModelFetchUrl(CustomModelWorker* worker, const char* proxy)
     worker->failed = 0;
     worker->result = 0;
     curl_easy_setopt(curl, (CURLoption)10002, worker->url);
-    curl_easy_setopt(curl, (CURLoption)10102, g_netEmptyShoppingSubsection);
+    curl_easy_setopt(curl, (CURLoption)10102, "");
     curl_easy_setopt(curl, (CURLoption)10018, "SAMP/0.3");
     curl_easy_setopt(curl, (CURLoption)43, 1L);
     curl_easy_setopt(curl, (CURLoption)20011, CustomModelDownloadWrite);
@@ -1162,7 +1144,7 @@ void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
         return;
     }
     *(DWORD*)(nativeState + 0x1338) = 0;
-    download.file = fopen(download.temporaryPath, g_customDownloadWriteMode);
+    download.file = fopen(download.temporaryPath, "wb");
     if (!download.file)
     {
         if (g_pChat)

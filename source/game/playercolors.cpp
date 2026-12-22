@@ -1,4 +1,4 @@
-#include "main.h"
+#include <windows.h>
 #include "game/util.h"
 
 #include <string.h>

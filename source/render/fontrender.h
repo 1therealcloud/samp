@@ -53,7 +53,6 @@ STATIC_ASSERT(sizeof(CFonts) == 40);
 STATIC_ASSERT(offsetof(CFonts, m_szTempBuffer) == 28);
 
 // 0x00118400
-extern const char g_fontMeasureProbe[2];
 // 0x002aca2c
 extern CFonts* g_deviceFonts;
 

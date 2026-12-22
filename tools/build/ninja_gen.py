@@ -152,6 +152,12 @@ def main():
         '  deps = msvc',
         '  description = cc $in',
         '',
+        # compile, then put the functions of the object in the original order
+        'rule cco',
+        '  command = cmd /c cl.exe /nologo /showIncludes $flags /Fo$out /Fd$pdb $in && python %s $out $order' % (ROOT / 'tools/pe-match/objorder.py').as_posix(),
+        '  deps = msvc',
+        '  description = cc $in',
+        '',
         'rule rc',
         '  command = rc.exe $flags /fo$out $in',
         '  description = rc $in',
@@ -194,7 +200,14 @@ def main():
             if rel in pch_users:
                 flags.append('/Yu"dxstdafx.h" /Fp"%s"' % pch)
                 extra_dep = ' | ' + pch.as_posix().replace(':', '$:')
-        lines.append('build %s: cc %s%s' % (o.as_posix().replace(':', '$:'), rel.replace('\\', '/'), extra_dep))
+        order = ROOT / 'tools' / 'pe-match' / 'order' / (o.stem + '.txt')
+        rule = 'cc'
+        if order.is_file():
+            rule = 'cco'
+            extra_dep = (extra_dep or ' |') + ' %s %s' % (order.as_posix().replace(':', '$:'), (ROOT / 'tools/pe-match/objorder.py').as_posix().replace(':', '$:'))
+        lines.append('build %s: %s %s%s' % (o.as_posix().replace(':', '$:'), rule, rel.replace('\\', '/'), extra_dep))
+        if rule == 'cco':
+            lines.append('  order = %s' % order.as_posix())
         lines.append('  flags = %s' % ' '.join(flags))
         # with a pch the users must share the creator's PDB (type info lives there): serialise via pool
         if args.pch and rel in pch_users and not args.z7:

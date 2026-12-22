@@ -9,6 +9,7 @@
 #include "net/playerpool.h"
 #include "net/remoteplayer.h"
 #include "render/fontrender.h"
+#include "net/samprpc.h"
 
 #include <BitStream.h>
 #include <RakClientInterface.h>
@@ -16,10 +17,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// 0x0011c6d0
-const int g_scoreboardNotificationRpc = 23;
-// 0x0011c6d4
-extern const char g_pedBoneIdFormat[3] = "%d";
 
 // 0x0006e310
 void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
@@ -128,7 +125,7 @@ void CScoreboard::SendNotification()
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC((int*)&g_scoreboardNotificationRpc, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Close(true);
 }
@@ -213,7 +210,6 @@ void CScoreboard::UpdateList()
 }
 
 // 0x0006eaf0
-// 0x0006eaf0
 void CScoreboard::Draw()
 {
     if (!enabled)
@@ -227,7 +223,7 @@ void CScoreboard::Draw()
             playerCount = count;
             UpdateList();
         }
-        ((CNetGame*)g_pNetGame)->UpdatePlayersInfo();
+        g_pNetGame->UpdatePlayersInfo();
     }
     if (dialog)
     {
@@ -261,11 +257,10 @@ void CScoreboard::Draw()
     rect.left = (LONG)((width - size.cx) + x);
     rect.right = (LONG)(x + width);
     g_deviceFonts->DrawLittleText(0, counter, rect, 0x120, 0xffbebebe, TRUE);
-    rect.left = (LONG)(scale * 10.0f + x);
+    rect.left = (LONG)((scale * 10.0f) + x);
     rect.right = (LONG)(scale * 56.0f + x);
     int header = (int)headerHeight;
-    float top = (float)(header - g_deviceFonts->GetLittleFontHeight() - 3);
-    rect.top = (LONG)(top + y);
+    rect.top = (LONG)((float)(header - g_deviceFonts->GetLittleFontHeight() - 3) + y);
     rect.bottom = (LONG)(header + y);
     g_deviceFonts->DrawLittleText(0, "id", rect, 0x120, 0xff95b0d0, TRUE);
     int advance = (int)(idWidthRatio * width);

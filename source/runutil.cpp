@@ -20,7 +20,7 @@ const char* g_base64Encoding = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuv
 // 0x000171a0
 int FormatChatBubbleText(char* text, int width, int tolerance)
 {
-    int remaining = (int)strlen(text);
+    int remaining = strlen(text), boundary = 0;
     int base = 0, cursor = width, rows = 1;
     char temporary[513];
     memset(temporary, 0, sizeof(temporary));
@@ -28,7 +28,7 @@ int FormatChatBubbleText(char* text, int width, int tolerance)
         return -1;
     while (remaining > width)
     {
-        int boundary = width;
+        boundary = width;
         while (text[base + boundary] != ' ' && boundary)
             --boundary;
         if (cursor - base - boundary > tolerance)

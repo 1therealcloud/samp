@@ -78,18 +78,9 @@ BYTE g_entityCollisionResult = 0;
 void* g_vehicleTrainCursor = 0;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle = 0;
-// 0x0011812c
-const float g_vehicleMarkerDistance = 200.0f;
-// 0x001181a4
-const float g_vehicleTrainSpeedMaximum = 100.0f;
-// 0x0011e33c
-const float g_vehicleCreationLift = 0.25f;
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
 extern DWORD g_vehicleDetachingTrailer;
-
-
-const float g_vehicleTrainSpeedMinimum = -100.0f;
 
 // 0x000b6bd0
 void CVehicle::ChangeInterior(int interior)
@@ -179,7 +170,7 @@ void CVehicle::SetBackendFlag428Bit5(BOOL enabled)
 // 0x000b6de0
 float CVehicle::GetHealth()
 {
-    return m_pGameVehicle ? *(float*)((BYTE*)m_pGameVehicle + 0x4c0) : g_objectScaleLowerBound;
+    return m_pGameVehicle ? *(float*)((BYTE*)m_pGameVehicle + 0x4c0) : 0.0f;
 }
 
 // 0x000b6e00
@@ -333,7 +324,7 @@ void CVehicle::SetLandingGearState(int state)
         // Invalid state must not load/compare the float in x87.
         if (state == 1)
         {
-            if (position == g_objectScaleLowerBound)
+            if (position == 0.0f)
             {
                 // clang-format off
                 __asm {
@@ -344,7 +335,7 @@ void CVehicle::SetLandingGearState(int state)
                 // clang-format on
             }
         }
-        else if (state == 0 && position == g_quaternionMatrixOne)
+        else if (state == 0 && position == 1.0f)
         {
             // clang-format off
             __asm {
@@ -373,7 +364,7 @@ BOOL CVehicle::GetLandingGearState()
         mov position,edx
     }
     // clang-format on
-    if (position == g_objectScaleLowerBound) return FALSE;
+    if (position == 0.0f) return FALSE;
     return TRUE;
 }
 
@@ -418,7 +409,7 @@ void CVehicle::ProcessMarkers()
         m_dwObjectiveMarker = 0;
         m_dwMarker = 0;
     }
-    if (GetDistanceToLocalPlayer() < g_vehicleMarkerDistance && !IsOccupied())
+    if (GetDistanceToLocalPlayer() < 200.0f && !IsOccupied())
     {
         if (!m_dwMarker)
         {
@@ -427,7 +418,7 @@ void CVehicle::ProcessMarkers()
         }
         return;
     }
-    if ((IsOccupied() || GetDistanceToLocalPlayer() >= g_vehicleMarkerDistance) && m_dwMarker)
+    if ((IsOccupied() || GetDistanceToLocalPlayer() >= 200.0f) && m_dwMarker)
     {
         Scripting::ProcessCommand(&g_vehicleDestroyMarkerCommand, m_dwMarker);
         m_dwMarker = 0;
@@ -484,7 +475,7 @@ float CVehicle::GetBackendFloat950()
 float CVehicle::GetTrainSpeed()
 {
     if (!m_pGameVehicle)
-        return g_objectScaleLowerBound;
+        return 0.0f;
     DWORD speed = *(DWORD*)((BYTE*)m_pGameVehicle + 0x5a4);
     return *(float*)&speed;
 }
@@ -493,7 +484,7 @@ float CVehicle::GetTrainSpeed()
 void CVehicle::SetTrainSpeed(float speed)
 {
     // The native bounds checks allow unordered inputs.
-    if (!(speed > g_vehicleTrainSpeedMaximum) && !(speed < g_vehicleTrainSpeedMinimum) && m_pGameVehicle)
+    if (!(speed > 100.0f) && !(speed < -100.0f) && m_pGameVehicle)
         *(float*)((BYTE*)m_pGameVehicle + 0x5a4) = speed;
 }
 
@@ -927,7 +918,7 @@ void CVehicle::CallBackend6a6ae0(DWORD first, DWORD second, DWORD third)
 // 0x000b7de0
 float CVehicle::GetBackendFloat648()
 {
-    return m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) ? *(float*)((BYTE*)m_pGameVehicle + 0x648) : g_objectScaleLowerBound;
+    return m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) ? *(float*)((BYTE*)m_pGameVehicle + 0x648) : 0.0f;
 }
 
 // 0x000b7e10
@@ -935,7 +926,7 @@ void CVehicle::SetBackendFloat64c(float speed)
 {
     if (!m_pGameVehicle || !GamePoolVehicleGetAt(m_nHandle))
         return;
-    if (!(speed > g_quaternionMatrixOne) && !(speed < g_entityEulerSign))
+    if (!(speed > 1.0f) && !(speed < -1.0f))
         *(float*)((BYTE*)m_pGameVehicle + 0x64c) = speed;
 }
 
@@ -1034,7 +1025,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         CMatrix matrix;
         GetMatrix(&matrix);
         // Keep both paths on x87 through the final float store.
-        matrix.position.z = (float)(GetSubtype() != 2 && GetSubtype() != 6 ? (double)(z + g_vehicleCreationLift) : (double)z);
+        matrix.position.z = (float)(GetSubtype() != 2 && GetSubtype() != 6 ? (double)(z + 0.25f) : (double)z);
         matrix.position.x = x;
         matrix.position.y = y;
         SetMatrix(matrix);
@@ -1049,7 +1040,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         else if (model == 0x1c1)
             model = 9;
         DWORD direction = 0;
-        if (rotation > g_angleUpperBound)
+        if (rotation > 180.0f)
             direction = 1;
         g_pGame->RequestModel(0x21a, 2);
         g_pGame->RequestModel(0x23a, 2);
@@ -1199,7 +1190,7 @@ void CVehicle::EnableEngine(BOOL enabled)
         if (!m_pGameVehicle || GameGetVehicleSubtype(m_pGameVehicle) != 3 || !m_dwEngineOverride75)
             return;
         BYTE* current = (BYTE*)m_pGameVehicle;
-        if (current && *(float*)(current + 0x4c0) > g_objectScaleLowerBound)
+        if (current && *(float*)(current + 0x4c0) > 0.0f)
         {
             DWORD saved = *(DWORD*)0xb6b990;
             // clang-format off

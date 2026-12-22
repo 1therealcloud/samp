@@ -13,36 +13,7 @@
 
 #include <stdio.h>
 #include <string.h>
-// 0x0011c198
-const char g_debugVehicleTypeFormat[8] = "TYPE_%d";
-// 0x0011d7c0
-const double g_debugEulerNegativeOne = -1.0;
-// 0x0011e340
-const char g_debugEntityPlacementFormat[] = "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n";
-// 0x0011e368
-const float g_debugPlacementMaxZ = 500.0f;
-// 0x0011e36c
-const float g_debugPlacementMaxDrawDistance = 299.0f;
-// 0x0011e370
-const char g_debugAllBuildingsFilename[] = "c:\\0\\AllBuildingsLC2SA_1_raw_nolod_noint.txt";
-// 0x0011e3a0
-extern const double g_aimVectorHalfPi = 1.5707963705062866;
-// 0x0011e3a8
-const char g_debugPlacementFormat[] = "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n";
-// 0x0011e3d8
-const char g_debugPlacementFilename[] = "c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt";
 // 0x0011e508
-extern const float g_hookCollisionBoundHigh = 3000.0f;
-// 0x0011f56c
-const char g_taskNoneName[5] = "None";
-// 0x0011f594
-const char g_debugRasterMissingText[] = "No texture!";
-// 0x0011f5a0
-const char g_debugRasterSecondFilename[] = "Raster2.bmp";
-// 0x0011f5ac
-const char g_debugRasterDimensionsFormat[] = "Width %u Height: %u Depth: %u";
-// 0x0011f5cc
-const char g_debugRasterFirstFilename[] = "Raster1.bmp";
 // 0x001518d0
 DWORD g_debugHeightmapTileEnd = 900;
 // 0x001518d4
@@ -78,11 +49,9 @@ DWORD g_debugVehicleSelectionActive = 0;
 // 0x0018de34
 CVehicle* g_debugSelectedVehicle = 0;
 
-
 // Native returns this constant even for a null task; no task dereference.
 #pragma bss_seg(".pstate$g")
 #pragma bss_seg()
-
 
 // 0x0009db90
 __declspec(noinline) void GameMarkStartupStage()
@@ -97,8 +66,8 @@ void GameDebugSelectHeightmapBlock(int index)
     if (index > 29)
         row = index / 30;
     int column = index - row * 30;
-    g_debugHeightmapStartX = (float)(column * 200) - g_hookCollisionBoundHigh;
-    g_debugHeightmapStartY = g_hookCollisionBoundHigh - (float)(row * 200);
+    g_debugHeightmapStartX = (float)(column * 200) - 3000.0f;
+    g_debugHeightmapStartY = 3000.0f - (float)(row * 200);
     g_pChat->AddDebugMessage("HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f", index, row, column, g_debugHeightmapStartX, g_debugHeightmapStartY);
 }
 
@@ -107,7 +76,7 @@ void GameDebugMoveToHeightmapBlock()
 {
     GameDebugSelectHeightmapBlock((int)g_debugHeightmapFlagCopy);
     CPed* ped = g_pGame->GetPlayerPed();
-    ped->Teleport(g_debugHeightmapStartX + g_vehicleTrainSpeedMaximum, g_debugHeightmapStartY - g_vehicleTrainSpeedMaximum, 540.0f);
+    ped->Teleport(g_debugHeightmapStartX + 100.0f, g_debugHeightmapStartY - 100.0f, 540.0f);
 }
 
 // 0x0009dc80
@@ -158,7 +127,7 @@ void GameDebugWriteHeightmap()
 // 0x0009dda0
 void GameDebugOpenHeightmap()
 {
-    g_debugHeightmapFile = fopen("c:\\blocks\\SA2_bos.hmap", g_customDownloadWriteMode);
+    g_debugHeightmapFile = fopen("c:\\blocks\\SA2_bos.hmap", "wb");
     g_debugHeightmapFlagCopy = g_debugSelectionFlagA;
     g_debugHeightmapStage = 1;
 }
@@ -293,7 +262,7 @@ void GameDrawDebugEntities()
             ped->GetMatrix(&matrix);
             // Native still formats this unused temporary model label.
             char type[9] = {0};
-            sprintf(type, g_debugVehicleTypeFormat, g_debugSelectedVehicleModel);
+            sprintf(type, "TYPE_%d", g_debugSelectedVehicleModel);
             CVehicle* created = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, matrix.position.x - 5.0f, matrix.position.y - 5.0f, matrix.position.z + 1.0f, 0, FALSE);
             if (created)
                 ped->PutIntoVehicle(created->m_nHandle, 0);
