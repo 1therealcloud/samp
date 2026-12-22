@@ -11,6 +11,7 @@ The later 0.2x sources serve as reference material for names, organization and s
 | --- | --- | --- |
 | [`saco`](saco) | `samp.dll` | The client. |
 | [`server`](server) | `samp-server.exe`, `samp01b` | The server, with the Pawn AMX inside. |
+| [`exgui`](exgui) | `samp.exe` | Server browser and game launcher (Delphi). |
 | [`launch3`](launch3) | `samp_debug.exe` | Game launcher with DLL injection. |
 | [`remoteac`](remoteac) | `LOADSCV.txd` | Remote process anti-cheat module, a DLL with a disguised name. |
 | [`rcon`](rcon) | `rcon.exe` | Console client for remote server administration. |
@@ -25,12 +26,15 @@ Build requirements:
 
 - Visual C++ 6.0 with Service Pack 6.
 - DirectX 9.0 SDK, Summer 2004.
+- [Delphi 7](https://altd.embarcadero.com/download/delphi/d7/english/ent/delphi_7_ent_en.iso), only for the server browser.
 
 Open `samp.dsw` in Visual C++ 6.0 and build `Win32 Release`.\
 Each project writes to its own `Release` folder.
 
 `saco.dsp` expects the DirectX SDK in `C:\Program Files (x86)\Microsoft DirectX 9.0 SDK (Summer 2004)`.\
 Change the paths in the project settings if it is installed elsewhere.
+
+To build the server browser, open `exgui/samp.dpr` in Delphi 7 and build the project.
 
 ## Building on Linux
 

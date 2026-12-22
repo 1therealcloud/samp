@@ -12,6 +12,17 @@
 *.pch
 *.idb
 
+# delphi 7
+/exgui/*.exe
+/exgui/*.map
+/exgui/*.drc
+/exgui/*.dsk
+/exgui/*.dof
+*.dcu
+*.ddp
+*.~*
+__history/
+
 # linux
 *.o
 /announce/announce
