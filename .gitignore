@@ -18,6 +18,9 @@ BuildLog.htm
 /exgui/*.map
 /exgui/*.dsk
 /exgui/*.dof
+/dff/Project1/*.exe
+/dff/Project1/*.map
+/dff/Project1/*.dsk
 *.dcu
 *.ddp
 *.~*

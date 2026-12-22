@@ -11,6 +11,14 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "arctool2", "arctool2\arctoo
 	ProjectSection(ProjectDependencies) = postProject
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "dfftool", "dff\dfftool.vcproj", "{DE1E52BF-13AA-4FE6-A8B8-2DAE23A53C89}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "DffFormatDll", "dff\DffFormatDll\DffFormatDll.vcproj", "{56FFBE38-4EB5-49A3-B932-7498B08A5260}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfiguration) = preSolution
 		Debug = Debug
@@ -29,6 +37,14 @@ Global
 		{02A7A2FF-E050-4275-8A48-4A862F7648B9}.Debug.Build.0 = Debug|Win32
 		{02A7A2FF-E050-4275-8A48-4A862F7648B9}.Release.ActiveCfg = Release|Win32
 		{02A7A2FF-E050-4275-8A48-4A862F7648B9}.Release.Build.0 = Release|Win32
+		{DE1E52BF-13AA-4FE6-A8B8-2DAE23A53C89}.Debug.ActiveCfg = Debug|Win32
+		{DE1E52BF-13AA-4FE6-A8B8-2DAE23A53C89}.Debug.Build.0 = Debug|Win32
+		{DE1E52BF-13AA-4FE6-A8B8-2DAE23A53C89}.Release.ActiveCfg = Release|Win32
+		{DE1E52BF-13AA-4FE6-A8B8-2DAE23A53C89}.Release.Build.0 = Release|Win32
+		{56FFBE38-4EB5-49A3-B932-7498B08A5260}.Debug.ActiveCfg = Debug|Win32
+		{56FFBE38-4EB5-49A3-B932-7498B08A5260}.Debug.Build.0 = Debug|Win32
+		{56FFBE38-4EB5-49A3-B932-7498B08A5260}.Release.ActiveCfg = Release|Win32
+		{56FFBE38-4EB5-49A3-B932-7498B08A5260}.Release.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection
