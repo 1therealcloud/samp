@@ -759,7 +759,11 @@ struct CModelCollisionNode
         left = 0;
     }
     // 0x000ba750
-    ~CModelCollisionNode();
+    ~CModelCollisionNode()
+    {
+        delete left;
+        delete right;
+    }
     // Asymmetric traversal assumes paired children; no added null-right guard.
     // 0x000b9d10
     void CountLeaves(DWORD* count);
@@ -769,13 +773,6 @@ struct CModelCollisionNode
     // 0x000babf0
     void Split(CModelCollisionFile* file);
 };
-#if defined(MATCHING)
-// the original deletes a node here, which puts ??_GCModelCollisionNode at the head
-inline void ModelDeleteCollisionNode(CModelCollisionNode* node)
-{
-    delete node;
-}
-#endif
 // Native tail adapters establish boxes at78 and spheres at80. Original template
 // identifiers and owning lifecycle remain unestablished; both arrays hold pointers.
 #pragma pack(pop)

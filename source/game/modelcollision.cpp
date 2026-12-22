@@ -509,23 +509,9 @@ DWORD CModelCollisionFile::AddSphere(ModelCollisionSphere* sphere)
     return ((CModelCollisionSphereArray*)(nativeState + 0x80))->Insert(sphere);
 }
 
-// 0x000ba1a0
-DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
-{
-#if defined(MATCHING)
-    if (sizeof(int) == 0)
-        (*(ModelCollisionTriangleVector*)0)[0];
-#endif
-    return ((CModelCollisionBoxArray*)(nativeState + 0x78))->Insert(box);
-}
-
 // 0x000ba240
 DWORD CModelCollisionFile::BuildBoxFromGeometry(const CModelGeometry* geometry)
 {
-#if defined(MATCHING)
-    if (sizeof(int) == 0)
-        ((ModelCollisionTriangleVector*)0)->begin();
-#endif
     CalculateGeometryBounds(geometry, (float*)(nativeState + 0x20), (float*)(nativeState + 0x2c));
     memcpy(nativeState + 0x44, geometry->sphere + 3, 4);
     ModelCollisionBox* box = (ModelCollisionBox*)calloc(1, 28);
@@ -535,6 +521,12 @@ DWORD CModelCollisionFile::BuildBoxFromGeometry(const CModelGeometry* geometry)
     box->data[0] = 0;
     AddBox(box);
     return 1;
+}
+
+// 0x000ba1a0
+DWORD CModelCollisionFile::AddBox(ModelCollisionBox* box)
+{
+    return ((CModelCollisionBoxArray*)(nativeState + 0x78))->Insert(box);
 }
 
 // 0x000ba320
@@ -577,33 +569,6 @@ void CModelCollisionNode::WriteLeaves(CModelCollisionFile* file)
     }
 }
 
-#if defined(MATCHING)
-// the original emits a second copy of the triangle vector destructor body
-struct ModelCollisionTriangleStorage : ModelCollisionTriangleVector
-{
-    void Free();
-};
-
-// 0x000ba720
-void ModelCollisionTriangleStorage::Free()
-{
-    if (sizeof(int) == 0)
-        ((ModelCollisionTriangleVector*)0)->begin();
-    if (_Myfirst)
-        ::operator delete(_Myfirst);
-    _Myfirst = 0;
-    _Mylast = 0;
-    _Myend = 0;
-}
-#endif
-
-// 0x000ba750
-CModelCollisionNode::~CModelCollisionNode()
-{
-    delete left;
-    delete right;
-}
-
 // 0x000babf0
 void CModelCollisionNode::Split(CModelCollisionFile* file)
 {
@@ -639,8 +604,7 @@ void CModelCollisionNode::Split(CModelCollisionFile* file)
         else
             right->triangles.push_back(triangles[i]);
     }
-    // frees the storage too, leaving an empty vector
-    triangles.ModelCollisionTriangleVector::~ModelCollisionTriangleVector();
+    triangles.clear();
     if (left->triangles.size() > 80)
         left->Split(file);
     if (right->triangles.size() > 80)
