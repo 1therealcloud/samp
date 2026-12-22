@@ -2445,85 +2445,30 @@ CMatrix* CPed::GetBoneMatrices()
     return result;
 }
 
-#if defined(MATCHING)
-// 0x000ae680
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPed::GetBoneMatrixById(CMatrix* out, int bone)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x18
-        mov eax, dword ptr [ecx + 0x2a4]
-        test eax, eax
-        push esi
-        push edi
-        je Lae703
-        cmp dword ptr [eax], 0x863c40
-        je Lae703
-        mov eax, dword ptr [eax + 0x18]
-        test eax, eax
-        je Lae703
-        mov dword ptr [ebp - 0x10], eax
-        cmp dword ptr [g_gameVersion], 1
-        mov dword ptr [ebp - 0xc], 0
-        mov dword ptr [ebp - 8], 0x734a40
-        mov dword ptr [ebp - 4], 0x7c51a0
-        je Lae6c9
-        mov dword ptr [ebp - 4], 0x7c51e0
-    Lae6c9:
-        push dword ptr [ebp - 0x10]
-        mov edx, dword ptr [ebp - 8]
-        call edx
-        pop edx
-        mov dword ptr [ebp - 0xc], eax
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp - 0xc]
-        mov edx, dword ptr [ebp - 4]
-        call edx
-        pop edx
-        pop edx
-        mov dword ptr [ebp - 0x14], eax
-        mov eax, dword ptr [ebp - 0xc]
-        mov edx, dword ptr [eax + 8]
-        mov dword ptr [ebp - 0x18], edx
-        mov eax, dword ptr [ebp - 0x14]
-        mov esi, dword ptr [ebp - 0x18]
-        mov edi, dword ptr [ebp + 8]
-        shl eax, 6
-        add esi, eax
-        mov ecx, 0x10
-        rep movsd
-    Lae703:
-        pop edi
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret 8
-    }
-    // clang-format on
-}
-#else
 // 0x000ae680
 void CPed::GetBoneMatrixById(CMatrix* out, int bone)
 {
-    // GTA SA virtual addresses: US/EU bone-index lookup and hierarchy lookup.
-    DWORD getIndex;
-    DWORD getHierarchy;
-    DWORD hierarchy;
-    void* clump;
-    int index;
-    DWORD matrices;
     // GTA SA virtual address: excluded vtable 0x00863c40.
-    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(void**)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40)
         return;
-    clump = *(void**)((BYTE*)m_pGamePed + 0x18);
-    hierarchy = 0;
-    getHierarchy = 0x734a40;
-    getIndex = 0x7c51a0;
-    if (g_gameVersion != 1)
+    if (!*(DWORD*)((BYTE*)m_pGamePed + 0x18))
+        return;
+    DWORD clump = *(DWORD*)((BYTE*)m_pGamePed + 0x18);
+    // GTA SA virtual addresses: hierarchy lookup and US/EU bone-index lookup.
+    DWORD hierarchy = 0;
+    DWORD getHierarchy, getIndex;
+    if (g_gameVersion == 1)
+    {
+        getHierarchy = 0x734a40;
+        getIndex = 0x7c51a0;
+    }
+    else
+    {
+        getHierarchy = 0x734a40;
         getIndex = 0x7c51e0;
+    }
+    int index;
+    CMatrix* matrices;
     // clang-format off
     __asm {
         push clump
@@ -2541,122 +2486,62 @@ void CPed::GetBoneMatrixById(CMatrix* out, int bone)
         mov eax, hierarchy
         mov edx, [eax+8]
         mov matrices, edx
-        mov eax, index
-        mov esi, matrices
-        mov edi, out
-        shl eax, 6
-        add esi, eax
-        mov ecx, 16
-        rep movsd
     }
     // clang-format on
+    matrices = &matrices[index];
+    memcpy(out, matrices, sizeof(CMatrix));
 }
-#endif
 
-#if defined(MATCHING)
-// 0x000ae710
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        sub esp, 0x18
-        mov eax, dword ptr [ecx + 0x2a4]
-        test eax, eax
-        push esi
-        push edi
-        je Lae7a0
-        cmp dword ptr [eax], 0x863c40
-        je Lae7a0
-        mov eax, dword ptr [eax + 0x18]
-        test eax, eax
-        je Lae7a0
-        mov dword ptr [ebp - 0x14], eax
-        cmp dword ptr [g_gameVersion], 1
-        mov dword ptr [ebp - 0x10], 0
-        mov dword ptr [ebp - 0xc], 0x734a40
-        mov dword ptr [ebp - 8], 0x7c51a0
-        je Lae759
-        mov dword ptr [ebp - 8], 0x7c51e0
-    Lae759:
-        push dword ptr [ebp - 0x14]
-        mov edx, dword ptr [ebp - 0xc]
-        call edx
-        pop edx
-        mov dword ptr [ebp - 0x10], eax
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp - 0x10]
-        mov edx, dword ptr [ebp - 8]
-        call edx
-        pop edx
-        pop edx
-        mov dword ptr [ebp - 0x18], eax
-        mov eax, dword ptr [ebp - 0x10]
-        mov edx, dword ptr [eax + 8]
-        mov dword ptr [ebp - 4], edx
-        mov eax, dword ptr [ebp - 0x18]
-        mov edi, dword ptr [ebp - 4]
-        mov esi, dword ptr [ebp + 8]
-        shl eax, 6
-        add edi, eax
-        mov ecx, 0x10
-        mov dword ptr [ebp - 4], edi
-        rep movsd
-        mov eax, dword ptr [ebp - 4]
-        and dword ptr [eax + 0xc], 0xfffdfffc
-    Lae7a0:
-        pop edi
-        pop esi
-        mov esp, ebp
-        pop ebp
-        ret 8
-    }
-    // clang-format on
-}
-#else
 // 0x000ae710
 void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || *(DWORD*)ped == 0x863c40)
+    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40)
         return;
-    void* clump = *(void**)(ped + 0x18);
-    if (!clump)
+    if (!*(DWORD*)((BYTE*)m_pGamePed + 0x18))
         return;
-    BYTE* hierarchy = 0;
-    DWORD getter = 0x734a40;
-    DWORD indexTarget = 0x7c51a0;
-    if (g_gameVersion != 1)
-        indexTarget = 0x7c51e0;
-    DWORD index;
-    BYTE* destination;
+    DWORD clump = *(DWORD*)((BYTE*)m_pGamePed + 0x18);
+    // GTA SA virtual addresses: hierarchy lookup and US/EU bone-index lookup.
+    DWORD hierarchy = 0;
+    DWORD getHierarchy, getIndex;
+    if (g_gameVersion == 1)
+    {
+        getHierarchy = 0x734a40;
+        getIndex = 0x7c51a0;
+    }
+    else
+    {
+        getHierarchy = 0x734a40;
+        getIndex = 0x7c51e0;
+    }
+    int index;
+    CMatrix* matrices;
     // clang-format off
     __asm {
         push clump
-        mov edx, getter
+        mov edx, getHierarchy
         call edx
         pop edx
         mov hierarchy, eax
         push bone
         push hierarchy
-        mov edx, indexTarget
+        mov edx, getIndex
         call edx
         pop edx
         pop edx
         mov index, eax
         mov eax, hierarchy
-        mov edx, [eax + 8]
-        mov destination, edx
+        mov edx, [eax+8]
+        mov matrices, edx
+    }
+    matrices = &matrices[index];
+    memcpy(matrices, matrix, sizeof(CMatrix));
+    // Clears the native RW matrix flags.
+    __asm {
+        mov eax, matrices
+        and dword ptr [eax+0xc], 0xfffdfffc
     }
     // clang-format on
-    destination += index << 6;
-    memcpy(destination, matrix, 64);
-    // clear native rw matrix flags
-    *(DWORD*)(destination + 0xc) &= 0xfffdfffc;
 }
-#endif
 
 // 0x000ae7b0
 inline void* CPed::GetBoneQuaternion(int bone)

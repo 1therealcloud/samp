@@ -10,6 +10,10 @@
 struct SkinFrame : D3DXFRAME
 {
     D3DXMATRIX combined;
+    // 0x000b87f0
+    SkinFrame()
+    {
+    }
 };
 struct SkinMeshContainer : D3DXMESHCONTAINER
 {

@@ -1,7 +1,3 @@
 @after ?deallocate@?$allocator@D@std@@QAEXPADI@Z ?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADXZ
 @after ?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ ?deallocate@?$allocator@D@std@@QAEXPADI@Z
 @after ??$Read@F@BitStream@RakNet@@QAE_NAAF@Z ??$Write@H@BitStream@RakNet@@QAEXH@Z
-@after ?g_IncarSyncEhInfo@?1??IncarSyncEhHandlers@@9@4QBKB ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
-@after _IncarSyncEhHandlers ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
-@after ?g_OnfootSyncEhInfo@?1??OnfootSyncEhHandlers@@9@4QBKB ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z
-@after _OnfootSyncEhHandlers ?Packet_AuthKey@CNetGame@@QAEXPAUPacket@@@Z

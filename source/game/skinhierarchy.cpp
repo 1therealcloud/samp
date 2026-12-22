@@ -34,21 +34,6 @@ const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop
 extern const char g_skinTexturePathFormat[];
 #endif
 
-#if defined(MATCHING)
-// the original has two unreferenced this getters here, inline constructors by the look
-struct SkinUnreferenced
-{
-    SkinUnreferenced* First();
-    SkinUnreferenced* Middle();
-};
-
-// 0x000b86b0
-SkinUnreferenced* SkinUnreferenced::First()
-{
-    return this;
-}
-#endif
-
 // 0x000b86b0
 HRESULT __stdcall CSkinHierarchyAllocator::DestroyFrame(D3DXFRAME* frame)
 {
@@ -128,310 +113,14 @@ HRESULT __stdcall CSkinHierarchyAllocator::DestroyMeshContainer(D3DXMESHCONTAINE
     return S_OK;
 }
 
-#if defined(MATCHING)
-// 0x000b87f0
-SkinUnreferenced* SkinUnreferenced::Middle()
-{
-    return this;
-}
-
-extern "C" void fn_75d0f219b4();
-#pragma comment(linker, "/alternatename:_fn_75d0f219b4=??2@YAPAXI@Z")
-extern "C" void fn_a1d09f8b32();
-#pragma comment(linker, "/alternatename:_fn_a1d09f8b32=??_U@YAPAXI@Z")
-// 0x000b8800
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, const D3DXMESHDATA* mesh, const D3DXMATERIAL* materials, const D3DXEFFECTINSTANCE* effects,
-                                                               DWORD materialCount, const DWORD* adjacency, ID3DXSkinInfo* skin, D3DXMESHCONTAINER** out)
-{
-#if defined(MATCHING)
-    static const char g_skinTextureLoaded[] = "LOADED texture: %s";
-    static const char g_skinTextureFailed[] = "FAILED texture: %s";
-    static const char g_skinTextureDirectory[] = "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\";
-#endif
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        and esp, 0xfffffff8
-        sub esp, 0x41c
-        push ebx
-        push esi
-        push edi
-        push 0x40
-        call fn_75d0f219b4
-        mov ebx, eax
-        xor eax, eax
-        mov ecx, 0x10
-        mov edi, ebx
-        rep stosd
-        mov ecx, 0x100
-        lea edi, [esp + 0x24]
-        rep stosd
-        stosb
-        mov edi, dword ptr [ebp + 0xc]
-        mov eax, dword ptr [ebp + 0x28]
-        add esp, 4
-        test edi, edi
-        mov dword ptr [eax], 0
-        je Lb8874
-        mov eax, edi
-        lea edx, [eax + 1]
-    Lb8847:
-        mov cl, byte ptr [eax]
-        inc eax
-        test cl, cl
-        jne Lb8847
-        sub eax, edx
-        lea esi, [eax + 1]
-        push esi
-        call fn_a1d09f8b32
-        mov ecx, esi
-        mov edx, ecx
-        mov esi, edi
-        shr ecx, 2
-        mov dword ptr [ebx], eax
-        mov edi, eax
-        rep movsd
-        mov ecx, edx
-        add esp, 4
-        and ecx, 3
-        rep movsb
-        jmp Lb887a
-    Lb8874:
-        mov dword ptr [ebx], 0
-    Lb887a:
-        mov eax, dword ptr [ebp + 0x10]
-        mov dword ptr [ebx + 4], 1
-        mov eax, dword ptr [eax + 4]
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0x10]
-        mov esi, eax
-        mov eax, dword ptr [ebp + 0x1c]
-        mov dword ptr [ebx + 0x14], eax
-        imul eax, eax, 0x44
-        push eax
-        call fn_a1d09f8b32
-        lea esi, [esi + esi*2]
-        shl esi, 2
-        push esi
-        mov dword ptr [ebx + 0x28], eax
-        call fn_a1d09f8b32
-        mov ecx, esi
-        mov esi, dword ptr [ebp + 0x20]
-        mov edx, ecx
-        shr ecx, 2
-        mov dword ptr [ebx + 0x18], eax
-        mov edi, eax
-        rep movsd
-        mov ecx, edx
-        and ecx, 3
-        rep movsb
-        mov esi, dword ptr [ebp + 0x10]
-        mov eax, dword ptr [esi + 4]
-        add esp, 8
-        lea edx, [esp + 0x18]
-        push edx
-        mov dword ptr [esp + 0x1c], 0
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0x28]
-        mov eax, dword ptr [esi + 4]
-        mov ecx, eax
-        mov edi, dword ptr [ecx]
-        mov ecx, dword ptr [esp + 0x18]
-        lea edx, [ebx + 8]
-        push edx
-        mov edx, dword ptr [eax]
-        push ecx
-        push eax
-        call dword ptr [edx + 0x18]
-        push eax
-        mov eax, dword ptr [esi + 4]
-        push 0x220
-        push eax
-        call dword ptr [edi + 0x2c]
-        mov esi, dword ptr [ebp + 0x1c]
-        lea ecx, [esi*4]
-        push ecx
-        call fn_a1d09f8b32
-        mov dword ptr [ebx + 0x24], eax
-        xor edi, edi
-        xor eax, eax
-        add esp, 4
-        cmp esi, edi
-        mov dword ptr [esp + 0x14], eax
-        jbe Lb8a04
-        mov edx, dword ptr [ebp + 0x14]
-        add edx, 0x44
-        mov dword ptr [esp + 0x10], edx
-        jmp Lb8940
-        _emit 0x8d
-        _emit 0xa4
-        _emit 0x24
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00 // lea esp, [esp]
-        _emit 0x8d
-        _emit 0x49
-        _emit 0x00 // lea ecx, [ecx]
-    Lb8940:
-        mov ecx, dword ptr [esp + 0x10]
-        lea edi, [eax*4]
-        mov eax, dword ptr [ebx + 0x24]
-        mov dword ptr [edi + eax], 0
-        mov esi, dword ptr [ecx]
-        test esi, esi
-        je Lb89e3
-        mov eax, esi
-        lea edx, [eax + 1]
-    Lb8964:
-        mov cl, byte ptr [eax]
-        inc eax
-        test cl, cl
-        jne Lb8964
-        sub eax, edx
-        mov dword ptr [esp + 0x1c], eax
-        je Lb89e3
-        push esi
-        push offset g_skinTextureDirectory
-        lea edx, [esp + 0x28]
-        push offset g_skinTexturePathFormat
-        push edx
-        call sprintf
-        mov eax, dword ptr [ebx + 0x24]
-        mov edx, dword ptr [esp + 0x28]
-        add esp, 0x10
-        add eax, edi
-        push eax
-        lea ecx, [esp + 0x24]
-        push ecx
-        push edx
-        call D3DXCreateTextureFromFileA
-        test eax, eax
-        jge Lb89c5
-        mov eax, dword ptr [ebx + 0x24]
-        mov dword ptr [edi + eax], 0
-        mov eax, dword ptr [g_pChat]
-        test eax, eax
-        je Lb89e3
-        mov ecx, dword ptr [esp + 0x10]
-        mov edx, dword ptr [ecx]
-        push edx
-        push offset g_skinTextureFailed
-        jmp Lb89da
-    Lb89c5:
-        mov eax, dword ptr [g_pChat]
-        test eax, eax
-        je Lb89e3
-        mov ecx, dword ptr [esp + 0x10]
-        mov edx, dword ptr [ecx]
-        push edx
-        push offset g_skinTextureLoaded
-    Lb89da:
-        push eax
-        call CChat::AddDebugMessage
-        add esp, 0xc
-    Lb89e3:
-        mov eax, dword ptr [esp + 0x14]
-        mov edx, dword ptr [esp + 0x10]
-        mov ecx, dword ptr [ebp + 0x1c]
-        inc eax
-        add edx, 0x48
-        cmp eax, ecx
-        mov dword ptr [esp + 0x14], eax
-        mov dword ptr [esp + 0x10], edx
-        jb Lb8940
-        xor edi, edi
-    Lb8a04:
-        mov eax, dword ptr [esp + 0x18]
-        cmp eax, edi
-        je Lb8a16
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 8]
-        mov dword ptr [esp + 0x18], edi
-    Lb8a16:
-        mov esi, dword ptr [ebp + 0x24]
-        cmp esi, edi
-        je Lb8aa3
-        mov dword ptr [ebx + 0x1c], esi
-        mov edx, dword ptr [esi]
-        push esi
-        call dword ptr [edx + 4]
-        mov eax, dword ptr [esi]
-        push esi
-        call dword ptr [eax + 0x24]
-        mov esi, eax
-        mov ecx, esi
-        shl ecx, 6
-        push ecx
-        mov dword ptr [esp + 0x20], esi
-        call fn_a1d09f8b32
-        lea edx, [esi*4]
-        push edx
-        mov dword ptr [ebx + 0x30], eax
-        call fn_a1d09f8b32
-        add esp, 8
-        cmp esi, edi
-        mov dword ptr [ebx + 0x34], eax
-        mov dword ptr [esp + 0x10], edi
-        jbe Lb8aaf
-        mov dword ptr [esp + 0x14], edi
-    Lb8a63:
-        mov edx, dword ptr [esp + 0x10]
-        mov eax, dword ptr [ebx + 0x1c]
-        mov ecx, dword ptr [eax]
-        push edx
-        push eax
-        call dword ptr [ecx + 0x44]
-        mov ecx, dword ptr [esp + 0x14]
-        mov edi, dword ptr [ebx + 0x30]
-        mov edx, dword ptr [esp + 0x14]
-        add edi, ecx
-        mov esi, eax
-        mov eax, dword ptr [esp + 0x10]
-        mov ecx, 0x10
-        rep movsd
-        mov ecx, dword ptr [esp + 0x1c]
-        inc eax
-        add edx, 0x40
-        cmp eax, ecx
-        mov dword ptr [esp + 0x10], eax
-        mov dword ptr [esp + 0x14], edx
-        jb Lb8a63
-        xor edi, edi
-        jmp Lb8aaf
-    Lb8aa3:
-        mov dword ptr [ebx + 0x1c], edi
-        mov dword ptr [ebx + 0x30], edi
-        mov dword ptr [ebx + 0x2c], edi
-        mov dword ptr [ebx + 0x34], edi
-    Lb8aaf:
-        mov eax, dword ptr [ebp + 0x28]
-        mov dword ptr [ebx + 0xc], edi
-        mov dword ptr [ebx + 0x10], edi
-        pop edi
-        mov dword ptr [eax], ebx
-        pop esi
-        xor eax, eax
-        pop ebx
-        mov esp, ebp
-        pop ebp
-        ret 0x24
-    }
-    // clang-format on
-}
-#else
 // 0x000b8800
 HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, const D3DXMESHDATA* mesh, const D3DXMATERIAL* materials, const D3DXEFFECTINSTANCE* effects,
                                                                DWORD materialCount, const DWORD* adjacency, ID3DXSkinInfo* skin, D3DXMESHCONTAINER** out)
 {
     SkinMeshContainer* container = (SkinMeshContainer*)::operator new(sizeof(SkinMeshContainer));
     memset(container, 0, sizeof(SkinMeshContainer));
-    char texturePath[1025] = {0};
+    char texturePath[1025];
+    memset(texturePath, 0, sizeof(texturePath));
     *out = 0;
     if (name)
     {
@@ -444,19 +133,13 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
     container->MeshData.Type = D3DXMESHTYPE_MESH;
     DWORD faceCount = mesh->pMesh->GetNumFaces();
     container->NumMaterials = materialCount;
-    // This separate68-byte array is deliberately left uninitialized. Native does
-    // not copy the supplied materials or set the base pMaterials/pEffects fields.
+    // left uninitialized, the supplied materials are not copied
     container->materialStorage = (D3DMATERIAL9*)::operator new[](materialCount * 68);
     container->pAdjacency = (DWORD*)::operator new[](faceCount * 3 * 4);
     memcpy(container->pAdjacency, adjacency, faceCount * 3 * 4);
     IDirect3DDevice9* device = 0;
     mesh->pMesh->GetDevice(&device);
-    // Native captures the clone slot before GetFVF, then reloads the mesh this.
-    typedef HRESULT(WINAPI * CloneMeshFunction)(ID3DXMesh*, DWORD, DWORD, IDirect3DDevice9*, ID3DXMesh**);
-    CloneMeshFunction clone = (CloneMeshFunction)(*(void***)mesh->pMesh)[11];
-    IDirect3DDevice9* cloneDevice = device;
-    DWORD fvf = mesh->pMesh->GetFVF();
-    clone(mesh->pMesh, 0x220, fvf, cloneDevice, &container->MeshData.pMesh);
+    mesh->pMesh->CloneMeshFVF(0x220, mesh->pMesh->GetFVF(), device, &container->MeshData.pMesh);
     container->textures = (IDirect3DTexture9**)::operator new[](materialCount * 4);
     for (DWORD i = 0; i < materialCount; ++i)
     {
@@ -464,16 +147,16 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
         const char* texture = materials[i].pTextureFilename;
         if (texture && strlen(texture))
         {
-            sprintf(texturePath, g_skinTexturePathFormat, g_skinTextureDirectory, texture);
+            sprintf(texturePath, g_skinTexturePathFormat, "C:\\Users\\New\\Desktop\\SAMP_037_Desktop\\Matite2014\\newskins\\ponz\\", texture);
             HRESULT result = D3DXCreateTextureFromFileA(device, texturePath, &container->textures[i]);
             if (FAILED(result))
             {
                 container->textures[i] = 0;
                 if (g_pChat)
-                    g_pChat->AddDebugMessage(g_skinTextureFailed, materials[i].pTextureFilename);
+                    g_pChat->AddDebugMessage("FAILED texture: %s", materials[i].pTextureFilename);
             }
             else if (g_pChat)
-                g_pChat->AddDebugMessage(g_skinTextureLoaded, materials[i].pTextureFilename);
+                g_pChat->AddDebugMessage("LOADED texture: %s", materials[i].pTextureFilename);
         }
     }
     if (device)
@@ -486,8 +169,8 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
         container->pSkinInfo = skin;
         skin->AddRef();
         DWORD bones = skin->GetNumBones();
-        container->boneOffsets = (D3DXMATRIX*)::operator new[](bones * 64);
-        container->boneFrames = (D3DXMATRIX**)::operator new[](bones * 4);
+        container->boneOffsets = new D3DXMATRIX[bones];
+        container->boneFrames = new D3DXMATRIX*[bones];
         for (DWORD i = 0; i < bones; ++i)
             memcpy(container->boneOffsets + i, container->pSkinInfo->GetBoneOffsetMatrix(i), 64);
     }
@@ -503,12 +186,11 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
     *out = container;
     return S_OK;
 }
-#endif
 
 // 0x000b8ad0
 HRESULT __stdcall CSkinHierarchyAllocator::CreateFrame(LPCSTR name, D3DXFRAME** out)
 {
-    SkinFrame* frame = (SkinFrame*)::operator new(sizeof(SkinFrame));
+    SkinFrame* frame = new SkinFrame;
     memset(frame, 0, sizeof(SkinFrame));
     *out = 0;
     if (name)

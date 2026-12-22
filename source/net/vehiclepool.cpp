@@ -379,242 +379,13 @@ void CVehiclePool::ProcessWaitingList()
         }
 }
 
-#if defined(MATCHING)
-// 0x0001ee80
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CVehiclePool::Process()
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x10
-        push ebx
-        push ebp
-        push edi
-        mov edi, ecx
-        call dword ptr [GetTickCount]
-        mov dword ptr [esp + 0x10], eax
-        mov eax, dword ptr [g_pNetGame]
-        mov ecx, dword ptr [eax + 0x3de]
-        mov edx, dword ptr [ecx + 8]
-        mov eax, dword ptr [edx + 0x1e]
-        xor ebx, ebx
-        mov dword ptr [esp + 0x18], eax
-        mov eax, dword ptr [edi]
-        xor ebp, ebp
-        cmp eax, ebx
-        mov dword ptr [esp + 0xc], ebx
-        jl L1f0ba
-        push esi
-        _emit 0x8d
-        _emit 0x9b
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00
-        _emit 0x00 // lea ebx, [ebx]
-    L1eec0:
-        cmp bp, 0x7d0
-        jae L1f0ab
-        cmp dword ptr [edi + ebx*4 + 0x3074], 1
-        jne L1f0ab
-        mov eax, dword ptr [edi + ebx*4 + 0xbd14]
-        test eax, eax
-        mov esi, dword ptr [edi + ebx*4 + 0x1134]
-        je L1f0ab
-        mov eax, dword ptr [edi + ebx*4 + 0xdc54]
-        test eax, eax
-        je L1ef1a
-        mov ecx, dword ptr [esp + 0x14]
-        sub ecx, dword ptr [edi + ebx*4 + 0xfb94]
-        cmp ecx, 0x3a98
-        jle L1ef1a
-        push ebp
-        mov ecx, edi
-        call CVehiclePool::Delete
-        jmp L1f0ab
-    L1ef1a:
-        mov ecx, esi
-        call CVehicle::DriverIsPlayerPed
-        test eax, eax
-        mov ecx, esi
-        je L1ef2b
-        push 0
-        jmp L1ef2d
-    L1ef2b:
-        push 1
-    L1ef2d:
-        call CVehicle::SetInvulnerable
-        mov ecx, esi
-        call CVehicle::GetHealth
-        fld dword ptr [g_objectScaleLowerBound]
-        fucompp
-        fnstsw ax
-        test ah, 0x44
-        jp L1ef7c
-        push ebp
-        mov ecx, edi
-        call CVehiclePool::SendDestroyNotification
-        mov eax, dword ptr [edi + ebx*4 + 0xdc54]
-        test eax, eax
-        jne L1f0ab
-        mov dword ptr [edi + ebx*4 + 0xdc54], 1
-        call dword ptr [GetTickCount]
-        mov dword ptr [edi + ebx*4 + 0xfb94], eax
-        jmp L1f0ab
-    L1ef7c:
-        mov ecx, esi
-        call CEntity::GetDistanceToLocalPlayer
-        fstp dword ptr [esp + 0x18]
-        mov ecx, esi
-        call CVehicle::GetSubtype
-        cmp eax, 4
-        je L1efbc
-        fld dword ptr [esp + 0x18]
-        fcomp dword ptr [g_vehicleMarkerDistance]
-        fnstsw ax
-        test ah, 5
-        jp L1efbc
-        mov ecx, esi
-        call CVehicle::IsSunk
-        test eax, eax
-        je L1efbc
-        push ebp
-        mov ecx, edi
-        call CVehiclePool::SendDestroyNotification
-        jmp L1f0ab
-    L1efbc:
-        mov ecx, esi
-        call CVehicle::IsTrainPart
-        test eax, eax
-        jne L1f014
-        mov ecx, esi
-        call CVehicle::IsTrailer
-        test eax, eax
-        je L1efdd
-        mov ecx, esi
-        call CVehicle::GetTractor
-        test eax, eax
-        jne L1f014
-    L1efdd:
-        cmp dword ptr [esp + 0x10], 3
-        jge L1f014
-        mov edx, dword ptr [esp + 0x14]
-        sub edx, dword ptr [edi + ebx*4 + 0x9dd4]
-        cmp edx, 0x64
-        jle L1f014
-        mov ecx, dword ptr [esp + 0x1c]
-        push esi
-        push ebp
-        call CLocalPlayer::ProcessUnoccupiedSync
-        test al, al
-        je L1f014
-        call dword ptr [GetTickCount]
-        mov dword ptr [edi + ebx*4 + 0x9dd4], eax
-        inc dword ptr [esp + 0x10]
-    L1f014:
-        mov eax, dword ptr [g_pNetGame]
-        mov ecx, dword ptr [eax + 0x3d5]
-        mov al, byte ptr [ecx + 0x2b]
-        test al, al
-        mov ecx, esi
-        jne L1f0c1
-        call CVehicle::GetField50
-        cmp eax, -1
-        mov ecx, esi
-        jne L1f046
-        call CVehicle::HasDriver
-        test eax, eax
-        mov ecx, esi
-        jne L1f060
-        push eax
-        jmp L1f062
-    L1f046:
-        call CVehicle::GetField50
-        test eax, eax
-        mov ecx, esi
-        jne L1f054
-        push eax
-        jmp L1f062
-    L1f054:
-        call CVehicle::GetField50
-        cmp eax, 1
-        jne L1f067
-        mov ecx, esi
-    L1f060:
-        push 1
-    L1f062:
-        call CVehicle::EnableEngine
-    L1f067:
-        mov ecx, esi
-        call CVehicle::GetField54
-        test eax, eax
-        mov ecx, esi
-        jne L1f077
-        push eax
-        jmp L1f085
-    L1f077:
-        call CVehicle::GetField54
-        cmp eax, 1
-        jne L1f08a
-    L1f081:
-        push 1
-    L1f083:
-        mov ecx, esi
-    L1f085:
-        call CVehicle::EnableLights
-    L1f08a:
-        mov eax, dword ptr [esi + 0x4c]
-        cmp eax, dword ptr [edi + ebx*4 + 0x4fb4]
-        je L1f09d
-        mov dword ptr [edi + ebx*4 + 0x4fb4], eax
-    L1f09d:
-        mov ecx, esi
-        call CVehicle::UpdateColor
-        mov ecx, esi
-        call CVehicle::ProcessMarkers
-    L1f0ab:
-        mov eax, dword ptr [edi]
-        inc ebp
-        movzx ebx, bp
-        cmp ebx, eax
-        jle L1eec0
-        pop esi
-    L1f0ba:
-        pop edi
-        pop ebp
-        pop ebx
-        add esp, 0x10
-        ret
-    L1f0c1:
-        call CVehicle::GetField50
-        test eax, eax
-        mov ecx, esi
-        jg L1f0d0
-        push 0
-        jmp L1f0d2
-    L1f0d0:
-        push 1
-    L1f0d2:
-        call CVehicle::EnableEngine
-        mov ecx, esi
-        call CVehicle::GetField54
-        test eax, eax
-        jg L1f081
-        push 0
-        jmp L1f083
-    }
-    // clang-format on
-}
-#else
 // 0x0001ee80
 void CVehiclePool::Process()
 {
     DWORD now = GetTickCount();
-    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
     int sent = 0;
-    if (m_nLargestId < 0)
-        return;
-    WORD id = 0;
-    do
+    CLocalPlayer* local = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+    for (WORD id = 0; id <= m_nLargestId; ++id)
     {
         if (id < 2000 && m_bNotEmpty[id] == 1)
         {
@@ -625,24 +396,13 @@ void CVehiclePool::Process()
                 if (*(DWORD*)(state + 0xdc54 + id * 4) && (int)(now - *(DWORD*)(state + 0xfb94 + id * 4)) > 15000)
                 {
                     Delete(id);
-                    goto next_vehicle;
+                    continue;
                 }
-                vehicle->SetInvulnerable(vehicle->DriverIsPlayerPed() ? FALSE : TRUE);
-                int destroyed = 0;
-                // clang-format off
-                __asm {
-                    mov ecx,vehicle
-                    call CVehicle::GetHealth
-                    fld dword ptr [g_objectScaleLowerBound]
-                    fucompp
-                    fnstsw ax
-                    test ah,44h
-                    jp health_not_zero
-                    mov destroyed,1
-                health_not_zero:
-                }
-                // clang-format on
-                if (destroyed)
+                if (vehicle->DriverIsPlayerPed())
+                    vehicle->SetInvulnerable(FALSE);
+                else
+                    vehicle->SetInvulnerable(TRUE);
+                if (vehicle->GetHealth() == 0.0f)
                 {
                     SendDestroyNotification(id);
                     if (!*(DWORD*)(state + 0xdc54 + id * 4))
@@ -650,15 +410,15 @@ void CVehiclePool::Process()
                         *(DWORD*)(state + 0xdc54 + id * 4) = 1;
                         *(DWORD*)(state + 0xfb94 + id * 4) = GetTickCount();
                     }
-                    goto next_vehicle;
+                    continue;
                 }
-                volatile float distance = vehicle->GetDistanceToLocalPlayer();
+                float distance = vehicle->GetDistanceToLocalPlayer();
                 if (vehicle->GetSubtype() != 4 && distance < g_vehicleMarkerDistance && vehicle->IsSunk())
                 {
                     SendDestroyNotification(id);
-                    goto next_vehicle;
+                    continue;
                 }
-                if (!vehicle->HasPlayerPed() && (!vehicle->IsTrailer() || !vehicle->GetTractor()) && sent < 3 && (int)(now - lastTick[id]) > 100)
+                if (!vehicle->IsTrainPart() && (!vehicle->IsTrailer() || !vehicle->GetTractor()) && sent < 3 && (int)(now - lastTick[id]) > 100)
                 {
                     if (local->ProcessUnoccupiedSync(id, vehicle))
                     {
@@ -667,15 +427,15 @@ void CVehiclePool::Process()
                     }
                 }
                 BYTE* settings = *(BYTE**)((BYTE*)g_pNetGame + 0x3d5);
-                if (settings[0x2b])
-                {
-                    vehicle->EnableEngine((int)vehicle->GetField50() > 0);
-                    vehicle->EnableLights((BYTE)((int)vehicle->GetField54() > 0));
-                }
-                else
+                if (!settings[0x2b])
                 {
                     if (vehicle->GetField50() == 0xffffffff)
-                        vehicle->EnableEngine(vehicle->HasDriver() ? TRUE : FALSE);
+                    {
+                        if (vehicle->HasDriver())
+                            vehicle->EnableEngine(TRUE);
+                        else
+                            vehicle->EnableEngine(FALSE);
+                    }
                     else if (vehicle->GetField50() == 0)
                         vehicle->EnableEngine(FALSE);
                     else if (vehicle->GetField50() == 1)
@@ -685,15 +445,22 @@ void CVehiclePool::Process()
                     else if (vehicle->GetField54() == 1)
                         vehicle->EnableLights(1);
                 }
+                else
+                {
+                    if ((int)vehicle->GetField50() <= 0)
+                        vehicle->EnableEngine(FALSE);
+                    else
+                        vehicle->EnableEngine(TRUE);
+                    if ((int)vehicle->GetField54() <= 0)
+                        vehicle->EnableLights(0);
+                    else
+                        vehicle->EnableLights(1);
+                }
                 if (vehicle->m_pGameVehicle != m_pGameObjects[id])
                     m_pGameObjects[id] = vehicle->m_pGameVehicle;
                 vehicle->UpdateColor();
                 vehicle->ProcessMarkers();
             }
         }
-    next_vehicle:
-        ++id;
     }
-    while ((int)id <= m_nLargestId);
 }
-#endif

@@ -745,354 +745,18 @@ void CNetGame::ShutdownForRestart()
 }
 
 // 0x0000a420
-#if defined(MATCHING)
-extern "C" void g_OnfootSyncEhHandlersAsm();
-#pragma comment(linker, "/alternatename:_g_OnfootSyncEhHandlersAsm=_OnfootSyncEhHandlers")
-#endif
-#if defined(MATCHING)
-extern "C" void fn_15b4ed7389();
-#pragma comment(linker, "/alternatename:_fn_15b4ed7389=??$ReadVector@M@BitStream@RakNet@@QAE_NAAM00@Z")
-extern "C" void fn_1fc908ae3b();
-#pragma comment(linker, "/alternatename:_fn_1fc908ae3b=?Read@BitStream@RakNet@@QAE_NPADH@Z")
-extern "C" void fn_71cbf694c5();
-#pragma comment(linker, "/alternatename:_fn_71cbf694c5=??0BitStream@RakNet@@QAE@PADI_N@Z")
-extern "C" void fn_b84e6faa19();
-#pragma comment(linker, "/alternatename:_fn_b84e6faa19=??1BitStream@RakNet@@QAE@XZ")
-extern "C" void fn_eca8bc8aa6();
-#pragma comment(linker, "/alternatename:_fn_eca8bc8aa6=?ReadBits@BitStream@RakNet@@QAE_NPAEH_N@Z")
-extern "C" void fn_ee0debc7a5();
-#pragma comment(linker, "/alternatename:_fn_ee0debc7a5=??$Read@_N@BitStream@RakNet@@QAE_NAA_N@Z")
-extern "C" void fn_feba52e005();
-#pragma comment(linker, "/alternatename:_fn_feba52e005=??$ReadNormQuat@M@BitStream@RakNet@@QAE_NAAM000@Z")
-__declspec(naked) void CNetGame::Packet_OnfootSync(Packet* packet)
-{
-    __asm
-    {
-    push -1
-    push offset g_OnfootSyncEhHandlersAsm + 11
-    mov eax, dword ptr fs:[0]
-    push eax
-    mov dword ptr fs:[0], esp
-    sub esp, 0x168
-    push ebx
-    push ebp
-    push esi
-    mov esi, dword ptr [esp + 0x184]
-    mov eax, dword ptr [esi + 8]
-    xor ebx, ebx
-    push ebx
-    mov ebp, ecx
-    mov ecx, dword ptr [esi + 0x10]
-    push eax
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_71cbf694c5
-    cmp dword ptr [ebp + 0x3cd], 5
-    mov dword ptr [esp + 0x17c], ebx
-    mov byte ptr [esp + 0x12], bl
-    mov byte ptr [esp + 0xf], bl
-    mov byte ptr [esp + 0x10], bl
-    jne La6bd
-    mov edx, dword ptr [esi + 0x10]
-    push edi
-    xor eax, eax
-    mov ecx, 0x11
-    lea edi, [esp + 0x20]
-    rep stosd
-    mov dword ptr [esp + 0x1c], ebx
-    cmp byte ptr [edx], 0x28
-    pop edi
-    jne La4ba
-    push 1
-    push 8
-    lea eax, [esp + 0x1a]
-    push eax
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea ecx, [esp + 0x20]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-La4ba:
-    push 1
-    push 8
-    lea edx, [esp + 0x1a]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x10
-    lea eax, [esp + 0x1c]
-    push eax
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    lea ecx, [esp + 0xe]
-    push ecx
-    lea ecx, [esp + 0x64]
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0xe], bl
-    je La504
-    push 1
-    push 0x10
-    lea edx, [esp + 0x24]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-La504:
-    lea eax, [esp + 0xe]
-    push eax
-    lea ecx, [esp + 0x64]
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0xe], bl
-    je La52a
-    push 1
-    push 0x10
-    lea ecx, [esp + 0x26]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-La52a:
-    push 1
-    push 0x10
-    lea edx, [esp + 0x28]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 0xc
-    lea eax, [esp + 0x26]
-    push eax
-    lea ecx, [esp + 0x68]
-    call fn_1fc908ae3b
-    lea ecx, [esp + 0x3a]
-    push ecx
-    lea edx, [esp + 0x3a]
-    push edx
-    lea eax, [esp + 0x3a]
-    push eax
-    lea ecx, [esp + 0x3a]
-    push ecx
-    lea ecx, [esp + 0x70]
-    call fn_feba52e005
-    push 1
-    push 8
-    lea edx, [esp + 0x1b]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    mov cl, byte ptr [esp + 0x13]
-    mov al, cl
-    and al, 0xf
-    shr cl, 4
-    cmp al, 0xf
-    mov dl, 0x64
-    jne La592
-    mov byte ptr [esp + 0x3f], dl
-    jmp La5a6
-La592:
-    cmp al, bl
-    jne La59c
-    mov byte ptr [esp + 0x3f], bl
-    jmp La5a6
-La59c:
-    mov bl, 7
-    imul bl
-    mov byte ptr [esp + 0x3f], al
-    xor ebx, ebx
-La5a6:
-    cmp cl, 0xf
-    jne La5b1
-    mov byte ptr [esp + 0x3e], dl
-    jmp La5c5
-La5b1:
-    cmp cl, bl
-    jne La5bb
-    mov byte ptr [esp + 0x3e], bl
-    jmp La5c5
-La5bb:
-    mov al, cl
-    mov cl, 7
-    imul cl
-    mov byte ptr [esp + 0x3e], al
-La5c5:
-    push 1
-    push 8
-    lea edx, [esp + 0x19]
-    push edx
-    lea ecx, [esp + 0x6c]
-    mov byte ptr [esp + 0x1d], bl
-    call fn_eca8bc8aa6
-    mov al, byte ptr [esp + 0x40]
-    mov dl, byte ptr [esp + 0x11]
-    mov cl, al
-    xor cl, dl
-    push 1
-    and cl, 0x3f
-    xor al, cl
-    push 8
-    lea edx, [esp + 0x49]
-    push edx
-    lea ecx, [esp + 0x6c]
-    mov byte ptr [esp + 0x4c], al
-    call fn_eca8bc8aa6
-    lea eax, [esp + 0x4a]
-    push eax
-    lea ecx, [esp + 0x4a]
-    push ecx
-    lea edx, [esp + 0x4a]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_15b4ed7389
-    lea eax, [esp + 0xf]
-    push eax
-    lea ecx, [esp + 0x64]
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0xf], bl
-    je La652
-    push 1
-    push 0x10
-    lea ecx, [esp + 0x62]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 0xc
-    lea edx, [esp + 0x52]
-    push edx
-    lea ecx, [esp + 0x68]
-    call fn_1fc908ae3b
-    jmp La659
-La652:
-    mov word ptr [esp + 0x5a], 0xffff
-La659:
-    lea eax, [esp + 0x10]
-    push eax
-    lea ecx, [esp + 0x64]
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0x10], bl
-    je La681
-    push 1
-    push 0x20
-    lea ecx, [esp + 0x64]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    jmp La685
-La681:
-    mov dword ptr [esp + 0x5c], ebx
-La685:
-    mov cx, word ptr [esp + 0x14]
-    cmp cx, 0x3ec
-    mov edx, dword ptr [ebp + 0x3de]
-    mov eax, dword ptr [edx + 8]
-    ja La6bd
-    movzx ecx, cx
-    mov eax, dword ptr [eax + ecx*4 + 0x26]
-    cmp eax, ebx
-    je La6bd
-    mov eax, dword ptr [eax + 8]
-    cmp eax, ebx
-    je La6bd
-    mov edx, dword ptr [esp + 0x18]
-    push edx
-    lea ecx, [esp + 0x20]
-    push ecx
-    mov ecx, eax
-    call CRemotePlayer::UpdateOnfoot
-La6bd:
-    lea ecx, [esp + 0x60]
-    mov dword ptr [esp + 0x17c], 0xffffffff
-    call fn_b84e6faa19
-    mov ecx, dword ptr [esp + 0x174]
-    pop esi
-    pop ebp
-    pop ebx
-    mov dword ptr fs:[0], ecx
-    add esp, 0x174
-    ret 4
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
-        BYTE packetId = 0;
-        bool animation = false, surfing = false;
-        if (gameState != StateConnected)
-            goto c_end;
-        LocalOnfootSyncData data;
-        memset(&data, 0, sizeof(LocalOnfootSyncData));
-        long timestamp = 0;
-        WORD player;
-        bool present;
-        BYTE health;
-        if (packet->data[0] == 40)
-        {
-            stream.Read(packetId);
-            stream.Read(timestamp);
-        }
-        stream.Read(packetId);
-        stream.Read(player);
-        stream.Read(present);
-        if (present)
-            stream.Read(data.leftRight);
-        stream.Read(present);
-        if (present)
-            stream.Read(data.upDown);
-        stream.Read(data.keys);
-        stream.Read((char*)&data.position, 12);
-        stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
-        stream.Read(health);
-        BYTE armour = health & 15, pedHealth = health >> 4;
-        if (armour == 15)
-            data.armour = 100;
-        else if (armour == 0)
-            data.armour = 0;
-        else
-            data.armour = armour * 7;
-        if (pedHealth == 15)
-            data.health = 100;
-        else if (pedHealth == 0)
-            data.health = 0;
-        else
-            data.health = pedHealth * 7;
-        BYTE weapon = 0;
-        stream.Read(weapon);
-        data.weapon = weapon;
-        stream.ReadBits((BYTE*)&data.specialAction, 8, true);
-        stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
-        stream.Read(surfing);
-        if (surfing)
-        {
-            stream.Read(data.surfingVehicle);
-            stream.Read((char*)&data.surfingOffset, 12);
-        }
-        else
-            data.surfingVehicle = 0xffff;
-        stream.Read(animation);
-        if (animation)
-            stream.Read(data.animation);
-        else
-            data.animation = 0;
-        CRemotePlayer* remote = pools->players->GetPlayer(player);
-        if (remote)
-            remote->UpdateOnfoot(&data, timestamp);
-    c_end:;
-    }
-}
-#else
-// 0x0000a420
 void CNetGame::Packet_OnfootSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
     BYTE packetId = 0;
-    bool animation = false, surfing = false;
+    bool surfing = false, animation = false;
     if (gameState != StateConnected)
         return;
     LocalOnfootSyncData data;
     memset(&data, 0, sizeof(LocalOnfootSyncData));
     long timestamp = 0;
     WORD player;
-    bool present;
+    bool hasLeftRight, hasUpDown;
     BYTE health;
     if (packet->data[0] == 40)
     {
@@ -1101,11 +765,11 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
     }
     stream.Read(packetId);
     stream.Read(player);
-    stream.Read(present);
-    if (present)
+    stream.Read(hasLeftRight);
+    if (hasLeftRight)
         stream.Read(data.leftRight);
-    stream.Read(present);
-    if (present)
+    stream.Read(hasUpDown);
+    if (hasUpDown)
         stream.Read(data.upDown);
     stream.Read(data.keys);
     stream.Read((char*)&data.position, 12);
@@ -1146,332 +810,11 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
     if (remote)
         remote->UpdateOnfoot(&data, timestamp);
 }
-#endif
 
-// 0x0000a6f0
-#if defined(MATCHING)
-extern "C" void g_IncarSyncEhHandlersAsm();
-#pragma comment(linker, "/alternatename:_g_IncarSyncEhHandlersAsm=_IncarSyncEhHandlers")
-#endif
-#if defined(MATCHING)
-__declspec(naked) void CNetGame::Packet_IncarSync(Packet* packet)
-{
-    __asm
-    {
-    push -1
-    push offset g_IncarSyncEhHandlersAsm + 11
-    mov eax, dword ptr fs:[0]
-    push eax
-    mov dword ptr fs:[0], esp
-    sub esp, 0x168
-    push ebx
-    push ebp
-    push esi
-    mov esi, dword ptr [esp + 0x184]
-    mov eax, dword ptr [esi + 8]
-    xor ebx, ebx
-    push ebx
-    mov ebp, ecx
-    mov ecx, dword ptr [esi + 0x10]
-    push eax
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_71cbf694c5
-    cmp dword ptr [ebp + 0x3cd], 5
-    mov dword ptr [esp + 0x17c], ebx
-    mov byte ptr [esp + 0xe], bl
-    jne La996
-    mov edx, dword ptr [esi + 0x10]
-    push edi
-    xor eax, eax
-    mov ecx, 0xf
-    lea edi, [esp + 0x24]
-    rep stosd
-    stosw
-    stosb
-    mov dword ptr [esp + 0x1c], ebx
-    cmp byte ptr [edx], 0x28
-    pop edi
-    jne La785
-    push 1
-    push 8
-    lea eax, [esp + 0x16]
-    push eax
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x20
-    lea ecx, [esp + 0x20]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-La785:
-    push 1
-    push 8
-    lea edx, [esp + 0x16]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x10
-    lea eax, [esp + 0x1c]
-    push eax
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x10
-    lea ecx, [esp + 0x28]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x10
-    lea edx, [esp + 0x2a]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x10
-    lea eax, [esp + 0x2c]
-    push eax
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    push 1
-    push 0x10
-    lea ecx, [esp + 0x2e]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    lea edx, [esp + 0x34]
-    push edx
-    lea eax, [esp + 0x34]
-    push eax
-    lea ecx, [esp + 0x34]
-    push ecx
-    lea edx, [esp + 0x34]
-    push edx
-    lea ecx, [esp + 0x70]
-    call fn_feba52e005
-    push 0xc
-    lea eax, [esp + 0x3c]
-    push eax
-    lea ecx, [esp + 0x68]
-    call fn_1fc908ae3b
-    lea ecx, [esp + 0x4c]
-    push ecx
-    lea edx, [esp + 0x4c]
-    push edx
-    lea eax, [esp + 0x4c]
-    push eax
-    lea ecx, [esp + 0x6c]
-    call fn_15b4ed7389
-    push 1
-    push 0x10
-    lea ecx, [esp + 0x18]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-    movzx edx, word ptr [esp + 0x10]
-    mov dword ptr [esp + 0x1c], edx
-    push 1
-    push 8
-    fild dword ptr [esp + 0x24]
-    lea eax, [esp + 0x17]
-    push eax
-    lea ecx, [esp + 0x6c]
-    fstp dword ptr [esp + 0x5c]
-    call fn_eca8bc8aa6
-    mov cl, byte ptr [esp + 0xf]
-    mov al, cl
-    and al, 0xf
-    shr cl, 4
-    mov dl, 0x64
-    cmp al, 0xf
-    jne La882
-    mov byte ptr [esp + 0x55], dl
-    jmp La896
-La882:
-    cmp al, bl
-    jne La88c
-    mov byte ptr [esp + 0x55], bl
-    jmp La896
-La88c:
-    mov bl, 7
-    imul bl
-    mov byte ptr [esp + 0x55], al
-    xor ebx, ebx
-La896:
-    cmp cl, 0xf
-    jne La8a1
-    mov byte ptr [esp + 0x54], dl
-    jmp La8b5
-La8a1:
-    cmp cl, bl
-    jne La8ab
-    mov byte ptr [esp + 0x54], bl
-    jmp La8b5
-La8ab:
-    mov al, cl
-    mov cl, 7
-    imul cl
-    mov byte ptr [esp + 0x54], al
-La8b5:
-    push 1
-    push 8
-    lea edx, [esp + 0x15]
-    push edx
-    lea ecx, [esp + 0x6c]
-    mov byte ptr [esp + 0x19], bl
-    call fn_eca8bc8aa6
-    mov al, byte ptr [esp + 0x56]
-    mov dl, byte ptr [esp + 0xd]
-    mov cl, al
-    xor cl, dl
-    and cl, 0x3f
-    xor al, cl
-    lea edx, [esp + 0xc]
-    push edx
-    lea ecx, [esp + 0x64]
-    mov byte ptr [esp + 0x5a], al
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0xc], bl
-    je La8f9
-    mov byte ptr [esp + 0x57], 1
-La8f9:
-    lea eax, [esp + 0xc]
-    push eax
-    lea ecx, [esp + 0x64]
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0xc], bl
-    je La912
-    mov byte ptr [esp + 0x58], 1
-La912:
-    lea ecx, [esp + 0xc]
-    push ecx
-    lea ecx, [esp + 0x64]
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0xc], bl
-    je La938
-    push 1
-    push 0x20
-    lea edx, [esp + 0x63]
-    push edx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-La938:
-    lea eax, [esp + 0xc]
-    push eax
-    lea ecx, [esp + 0x64]
-    call fn_ee0debc7a5
-    cmp byte ptr [esp + 0xc], bl
-    je La95e
-    push 1
-    push 0x10
-    lea ecx, [esp + 0x61]
-    push ecx
-    lea ecx, [esp + 0x6c]
-    call fn_eca8bc8aa6
-La95e:
-    mov cx, word ptr [esp + 0x14]
-    cmp cx, 0x3ec
-    mov edx, dword ptr [ebp + 0x3de]
-    mov eax, dword ptr [edx + 8]
-    ja La996
-    movzx ecx, cx
-    mov eax, dword ptr [eax + ecx*4 + 0x26]
-    cmp eax, ebx
-    je La996
-    mov eax, dword ptr [eax + 8]
-    cmp eax, ebx
-    je La996
-    mov edx, dword ptr [esp + 0x18]
-    push edx
-    lea ecx, [esp + 0x24]
-    push ecx
-    mov ecx, eax
-    call CRemotePlayer::UpdateIncar
-La996:
-    lea ecx, [esp + 0x60]
-    mov dword ptr [esp + 0x17c], 0xffffffff
-    call fn_b84e6faa19
-    mov ecx, dword ptr [esp + 0x174]
-    pop esi
-    pop ebp
-    pop ebx
-    mov dword ptr fs:[0], ecx
-    add esp, 0x174
-    ret 4
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
-        BYTE weapon = 0;
-        BYTE packetId = 0;
-        if (gameState != StateConnected)
-            goto c_end;
-        LocalIncarSyncData data;
-        memset(&data, 0, sizeof(LocalIncarSyncData));
-        long timestamp = 0;
-        WORD player, vehicleHealth;
-        BYTE health;
-        bool present;
-        if (packet->data[0] == 40)
-        {
-            stream.Read(packetId);
-            stream.Read(timestamp);
-        }
-        stream.Read(packetId);
-        stream.Read(player);
-        stream.Read(data.vehicle);
-        stream.Read(data.leftRight);
-        stream.Read(data.upDown);
-        stream.Read(data.keys);
-        stream.ReadNormQuat(data.rotation.w, data.rotation.x, data.rotation.y, data.rotation.z);
-        stream.Read((char*)&data.position, 12);
-        stream.ReadVector(data.speed.x, data.speed.y, data.speed.z);
-        stream.Read(vehicleHealth);
-        data.health = (float)vehicleHealth;
-        stream.Read(health);
-        BYTE armour = health & 15, pedHealth = health >> 4;
-        if (armour == 15)
-            data.armour = 100;
-        else if (armour == 0)
-            data.armour = 0;
-        else
-            data.armour = armour * 7;
-        if (pedHealth == 15)
-            data.pedHealth = 100;
-        else if (pedHealth == 0)
-            data.pedHealth = 0;
-        else
-            data.pedHealth = pedHealth * 7;
-        stream.Read(weapon);
-        data.weapon = weapon;
-        stream.Read(present);
-        if (present)
-            data.siren = 1;
-        stream.Read(present);
-        if (present)
-            data.landingGear = 1;
-        stream.Read(present);
-        if (present)
-            stream.Read(data.modelData);
-        stream.Read(present);
-        if (present)
-            stream.Read(data.trailer);
-        CRemotePlayer* remote = pools->players->GetPlayer(player);
-        if (remote)
-            remote->UpdateIncar(&data, timestamp);
-    c_end:;
-    }
-}
-#else
 // 0x0000a6f0
 void CNetGame::Packet_IncarSync(Packet* packet)
 {
     RakNet::BitStream stream((char*)packet->data, (int)packet->length, false);
-    BYTE weapon = 0;
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
@@ -1480,7 +823,7 @@ void CNetGame::Packet_IncarSync(Packet* packet)
     long timestamp = 0;
     WORD player, vehicleHealth;
     BYTE health;
-    bool present;
+    bool hasSiren, hasLandingGear, hasModelData, hasTrailer;
     if (packet->data[0] == 40)
     {
         stream.Read(packetId);
@@ -1511,25 +854,25 @@ void CNetGame::Packet_IncarSync(Packet* packet)
         data.pedHealth = 0;
     else
         data.pedHealth = pedHealth * 7;
+    BYTE weapon = 0;
     stream.Read(weapon);
     data.weapon = weapon;
-    stream.Read(present);
-    if (present)
+    stream.Read(hasSiren);
+    if (hasSiren)
         data.siren = 1;
-    stream.Read(present);
-    if (present)
+    stream.Read(hasLandingGear);
+    if (hasLandingGear)
         data.landingGear = 1;
-    stream.Read(present);
-    if (present)
+    stream.Read(hasModelData);
+    if (hasModelData)
         stream.Read(data.modelData);
-    stream.Read(present);
-    if (present)
+    stream.Read(hasTrailer);
+    if (hasTrailer)
         stream.Read(data.trailer);
     CRemotePlayer* remote = pools->players->GetPlayer(player);
     if (remote)
         remote->UpdateIncar(&data, timestamp);
 }
-#endif
 
 // 0x00009c00
 void CNetGame::Packet_MarkersSync(Packet* packet)
@@ -1588,64 +931,6 @@ void CNetGame::Packet_AuthKey(Packet* packet)
     output.Write(response, responseLength);
     rakClient->Send(&output, SYSTEM_PRIORITY, RELIABLE, 0);
 }
-
-#if defined(MATCHING)
-extern "C" void __CxxFrameHandler();
-extern "C" void g_OnfootSyncEh1f390Asm();
-#pragma comment(linker, "/alternatename:_g_OnfootSyncEh1f390Asm=??1BitStream@RakNet@@QAE@XZ")
-#pragma code_seg(".text$x")
-#pragma const_seg(".xdata$x")
-// 0x00112bf0
-extern "C" __declspec(naked) void OnfootSyncEhHandlers()
-{
-    // 0x00134bd8
-    static const DWORD g_OnfootSyncEhInfo[9] = { 0xffffffff, (DWORD)OnfootSyncEhHandlers, 0x19930520, 1, (DWORD)g_OnfootSyncEhInfo, 0, 0, 0, 0 };
-    // naming a deferred function defers this too, like the original handler
-    static void (CNetGame::*const after)(Packet*) = &CNetGame::Packet_AuthKey;
-    __asm
-    {
-        _emit 0x8d
-        _emit 0x8d
-        _emit 0xe0
-        _emit 0xfe
-        _emit 0xff
-        _emit 0xff // lea ecx, [ebp - 0x120]
-        jmp g_OnfootSyncEh1f390Asm
-        mov eax, offset g_OnfootSyncEhInfo + 8
-        jmp __CxxFrameHandler
-    }
-}
-#pragma const_seg()
-#pragma code_seg()
-#endif
-#if defined(MATCHING)
-extern "C" void __CxxFrameHandler();
-extern "C" void g_IncarSyncEh1f390Asm();
-#pragma comment(linker, "/alternatename:_g_IncarSyncEh1f390Asm=??1BitStream@RakNet@@QAE@XZ")
-#pragma code_seg(".text$x")
-#pragma const_seg(".xdata$x")
-// 0x00112c10
-extern "C" __declspec(naked) void IncarSyncEhHandlers()
-{
-    // 0x00134bfc
-    static const DWORD g_IncarSyncEhInfo[9] = { 0xffffffff, (DWORD)IncarSyncEhHandlers, 0x19930520, 1, (DWORD)g_IncarSyncEhInfo, 0, 0, 0, 0 };
-    static void (CNetGame::*const after)(Packet*) = &CNetGame::Packet_AuthKey;
-    __asm
-    {
-        _emit 0x8d
-        _emit 0x8d
-        _emit 0xe0
-        _emit 0xfe
-        _emit 0xff
-        _emit 0xff // lea ecx, [ebp - 0x120]
-        jmp g_IncarSyncEh1f390Asm
-        mov eax, offset g_IncarSyncEhInfo + 8
-        jmp __CxxFrameHandler
-    }
-}
-#pragma const_seg()
-#pragma code_seg()
-#endif
 
 // 0x00009fb0
 void CNetGame::ResetMapIcons()
