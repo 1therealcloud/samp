@@ -1676,109 +1676,35 @@ void GameQuaternionFromMatrixComponents(const CMatrix* matrix, GameQuaternion* o
 // preserves the native rounding boundaries and caller precision control.
 // Flags, padding and translation are untouched; zero input is not special-cased.
 // 0x000b4e40
-__declspec(naked) void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matrix)
+void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matrix)
 {
-    // clang-format off
-    __asm {
-        // Raw cdecl frame; x,y,z are retained while scale is computed.
-        sub esp,0x30
-        mov eax,dword ptr [esp + 0x34]
-        fld float ptr [eax + 0x4]
-        mov ecx,dword ptr [eax]
-        fld float ptr [eax + 0x8]
-        mov dword ptr [esp + 0x34],ecx
-        fld float ptr [eax + 0xc]
-        fld float ptr [eax + 0xc]
-        fld float ptr [eax + 0x8]
-        fld float ptr [eax + 0x4]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st(0)
-        fld float ptr [esp + 0x34]
-        fmul float ptr [esp + 0x34]
-        // scale = float(2 / (((x*x+y*y)+z*z)+w*w)).
-        faddp st(1),st(0)
-        fdivr float ptr g_quaternionMatrixTwoAsm
-        fstp float ptr [esp + 0x34]
-        fstp st(0)
-        fstp st(0)
-        fstp st(0)
-        // sx and sz remain extended; only sy is rounded to float here.
-        fld float ptr [esp + 0x34]
-        fmul st(0),st(3)
-        fld float ptr [esp + 0x34]
-        fmul st(0),st(3)
-        fstp float ptr [esp + 0x1c]
-        fld float ptr [esp + 0x34]
-        fmul st(0),st(2)
-        fld float ptr [eax]
-        mov eax,dword ptr [esp + 0x38]
-        fld st(0)
-        // wx,wy,wz,xx,yy,zz,yz have native float-store boundaries.
-        fmul st(0),st(3)
-        fstp float ptr [esp]
-        fld float ptr [esp + 0x1c]
-        fmul st(0),st(1)
-        fstp float ptr [esp + 0x4]
-        fmul st(0),st(1)
-        fstp float ptr [esp + 0x8]
-        fld st(1)
-        fmul st(0),st(5)
-        fstp float ptr [esp + 0xc]
-        fld float ptr [esp + 0x1c]
-        fmul st(0),st(4)
-        fstp float ptr [esp + 0x10]
-        fld st(0)
-        fmul st(0),st(3)
-        fstp float ptr [esp + 0x14]
-        fmul st(0),st(3)
-        fstp float ptr [esp + 0x24]
-        fmul st(0),st(1)
-        fstp st(2)
-        fstp st(0)
-        fld float ptr [esp + 0x1c]
-        fmul st(0),st(2)
-        fld float ptr [esp + 0x14]
-        fadd float ptr [esp + 0x10]
-        fsubr float ptr g_quaternionMatrixOne
-        // Publish nine basis components in native order; xz and xy stay extended.
-        fstp float ptr [eax]
-        fld float ptr [esp + 0x8]
-        fadd st(0),st(1)
-        fstp float ptr [eax + 0x4]
-        fld st(1)
-        fsub float ptr [esp + 0x4]
-        fstp float ptr [eax + 0x8]
-        fsub float ptr [esp + 0x8]
-        fstp float ptr [eax + 0x10]
-        fld float ptr [esp + 0x14]
-        fadd float ptr [esp + 0xc]
-        fsubr float ptr g_quaternionMatrixOne
-        fstp float ptr [eax + 0x14]
-        fld float ptr [esp]
-        fadd float ptr [esp + 0x24]
-        fstp float ptr [eax + 0x18]
-        fld float ptr [esp + 0x4]
-        fadd st(0),st(1)
-        fstp float ptr [eax + 0x20]
-        fstp st(0)
-        fstp st(0)
-        fld float ptr [esp + 0x24]
-        fsub float ptr [esp]
-        fstp float ptr [eax + 0x24]
-        fld float ptr [esp + 0x10]
-        fadd float ptr [esp + 0xc]
-        fsubr float ptr g_quaternionMatrixOne
-        fstp float ptr [eax + 0x28]
-        add esp,0x30
-        ret
-    }
-    // clang-format on
+    float x = quaternion->x, y = quaternion->y, z = quaternion->z;
+    float qz = quaternion->z, qy = quaternion->y, qx = quaternion->x, qw = quaternion->w;
+    float scale = 2.0f / (qw * qw + (qx * qx + qy * qy + qz * qz));
+    CVector s, w, q, c;
+    s.x = scale * x;
+    s.y = scale * y;
+    s.z = scale * z;
+    float r = quaternion->w;
+    w.x = r * s.x;
+    w.y = r * s.y;
+    w.z = r * s.z;
+    q.x = x * s.x;
+    q.y = y * s.y;
+    q.z = z * s.z;
+    c.x = y * s.z;
+    c.y = z * s.x;
+    c.z = x * s.y;
+    matrix->right.x = 1.0f - (q.z + q.y);
+    matrix->right.y = w.z + c.z;
+    matrix->right.z = c.y - w.y;
+    matrix->up.x = c.z - w.z;
+    matrix->up.y = 1.0f - (q.z + q.x);
+    // volatile keeps the operand order of the two sums
+    matrix->up.z = *(volatile float*)&w.x + c.x;
+    matrix->at.x = *(volatile float*)&w.y + c.y;
+    matrix->at.y = c.x - w.x;
+    matrix->at.z = 1.0f - (q.y + q.x);
 }
 
 // Separate identical native adapter, no implicit normalization.
