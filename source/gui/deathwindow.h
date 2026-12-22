@@ -19,7 +19,10 @@ class CDeathWindow
 public:
     // Raw initialization DWORD, without normalization.
     // 0x0006c720
-    BOOL AreAuxiliaryFontsInitialized();
+    BOOL AreAuxiliaryFontsInitialized()
+    {
+        return auxiliaryFontsInitialized;
+    }
     // 0x00069580
     ~CDeathWindow();
     // 0x000695f0

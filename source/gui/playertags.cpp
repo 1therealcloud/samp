@@ -192,13 +192,13 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
     CDeathWindow* window = (CDeathWindow*)g_deviceDeathWindow;
     if (!window)
         return;
-    if (!*(DWORD*)(window->nativeState + 0x14b))
+    if (!window->AreAuxiliaryFontsInitialized())
     {
         window->CreateAuxiliaryFonts();
         window = (CDeathWindow*)g_deviceDeathWindow;
     }
-    ID3DXFont* front = *(ID3DXFont**)(window->nativeState + 0x14f);
-    ID3DXFont* back = *(ID3DXFont**)(window->nativeState + 0x153);
+    ID3DXFont* front = window->auxiliaryFont;
+    ID3DXFont* back = window->auxiliaryBackgroundFont;
     if (front && back)
     {
     RECT bounds = {0, 0, 0, 0};
