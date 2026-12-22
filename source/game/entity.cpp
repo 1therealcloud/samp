@@ -75,7 +75,6 @@ void CEntity::GetMatrix(CMatrix* matrix)
     if (sizeof(int) == 0)
     {
         cos(0.0f);
-        ((CLocalPlayer*)0)->GetRCModeState();
     }
 #endif
     if (!m_pEntity || !m_pEntity->matrix)
@@ -403,85 +402,27 @@ void CEntity::Teleport(float x, float y, float z)
 
 // Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
 // 0x0009ef00
-__declspec(naked) float CEntity::GetDistanceToLocalPlayer()
+float CEntity::GetDistanceToLocalPlayer()
 {
-    // clang-format off
-    __asm {
-        sub esp,0x80
-        push esi
-        mov esi,ecx
-        mov ecx,dword ptr g_pGame
-        push edi
-        call CGame::GetPlayerPed
-        mov edi,eax
-        test edi,edi
-        jnz branch_1009ef2a
-        fld float ptr g_entityUnavailableDistanceAsm
-        pop edi
-        pop esi
-        add esp,0x80
-        ret
-    branch_1009ef2a:
-        lea eax,[esp + 0x48]
-        push eax
-        mov ecx,esi
-        call CEntity::GetMatrix
-        mov eax,g_pNetGame
-        test eax,eax
-        jz branch_1009ef7f
-        mov ecx,dword ptr [eax + 0x3de]
-        mov edx,dword ptr [ecx + 0x8]
-        mov eax,dword ptr [edx + 0x1e]
-        test eax,eax
-        jz branch_1009ef78
-        mov ecx,dword ptr [eax + 0x12c]
-        test ecx,ecx
-        jnz branch_1009ef63
-        mov ecx,dword ptr [eax + 0x1d4]
-        test ecx,ecx
-        jz branch_1009ef78
-    branch_1009ef63:
-        mov ecx,dword ptr g_pGame
-        mov ecx,dword ptr [ecx + 0x4]
-        lea eax,[esp + 0x8]
-        push eax
-        call CCamera::GetMatrix
-        jmp branch_1009ef8b
-    branch_1009ef78:
-        lea edx,[esp + 0x8]
-        push edx
-        jmp branch_1009ef84
-    branch_1009ef7f:
-        lea eax,[esp + 0x8]
-        push eax
-    branch_1009ef84:
-        mov ecx,edi
-        call CEntity::GetMatrix
-    branch_1009ef8b:
-        fld float ptr [esp + 0x80]
-        pop edi
-        fsub float ptr [esp + 0x3c]
-        pop esi
-        fld float ptr [esp + 0x74]
-        fsub float ptr [esp + 0x34]
-        fld float ptr [esp + 0x70]
-        fsub float ptr [esp + 0x30]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fld st(3)
-        fmul st(0),st(4)
-        faddp st(1),st(0)
-        fsqrt
-        fstp st(3)
-        fstp st(0)
-        fstp st(0)
-        add esp,0x80
-        ret
+    CMatrix matrix, from;
+    CPed* playerPed = g_pGame->GetPlayerPed();
+    if (!playerPed)
+        return 100000.0f;
+    GetMatrix(&matrix);
+    if (g_pNetGame)
+    {
+        CLocalPlayer* player = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+        if (player && (player->IsSpectating() || player->GetRCModeState()))
+            g_pGame->GetCamera()->GetMatrix(&from);
+        else
+            playerPed->GetMatrix(&from);
     }
-    // clang-format on
+    else
+        playerPed->GetMatrix(&from);
+    float z = matrix.position.z - from.position.z;
+    float y = matrix.position.y - from.position.y;
+    float x = matrix.position.x - from.position.x;
+    return (float)sqrt(x * x + y * y + z * z);
 }
 
 // Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
@@ -501,79 +442,26 @@ float CEntity::GetDistanceToCamera()
 
 // Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
 // 0x0009f030
-__declspec(naked) float CEntity::GetDistanceToLocalPlayerNoHeight()
+float CEntity::GetDistanceToLocalPlayerNoHeight()
 {
-    // clang-format off
-    __asm {
-        sub esp,0x80
-        push esi
-        mov esi,ecx
-        mov ecx,dword ptr g_pGame
-        push edi
-        call CGame::GetPlayerPed
-        mov edi,eax
-        test edi,edi
-        jnz branch_1009f05a
-        fld float ptr g_entityUnavailableDistanceAsm
-        pop edi
-        pop esi
-        add esp,0x80
-        ret
-    branch_1009f05a:
-        lea eax,[esp + 0x48]
-        push eax
-        mov ecx,esi
-        call CEntity::GetMatrix
-        mov eax,g_pNetGame
-        test eax,eax
-        jz branch_1009f0af
-        mov ecx,dword ptr [eax + 0x3de]
-        mov edx,dword ptr [ecx + 0x8]
-        mov eax,dword ptr [edx + 0x1e]
-        test eax,eax
-        jz branch_1009f0a8
-        mov ecx,dword ptr [eax + 0x12c]
-        test ecx,ecx
-        jnz branch_1009f093
-        mov ecx,dword ptr [eax + 0x1d4]
-        test ecx,ecx
-        jz branch_1009f0a8
-    branch_1009f093:
-        mov ecx,dword ptr g_pGame
-        mov ecx,dword ptr [ecx + 0x4]
-        lea eax,[esp + 0x8]
-        push eax
-        call CCamera::GetMatrix
-        jmp branch_1009f0bb
-    branch_1009f0a8:
-        lea edx,[esp + 0x8]
-        push edx
-        jmp branch_1009f0b4
-    branch_1009f0af:
-        lea eax,[esp + 0x8]
-        push eax
-    branch_1009f0b4:
-        mov ecx,edi
-        call CEntity::GetMatrix
-    branch_1009f0bb:
-        fld float ptr [esp + 0x7c]
-        pop edi
-        fsub float ptr [esp + 0x38]
-        pop esi
-        fld float ptr [esp + 0x70]
-        fsub float ptr [esp + 0x30]
-        fld st(0)
-        fmul st(0),st(1)
-        fld st(2)
-        fmul st(0),st(3)
-        faddp st(1),st(0)
-        fsqrt
-        fstp st(2)
-        fstp st(0)
-        add esp,0x80
-        ret
+    CMatrix matrix, from;
+    CPed* playerPed = g_pGame->GetPlayerPed();
+    if (!playerPed)
+        return 100000.0f;
+    GetMatrix(&matrix);
+    if (g_pNetGame)
+    {
+        CLocalPlayer* player = ((CNetGame*)g_pNetGame)->GetPlayerPool()->GetLocalPlayer();
+        if (player && (player->IsSpectating() || player->GetRCModeState()))
+            g_pGame->GetCamera()->GetMatrix(&from);
+        else
+            playerPed->GetMatrix(&from);
     }
-    // clang-format on
+    else
+        playerPed->GetMatrix(&from);
+    float y = matrix.position.y - from.position.y;
+    float x = matrix.position.x - from.position.x;
+    return (float)sqrt(x * x + y * y);
 }
 
 // clang-format on
