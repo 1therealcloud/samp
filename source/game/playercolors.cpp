@@ -1,5 +1,4 @@
-#define MATCHING_NO_NETWORK_IDS
-#include "main.h"
+#include <windows.h>
 #include "game/util.h"
 
 #include <string.h>

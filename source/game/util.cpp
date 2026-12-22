@@ -1,4 +1,3 @@
-#define MATCHING_NO_NETWORK_IDS
 #include "game/util.h"
 
 #include "game/custommodels.h"
@@ -9,7 +8,7 @@
 #include "game/playerped.h"
 #include "game/quaternion.h"
 #include "gui/chatwindow.h"
-#include "main.h"
+#include <windows.h>
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -20,6 +19,9 @@
 #include <string.h>
 
 #include <static_assert.h>
+
+extern CGame* g_pGame;
+extern CChat* g_pChat;
 
 extern "C" void __cdecl _CIasin();
 

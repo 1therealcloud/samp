@@ -13,9 +13,6 @@
 #include <string.h>
 extern CModelPreview* g_modelPreview;
 
-// asm takes these by address
-extern const float g_previewObjectDistanceAsm;
-extern const float g_previewObjectRadiusScaleAsm;
 // 0x0006c700
 CModelPreview::CModelPreview()
 {

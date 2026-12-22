@@ -1,15 +1,18 @@
-#define MATCHING_NO_NETWORK_IDS
 #include "filehooks.h"
 
 #include "archive/ArchiveFS.h"
 #include "filechecks.h"
-#include "main.h"
+#include "game/game.h"
 #include "md5.h"
 
+#include <windows.h>
 #include <detours.h>
 
 #include <ctype.h>
 #include <string.h>
+
+extern CGame* g_pGame;
+
 // 0x00140338
 DWORD g_archiveNextHandle = 0xff000001;
 // 0x0014033c

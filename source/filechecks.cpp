@@ -1,7 +1,6 @@
-#define MATCHING_NO_NETWORK_IDS
 #include "filechecks.h"
 
-#include "main.h"
+#include <windows.h>
 
 #include <stdio.h>
 #include <stdlib.h>

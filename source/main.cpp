@@ -1,4 +1,4 @@
-#define MATCHING_NO_NETWORK_IDS
+#define RAKNET_NO_UNASSIGNED_IDS
 
 #include "main.h"
 #include "anticheat.h"
