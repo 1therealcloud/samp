@@ -7,12 +7,6 @@
 #include <stdlib.h>
 #include <tlhelp32.h> // CheckDuplicateD3D9Dlls (legacy)
 
-extern DWORD g_clientTimerFrequencyAttempted;
-extern DWORD g_clientTimerUsePerformanceCounter;
-extern __int64 g_clientTimerFrequency;
-extern DWORD g_clientTimerFlags;
-extern __int64 g_clientTimerPreviousCounter;
-extern double g_clientTimerPreviousSeconds;
 extern DWORD g_clientIntegrityFrameCounter;
 extern DWORD g_clientIntegrityFrameFirst;
 extern DWORD g_clientIntegrityFramePrevious;
@@ -38,28 +32,12 @@ unsigned long g_clientD3D9BaseEncoded = 0; // CheckDuplicateD3D9Dlls (legacy)
 unsigned long g_clientD3D9ImageSize = 0; // CheckDuplicateD3D9Dlls (legacy)
 
 #if !defined(MATCHING)
-// 0x0011a920
-const double g_clientTimerUnsignedBias = 4294967296.0;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_clientTimerUnsignedBias@@3NB=__real@41f0000000000000")
-#define g_clientTimerUnsignedBias (4294967296.0)
-#endif
-#if !defined(MATCHING)
 // 0x0011a928
 extern const double g_pedParachuteOne = 1.0;
 #else
 // the original only has the pooled literal
 #pragma comment(linker, "/alternatename:?g_pedParachuteOne@@3NB=__real@3ff0000000000000")
 #define g_pedParachuteOne (1.0)
-#endif
-#if !defined(MATCHING)
-// 0x0011a930
-const double g_clientTimerMillisecondScale = 0.001;
-#else
-// the original only has the pooled literal
-#pragma comment(linker, "/alternatename:?g_clientTimerMillisecondScale@@3NB=__real@3f50624dd2f1a9fc")
-#define g_clientTimerMillisecondScale (0.001)
 #endif
 
 

@@ -36,29 +36,5 @@ extern DWORD g_clientIntegrityFramePrevious;
 extern DWORD g_clientIntegrityFrameFirst;
 // 0x002aca80
 extern DWORD g_clientIntegrityFrameCounter;
-// 0x002aca88
-extern double g_clientTimerPreviousSeconds;
-// 0x002aca90
-extern __int64 g_clientTimerPreviousCounter;
-// 0x002aca98
-extern DWORD g_clientTimerFlags;
-// 0x002acaa0
-extern __int64 g_clientTimerFrequency;
-// 0x002acaa8
-extern DWORD g_clientTimerUsePerformanceCounter;
-// 0x002acaac
-extern DWORD g_clientTimerFrequencyAttempted;
-// 0x0011a920
-#if !defined(MATCHING)
-extern const double g_clientTimerUnsignedBias;
-#else
-#define g_clientTimerUnsignedBias 4294967296.0
-#endif
-// 0x0011a930
-#if !defined(MATCHING)
-extern const double g_clientTimerMillisecondScale;
-#else
-#define g_clientTimerMillisecondScale 0.001
-#endif
 
 #endif // ANTICHEAT_H
