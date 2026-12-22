@@ -3002,60 +3002,21 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
 // Native exposes only AL; no meaning is assigned to individual flag bits.
 #if defined(MATCHING)
 // 0x000b5fb0
-#if defined(MATCHING)
-__declspec(naked) WORD GameStub000b5fb0(void* entity)
-{
-    __asm
-    {
-    push ecx
-    mov eax, dword ptr [esp + 8]
-    test eax, eax
-    jne Lb5fbe
-    xor ax, ax
-    pop ecx
-    ret
-Lb5fbe:
-    mov dword ptr [esp], 0
-    lea edx, [esp + 8]
-    xor eax, eax
-    mov ax, word ptr [edx + 0x12]
-    mov word ptr [esp], ax
-    mov ax, word ptr [esp]
-    pop ecx
-    ret
-    }
-    // c version, never run: keeps the inline helpers it references emitted
-    if (0)
-    {
-        if (!entity)
-            { (void)(0); goto c_end; }
-        volatile union
-        {
-            DWORD dword;
-            WORD word;
-        } value;
-        value.dword = 0;
-        value.word = *(WORD*)((BYTE*)&entity + 0x12);
-        { (void)(value.word); goto c_end; }
-    c_end:;
-    }
-}
-#else
 // 0x000b5fb0
 WORD GameStub000b5fb0(void* entity)
 {
     if (!entity)
         return 0;
-    volatile union
+    WORD value = 0;
+    __asm
     {
-        DWORD dword;
-        WORD word;
-    } value;
-    value.dword = 0;
-    value.word = *(WORD*)((BYTE*)&entity + 0x12);
-    return value.word;
+        lea edx, entity
+        xor eax, eax
+        mov ax, word ptr [edx + 0x12]
+        mov value, ax
+    }
+    return value;
 }
-#endif
 #endif
 
 // 0x000b5fe0

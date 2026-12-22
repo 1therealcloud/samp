@@ -87,7 +87,8 @@ public:
     WORD unoccupiedSyncOwner[2000];
     DWORD lastTick[2000];
     DWORD stateBD14[2000];
-    BYTE unknownDC54[0x9c40];
+    BYTE unknownDC54[0x3e80];
+    CVector spawnPosition[2000];
     DWORD licensePlatesReady;
     // 0x00002df0
     void SetUnoccupiedSyncOwner(WORD vehicle, WORD player)
