@@ -957,57 +957,33 @@ bool CEntity::IsIgnored()
     return false;
 }
 
-// clang-format off
 // 0x0009fb40
-__declspec(naked) void CEntity::ApplyMatrix(CMatrix matrix)
+void CEntity::ApplyMatrix(CMatrix matrix)
 {
-    enum {
-        Backend = offsetof(CEntity, m_pGameEntity),
-        Matrix = offsetof(EntityBackendPrefix, matrix),
-        MatrixBytes = sizeof(CMatrix), MatrixWords = sizeof(CMatrix) / sizeof(DWORD),
-        FrameBytes = 8, TableLocal = 8, EntityLocal = 4,
-        Slot3 = 3 * sizeof(DWORD), Slot2 = 2 * sizeof(DWORD)
-    };
-    __asm {
-        push ebp
-        mov ebp,esp
-        sub esp,FrameBytes
-        push ebx
-        mov ebx,ecx
-        mov eax,[ebx+Backend]
-        test eax,eax
-        push esi
-        push edi
-        jz matrix_done
-        mov ecx,[eax+Matrix]
-        test ecx,ecx
-        jz matrix_done
-        mov ecx,eax
-        mov edx,[ecx]
-        mov [ebp-TableLocal],edx
-        mov [ebp-EntityLocal],eax
-        mov eax,[ebp-TableLocal]
-        mov ecx,[ebp-EntityLocal]
-        call dword ptr [eax+Slot3]
-        sub esp,MatrixBytes
-        mov edi,esp
-        mov ecx,MatrixWords
-        lea esi,[ebp+8]
-        rep movsd
-        mov ecx,ebx
-        call CEntity::SetMatrix
-        mov ecx,ebx
-        call CEntity::UpdateRwFrame
-        mov eax,[ebp-TableLocal]
-        mov ecx,[ebp-EntityLocal]
-        call dword ptr [eax+Slot2]
-    matrix_done:
-        pop edi
-        pop esi
-        pop ebx
-        mov esp,ebp
-        pop ebp
-        ret MatrixBytes
+    if (m_pEntity && m_pEntity->matrix)
+    {
+        DWORD vtable, entity;
+        // clang-format off
+        __asm {
+            // eax still holds the entity here
+            mov ecx, eax
+            mov edx, [ecx]
+            mov vtable, edx
+            mov entity, eax
+            mov eax, vtable
+            mov ecx, entity
+            call dword ptr [eax + 0xc]
+        }
+        // clang-format on
+        SetMatrix(matrix);
+        UpdateRwFrame();
+        // clang-format off
+        __asm {
+            mov eax, vtable
+            mov ecx, entity
+            call dword ptr [eax + 0x8]
+        }
+        // clang-format on
     }
 }
 

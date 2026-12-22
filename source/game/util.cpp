@@ -3169,57 +3169,20 @@ void* __cdecl GameCreateCollisionModel()
     return collision;
 }
 
-#if defined(MATCHING)
-// 0x000b63c0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
-{
-    // clang-format off
-    __asm {
-        push ebp
-        mov ebp, esp
-        mov eax, dword ptr [ebp + 8]
-        mov eax, dword ptr [eax + 4]
-        cmp eax, dword ptr [ebp + 0xc]
-        jbe Lb63d2
-        xor eax, eax
-        pop ebp
-        ret
-    Lb63d2:
-        sub eax, 0x18
-        mov dword ptr [ebp + 0xc], eax
-        add dword ptr [ebp + 8], 0x20
-        push 0
-        push dword ptr [ebp + 0x10]
-        push dword ptr [ebp + 0xc]
-        push dword ptr [ebp + 8]
-        mov edx, 0x537ce0
-        call edx
-        pop edx
-        pop edx
-        pop edx
-        pop edx
-        mov eax, 1
-        pop ebp
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b63c0
 BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* collision)
 {
-    DWORD encoded = *((const DWORD*)data + 1);
-    if (encoded > dataLength)
+    DWORD bytes = ((const DWORD*)data)[1];
+    if (bytes > dataLength)
         return FALSE;
     // native subtraction may underflow
-    dataLength = encoded - 0x18;
+    bytes -= 0x18;
     data = (const BYTE*)data + 0x20;
     // clang-format off
     __asm {
         push 0
         push collision
-        push dataLength
+        push bytes
         push data
         mov edx, 0x537ce0
         call edx
@@ -3231,7 +3194,6 @@ BOOL __cdecl GameLoadCollisionData(const void* data, DWORD dataLength, void* col
     // clang-format on
     return TRUE;
 }
-#endif
 
 // 0x000b6610
 void GameParseStreamData(const void* data, DWORD length, void* destination)
