@@ -392,136 +392,6 @@ BOOL CObject::IsMoving()
     return FALSE;
 }
 
-#if defined(MATCHING)
-// 0x000a8120
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CObject::SetMaterial(int model, int index, const char* dictionary, const char* texture, DWORD color)
-{
-    static const char str_e71a3f46a4[] = "blanktex";
-    // clang-format off
-    __asm {
-        push ebx
-        mov ebx, dword ptr [esp + 0xc]
-        cmp ebx, 0x10
-        push ebp
-        mov ebp, ecx
-        jg La8291
-        push esi
-        mov esi, dword ptr [esp + 0x10]
-        push edi
-        xor edi, edi
-        cmp esi, edi
-        jle La814b
-        push esi
-        call GameModelQueryB4170
-        test eax, eax
-        je La828f
-    La814b:
-        mov eax, dword ptr [ebp + ebx*4 + 0x217]
-        cmp eax, edi
-        je La8178
-        push eax
-        call GameDestroyTextDrawTexture
-        mov eax, dword ptr [ebp + ebx*4 + 0x110b]
-        add esp, 4
-        cmp eax, edi
-        mov dword ptr [ebp + ebx*4 + 0x217], edi
-        je La8178
-        mov dword ptr [ebp + ebx*4 + 0x110b], edi
-    La8178:
-        cmp esi, edi
-        jle La8238
-        mov ecx, dword ptr [g_pGame]
-        push esi
-        call CGame::IsModelAvailable
-        test eax, eax
-        jne La81e1
-        mov ecx, dword ptr [g_pGame]
-        push 2
-        push esi
-        call CGame::RequestModel
-        mov ecx, dword ptr [g_pGame]
-        call CGame::LoadRequestedModels
-        mov ecx, dword ptr [g_pGame]
-        push esi
-        call CGame::IsModelAvailable
-        test eax, eax
-        jne La81e1
-        mov ebx, dword ptr [Sleep]
-        nop
-    La81c0:
-        inc edi
-        cmp edi, 0xfa
-        jg La8225
-        push 2
-        call ebx
-        mov ecx, dword ptr [g_pGame]
-        push esi
-        call CGame::IsModelAvailable
-        test eax, eax
-        je La81c0
-        mov ebx, dword ptr [esp + 0x18]
-    La81e1:
-        mov eax, dword ptr [esp + 0x20]
-        mov ecx, dword ptr [esp + 0x1c]
-        push eax
-        push ecx
-        call GameLoadDictionaryTexture
-        add esp, 8
-        mov dword ptr [ebp + ebx*4 + 0x217], eax
-    La81fa:
-        push esi
-        call GameGetModelReferenceCount
-        test ax, ax
-        jne La8272
-        mov ecx, dword ptr [g_pGame]
-        push esi
-        call CGame::IsModelAvailable
-        test eax, eax
-        je La8272
-        mov ecx, dword ptr [g_pGame]
-        push 0
-        push esi
-        call CGame::ReleaseModel
-        jmp La8272
-    La8225:
-        mov edx, dword ptr [esp + 0x18]
-        mov dword ptr [ebp + edx*4 + 0x217], 0
-        mov ebx, edx
-        jmp La81fa
-    La8238:
-        jne La8272
-        mov eax, dword ptr [g_objectSharedMaterialTexture]
-        cmp eax, edi
-        jne La826b
-        push 1
-        push offset str_e71a3f46a4
-        push offset str_e71a3f46a4
-        call GameLoadTextureDictionary
-        push offset str_e71a3f46a4
-        push offset str_e71a3f46a4
-        call GameLoadDictionaryTexture
-        add esp, 0x14
-        mov dword ptr [g_objectSharedMaterialTexture], eax
-    La826b:
-        mov dword ptr [ebp + ebx*4 + 0x217], eax
-    La8272:
-        mov edx, dword ptr [esp + 0x24]
-        mov eax, 1
-        mov dword ptr [ebp + ebx*4 + 0x257], edx
-        mov dword ptr [ebp + ebx*4 + 0x2db], eax
-        mov dword ptr [ebp + 0x118b], eax
-    La828f:
-        pop edi
-        pop esi
-    La8291:
-        pop ebp
-        pop ebx
-        ret 0x14
-    }
-    // clang-format on
-}
-#else
 // 0x000a8120
 void CObject::SetMaterial(int model, int index, const char* dictionary, const char* texture, DWORD color)
 {
@@ -539,7 +409,11 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
     }
     if (model > 0)
     {
-        if (!g_pGame->IsModelAvailable(model))
+        if (g_pGame->IsModelAvailable(model))
+        {
+            materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
+        }
+        else
         {
             g_pGame->RequestModel(model, 2);
             g_pGame->LoadRequestedModels();
@@ -553,8 +427,8 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
                 }
                 Sleep(2);
             }
+            materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
         }
-        materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
     releaseModel:
         if (!GameGetModelReferenceCount(model) && g_pGame->IsModelAvailable(model))
             g_pGame->ReleaseModel(model, 0);
@@ -572,7 +446,6 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
     materials.types[index] = 1;
     hasMaterials = 1;
 }
-#endif
 
 // 0x000a82a0
 void CObject::SetMaterialText(int index, const char* text, BYTE size, const char* font, BYTE fontSize, BYTE bold, DWORD fontColor, DWORD backgroundColor, BYTE alignment)
