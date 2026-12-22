@@ -1,22 +1,10 @@
-# SA-MP
+# SA-MP, dev
 
-Reconstructed sources of San Andreas Multiplayer, made through reverse engineering and matching decompilation.
+The SA-MP client with fixes and improvements, for Visual Studio 2022.
 
-**The main work lives in separate branches**, one for each version or goal.\
-Pick the one you need, every branch has its own readme with the layout and build steps.
+The other versions live in their own branches, see the [list in `master`](../../tree/master#branches).
 
-## Branches
-
-| Branch | Contents |
-| --- | --- |
-| [`0.3.DL-R1`](../../tree/0.3.DL-R1) | 0.3.DL-R1 sources in the original folder layout. |
-| [`0.3.7-R5`](../../tree/0.3.7-R5) | 0.3.7-R5 sources in the original folder layout. |
-| [`0.1b`](../../tree/0.1b) | 0.1b client, server and tools. |
-| [`matching`](../../tree/matching) | Matching decompilation of the 0.3.DL-R1 client. |
-| [`server`](../../tree/server) | 0.3.DL-R1 server, work in progress. |
-| `master` | This branch: the client with fixes and improvements, for Visual Studio 2022. |
-
-## Building this branch
+## Building
 
 Build requirements:
 
@@ -27,7 +15,7 @@ Build requirements:
 Clone the branch together with the libraries:
 
 ```console
-git clone --recursive https://github.com/1therealcloud/samp.git
+git clone --recursive -b dev https://github.com/1therealcloud/samp.git
 ```
 
 Open `sa-mp.sln` in Visual Studio 2022 and build `Release` or `Debug`.\
