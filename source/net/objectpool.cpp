@@ -57,11 +57,6 @@ void CObjectPool::UpdateLargestId()
         if (active[i])
             largest = i;
     largestId = largest;
-#if defined(MATCHING)
-    // the original emits both inline getters at the head of this object
-    if (sizeof(int) == 0)
-        IsActive((WORD)GetLargestId());
-#endif
 }
 
 // 0x00012700
@@ -95,7 +90,7 @@ int CObjectPool::GetCount()
 BOOL CObjectPool::Delete(WORD id)
 {
     BYTE* state = (BYTE*)this;
-    if (id > 2100 || !*(DWORD*)(state + 4 + id * 4) || !*(CObject**)(state + 0x20d4 + id * 4))
+    if (!IsActive(id) || !*(CObject**)(state + 0x20d4 + id * 4))
         return FALSE;
     CObject* object = *(CObject**)(state + 0x20d4 + id * 4);
     CCamera* camera = g_pGame->m_pCamera;

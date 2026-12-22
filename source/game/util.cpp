@@ -1587,10 +1587,8 @@ void GameQuaternionFromVectors(GameQuaternion* out, const CVector* from, const C
         w = 0.0f;
     }
     float length = (float)sqrt(w * w + z * z + y * y + x * x);
-    // keeps length in memory
-    if (0)
-        sprintf(0, "%p", &length);
-    float scale = 1.0f / length;
+    float& norm = length;
+    float scale = 1.0f / norm;
     out->x = scale * x;
     out->y = scale * y;
     out->z = scale * z;
