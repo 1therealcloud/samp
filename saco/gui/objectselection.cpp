@@ -1,0 +1,151 @@
+#include "gui/objectselection.h"
+
+#include "game/playerped.h"
+#include "gui/cmdwindow.h"
+#include "gui/gui.h"
+#include "gui/objectedit.h"
+#include "main.h"
+#include "net/objectpool.h"
+#include "net/samprpc.h"
+
+#include <BitStream.h>
+#include <RakClientInterface.h>
+
+#include <stdio.h>
+#include <string.h>
+
+// 0x0006d440
+CObjectSelection::CObjectSelection()
+{
+    enabled = 0;
+    objectId = 0xffff;
+}
+
+// 0x0006d450
+WORD CObjectSelection::DefineObject()
+{
+    if (!g_pNetGame)
+        return 0xffff;
+    CVector origin, end;
+    ObjectEditBuildCursorRay(150.0f, &origin, &end);
+    // Reload the network/pool globals after the cursor-ray helper.
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
+    return pool->FindInRay(150.0f, &origin, &end);
+}
+
+// 0x0006d4a0
+void CObjectSelection::DrawLabels()
+{
+    if (!g_pNetGame)
+        return;
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
+    if (!pool->IsActive(objectId))
+        return;
+    CObject* object = (CObject*)pool->Get(objectId);
+    if (!object)
+        return;
+    if (!(object->GetDistanceToCamera() <= 150.0f))
+        return;
+    CMatrix matrix;
+    object->GetMatrix(&matrix);
+    CVector position;
+    memcpy(&position, &matrix.position, 12);
+    ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+    char text[260];
+    sprintf(text, "[id: %d, type: %d]\nDistance: %.2fm\n", (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
+    g_deviceLabel->Begin();
+    g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+    g_deviceLabel->End();
+}
+
+// 0x0006d5c0
+void CObjectSelection::Enable(BOOL on)
+{
+    if (enabled)
+    {
+        if (!on)
+        {
+            g_pGame->SetCursorMode(0, TRUE);
+            if (g_pInput->m_bEnabled)
+            {
+                g_pInput->Close();
+                g_pInput->Open();
+            }
+        }
+        if (enabled)
+        {
+            enabled = on;
+            return;
+        }
+    }
+    if (on)
+    {
+        g_pGame->SetCursorMode(0, TRUE);
+        g_pGame->ResetInputEnableWait();
+        g_pGame->ProcessInputEnabling();
+    }
+    enabled = on;
+}
+
+// 0x0006d640
+void CObjectSelection::Draw()
+{
+    if (!enabled)
+        return;
+    WORD leftRight, upDown;
+    WORD keys = g_pGame->GetPlayerPed()->GetKeys(&leftRight, &upDown);
+    if (keys & 8)
+        g_pGame->SetCursorMode(0, TRUE);
+    else
+    {
+        g_gameD3DDevice->ShowCursor(TRUE);
+        g_pGame->SetCursorMode(3, FALSE);
+    }
+    objectId = 0xffff;
+    if (!g_pGame->m_nCursorMode)
+        return;
+    WORD id = DefineObject();
+    if (id == 0xffff)
+        return;
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
+    if (id > 2100 || !*(DWORD*)((BYTE*)pool + 4 + id * 4))
+        return;
+    CEntity* object = pool->Get(id);
+    if (!object)
+        return;
+    if (object->GetDistanceToCamera() <= 150.0f)
+    {
+        objectId = id;
+        DrawLabels();
+    }
+}
+
+// 0x0006d710
+void CObjectSelection::SendNotification()
+{
+    CObjectPool* pool = g_pNetGame->GetObjectPool();
+    CObject* object = (CObject*)pool->Get(objectId);
+    if (!object)
+        return;
+    CMatrix matrix;
+    object->GetMatrix(&matrix);
+    RakNet::BitStream stream;
+    stream.Write((int)0);
+    stream.Write(objectId);
+    stream.Write(object->GetModelIndex());
+    stream.Write(matrix.position.x);
+    stream.Write(matrix.position.y);
+    stream.Write(matrix.position.z);
+    g_pNetGame->GetRakClient()->RPC(RPC_SelectObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+}
+
+// 0x0006d880
+BOOL CObjectSelection::MsgProc(UINT message, WPARAM, LPARAM)
+{
+    if (enabled && message == WM_LBUTTONUP)
+    {
+        SendNotification();
+        return TRUE;
+    }
+    return FALSE;
+}

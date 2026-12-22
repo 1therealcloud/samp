@@ -1,0 +1,309 @@
+#include "main.h"
+#include "game/debug.h"
+
+#include "game/game.h"
+#include "game/hooks.h"
+#include "game/keystuff.h"
+#include "game/playerped.h"
+#include "game/quaternion.h"
+#include "game/util.h"
+#include "game/vehicle.h"
+#include "gui/chatwindow.h"
+#include "gui/gui.h"
+
+#include <stdio.h>
+#include <string.h>
+// 0x0011e370
+// 0x0011e3a8
+// 0x0011e3d8
+// 0x0011e508
+// 0x001518d0
+DWORD g_debugHeightmapTileEnd = 900;
+// 0x001518d4
+DWORD g_debugSelectedVehicleModel = 400;
+// 0x0018dc48
+char sz2[256] = {0};
+// 0x0018dd48
+KeyPad* g_debugVehicleKeys = 0;
+// 0x0018dd4c
+CCamera* g_debugVehicleCamera = 0;
+// 0x0018dd50
+float g_debugHeightmapStartX = 0;
+// 0x0018dd58
+char* screen_buf[35] = {0};
+// 0x0018dde4
+float g_debugHeightmapStartY = 0;
+// 0x0018dde8
+DWORD g_gameDebugStage = 0;
+// 0x0018ddec
+DWORD g_debugSelectionFlagA = 0;
+// 0x0018ddf0
+DWORD g_debugSelectionFlagB = 0;
+// 0x0018ddf4
+DWORD g_unused18DDF4 = 0;
+// 0x0018ddf8
+DWORD g_unused18DDF8 = 0;
+// 0x0018ddfc
+DWORD g_unused18DDFC = 0;
+// 0x0018de00
+DWORD g_unused18DE00 = 0;
+// 0x0018de04
+DWORD g_unused18DE04 = 0;
+// 0x0018de08
+DWORD g_unused18DE08 = 0;
+// 0x0018de0c
+DWORD g_unused18DE0C = 0;
+// 0x0018de10
+DWORD g_unused18DE10 = 0;
+// 0x0018de14
+DWORD g_unused18DE14 = 0;
+// 0x0018de18
+DWORD g_debugHeightmapStage = 0;
+// 0x0018de1c
+DWORD g_debugHeightmapFinished = 0;
+// 0x0018de20
+DWORD g_debugHeightmapTilePrepared = 0;
+// 0x0018de24
+DWORD g_debugHeightmapWaitFrames = 0;
+// 0x0018de28
+DWORD g_debugHeightmapFlagCopy = 0;
+// 0x0018de2c
+FILE* g_debugHeightmapFile = 0;
+// 0x0018de30
+DWORD g_debugVehicleSelectionActive = 0;
+// 0x0018de34
+CVehicle* g_debugSelectedVehicle = 0;
+
+// Native returns this constant even for a null task; no task dereference.
+#pragma bss_seg(".pstate$g")
+#pragma bss_seg()
+
+// 0x0009db90
+__declspec(noinline) void GameMarkStartupStage()
+{
+    g_clientStartupMarker = 1;
+}
+
+// 0x0009dba0
+void GameDebugSelectHeightmapBlock(int index)
+{
+    int row = 0;
+    if (index > 29)
+        row = index / 30;
+    int column = index - row * 30;
+    g_debugHeightmapStartX = (float)(column * 200) - 3000.0f;
+    g_debugHeightmapStartY = 3000.0f - (float)(row * 200);
+    g_pChat->AddDebugMessage("HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f", index, row, column, g_debugHeightmapStartX, g_debugHeightmapStartY);
+}
+
+// 0x0009dc30
+void GameDebugMoveToHeightmapBlock()
+{
+    GameDebugSelectHeightmapBlock((int)g_debugHeightmapFlagCopy);
+    CPed* ped = g_pGame->GetPlayerPed();
+    ped->Teleport(g_debugHeightmapStartX + 100.0f, g_debugHeightmapStartY - 100.0f, 540.0f);
+}
+
+// 0x0009dc80
+float GameDebugGroundHeight(const CVector* position)
+{
+    // Cast a ray from the point straight down to z = -100. (x and y are
+    // copied as raw 32-bit words; the original does the same.)
+    DWORD x = *(const DWORD*)&position->x, y = *(const DWORD*)&position->y;
+    CVector end;
+    end.z = -100.0f;
+    *(DWORD*)&end.x = x;
+    *(DWORD*)&end.y = y;
+    BYTE collision[52];
+    // Native reuses the parameter slot as the hit-entity output.
+    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
+    return *(float*)(collision + 8);
+}
+
+// 0x0009dcd0
+void GameDebugWriteHeightmap()
+{
+    float firstX = g_debugHeightmapStartX;
+    if (!g_debugHeightmapFile)
+        return;
+    CVector start;
+    start.y = g_debugHeightmapStartY;
+    start.z = 530.0f;
+    for (int row = 0; row < 200; ++row)
+    {
+        start.x = firstX;
+        for (int column = 0; column < 200; ++column)
+        {
+            CVector end;
+            end.x = start.x;
+            end.y = start.y;
+            end.z = -100.0f;
+            BYTE collision[52];
+            void* entity;
+            GameProcessLineOfSightRaw(&start, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
+            float height = *(float*)(collision + 8);
+            fwrite(&height, 1, 4, g_debugHeightmapFile);
+            start.x += 1.0f;
+        }
+        start.y -= 1.0f;
+    }
+}
+
+// 0x0009dda0
+void GameDebugOpenHeightmap()
+{
+    g_debugHeightmapFile = fopen("c:\\blocks\\SA2_bos.hmap", "wb");
+    g_debugHeightmapFlagCopy = g_debugSelectionFlagA;
+    g_debugHeightmapStage = 1;
+}
+
+// Ignores GTA result and returns raw collision-position Z, even on failure.
+// 0x0009ddd0
+void GameDebugProcessHeightmap()
+{
+    if (!g_debugHeightmapStage)
+    {
+        GameDebugOpenHeightmap();
+        return;
+    }
+    if (g_debugHeightmapFinished)
+    {
+        // Native leaves stage, completion flag and the closed FILE pointer intact.
+        g_pChat->AddDebugMessage("Finished HM");
+        fclose(g_debugHeightmapFile);
+        CPed* ped = g_pGame->GetPlayerPed();
+        ped->SetCollisionProcessed(TRUE);
+        ped->SetCollisionFlag(TRUE);
+        return;
+    }
+    CPed* ped = g_pGame->GetPlayerPed();
+    ped->SetCollisionProcessed(FALSE);
+    ped->SetCollisionFlag(FALSE);
+    if (!g_debugHeightmapTilePrepared)
+    {
+        GameDebugMoveToHeightmapBlock();
+        g_debugHeightmapTilePrepared = 1;
+        g_debugHeightmapWaitFrames = 110;
+        return;
+    }
+    if (!g_debugHeightmapWaitFrames)
+    {
+        GameDebugWriteHeightmap();
+        DWORD next = g_debugHeightmapFlagCopy + 1;
+        g_debugHeightmapTilePrepared = 0;
+        g_debugHeightmapFlagCopy = next;
+        if (next == g_debugHeightmapTileEnd)
+            g_debugHeightmapFinished = 1;
+        return;
+    }
+    --g_debugHeightmapWaitFrames;
+}
+
+// 0x0009dee0
+void GameSetDebugState(DWORD first, DWORD second, DWORD stage)
+{
+    g_gameDebugStage = stage;
+    g_debugSelectionFlagA = first;
+    g_debugSelectionFlagB = second;
+}
+
+// 0x0009df00
+void GameClearDebugState()
+{
+    g_gameDebugStage = 0;
+}
+
+// 0x0009df10
+void GameRebuildDebugVehicle()
+{
+    if (g_debugSelectedVehicle)
+        delete g_debugSelectedVehicle;
+    g_debugSelectedVehicle = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, 5, 5, 500, 0, FALSE);
+}
+
+// 0x0009df50
+void GameDrawDebugEntities()
+{
+    if (!g_debugVehicleSelectionActive)
+    {
+        g_debugVehicleKeys = KeyStuff::GetInternalKeys();
+        g_debugVehicleCamera = g_pGame->m_pCamera;
+        g_debugVehicleCamera->SetPosition(-4.0f, -4.0f, 502.0f, 0.0f, 0.0f, 0.0f);
+        g_debugVehicleCamera->LookAtPoint(5.0f, 5.0f, 500.0f, 1);
+        g_pGame->GetPlayerPed()->SetControllable(FALSE);
+        g_pGame->DisplayGameText("Vehicle Select", 4000, 6);
+        GameRebuildDebugVehicle();
+        g_debugVehicleSelectionActive = 1;
+    }
+    g_pGame->EnableHUD(FALSE);
+    CVehicle* preview = g_debugSelectedVehicle;
+    if (preview && preview->m_pGameEntity)
+    {
+        CVector turn = {0, 0, 0.03f}, speed = {0, 0, 0};
+        preview->SetTurnSpeed(turn);
+        g_debugSelectedVehicle->SetSpeed(speed);
+        CMatrix matrix;
+        g_debugSelectedVehicle->GetMatrix(&matrix);
+        matrix.position.x = 5.0f;
+        matrix.position.y = 5.0f;
+        matrix.position.z = 500.0f;
+        g_debugSelectedVehicle->SetMatrix(matrix);
+        preview = g_debugSelectedVehicle;
+    }
+    WORD* keys = (WORD*)g_debugVehicleKeys;
+    if (keys[0x1c / 2] && !keys[0x4c / 2])
+    {
+        --g_debugSelectedVehicleModel;
+        if (g_debugSelectedVehicleModel == 538)
+            g_debugSelectedVehicleModel = 536;
+        else if (g_debugSelectedVehicleModel == 399)
+            g_debugSelectedVehicleModel = 611;
+        GameRebuildDebugVehicle();
+        return;
+    }
+    if (keys[0x20 / 2] && !keys[0x50 / 2])
+    {
+        ++g_debugSelectedVehicleModel;
+        if (g_debugSelectedVehicleModel == 537)
+            g_debugSelectedVehicleModel = 539;
+        else if (g_debugSelectedVehicleModel == 612)
+            g_debugSelectedVehicleModel = 400;
+        GameRebuildDebugVehicle();
+        return;
+    }
+    if (keys[0x1e / 2] && !keys[0x4e / 2])
+    {
+        if (preview)
+            delete preview;
+        g_debugSelectedVehicle = 0;
+        g_debugVehicleCamera->Restore();
+        g_gameDebugStage = 0;
+        g_debugSelectionFlagA = 0;
+        g_debugSelectionFlagB = 0;
+        CPed* ped = g_pGame->GetPlayerPed();
+        if (ped)
+        {
+            CMatrix matrix;
+            ped->GetMatrix(&matrix);
+            // Native still formats this unused temporary model label.
+            char type[9] = {0};
+            sprintf(type, "TYPE_%d", g_debugSelectedVehicleModel);
+            CVehicle* created = g_pGame->CreateVehicle(g_debugSelectedVehicleModel, matrix.position.x - 5.0f, matrix.position.y - 5.0f, matrix.position.z + 1.0f, 0, FALSE);
+            if (created)
+                ped->PutIntoVehicle(created->m_nHandle, 0);
+        }
+        g_debugVehicleCamera->Detach();
+        g_debugVehicleCamera->Restore();
+        g_pGame->GetPlayerPed()->SetControllable(TRUE);
+        g_pGame->EnableHUD(TRUE);
+        g_debugVehicleSelectionActive = 0;
+    }
+}
+
+// 0x0009e2d0
+void GameDebugDraw()
+{
+    DWORD stage = g_gameDebugStage;
+    if (stage && stage == 10)
+        GameDrawDebugEntities();
+}

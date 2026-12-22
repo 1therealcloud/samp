@@ -1,0 +1,95 @@
+#ifndef OBJECTEDIT_H
+#define OBJECTEDIT_H
+
+#include <d3dx9.h>
+
+#include "game/entity.h"
+
+class CMatrix;
+#pragma pack(push, 1)
+class CObjectEdit
+{
+public:
+    // 0x00017850
+    WORD GetObjectId()
+    {
+        return objectId;
+    }
+    // 0x00002ea0
+    DWORD IsEditing()
+    {
+        return editing;
+    }
+    // 0x00002eb0
+    BOOL IsAvailable()
+    {
+        return TRUE;
+    }
+    BYTE unknown00[0x78];
+    DWORD unknown78, unknown7c, editing, unknown84;
+    WORD objectId;
+    BYTE unknown8a[8];
+    CVector rotation;
+    DWORD lastTick;
+    BYTE flags[5], unknowna7[0x5c];
+    IDirect3DDevice9* device;
+    ID3DXLine* line;
+    ID3DXFont *smallFont, *largeFont;
+    DWORD unknown113;
+    // 0x00071a30
+    const char* GetMaxSizeChar();
+    // Selector is an axis (0..2), not a boolean font selector.
+    // 0x00071a40
+    const char* GetRenderChar(int axis);
+    // 0x00071ae0
+    void CenterButtonRect(RECT* out, const POINT* center);
+    // 0x00071b20
+    void ClearButtonRect(RECT* out);
+    // 0x00071ec0
+    void EnterEditObject(WORD id, BOOL playerObject);
+    // 0x00071f80
+    void EnterEditAttachedObject(int index);
+    // 0x00071fe0
+    void DrawButton(int processType, RECT rect);
+    // 0x000726d0
+    BOOL RenderControlsForObject(const CMatrix* matrix, float axisSize);
+    // Native forwarding entry to RenderControlsForObject.
+    // 0x00072ca0
+    BOOL RenderControls(const CMatrix* matrix, float axisSize);
+    // 0x000716c0
+    float WorldToScreen(const CVector* position, float* screen);
+    // 0x000717c0
+    int RenderAxes(const CMatrix* matrix, float axisSize);
+    // 0x00071b40
+    void TryChangeProcessType();
+    // 0x00071c90
+    void SetEditMode(int mode);
+    // 0x00071e60
+    void ResetMousePos();
+    // 0x00072f00
+    void ApplyChanges(int axis, float difference);
+    // 0x00072cb0
+    void ApplyObjectChanges(int axis, float difference);
+    // 0x00071cb0
+    void ApplyAttachedChanges(int axis, float difference);
+    // 0x00072f20
+    void ProcessMouseMove();
+    // 0x00072560
+    void SendAttachedEditEndNotification(int status);
+    // 0x00072350
+    void SendEditEndNotification(int status);
+    // 0x00072ff0
+    BOOL MsgProc(UINT message, WPARAM wparam, LPARAM lparam);
+    // 0x00072660
+    void Disable(BOOL send);
+    // 0x00071600
+    CObjectEdit(IDirect3DDevice9* device);
+    // 0x00073220
+    void Render();
+};
+#pragma pack(pop)
+// Output stores may alias. API failures are ignored.
+// 0x000739e0
+void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end);
+
+#endif // OBJECTEDIT_H
