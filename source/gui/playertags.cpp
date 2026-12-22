@@ -165,223 +165,13 @@ void CPlayerTags::EndLabel()
         sprite->End();
 }
 
-#if defined(MATCHING)
-extern "C" __int64 __cdecl _ftol2();
-#ifndef STUB_real_3e4ccccd
-#define STUB_real_3e4ccccd
-#pragma comment(linker, "/alternatename:_real_3e4ccccd=__real@3e4ccccd")
-extern "C" const float real_3e4ccccd;
-#endif
-// 0x0006c7e0
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
-{
-    // clang-format off
-    __asm {
-        sub esp, 0x9c
-        mov eax, dword ptr [esp + 0xa0]
-        fld dword ptr [esp + 0xac]
-        mov edx, dword ptr [eax]
-        fmul dword ptr [g_playerTagDistanceHeight]
-        mov dword ptr [esp + 0x20], edx
-        mov edx, dword ptr [eax + 4]
-        mov eax, dword ptr [eax + 8]
-        push ebx
-        mov dword ptr [esp + 0x2c], eax
-        mov eax, dword ptr [ecx]
-        push ebp
-        fadd dword ptr [esp + 0x30]
-        push esi
-        mov dword ptr [esp + 0x30], edx
-        fadd dword ptr [real_3e4ccccd]
-        push edi
-        lea edx, [esp + 0x94]
-        push edx
-        fstp dword ptr [esp + 0x3c]
-        mov dword ptr [esp + 0x40], ecx
-        mov ecx, dword ptr [eax]
-        push eax
-        call dword ptr [ecx + 0xc0]
-        lea eax, [esp + 0x54]
-        push eax
-        push offset g_deviceViewMatrix
-        push offset g_deviceProjectionMatrix
-        lea ecx, [esp + 0xa0]
-        push ecx
-        lea edx, [esp + 0x40]
-        push edx
-        lea eax, [esp + 0x5c]
-        push eax
-        mov dword ptr [esp + 0xa4], 0
-        mov dword ptr [esp + 0xa0], 0
-        mov dword ptr [esp + 0x9c], 0
-        mov dword ptr [esp + 0x98], 0
-        mov dword ptr [esp + 0x90], 0
-        mov dword ptr [esp + 0x8c], 0
-        mov dword ptr [esp + 0x88], 0
-        mov dword ptr [esp + 0x84], 0
-        mov dword ptr [esp + 0x7c], 0
-        mov dword ptr [esp + 0x78], 0
-        mov dword ptr [esp + 0x74], 0
-        mov dword ptr [esp + 0x70], 0
-        mov dword ptr [esp + 0xa8], 0x3f800000
-        mov dword ptr [esp + 0x94], 0x3f800000
-        mov dword ptr [esp + 0x80], 0x3f800000
-        mov dword ptr [esp + 0x6c], 0x3f800000
-        call D3DXVec3Project
-        fld dword ptr [esp + 0x50]
-        fcomp dword ptr [g_quaternionMatrixOne]
-        fnstsw ax
-        test ah, 0x41
-        je L6cac6
-        fld dword ptr [esp + 0x48]
-        call _ftol2
-        fld dword ptr [esp + 0x4c]
-        mov esi, eax
-        mov edi, eax
-        mov dword ptr [esp + 0x10], edi
-        call _ftol2
-        mov ecx, dword ptr [esp + 0xb4]
-        push 0
-        push ecx
-        mov ecx, dword ptr [g_deviceFonts]
-        lea edx, [esp + 0x48]
-        mov ebp, eax
-        push edx
-        mov dword ptr [esp + 0x20], ebp
-        mov dword ptr [esp + 0x24], esi
-        mov dword ptr [esp + 0x28], eax
-        mov ebx, eax
-        call CFonts::GetLittleTextScreenSize
-        mov eax, dword ptr [esp + 0x40]
-        mov ecx, dword ptr [esp + 0xb8]
-        cdq
-        sub eax, edx
-        mov edx, dword ptr [esp + 0x44]
-        push 1
-        push ecx
-        mov ecx, dword ptr [esp + 0x44]
-        sar eax, 1
-        sub edi, eax
-        add esi, eax
-        push 0x100
-        sub esp, 0x10
-        mov eax, 0x11
-        sub eax, edx
-        mov edx, esp
-        mov dword ptr [edx], edi
-        add ebp, eax
-        mov eax, dword ptr [esp + 0xd0]
-        mov dword ptr [edx + 4], ebp
-        mov dword ptr [edx + 8], esi
-        mov dword ptr [edx + 0xc], ebx
-        mov edx, dword ptr [ecx + 8]
-        mov ecx, dword ptr [g_deviceFonts]
-        push eax
-        push edx
-        call CFonts::DrawLittleText
-        mov al, byte ptr [esp + 0xc0]
-        test al, al
-        je L6cac6
-        mov ecx, dword ptr [g_deviceDeathWindow]
-        xor ebx, ebx
-        cmp ecx, ebx
-        je L6cac6
-        cmp dword ptr [ecx + 0x14b], ebx
-        jne L6c9dd
-        call CDeathWindow::CreateAuxiliaryFonts
-        mov ecx, dword ptr [g_deviceDeathWindow]
-    L6c9dd:
-        mov edi, dword ptr [ecx + 0x14f]
-        cmp edi, ebx
-        mov esi, dword ptr [ecx + 0x153]
-        je L6cac6
-        cmp esi, ebx
-        je L6cac6
-        mov eax, dword ptr [esi]
-        push ebx
-        push 0x505
-        lea ecx, [esp + 0x28]
-        push ecx
-        push 1
-        push offset g_playerTagStatusBack
-        push ebx
-        push esi
-        mov dword ptr [esp + 0x3c], ebx
-        mov dword ptr [esp + 0x40], ebx
-        mov dword ptr [esp + 0x44], ebx
-        mov dword ptr [esp + 0x48], ebx
-        call dword ptr [eax + 0x38]
-        mov ecx, dword ptr [esp + 0x24]
-        mov eax, dword ptr [esp + 0x2c]
-        sub eax, ecx
-        mov ecx, dword ptr [esp + 0x20]
-        cdq
-        sub eax, edx
-        mov edx, dword ptr [esp + 0x14]
-        sar eax, 1
-        lea eax, [edx + eax + 0x11]
-        mov dword ptr [esp + 0x14], eax
-        add eax, 2
-        mov dword ptr [esp + 0x1c], eax
-        mov eax, dword ptr [esp + 0x28]
-        sub eax, ecx
-        cdq
-        sub eax, edx
-        sar eax, 1
-        mov ecx, 0xffffffea
-        sub ecx, eax
-        mov eax, dword ptr [esp + 0x10]
-        add eax, ecx
-        mov dword ptr [esp + 0x10], eax
-        inc eax
-        mov dword ptr [esp + 0x18], eax
-        mov eax, dword ptr [esp + 0xc4]
-        mov ebp, 2
-        cmp eax, ebp
-        jne L6cac6
-        mov edx, dword ptr [esi]
-        push 0xff000000
-        push 0x105
-        lea eax, [esp + 0x18]
-        push eax
-        push 1
-        push offset g_playerTagStatusBack
-        push ebx
-        push esi
-        call dword ptr [edx + 0x38]
-        mov eax, dword ptr [esp + 0x14]
-        push 0xffe3e1e3
-        push 0x105
-        lea edx, [esp + 0x18]
-        push edx
-        sub eax, ebp
-        mov ebp, dword ptr [esp + 0x1c]
-        push 1
-        push offset g_playerTagStatusFront
-        dec ebp
-        push ebx
-        mov dword ptr [esp + 0x2c], eax
-        mov dword ptr [esp + 0x28], ebp
-        mov ecx, dword ptr [edi]
-        push edi
-        call dword ptr [ecx + 0x38]
-    L6cac6:
-        pop edi
-        pop esi
-        pop ebp
-        pop ebx
-        add esp, 0x9c
-        ret 0x18
-    }
-    // clang-format on
-}
-#else
 // 0x0006c7e0
 void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
 {
-    CVector point = *position;
-    point.z = (distance * g_playerTagDistanceHeight + point.z) + g_chatBubbleHeightLift;
+    CVector point;
+    memcpy(&point, position, 12);
+    float lift = distance * g_playerTagDistanceHeight;
+    point.z = lift + point.z + g_chatBubbleHeightLift;
     D3DVIEWPORT9 viewport;
     device->GetViewport(&viewport);
     D3DXMATRIX identity;
@@ -390,18 +180,12 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
     D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&g_deviceProjectionMatrix, (D3DXMATRIX*)&g_deviceViewMatrix, &identity);
     if (projected.z > g_quaternionMatrixOne)
         return;
-    int x = (int)projected.x;
-    int y = (int)projected.y;
-    RECT badge;
-    badge.left = x;
-    badge.top = y;
-    badge.right = x;
-    badge.bottom = y;
+    RECT badge = {(int)projected.x, (int)projected.y, (int)projected.x, (int)projected.y};
     RECT rect = badge;
     SIZE size = g_deviceFonts->GetLittleTextScreenSize(text, 0);
     rect.left -= size.cx / 2;
-    rect.top += 17 - size.cy;
     rect.right += size.cx / 2;
+    rect.top += 17 - size.cy;
     g_deviceFonts->DrawLittleText(sprite, text, rect, 0x100, color, TRUE);
     if (!drawStatus)
         return;
@@ -415,8 +199,8 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
     }
     ID3DXFont* front = *(ID3DXFont**)(window->nativeState + 0x14f);
     ID3DXFont* back = *(ID3DXFont**)(window->nativeState + 0x153);
-    if (!front || !back)
-        return;
+    if (front && back)
+    {
     RECT bounds = {0, 0, 0, 0};
     back->DrawTextA(0, g_playerTagStatusBack, 1, &bounds, 0x505, 0);
     badge.top += (bounds.bottom - bounds.top) / 2 + 17;
@@ -430,8 +214,8 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
         badge.left -= 1;
         front->DrawTextA(0, g_playerTagStatusFront, 1, &badge, 0x105, 0xffe3e1e3);
     }
+    }
 }
-#endif
 
 #if defined(MATCHING)
 extern "C" __int64 __cdecl _ftol2();
