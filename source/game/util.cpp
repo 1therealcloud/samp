@@ -1528,146 +1528,30 @@ void GameMatrixComponentsToQuaternion(float m00, float m01, float m02, float m10
     *z = sz;
 }
 
-#if defined(MATCHING)
-// 0x000b4a50
-// asm stub: compiler output of the c version below does not match yet
-__declspec(naked) void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
-                                      float* m22)
-{
-    // clang-format off
-    __asm {
-        fld dword ptr [esp + 4]
-        mov eax, dword ptr [esp + 0x14]
-        fmul dword ptr [esp + 4]
-        mov ecx, dword ptr [esp + 0x24]
-        fld dword ptr [esp + 8]
-        mov edx, dword ptr [esp + 0x34]
-        fmul dword ptr [esp + 8]
-        fld dword ptr [esp + 0xc]
-        fmul dword ptr [esp + 0xc]
-        fld dword ptr [esp + 0x10]
-        fmul dword ptr [esp + 0x10]
-        _emit 0xd9
-        _emit 0xc2 // fld st(2)
-        _emit 0xd8
-        _emit 0xe2 // fsub st(2)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xd8
-        _emit 0xc4 // fadd st(4)
-        fstp dword ptr [eax]
-        _emit 0xd9
-        _emit 0xc1 // fld st(1)
-        mov eax, dword ptr [esp + 0x20]
-        _emit 0xd8
-        _emit 0xe3 // fsub st(3)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xd8
-        _emit 0xc4 // fadd st(4)
-        fstp dword ptr [ecx]
-        _emit 0xd9
-        _emit 0xc9 // fxch st(1)
-        mov ecx, dword ptr [esp + 0x18]
-        _emit 0xd8
-        _emit 0xc2 // fadd st(2)
-        _emit 0xd8
-        _emit 0xe9 // fsubr st(1)
-        _emit 0xd8
-        _emit 0xc3 // fadd st(3)
-        fstp dword ptr [edx]
-        mov edx, dword ptr [esp + 0x2c]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        fld dword ptr [esp + 8]
-        fmul dword ptr [esp + 0xc]
-        fld dword ptr [esp + 4]
-        fmul dword ptr [esp + 0x10]
-        _emit 0xd9
-        _emit 0xc0 // fld st(0)
-        _emit 0xd8
-        _emit 0xc2 // fadd st(2)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [eax]
-        _emit 0xd9
-        _emit 0xc9 // fxch st(1)
-        mov eax, dword ptr [esp + 0x1c]
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [ecx]
-        mov ecx, dword ptr [esp + 0x30]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        fld dword ptr [esp + 8]
-        fmul dword ptr [esp + 0x10]
-        fld dword ptr [esp + 4]
-        fmul dword ptr [esp + 0xc]
-        _emit 0xd9
-        _emit 0xc1 // fld st(1)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [edx]
-        _emit 0xd8
-        _emit 0xc1 // fadd st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [eax]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        fld dword ptr [esp + 0xc]
-        fmul dword ptr [esp + 0x10]
-        fld dword ptr [esp + 4]
-        fmul dword ptr [esp + 8]
-        _emit 0xd9
-        _emit 0xc0 // fld st(0)
-        _emit 0xd8
-        _emit 0xc2 // fadd st(2)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        fstp dword ptr [ecx]
-        _emit 0xd9
-        _emit 0xc9 // fxch st(1)
-        _emit 0xd8
-        _emit 0xe1 // fsub st(1)
-        _emit 0xdc
-        _emit 0xc0 // fadd st(0), st(0)
-        mov edx, dword ptr [esp + 0x28]
-        fstp dword ptr [edx]
-        _emit 0xdd
-        _emit 0xd8 // fstp st(0)
-        ret
-    }
-    // clang-format on
-}
-#else
 // 0x000b4a50
 void GameQuaternionComponentsToMatrix(float w, float x, float y, float z, float* m00, float* m01, float* m02, float* m10, float* m11, float* m12, float* m20, float* m21,
                                       float* m22)
 {
-    float ww = w * w, xx = x * x, yy = y * y, zz = z * z;
-    *m00 = ((xx - yy) - zz) + ww;
-    *m11 = ((yy - xx) - zz) + ww;
-    *m22 = (zz - (xx + yy)) + ww;
-    float xy = x * y, wz = w * z;
-    *m10 = 2.0f * (wz + xy);
-    *m01 = 2.0f * (xy - wz);
-    float xz = x * z, wy = w * y;
-    *m20 = 2.0f * (xz - wy);
-    *m02 = 2.0f * (wy + xz);
-    float yz = y * z, wx = w * x;
-    *m21 = 2.0f * (wx + yz);
-    *m12 = 2.0f * (yz - wx);
+    float sqw = w * w;
+    float sqx = x * x;
+    float sqy = y * y;
+    float sqz = z * z;
+    *m00 = (float)(sqx - sqy - sqz + sqw);
+    *m11 = (float)(-sqx + sqy - sqz + sqw);
+    *m22 = (float)(-sqx - sqy + sqz + sqw);
+    float tmp1 = x * y;
+    float tmp2 = z * w;
+    *m10 = (float)(2.0f * (tmp1 + tmp2));
+    *m01 = (float)(2.0f * (tmp1 - tmp2));
+    tmp1 = x * z;
+    tmp2 = y * w;
+    *m20 = 2.0f * (tmp1 - tmp2);
+    *m02 = 2.0f * (tmp1 + tmp2);
+    tmp1 = y * z;
+    tmp2 = x * w;
+    *m21 = 2.0f * (tmp1 + tmp2);
+    *m12 = 2.0f * (tmp1 - tmp2);
 }
-#endif
 
 // x squared plus y squared then z squared; cdecl.
 // 0x000b4b20
