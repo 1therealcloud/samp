@@ -1098,11 +1098,11 @@ void CLocalPlayer::SendAimData()
     AimStuff::GetCameraExtZoomAndAspectRatio(&zoom, &aspect);
     data.aspect = (BYTE)(aspect * 255.0f);
     data.zoom = (BYTE)(zoom * 63.0f);
-    DWORD* slot = (DWORD*)GetPed()->GetCurrentWeaponSlot();
-    if (slot[1] == 2)
+    GameWeaponSlot* slot = GetPed()->GetCurrentWeaponSlot();
+    if (slot->state == 2)
         data.weaponState = 3;
     else
-        data.weaponState = (BYTE)(slot[2] > 1 ? 2 : slot[2]);
+        data.weaponState = (BYTE)(slot->ammoInClip > 1 ? 2 : slot->ammoInClip);
     if (HasDataChanged(&m_state.aim, &data, 31))
     {
         stream.Write((BYTE)203);
@@ -1423,11 +1423,10 @@ void CLocalPlayer::UpdateWeapons()
     stream.Write(m_state.aimedActor);
     for (BYTE i = 0; i < 13; i++)
     {
-        BYTE* slot = (BYTE*)m_state.ped->m_pGamePed + i * 0x1c;
-        if (m_state.lastWeapons[i] != *(DWORD*)(slot + 0x5a0) || m_state.lastAmmo[i] != *(DWORD*)(slot + 0x5ac))
+        if (m_state.lastWeapons[i] != m_state.ped->m_pGamePed->weapons[i].type || m_state.lastAmmo[i] != m_state.ped->m_pGamePed->weapons[i].ammo)
         {
-            m_state.lastWeapons[i] = (BYTE)*(DWORD*)(slot + 0x5a0);
-            m_state.lastAmmo[i] = *(DWORD*)((BYTE*)m_state.ped->m_pGamePed + i * 0x1c + 0x5ac);
+            m_state.lastWeapons[i] = (BYTE)m_state.ped->m_pGamePed->weapons[i].type;
+            m_state.lastAmmo[i] = m_state.ped->m_pGamePed->weapons[i].ammo;
             stream.Write(i);
             stream.Write(m_state.lastWeapons[i]);
             stream.Write((WORD)m_state.lastAmmo[i]);
@@ -1656,13 +1655,13 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
 bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
 {
     GetTickCount();
-    BYTE* backend = (BYTE*)vehicle->m_pGameVehicle;
+    GameVehicle* backend = vehicle->m_pGameVehicle;
     CPlayerPool* players = g_pNetGame->GetPlayerPool();
     if (!backend || !m_state.ped || vehicle->IsTrainPart())
         return false;
-    BYTE* driver = *(BYTE**)(backend + 0x460);
+    GamePed* driver = backend->driver;
     // driven by someone else or out of range
-    if ((driver && (*(DWORD*)(driver + 0x46c) & 0x100)) || vehicle->GetDistanceToLocalPlayer() > 90.0f)
+    if ((driver && (driver->stateFlags & 0x100)) || vehicle->GetDistanceToLocalPlayer() > 90.0f)
     {
         vehicle->m_dwLocalUnoccupiedSync = 0;
         vehicle->m_dwRemoteUnoccupiedSync = 0;
@@ -1677,10 +1676,10 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
     }
     for (int seat = 0; seat <= 7; ++seat)
     {
-        BYTE* passenger = *(BYTE**)(backend + 0x464 + seat * 4);
-        if (passenger && !*(DWORD*)(passenger + 0x598))
+        GamePed* passenger = backend->passengers[seat];
+        if (passenger && !passenger->type)
         {
-            if (passenger == *(BYTE**)((BYTE*)m_state.ped + 0x2a4))
+            if (passenger == m_state.ped->m_pGamePed)
             {
                 SendUnoccupiedData(id, (BYTE)(seat + 1));
                 return true;

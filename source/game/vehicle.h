@@ -43,7 +43,7 @@ public:
     BOOL IsWrecked();
 
     CVehicle* m_pTrailer;
-    void* m_pGameVehicle;
+    GameVehicle* m_pGameVehicle;
     DWORD m_dwField50, m_dwField54;
     DWORD m_dwInvulnerable, m_dwUnknown5c, m_dwLocked;
     BYTE m_byteObjective;
@@ -222,7 +222,7 @@ STATIC_ASSERT(offsetof(CVehicle, m_pLicensePlateTexture) == 0x8f);
 STATIC_ASSERT(offsetof(CVehicle, m_szLicensePlateText) == 0x93);
 STATIC_ASSERT(offsetof(CVehicle, m_dwMarker) == 0xb4);
 // 0x000b37d0
-void* __stdcall GamePoolVehicleGetAt(int handle);
+GameVehicle* __stdcall GamePoolVehicleGetAt(int handle);
 // GTA SA vtable classification helper; values are native 0..7 tags.
 // 0x000b5d20
 int GameGetVehicleSubtype(void* vehicle);
@@ -234,7 +234,7 @@ extern DWORD g_vehicleDetachingTrailer;
 // 0x000b3eb0
 void __stdcall GameRemoveDriverByState598(void* vehicle);
 // 0x002abe64
-extern void* g_vehicleTrainCursor;
+extern GameVehicle* g_vehicleTrainCursor;
 // 0x002abe68
 extern DWORD g_vehicleLastCreatedHandle;
 // 0x0011e33c

@@ -8,34 +8,12 @@
 #pragma pack(push, 1)
 // Observed GTA SA ped-backend prefix, not the complete GTA allocation/type.
 // Field names describe only the accesses used by this SA-MP wrapper.
-struct ActorBackendPrefix
-{
-    DWORD* vtable;
-    BYTE unknown04[0x468];
-    DWORD flags;
-    BYTE unknown470[0x0c];
-    void* tasks;
-    BYTE unknown480[0xb0];
-    DWORD state530;
-    BYTE unknown534[0x0c];
-    float health;
-    BYTE unknown544[4];
-    float armour;
-    BYTE unknown54c[0x10];
-    float heading;
-};
-STATIC_ASSERT(offsetof(ActorBackendPrefix, flags) == 0x46c);
-STATIC_ASSERT(offsetof(ActorBackendPrefix, tasks) == 0x47c);
-STATIC_ASSERT(offsetof(ActorBackendPrefix, state530) == 0x530);
-STATIC_ASSERT(offsetof(ActorBackendPrefix, health) == 0x540);
-STATIC_ASSERT(offsetof(ActorBackendPrefix, armour) == 0x548);
-STATIC_ASSERT(offsetof(ActorBackendPrefix, heading) == 0x55c);
 // Native SA-MP allocation is0x56; bytes4C..54 remain untouched/unresolved.
 // samp.dll vtable RVA: 0x0011e318
 class CActor : public CEntity
 {
     friend class CActorPool;
-    ActorBackendPrefix* actorBackend;
+    GamePed* m_pGamePed;
     BYTE unknown4c[9];
     BYTE invulnerable;
 

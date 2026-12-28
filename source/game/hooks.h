@@ -7,6 +7,7 @@ class CPlayerPool;
 class CMatrix;
 struct CVector;
 struct PedBulletData;
+struct GameEntity;
 struct GameEntityCollisionShape;
 // 0x0018f624
 extern CPlayerPool* g_hookDamagePlayerPool;
@@ -23,7 +24,7 @@ extern DWORD g_hookVehicleDamageBlocked;
 // 0x0018f638
 extern DWORD g_hookVehicleDamageReturn;
 // 0x0018f644
-extern void* g_hookBulletHitEntity;
+extern GameEntity* g_hookBulletHitEntity;
 // 0x0018e590
 extern PedBulletData g_hookBulletHitData;
 // 0x0018e828

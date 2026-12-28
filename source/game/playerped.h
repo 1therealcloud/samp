@@ -213,12 +213,12 @@ public:
     void* m_accessoryObjects[10];
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
-    void* GetGtaActor()
+    GamePed* GetGtaActor()
     {
         return m_pGamePed;
     }
     void* GetGtaActorOutOfLine();
-    void* m_pGamePed;
+    GamePed* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
     BYTE m_nPlayerNumber;
     BYTE unknown2b1[8];
@@ -344,7 +344,7 @@ public:
     // 0x000afc80
     void SetWeaponAmmo(BYTE weapon, WORD ammo);
     // 0x000acdb0
-    void* GetWeaponSlot(DWORD weapon);
+    GameWeaponSlot* GetWeaponSlot(DWORD weapon);
     // 0x000aba30
     BOOL IsDead();
     // 0x000ac370
@@ -402,7 +402,7 @@ public:
     // 0x000ab850
     void SetAim(const CameraAim* aim);
     // 0x000abd60
-    void* GetCurrentWeaponSlot();
+    GameWeaponSlot* GetCurrentWeaponSlot();
     // 0x000ad480
     BOOL IsOnGround();
     // 0x000aba70
@@ -428,7 +428,7 @@ public:
     // 0x000adbb0
     void SetDrunkLevel(DWORD level);
     // 0x000abc20
-    void* GetVehicle();
+    GameVehicle* GetVehicle();
     // 0x000aba60
     BYTE GetState();
     // 0x000ade60
@@ -476,11 +476,11 @@ extern void* g_gamePlayerPeds[210];
 // 0x002aa0f0
 extern BYTE g_gamePlayerControllerState[210][16];
 // 0x000b3860
-void* __stdcall GameFindLocalPed();
+GamePed* __stdcall GameFindLocalPed();
 // 0x000b3f20
 void __stdcall GameAssignPlayerPed(BYTE player, void* ped);
 // 0x000b3770
-void* __stdcall GamePoolPedGetAt(int handle);
+GamePed* __stdcall GamePoolPedGetAt(int handle);
 // 0x002a92a0
 extern void* g_pedCommandTaskSnapshot;
 // 0x0011f258

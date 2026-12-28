@@ -89,7 +89,7 @@ WORD CPlayerPool::Find(void* ped)
 
             if (playerPed)
             {
-                void* testActor = playerPed->m_pGamePed;
+                GamePed* testActor = playerPed->m_pGamePed;
                 if (testActor && ped == testActor)
                     return GetPlayer(player)->GetId();
             }

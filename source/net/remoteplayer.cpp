@@ -531,13 +531,13 @@ void CRemotePlayer::UpdateAim(const void* data)
     m_state.ped->SetAim(&aim);
     m_state.ped->SetAimZ(sync->aimZ);
     m_state.ped->SetCameraExtZoomAndAspectRatio((float)sync->zoom * 0.01587301678955555f, (float)sync->aspect * 0.003921568859368563f);
-    DWORD* slot = (DWORD*)m_state.ped->GetCurrentWeaponSlot();
+    GameWeaponSlot* slot = m_state.ped->GetCurrentWeaponSlot();
     if (sync->weaponState == 3)
-        slot[1] = 2;
+        slot->state = 2;
     else if (sync->weaponState != 2)
-        slot[2] = sync->weaponState;
-    else if (slot[2] < 2)
-        slot[2] = 2;
+        slot->ammoInClip = sync->weaponState;
+    else if (slot->ammoInClip < 2)
+        slot->ammoInClip = 2;
 }
 
 // 0x00015600

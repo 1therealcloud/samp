@@ -124,7 +124,7 @@ BYTE g_objectRenderFlag = 0;
 void CObject::Add()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
         GameWorldAdd(m_pGameEntity);
 }
 
@@ -132,14 +132,14 @@ void CObject::Add()
 BOOL CObject::IsAdded()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    return m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40 && *(DWORD*)((BYTE*)m_pGameEntity + 0x18) && backendCreationMarker ? TRUE : FALSE;
+    return m_pGameEntity && m_pGameEntity->vtable != 0x863c40 && m_pGameEntity->rwObject && backendCreationMarker ? TRUE : FALSE;
 }
 
 // 0x000a79f0
 void CObject::Remove()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
         GameWorldRemove(m_pGameEntity);
 }
 // 0x000a7a10
@@ -688,13 +688,13 @@ void CObject::ProcessFrameObjectsOnce()
 // 0x000a8b50
 void CObject::Render()
 {
-    if (!m_pEntity)
+    if (!m_pGameEntity)
         return;
-    DWORD vtable = m_pEntity->vtable;
+    DWORD vtable = m_pGameEntity->vtable;
     if (vtable == 0x863c40)
         return;
     DWORD table = vtable;
-    void* backend = m_pGameEntity;
+    GameEntity* backend = m_pGameEntity;
     // GTA PreRender(slot17), then CRenderer::RenderOneNonRoad on the captured backend.
     // clang-format off
     __asm {
@@ -712,7 +712,7 @@ void CObject::Render()
 // 0x000a8b90
 void CObject::ClearModelFlag0()
 {
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
         BYTE* info = (BYTE*)GameGetModelInfo(modelIndex);
         if (info)
@@ -724,7 +724,7 @@ void CObject::ClearModelFlag0()
 void CObject::UpdateCachedCentre()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
         CMatrix matrix;
         GetMatrix(&matrix);
@@ -743,11 +743,11 @@ void CObject::UpdateCachedCentre()
 // 0x000a8c30
 void CObject::SetupLighting()
 {
-    if (m_pEntity && m_pEntity->vtable != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
-        *(DWORD*)((BYTE*)m_pGameEntity + 0x1c) |= 0x10000000;
-        DWORD table = m_pEntity->vtable;
-        void* backend = m_pGameEntity;
+        m_pGameEntity->flags |= 0x10000000;
+        DWORD table = m_pGameEntity->vtable;
+        GameEntity* backend = m_pGameEntity;
         // GTA SetupLighting(slot19); reload backend after publishing bLightObject.
         // clang-format off
         __asm {
@@ -764,10 +764,10 @@ void CObject::SetupLighting()
 // 0x000a8c70
 void CObject::RemoveLighting()
 {
-    if (m_pEntity && m_pEntity->vtable != 0x863c40 && lightingPassEntered)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40 && lightingPassEntered)
     {
-        DWORD table = m_pEntity->vtable;
-        void* backend = m_pGameEntity;
+        DWORD table = m_pGameEntity->vtable;
+        GameEntity* backend = m_pGameEntity;
         // GTA RemoveLighting(slot20), with native callee-popped reset word1.
         // clang-format off
         __asm {
@@ -784,7 +784,7 @@ void CObject::RemoveLighting()
 // 0x000a8cc0
 bool CObject::HasRwFrameFlag8()
 {
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40)
+    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40)
         return false;
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw)
@@ -907,7 +907,7 @@ CObject::~CObject()
     BYTE* state = (BYTE*)this;
     m_pGameEntity = GamePoolObjectGetAt(m_nHandle);
     // Native deliberately skips resource cleanup with no valid backend or on quit.
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40 || g_clientQuitRequested)
+    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || g_clientQuitRequested)
         return;
     if (GetRwObject())
         DeleteRwObject();
@@ -1237,7 +1237,7 @@ void CObject::ConstructMaterialText()
 void CObject::Draw()
 {
     // GTA SA virtual address: excluded backend vtable.
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40 || !GetRwObject())
+    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || !GetRwObject())
         return;
     UpdateCachedCentre();
     CCamera* camera = *(CCamera**)((BYTE*)g_pGame + 4);

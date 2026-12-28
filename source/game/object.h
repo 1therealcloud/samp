@@ -203,7 +203,7 @@ extern CVector g_objectAttachmentZeroSpeed;
 // 0x001e0498
 extern void* g_objectSharedMaterialTexture;
 // 0x000b3830
-void* __stdcall GamePoolObjectGetAt(int handle);
+GameEntity* __stdcall GamePoolObjectGetAt(int handle);
 // 0x000a8b00
 void* __cdecl ObjectFrameIdentity(void* object, void* data);
 // Raw render traversal callbacks return the input atomic pointer.

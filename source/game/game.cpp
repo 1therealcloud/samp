@@ -865,7 +865,7 @@ BYTE CGame::GetCurrentInterior()
 // 0x000a0d20
 void CGame::UpdateFarClippingPlane()
 {
-    EntityBackendPrefix* ped = (EntityBackendPrefix*)GameFindLocalPed();
+    GameEntity* ped = (GameEntity*)GameFindLocalPed();
     if (ped)
     {
         DWORD interior;
@@ -1331,7 +1331,7 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
     // GTA SA virtual address: native permanent39-byte NOP patch, no restoration.
     UnFuck((void*)0x4e7529, 39);
     memset((void*)0x4e7529, 0x90, 39);
-    BYTE* local = (BYTE*)GameFindLocalPed();
+    GamePed* local = GameFindLocalPed();
     if (useVehicle && model >= 400 && model < 612)
     {
         vehicle = new CVehicle(model, 0, 0, 0, 0, 0, 0);
@@ -1345,11 +1345,11 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
     }
     if (local)
     {
-        BYTE* intelligence = *(BYTE**)(local + 0x480);
+        void* playerData = local->playerData;
         // clang-format off
         // GTA SA virtual address: thiscall backend(receiver,A4,first,second).
         __asm {
-            mov ecx,intelligence
+            mov ecx,playerData
             mov eax,[ecx]
             lea ecx,[eax + 0x21c]
             push second

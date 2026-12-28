@@ -115,7 +115,7 @@ __declspec(noinline) void CTask::Destroy()
 void CTask::ApplyToPed(CPed* ped)
 {
     m_pPlayerPed = ped;
-    BYTE* manager = *(BYTE**)((BYTE*)ped->m_pGamePed + 0x47c);
+    GamePedTasks* manager = ped->m_pGamePed->tasks;
     BYTE* task = m_pTaskType;
     *g_clientCrashPedContext = ped->m_nPlayerNumber;
     // clang-format off
@@ -213,8 +213,8 @@ CTaskJetpack::~CTaskJetpack()
 {
     if (m_pPlayerPed)
     {
-        BYTE* manager = *(BYTE**)((BYTE*)m_pPlayerPed->m_pGamePed + 0x47c);
-        *(DWORD*)(manager + 0x10) = 0;
+        GamePedTasks* manager = m_pPlayerPed->m_pGamePed->tasks;
+        manager->jumpJetpack = 0;
     }
     CTask::Destroy();
 }

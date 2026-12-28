@@ -7,50 +7,14 @@
 
 #include <static_assert.h>
 
+#include "game/common.h"
+
 // Five DWORDs passed to the collision adapter.
-struct CVector
-{
-    float x, y, z;
-};
 struct GameEntityCollisionShape
 {
     CVector position;
     DWORD unknown0C, unknown10;
 };
-class CMatrix
-{
-public:
-    CVector right;
-    DWORD flags;
-    CVector up;
-    DWORD pad1;
-    CVector at;
-    DWORD pad2;
-    CVector position;
-    DWORD pad3;
-};
-// Observed GTA backend prefix only; unknown ranges are not reconstructed fields.
-#pragma pack(push, 1)
-struct EntityBackendPrefix
-{
-    // Raw address and RW word view follow the supplied 0.2x backend representation.
-    DWORD vtable;
-    BYTE unknown04[16];
-    CMatrix* matrix;
-    DWORD* rwObject;
-    DWORD flags;
-    BYTE unknown20[2];
-    short model;
-    BYTE unknown24[28];
-    DWORD rawFlags40;
-    CVector speed;
-    CVector turnSpeed;
-};
-#pragma pack(pop)
-STATIC_ASSERT(offsetof(EntityBackendPrefix, matrix) == 0x14);
-STATIC_ASSERT(offsetof(EntityBackendPrefix, speed) == 0x44);
-STATIC_ASSERT(offsetof(EntityBackendPrefix, turnSpeed) == 0x50);
-STATIC_ASSERT(sizeof(EntityBackendPrefix) == 0x5c);
 // 0x000b3990
 void GameChangeBackendEntityModel(void* entity, DWORD model);
 // Raw helper; no full object type or vtable meaning established.
@@ -90,11 +54,7 @@ public:
         // Raw view retained for historical native fixtures.
         BYTE unknown04[60];
     };
-    union
-    {
-        void* m_pGameEntity;
-        EntityBackendPrefix* m_pEntity;
-    };
+    GameEntity* m_pGameEntity;
     DWORD m_nHandle;
     // 0x0009bce0
     CEntity()

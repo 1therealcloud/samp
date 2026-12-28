@@ -279,7 +279,7 @@ void CPed::ResetPointers()
 void CPed::SetInitialState()
 {
     // GTA SA virtual address: 0x0060cd20, backend ECX, one callee-popped argument.
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     // clang-format off
     __asm { push 0
         mov ecx,ped
@@ -330,7 +330,7 @@ DWORD CPed::GetVehicleRef()
 {
     if (!m_pGamePed)
         return 0;
-    return GamePoolVehicleGetIndex(*(void**)((BYTE*)m_pGamePed + 0x58c));
+    return GamePoolVehicleGetIndex(m_pGamePed->vehicle);
 }
 
 // 0x000ab8d0
@@ -361,14 +361,14 @@ float CPed::GetHealth()
 {
     if (!m_pGamePed)
         return 0.0f;
-    return *(float*)((BYTE*)m_pGamePed + 0x540);
+    return m_pGamePed->health;
 }
 
 // 0x000ab990
 void CPed::SetHealth(float health)
 {
     if (m_pGamePed)
-        *(DWORD*)((BYTE*)m_pGamePed + 0x540) = *(DWORD*)&health;
+        m_pGamePed->health = health;
 }
 
 // 0x000ab9b0
@@ -376,36 +376,36 @@ float CPed::GetArmour()
 {
     if (!m_pGamePed)
         return 0.0f;
-    return *(float*)((BYTE*)m_pGamePed + 0x548);
+    return m_pGamePed->armour;
 }
 
 // 0x000ab9d0
 void CPed::SetArmour(float armour)
 {
     if (m_pGamePed)
-        *(DWORD*)((BYTE*)m_pGamePed + 0x548) = *(DWORD*)&armour;
+        m_pGamePed->armour = armour;
 }
 
 // 0x000ab9f0
 DWORD CPed::GetFlags()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (!ped)
         return (DWORD)ped;
-    return *(DWORD*)(ped + 0x46c);
+    return ped->stateFlags;
 }
 
 // 0x000aba10
 void CPed::SetFlags(DWORD flags)
 {
     if (m_pGamePed)
-        *(DWORD*)((BYTE*)m_pGamePed + 0x46c) = flags;
+        m_pGamePed->stateFlags = flags;
 }
 
 // 0x000aba30
 BOOL CPed::IsDead()
 {
-    if (m_pGamePed && *(float*)((BYTE*)m_pGamePed + 0x540) > 0.0f)
+    if (m_pGamePed && m_pGamePed->health > 0.0f)
         return FALSE;
     return TRUE;
 }
@@ -413,23 +413,23 @@ BOOL CPed::IsDead()
 // 0x000aba60
 BYTE CPed::GetState()
 {
-    return *((BYTE*)m_pGamePed + 0x530);
+    return (BYTE)m_pGamePed->state;
 }
 
 // 0x000aba70
 void CPed::SetState(BYTE state)
 {
     if (m_pGamePed)
-        *(DWORD*)((BYTE*)m_pGamePed + 0x530) = state;
+        m_pGamePed->state = state;
 }
 
 // 0x000aba90
 BOOL CPed::IsInVehicle()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (!ped)
         return (BOOL)ped;
-    return (*(DWORD*)(ped + 0x46c) >> 8) & 1;
+    return (ped->stateFlags >> 8) & 1;
 }
 
 // 0x000abab0
@@ -454,8 +454,8 @@ void CPed::ForceRotation(float rotation)
 {
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
     {
-        *(float*)((BYTE*)m_pGamePed + 0x55c) = GameHeadingToRadians(rotation);
-        *(float*)((BYTE*)m_pGamePed + 0x558) = GameHeadingToRadians(rotation);
+        m_pGamePed->targetRotation = GameHeadingToRadians(rotation);
+        m_pGamePed->rotation = GameHeadingToRadians(rotation);
     }
 }
 
@@ -464,8 +464,8 @@ void CPed::SetRotation(float rotation)
 {
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
     {
-        *(float*)((BYTE*)m_pGamePed + 0x55c) = GameHeadingToRadians(rotation);
-        *(float*)((BYTE*)m_pGamePed + 0x558) = GameHeadingToRadians(rotation);
+        m_pGamePed->targetRotation = GameHeadingToRadians(rotation);
+        m_pGamePed->rotation = GameHeadingToRadians(rotation);
         Scripting::ProcessCommand(&g_pedRotationCommand, m_nHandle, (double)rotation);
     }
 }
@@ -473,23 +473,23 @@ void CPed::SetRotation(float rotation)
 // 0x000abbe0
 BOOL CPed::IsPassenger()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    BYTE* vehicle = *(BYTE**)(ped + 0x58c);
-    if (vehicle && (*(DWORD*)(ped + 0x46c) & 0x100) && (*(void**)(vehicle + 0x460) != ped || *(short*)(vehicle + 0x22) == 0x23a || *(short*)(vehicle + 0x22) == 0x239))
+    GamePed* ped = m_pGamePed;
+    GameVehicle* vehicle = ped->vehicle;
+    if (vehicle && (ped->stateFlags & 0x100) && (vehicle->driver != ped || vehicle->model == 0x23a || vehicle->model == 0x239))
         return TRUE;
     return FALSE;
 }
 
 // 0x000abc20
-void* CPed::GetVehicle()
+GameVehicle* CPed::GetVehicle()
 {
-    return *(void**)((BYTE*)m_pGamePed + 0x58c);
+    return m_pGamePed->vehicle;
 }
 
 // 0x000abc30
 void CPed::ClearWeapons()
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     *g_clientCrashPedContext = m_nPlayerNumber;
     if (ped)
     {
@@ -512,11 +512,11 @@ void CPed::SetArmedWeapon(DWORD weapon, BYTE direct)
         *g_clientCrashPedContext = m_nPlayerNumber;
         AimStuff::UpdateLocalSkills();
         AimStuff::ApplyPlayerSkills(m_nPlayerNumber);
-        if ((!m_pGamePed || !(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100)) && !direct)
+        if ((!m_pGamePed || !(m_pGamePed->stateFlags & 0x100)) && !direct)
             Scripting::ProcessCommand(&g_pedSetArmedWeaponCommand, m_nHandle, weapon);
         else
         {
-            void* ped = m_pGamePed;
+            GamePed* ped = m_pGamePed;
             if (ped)
             {
                 // clang-format off
@@ -538,7 +538,7 @@ void CPed::SetArmedWeapon(DWORD weapon, BYTE direct)
 // 0x000abd30
 void CPed::RemoveWeaponWhenEnteringVehicle()
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (ped)
     {
         // clang-format off
@@ -553,23 +553,23 @@ void CPed::RemoveWeaponWhenEnteringVehicle()
 }
 
 // 0x000abd60
-void* CPed::GetCurrentWeaponSlot()
+GameWeaponSlot* CPed::GetCurrentWeaponSlot()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    return ped ? ped + 0x5a0 + ped[0x718] * 0x1c : 0;
+    GamePed* ped = m_pGamePed;
+    return ped ? &ped->weapons[ped->currentWeaponSlot] : 0;
 }
 
 // 0x000abd80
 BOOL CPed::CurrentWeaponHasAmmo()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (!ped)
         return TRUE;
-    BYTE* slot = (BYTE*)((DWORD)ped + 0x5a0 + *(ped + 0x718) * 0x1c);
+    GameWeaponSlot* slot = &ped->weapons[ped->currentWeaponSlot];
     if (!slot)
         return TRUE;
-    DWORD weapon = *(DWORD*)slot;
-    if (weapon <= 15 || weapon == 46 || *(DWORD*)(slot + 0x0c))
+    DWORD weapon = slot->type;
+    if (weapon <= 15 || weapon == 46 || slot->ammo)
         return TRUE;
     return FALSE;
 }
@@ -589,27 +589,27 @@ float CPed::GetDistanceToEntity(CEntity* entity)
 // 0x000abe20
 int CPed::GetVehicleSeatIndex()
 {
-    void* ped = m_pGamePed;
-    if (*((BYTE*)ped + 0x530) == 50)
+    GamePed* ped = m_pGamePed;
+    if ((BYTE)ped->state == 50)
     {
-        BYTE* vehicle = *(BYTE**)((BYTE*)ped + 0x58c);
+        GameVehicle* vehicle = ped->vehicle;
         if (vehicle)
         {
-            if (*(void**)(vehicle + 0x460) == ped)
+            if (vehicle->driver == ped)
                 return 0;
-            if (*(void**)(vehicle + 0x464) == ped)
+            if (vehicle->passengers[0] == ped)
                 return 1;
-            if (*(void**)(vehicle + 0x468) == ped)
+            if (vehicle->passengers[1] == ped)
                 return 2;
-            if (*(void**)(vehicle + 0x46c) == ped)
+            if (vehicle->passengers[2] == ped)
                 return 3;
-            if (*(void**)(vehicle + 0x470) == ped)
+            if (vehicle->passengers[3] == ped)
                 return 4;
-            if (*(void**)(vehicle + 0x474) == ped)
+            if (vehicle->passengers[4] == ped)
                 return 5;
-            if (*(void**)(vehicle + 0x478) == ped)
+            if (vehicle->passengers[5] == ped)
                 return 6;
-            if (*(void**)(vehicle + 0x47c) == ped)
+            if (vehicle->passengers[6] == ped)
                 return 7;
         }
     }
@@ -627,18 +627,18 @@ void CPed::PutIntoVehicle(int vehicle, int seat)
         return;
     if (GetCurrentWeapon() == 46)
         SetArmedWeapon(0, 0);
-    BYTE* backend = (BYTE*)GamePoolVehicleGetAt(vehicle);
-    if (*(float*)(backend + 0x4c0) == 0.0f)
+    GameVehicle* backend = GamePoolVehicleGetAt(vehicle);
+    if (backend->health == 0.0f)
         return;
     // GTA SA virtual address: excluded vehicle vtable 0x00863c40.
-    if (*(DWORD*)backend == 0x863c40)
+    if (backend->vtable == 0x863c40)
         return;
-    if ((GameGetVehicleSubtype(backend) == 1 || GameGetVehicleSubtype(backend) == 2) && seat > (int)*(backend + 0x488))
+    if ((GameGetVehicleSubtype(backend) == 1 || GameGetVehicleSubtype(backend) == 2) && seat > (int)backend->maxPassengers)
         return;
     if (seat == 0)
     {
-        BYTE* driver = *(BYTE**)(backend + 0x460);
-        if (driver && (*(DWORD*)(driver + 0x46c) & 0x100))
+        GamePed* driver = backend->driver;
+        if (driver && (driver->stateFlags & 0x100))
             return;
         Scripting::ProcessCommand(&g_pedWarpDriverCommand, m_nHandle, vehicle);
     }
@@ -647,7 +647,7 @@ void CPed::PutIntoVehicle(int vehicle, int seat)
         seat--;
         Scripting::ProcessCommand(&g_pedWarpPassengerCommand, m_nHandle, vehicle, seat);
     }
-    if (m_pGamePed == GameFindLocalPed() && (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100))
+    if (m_pGamePed == GameFindLocalPed() && (m_pGamePed->stateFlags & 0x100))
         g_pGame->m_pCamera->Restore();
     if (g_pNetGame)
     {
@@ -666,7 +666,7 @@ void CPed::EnterVehicle(int vehicle, BOOL passenger)
 {
     if (!m_pGamePed)
         return;
-    BYTE* backend = (BYTE*)GamePoolVehicleGetAt(vehicle);
+    GameVehicle* backend = GamePoolVehicleGetAt(vehicle);
     if (!backend || !GamePoolPedGetAt(m_nHandle))
         return;
     g_pedVehicleEntryFlag = 1;
@@ -674,7 +674,7 @@ void CPed::EnterVehicle(int vehicle, BOOL passenger)
         SetArmedWeapon(0, 0);
     if (passenger)
     {
-        if (*(WORD*)(backend + 0x22) == 570 && m_pGamePed == GameFindLocalPed())
+        if ((WORD)backend->model == 570 && m_pGamePed == GameFindLocalPed())
             Scripting::ProcessCommand(&g_pedWarpPassengerCommand, m_nHandle, vehicle, -1);
         else
             Scripting::ProcessCommand(&g_pedEnterPassengerCommand, m_nHandle, vehicle, 3000, -1);
@@ -688,24 +688,24 @@ void CPed::ExitVehicle()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
-    if (!(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100))
+    if (!(m_pGamePed->stateFlags & 0x100))
         return;
     void* ref;
     if (!m_pGamePed)
         return;
-    ref = *(void**)((BYTE*)m_pGamePed + 0x58c);
+    ref = m_pGamePed->vehicle;
     if (!GamePoolVehicleGetIndex(ref))
         return;
     void* second = m_pGamePed;
     if (second)
     {
-        second = *(void**)((BYTE*)second + 0x58c);
+        second = ((GamePed*)second)->vehicle;
         second = (void*)GamePoolVehicleGetIndex(second);
     }
-    BYTE* vehicle = (BYTE*)GamePoolVehicleGetAt((int)second);
+    GameVehicle* vehicle = GamePoolVehicleGetAt((int)second);
     if (!vehicle)
         return;
-    WORD model = *(WORD*)(vehicle + 0x22);
+    WORD model = (WORD)vehicle->model;
     if (model == 570 || model == 538)
         return;
     Scripting::ProcessCommand(&g_pedExitVehicleCommand, m_nHandle, GetVehicleRef());
@@ -714,7 +714,7 @@ void CPed::ExitVehicle()
 // 0x000ac190
 void CPed::WarpFromVehicle(float x, float y, float z)
 {
-    if (GamePoolPedGetAt(m_nHandle) && m_pGamePed && (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100))
+    if (GamePoolPedGetAt(m_nHandle) && m_pGamePed && (m_pGamePed->stateFlags & 0x100))
         Scripting::ProcessCommand(&g_pedWarpFromVehicle, m_nHandle, (double)x, (double)y, (double)z);
 }
 
@@ -723,10 +723,10 @@ int CPed::GetVehicleTransitionTaskState()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
         return 0;
-    BYTE* tasks = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
+    GamePedTasks* tasks = m_pGamePed->tasks;
     if (!tasks)
         return 0;
-    void* task = *(void**)(tasks + 0x10);
+    DWORD* task = tasks->jumpJetpack;
     if (!task)
         return 0;
     DWORD type = GameGetTaskType(task);
@@ -742,10 +742,10 @@ BOOL CPed::HasTaskType704()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
         return FALSE;
-    BYTE* tasks = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
+    GamePedTasks* tasks = m_pGamePed->tasks;
     if (!tasks)
         return FALSE;
-    void* task = *(void**)(tasks + 0x10);
+    DWORD* task = tasks->jumpJetpack;
     if (task && GameGetTaskType(task) == 704)
         return TRUE;
     return FALSE;
@@ -756,7 +756,7 @@ BOOL CPed::IsDucking()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
         return FALSE;
-    return (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) >> 26) & 1;
+    return (m_pGamePed->stateFlags >> 26) & 1;
 }
 
 // 0x000ac2e0
@@ -764,11 +764,11 @@ void CPed::ClearTasksIfOnFoot()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
         return;
-    if (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100)
+    if (m_pGamePed->stateFlags & 0x100)
         return;
     if (IsDucking())
         return;
-    void* tasks = *(void**)((BYTE*)m_pGamePed + 0x47c);
+    GamePedTasks* tasks = m_pGamePed->tasks;
     if (tasks)
     {
         // clang-format off
@@ -788,7 +788,7 @@ void CPed::ClearDuckingFlag()
 {
     if (!GamePoolPedGetAt(m_nHandle) || !m_pGamePed)
         return;
-    *(DWORD*)((BYTE*)m_pGamePed + 0x46c) &= 0xfbffffff;
+    m_pGamePed->stateFlags &= 0xfbffffff;
 }
 
 // 0x000ac370
@@ -811,7 +811,7 @@ void CPed::SetControllable(BOOL enabled)
     {
         Scripting::ProcessCommand(&g_pedControllableCommand, (DWORD)m_nPlayerNumber, 1);
         Scripting::ProcessCommand(&g_pedFreezeCommand, m_nHandle, 0);
-        if (m_pGamePed && (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100))
+        if (m_pGamePed && (m_pGamePed->stateFlags & 0x100))
             return;
         CMatrix matrix;
         GetMatrix(&matrix);
@@ -829,21 +829,21 @@ BYTE CPed::GetDeathInfo(WORD* killer)
         CPlayerPool* players = pools->players;
         if (m_pGamePed)
         {
-            BYTE reason = *((BYTE*)m_pGamePed + 0x760);
+            BYTE reason = (BYTE)m_pGamePed->damageWeapon;
             if (reason < 43 || reason == 50 || reason == 51)
             {
-                if (*(void**)((BYTE*)m_pGamePed + 0x764))
+                if (m_pGamePed->damageEntity)
                 {
-                    WORD id = players->Find(*(void**)((BYTE*)m_pGamePed + 0x764));
+                    WORD id = players->Find(m_pGamePed->damageEntity);
                     if (id != 0xffff)
                     {
                         *killer = id;
                         return reason;
                     }
-                    if (vehicles->Find(*(void**)((BYTE*)m_pGamePed + 0x764)) != 0xffff)
+                    if (vehicles->Find(m_pGamePed->damageEntity) != 0xffff)
                     {
-                        BYTE* vehicle = *(BYTE**)((BYTE*)m_pGamePed + 0x764);
-                        id = players->Find(*(void**)(vehicle + 0x460));
+                        GameVehicle* vehicle = (GameVehicle*)m_pGamePed->damageEntity;
+                        id = players->Find(vehicle->driver);
                         if (id != 0xffff)
                         {
                             *killer = id;
@@ -861,10 +861,10 @@ BYTE CPed::GetDeathInfo(WORD* killer)
             }
             else if (reason == 49)
             {
-                if (*(void**)((BYTE*)m_pGamePed + 0x764) && vehicles->Find(*(void**)((BYTE*)m_pGamePed + 0x764)) != 0xffff)
+                if (m_pGamePed->damageEntity && vehicles->Find(m_pGamePed->damageEntity) != 0xffff)
                 {
-                    BYTE* vehicle = *(BYTE**)((BYTE*)m_pGamePed + 0x764);
-                    WORD id = players->Find(*(void**)(vehicle + 0x460));
+                    GameVehicle* vehicle = (GameVehicle*)m_pGamePed->damageEntity;
+                    WORD id = players->Find(vehicle->driver);
                     if (id != 0xffff)
                     {
                         *killer = id;
@@ -874,12 +874,12 @@ BYTE CPed::GetDeathInfo(WORD* killer)
             }
             else if (reason == 54)
             {
-                if (*(void**)((BYTE*)m_pGamePed + 0x764))
+                if (m_pGamePed->damageEntity)
                 {
-                    if (vehicles->Find(*(void**)((BYTE*)m_pGamePed + 0x764)) != 0xffff)
+                    if (vehicles->Find(m_pGamePed->damageEntity) != 0xffff)
                     {
-                        BYTE* vehicle = *(BYTE**)((BYTE*)m_pGamePed + 0x764);
-                        WORD id = players->Find(*(void**)(vehicle + 0x460));
+                        GameVehicle* vehicle = (GameVehicle*)m_pGamePed->damageEntity;
+                        WORD id = players->Find(vehicle->driver);
                         if (id != 0xffff)
                         {
                             *killer = id;
@@ -904,14 +904,14 @@ BYTE CPed::GetDeathInfo(WORD* killer)
 // 0x000ac630
 void* CPed::GetFloor()
 {
-    if (!m_pGamePed || (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) || !GamePoolPedGetAt(m_nHandle))
+    if (!m_pGamePed || (m_pGamePed->stateFlags & 0x100) || !GamePoolPedGetAt(m_nHandle))
         return 0;
     BYTE collision[52];
     CVector origin, target;
     void* entity;
-    origin.x = ((EntityBackendPrefix*)m_pGamePed)->matrix->position.x;
-    origin.y = ((EntityBackendPrefix*)m_pGamePed)->matrix->position.y;
-    origin.z = ((EntityBackendPrefix*)m_pGamePed)->matrix->position.z - 0.25f;
+    origin.x = m_pGamePed->matrix->position.x;
+    origin.y = m_pGamePed->matrix->position.y;
+    origin.z = m_pGamePed->matrix->position.z - 0.25f;
     target.x = origin.x;
     target.y = origin.y;
     target.z = origin.z - 1.75f;
@@ -925,8 +925,8 @@ void* CPed::GetCurrentWeaponInfo()
     void* info;
     if (m_pGamePed)
     {
-        BYTE*& ped = (BYTE*&)m_pGamePed;
-        void* weapon = g_pGame->GetWeaponInfo(*(int*)(ped ? ped + 0x5a0 + ped[0x718] * 0x1c : 0), 1);
+        GamePed*& ped = m_pGamePed;
+        void* weapon = g_pGame->GetWeaponInfo(*(ped ? &ped->weapons[ped->currentWeaponSlot].type : 0), 1);
         // clang-format off
         __asm
         {
@@ -942,21 +942,21 @@ void* CPed::GetCurrentWeaponInfo()
 // 0x000ac730
 void CPed::HandsUp()
 {
-    if (m_pGamePed && !(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
+    if (m_pGamePed && !(m_pGamePed->stateFlags & 0x100) && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
         Scripting::ProcessCommand(&g_pedHandsUpCommand, m_nHandle, -2);
 }
 
 // 0x000ac780
 BOOL CPed::DoesHandsUp()
 {
-    if (m_pGamePed && !(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
+    if (m_pGamePed && !(m_pGamePed->stateFlags & 0x100) && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
     {
-        BYTE* manager = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
-        BYTE* task = *(BYTE**)(manager + 0x10);
+        GamePedTasks* manager = m_pGamePed->tasks;
+        DWORD* task = manager->jumpJetpack;
         // GTA SA virtual address: task vtable0x0085a29c.
         if (!task)
             return FALSE;
-        return *(DWORD*)task == 0x85a29c;
+        return *task == 0x85a29c;
     }
     return FALSE;
 }
@@ -966,7 +966,7 @@ void CPed::HoldObject(DWORD object)
 {
     if (m_pGamePed && CEntity::DoesExist() && GamePoolPedGetAt(m_nHandle))
     {
-        void* ped = m_pGamePed;
+        GamePed* ped = m_pGamePed;
         // clang-format off
         // GTA SA virtual address: 0x005e4390, ECX backend, arguments object/1.
         __asm { push 1
@@ -982,43 +982,43 @@ void CPed::HoldObject(DWORD object)
 // 0x000ac830
 BOOL CPed::HasTaskType211()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || (*(DWORD*)(ped + 0x46c) & 0x100))
+    GamePed* ped = m_pGamePed;
+    if (!ped || (ped->stateFlags & 0x100))
         return FALSE;
     // Native task-manager pointer is unchecked here.
-    void* task = *(void**)(*(BYTE**)(ped + 0x47c) + 0x10);
+    DWORD* task = ped->tasks->jumpJetpack;
     return task ? GameGetTaskType(task) == 211 : FALSE;
 }
 
 // 0x000ac870
 BOOL CPed::HasTaskType1016()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || (*(DWORD*)(ped + 0x46c) & 0x100))
+    GamePed* ped = m_pGamePed;
+    if (!ped || (ped->stateFlags & 0x100))
         return FALSE;
     // Native task-manager pointer is unchecked here.
-    void* task = *(void**)(*(BYTE**)(ped + 0x47c) + 0x18);
+    void* task = ped->tasks->fighting;
     return task ? GameGetTaskType(task) == 1016 : FALSE;
 }
 
 // 0x000ac8b0
 BOOL CPed::HasTaskType208()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || (*(DWORD*)(ped + 0x46c) & 0x100))
+    GamePed* ped = m_pGamePed;
+    if (!ped || (ped->stateFlags & 0x100))
         return FALSE;
     // Native task-manager pointer is unchecked here.
-    void* task = *(void**)(*(BYTE**)(ped + 0x47c) + 0x4);
+    void* task = ped->tasks->damage;
     return task ? GameGetTaskType(task) == 208 : FALSE;
 }
 
 // 0x000ac8f0
 BOOL CPed::HasTaskType268()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (ped && !(*(DWORD*)(ped + 0x46c) & 0x100))
+    GamePed* ped = m_pGamePed;
+    if (ped && !(ped->stateFlags & 0x100))
     {
-        void* task = *(void**)(*(BYTE**)(ped + 0x47c) + 0xc);
+        void* task = ped->tasks->swimWasted;
         if (task)
             return GameGetTaskType(task) == 0x10c;
     }
@@ -1031,7 +1031,7 @@ void CPed::EnableJetpack()
     if (m_pGamePed)
     {
         *g_clientCrashPedContext = m_nPlayerNumber;
-        CMatrix* matrix = *(CMatrix**)((BYTE*)m_pGamePed + 0x14);
+        CMatrix* matrix = m_pGamePed->matrix;
         Teleport(matrix->position.x, matrix->position.y, matrix->position.z);
         // clang-format off
         // GTA SA virtual address: 0x00439600, no stack arguments.
@@ -1045,13 +1045,13 @@ void CPed::EnableJetpack()
 // 0x000ac980
 void CPed::DisableJetpack()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (ped && !(*(DWORD*)(ped + 0x46c) & 0x100))
+    GamePed* ped = m_pGamePed;
+    if (ped && !(ped->stateFlags & 0x100))
     {
-        BYTE* manager = *(BYTE**)(ped + 0x47c);
-        void* task = *(void**)(manager + 0x10);
+        GamePedTasks* manager = ped->tasks;
+        DWORD* task = manager->jumpJetpack;
         // GTA SA virtual addresses: vtable0x008705c4 and callee0x006801d0.
-        if (task && *(DWORD*)task == 0x8705c4)
+        if (task && *task == 0x8705c4)
         {
             void* backendTask = task;
             // clang-format off
@@ -1061,8 +1061,8 @@ void CPed::DisableJetpack()
                 call edx
             }
             // clang-format on
-            manager = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
-            *(DWORD*)(manager + 0x10) = 0;
+            manager = m_pGamePed->tasks;
+            manager->jumpJetpack = 0;
         }
     }
 }
@@ -1070,24 +1070,24 @@ void CPed::DisableJetpack()
 // 0x000ac9e0
 BOOL CPed::HasJetpack()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || (*(DWORD*)(ped + 0x46c) & 0x100))
+    GamePed* ped = m_pGamePed;
+    if (!ped || (ped->stateFlags & 0x100))
         return FALSE;
-    BYTE* tasks = *(BYTE**)(ped + 0x47c);
-    BYTE* task = *(BYTE**)(tasks + 0x10);
+    GamePedTasks* tasks = ped->tasks;
+    DWORD* task = tasks->jumpJetpack;
     // GTA SA virtual address: 0x008705c4, native task vtable comparison.
     if (!task)
         return FALSE;
-    return *(DWORD*)task == 0x8705c4;
+    return *task == 0x8705c4;
 }
 
 // 0x000aca20
 BOOL CPed::HasAimTarget()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (!ped)
         return FALSE;
-    if (*(DWORD*)(ped + 0x500) || m_lastDanceMove)
+    if (ped->goggles || m_lastDanceMove)
         return TRUE;
     return FALSE;
 }
@@ -1165,8 +1165,8 @@ void CPed::ProcessDancePoseWeapon()
 // 0x000acbb0
 BOOL CPed::EnablePassengerDrivebyMode()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!ped || !(*(DWORD*)(ped + 0x46c) & 0x100) || !*(void**)(ped + 0x58c))
+    GamePed* ped = m_pGamePed;
+    if (!ped || !(ped->stateFlags & 0x100) || !ped->vehicle)
         return FALSE;
     DWORD weapon = GetCurrentWeapon() & 0xff;
     if (weapon == 46)
@@ -1184,7 +1184,7 @@ BOOL CPed::HasTaskType1022()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return FALSE;
-    void* task = *(void**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10);
+    DWORD* task = m_pGamePed->tasks->jumpJetpack;
     if (task && GameGetTaskType(task) == 1022)
         return TRUE;
     return FALSE;
@@ -1195,7 +1195,7 @@ void CPed::StopTaskType1022()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
-    void* task = *(void**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10);
+    DWORD* task = m_pGamePed->tasks->jumpJetpack;
     if (!task || GameGetTaskType(task) != 1022)
         return;
     // clang-format off
@@ -1208,7 +1208,7 @@ void CPed::StopTaskType1022()
     }
     // clang-format on
     // Native reloads the backend and task manager after teardown.
-    *(DWORD*)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10) = 0;
+    m_pGamePed->tasks->jumpJetpack = 0;
 }
 
 // 0x000acd10
@@ -1216,7 +1216,7 @@ void CPed::CallBackend730AndVehicle490()
 {
     if (m_pGamePed)
     {
-        void* state = *(void**)((BYTE*)m_pGamePed + 0x730);
+        void* state = m_pGamePed->fire;
         if (state)
         {
             // clang-format off
@@ -1227,13 +1227,13 @@ void CPed::CallBackend730AndVehicle490()
             }
             // clang-format on
         }
-        BYTE* ped = (BYTE*)m_pGamePed;
-        if (*(DWORD*)(ped + 0x46c) & 0x100)
+        GamePed* ped = m_pGamePed;
+        if (ped->stateFlags & 0x100)
         {
-            BYTE* vehicle = *(BYTE**)(ped + 0x58c);
+            GameVehicle* vehicle = ped->vehicle;
             if (vehicle)
             {
-                state = *(void**)(vehicle + 0x490);
+                state = vehicle->fire;
                 if (state)
                 {
                     // clang-format off
@@ -1251,15 +1251,15 @@ void CPed::CallBackend730AndVehicle490()
 // 0x000acd70
 WORD CPed::GetCurrentWeaponTotalAmmo()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (ped)
     {
-        DWORD slot = (DWORD)ped + 0x5a0 + (DWORD)ped[0x718] * 28;
+        GameWeaponSlot* slot = &ped->weapons[ped->currentWeaponSlot];
         if (slot)
         {
-            DWORD weapon = *(DWORD*)slot;
+            DWORD weapon = slot->type;
             if (weapon > 15 && weapon != 46)
-                return *(WORD*)(slot + 0xc);
+                return (WORD)slot->ammo;
         }
         return 0xffff;
     }
@@ -1267,15 +1267,15 @@ WORD CPed::GetCurrentWeaponTotalAmmo()
 }
 
 // 0x000acdb0
-void* CPed::GetWeaponSlot(DWORD weapon)
+GameWeaponSlot* CPed::GetWeaponSlot(DWORD weapon)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (ped)
     {
         for (BYTE index = 0; index < 13; ++index)
         {
-            if (*(DWORD*)(ped + 0x5a0 + index * 0x1c) == weapon)
-                return ped + 0x5a0 + index * 0x1c;
+            if (ped->weapons[index].type == weapon)
+                return &ped->weapons[index];
         }
     }
     return 0;
@@ -1453,7 +1453,7 @@ void CPed::ProcessParachuteEvent(const char* name)
 // 0x000ad480
 BOOL CPed::IsOnGround()
 {
-    return m_pGamePed && (*((BYTE*)m_pGamePed + 0x46c) & 3) ? TRUE : FALSE;
+    return m_pGamePed && ((BYTE)m_pGamePed->stateFlags & 3) ? TRUE : FALSE;
 }
 
 // 0x000ad4a0
@@ -1461,8 +1461,8 @@ void CPed::ResetDamageEntity()
 {
     if (m_pGamePed)
     {
-        *(DWORD*)((BYTE*)m_pGamePed + 0x764) = 0;
-        *(DWORD*)((BYTE*)m_pGamePed + 0x760) = 255;
+        m_pGamePed->damageEntity = 0;
+        m_pGamePed->damageWeapon = 255;
     }
 }
 
@@ -1471,7 +1471,7 @@ void CPed::RemoveWeaponModel(int weapon)
 {
     if (m_pGamePed)
     {
-        void* ped = m_pGamePed;
+        GamePed* ped = m_pGamePed;
         void* info = g_pGame->GetWeaponInfo(weapon, 1);
         // clang-format off
         // GTA SA virtual address: 0x005e3990, ECX original backend, argument model.
@@ -1498,7 +1498,7 @@ float CPed::GetAimZ()
 {
     if (m_pGamePed)
     {
-        void* state = *(void**)((BYTE*)m_pGamePed + 0x480);
+        void* state = m_pGamePed->playerData;
         float z;
         // clang-format off
         __asm {
@@ -1519,7 +1519,7 @@ void CPed::SetAimZ(float value)
         return;
     if (m_pGamePed)
     {
-        void* state = *(void**)((BYTE*)m_pGamePed + 0x480);
+        void* state = m_pGamePed->playerData;
         // clang-format off
         __asm {
             mov eax, state
@@ -1533,13 +1533,13 @@ void CPed::SetAimZ(float value)
 // 0x000ad5a0
 void* CPed::GetContactEntity()
 {
-    return *(void**)((BYTE*)m_pGamePed + 0x584);
+    return m_pGamePed->contactEntity;
 }
 
 // 0x000ad5b0
 void* CPed::GetContactVehicle()
 {
-    return *(void**)((BYTE*)m_pGamePed + 0x568);
+    return m_pGamePed->contactVehicle;
 }
 
 // 0x000ad5c0
@@ -1547,7 +1547,7 @@ inline DWORD CPed::GetModelTable28()
 {
     if (!m_pGamePed)
         return 0xffffffff;
-    return GameReadPedModelTable28(*(short*)((BYTE*)m_pGamePed + 0x22));
+    return GameReadPedModelTable28(m_pGamePed->model);
 }
 
 // 0x000ad5e0
@@ -1555,7 +1555,7 @@ inline DWORD CPed::GetModelTable24()
 {
     if (!m_pGamePed)
         return 0xffffffff;
-    return GameReadPedModelTable24(*(short*)((BYTE*)m_pGamePed + 0x22));
+    return GameReadPedModelTable24(m_pGamePed->model);
 }
 
 // 0x000ad600
@@ -1565,8 +1565,8 @@ BOOL CPed::PerformingCustomAnimation()
         return FALSE;
     if (!CEntity::DoesExist())
         return FALSE;
-    BYTE* tasks = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
-    if (*(DWORD*)(tasks + 0x10))
+    GamePedTasks* tasks = m_pGamePed->tasks;
+    if (tasks->jumpJetpack)
         return TRUE;
     return FALSE;
 }
@@ -1574,20 +1574,20 @@ BOOL CPed::PerformingCustomAnimation()
 // 0x000ad640
 BOOL CPed::HasTaskType401()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     // GTA SA virtual address: excluded backend vtable.
     if (!ped)
         return FALSE;
-    if (*(DWORD*)ped == 0x863c40)
+    if (ped->vtable == 0x863c40)
         return FALSE;
-    if (!*(void**)(ped + 0x18))
+    if (!ped->rwObject)
         return FALSE;
-    void* task = *(void**)(*(BYTE**)(ped + 0x47c) + 0x10);
+    DWORD* task = ped->tasks->jumpJetpack;
     if (!task)
         return FALSE;
     if (GameGetTaskType(task) != 401)
     {
-        task = GameGetTaskChild(task);
+        task = (DWORD*)GameGetTaskChild(task);
         while (task)
         {
             if (GameGetTaskType(task) == 401)
@@ -1595,7 +1595,7 @@ BOOL CPed::HasTaskType401()
                 // Native checks the matching child again, retaining both calls.
                 return task && GameGetTaskType(task) == 401;
             }
-            task = GameGetTaskChild(task);
+            task = (DWORD*)GameGetTaskChild(task);
         }
         return FALSE;
     }
@@ -1721,10 +1721,10 @@ void CPed::ProcessDrunk()
         Scripting::ProcessCommand(&g_pedDrunkShakeCommand, 0, shake);
         if ((int)m_drunkLevel > 2000)
         {
-            BYTE* ped = (BYTE*)m_pGamePed;
-            if (ped && (*(DWORD*)(ped + 0x46c) & 0x100) && !IsPassenger())
+            GamePed* ped = m_pGamePed;
+            if (ped && (ped->stateFlags & 0x100) && !IsPassenger())
             {
-                BYTE* vehicle = *(BYTE**)(ped + 0x58c);
+                GameVehicle* vehicle = ped->vehicle;
                 if (vehicle && (!g_pedDrunkVehicleTick || GetTickCount() - g_pedDrunkVehicleTick > 200))
                 {
                     int outcome = rand() % 40;
@@ -1735,8 +1735,8 @@ void CPed::ProcessDrunk()
                         else
                             delta = (int)m_drunkLevel < 5000 ? -0.012f : -0.015f;
                     }
-                    if (FloatOffset(*(float*)(vehicle + 0x44), 0) > 0.05f || FloatOffset(*(float*)(vehicle + 0x48), 0) > 0.05f)
-                        *(float*)(vehicle + 0x58) += delta;
+                    if (FloatOffset(vehicle->speed.x, 0) > 0.05f || FloatOffset(vehicle->speed.y, 0) > 0.05f)
+                        vehicle->turnSpeed.z += delta;
                     g_pedDrunkVehicleTick = GetTickCount();
                 }
             }
@@ -1773,7 +1773,7 @@ void CPed::Stub000adbc0(int, int, int)
 // 0x000adbd0
 void CPed::ApplyCommandTask(const char* name, int p1, int p2, int p3, const CVector* p4, int p5, float p6, int p7, int p8, int p9)
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (ped)
     {
         // clang-format off
@@ -1802,8 +1802,8 @@ void CPed::DestroyCommandTask()
 {
     if (m_pGamePed)
     {
-        BYTE* manager = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
-        void* task = *(void**)(manager + 0x2c);
+        GamePedTasks* manager = m_pGamePed->tasks;
+        void* task = manager->ik;
         g_pedCommandTaskSnapshot = task;
         if (task)
         {
@@ -1815,8 +1815,8 @@ void CPed::DestroyCommandTask()
                 call edx
             }
             // clang-format on
-            manager = *(BYTE**)((BYTE*)m_pGamePed + 0x47c);
-            *(DWORD*)(manager + 0x2c) = 0;
+            manager = m_pGamePed->tasks;
+            manager->ik = 0;
         }
     }
 }
@@ -1840,10 +1840,10 @@ BOOL CPed::UsingCellphone()
 // 0x000adcb0
 DWORD CPed::GetBackendByte72D()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (!ped)
         return (DWORD)ped;
-    return ped[0x72d];
+    return ((BYTE*)ped)[0x72d];
 }
 
 // 0x000adcd0
@@ -1901,10 +1901,10 @@ void CPed::ProcessVehicleHorn()
         keys = KeyStuff::GetInternalKeys();
     else
         keys = KeyStuff::GetPlayerKeys(player);
-    BYTE* ped = (BYTE*)m_pGamePed;
-    BYTE* vehicle = *(BYTE**)(ped + 0x58c);
-    if (vehicle && (*(DWORD*)(ped + 0x46c) & 0x100) && *(void**)(vehicle + 0x460) == ped)
-        *(BYTE*)(vehicle + 0x514) = *(WORD*)((BYTE*)keys + 0x24) != 0;
+    GamePed* ped = m_pGamePed;
+    GameVehicle* vehicle = ped->vehicle;
+    if (vehicle && (ped->stateFlags & 0x100) && vehicle->driver == ped)
+        vehicle->horn2 = *(WORD*)((BYTE*)keys + 0x24) != 0;
 }
 
 // 0x000adee0
@@ -1941,7 +1941,7 @@ const char* CPed::GetBackendShoppingName()
         return 0;
     if (!GamePoolPedGetAt(m_nHandle))
         return 0;
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     const char* name = 0;
     // clang-format off
     __asm {
@@ -1960,7 +1960,7 @@ void CPed::SetBackendShoppingName(const char* name)
         return;
     if (!GamePoolPedGetAt(m_nHandle))
         return;
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (name && strlen(name))
     {
         if (strlen(name) > 31)
@@ -2001,9 +2001,9 @@ DWORD CPed::GetBonePosition(int bone, CVector* position)
     // GTA SA virtual addresses: excluded vtable0x00863c40, callee0x005e4280.
     if (!m_pGamePed)
         return 0;
-    if (*(DWORD*)m_pGamePed == 0x863c40)
+    if (m_pGamePed->vtable == 0x863c40)
         return 0;
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     DWORD result;
     // clang-format off
     __asm { push 0
@@ -2023,9 +2023,9 @@ DWORD CPed::CallBackend5E01C0(DWORD first, DWORD second)
 {
     if (!m_pGamePed)
         return 0;
-    if (*(DWORD*)m_pGamePed == 0x863c40)
+    if (m_pGamePed->vtable == 0x863c40)
         return 0;
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     DWORD result;
     // clang-format off
     // GTA SA virtual address: thiscall backend(second,first,0).
@@ -2062,9 +2062,9 @@ void CPed::UpdateClumpAnimations(float timeStep, DWORD onScreen)
 // 0x000ae160
 void CPed::ApplyClumpAnimation(int mode, DWORD first, DWORD second, DWORD third)
 {
-    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(void**)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed || m_pGamePed->vtable == 0x863c40 || !m_pGamePed->rwObject)
         return;
-    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+    void* clump = m_pGamePed->rwObject;
     // GTA SA virtual addresses: native clump animation backends.
     if (mode == 1)
     {
@@ -2149,12 +2149,12 @@ DWORD CPed::PackQueuedAnimation()
 // 0x000ae2e0
 void* CPed::FindAnimationTask()
 {
-    void* task = *(void**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10);
+    DWORD* task = m_pGamePed->tasks->jumpJetpack;
     if (!task)
         return 0;
     if (GameGetTaskType(task) == 401 || GameGetTaskType(task) == 934)
         return task;
-    task = GameGetTaskChild(task);
+    task = (DWORD*)GameGetTaskChild(task);
     while (task)
     {
         if (GameGetTaskType(task) == 401 || GameGetTaskType(task) == 934)
@@ -2164,7 +2164,7 @@ void* CPed::FindAnimationTask()
                 return task;
             return 0;
         }
-        task = GameGetTaskChild(task);
+        task = (DWORD*)GameGetTaskChild(task);
     }
     return 0;
 }
@@ -2172,12 +2172,12 @@ void* CPed::FindAnimationTask()
 // 0x000ae390
 DWORD CPed::GetPackedAnimation()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (!ped)
         return 0;
-    if (*(DWORD*)ped == 0x863c40)
+    if (ped->vtable == 0x863c40)
         return 0;
-    if (!*(void**)(ped + 0x18))
+    if (!ped->rwObject)
         return 0;
     void* task = FindAnimationTask();
     return task ? PackAnimationTask(task) : PackQueuedAnimation();
@@ -2186,7 +2186,7 @@ DWORD CPed::GetPackedAnimation()
 // 0x000ae3d0
 void CPed::ApplyPackedAnimation(DWORD packed)
 {
-    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(DWORD*)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed || m_pGamePed->vtable == 0x863c40 || !m_pGamePed->rwObject)
         return;
     WORD index = (WORD)packed;
     int time = 0;
@@ -2230,7 +2230,7 @@ void CPed::ApplyPackedAnimation(DWORD packed)
 // 0x000ae560
 int CPed::GetBoneId(int bone)
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     int id;
     // clang-format off
     __asm {
@@ -2249,11 +2249,11 @@ DWORD CPed::GetBoneHierarchyFlags()
 {
     if (!m_pGamePed)
         return 0;
-    if (*(DWORD*)m_pGamePed == 0x863c40)
+    if (m_pGamePed->vtable == 0x863c40)
         return 0;
-    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed->rwObject)
         return 0;
-    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+    void* clump = m_pGamePed->rwObject;
     // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     DWORD result;
@@ -2275,11 +2275,11 @@ int CPed::GetBoneCount()
 {
     if (!m_pGamePed)
         return 0;
-    if (*(DWORD*)m_pGamePed == 0x863c40)
+    if (m_pGamePed->vtable == 0x863c40)
         return 0;
-    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed->rwObject)
         return 0;
-    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+    void* clump = m_pGamePed->rwObject;
     // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     int result;
@@ -2301,11 +2301,11 @@ CMatrix* CPed::GetBoneMatrices()
 {
     if (!m_pGamePed)
         return 0;
-    if (*(DWORD*)m_pGamePed == 0x863c40)
+    if (m_pGamePed->vtable == 0x863c40)
         return 0;
-    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed->rwObject)
         return 0;
-    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+    void* clump = m_pGamePed->rwObject;
     // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     CMatrix* result;
@@ -2326,11 +2326,11 @@ CMatrix* CPed::GetBoneMatrices()
 void CPed::GetBoneMatrixById(CMatrix* out, int bone)
 {
     // GTA SA virtual address: excluded vtable 0x00863c40.
-    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40)
+    if (!m_pGamePed || m_pGamePed->vtable == 0x863c40)
         return;
-    if (!*(DWORD*)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed->rwObject)
         return;
-    DWORD clump = *(DWORD*)((BYTE*)m_pGamePed + 0x18);
+    DWORD clump = (DWORD)m_pGamePed->rwObject;
     // GTA SA virtual addresses: hierarchy lookup and US/EU bone-index lookup.
     DWORD hierarchy = 0;
     DWORD getHierarchy, getIndex;
@@ -2372,11 +2372,11 @@ void CPed::GetBoneMatrixById(CMatrix* out, int bone)
 // 0x000ae710
 void CPed::SetBoneMatrixById(const CMatrix* matrix, int bone)
 {
-    if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40)
+    if (!m_pGamePed || m_pGamePed->vtable == 0x863c40)
         return;
-    if (!*(DWORD*)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed->rwObject)
         return;
-    DWORD clump = *(DWORD*)((BYTE*)m_pGamePed + 0x18);
+    DWORD clump = (DWORD)m_pGamePed->rwObject;
     // GTA SA virtual addresses: hierarchy lookup and US/EU bone-index lookup.
     DWORD hierarchy = 0;
     DWORD getHierarchy, getIndex;
@@ -2426,11 +2426,11 @@ inline void* CPed::GetBoneQuaternion(int bone)
     // GTA SA virtual address: excluded vtable 0x00863c40.
     if (!m_pGamePed)
         return 0;
-    if (*(DWORD*)m_pGamePed == 0x863c40)
+    if (m_pGamePed->vtable == 0x863c40)
         return 0;
-    if (!*(void**)((BYTE*)m_pGamePed + 0x18))
+    if (!m_pGamePed->rwObject)
         return 0;
-    void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+    void* clump = m_pGamePed->rwObject;
     BYTE* hierarchy = 0;
     // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
@@ -2450,7 +2450,7 @@ inline void* CPed::GetBoneQuaternion(int bone)
 // 0x000ae810
 void CPed::GetBoneMatrix(CMatrix* out, int bone)
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     int id;
     // clang-format off
     __asm {
@@ -2467,7 +2467,7 @@ void CPed::GetBoneMatrix(CMatrix* out, int bone)
 // 0x000ae850
 void CPed::SetBoneMatrix(const CMatrix* matrix, int bone)
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     int id;
     // clang-format off
     __asm {
@@ -2484,7 +2484,7 @@ void CPed::SetBoneMatrix(const CMatrix* matrix, int bone)
 // 0x000ae890
 __forceinline void CPed::UpdateBoneMatrices()
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (ped)
     {
         // clang-format off
@@ -2505,9 +2505,9 @@ void CPed::ApplySecondaryPose()
     {
         int bone = g_pedSecondaryPose[i].bone;
         // GTA SA virtual address: excluded vtable 0x00863c40.
-        if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40 && *(void**)((BYTE*)m_pGamePed + 0x18))
+        if (m_pGamePed && m_pGamePed->vtable != 0x863c40 && m_pGamePed->rwObject)
         {
-            void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+            void* clump = m_pGamePed->rwObject;
             BYTE* hierarchy = 0;
             // GTA SA virtual address: clump animation hierarchy lookup.
             DWORD function = 0x734a40;
@@ -2526,7 +2526,7 @@ void CPed::ApplySecondaryPose()
                 *rotation = g_pedSecondaryPose[i].rotation;
         }
     }
-    void* backend = m_pGamePed;
+    GamePed* backend = m_pGamePed;
     if (backend)
     {
         // clang-format off
@@ -2548,7 +2548,7 @@ float CPed::GetArmBoneDistance()
     memset(&second, 0, 64);
     {
         int bone = 5;
-        void* ped = m_pGamePed;
+        GamePed* ped = m_pGamePed;
         int id;
         // clang-format off
         __asm {
@@ -2563,7 +2563,7 @@ float CPed::GetArmBoneDistance()
     }
     {
         int bone = 6;
-        void* ped = m_pGamePed;
+        GamePed* ped = m_pGamePed;
         int id;
         // clang-format off
         __asm {
@@ -2614,7 +2614,7 @@ BOOL CPed::GetAccessoryState(int index)
 void CPed::GetAimOffsetMatrix(CMatrix* matrix)
 {
     int bone = 2;
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     int id;
     // clang-format off
     __asm {
@@ -2636,15 +2636,15 @@ void CPed::GetAimOffsetMatrix(CMatrix* matrix)
 // 0x000aeb60
 void* CPed::GetAimedPed()
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     // GTA SA virtual address: excluded vtable0x00863c40.
     if (!ped)
         return 0;
-    if (*(DWORD*)ped == 0x863c40)
+    if (ped->vtable == 0x863c40)
         return 0;
-    if (!*(DWORD*)(ped + 0x18))
+    if (!ped->rwObject)
         return 0;
-    return *(void**)(ped + 0x79c);
+    return ped->target;
 }
 
 // 0x000aeb90
@@ -2678,7 +2678,7 @@ void CPed::DrawMappedBoneIds()
     for (; i <= 18; i++)
     {
         int bone = i;
-        void* ped = m_pGamePed;
+        GamePed* ped = m_pGamePed;
         int id;
         // clang-format off
         __asm {
@@ -2710,9 +2710,9 @@ void CPed::DrawAnimationFrameIds()
     g_deviceLabel->Begin();
     for (; bone != 30; bone++)
     {
-        if (!m_pGamePed || *(DWORD*)m_pGamePed == 0x863c40 || !*(void**)((BYTE*)m_pGamePed + 0x18))
+        if (!m_pGamePed || m_pGamePed->vtable == 0x863c40 || !m_pGamePed->rwObject)
             continue;
-        void* clump = *(void**)((BYTE*)m_pGamePed + 0x18);
+        void* clump = m_pGamePed->rwObject;
         BYTE* hierarchy = 0;
         DWORD function = 0x734a40;
         // clang-format off
@@ -2835,7 +2835,7 @@ void CPed::SetKeys(WORD mask, WORD leftRight, WORD upDown)
         keys->keys2[4] = 0;
     }
     mask >>= 1;
-    if (m_pGamePed && (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) && (mask & 1))
+    if (m_pGamePed && (m_pGamePed->stateFlags & 0x100) && (mask & 1))
     {
         if (keys->keys1[18])
         {
@@ -2893,7 +2893,7 @@ void CPed::SetKeys(WORD mask, WORD leftRight, WORD upDown)
     }
     mask >>= 1;
     // GTA SA virtual address: jetpack task vtable 0x008705c4.
-    if ((mask & 1) && !(m_pGamePed && !(*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100) && *(DWORD**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10) && **(DWORD**)(*(BYTE**)((BYTE*)m_pGamePed + 0x47c) + 0x10) == 0x8705c4))
+    if ((mask & 1) && !(m_pGamePed && !(m_pGamePed->stateFlags & 0x100) && m_pGamePed->tasks->jumpJetpack && *m_pGamePed->tasks->jumpJetpack == 0x8705c4))
     {
         if (keys->keys1[15])
         {
@@ -3087,25 +3087,25 @@ WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
     if (keys->keys1[19])
         result |= 1;
     result <<= 1;
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (ped && (*(DWORD*)(ped + 0x46c) & 0x100) && keys->keys1[5])
+    GamePed* ped = m_pGamePed;
+    if (ped && (ped->stateFlags & 0x100) && keys->keys1[5])
         result |= 1;
     result <<= 1;
     if (keys->keys1[6])
         result |= 1;
     result <<= 1;
-    if (ped && (*(DWORD*)(ped + 0x46c) & 0x100) && keys->keys1[7])
+    if (ped && (ped->stateFlags & 0x100) && keys->keys1[7])
         result |= 1;
     result <<= 1;
     if (keys->keys1[14])
         result |= 1;
     result <<= 1;
     BOOL jetpack = FALSE;
-    if (ped && !(*(DWORD*)(ped + 0x46c) & 0x100))
+    if (ped && !(ped->stateFlags & 0x100))
     {
-        BYTE* task = *(BYTE**)(*(BYTE**)(ped + 0x47c) + 0x10);
+        DWORD* task = ped->tasks->jumpJetpack;
         // GTA SA virtual address: native jetpack task vtable 0x008705c4.
-        if (task && *(DWORD*)task == 0x8705c4)
+        if (task && *task == 0x8705c4)
             jetpack = TRUE;
     }
     if (!jetpack && keys->keys1[15])
@@ -3117,12 +3117,12 @@ WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
     BOOL empty = FALSE;
     if (ped)
     {
-        BYTE* current = (BYTE*)*(void* volatile*)&m_pGamePed;
-        BYTE* slot = current + 0x5a0 + current[0x718] * 0x1c;
+        GamePed* current = *(GamePed* volatile*)&m_pGamePed;
+        GameWeaponSlot* slot = &current->weapons[current->currentWeaponSlot];
         if (slot)
         {
-            DWORD weapon = *(DWORD*)slot;
-            if (weapon > 15 && weapon != 46 && !*(DWORD*)(slot + 0xc))
+            DWORD weapon = slot->type;
+            if (weapon > 15 && weapon != 46 && !slot->ammo)
                 empty = TRUE;
         }
     }
@@ -3168,7 +3168,7 @@ void CPed::GiveWeapon(int weapon, int ammo)
     *g_clientCrashPedContext = m_nPlayerNumber;
     AimStuff::UpdateLocalSkills();
     AimStuff::ApplyPlayerSkills(m_nPlayerNumber);
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     // clang-format off
     // GTA SA virtual address: backend GiveWeapon(weapon,ammo,1), thiscall.
     __asm {
@@ -3229,9 +3229,9 @@ BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weapo
     weaponOffsetOut->y = weaponOffset->y;
     weaponOffsetOut->z = weaponOffset->z;
     // GTA SA virtual addresses: excluded vtable 0x00863c40, callee 0x005e4280.
-    if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40)
+    if (m_pGamePed && m_pGamePed->vtable != 0x863c40)
     {
-        void* ped = m_pGamePed;
+        GamePed* ped = m_pGamePed;
         DWORD result;
         // clang-format off
         __asm {
@@ -3246,9 +3246,9 @@ BOOL CPed::GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weapo
         // clang-format on
     }
     position->z = (weaponOffset->z + position->z) + 0.15f;
-    if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40)
+    if (m_pGamePed && m_pGamePed->vtable != 0x863c40)
     {
-        void* ped = m_pGamePed;
+        GamePed* ped = m_pGamePed;
         DWORD result;
         // clang-format off
         // GTA SA virtual address: thiscall backend(weaponOffsetOut,bone,0).
@@ -3296,12 +3296,12 @@ BOOL CPed::FireWeapon()
         Scripting::ProcessCommand(&g_pedGetCurrentWeaponCommand, m_nHandle, &weapon);
         if ((BYTE)weapon == 34)
         {
-            GameWeaponFireSniper((m_pGamePed ? (BYTE*)m_pGamePed + 0x5a0 + ((BYTE*)m_pGamePed)[0x718] * 0x1c : 0), m_pGamePed);
+            GameWeaponFireSniper((m_pGamePed ? &m_pGamePed->weapons[m_pGamePed->currentWeaponSlot] : 0), m_pGamePed);
             goto fired;
         }
     }
     GetWeaponAimOffsets(0, &origin, &muzzle);
-    GameWeaponFireInstantHit((m_pGamePed ? (BYTE*)m_pGamePed + 0x5a0 + ((BYTE*)m_pGamePed)[0x718] * 0x1c : 0), m_pGamePed, &origin, &muzzle, 0, 0, 0, 0, 1);
+    GameWeaponFireInstantHit((m_pGamePed ? &m_pGamePed->weapons[m_pGamePed->currentWeaponSlot] : 0), m_pGamePed, &origin, &muzzle, 0, 0, 0, 0, 1);
 fired:
     g_pedFiringContext = 0;
     g_pedFiringData = 0;
@@ -3342,14 +3342,14 @@ void CPed::GetCameraAimRay(CVector* origin, CVector* target)
     if (*g_aimInternalCameraMode == 55)
     {
         CMatrix matrix;
-        GetBoneMatrixById(&matrix, *(int*)(*(BYTE**)((BYTE*)m_pGamePed + 0x4a0) + 0x14));
+        GetBoneMatrixById(&matrix, m_pGamePed->bones[4]->id);
         GameTransformRwPoint(origin, weaponOffset, &matrix);
     }
     else
     {
-        if (m_pGamePed && *(DWORD*)m_pGamePed != 0x863c40)
+        if (m_pGamePed && m_pGamePed->vtable != 0x863c40)
         {
-            void* ped = m_pGamePed;
+            GamePed* ped = m_pGamePed;
             DWORD result;
             // clang-format off
             __asm {
@@ -3400,7 +3400,7 @@ void CPed::GetCameraAimRay(CVector* origin, CVector* target)
 // 0x000afa60
 void CPed::EnableGoggles()
 {
-    if (m_pGamePed && (*(DWORD*)((BYTE*)m_pGamePed + 0x500) || m_lastDanceMove))
+    if (m_pGamePed && (m_pGamePed->goggles || m_lastDanceMove))
         return;
     if (!GetWeaponSlot(44) && !GetWeaponSlot(45))
         GiveWeapon(44, 1);
@@ -3415,10 +3415,10 @@ void CPed::ClearAimTarget()
 {
     if (!m_pGamePed)
         return;
-    if (!*(DWORD*)((BYTE*)m_pGamePed + 0x500) && !m_lastDanceMove)
+    if (!m_pGamePed->goggles && !m_lastDanceMove)
         return;
     m_lastDanceMove = 0;
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     // clang-format off
     // GTA SA virtual address: native thiscall backend, no arguments.
     __asm {
@@ -3432,7 +3432,7 @@ void CPed::ClearAimTarget()
 // 0x000afb50
 void CPed::SetModelIndex(int model)
 {
-    void* ped = m_pGamePed;
+    GamePed* ped = m_pGamePed;
     if (GamePoolPedGetAt(m_nHandle))
     {
         if (!GameIsPedModel(model))
@@ -3462,14 +3462,14 @@ void CPed::Kill()
 {
     if (!m_nHandle || !m_pGamePed)
         return;
-    BYTE* ped = (BYTE*)m_pGamePed;
-    if (!(*(DWORD*)(ped + 0x46c) & 0x100) && *(DWORD**)(*(BYTE**)(ped + 0x47c) + 0x10) && **(DWORD**)(*(BYTE**)(ped + 0x47c) + 0x10) == 0x8705c4)
+    GamePed* ped = m_pGamePed;
+    if (!(ped->stateFlags & 0x100) && ped->tasks->jumpJetpack && *ped->tasks->jumpJetpack == 0x8705c4)
         DisableJetpack();
     CallBackend730AndVehicle490();
     CMatrix matrix;
     GetMatrix(&matrix);
     Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
-    *(DWORD*)((BYTE*)m_pGamePed + 0x540) = 0;
+    m_pGamePed->health = 0.0f;
     *g_clientCrashPedContext = m_nPlayerNumber;
     Scripting::ProcessCommand(&g_pedKillCommand, m_nHandle);
     *g_clientCrashPedContext = 0;
@@ -3480,9 +3480,9 @@ void CPed::SetWeaponAmmo(BYTE weapon, WORD ammo)
 {
     if (m_pGamePed)
     {
-        BYTE* slot = (BYTE*)GetWeaponSlot(weapon);
+        GameWeaponSlot* slot = GetWeaponSlot(weapon);
         if (slot)
-            *(DWORD*)(slot + 0x0c) = ammo;
+            slot->ammo = ammo;
     }
 }
 
@@ -3614,7 +3614,7 @@ void CPed::ProcessAccessories()
         {
             if (!bonesUpdated)
             {
-                void* ped = m_pGamePed;
+                GamePed* ped = m_pGamePed;
                 if (ped)
                 {
                     // clang-format off
@@ -3639,7 +3639,7 @@ void CPed::ProcessAccessories()
             // clang-format on
             CMatrix matrix;
             int bone = m_accessoryInfo[i].bone;
-            void* gamePed = m_pGamePed;
+            GamePed* gamePed = m_pGamePed;
             int id;
             // clang-format off
             __asm {
@@ -3745,7 +3745,7 @@ void CPed::ApplyDancePose()
                 GameRotateRwQuaternion(quaternion, 0, factor * -25.0f, 1);
             }
         }
-        void* backend = m_pGamePed;
+        GamePed* backend = m_pGamePed;
         if (backend)
         {
             // clang-format off
@@ -3782,9 +3782,9 @@ void CPed::DeleteAllAccessories()
 // 0x000b0710
 void CPed::AddAccessory(int index, const PedAccessoryState* info)
 {
-    BYTE* ped = (BYTE*)m_pGamePed;
+    GamePed* ped = m_pGamePed;
     // GTA SA virtual address: excluded backend vtable0x00863c40.
-    if (!ped || *(DWORD*)ped == 0x863c40 || !*(void**)(ped + 0x18))
+    if (!ped || ped->vtable == 0x863c40 || !ped->rwObject)
         return;
     if (index < 0 || index >= 10 || info->bone <= 0 || info->bone > 18)
         return;
@@ -3841,8 +3841,8 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     SetModelIndex(model);
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
     {
-        *(float*)((BYTE*)m_pGamePed + 0x55c) = GameHeadingToRadians(rotation);
-        *(float*)((BYTE*)m_pGamePed + 0x558) = GameHeadingToRadians(rotation);
+        m_pGamePed->targetRotation = GameHeadingToRadians(rotation);
+        m_pGamePed->rotation = GameHeadingToRadians(rotation);
     }
     KeyStuff::ResetKeys(m_nPlayerNumber);
     m_stuffType = 0;
@@ -3877,7 +3877,7 @@ void CPed::Destroy()
     KeyStuff::ResetKeys(m_nPlayerNumber);
     GameAssignPlayerPed(m_nPlayerNumber, 0);
     // If it points to the CPlaceable vtable it's not valid
-    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle) || *(DWORD*)m_pGamePed == 0x863c40)
+    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle) || m_pGamePed->vtable == 0x863c40)
     {
         m_pGamePed = 0;
         m_pGameEntity = 0;
@@ -3894,7 +3894,7 @@ void CPed::Destroy()
         DeleteAllAccessories();
     if (m_stuffType)
         DropStuff();
-    if (*(DWORD*)((BYTE*)m_pGamePed + 0x46c) & 0x100)
+    if (m_pGamePed->stateFlags & 0x100)
         WarpFromVehicle(100.0f, 100.0f, 10.0f);
     // clang-format off
     // fix for player destruction problem

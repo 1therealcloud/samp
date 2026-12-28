@@ -20,7 +20,7 @@ struct ActorCreateInfo
 STATIC_ASSERT(sizeof(ActorCreateInfo) == 31);
 class CActorPool
 {
-    STATIC_ASSERT(offsetof(CActor, actorBackend) == 0x48);
+    STATIC_ASSERT(offsetof(CActor, m_pGamePed) == 0x48);
     STATIC_ASSERT(offsetof(CActor, invulnerable) == 0x55);
     int largestId;
     CActor* actors[1000];

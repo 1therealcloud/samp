@@ -174,7 +174,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
                 }
                 else
                 {
-                    vehicle->SetColor(((BYTE*)vehicle->m_pGameVehicle)[0x434], ((BYTE*)vehicle->m_pGameVehicle)[0x435]);
+                    vehicle->SetColor(vehicle->m_pGameVehicle->color1, vehicle->m_pGameVehicle->color2);
                     vehicle->m_bInModShop = FALSE;
                 }
             }

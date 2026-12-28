@@ -1217,19 +1217,19 @@ void ClientCheck(RPCParameters* parameters)
         {
             if (g_pGame->GetPlayerPed()->IsInVehicle() && !g_pGame->GetPlayerPed()->IsPassenger())
             {
-                BYTE* vehicle = *(BYTE**)(*(BYTE**)((BYTE*)g_pGame->GetPlayerPed() + 0x2a4) + 0x58c);
+                GameVehicle* vehicle = g_pGame->GetPlayerPed()->m_pGamePed->vehicle;
                 if (vehicle)
                 {
-                    argument = *(DWORD*)(vehicle + 0x40);
+                    argument = vehicle->physicalFlags;
                     result = 2;
                 }
             }
             else
             {
-                BYTE* backend = *(BYTE**)((BYTE*)g_pGame->GetPlayerPed() + 0x2a4);
+                GamePed* backend = g_pGame->GetPlayerPed()->m_pGamePed;
                 if (backend)
                 {
-                    argument = *(DWORD*)(backend + 0x40);
+                    argument = backend->physicalFlags;
                     result = 1;
                 }
             }

@@ -602,7 +602,7 @@ DWORD g_hookPedQueryThis = 0;
 // 0x0018f640
 DWORD g_hookPedQueryPed = 0;
 // 0x0018f644
-void* g_hookBulletHitEntity = 0;
+GameEntity* g_hookBulletHitEntity = 0;
 // 0x0018f648
 DWORD g_hookShotLineResult = 0;
 // 0x0018f64c
@@ -1485,16 +1485,16 @@ BOOL GameNotifyEnterVehicle()
             return FALSE;
         CVehicle* vehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
         g_hookEnterVehicle = vehicle;
-        if (vehicle->m_dwLocked || *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22) == 0x23a)
+        if (vehicle->m_dwLocked || vehicle->m_pGameVehicle->model == 0x23a)
             return FALSE;
         if (g_hookEventLocalPlayer && *(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->HasDanceState())
             return FALSE;
         if (g_hookEventLocalPlayer && *(CPed**)g_hookEventLocalPlayer && (*(CPed**)g_hookEventLocalPlayer)->HasDanceStyle())
             return FALSE;
-        BYTE* driver = *(BYTE**)((BYTE*)g_hookEnterVehicle->m_pGameVehicle + 0x460);
+        GamePed* driver = g_hookEnterVehicle->m_pGameVehicle->driver;
         if (driver)
         {
-            if (*(DWORD*)(driver + 0x598))
+            if (driver->type)
                 return FALSE;
             WORD player = players->Find(driver);
             if (players->IsConnected(player) && players->GetPlayerInfoFlag(player))
@@ -1714,7 +1714,7 @@ struct GameDamageResponsePrefix
 #pragma inline_depth(0)
 BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
 {
-    void* local = GameFindLocalPed();
+    GamePed* local = GameFindLocalPed();
     BYTE taken = 0;
     if (!g_pNetGame)
         return FALSE;
@@ -1732,7 +1732,7 @@ BOOL __stdcall GameNotifyPedDamage(void* response, void* ped)
         CEntity* surfing = players->local->m_state.surfingEntity;
         if (surfing)
         {
-            if (surfing->m_pEntity == damage->entity || damage->weapon == 54)
+            if (surfing->m_pGameEntity == damage->entity || damage->weapon == 54)
                 return TRUE;
         }
         player = GameResolveDamagePlayer(damage->entity);
@@ -3175,22 +3175,22 @@ void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target,
     g_hookBulletHitData.target.z = collision->z;
     if (entity)
     {
-        g_hookBulletHitEntity = *entity;
-        if (g_hookBulletHitEntity && ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix)
+        g_hookBulletHitEntity = (GameEntity*)*entity;
+        if (g_hookBulletHitEntity && g_hookBulletHitEntity->matrix)
         {
             if (!g_netStatsShotCompMode)
             {
                 memset(&g_hookBulletInverseMatrix, 0, sizeof(g_hookBulletInverseMatrix));
                 memset(&g_hookBulletOrthoMatrix, 0, sizeof(g_hookBulletOrthoMatrix));
-                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix);
+                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, g_hookBulletHitEntity->matrix);
                 GameInvertRwMatrix(&g_hookBulletInverseMatrix, &g_hookBulletOrthoMatrix);
                 GameTransformPoint(&g_hookBulletHitData.offset, &g_hookBulletInverseMatrix, collision);
             }
             else
             {
-                g_hookBulletHitData.offset.x = collision->x - ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix->position.x;
-                g_hookBulletHitData.offset.y = collision->y - ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix->position.y;
-                g_hookBulletHitData.offset.z = collision->z - ((EntityBackendPrefix*)g_hookBulletHitEntity)->matrix->position.z;
+                g_hookBulletHitData.offset.x = collision->x - g_hookBulletHitEntity->matrix->position.x;
+                g_hookBulletHitData.offset.y = collision->y - g_hookBulletHitEntity->matrix->position.y;
+                g_hookBulletHitData.offset.z = collision->z - g_hookBulletHitEntity->matrix->position.z;
             }
             g_hookBulletHitData.entity = g_hookBulletHitEntity;
         }
@@ -3254,17 +3254,17 @@ DWORD GameProcessShotLineOfSight(const CVector* origin, CVector* target, void* c
 {
     if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != g_pGame->GetPlayerPed())
     {
-        if (g_pedFiringData && g_pedFiringData->entity && *(DWORD*)g_pedFiringData->entity != 0x863c40 && ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix)
+        if (g_pedFiringData && g_pedFiringData->entity && *(DWORD*)g_pedFiringData->entity != 0x863c40 && ((GameEntity*)g_pedFiringData->entity)->matrix)
         {
             if (!g_netStatsShotCompMode)
             {
-                GameTransformPoint(&g_hookAdjustedShotPoint, ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix, &g_pedFiringData->offset);
+                GameTransformPoint(&g_hookAdjustedShotPoint, ((GameEntity*)g_pedFiringData->entity)->matrix, &g_pedFiringData->offset);
             }
             else
             {
-                g_hookAdjustedShotPoint.x = ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix->position.x + g_pedFiringData->offset.x;
-                g_hookAdjustedShotPoint.y = ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix->position.y + g_pedFiringData->offset.y;
-                g_hookAdjustedShotPoint.z = ((EntityBackendPrefix*)g_pedFiringData->entity)->matrix->position.z + g_pedFiringData->offset.z;
+                g_hookAdjustedShotPoint.x = ((GameEntity*)g_pedFiringData->entity)->matrix->position.x + g_pedFiringData->offset.x;
+                g_hookAdjustedShotPoint.y = ((GameEntity*)g_pedFiringData->entity)->matrix->position.y + g_pedFiringData->offset.y;
+                g_hookAdjustedShotPoint.z = ((GameEntity*)g_pedFiringData->entity)->matrix->position.z + g_pedFiringData->offset.z;
             }
             target->x = g_hookAdjustedShotPoint.x - origin->x + g_hookAdjustedShotPoint.x;
             target->y = g_hookAdjustedShotPoint.y - origin->y + g_hookAdjustedShotPoint.y;

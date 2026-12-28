@@ -88,7 +88,7 @@ void CNetStats::Draw()
                     // the original inlines this second Get too, ours runs out of inline budget
                     WORD vehicleId = (WORD)id;
                     CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId] ? vehicles->m_pObjects[vehicleId] : 0;
-                    int model = *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22);
+                    int model = vehicle->m_pGameVehicle->model;
                     modelCounts[model - 400]++;
                 }
             }

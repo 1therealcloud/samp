@@ -154,9 +154,9 @@ void GameStub000b3760()
 }
 
 // 0x000b3770
-__declspec(noinline) void* __stdcall GamePoolPedGetAt(int handle)
+__declspec(noinline) GamePed* __stdcall GamePoolPedGetAt(int handle)
 {
-    void* result;
+    GamePed* result;
     // GTA SA thiscall backend. The pool goes in ECX and the handle on the stack.
     // clang-format off
     __asm {
@@ -191,9 +191,9 @@ int __stdcall GamePoolPedGetIndex(void* ped)
 
 // GTA SA virtual addresses: pool slot B74494, thiscall backend 4048E0.
 // 0x000b37d0
-void* __stdcall GamePoolVehicleGetAt(int handle)
+GameVehicle* __stdcall GamePoolVehicleGetAt(int handle)
 {
-    void* result;
+    GameVehicle* result;
     // clang-format off
     __asm {
         mov ebx,0xb74494
@@ -226,9 +226,9 @@ DWORD __stdcall GamePoolVehicleGetIndex(void* vehicle)
 }
 
 // 0x000b3830
-void* __stdcall GamePoolObjectGetAt(int handle)
+GameEntity* __stdcall GamePoolObjectGetAt(int handle)
 {
-    void* result;
+    GameEntity* result;
     // GTA SA object pool B7449C and lookup465040, native thiscall bridge.
     // clang-format off
     __asm {
@@ -244,9 +244,9 @@ void* __stdcall GamePoolObjectGetAt(int handle)
 }
 
 // 0x000b3860
-void* __stdcall GameFindLocalPed()
+GamePed* __stdcall GameFindLocalPed()
 {
-    return *(void**)0xb7cd98;
+    return *(GamePed**)0xb7cd98;
 }
 
 // GTA SA virtual pool-pointer address: 0x00B74498.
@@ -1030,7 +1030,7 @@ void GameReplaceBuildingPoolModels(int model, int replacement)
     {
         if (entity && model == *(short*)(entity + 0x22))
         {
-            temporary.m_pGameEntity = entity;
+            temporary.m_pGameEntity = (GameEntity*)entity;
             temporary.Remove();
             temporary.SetModelIndex(replacement);
         }
@@ -2529,7 +2529,7 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
 // 0x000b6260
 void GameGetBackendPositionAndHeading(void* entity, CVector* position, float* heading)
 {
-    EntityBackendPrefix* backend = (EntityBackendPrefix*)entity;
+    GameEntity* backend = (GameEntity*)entity;
     if (backend->matrix)
     {
         position->x = backend->matrix->position.x;
