@@ -34,7 +34,7 @@ struct ObjectMaterialState
     ObjectMaterialTextInfo textInfo[16];
     char* text[16];
     // Non-owning pointer view copied from the RenderWare raster's +0x34 slot.
-    IDirect3DTexture9* rasterField34[16];
+    IDirect3DTexture9* dxTextures[16];
     IDirect3DTexture9* renderedText[16];
 };
 class CObject : public CEntity
@@ -98,7 +98,7 @@ public:
     // 0x000a79f0
     virtual void Remove();
     // 0x000a7f30
-    void AttachToBackend(void* target, const CVector* offset, const CVector* rotation);
+    void AttachToGameEntity(void* target, const CVector* offset, const CVector* rotation);
     // 0x000a8b10
     void ProcessFrameObjectsOnce();
     // Render/Draw names follow the DL API map; original SA-MP spelling unconfirmed.
@@ -179,7 +179,7 @@ STATIC_ASSERT(offsetof(ObjectMaterialState, colors) == 0x94);
 STATIC_ASSERT(offsetof(ObjectMaterialState, types) == 0x118);
 STATIC_ASSERT(offsetof(ObjectMaterialState, textInfo) == 0x198);
 STATIC_ASSERT(offsetof(ObjectMaterialState, text) == 0xf08);
-STATIC_ASSERT(offsetof(ObjectMaterialState, rasterField34) == 0xf48);
+STATIC_ASSERT(offsetof(ObjectMaterialState, dxTextures) == 0xf48);
 STATIC_ASSERT(offsetof(ObjectMaterialState, renderedText) == 0xf88);
 STATIC_ASSERT(sizeof(CObject) == 0x119c);
 // 0x00118200

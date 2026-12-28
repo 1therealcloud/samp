@@ -422,7 +422,7 @@ void CNetGame::ProcessPools()
     if (settings->disableEnterExits)
     {
         CPed* ped = g_pGame->GetPlayerPed();
-        if (ped && !ped->GetBackendShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
+        if (ped && !ped->GetShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
             ped->LoadShoppingDataSubsection("");
     }
     if (GetPlayerPool())

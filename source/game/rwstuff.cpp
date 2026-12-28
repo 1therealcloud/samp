@@ -144,7 +144,7 @@ DWORD GameRwLockGeometry(void* geometry)
 
 // Nullable raw +34 read; no full backend object layout is inferred.
 // 0x000b1130
-void* __stdcall GameRwReadField34(const void* object)
+void* __stdcall GameRwGetRasterTexture(const void* object)
 {
     void* result = 0;
     if (object)
@@ -165,7 +165,7 @@ void* __stdcall GameRwReadField34(const void* object)
 }
 
 // 0x000b1170
-void __stdcall GameRwReplaceField34(void* object, void* replacement)
+void __stdcall GameRwSetRasterTexture(void* object, void* replacement)
 {
     IUnknown* previous = 0;
     if (object)
@@ -386,7 +386,7 @@ void GameRwDestroyRaster(void* raster)
 // 0x000b14a0
 #pragma warning(push)
 #pragma warning(disable : 4035)
-DWORD GameCall705B60(DWORD argument)
+DWORD GameCreateShadowCamera(DWORD argument)
 {
     // result is left in eax
     // clang-format off
@@ -1046,7 +1046,7 @@ BOOL GameLoadObjectDff(const char* path, int model)
         return FALSE;
     }
     GameRwStreamClose(stream, 0);
-    GameSetModelField8(model, 0);
+    GameSetModelReferenceCount(model, 0);
     *(BYTE*)0x41b1d0 = 0x64;
     g_gameCustomStreamRead = false;
     return TRUE;

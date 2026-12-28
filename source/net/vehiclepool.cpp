@@ -415,29 +415,29 @@ void CVehiclePool::Process()
                 CNetGameSettings* settings = g_pNetGame->settings;
                 if (!settings->manualVehicleControl)
                 {
-                    if (vehicle->GetField50() == 0xffffffff)
+                    if (vehicle->GetEngineState() == 0xffffffff)
                     {
                         if (vehicle->HasDriver())
                             vehicle->EnableEngine(TRUE);
                         else
                             vehicle->EnableEngine(FALSE);
                     }
-                    else if (vehicle->GetField50() == 0)
+                    else if (vehicle->GetEngineState() == 0)
                         vehicle->EnableEngine(FALSE);
-                    else if (vehicle->GetField50() == 1)
+                    else if (vehicle->GetEngineState() == 1)
                         vehicle->EnableEngine(TRUE);
-                    if (vehicle->GetField54() == 0)
+                    if (vehicle->GetLightsState() == 0)
                         vehicle->EnableLights(0);
-                    else if (vehicle->GetField54() == 1)
+                    else if (vehicle->GetLightsState() == 1)
                         vehicle->EnableLights(1);
                 }
                 else
                 {
-                    if ((int)vehicle->GetField50() <= 0)
+                    if ((int)vehicle->GetEngineState() <= 0)
                         vehicle->EnableEngine(FALSE);
                     else
                         vehicle->EnableEngine(TRUE);
-                    if ((int)vehicle->GetField54() <= 0)
+                    if ((int)vehicle->GetLightsState() <= 0)
                         vehicle->EnableLights(0);
                     else
                         vehicle->EnableLights(1);

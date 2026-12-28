@@ -36,9 +36,9 @@ const Scripting::OpcodeInfo g_rpcAttachObjectToPlayerCommand = {0x69b, "iiffffff
 // 0x0011829c
 const Scripting::OpcodeInfo g_rpcExplosionCommand = {0x948, "fffii"};
 // 0x001182b0
-const Scripting::OpcodeInfo g_rpcPlayerOpcode052cCommand = {0x52c, "ii"};
+const Scripting::OpcodeInfo g_rpcDrunkVisualsCommand = {0x52c, "ii"};
 // 0x001182c4
-const Scripting::OpcodeInfo g_rpcPlayerOpcode03fdCommand = {0x3fd, "ii"};
+const Scripting::OpcodeInfo g_rpcDrunkHandlingCommand = {0x3fd, "ii"};
 
 // 0x00017860
 void ScrEnableStuntBonusForPlayer(RPCParameters* parameters)
@@ -83,12 +83,12 @@ void ScrSetPlayerShopName(RPCParameters* parameters)
     {
         if (!strlen(name))
         {
-            ped->SetBackendShoppingName(0);
+            ped->SetShoppingName(0);
             ped->LoadShoppingDataSubsection("");
         }
         else
         {
-            ped->SetBackendShoppingName(name);
+            ped->SetShoppingName(name);
             ped->LoadShoppingDataSubsection(name);
         }
     }
@@ -190,8 +190,8 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleVelocity);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerWidescreen);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleTires);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown92);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown150);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkVisuals);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkHandling);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayCrimeReport);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerMapIcon);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrRemovePlayerMapIcon);
@@ -260,7 +260,7 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorRotation);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorPosition);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorHealth);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown48);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerVirtualWorld);
 }
 
 // 0x00018090
@@ -419,7 +419,7 @@ void ScrSetVehicleTires(RPCParameters* parameters)
 }
 
 // 0x00018750
-void ScrPlayerOpcode052C(RPCParameters* parameters)
+void ScrSetPlayerDrunkVisuals(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
@@ -427,11 +427,11 @@ void ScrPlayerOpcode052C(RPCParameters* parameters)
     DWORD value;
     stream.Read(value);
     if (g_pGame->GetPlayerPed())
-        Scripting::ProcessCommand(&g_rpcPlayerOpcode052cCommand, 0, value);
+        Scripting::ProcessCommand(&g_rpcDrunkVisualsCommand, 0, value);
 }
 
 // 0x00018800
-void ScrPlayerOpcode03FD(RPCParameters* parameters)
+void ScrSetPlayerDrunkHandling(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
@@ -439,7 +439,7 @@ void ScrPlayerOpcode03FD(RPCParameters* parameters)
     DWORD value;
     stream.Read(value);
     if (g_pGame->GetPlayerPed())
-        Scripting::ProcessCommand(&g_rpcPlayerOpcode03fdCommand, 0, value);
+        Scripting::ProcessCommand(&g_rpcDrunkHandlingCommand, 0, value);
 }
 
 // 0x000188b0
@@ -1997,7 +1997,7 @@ void ScrSetActorHealth(RPCParameters* parameters)
 }
 
 // 0x0001d780
-void ScrRpc48(RPCParameters* parameters)
+void ScrSetPlayerVirtualWorld(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
@@ -2144,8 +2144,8 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleVelocity, ScrSetVehicleVelocity);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerWidescreen, ScrSetPlayerWidescreen);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleTires, ScrSetVehicleTires);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown92, ScrPlayerOpcode052C);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown150, ScrPlayerOpcode03FD);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkVisuals, ScrSetPlayerDrunkVisuals);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkHandling, ScrSetPlayerDrunkHandling);
     client->RegisterAsRemoteProcedureCall(RPC_ScrPlayCrimeReport, ScrPlayCrimeReport);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetSpawnInfo, ScrSetSpawnInfo);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerTeam, ScrSetPlayerTeam);
@@ -2194,7 +2194,7 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorRotation, ScrSetActorRotation);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorPosition, ScrSetActorPosition);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorHealth, ScrSetActorHealth);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown48, ScrRpc48);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerVirtualWorld, ScrSetPlayerVirtualWorld);
 }
 
 // the original emits an unreferenced first dword getter here

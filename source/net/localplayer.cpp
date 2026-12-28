@@ -46,7 +46,7 @@ DWORD g_localInCarSendRate = 30;
 // 0x0013c0b0
 DWORD g_localAimSendRate = 30;
 // 0x0013c0b4
-DWORD g_rpcInitValue13C0B4 = 2;
+DWORD g_localSendMultiplier = 2;
 // 0x001569a8
 CVector g_localSurfPedTurnSpeed = {0};
 // 0x001569b8
@@ -1804,7 +1804,7 @@ void CLocalPlayer::SendIncarData()
     else if (vehicle->GetModelIndex() == 538 || vehicle->GetModelIndex() == 537 || vehicle->GetModelIndex() == 449)
         *(float*)&data.modelData = vehicle->GetTrainSpeed();
     else if (vehicle->GetSubtype() == 2 || vehicle->GetSubtype() == 6)
-        *(float*)&data.modelData = vehicle->GetBackendFloat648();
+        *(float*)&data.modelData = vehicle->GetBikeLean();
     else
         data.modelData = 0;
     data.siren = vehicle->SirenEnabled() != 0;
@@ -1866,7 +1866,7 @@ BOOL CLocalPlayer::Process()
                 CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
                 m_state.lastVehicle = vehicles->Find(m_state.ped->GetVehicle());
             }
-            m_state.ped->CallBackend730AndVehicle490();
+            m_state.ped->ExtinguishFire();
             WastedNotification();
             m_state.active = 0;
             m_state.wasted = 1;
@@ -2036,7 +2036,7 @@ BOOL CLocalPlayer::Process()
             {
                 if (m_state.passengerDriveby)
                 {
-                    m_state.ped->StopTaskType1022();
+                    m_state.ped->StopDriveby();
                     m_state.passengerDriveby = 0;
                 }
             }

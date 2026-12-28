@@ -118,7 +118,7 @@ public:
     // 0x000a09a0
     DWORD GetWeather();
     // 0x000a09b0
-    BYTE GetFrontendByteBA6769();
+    BYTE IsHudEnabled();
     // 0x000a09d0
     BOOL IsFrontendFlagBA6794Set();
     // 0x000a09e0
@@ -126,7 +126,7 @@ public:
     // 0x000a1570
     void SetTimer(DWORD value);
     // 0x000a15a0
-    DWORD GetBackendWordB71804();
+    DWORD GetRwObjectCount();
     // Native reserves slots2..209; sixth argument is ignored.
     // 0x0009ff50
     CPed* CreatePed(int model, float x, float y, float z, float rotation, DWORD unused, BOOL playerFlag);
@@ -250,7 +250,7 @@ public:
     int GetPlayerMoney();
     // Technical fixed-table scan; full backend record meaning remains unresolved.
     // 0x000a1410
-    int CountBackendVehicleModelRecords();
+    int CountLoadedVehicleModels();
     // 0x000a0a20
     void SetMaxStats();
     // 0x000a0940
@@ -427,7 +427,7 @@ BOOL __stdcall GameHasModelInfo(int model);
 BOOL __stdcall GameIsPedModel(int model);
 // Observed wrapped vtable-address-plus-14 test, not a slot-content query.
 // 0x000b4170
-BOOL __stdcall GameModelQueryB4170(int model);
+BOOL __stdcall GameIsModelInfoValid(int model);
 struct CVector;
 // 0x000b5ef0
 float __cdecl GameSetModelCollisionRadius(int model, float radius);
@@ -473,9 +473,9 @@ void GameWaitUnprotect(BYTE* address, SIZE_T size, BYTE expected);
 // 0x000aa300
 BOOL GameInitializeVersionPatches();
 // 0x000a5c10
-DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD length, void* arg2);
+DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD length, void* arg2);
 // 0x000a5c90
-DWORD __cdecl GameDataReadHook(void* arg0, DWORD length, void* arg2);
+DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* arg0, DWORD length, void* arg2);
 // 0x000b1a40
 DWORD GameReadStream(void* stream, void* buffer, DWORD length);
 

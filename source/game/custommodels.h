@@ -273,7 +273,7 @@ void* GameRwReadClump(void* stream);
 // 0x000b1ba0
 DWORD GameLoadAtomicStream(void* stream, int model);
 // 0x000b4330
-void __stdcall GameSetModelField8(int model, WORD value);
+void __stdcall GameSetModelReferenceCount(int model, WORD value);
 // 0x000b40e0
 BOOL __stdcall GameIsObjectModelInfo(GameModelInfo* info);
 // 0x001e0448

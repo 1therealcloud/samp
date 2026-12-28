@@ -77,7 +77,7 @@ void CNetStats::Draw()
         objectCount = objects->GetCount();
     if (vehicles)
     {
-        int loadedModels = g_pGame->CountBackendVehicleModelRecords();
+        int loadedModels = g_pGame->CountLoadedVehicleModels();
         for (int id = 0; id != 2000; id++)
         {
             if (vehicles->DoesExist(id))
@@ -99,7 +99,7 @@ void CNetStats::Draw()
                 uniqueModels++;
         }
         char text[256];
-        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetBackendWordB71804(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
+        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetRwObjectCount(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
         strcat(g_netStatsDisplay, text);
     }
     if (ped)

@@ -48,7 +48,7 @@ int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, cons
 // 0x0011f0d0
 extern const Scripting::OpcodeInfo g_pedCommand087e;
 // 0x0011ef90
-extern const Scripting::OpcodeInfo g_pedCommand0446;
+extern const Scripting::OpcodeInfo g_pedCriticalHitsCommand;
 // 0x0011e604
 extern const Scripting::OpcodeInfo g_entityTeleportCommand;
 // 0x0011f15c

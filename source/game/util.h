@@ -118,7 +118,7 @@ BOOL GameRwDestroyClump(void* clump);
 // 0x000b1030
 void* GameRwQueryAtomic48(const void* object);
 // 0x000b1130
-void* __stdcall GameRwReadField34(const void* object);
+void* __stdcall GameRwGetRasterTexture(const void* object);
 // 0x000b14b0
 void GameRwWorldAddCamera(void* camera);
 // 0x000b1600
@@ -287,7 +287,7 @@ void* GameRwGetClumpSkin(void* clump);
 DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius);
 
 // 0x000b1170
-void __stdcall GameRwReplaceField34(void* object, void* replacement);
+void __stdcall GameRwSetRasterTexture(void* object, void* replacement);
 // 0x000b11c0
 void* GameRwDumpAtomicMaterials(void* object, void* data);
 // 0x000b1260
@@ -313,13 +313,13 @@ float GameApproximateSqrt(float value);
 
 // Opaque GTA entity/clump/hierarchy layout, not SA-MP wrapper pointers.
 // 0x000b62f0
-BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone);
+BOOL GameCopyBoneMatrix(void* entity, CMatrix* out, int bone);
 
 // Opaque DWORD arguments/results; backend semantics are not established.
 // 0x000b14a0
-DWORD GameCall705B60(DWORD argument);
+DWORD GameCreateShadowCamera(DWORD argument);
 // 0x000b4770
-DWORD GameCall59C790(DWORD first, DWORD second, DWORD third);
+DWORD GameMultiply3x3(DWORD first, DWORD second, DWORD third);
 // Native scans14000 records of56 bytes starting at the building pool's +4 slot.
 // 0x000b4360
 void GameReplaceBuildingPoolModels(int model, int replacement);
@@ -365,7 +365,7 @@ float GameVectorLength(const CVector* vector);
 
 // Separate native entry, same arithmetic as RVA000B4640; original name unknown.
 // 0x000b4820
-float GameVectorLengthSquared4820(const CVector* vector);
+float GameVectorLengthSquaredD3dx(const CVector* vector);
 
 // x squared plus y squared then z squared; cdecl.
 // 0x000b4b20
@@ -385,17 +385,17 @@ float GameHeadingToRadiansBounded(float heading);
 
 // Raw inline pool bytes at +4; signed capacity at +8; no null check.
 // 0x000b38d0
-DWORD GameCountNonzeroPoolBytesB7449C();
+DWORD GameCountObjectPoolSlots();
 // 0x000b3900
-DWORD GameCountNonzeroPoolBytesC8800C();
+DWORD GameCountTxdPoolSlots();
 // 0x000b4130
-void __stdcall GameReplaceBackendVtable85BBF0(void* entity);
+void __stdcall GameMakeClumpModelInfo(void* entity);
 // 0x000b42c0
 void GameWriteGlobal9689E0(DWORD value);
 // 0x000b3620
 
 // Position12 bytes and float heading; null backend is not checked natively.
 // 0x000b6260
-void GameGetBackendPositionAndHeading(void* entity, CVector* position, float* heading);
+void GameGetEntityPositionAndHeading(void* entity, CVector* position, float* heading);
 
 #endif // UTIL_H

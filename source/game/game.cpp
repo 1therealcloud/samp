@@ -698,7 +698,7 @@ DWORD CGame::GetWeather()
 }
 
 // 0x000a09b0
-BYTE CGame::GetFrontendByteBA6769()
+BYTE CGame::IsHudEnabled()
 {
     return *(BYTE*)0xba6769;
 }
@@ -1011,7 +1011,7 @@ const char* CGame::GetWeaponName(int weapon)
 DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD* index)
 {
     DWORD handle;
-    if (!GameModelQueryB4170(model))
+    if (!GameIsModelInfoValid(model))
         model = 18631;
     if (!GameIsModelLoaded(model))
     {
@@ -1238,7 +1238,7 @@ DWORD CGame::GetStreamingMemory()
 // GTA SA virtual addresses: fixed range8E6C10..8E7C8C, stride20 (211 records).
 // Tests the entire DWORD, never substitute a live vehicle-pool count.
 // 0x000a1410
-int CGame::CountBackendVehicleModelRecords()
+int CGame::CountLoadedVehicleModels()
 {
     int count = 0;
     for (DWORD address = 0x8e6c10; address != 0x8e7c8c; address += 20)
@@ -1318,7 +1318,7 @@ int CGame::GetTimer()
 }
 
 // 0x000a15a0
-DWORD CGame::GetBackendWordB71804()
+DWORD CGame::GetRwObjectCount()
 {
     return *(DWORD*)0xb71804;
 }

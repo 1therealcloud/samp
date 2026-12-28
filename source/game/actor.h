@@ -40,17 +40,17 @@ public:
     // 0x0009c0b0
     void SetArmour(float armour);
     // 0x0009c0d0
-    DWORD GetBackendFlags();
+    DWORD GetStateFlags();
     // 0x0009c0e0
-    void SetBackendFlags(DWORD flags);
+    void SetStateFlags(DWORD flags);
     // 0x0009c100
     BOOL IsDead();
     // 0x0009c130
-    BYTE GetBackendByte530();
+    BYTE GetPedState();
     // 0x0009c140
-    void SetBackendByte530(BYTE value);
+    void SetPedState(BYTE value);
     // 0x0009c160
-    DWORD HasBackendFlag100();
+    DWORD HasVehicleFlag();
     // 0x0009c180
     void SetInvulnerable(BYTE enabled);
 };

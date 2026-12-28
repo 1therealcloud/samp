@@ -275,9 +275,9 @@ BOOL GameInitializeVersionPatches()
     VirtualProtect((void*)0x731f60, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
     *(DWORD*)0x731f60 = 20000;
     VirtualProtect((void*)0x72fad6, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x72fad6 = (DWORD)GameFrameNodeNameHook;
+    *(DWORD*)0x72fad6 = (DWORD)NodeNameStreamRead_Hook;
     VirtualProtect((void*)0x6fa996, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x6fa996 = (DWORD)GameDataReadHook;
+    *(DWORD*)0x6fa996 = (DWORD)RpGeometry2dEffectStreamRead_Hook;
     return TRUE;
 }
 
@@ -440,13 +440,13 @@ void GameApplyInGamePatches()
 {
     if (g_gameVersion == 1)
     {
-        g_gameVersionAddressA = 0x7ee2a0;
-        g_gameVersionAddressB = 0x7ee2a9;
+        g_gameSetFarClipAddress = 0x7ee2a0;
+        g_gameSetFarClipReturn = 0x7ee2a9;
     }
     else
     {
-        g_gameVersionAddressA = 0x7ee2e0;
-        g_gameVersionAddressB = 0x7ee2e9;
+        g_gameSetFarClipAddress = 0x7ee2e0;
+        g_gameSetFarClipReturn = 0x7ee2e9;
     }
     GameRelocateScanList();
     GameRelocatePedModels();

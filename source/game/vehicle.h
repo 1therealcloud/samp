@@ -27,16 +27,16 @@ public:
         m_byteObjective = objective;
     }
     // 0x000b73e0
-    void SetBackendFloat94CAnd950(float first, float second);
+    void SetTurretRotation(float first, float second);
 
     // 0x000b6db0
-    void SetBackendFlag428Bit5(BOOL enabled);
+    void SetHandbrake(BOOL enabled);
     // Native backend pointer is unchecked; result is returned in ST0.
     // 0x000b7400
-    float GetBackendFloat94C();
+    float GetTurretRotationX();
     // Native backend pointer is unchecked; result is returned in ST0.
     // 0x000b7410
-    float GetBackendFloat950();
+    float GetTurretRotationY();
     // 0x000b6d70
     void SetLocked(BOOL locked);
     // 0x000b6f10
@@ -44,7 +44,7 @@ public:
 
     CVehicle* m_pTrailer;
     GameVehicle* m_pGameVehicle;
-    DWORD m_dwField50, m_dwField54;
+    DWORD m_dwEngineState, m_dwLightsState;
     DWORD m_dwInvulnerable, m_dwUnknown5c, m_dwLocked;
     BYTE m_byteObjective;
     DWORD m_dwObjectiveMarker, m_dwLastDrivenTime, m_dwHasBeenDriven;
@@ -94,11 +94,11 @@ public:
     // 0x000b78b0
     BOOL IsTrailer();
     // 0x000b7d80
-    void CallBackend6a6ae0(DWORD first, DWORD second, DWORD third);
+    void OpenDoor(DWORD first, DWORD second, DWORD third);
     // 0x000b7440
     void SetTrainSpeed(float speed);
     // 0x000b7e10
-    void SetBackendFloat64c(float speed);
+    void SetBikeLeanTarget(float speed);
     // 0x000b6bd0
     void ChangeInterior(int interior);
     // 0x000b6e70
@@ -108,7 +108,7 @@ public:
     // 0x000b6fe0
     BOOL HasTurret();
     // 0x000b7010
-    void SetBackendBytes1f6And514(BYTE value);
+    void SetHorn(BYTE value);
     // 0x000b7380
     void Lock(BOOL locked);
     // 0x000b73b0
@@ -120,7 +120,7 @@ public:
     // 0x000b7990
     void EnableLights(BYTE enabled);
     // 0x000b79f0
-    BYTE GetBackendLightsDisabledFlag();
+    BYTE GetLightsDisabledFlag();
     // 0x000b7be0
     BOOL RemoveComponent(WORD component);
     // 0x000b7c20
@@ -130,7 +130,7 @@ public:
     // 0x000b7ca0
     void SetRotation(float angle);
     // 0x000b7de0
-    float GetBackendFloat648();
+    float GetBikeLean();
     // 0x000b7ea0
     void SetWindowOpenFlag(BYTE window);
     // 0x000b7ed0
@@ -152,7 +152,7 @@ public:
     // 0x000b70a0
     BOOL SirenEnabled();
     // 0x000b70c0
-    void SetBackendWord45c(WORD value);
+    void SetAlarmState(WORD value);
     // 0x000b71e0
     void SetHydraThrusters(DWORD value);
     // 0x000b7200
@@ -172,13 +172,13 @@ public:
     // 0x000b7c70
     BOOL DoesExist();
     // 0x000b7d40
-    void SetField50(DWORD value);
+    void SetEngineState(DWORD value);
     // 0x000b7d50
-    DWORD GetField50();
+    DWORD GetEngineState();
     // 0x000b7d60
-    void SetField54(DWORD value);
+    void SetLightsState(DWORD value);
     // 0x000b7d70
-    DWORD GetField54();
+    DWORD GetLightsState();
     // 0x000b6e20
     void SetColor(int primary, int secondary);
     // 0x000b6fa0
@@ -206,7 +206,7 @@ STATIC_ASSERT(offsetof(CVehicle, m_nHandle) == 0x44);
 STATIC_ASSERT(offsetof(CVehicle, m_pTrailer) == 0x48);
 STATIC_ASSERT(offsetof(CVehicle, m_pGameVehicle) == 0x4c);
 STATIC_ASSERT(offsetof(CVehicle, m_bColorChanged) == 0x7b);
-STATIC_ASSERT(offsetof(CVehicle, m_dwField50) == 0x50);
+STATIC_ASSERT(offsetof(CVehicle, m_dwEngineState) == 0x50);
 STATIC_ASSERT(offsetof(CVehicle, m_dwInvulnerable) == 0x58);
 STATIC_ASSERT(offsetof(CVehicle, m_dwLocked) == 0x60);
 STATIC_ASSERT(offsetof(CVehicle, m_byteObjective) == 0x64);

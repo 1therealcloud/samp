@@ -30,16 +30,16 @@ BYTE CRemotePlayer::GetSpecialAction()
 }
 
 // 0x00014230
-DWORD CRemotePlayer::GetRawFlag1C()
+DWORD CRemotePlayer::IsNpc()
 {
-    return m_state.rawFlag1c;
+    return m_state.isNpc;
 }
 
 // 0x00014240
 void CRemotePlayer::ProcessHead()
 {
     CPed* ped = m_state.ped;
-    if (!ped || !ped->DoesExist() || m_state.rawFlag1c)
+    if (!ped || !ped->DoesExist() || m_state.isNpc)
         return;
     if (g_pGame && !g_pGame->DoesHeadMoves())
         return;
@@ -873,7 +873,7 @@ CRemotePlayer::CRemotePlayer()
     m_state.jetpackState = 0;
     m_state.marker = 0;
     m_state.specialAction = 0;
-    m_state.rawFlag1c = 0;
+    m_state.isNpc = 0;
     m_state.scriptedAnimation = 0;
     m_state.lastHeadUpdateTick = tick();
     m_state.lastHeadTaskTick = tick();
@@ -977,7 +977,7 @@ void CRemotePlayer::Process()
             if (m_state.vehicle->GetSubtype() == 2 || m_state.vehicle->GetSubtype() == 6)
             {
                 DWORD speed = m_state.incar.modelData;
-                m_state.vehicle->SetBackendFloat64c(*(float*)&speed);
+                m_state.vehicle->SetBikeLeanTarget(*(float*)&speed);
             }
             m_state.vehicle->EnableSiren(m_state.incar.siren);
             m_state.vehicle->SetLandingGearState(m_state.incar.landingGear);
@@ -1021,11 +1021,11 @@ void CRemotePlayer::Process()
             }
             if (m_state.ped->GetState() == 50)
             {
-                if (m_state.passenger.driveBy && !m_state.ped->HasTaskType1022() && m_state.ped->DoesExist() && m_state.ped->EnablePassengerDrivebyMode())
+                if (m_state.passenger.driveBy && !m_state.ped->IsDoingDriveby() && m_state.ped->DoesExist() && m_state.ped->EnablePassengerDrivebyMode())
                     m_state.passengerDriveby = 1;
-                if (!m_state.passenger.driveBy && m_state.ped->HasTaskType1022() && m_state.ped->DoesExist())
+                if (!m_state.passenger.driveBy && m_state.ped->IsDoingDriveby() && m_state.ped->DoesExist())
                 {
-                    m_state.ped->StopTaskType1022();
+                    m_state.ped->StopDriveby();
                     m_state.passengerDriveby = 0;
                 }
             }
@@ -1090,7 +1090,7 @@ void CRemotePlayer::Process()
             m_state.ped->DestroyParachute();
             if (m_state.vehicle && m_state.vehicle->IsRC())
                 m_state.ped->Remove();
-            if (m_state.rawFlag1c && m_state.incar.speed.x == 0 && m_state.incar.speed.y == 0 && m_state.incar.speed.z == 0 && m_state.vehicle)
+            if (m_state.isNpc && m_state.incar.speed.x == 0 && m_state.incar.speed.y == 0 && m_state.incar.speed.z == 0 && m_state.vehicle)
                 m_state.vehicle->SetSpeed(m_state.incar.speed);
             m_state.ped->SetKeys(m_state.incar.keys, m_state.incar.leftRight, m_state.incar.upDown);
             m_state.ped->ProcessVehicleHorn();
@@ -1143,7 +1143,7 @@ BOOL CRemotePlayer::Spawn(BYTE team, int model, int customModel, const CVector* 
         g_pGame->RemovePed(ped);
         m_state.ped = 0;
     }
-    ped = g_pGame->CreatePed(model, position->x, position->y, position->z, rotation, 1, (BOOL)m_state.rawFlag1c);
+    ped = g_pGame->CreatePed(model, position->x, position->y, position->z, rotation, 1, (BOOL)m_state.isNpc);
     if (ped)
     {
         if (g_customModels && customModel > 20000)

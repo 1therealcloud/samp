@@ -113,7 +113,7 @@ const Scripting::OpcodeInfo g_pedWarpDriverCommand = {0x36a, {0x69, 0x69, 0x0, 0
 // 0x0011ef7c
 const Scripting::OpcodeInfo g_pedImmunitiesCommand = {0x2ab, {0x69, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011ef90
-const Scripting::OpcodeInfo g_pedCommand0446 = {0x446, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const Scripting::OpcodeInfo g_pedCriticalHitsCommand = {0x446, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011efa4
 const Scripting::OpcodeInfo g_pedBehaviorCreateObjectCommand = {0x107, "ifffv"};
 // 0x0011efb8
@@ -242,7 +242,7 @@ CPed::CPed()
     m_nPlayerNumber = 0;
     GameAssignPlayerPed(0, m_pGamePed);
     Scripting::ProcessCommand(&g_pedCommand087e, m_nHandle, 1);
-    Scripting::ProcessCommand(&g_pedCommand0446, m_nHandle, 0);
+    Scripting::ProcessCommand(&g_pedCriticalHitsCommand, m_nHandle, 0);
     unknown2a8 = 1;
     unknown2ac = 1;
     m_arrow = 0;
@@ -346,7 +346,7 @@ void CPed::DeleteArrow()
 // 0x000ab900
 BOOL CPed::IsOnScreen()
 {
-    return m_pGamePed ? GameIsBackendOnScreen(m_pGamePed) : FALSE;
+    return m_pGamePed ? GameIsEntityOnScreen(m_pGamePed) : FALSE;
 }
 
 // 0x000ab920
@@ -991,7 +991,7 @@ BOOL CPed::HasTaskType211()
 }
 
 // 0x000ac870
-BOOL CPed::HasTaskType1016()
+BOOL CPed::IsFighting()
 {
     GamePed* ped = m_pGamePed;
     if (!ped || (ped->stateFlags & 0x100))
@@ -1180,7 +1180,7 @@ BOOL CPed::EnablePassengerDrivebyMode()
 }
 
 // 0x000acc50
-BOOL CPed::HasTaskType1022()
+BOOL CPed::IsDoingDriveby()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return FALSE;
@@ -1191,7 +1191,7 @@ BOOL CPed::HasTaskType1022()
 }
 
 // 0x000acca0
-void CPed::StopTaskType1022()
+void CPed::StopDriveby()
 {
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
@@ -1212,7 +1212,7 @@ void CPed::StopTaskType1022()
 }
 
 // 0x000acd10
-void CPed::CallBackend730AndVehicle490()
+void CPed::ExtinguishFire()
 {
     if (m_pGamePed)
     {
@@ -1838,7 +1838,7 @@ BOOL CPed::UsingCellphone()
 }
 
 // 0x000adcb0
-DWORD CPed::GetBackendByte72D()
+DWORD CPed::GetFightingStyle()
 {
     GamePed* ped = m_pGamePed;
     if (!ped)
@@ -1934,7 +1934,7 @@ void CPed::LoadShoppingDataSubsection(const char* name)
 }
 
 // 0x000adf30
-const char* CPed::GetBackendShoppingName()
+const char* CPed::GetShoppingName()
 {
     if (!m_pGamePed)
         return 0;
@@ -1953,7 +1953,7 @@ const char* CPed::GetBackendShoppingName()
 }
 
 // 0x000adf80
-void CPed::SetBackendShoppingName(const char* name)
+void CPed::SetShoppingName(const char* name)
 {
     if (!m_pGamePed)
         return;
@@ -2018,7 +2018,7 @@ DWORD CPed::GetBonePosition(int bone, CVector* position)
 }
 
 // 0x000ae0d0
-DWORD CPed::CallBackend5E01C0(DWORD first, DWORD second)
+DWORD CPed::GetTransformedBonePosition(DWORD first, DWORD second)
 {
     if (!m_pGamePed)
         return 0;
@@ -3464,7 +3464,7 @@ void CPed::Kill()
     GamePed* ped = m_pGamePed;
     if (!(ped->stateFlags & 0x100) && ped->tasks->jumpJetpack && *ped->tasks->jumpJetpack == 0x8705c4)
         DisableJetpack();
-    CallBackend730AndVehicle490();
+    ExtinguishFire();
     CMatrix matrix;
     GetMatrix(&matrix);
     Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
@@ -3820,7 +3820,7 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     GameAssignPlayerPed((BYTE)player, m_pGamePed);
     Scripting::ProcessCommand(&g_pedCommand087e, m_nHandle, 1);
     Scripting::ProcessCommand(&g_pedImmunitiesCommand, m_nHandle, 0, 0, 1, 0, 0);
-    Scripting::ProcessCommand(&g_pedCommand0446, m_nHandle, 0);
+    Scripting::ProcessCommand(&g_pedCriticalHitsCommand, m_nHandle, 0);
     if (g_pNetGame)
     {
         DWORD setting = g_pNetGame->settings->deathDropMoney;

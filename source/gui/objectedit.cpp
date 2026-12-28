@@ -641,7 +641,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
         return;
     float x, y, z;
     object->GetEulerInverted(&x, &y, &z);
-    object->ClearBackendFlag8();
+    object->ClearCollidable();
     CMatrix matrix;
     memcpy(&matrix, &dragMatrix, 64);
     position = matrix.position;

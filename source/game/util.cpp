@@ -64,7 +64,7 @@ float g_gameVehicleDistanceSquared = 0;
 // 0x002a9a50
 DWORD g_gamePlayerFlags[210] = {0};
 // 0x002a9d98
-DWORD g_gamePlayerTableUnknown2A9D98[2] = {0};
+DWORD g_rwImageDepthAndWidth[2] = {0};
 // 0x002a9da0
 CMatrix* g_gameLocalPedMatrix = 0;
 // 0x002a9da4
@@ -298,7 +298,7 @@ void* GamePoolObjectGetArray()
 }
 
 // 0x000b38d0
-DWORD GameCountNonzeroPoolBytesB7449C()
+DWORD GameCountObjectPoolSlots()
 {
     // GTA SA virtual address: pool global. Bytes are inline at +4, not indirect.
     BYTE** pool = (BYTE**)0xb7449c;
@@ -311,7 +311,7 @@ DWORD GameCountNonzeroPoolBytesB7449C()
 }
 
 // 0x000b3900
-DWORD GameCountNonzeroPoolBytesC8800C()
+DWORD GameCountTxdPoolSlots()
 {
     // GTA SA virtual address: pool global. Preserve the same raw inline-byte scan.
     BYTE** pool = (BYTE**)0xc8800c;
@@ -347,7 +347,7 @@ bool GamePoolHasObjectModel(int model)
 // GTA SA virtual address: 0x00403EC0; ECX is the opaque GTA entity.
 // Native forwards the complete argument word; backend reads its low model WORD.
 // 0x000b3990
-void GameChangeBackendEntityModel(void* entity, DWORD model)
+void GameReplaceBuildingModel(void* entity, DWORD model)
 {
     // clang-format off
     __asm {
@@ -596,7 +596,7 @@ DWORD __cdecl GameReadPedModelTable24(int model)
 }
 
 // 0x000b3dc0
-BOOL __stdcall GameIsBackendOnScreen(void* backend)
+BOOL __stdcall GameIsEntityOnScreen(void* backend)
 {
     // GTA SA virtual address: thiscall backend, raw EAX normalized to BOOL.
     int result = 0;
@@ -828,13 +828,13 @@ BOOL __stdcall GameIsObjectModelInfo(GameModelInfo* info)
 
 // Caller context/semantic object type is not established; raw first DWORD only.
 // 0x000b4120
-DWORD __stdcall GameReadBackendDword(const void* backend)
+DWORD __stdcall GameGetEntityVtable(const void* backend)
 {
     return *(const DWORD*)backend;
 }
 
 // 0x000b4130
-void __stdcall GameReplaceBackendVtable85BBF0(void* entity)
+void __stdcall GameMakeClumpModelInfo(void* entity)
 {
     // GTA SA virtual addresses: source and replacement vtables.
     if (entity && *(DWORD*)entity == 0x85bbf0)
@@ -855,7 +855,7 @@ float __stdcall GameGetModelDrawDistance(const GameModelInfo* info)
 }
 
 // 0x000b4170
-BOOL __stdcall GameModelQueryB4170(int model)
+BOOL __stdcall GameIsModelInfoValid(int model)
 {
     GameModelInfo* info = GameGetModelInfo(model);
     return info && info->vtable + 0x14 != 0;
@@ -998,7 +998,7 @@ WORD __stdcall GameGetModelReferenceCount(int model)
 }
 
 // 0x000b4330
-void __stdcall GameSetModelField8(int model, WORD value)
+void __stdcall GameSetModelReferenceCount(int model, WORD value)
 {
     GameModelInfo* info = GameGetModelInfo(model);
     if (info)
@@ -1041,7 +1041,7 @@ void GameReplaceBuildingPoolModels(int model, int replacement)
 // GTA SA virtual address: 0x00410CE0; exact query semantics remain unresolved.
 // Native forwards the input pointer plus a literal zero and returns raw AL.
 // 0x000b43f0
-BYTE GameQueryBackend410ce0(const void* data)
+BYTE GameHasCollisionLoaded(const void* data)
 {
     BYTE result = 0;
     // clang-format off
@@ -1209,7 +1209,7 @@ CVector* GameVectorCrossProduct(CVector* out, const CVector* left, const CVector
 // 0x000b4770
 #pragma warning(push)
 #pragma warning(disable : 4035)
-DWORD GameCall59C790(DWORD first, DWORD second, DWORD third)
+DWORD GameMultiply3x3(DWORD first, DWORD second, DWORD third)
 {
     // stdcall backend, result is left in eax
     // clang-format off
@@ -1258,7 +1258,7 @@ float GameVectorLength(const CVector* vector)
 
 // Separate native entry, same arithmetic as RVA000B4640; original name unknown.
 // 0x000b4820
-float GameVectorLengthSquared4820(const CVector* vector)
+float GameVectorLengthSquaredD3dx(const CVector* vector)
 {
     return D3DXVec3LengthSq((const D3DXVECTOR3*)vector);
 }
@@ -1437,7 +1437,7 @@ void GameQuaternionFromMatrix(const CMatrix* matrix, GameQuaternion* out)
 
 // Separate identical native adapter; original distinct name is unresolved.
 // 0x000b4da0
-void GameQuaternionFromMatrixComponents4DA0(const CMatrix* matrix, GameQuaternion* out)
+void GameQuaternionFromCMatrix(const CMatrix* matrix, GameQuaternion* out)
 {
     GameMatrixComponentsToQuaternion(matrix->right.x, matrix->right.y, matrix->right.z, matrix->up.x, matrix->up.y, matrix->up.z, matrix->at.x, matrix->at.y, matrix->at.z, &out->w,
                                      &out->x, &out->y, &out->z);
@@ -1489,7 +1489,7 @@ void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, CMatrix* matri
 
 // Separate identical native adapter, no implicit normalization.
 // 0x000b4f60
-void GameQuaternionToMatrixComponents4F60(const GameQuaternion* quaternion, CMatrix* matrix)
+void GameQuaternionToCMatrix(const GameQuaternion* quaternion, CMatrix* matrix)
 {
     GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
                                      &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
@@ -1888,9 +1888,9 @@ void GameDebugWriteRasterImage(void* raster, const char* filename)
 {
     // clang-format off
     __asm {
-        push dword ptr [g_gamePlayerTableUnknown2A9D98]
+        push dword ptr [g_rwImageDepthAndWidth]
         push g_rwImageHeight
-        push dword ptr [g_gamePlayerTableUnknown2A9D98 + 4]
+        push dword ptr [g_rwImageDepthAndWidth + 4]
         mov edx, 0x8026e0
         call edx
         mov g_rwImageScratch, eax
@@ -1931,17 +1931,17 @@ void GameDebugDumpRasterImages()
         mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
         mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
         mov eax, [esi + 0x14]
-        mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+        mov dword ptr [g_rwImageDepthAndWidth], eax
         mov eax, [esi + 0x10]
         mov g_rwImageHeight, eax
         mov eax, [esi + 0xc]
-        mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+        mov dword ptr [g_rwImageDepthAndWidth + 4], eax
     }
     // clang-format on
     if (g_debugRasterSource)
     {
         GameDebugWriteRasterImage(g_debugRasterSource, "Raster1.bmp");
-        g_pChat->AddDebugMessage("Width %u Height: %u Depth: %u", g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
+        g_pChat->AddDebugMessage("Width %u Height: %u Depth: %u", g_rwImageDepthAndWidth[1], g_rwImageHeight, g_rwImageDepthAndWidth[0]);
     }
     if (g_debugRasterAlternate)
     {
@@ -1949,17 +1949,17 @@ void GameDebugDumpRasterImages()
         __asm {
             mov esi, dword ptr [g_entityCollisionScratch + 0x1030]
             mov eax, [esi + 0x14]
-            mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+            mov dword ptr [g_rwImageDepthAndWidth], eax
             mov eax, [esi + 0x10]
             mov g_rwImageHeight, eax
             mov eax, [esi + 0xc]
-            mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+            mov dword ptr [g_rwImageDepthAndWidth + 4], eax
         }
         // clang-format on
         if (g_debugRasterAlternate)
         {
             GameDebugWriteRasterImage(g_debugRasterAlternate, "Raster2.bmp");
-            g_pChat->AddDebugMessage("Width %u Height: %u Depth: %u", g_gamePlayerTableUnknown2A9D98[1], g_rwImageHeight, g_gamePlayerTableUnknown2A9D98[0]);
+            g_pChat->AddDebugMessage("Width %u Height: %u Depth: %u", g_rwImageDepthAndWidth[1], g_rwImageHeight, g_rwImageDepthAndWidth[0]);
         }
     }
 }
@@ -1978,13 +1978,13 @@ void GameCreateSceneRasters()
         mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
         mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
         mov eax, [esi + 0x14]
-        mov dword ptr [g_gamePlayerTableUnknown2A9D98], eax
+        mov dword ptr [g_rwImageDepthAndWidth], eax
         mov eax, [esi + 0x10]
         mov g_rwImageHeight, eax
         mov eax, [esi + 0xc]
-        mov dword ptr [g_gamePlayerTableUnknown2A9D98 + 4], eax
+        mov dword ptr [g_rwImageDepthAndWidth + 4], eax
         push 5
-        push dword ptr [g_gamePlayerTableUnknown2A9D98]
+        push dword ptr [g_rwImageDepthAndWidth]
         push 0x400
         push 0x800
         mov edx, 0x7fb230
@@ -1992,7 +1992,7 @@ void GameCreateSceneRasters()
         mov dword ptr [g_entityCollisionScratch + 0x1030], eax
         add esp, 0x10
         push 1
-        push dword ptr [g_gamePlayerTableUnknown2A9D98]
+        push dword ptr [g_rwImageDepthAndWidth]
         push 0x400
         push 0x800
         mov edx, 0x7fb230
@@ -2528,7 +2528,7 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
 
 // Raw GTA backend, sequential position publication and live matrix reloads.
 // 0x000b6260
-void GameGetBackendPositionAndHeading(void* entity, CVector* position, float* heading)
+void GameGetEntityPositionAndHeading(void* entity, CVector* position, float* heading)
 {
     GameEntity* backend = (GameEntity*)entity;
     if (backend->matrix)
@@ -2553,7 +2553,7 @@ void GameGetBackendPositionAndHeading(void* entity, CVector* position, float* he
 }
 
 // 0x000b62f0
-BOOL GameCopyBackendBoneMatrix(void* entity, CMatrix* out, int bone)
+BOOL GameCopyBoneMatrix(void* entity, CMatrix* out, int bone)
 {
     if (!entity)
         return FALSE;

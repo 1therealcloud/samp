@@ -208,7 +208,7 @@ void CEntity::GetBoundCentre(CVector* centre)
 
 // GTA callees use their original ECX/stack ABI.
 // 0x0009ed60
-void CEntity::Native009ed60(DWORD argument)
+void CEntity::GetBoundRect(DWORD argument)
 {
     GameEntity* entity = m_pGameEntity;
     if (!entity)
@@ -513,7 +513,7 @@ void CEntity::SetCollisionProcessed(BOOL processed)
 }
 
 // 0x0009f500
-void CEntity::SetBackendFlag40000(BOOL enabled)
+void CEntity::SetWaitingForCollision(BOOL enabled)
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40)
         return;
@@ -527,21 +527,21 @@ void CEntity::SetBackendFlag40000(BOOL enabled)
 }
 
 // 0x0009f540
-void CEntity::SetBackendFlags80400()
+void CEntity::SetDontStream()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
         m_pGameEntity->flags |= 0x80400;
 }
 
 // 0x0009f560
-void CEntity::SetBackendHighFlag()
+void CEntity::SetTunnelTransition()
 {
     DWORD* backend = (DWORD*)m_pGameEntity;
     if (backend && *backend != 0x863c40)
         backend[7] |= 0x80000000;
 }
 // 0x0009f580
-void CEntity::SetBackendFlag2000(BOOL clear)
+void CEntity::SetPhysicalFlag2000(BOOL clear)
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40)
         return;
@@ -566,7 +566,7 @@ void CEntity::SetBackendFlag2000(BOOL clear)
 }
 
 // 0x0009f5c0
-void CEntity::ClearBackendFlag8()
+void CEntity::ClearCollidable()
 {
     if (m_pGameEntity)
         m_pGameEntity->physicalFlags &= 0xfffffff7;
@@ -574,7 +574,7 @@ void CEntity::ClearBackendFlag8()
 
 // GTA callees use their original ECX/stack ABI.
 // 0x0009f5d0
-void CEntity::Native009f5d0(DWORD argument)
+void CEntity::SetClumpAlpha(DWORD argument)
 {
     if (!m_pGameEntity || !m_pGameEntity->rwObject || m_pGameEntity->vtable == 0x863c40)
         return;
@@ -681,7 +681,7 @@ void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
 
 // GTA callees use their original ECX/stack ABI.
 // 0x0009f810
-void CEntity::Native009f810(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6)
+void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6)
 {
     GameEntity* entity = m_pGameEntity;
     if (!entity)
@@ -704,7 +704,7 @@ void CEntity::Native009f810(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DW
 
 // GTA callees use their original ECX/stack ABI.
 // 0x0009f840
-void CEntity::Native009f840(DWORD argument)
+void CEntity::AddVehicleAudioEvent(DWORD argument)
 {
     GameEntity* entity = m_pGameEntity;
     if (!entity)
@@ -746,7 +746,7 @@ DWORD* CEntity::GetRwObject()
 // Does not use incoming ECX.
 // GTA SA virtual addresses: 0x00733160 and 0x00553260.
 // 0x0009f8b0
-void __cdecl GameDetachBackendRwObject(void* entity, void* object)
+void __cdecl GameRenderEntity(void* entity, void* object)
 {
     if (!entity || !object)
         return;
@@ -789,7 +789,7 @@ void __cdecl GameDetachBackendRwObject(void* entity, void* object)
 // GTA callees use their original ECX/stack ABI.
 // clang-format off
 // 0x0009f960
-void CEntity::Native009f960()
+void CEntity::RenderNow()
 {
     DWORD vtable = m_pGameEntity->vtable;
     DWORD entity = (DWORD)m_pGameEntity;

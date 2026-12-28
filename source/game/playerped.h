@@ -102,9 +102,9 @@ public:
     void UpdateBoneMatrices();
     // Descriptive backend-name accessor, distinct from the global shopping subsection.
     // 0x000adf30
-    const char* GetBackendShoppingName();
+    const char* GetShoppingName();
     // 0x000adf80
-    void SetBackendShoppingName(const char* name);
+    void SetShoppingName(const char* name);
     // 0x000aeae0
     void GetAimOffsetMatrix(CMatrix* matrix);
     // Native always returns TRUE; invalid output/backend paths are not repaired.
@@ -124,7 +124,7 @@ public:
     // 0x000ac830
     BOOL HasTaskType211();
     // 0x000ac870
-    BOOL HasTaskType1016();
+    BOOL IsFighting();
     // 0x000ac8b0
     BOOL HasTaskType208();
     // Raw backend +500 or wrapper +2e6 gate; existing field names retained.
@@ -144,9 +144,9 @@ public:
     // 0x000acb40
     void ProcessCuffed();
     // 0x000acc50
-    BOOL HasTaskType1022();
+    BOOL IsDoingDriveby();
     // 0x000acca0
-    void StopTaskType1022();
+    void StopDriveby();
     // 0x000ace20
     void SetMoney(int amount);
     // 0x000ad060
@@ -154,9 +154,9 @@ public:
     // 0x000ad640
     BOOL HasTaskType401();
     // 0x000adcb0
-    DWORD GetBackendByte72D();
+    DWORD GetFightingStyle();
     // 0x000ae0d0
-    DWORD CallBackend5E01C0(DWORD first, DWORD second);
+    DWORD GetTransformedBonePosition(DWORD first, DWORD second);
     // 0x000ae120
     void ResetLocalControlWord();
     // 0x000ae160
@@ -261,7 +261,7 @@ public:
     // 0x000afbd0
     void Kill();
     // 0x000acd10
-    void CallBackend730AndVehicle490();
+    void ExtinguishFire();
     // 0x000ac3b0
     void SetControllable(BOOL enabled);
     // 0x000acf60
@@ -494,7 +494,7 @@ extern DWORD g_pedDrunkVehicleTick;
 #endif
 
 // 0x000b3dc0
-BOOL __stdcall GameIsBackendOnScreen(void* backend);
+BOOL __stdcall GameIsEntityOnScreen(void* backend);
 
 // Opaque player flag table; factory-selected slots are2..209.
 // Byte indices210..255 reach the verified adjacent gap/cache/ped storage.
@@ -562,4 +562,4 @@ DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player);
 
 // Shared raw raster snapshot words (+14/+0C), retaining native table adjacency.
 // 0x002a9d98
-extern DWORD g_gamePlayerTableUnknown2A9D98[2];
+extern DWORD g_rwImageDepthAndWidth[2];

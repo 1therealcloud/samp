@@ -216,7 +216,7 @@ void CTextDraw::SetText(const char* text)
 }
 
 // 0x000b2c90
-void CTextDraw::Native0B2C90()
+void CTextDraw::DrawSprite()
 {
     // GTA SA virtual address: 640x448 scale 0x00859520
     float scaleX = g_pGame->GetScreenWidth() * g_pGame->GetHudHorizScale();
@@ -244,7 +244,7 @@ void CTextDraw::Native0B2C90()
 }
 
 // 0x000b2da0
-void CTextDraw::Native0B2DA0()
+void CTextDraw::DrawString()
 {
     if (!this)
         return;
@@ -263,13 +263,13 @@ void CTextDraw::Native0B2DA0()
         Font_SetColor(data.hoverColor);
     else
         Font_SetColor(data.format.letterColor);
-    Font_Unk12(0);
+    Font_SetJustify(0);
     if (data.format.alignRight)
-        Font_SetJustify(2);
+        Font_SetOrientation(2);
     else if (data.format.centered)
-        Font_SetJustify(0);
+        Font_SetOrientation(0);
     else
-        Font_SetJustify(1);
+        Font_SetOrientation(1);
     float wrapX = screenW * data.format.lineWidth * hudX;
     Font_SetLineWidth(wrapX);
     float wrapY = screenW * data.format.lineHeight * hudX;
@@ -283,9 +283,9 @@ void CTextDraw::Native0B2DA0()
     else
         Font_SetShadow(data.format.shadow);
     Font_SetFontStyle(data.format.style);
-    Font_UnkConv(buffer, -1, -1, -1, -1, -1, -1, buffer);
+    Font_InsertNumbers(buffer, -1, -1, -1, -1, -1, -1, buffer);
     if (data.hasKeyCodes)
-        Font_UnkConv2(buffer);
+        Font_InsertControlKeys(buffer);
     float posY = screenH - (448.0f - data.format.y) * (screenH * hudY);
     float posX = screenW - (640.0f - data.format.x) * (screenW * hudX);
     Font_PrintString(posX, posY, buffer);
@@ -319,13 +319,13 @@ void CTextDraw::Native0B2DA0()
 void CTextDraw::Draw()
 {
     if (data.format.textureSlot != -1)
-        Native0B2C90();
+        DrawSprite();
     else
-        Native0B2DA0();
+        DrawString();
 }
 
 // 0x000b30a0
-void CTextDraw::Native0B30A0()
+void CTextDraw::PrepareModelPreview()
 {
     if (data.format.style != 5 || data.format.textureSlot != -1)
         return;
@@ -364,7 +364,7 @@ void CTextDraw::Native0B30A0()
     {
         if (*model >= 0)
             return;
-        if (!GameModelQueryB4170(*model))
+        if (!GameIsModelInfoValid(*model))
             *model = 0x48c7;
         created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
     }

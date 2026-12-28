@@ -158,7 +158,7 @@ void CVehicle::SetLocked(BOOL locked)
 }
 
 // 0x000b6db0
-void CVehicle::SetBackendFlag428Bit5(BOOL enabled)
+void CVehicle::SetHandbrake(BOOL enabled)
 {
     if (m_pGameVehicle)
     {
@@ -275,7 +275,7 @@ BOOL CVehicle::HasTurret()
 }
 
 // 0x000b7010
-void CVehicle::SetBackendBytes1f6And514(BYTE value)
+void CVehicle::SetHorn(BYTE value)
 {
     if (m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle))
     {
@@ -304,7 +304,7 @@ BOOL CVehicle::SirenEnabled()
 }
 
 // 0x000b70c0
-void CVehicle::SetBackendWord45c(WORD value)
+void CVehicle::SetAlarmState(WORD value)
 {
     m_pGameVehicle->alarmState = value;
 }
@@ -462,20 +462,20 @@ BOOL CVehicle::UpdateLastDrivenTime()
 }
 
 // 0x000b73e0
-void CVehicle::SetBackendFloat94CAnd950(float first, float second)
+void CVehicle::SetTurretRotation(float first, float second)
 {
     memcpy((BYTE*)m_pGameVehicle + 0x94c, &first, 4);
     memcpy((BYTE*)m_pGameVehicle + 0x950, &second, 4);
 }
 
 // 0x000b7400
-float CVehicle::GetBackendFloat94C()
+float CVehicle::GetTurretRotationX()
 {
     return m_pGameVehicle->tankRotationX;
 }
 
 // 0x000b7410
-float CVehicle::GetBackendFloat950()
+float CVehicle::GetTurretRotationY()
 {
     return m_pGameVehicle->tankRotationY;
 }
@@ -740,7 +740,7 @@ void CVehicle::EnableLights(BYTE enabled)
 // 0x001181a0
 
 // 0x000b79f0
-BYTE CVehicle::GetBackendLightsDisabledFlag()
+BYTE CVehicle::GetLightsDisabledFlag()
 {
     if (!m_pGameVehicle)
         return 1;
@@ -872,31 +872,31 @@ void CVehicle::ShutdownLicensePlate()
 }
 
 // 0x000b7d40
-void CVehicle::SetField50(DWORD value)
+void CVehicle::SetEngineState(DWORD value)
 {
-    m_dwField50 = value;
+    m_dwEngineState = value;
 }
 
 // 0x000b7d50
-DWORD CVehicle::GetField50()
+DWORD CVehicle::GetEngineState()
 {
-    return m_dwField50;
+    return m_dwEngineState;
 }
 
 // 0x000b7d60
-void CVehicle::SetField54(DWORD value)
+void CVehicle::SetLightsState(DWORD value)
 {
-    m_dwField54 = value;
+    m_dwLightsState = value;
 }
 
 // 0x000b7d70
-DWORD CVehicle::GetField54()
+DWORD CVehicle::GetLightsState()
 {
-    return m_dwField54;
+    return m_dwLightsState;
 }
 
 // 0x000b7d80
-void CVehicle::CallBackend6a6ae0(DWORD first, DWORD second, DWORD third)
+void CVehicle::OpenDoor(DWORD first, DWORD second, DWORD third)
 {
     if (m_pGameVehicle && GameGetVehicleSubtype(m_pGameVehicle) == 1)
     {
@@ -919,13 +919,13 @@ void CVehicle::CallBackend6a6ae0(DWORD first, DWORD second, DWORD third)
 }
 
 // 0x000b7de0
-float CVehicle::GetBackendFloat648()
+float CVehicle::GetBikeLean()
 {
     return m_pGameVehicle && GamePoolVehicleGetAt(m_nHandle) ? m_pGameVehicle->bikeLean : 0.0f;
 }
 
 // 0x000b7e10
-void CVehicle::SetBackendFloat64c(float speed)
+void CVehicle::SetBikeLeanTarget(float speed)
 {
     if (!m_pGameVehicle || !GamePoolVehicleGetAt(m_nHandle))
         return;
@@ -1099,8 +1099,8 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
     m_dwMarker = 0;
     m_dwHasBeenDriven = 0;
     m_dwLastDrivenTime = GetTickCount();
-    m_dwField50 = 0xffffffff;
-    m_dwField54 = 0xffffffff;
+    m_dwEngineState = 0xffffffff;
+    m_dwLightsState = 0xffffffff;
     m_dwLocked = 0;
     m_bColorChanged = FALSE;
     m_bInModShop = FALSE;
@@ -1136,7 +1136,7 @@ CVehicle::~CVehicle()
         {
             int modelSnapshot = model;
             Scripting::ProcessCommand(&g_vehicleDestroyCommand, m_nHandle);
-            if (GameGetModelReferenceCount(modelSnapshot) == 0 && !m_dwKeepLoaded && g_pGame->CountBackendVehicleModelRecords() > 80 && g_pGame->IsModelAvailable(modelSnapshot))
+            if (GameGetModelReferenceCount(modelSnapshot) == 0 && !m_dwKeepLoaded && g_pGame->CountLoadedVehicleModels() > 80 && g_pGame->IsModelAvailable(modelSnapshot))
             {
                 // clang-format off
                 __asm {

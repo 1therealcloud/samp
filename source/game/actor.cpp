@@ -166,7 +166,7 @@ void CActor::SetArmour(float armour)
 }
 
 // 0x0009c0d0
-DWORD CActor::GetBackendFlags()
+DWORD CActor::GetStateFlags()
 {
     if (!m_pGamePed)
         return 0;
@@ -174,7 +174,7 @@ DWORD CActor::GetBackendFlags()
 }
 
 // 0x0009c0e0
-void CActor::SetBackendFlags(DWORD flags)
+void CActor::SetStateFlags(DWORD flags)
 {
     if (m_pGamePed)
         m_pGamePed->stateFlags = flags;
@@ -187,19 +187,19 @@ BOOL CActor::IsDead()
 }
 
 // 0x0009c130
-BYTE CActor::GetBackendByte530()
+BYTE CActor::GetPedState()
 {
     return *(BYTE*)&m_pGamePed->state;
 }
 
 // 0x0009c140
-void CActor::SetBackendByte530(BYTE value)
+void CActor::SetPedState(BYTE value)
 {
     if (m_pGamePed)
         m_pGamePed->state = value;
 }
 // 0x0009c160
-DWORD CActor::HasBackendFlag100()
+DWORD CActor::HasVehicleFlag()
 {
     if (!m_pGamePed)
         return 0;

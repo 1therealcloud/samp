@@ -185,7 +185,7 @@ void ClientDrawPlayerTags()
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
         if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
-        if (remote->m_state.rawFlag1c)
+        if (remote->m_state.isNpc)
             continue;
         float armour = remote->GetReportedArmour();
         float health = remote->GetReportedHealth();
@@ -632,7 +632,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
         for (g_deviceMaterialIndex = 0; g_deviceMaterialIndex != 16; ++g_deviceMaterialIndex)
         {
             DWORD index = g_deviceMaterialIndex;
-            if (g_deviceMaterialOverrides->materials.rasterField34[index] == pTexture && g_deviceMaterialOverrides->materials.renderedText[index])
+            if (g_deviceMaterialOverrides->materials.dxTextures[index] == pTexture && g_deviceMaterialOverrides->materials.renderedText[index])
                 return g_gameD3DDevice->SetTexture(Stage, g_deviceMaterialOverrides->materials.renderedText[index]);
         }
     }
@@ -1030,7 +1030,7 @@ void ClientDrawLabels()
         if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
         sprintf(g_nametagName, "%s (%d)", players->GetName(id), i);
-        if (remote->m_state.rawFlag1c)
+        if (remote->m_state.isNpc)
             continue;
         g_devicePlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetColorAsARGB(), ped->GetDistanceToCamera(),
                                       g_pNetGame->showNameTagStatus, remote->GetStatus());

@@ -790,7 +790,7 @@ void ScrInitGame(RPCParameters* parameters)
     stream.Read(g_localOnFootSendRate);
     stream.Read(g_localInCarSendRate);
     stream.Read(g_localAimSendRate);
-    stream.Read(g_rpcInitValue13C0B4);
+    stream.Read(g_localSendMultiplier);
     stream.Read(mode);
     if (mode == 1)
         g_netStatsShotCompMode = 0;
@@ -1029,13 +1029,13 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
     if (vehicle)
     {
         if (params.engine == 0)
-            vehicle->SetField50(0);
+            vehicle->SetEngineState(0);
         else if (params.engine == 1)
-            vehicle->SetField50(1);
+            vehicle->SetEngineState(1);
         if (params.lights == 0)
-            vehicle->SetField54(0);
+            vehicle->SetLightsState(0);
         else if (params.lights == 1)
-            vehicle->SetField54(1);
+            vehicle->SetLightsState(1);
         if (params.doors == 0)
             vehicle->Lock(0);
         else if (params.doors == 1)
@@ -1045,43 +1045,43 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
         else if (params.objective == 1)
             vehicle->SetObjective(1);
         if (params.boot == 0)
-            vehicle->CallBackend6a6ae0(1, 0x11, 0);
+            vehicle->OpenDoor(1, 0x11, 0);
         else if (params.boot == 1)
-            vehicle->CallBackend6a6ae0(1, 0x11, 0x3f800000);
+            vehicle->OpenDoor(1, 0x11, 0x3f800000);
         if (params.bonnet == 0)
-            vehicle->CallBackend6a6ae0(0, 0x10, 0);
+            vehicle->OpenDoor(0, 0x10, 0);
         else if (params.bonnet == 1)
-            vehicle->CallBackend6a6ae0(0, 0x10, 0x3f800000);
+            vehicle->OpenDoor(0, 0x10, 0x3f800000);
         if (params.alarm == 0)
         {
             vehicle->EnableSiren(0);
-            vehicle->SetBackendWord45c(0);
+            vehicle->SetAlarmState(0);
         }
         else if (params.alarm == 1)
         {
             vehicle->EnableSiren(1);
-            vehicle->SetBackendWord45c(20000);
+            vehicle->SetAlarmState(20000);
         }
         if (params.siren == 0)
             vehicle->EnableSiren(0);
         else if (params.siren == 1)
             vehicle->EnableSiren(1);
         if (params.doorDriver == 0)
-            vehicle->CallBackend6a6ae0(2, 10, 0);
+            vehicle->OpenDoor(2, 10, 0);
         else if (params.doorDriver == 1)
-            vehicle->CallBackend6a6ae0(2, 10, 0x3f800000);
+            vehicle->OpenDoor(2, 10, 0x3f800000);
         if (params.doorPassenger == 0)
-            vehicle->CallBackend6a6ae0(3, 8, 0);
+            vehicle->OpenDoor(3, 8, 0);
         else if (params.doorPassenger == 1)
-            vehicle->CallBackend6a6ae0(3, 8, 0x3f800000);
+            vehicle->OpenDoor(3, 8, 0x3f800000);
         if (params.doorBackLeft == 0)
-            vehicle->CallBackend6a6ae0(4, 11, 0);
+            vehicle->OpenDoor(4, 11, 0);
         else if (params.doorBackLeft == 1)
-            vehicle->CallBackend6a6ae0(4, 11, 0x3f800000);
+            vehicle->OpenDoor(4, 11, 0x3f800000);
         if (params.doorBackRight == 0)
-            vehicle->CallBackend6a6ae0(5, 9, 0);
+            vehicle->OpenDoor(5, 9, 0);
         else if (params.doorBackRight == 1)
-            vehicle->CallBackend6a6ae0(5, 9, 0x3f800000);
+            vehicle->OpenDoor(5, 9, 0x3f800000);
         if (params.windowDriver == 0)
             vehicle->SetWindowOpenFlag(10);
         else if (params.windowDriver == 1)

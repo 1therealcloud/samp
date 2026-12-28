@@ -280,7 +280,7 @@ void CObject::AttachToObject(CObject* object)
 }
 
 // 0x000a7f30
-void CObject::AttachToBackend(void* target, const CVector* offset, const CVector* rotation)
+void CObject::AttachToGameEntity(void* target, const CVector* offset, const CVector* rotation)
 {
     DWORD entity = (DWORD)m_pGameEntity;
     DWORD other = (DWORD)target;
@@ -365,15 +365,15 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
 {
     if (index > 16)
         return;
-    if (model > 0 && !GameModelQueryB4170(model))
+    if (model > 0 && !GameIsModelInfoValid(model))
         return;
     if (materials.textures[index])
     {
         GameDestroyTextDrawTexture(materials.textures[index]);
-        IDirect3DTexture9* raster = materials.rasterField34[index];
+        IDirect3DTexture9* raster = materials.dxTextures[index];
         materials.textures[index] = 0;
         if (raster)
-            materials.rasterField34[index] = 0;
+            materials.dxTextures[index] = 0;
     }
     if (model > 0)
     {
@@ -424,10 +424,10 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     if (*texture)
     {
         GameDestroyTextDrawTexture(*texture);
-        IDirect3DTexture9* raster = materials.rasterField34[index];
+        IDirect3DTexture9* raster = materials.dxTextures[index];
         *texture = 0;
         if (raster)
-            materials.rasterField34[index] = 0;
+            materials.dxTextures[index] = 0;
     }
     IDirect3DTexture9** rendered = &materials.renderedText[index];
     if (*rendered)
@@ -461,7 +461,7 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     materials.types[index] = 2;
     void* raster = ((ObjectRwTexturePrefix*)materialTexture)->raster;
     if (raster)
-        materials.rasterField34[index] = (IDirect3DTexture9*)GameRwReadField34(raster);
+        materials.dxTextures[index] = (IDirect3DTexture9*)GameRwGetRasterTexture(raster);
     hasMaterials = 1;
 }
 
@@ -829,7 +829,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         visibilityStartHour = firstHour;
         visibilityEndHour = lastHour;
     }
-    if (!GameModelQueryB4170(model))
+    if (!GameIsModelInfoValid(model))
         model = 18631;
     GameModelInfo* info = GameGetModelInfo(model);
     drawLast = (GameGetModelFlagsByte(model) >> 1) & 1;
@@ -870,7 +870,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         baseMatrix.position.z = z;
         SetMatrix(baseMatrix);
         SetRotation(&rotation);
-        SetBackendHighFlag();
+        SetTunnelTransition();
         renderReady = 0;
         streamingHideCount = 0;
         collisionRadius = GameGetModelCollisionRadius(model);
@@ -895,7 +895,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         materials.textProcessed[i] = 0;
         memset(&materials.textInfo[i], 0, sizeof(materials.textInfo[i]));
         materials.text[i] = 0;
-        materials.rasterField34[i] = 0;
+        materials.dxTextures[i] = 0;
         materials.renderedText[i] = 0;
     }
 }
@@ -922,10 +922,10 @@ CObject::~CObject()
             if (*texture && *texture != g_objectSharedMaterialTexture)
             {
                 GameDestroyTextDrawTexture(*texture);
-                IDirect3DTexture9* raster = materials.rasterField34[i];
+                IDirect3DTexture9* raster = materials.dxTextures[i];
                 *texture = 0;
                 if (raster)
-                    materials.rasterField34[i] = 0;
+                    materials.dxTextures[i] = 0;
             }
             char** text = &materials.text[i];
             if (*text)
@@ -1176,7 +1176,7 @@ void CObject::Move(float x, float y, float z, float speed, float rotationX, floa
         if (players)
             players->GetLocalPlayer()->ProcessSurfing();
     }
-    ClearBackendFlag8();
+    ClearCollidable();
 }
 
 // 0x000a9a20
