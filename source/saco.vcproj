@@ -722,6 +722,43 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\third-party\RakNet\Source\BitStream_NoTemplate.cpp">
+				<FileConfiguration
+					Name="Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalOptions="/Ob1"
+						Optimization="2"
+						InlineFunctionExpansion="1"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Debug DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release DL|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalOptions="/Ob1"
+						Optimization="2"
+						InlineFunctionExpansion="1"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
 				RelativePath="..\third-party\RakNet\Source\CheckSum.cpp">
 				<FileConfiguration
 					Name="Release|Win32">
@@ -4047,6 +4084,12 @@
 			</File>
 			<File
 				RelativePath="game\modelfile.h">
+			</File>
+			<File
+				RelativePath="game\modelvector.cpp">
+			</File>
+			<File
+				RelativePath="game\modelvector.h">
 			</File>
 			<File
 				RelativePath="game\modelstream.cpp">
