@@ -121,6 +121,12 @@ int CCustomModels::FindWorkerByFile(void* file)
     return -1;
 }
 
+// 0x0000bcd0
+DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download)
+{
+    return 1;
+}
+
 // 0x0000df90
 void __cdecl CustomModelDownloadThread(void* argument)
 {

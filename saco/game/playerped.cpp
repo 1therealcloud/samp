@@ -797,9 +797,10 @@ void CPed::SetSpawnInfo(const CVector* position, float rotation)
 {
     // GTA SA virtual addresses: restart override in CGameLogic / CRestart
     *(WORD*)0xa4326c = 0;
-    *(float*)0xa43318 = position->x;
-    *(float*)0xa4331c = position->y;
-    *(float*)0xa43320 = position->z;
+    CVector* target = (CVector*)0xa43318;
+    target->x = position->x;
+    target->y = position->y;
+    target->z = position->z;
     *(float*)0xa432e8 = rotation;
     *(DWORD*)0xa432c0 = 0;
 }

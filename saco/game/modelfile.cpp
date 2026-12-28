@@ -437,8 +437,8 @@ DWORD CDffFile::ReadGeometries()
                 else
                 {
                     printf("[info] Read geometry failed error = %u\n", geometry->error);
-                    SetError(geometry->error);
-                    SetDetail(geometry->detail);
+                    SetError(geometry->GetError());
+                    SetDetail(geometry->GetDetail());
                     delete geometry;
                     // the chunk leaks here, like in the original
                     return 0;

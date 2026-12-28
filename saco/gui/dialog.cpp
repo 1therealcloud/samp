@@ -160,10 +160,11 @@ char g_dialogLine[257] = {0};
 char g_dialogCell[129] = {0};
 
 // 0x0006f630
-BOOL CDialog::PopulateList(const char* value, SIZE* size)
+BOOL CDialog::PopulateList(const char* text, SIZE* size)
 {
     list->RemoveAllItems();
     list->m_nColumnCount = 0;
+    const char* value = text;
     int row = 0;
     int widest = 0;
     int totalHeight = 0;
