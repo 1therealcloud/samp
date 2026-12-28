@@ -28,7 +28,7 @@ struct CVector;
 struct CNetGameSettings
 {
     BYTE useCJWalk;
-    DWORD unknown01;
+    int deathDropMoney;
     float worldBounds[4];
     BYTE unknown15;
     float gravity;
@@ -238,29 +238,22 @@ public:
     }
     // Native coordinator allocation extent. Both strings have an extra byte;
     // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.
-    union
-    {
-        BYTE nativeState[0x3e2];
-        struct
-        {
-            RakClientInterface* rakClient;
-            BYTE unknown04[0x2c];
-            char hostOrIp[257];
-            char hostName[257];
-            BYTE disableVehicleCollisions;
-            BYTE updateCameraTarget;
-            BYTE showNameTagStatus;
-            int serverPort;
-            DWORD lanMode;
-            DWORD mapIcons[100];
-            int gameState;
-            DWORD lastConnectAttempt;
-            CNetGameSettings* settings;
-            BYTE modelWaitActive;
-            DWORD modelWaitTick;
-            CNetGamePools* pools;
-        };
-    };
+    RakClientInterface* rakClient;
+    BYTE unknown04[0x2c];
+    char hostOrIp[257];
+    char hostName[257];
+    BYTE disableVehicleCollisions;
+    BYTE updateCameraTarget;
+    BYTE showNameTagStatus;
+    int serverPort;
+    DWORD lanMode;
+    DWORD mapIcons[100];
+    int gameState;
+    DWORD lastConnectAttempt;
+    CNetGameSettings* settings;
+    BYTE modelWaitActive;
+    DWORD modelWaitTick;
+    CNetGamePools* pools;
     // 0x0000b610
     CNetGame(const char* host, int port, const char* nickname, const char* password);
     // Address-only command dependency.

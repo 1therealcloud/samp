@@ -36,9 +36,9 @@ const Scripting::OpcodeInfo g_rpcAttachObjectToPlayerCommand = {0x69b, "iiffffff
 // 0x0011829c
 const Scripting::OpcodeInfo g_rpcExplosionCommand = {0x948, "fffii"};
 // 0x001182b0
-const Scripting::OpcodeInfo g_rpcPlayerOpcode052cCommand = {0x52c, "ii"};
+const Scripting::OpcodeInfo g_rpcDrunkVisualsCommand = {0x52c, "ii"};
 // 0x001182c4
-const Scripting::OpcodeInfo g_rpcPlayerOpcode03fdCommand = {0x3fd, "ii"};
+const Scripting::OpcodeInfo g_rpcDrunkHandlingCommand = {0x3fd, "ii"};
 
 // 0x00017860
 void ScrEnableStuntBonusForPlayer(RPCParameters* parameters)
@@ -83,12 +83,12 @@ void ScrSetPlayerShopName(RPCParameters* parameters)
     {
         if (!strlen(name))
         {
-            ped->SetBackendShoppingName(0);
+            ped->SetShoppingName(0);
             ped->LoadShoppingDataSubsection("");
         }
         else
         {
-            ped->SetBackendShoppingName(name);
+            ped->SetShoppingName(name);
             ped->LoadShoppingDataSubsection(name);
         }
     }
@@ -187,8 +187,8 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleVelocity);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerWidescreen);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetVehicleTires);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown92);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown150);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkVisuals);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkHandling);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayCrimeReport);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerMapIcon);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrRemovePlayerMapIcon);
@@ -257,7 +257,7 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorRotation);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorPosition);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetActorHealth);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown48);
+    client->UnregisterAsRemoteProcedureCall(RPC_ScrSetPlayerVirtualWorld);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrInitMenu);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrShowMenu);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrHideMenu);
@@ -419,7 +419,7 @@ void ScrSetVehicleTires(RPCParameters* parameters)
 }
 
 // 0x00018750
-void ScrPlayerOpcode052C(RPCParameters* parameters)
+void ScrSetPlayerDrunkVisuals(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
@@ -427,11 +427,11 @@ void ScrPlayerOpcode052C(RPCParameters* parameters)
     DWORD value;
     stream.Read(value);
     if (g_pGame->GetPlayerPed())
-        Scripting::ProcessCommand(&g_rpcPlayerOpcode052cCommand, 0, value);
+        Scripting::ProcessCommand(&g_rpcDrunkVisualsCommand, 0, value);
 }
 
 // 0x00018800
-void ScrPlayerOpcode03FD(RPCParameters* parameters)
+void ScrSetPlayerDrunkHandling(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
@@ -439,7 +439,7 @@ void ScrPlayerOpcode03FD(RPCParameters* parameters)
     DWORD value;
     stream.Read(value);
     if (g_pGame->GetPlayerPed())
-        Scripting::ProcessCommand(&g_rpcPlayerOpcode03fdCommand, 0, value);
+        Scripting::ProcessCommand(&g_rpcDrunkHandlingCommand, 0, value);
 }
 
 // 0x000188b0
@@ -1210,7 +1210,7 @@ void ScrCreateObject(RPCParameters* parameters)
     stream.Read(materials);
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     pool->Create(id, model, position, rotation, distance);
-    CObject* object = (CObject*)pool->Get(id);
+    CObject* object = pool->Get(id);
     if (vehicle != 0xffff)
     {
         if (object)
@@ -1221,7 +1221,7 @@ void ScrCreateObject(RPCParameters* parameters)
     if (materials > 0)
         ObjectReadMaterials(materials, object, &stream);
     if (object && noCameraCollision)
-        ((CObject*)object)->DisableCameraCollision();
+        object->DisableCameraCollision();
 }
 
 // 0x0001b1d0
@@ -1233,7 +1233,7 @@ void ScrSetObjectMaterial(RPCParameters* parameters)
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     WORD id;
     stream.Read(id);
-    CObject* object = (CObject*)pool->Get(id);
+    CObject* object = pool->Get(id);
     char dictionary[257], texture[257], font[257], text[2049];
     memset(dictionary, 0, sizeof(dictionary));
     memset(texture, 0, sizeof(texture));
@@ -1312,7 +1312,7 @@ void ScrSetObjectRotation(RPCParameters* parameters)
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     if (pool)
     {
-        CObject* object = (CObject*)pool->Get(id);
+        CObject* object = pool->Get(id);
         if (object)
             object->SetRotation(&rotation);
     }
@@ -1395,10 +1395,10 @@ void ScrMoveObject(RPCParameters* parameters)
     stream.Read(rotationX);
     stream.Read(rotationY);
     stream.Read(rotationZ);
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing && edit->GetObjectId() == id)
         return;
-    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (object)
         object->Move(x, y, z, speed, rotationX, rotationY, rotationZ);
 }
@@ -1411,7 +1411,7 @@ void ScrStopObject(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (object)
         object->Stop();
 }
@@ -1424,9 +1424,9 @@ void ScrStopObjectCameraCollision(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CEntity* object = g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (object)
-        ((CObject*)object)->DisableCameraCollision();
+        object->DisableCameraCollision();
 }
 
 // 0x0001bd60
@@ -1548,13 +1548,13 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
     stream.Read(rotationX);
     stream.Read(rotationY);
     stream.Read(rotationZ);
-    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (!object)
         return;
     if (player == g_pNetGame->GetPlayerPool()->GetLocalId())
     {
         CPed* ped = g_pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed();
-        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, *(DWORD*)((BYTE*)object + 0x44), *(DWORD*)((BYTE*)ped + 0x44), (double)offsetX, (double)offsetY,
+        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, object->m_nHandle, ped->m_nHandle, (double)offsetX, (double)offsetY,
                               (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
     }
     else
@@ -1563,7 +1563,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
         if (!remote)
             return;
         CPed* ped = remote->GetPed();
-        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, *(DWORD*)((BYTE*)object + 0x44), *(DWORD*)((BYTE*)ped + 0x44), (double)offsetX, (double)offsetY,
+        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, object->m_nHandle, ped->m_nHandle, (double)offsetX, (double)offsetY,
                               (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
     }
 }
@@ -1867,7 +1867,7 @@ void ClickTextDraw(RPCParameters* parameters)
     stream.Read(color);
     if (g_renderObjectSelection && g_renderObjectSelection->enabled)
         g_renderObjectSelection->Enable(FALSE);
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (enabled)
@@ -1994,7 +1994,7 @@ void ScrSetActorHealth(RPCParameters* parameters)
 }
 
 // 0x0001d780
-void ScrRpc48(RPCParameters* parameters)
+void ScrSetPlayerVirtualWorld(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
@@ -2068,7 +2068,7 @@ void ScrDeathMessage(RPCParameters* parameters)
         }
     }
     if (g_deviceDeathWindow)
-        ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(killerName, victimName, killerColor, victimColor, weapon);
+        g_deviceDeathWindow->AddMessage(killerName, victimName, killerColor, victimColor, weapon);
 }
 // 0x0001da90
 void ScrSetPlayerName(RPCParameters* parameters)
@@ -2138,8 +2138,8 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleVelocity, ScrSetVehicleVelocity);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerWidescreen, ScrSetPlayerWidescreen);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetVehicleTires, ScrSetVehicleTires);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown92, ScrPlayerOpcode052C);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown150, ScrPlayerOpcode03FD);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkVisuals, ScrSetPlayerDrunkVisuals);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerDrunkHandling, ScrSetPlayerDrunkHandling);
     client->RegisterAsRemoteProcedureCall(RPC_ScrPlayCrimeReport, ScrPlayCrimeReport);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetSpawnInfo, ScrSetSpawnInfo);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerTeam, ScrSetPlayerTeam);
@@ -2188,7 +2188,7 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorRotation, ScrSetActorRotation);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorPosition, ScrSetActorPosition);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetActorHealth, ScrSetActorHealth);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown48, ScrRpc48);
+    client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerVirtualWorld, ScrSetPlayerVirtualWorld);
     client->RegisterAsRemoteProcedureCall(RPC_ScrInitMenu, ScrInitMenu);
     client->RegisterAsRemoteProcedureCall(RPC_ScrShowMenu, ScrShowMenu);
     client->RegisterAsRemoteProcedureCall(RPC_ScrHideMenu, ScrHideMenu);

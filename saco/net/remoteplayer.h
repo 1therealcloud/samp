@@ -24,7 +24,7 @@ struct RemotePlayerState
     LocalPassengerSyncData passenger;
     LocalOnfootSyncData onfoot;
     BYTE team, playerState, seat;
-    DWORD rawFlag1c, passengerDriveby;
+    DWORD isNpc, passengerDriveby;
     BYTE unknown114[76];
     CVector positionInaccuracy;
     GameQuaternion incarTargetRotation;
@@ -100,9 +100,9 @@ public:
         return m_state.id;
     }
     // 0x000135f0
-    void SetRawFlag1C(DWORD value)
+    void SetNpc(DWORD value)
     {
-        m_state.rawFlag1c = value;
+        m_state.isNpc = value;
     }
     // 0x00013600
     void ResetStateAndLabels()
@@ -113,14 +113,9 @@ public:
     // 0x00014220
     BYTE GetSpecialAction();
     // 0x00014230
-    DWORD GetRawFlag1C();
+    DWORD IsNpc();
 
-    union
-    {
-        RemotePlayerState m_state;
-        // Existing raw view is retained for installed hooks and x87 assembly.
-        BYTE nativeState[0x1fd];
-    };
+    RemotePlayerState m_state;
     // 0x00015600
     void UpdateUnoccupied(const void* data);
     // 0x00015950

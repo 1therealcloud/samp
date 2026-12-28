@@ -45,7 +45,7 @@ __declspec(naked) void Font_SetOutline(int outline)
 }
 
 // 0x0009fcd0
-__declspec(naked) void Font_Unk12(int value)
+__declspec(naked) void Font_SetJustify(int value)
 {
     // clang-format off
     __asm mov eax,0x719600 // GTA SA virtual address.
@@ -63,7 +63,7 @@ __declspec(naked) void Font_SetScale(float x, float y)
 }
 
 // 0x0009fcf0
-__declspec(naked) void Font_SetJustify(int justify)
+__declspec(naked) void Font_SetOrientation(int justify)
 {
     // clang-format off
     __asm mov eax,0x719610 // GTA SA virtual address.
@@ -145,13 +145,13 @@ __declspec(naked) void Font_SetShadow(int shadow)
 
 // Native returns this GTA address without calling it.
 // 0x0009fd80
-DWORD Font_UnkConv(char* text, int a, int b, int c, int d, int e, int f, char* output)
+DWORD Font_InsertNumbers(char* text, int a, int b, int c, int d, int e, int f, char* output)
 {
     return 0x69de90;
 }
 
 // 0x0009fd90
-__declspec(naked) void Font_UnkConv2(char* text){
+__declspec(naked) void Font_InsertControlKeys(char* text){
     // clang-format off
     __asm mov eax,0x69e160 // GTA SA virtual address.
     __asm jmp eax

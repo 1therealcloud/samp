@@ -158,7 +158,7 @@ void __stdcall AimStuff::SetLocalSkill(int skill, WORD value)
     {
         float converted = (float)value;
         g_aimLocalSkills[skill] = converted;
-        *(float*)((BYTE*)g_aimInternalStats + 0x114 + skill * 4) = converted;
+        g_aimInternalStats[69 + skill] = converted;
     }
 }
 

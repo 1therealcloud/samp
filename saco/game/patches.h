@@ -23,9 +23,9 @@ extern float g_gamePatchValue1546f0;
 // 0x001546f4
 extern DWORD g_gamePatchValue1546f4;
 // 0x0018f498
-extern DWORD g_gameVersionAddressA;
+extern DWORD g_gameSetFarClipAddress;
 // 0x0018f49c
-extern DWORD g_gameVersionAddressB;
+extern DWORD g_gameSetFarClipReturn;
 // 0x000aaad0
 void GameApplyInGamePatches();
 // 0x00002130

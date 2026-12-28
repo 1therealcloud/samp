@@ -114,10 +114,10 @@ float GameDebugGroundHeight(const CVector* position)
     end.z = -100.0f;
     *(DWORD*)&end.x = x;
     *(DWORD*)&end.y = y;
-    BYTE collision[52];
+    GameColPoint collision;
     // Native reuses the parameter slot as the hit-entity output.
-    GameProcessLineOfSightRaw(position, &end, collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
-    return *(float*)(collision + 8);
+    GameProcessLineOfSightRaw(position, &end, &collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
+    return collision.position.z;
 }
 
 // 0x0009dcd0
@@ -138,10 +138,10 @@ void GameDebugWriteHeightmap()
             end.x = start.x;
             end.y = start.y;
             end.z = -100.0f;
-            BYTE collision[52];
+            GameColPoint collision;
             void* entity;
-            GameProcessLineOfSightRaw(&start, &end, collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
-            float height = *(float*)(collision + 8);
+            GameProcessLineOfSightRaw(&start, &end, &collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
+            float height = collision.position.z;
             fwrite(&height, 1, 4, g_debugHeightmapFile);
             start.x += 1.0f;
         }

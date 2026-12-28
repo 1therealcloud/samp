@@ -8,7 +8,7 @@ void RegisterRPCs(RakClientInterface* client);
 // 0x00010530
 void ScrInitGame(RPCParameters* parameters);
 // 0x0013c0b4
-extern unsigned long g_rpcInitValue13C0B4;
+extern unsigned long g_localSendMultiplier;
 // 0x0000e4e0
 void ScrGamemodeRestart(RPCParameters* parameters);
 // 0x000109d0

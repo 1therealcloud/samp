@@ -229,11 +229,7 @@ public:
         return m_state.spectating;
     }
 
-    union
-    {
-        LocalPlayerState m_state;
-        BYTE nativeState[0x324];
-    };
+    LocalPlayerState m_state;
     // 0x000072d0
     BOOL Process();
     // 0x00002fd0

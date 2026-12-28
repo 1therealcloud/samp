@@ -75,7 +75,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
         mapIcons[i] = 0;
     g_pGame->EnableClock(false);
     g_pGame->EnableZoneDisplaying(0);
-    settings->unknown01 = 0;
+    settings->deathDropMoney = 0;
     settings->spawnsAvailable = 0;
     settings->nameTagLineOfSight = 1;
     settings->holdWorldTime = 1;
@@ -410,7 +410,7 @@ void CNetGame::ProcessPools()
     if (settings->disableEnterExits)
     {
         CPed* ped = g_pGame->GetPlayerPed();
-        if (ped && !ped->GetBackendShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
+        if (ped && !ped->GetShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
             ped->LoadShoppingDataSubsection("");
     }
     if (GetPlayerPool())
@@ -684,7 +684,7 @@ void CNetGame::ShutdownForRestart()
     settings->nameTagLineOfSight = 1;
     settings->useCJWalk = 0;
     *(DWORD*)&settings->gravity = 0x3c03126f;
-    settings->unknown01 = 0;
+    settings->deathDropMoney = 0;
     g_pGame->SetCheckpointEnabled(0);
     g_pGame->SetRacingCheckpointEnabled(0);
     g_pGame->GetPlayerPed()->LinkToInterior(0, TRUE);

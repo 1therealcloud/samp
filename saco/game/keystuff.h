@@ -3,10 +3,37 @@
 
 #include <windows.h>
 
+struct GameControllerState
+{
+    WORD leftStickX;
+    WORD leftStickY;
+    WORD rightStickX;
+    WORD rightStickY;
+    WORD leftShoulder1;
+    WORD leftShoulder2;
+    WORD rightShoulder1;
+    WORD rightShoulder2;
+    WORD dpadUp;
+    WORD dpadDown;
+    WORD dpadLeft;
+    WORD dpadRight;
+    WORD start;
+    WORD select;
+    WORD square;
+    WORD triangle;
+    WORD cross;
+    WORD circle;
+    WORD leftShock;
+    WORD rightShock;
+    WORD chatIndicated;
+    WORD pedWalk;
+    WORD vehicleMouseLook;
+    WORD radioTrackSkip;
+};
 struct KeyPad
 {
-    WORD keys1[24], keys2[24];
-    BYTE opaque[212];
+    GameControllerState current, previous;
+    BYTE unknown60[212];
 };
 // 0x00152ac0
 extern KeyPad* g_keysInternal;

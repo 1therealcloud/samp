@@ -86,7 +86,7 @@ void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL s
 
 // the original emits these two here, unreferenced
 // 0x0006b830
-DWORD __cdecl LabelGetCameraRasterField14()
+DWORD __cdecl LabelGetCameraRasterDepth()
 {
     DWORD result = 0;
     void* camera = *(void**)0xc1703c;

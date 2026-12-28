@@ -33,7 +33,7 @@
 
 extern CDXUTDialog* g_guiScoreboardDialog;
 extern BYTE g_renderShowVehicleInfo;
-extern BYTE* g_devicePlateManager;
+extern CLicensePlate* g_devicePlateManager;
 extern CChatBubble* g_renderChatBubble;
 extern CHelpDialog* g_renderHelp;
 extern CSrvNetStats* g_renderServerNetStats;
@@ -185,7 +185,7 @@ void ClientDrawPlayerTags()
                                                 aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
         if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
-        if (remote->m_state.rawFlag1c)
+        if (remote->m_state.isNpc)
             continue;
         float armour = remote->GetReportedArmour();
         float health = remote->GetReportedHealth();
@@ -632,8 +632,8 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
         for (g_deviceMaterialIndex = 0; g_deviceMaterialIndex != 16; ++g_deviceMaterialIndex)
         {
             DWORD index = g_deviceMaterialIndex;
-            if (*(IDirect3DBaseTexture9**)(g_deviceMaterialOverrides + 0x110b + index * 4) == pTexture && *(DWORD*)(g_deviceMaterialOverrides + 0x114b + index * 4))
-                return g_gameD3DDevice->SetTexture(Stage, *(IDirect3DBaseTexture9**)(g_deviceMaterialOverrides + 0x114b + index * 4));
+            if (g_deviceMaterialOverrides->materials.dxTextures[index] == pTexture && g_deviceMaterialOverrides->materials.renderedText[index])
+                return g_gameD3DDevice->SetTexture(Stage, g_deviceMaterialOverrides->materials.renderedText[index]);
         }
     }
     void* plate = GameGetVehiclePlateTexture();
@@ -642,17 +642,16 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
         CVehiclePool* pool = g_pNetGame->pools->vehicles;
         if (pool)
         {
-            BYTE* vehicle = (BYTE*)pool->Get(pool->Find((void*)g_hookSavedEsi));
-            // Additional observed texture field; the full vehicle layout is open.
-            if (vehicle && *(DWORD*)(vehicle + 0x8f))
+            CVehicle* vehicle = pool->Get(pool->Find((void*)g_hookSavedEsi));
+            if (vehicle && vehicle->m_pLicensePlateTexture)
             {
                 ClientSetRenderState(9, 2);
-                return g_gameD3DDevice->SetTexture(Stage, *(IDirect3DBaseTexture9**)(vehicle + 0x8f));
+                return g_gameD3DDevice->SetTexture(Stage, vehicle->m_pLicensePlateTexture);
             }
-            if (*(DWORD*)(g_devicePlateManager + 0x20))
+            if (g_devicePlateManager->defaultTexture)
             {
                 ClientSetRenderState(9, 2);
-                return g_gameD3DDevice->SetTexture(Stage, *(IDirect3DBaseTexture9**)(g_devicePlateManager + 0x20));
+                return g_gameD3DDevice->SetTexture(Stage, g_devicePlateManager->defaultTexture);
             }
         }
     }
@@ -1031,7 +1030,7 @@ void ClientDrawLabels()
         if (g_pNetGame->settings->nameTagLineOfSight && !visible)
             continue;
         sprintf(g_nametagName, "%s (%d)", players->GetName(id), i);
-        if (remote->m_state.rawFlag1c)
+        if (remote->m_state.isNpc)
             continue;
         g_devicePlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetColorAsARGB(), ped->GetDistanceToCamera(),
                                       g_pNetGame->showNameTagStatus, remote->GetStatus());
@@ -1077,7 +1076,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
     {
         if (g_pNetGame)
         {
-            CVehiclePool* vehicles = g_pNetGame->pools->vehicles;
+            CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
             ClientDrawPlayerTags();
             ClientDrawLabels();
             if (g_renderAudioStream)
@@ -1112,14 +1111,14 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             }
             if (g_pNetGame)
             {
-                if (*(DWORD*)g_deviceScoreboard)
+                if (g_deviceScoreboard->enabled)
                 {
                     g_pGame->EnableHUD(FALSE);
                     g_deviceScoreboard->Draw();
                     goto present;
                 }
                 SHORT key = GetAsyncKeyState(VK_F5);
-                if (key && g_pNetGame->gameState == 5)
+                if (key && g_pNetGame->GetState() == CNetGame::StateConnected)
                 {
                     g_pGame->EnableHUD(FALSE);
                     if (g_renderNetStats)
@@ -1149,14 +1148,14 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             g_pGame->EnableHUD(FALSE);
         if (g_renderChatBubble)
             g_renderChatBubble->Draw();
-        if (g_pNetGame && g_pNetGame->pools->labels)
-            g_pNetGame->pools->labels->Draw();
+        if (g_pNetGame && g_pNetGame->GetLabelPool())
+            g_pNetGame->GetLabelPool()->Draw();
         if (g_pChat)
             g_pChat->Draw();
         if (g_pInput)
             g_pInput->EnableCursor();
         if (g_deviceDeathWindow)
-            ((CDeathWindow*)g_deviceDeathWindow)->Draw();
+            g_deviceDeathWindow->Draw();
         if (g_pNetGame)
         {
             if (g_renderDialog)
@@ -1174,7 +1173,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
         if (g_renderSecondDialog)
             g_renderSecondDialog->OnRender(10.0f);
         if (g_deviceObjectEdit)
-            ((CObjectEdit*)g_deviceObjectEdit)->Render();
+            g_deviceObjectEdit->Render();
         if (g_renderObjectSelection)
             g_renderObjectSelection->Draw();
         if (g_renderTextDrawSelection)
@@ -1197,7 +1196,7 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
         stream.Write(x);
         stream.Write(y);
         stream.Write(g_renderGroundHeight(x, y) + 2.0f);
-        g_pNetGame->rakClient->RPC(RPC_MapClick, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_MapClick, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
     }
 present:
     if (g_clientSettings.debug)

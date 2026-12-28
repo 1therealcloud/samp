@@ -78,10 +78,17 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
         return;
     VehiclePoolQueueEntry entry;
     memset(&entry, 0, sizeof(entry));
-    BYTE tuning[23];
-    memset(tuning, 0, sizeof(tuning));
+#pragma pack(push, 1)
+    struct
+    {
+        BYTE components[14];
+        BYTE paintjob;
+        int color1, color2;
+    } tuning;
+#pragma pack(pop)
+    memset(&tuning, 0, sizeof(tuning));
     stream.Read((char*)&entry, 40);
-    stream.Read((char*)tuning, 23);
+    stream.Read((char*)&tuning, sizeof(tuning));
     RakNet::GetTimeNS();
     if (entry.model < 400 || entry.model > 611)
         return;
@@ -112,14 +119,13 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
     if (vehicle->GetSubtype() == 1)
     {
         for (int i = 0; i < 14; ++i)
-            if (tuning[i])
-                vehicle->AddComponent((WORD)(tuning[i] + 999));
-        if (tuning[14])
-            vehicle->SetPaintjob((BYTE)(tuning[14] - 1));
+            if (tuning.components[i])
+                vehicle->AddComponent((WORD)(tuning.components[i] + 999));
+        if (tuning.paintjob)
+            vehicle->SetPaintjob((BYTE)(tuning.paintjob - 1));
     }
-    int first = *(int*)(tuning + 15), second = *(int*)(tuning + 19);
-    if (first != -1 || second != -1)
-        vehicle->SetColor(first, second);
+    if (tuning.color1 != -1 || tuning.color2 != -1)
+        vehicle->SetColor(tuning.color1, tuning.color2);
     RakNet::GetTimeNS();
 }
 
@@ -131,7 +137,7 @@ void EnterEditObject(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     if (g_renderTextDrawSelection && g_renderTextDrawSelection->IsEnabled())
         g_renderTextDrawSelection->Disable();
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (g_renderObjectSelection)
@@ -144,7 +150,7 @@ void ScrCancelEdit(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
@@ -756,12 +762,12 @@ void ScrInitGame(RPCParameters* parameters)
     stream.Read(g_pNetGame->settings->weather);
     stream.Read(g_pNetGame->settings->gravity);
     stream.Read(*(bool*)&holdTime);
-    stream.Read(g_pNetGame->settings->unknown01);
+    stream.Read(g_pNetGame->settings->deathDropMoney);
     stream.Read(*(bool*)&g_pNetGame->settings->instantKill);
     stream.Read(g_localOnFootSendRate);
     stream.Read(g_localInCarSendRate);
     stream.Read(g_localAimSendRate);
-    stream.Read(g_rpcInitValue13C0B4);
+    stream.Read(g_localSendMultiplier);
     stream.Read(mode);
     if (mode == 1)
         g_netStatsShotCompMode = 0;
@@ -997,13 +1003,13 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
     if (vehicle)
     {
         if (params.engine == 0)
-            vehicle->SetField50(0);
+            vehicle->SetEngineState(0);
         else if (params.engine == 1)
-            vehicle->SetField50(1);
+            vehicle->SetEngineState(1);
         if (params.lights == 0)
-            vehicle->SetField54(0);
+            vehicle->SetLightsState(0);
         else if (params.lights == 1)
-            vehicle->SetField54(1);
+            vehicle->SetLightsState(1);
         if (params.doors == 0)
             vehicle->Lock(0);
         else if (params.doors == 1)
@@ -1013,43 +1019,43 @@ void ScrSetVehicleParamsEx(RPCParameters* parameters)
         else if (params.objective == 1)
             vehicle->SetObjective(1);
         if (params.boot == 0)
-            vehicle->CallBackend6a6ae0(1, 0x11, 0);
+            vehicle->OpenDoor(1, 0x11, 0);
         else if (params.boot == 1)
-            vehicle->CallBackend6a6ae0(1, 0x11, 0x3f800000);
+            vehicle->OpenDoor(1, 0x11, 0x3f800000);
         if (params.bonnet == 0)
-            vehicle->CallBackend6a6ae0(0, 0x10, 0);
+            vehicle->OpenDoor(0, 0x10, 0);
         else if (params.bonnet == 1)
-            vehicle->CallBackend6a6ae0(0, 0x10, 0x3f800000);
+            vehicle->OpenDoor(0, 0x10, 0x3f800000);
         if (params.alarm == 0)
         {
             vehicle->EnableSiren(0);
-            vehicle->SetBackendWord45c(0);
+            vehicle->SetAlarmState(0);
         }
         else if (params.alarm == 1)
         {
             vehicle->EnableSiren(1);
-            vehicle->SetBackendWord45c(20000);
+            vehicle->SetAlarmState(20000);
         }
         if (params.siren == 0)
             vehicle->EnableSiren(0);
         else if (params.siren == 1)
             vehicle->EnableSiren(1);
         if (params.doorDriver == 0)
-            vehicle->CallBackend6a6ae0(2, 10, 0);
+            vehicle->OpenDoor(2, 10, 0);
         else if (params.doorDriver == 1)
-            vehicle->CallBackend6a6ae0(2, 10, 0x3f800000);
+            vehicle->OpenDoor(2, 10, 0x3f800000);
         if (params.doorPassenger == 0)
-            vehicle->CallBackend6a6ae0(3, 8, 0);
+            vehicle->OpenDoor(3, 8, 0);
         else if (params.doorPassenger == 1)
-            vehicle->CallBackend6a6ae0(3, 8, 0x3f800000);
+            vehicle->OpenDoor(3, 8, 0x3f800000);
         if (params.doorBackLeft == 0)
-            vehicle->CallBackend6a6ae0(4, 11, 0);
+            vehicle->OpenDoor(4, 11, 0);
         else if (params.doorBackLeft == 1)
-            vehicle->CallBackend6a6ae0(4, 11, 0x3f800000);
+            vehicle->OpenDoor(4, 11, 0x3f800000);
         if (params.doorBackRight == 0)
-            vehicle->CallBackend6a6ae0(5, 9, 0);
+            vehicle->OpenDoor(5, 9, 0);
         else if (params.doorBackRight == 1)
-            vehicle->CallBackend6a6ae0(5, 9, 0x3f800000);
+            vehicle->OpenDoor(5, 9, 0x3f800000);
         if (params.windowDriver == 0)
             vehicle->SetWindowOpenFlag(10);
         else if (params.windowDriver == 1)
@@ -1118,7 +1124,7 @@ void EditAttachedObject(RPCParameters* parameters)
     stream.Read(index);
     if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
         g_renderObjectSelection->Enable(FALSE);
-    ((CObjectEdit*)g_deviceObjectEdit)->EnterEditAttachedObject(index);
+    g_deviceObjectEdit->EnterEditAttachedObject(index);
 }
 
 // 0x00011770
@@ -1136,9 +1142,9 @@ void EditObject(RPCParameters* parameters)
     if (g_renderTextDrawSelection && g_renderTextDrawSelection->IsEnabled())
         g_renderTextDrawSelection->Disable();
     if (playerObject)
-        ((CObjectEdit*)g_deviceObjectEdit)->EnterEditObject(id, TRUE);
+        g_deviceObjectEdit->EnterEditObject(id, TRUE);
     else
-        ((CObjectEdit*)g_deviceObjectEdit)->EnterEditObject(id, FALSE);
+        g_deviceObjectEdit->EnterEditObject(id, FALSE);
 }
 
 // 0x00011860
@@ -1185,19 +1191,19 @@ void ClientCheck(RPCParameters* parameters)
         {
             if (g_pGame->GetPlayerPed()->IsInVehicle() && !g_pGame->GetPlayerPed()->IsPassenger())
             {
-                BYTE* vehicle = *(BYTE**)(*(BYTE**)((BYTE*)g_pGame->GetPlayerPed() + 0x2a4) + 0x58c);
+                GameVehicle* vehicle = g_pGame->GetPlayerPed()->m_pGamePed->vehicle;
                 if (vehicle)
                 {
-                    argument = *(DWORD*)(vehicle + 0x40);
+                    argument = vehicle->physicalFlags;
                     result = 2;
                 }
             }
             else
             {
-                BYTE* backend = *(BYTE**)((BYTE*)g_pGame->GetPlayerPed() + 0x2a4);
+                GamePed* backend = g_pGame->GetPlayerPed()->m_pGamePed;
                 if (backend)
                 {
-                    argument = *(DWORD*)(backend + 0x40);
+                    argument = backend->physicalFlags;
                     result = 1;
                 }
             }
@@ -1279,8 +1285,8 @@ void ScrCustomModelRecord(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    BYTE record[94];
-    memset(record, 0, sizeof(record));
+    CustomModelRecord record;
+    memset(&record, 0, sizeof(record));
     DWORD index = 0, count = 0;
     if (!g_customModels)
     {
@@ -1292,17 +1298,17 @@ void ScrCustomModelRecord(RPCParameters* parameters)
     }
     stream.Read(index);
     stream.Read(count);
-    stream.ReadBits(record + 7, 8, true);
-    stream.ReadBits(record + 8, 32, true);
-    stream.ReadBits(record + 0xc, 32, true);
-    stream.ReadBits(record + 0x10, 32, true);
-    stream.ReadBits(record + 0x46, 32, true);
-    stream.ReadBits(record + 0x4a, 32, true);
-    stream.ReadBits(record + 0x4e, 32, true);
-    stream.ReadBits(record + 0x52, 32, true);
-    stream.ReadBits(record + 0x56, 8, true);
-    stream.ReadBits(record + 0x57, 8, true);
-    g_customModels->AddRecord(index, record);
+    stream.Read(record.type);
+    stream.Read(record.virtualWorld);
+    stream.Read(record.baseModel);
+    stream.Read(record.model);
+    stream.Read(record.dffHash);
+    stream.Read(record.txdHash);
+    stream.Read(record.dffSize);
+    stream.Read(record.txdSize);
+    stream.Read(record.firstHour);
+    stream.Read(record.lastHour);
+    g_customModels->AddRecord(index, &record);
     g_customModels->SetExpectedRecordCount(count);
 }
 

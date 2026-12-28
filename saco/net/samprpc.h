@@ -38,7 +38,7 @@
 #define RPC_ScrSetObjectPosition          "\x2d" // 45
 #define RPC_ScrSetObjectRotation          "\x2e" // 46
 #define RPC_ScrDestroyObject              "\x2f" // 47
-#define RPC_Unknown48                     "\x30" // 48
+#define RPC_ScrSetPlayerVirtualWorld                     "\x30" // 48
 #define RPC_ServerCommand                 "\x32" // 50
 #define RPC_Spawn                         "\x34" // 52
 #define RPC_Death                         "\x35" // 53
@@ -79,7 +79,7 @@
 #define RPC_ScrSetPlayerFightingStyle     "\x59" // 89
 #define RPC_ScrSetPlayerVelocity          "\x5a" // 90
 #define RPC_ScrSetVehicleVelocity         "\x5b" // 91
-#define RPC_Unknown92                     "\x5c" // 92
+#define RPC_ScrSetPlayerDrunkVisuals                     "\x5c" // 92
 #define RPC_ClientMessage                 "\x5d" // 93
 #define RPC_ScrSetWorldTime               "\x5e" // 94
 #define RPC_ScrCreatePickup               "\x5f" // 95
@@ -130,7 +130,7 @@
 #define RPC_ScrSetVehicleHealth           "\x93" // 147
 #define RPC_ScrAttachTrailerToVehicle     "\x94" // 148
 #define RPC_ScrDetachTrailerFromVehicle   "\x95" // 149
-#define RPC_Unknown150                    "\x96" // 150
+#define RPC_ScrSetPlayerDrunkHandling                    "\x96" // 150
 #define RPC_ScrDestroyWeaponPickup        "\x97" // 151
 #define RPC_ScrSetWeather                 "\x98" // 152
 #define RPC_ScrSetPlayerSkin              "\x99" // 153

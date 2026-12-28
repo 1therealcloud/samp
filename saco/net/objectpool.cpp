@@ -290,10 +290,10 @@ WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVec
         float distance = object->GetDistanceToPoint(origin->x, origin->y, origin->z);
         if (!object || !object->IsAdded() || object->GetModelIndex() == 19300 || !(distance < closest))
             continue;
-        BYTE* collision = (BYTE*)GameGetModelCollision(object->GetModelIndex());
+        GameCollision* collision = GameGetModelCollision(object->GetModelIndex());
         if (!collision)
             continue;
-        if (object->GetCollisionFlag() && *(DWORD*)(collision + 0x2c))
+        if (object->GetCollisionFlag() && collision->data)
         {
             if (!object->CEntity::TestCollisionShapes((GameEntityCollisionShape*)&from, (GameEntityCollisionShape*)&to, 0))
                 continue;

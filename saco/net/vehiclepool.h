@@ -24,7 +24,6 @@ struct VehiclePoolQueueEntry
         };
     };
 };
-// Allocation extent established; unreviewed tail fields remain opaque.
 class CVehiclePool
 {
 public:
@@ -80,12 +79,13 @@ public:
     CVehicle* m_pObjects[2000];
     BOOL m_bNotEmpty[2000];
     void* m_pGameObjects[2000];
-    BYTE unknown6ef4[0x1f40];
+    DWORD unknown6ef4[2000];
     // the name is ours
     WORD unoccupiedSyncOwner[2000];
     DWORD lastTick[2000];
-    DWORD stateBD14[2000];
-    BYTE unknownDC54[0x3e80];
+    BOOL isActive[2000];
+    BOOL isDestroyed[2000];
+    DWORD destroyTick[2000];
     CVector spawnPosition[2000];
     DWORD licensePlatesReady;
     // 0x00002df0

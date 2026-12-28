@@ -48,8 +48,8 @@ void KeyStuff::SetKeys(int player, const KeyPad* keys)
 void KeyStuff::ApplyPlayerKeys(int player)
 {
     memcpy(g_keysInternal, &g_keysPlayers[player], sizeof(KeyPad));
-    *g_keysDriveLeft = g_keysPlayers[player].keys1[5] != 0;
-    *g_keysDriveRight = g_keysPlayers[player].keys1[7] != 0;
+    *g_keysDriveLeft = g_keysPlayers[player].current.leftShoulder2 != 0;
+    *g_keysDriveRight = g_keysPlayers[player].current.rightShoulder2 != 0;
 }
 
 // 0x000a70f0
@@ -79,5 +79,5 @@ void KeyStuff::ResetKeys(int player)
 // 0x000a7140
 void KeyStuff::ResetInternalKeys()
 {
-    memset(g_keysInternal, 0, 96);
+    memset(g_keysInternal, 0, sizeof(GameControllerState) * 2);
 }

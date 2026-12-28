@@ -18,23 +18,16 @@ struct ScoreboardRow
 class CScoreboard
 {
 public:
-    union
-    {
-        BYTE nativeState[0x44];
-        struct
-        {
-            BOOL enabled;
-            int playerCount;
-            float x, y, scale, width, height, headerHeight;
-            DWORD unknown20;
-            float idWidthRatio, scoreWidthRatio, nameWidthRatio;
-            IDirect3DDevice9* device;
-            CDXUTDialog* dialog;
-            CDXUTListBox* list;
-            DWORD unknown3c;
-            int sortMode;
-        };
-    };
+    BOOL enabled;
+    int playerCount;
+    float x, y, scale, width, height, headerHeight;
+    DWORD unknown20;
+    float idWidthRatio, scoreWidthRatio, nameWidthRatio;
+    IDirect3DDevice9* device;
+    CDXUTDialog* dialog;
+    CDXUTListBox* list;
+    DWORD unknown3c;
+    int sortMode;
     // 0x0006e460
     CScoreboard(IDirect3DDevice9* device);
     // 0x0006e360

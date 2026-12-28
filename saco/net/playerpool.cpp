@@ -89,7 +89,7 @@ WORD CPlayerPool::Find(void* ped)
 
             if (playerPed)
             {
-                void* testActor = playerPed->m_pGamePed;
+                GamePed* testActor = playerPed->m_pGamePed;
                 if (testActor && ped == testActor)
                     return GetPlayer(player)->GetId();
             }
@@ -100,7 +100,7 @@ WORD CPlayerPool::Find(void* ped)
 }
 
 // 0x00013840
-void CPlayerPool::Native013840()
+void CPlayerPool::ProcessPedAttachments()
 {
     CLocalPlayer* local = this->local;
     if (local && local->GetPed())
@@ -169,9 +169,9 @@ CObject* CPlayerPool::FindAccessory(void* backend)
         {
             for (int i = 0; i < 10; i++)
             {
-                CEntity* object = (CEntity*)ped->GetAccessory(i);
+                CObject* object = ped->GetAccessory(i);
                 if (object && object->m_pGameEntity == backend)
-                    return (CObject*)ped->GetAccessory(i);
+                    return ped->GetAccessory(i);
             }
         }
     }
@@ -185,9 +185,9 @@ CObject* CPlayerPool::FindAccessory(void* backend)
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    CEntity* object = (CEntity*)ped->GetAccessory(i);
+                    CObject* object = ped->GetAccessory(i);
                     if (object && object->m_pGameEntity == backend)
-                        return (CObject*)ped->GetAccessory(i);
+                        return ped->GetAccessory(i);
                 }
             }
         }
@@ -319,7 +319,7 @@ BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
     {
         info->remote->SetId(id);
         if (npc)
-            GetPlayer(id)->SetRawFlag1C(1);
+            GetPlayer(id)->SetNpc(1);
         connected[id] = 1;
         UpdateLargestId();
         return TRUE;

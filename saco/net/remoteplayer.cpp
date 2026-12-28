@@ -30,18 +30,18 @@ BYTE CRemotePlayer::GetSpecialAction()
 }
 
 // 0x00014230
-DWORD CRemotePlayer::GetRawFlag1C()
+DWORD CRemotePlayer::IsNpc()
 {
-    return m_state.rawFlag1c;
+    return m_state.isNpc;
 }
 
 // 0x00014240
 void CRemotePlayer::ProcessHead()
 {
     CPed* ped = m_state.ped;
-    if (!ped || !ped->DoesExist() || m_state.rawFlag1c)
+    if (!ped || !ped->DoesExist() || m_state.isNpc)
         return;
-    if (g_pGame && !*(DWORD*)((BYTE*)g_pGame + 0x59))
+    if (g_pGame && !g_pGame->DoesHeadMoves())
         return;
     if (m_state.ped->GetStuff())
         return;
@@ -50,7 +50,7 @@ void CRemotePlayer::ProcessHead()
     DWORD now = GetTickCount();
     if (now - m_state.lastHeadUpdateTick > 1000)
     {
-        CameraAim* aim = AimStuff::GetPlayerAim(*((BYTE*)m_state.ped + 0x2b0));
+        CameraAim* aim = AimStuff::GetPlayerAim(m_state.ped->m_nPlayerNumber);
         CVector look;
         look.x = aim->front.x * 20.0f + matrix.position.x;
         look.y = aim->front.y * 20.0f + matrix.position.y;
@@ -144,7 +144,7 @@ void CRemotePlayer::ApplySurfingMatrix()
     {
         WORD object = id - 2000;
         if (object <= 1000 && objects->active[object])
-            entity = (CEntity*)objects->objects[object];
+            entity = objects->objects[object];
     }
     if (!entity)
         return;
@@ -260,14 +260,14 @@ void CRemotePlayer::ProcessSpecialAction()
         else
             m_state.ped->DropStuff();
     }
-    if (!m_state.ped->HasDanceState() && m_state.specialAction == 24)
-        m_state.ped->SetDancePoseState(1);
-    if (m_state.ped->HasDanceState() && m_state.specialAction != 24 && m_state.specialAction != 3 && m_state.specialAction != 4)
-        m_state.ped->SetDancePoseState(0);
-    if (!m_state.ped->HasDanceStyle() && m_state.specialAction == 25)
-        m_state.ped->SetSecondaryPoseState(1);
-    if (m_state.ped->HasDanceStyle() && m_state.specialAction != 25 && m_state.specialAction != 3 && m_state.specialAction != 4)
-        m_state.ped->SetSecondaryPoseState(0);
+    if (!m_state.ped->IsCuffed() && m_state.specialAction == 24)
+        m_state.ped->SetCuffed(1);
+    if (m_state.ped->IsCuffed() && m_state.specialAction != 24 && m_state.specialAction != 3 && m_state.specialAction != 4)
+        m_state.ped->SetCuffed(0);
+    if (!m_state.ped->IsCarrying() && m_state.specialAction == 25)
+        m_state.ped->SetCarrying(1);
+    if (m_state.ped->IsCarrying() && m_state.specialAction != 25 && m_state.specialAction != 3 && m_state.specialAction != 4)
+        m_state.ped->SetCarrying(0);
     m_state.ped->CheckParachuteWeapon();
 }
 
@@ -531,13 +531,13 @@ void CRemotePlayer::UpdateAim(const void* data)
     m_state.ped->SetAim(&aim);
     m_state.ped->SetAimZ(sync->aimZ);
     m_state.ped->SetCameraExtZoomAndAspectRatio((float)sync->zoom * 0.01587301678955555f, (float)sync->aspect * 0.003921568859368563f);
-    DWORD* slot = (DWORD*)m_state.ped->GetCurrentWeaponSlot();
+    GameWeaponSlot* slot = m_state.ped->GetCurrentWeaponSlot();
     if (sync->weaponState == 3)
-        slot[1] = 2;
+        slot->state = 2;
     else if (sync->weaponState != 2)
-        slot[2] = sync->weaponState;
-    else if (slot[2] < 2)
-        slot[2] = 2;
+        slot->ammoInClip = sync->weaponState;
+    else if (slot->ammoInClip < 2)
+        slot->ammoInClip = 2;
 }
 
 // 0x00015600
@@ -759,7 +759,7 @@ void CRemotePlayer::ChangeState(BYTE newState, BYTE oldState)
     CPed* ped = g_pGame->GetPlayerPed();
     if (!ped || !ped->IsInVehicle() || ped->IsPassenger())
         return;
-    CVehiclePool* vehicles = g_pNetGame->pools->vehicles;
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     WORD id = vehicles->Find(ped->GetVehicle());
     if (id != m_state.vehicleId)
         return;
@@ -878,7 +878,7 @@ CRemotePlayer::CRemotePlayer()
     m_state.jetpackState = 0;
     m_state.marker = 0;
     m_state.specialAction = 0;
-    m_state.rawFlag1c = 0;
+    m_state.isNpc = 0;
     m_state.scriptedAnimation = 0;
     m_state.lastHeadUpdateTick = tick();
     m_state.lastHeadTaskTick = tick();
@@ -982,7 +982,7 @@ void CRemotePlayer::Process()
             if (m_state.vehicle->GetSubtype() == 2 || m_state.vehicle->GetSubtype() == 6)
             {
                 DWORD speed = m_state.incar.modelData;
-                m_state.vehicle->SetBackendFloat64c(*(float*)&speed);
+                m_state.vehicle->SetBikeLeanTarget(*(float*)&speed);
             }
             m_state.vehicle->EnableSiren(m_state.incar.siren);
             m_state.vehicle->SetLandingGearState(m_state.incar.landingGear);
@@ -1026,18 +1026,18 @@ void CRemotePlayer::Process()
             }
             if (m_state.ped->GetState() == 50)
             {
-                if (m_state.passenger.driveBy && !m_state.ped->HasTaskType1022() && m_state.ped->DoesExist() && m_state.ped->EnablePassengerDrivebyMode())
+                if (m_state.passenger.driveBy && !m_state.ped->IsDoingDriveby() && m_state.ped->DoesExist() && m_state.ped->EnablePassengerDrivebyMode())
                     m_state.passengerDriveby = 1;
-                if (!m_state.passenger.driveBy && m_state.ped->HasTaskType1022() && m_state.ped->DoesExist())
+                if (!m_state.passenger.driveBy && m_state.ped->IsDoingDriveby() && m_state.ped->DoesExist())
                 {
-                    m_state.ped->StopTaskType1022();
+                    m_state.ped->StopDriveby();
                     m_state.passengerDriveby = 0;
                 }
             }
-            if (m_state.passenger.cuffed && !m_state.ped->HasDanceState())
-                m_state.ped->SetDancePoseState(1);
-            else if (!m_state.passenger.cuffed && m_state.ped->HasDanceState())
-                m_state.ped->SetDancePoseState(0);
+            if (m_state.passenger.cuffed && !m_state.ped->IsCuffed())
+                m_state.ped->SetCuffed(1);
+            else if (!m_state.passenger.cuffed && m_state.ped->IsCuffed())
+                m_state.ped->SetCuffed(0);
             m_state.updateType = 0;
         }
         if (m_state.playerState == 17 && !m_state.ped->IsInVehicle())
@@ -1095,7 +1095,7 @@ void CRemotePlayer::Process()
             m_state.ped->DestroyParachute();
             if (m_state.vehicle && m_state.vehicle->IsRC())
                 m_state.ped->Remove();
-            if (m_state.rawFlag1c && m_state.incar.speed.x == 0 && m_state.incar.speed.y == 0 && m_state.incar.speed.z == 0 && m_state.vehicle)
+            if (m_state.isNpc && m_state.incar.speed.x == 0 && m_state.incar.speed.y == 0 && m_state.incar.speed.z == 0 && m_state.vehicle)
                 m_state.vehicle->SetSpeed(m_state.incar.speed);
             m_state.ped->SetKeys(m_state.incar.keys, m_state.incar.leftRight, m_state.incar.upDown);
             m_state.ped->ProcessVehicleHorn();
@@ -1148,7 +1148,7 @@ BOOL CRemotePlayer::Spawn(BYTE team, int model, int customModel, const CVector* 
         g_pGame->RemovePed(ped);
         m_state.ped = 0;
     }
-    ped = g_pGame->CreatePed(model, position->x, position->y, position->z, rotation, 1, (BOOL)m_state.rawFlag1c);
+    ped = g_pGame->CreatePed(model, position->x, position->y, position->z, rotation, 1, (BOOL)m_state.isNpc);
     if (ped)
     {
         if (color)

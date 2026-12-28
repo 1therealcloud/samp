@@ -42,13 +42,11 @@ int GameRwCountClumpAtomics(void* clump)
     return result;
 }
 
-// Native object tag must be1 before the raw +48 field is read.
-// B5E30 establishes this field as the atomic render callback; keep raw view.
 // 0x000b1030
-void* GameRwQueryAtomic48(const void* object)
+void* GameRwGetRenderCallback(const void* object)
 {
-    const BYTE* bytes = (const BYTE*)object;
-    return bytes && *bytes == 1 ? *(void* const*)(bytes + 0x48) : 0;
+    const GameRwAtomic* atomic = (const GameRwAtomic*)object;
+    return atomic && atomic->type == 1 ? atomic->renderCallback : 0;
 }
 
 // Return the address at +7C, not the pointer stored there; tag1 only.
@@ -63,9 +61,9 @@ void* GameRwQueryAtomic7c(void* object)
 // 0x000b1070
 void GameClearModelCollision(int model)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     if (info)
-        *(void**)(info + 0x14) = 0;
+        info->collision = 0;
 }
 
 // GTA SA virtual address: 0x00749B70 (fixed).
@@ -144,7 +142,7 @@ DWORD GameRwLockGeometry(void* geometry)
 
 // Nullable raw +34 read; no full backend object layout is inferred.
 // 0x000b1130
-void* __stdcall GameRwReadField34(const void* object)
+void* __stdcall GameRwGetRasterTexture(const void* object)
 {
     void* result = 0;
     if (object)
@@ -165,7 +163,7 @@ void* __stdcall GameRwReadField34(const void* object)
 }
 
 // 0x000b1170
-void __stdcall GameRwReplaceField34(void* object, void* replacement)
+void __stdcall GameRwSetRasterTexture(void* object, void* replacement)
 {
     IUnknown* previous = 0;
     if (object)
@@ -198,25 +196,24 @@ void __stdcall GameRwReplaceField34(void* object, void* replacement)
 // 0x000b11c0
 void* GameRwDumpAtomicMaterials(void* object, void* data)
 {
-    BYTE* atomic = (BYTE*)object;
-    if (atomic[0] == 1)
+    GameRwAtomic* atomic = (GameRwAtomic*)object;
+    if (atomic->type == 1)
     {
-        if (*(void**)(atomic + 0x18))
+        if (atomic->geometry)
         {
-            int count = *(int*)(*(BYTE**)(atomic + 0x18) + 0x24);
+            int count = atomic->geometry->materialCount;
             if (g_pChat)
                 g_pChat->AddDebugMessage("NumMaterials = %d", count);
             for (int i = 0; i < count; ++i)
             {
-                BYTE* geometry = *(BYTE**)(atomic + 0x18);
-                BYTE* material = (*(BYTE***)(geometry + 0x20))[i];
+                GameRwMaterial* material = atomic->geometry->materials[i];
                 if (material)
                 {
-                    BYTE* texture = *(BYTE**)material;
+                    GameRwTexture* texture = material->texture;
                     if (texture)
                     {
                         if (g_pChat)
-                            g_pChat->AddDebugMessage("Material Index: %d TextureName: %s", i, (char*)texture + 0x10);
+                            g_pChat->AddDebugMessage("Material Index: %d TextureName: %s", i, texture->name);
                     }
                     else if (g_pChat)
                         g_pChat->AddDebugMessage("Material Index: %d Texture: NULL", i);
@@ -230,7 +227,7 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
 // 0x000b1260
 void* __stdcall GameRwDumpObjectFrameMaterials(void* object)
 {
-    void* frame = *(void**)((BYTE*)object + 4);
+    void* frame = ((GameRwObject*)object)->frame;
     if (frame)
         frame = GameRwForAllFrameObjects(frame, GameRwDumpAtomicMaterials, 0);
     return frame;
@@ -239,13 +236,13 @@ void* __stdcall GameRwDumpObjectFrameMaterials(void* object)
 // 0x000b1280
 void* GameRwKeepType1Object(void* object, void* data)
 {
-    return *(BYTE*)object == 1 ? object : 0;
+    return ((GameRwObject*)object)->type == 1 ? object : 0;
 }
 
 // 0x000b12a0
 void* __stdcall GameRwEnumerateObjectFrameType1(void* object)
 {
-    void* frame = *(void**)((BYTE*)object + 4);
+    void* frame = ((GameRwObject*)object)->frame;
     if (!frame)
         return frame;
     return GameRwForAllFrameObjects(frame, GameRwKeepType1Object, 0);
@@ -386,7 +383,7 @@ void GameRwDestroyRaster(void* raster)
 // 0x000b14a0
 #pragma warning(push)
 #pragma warning(disable : 4035)
-DWORD GameCall705B60(DWORD argument)
+DWORD GameCreateShadowCamera(DWORD argument)
 {
     // result is left in eax
     // clang-format off
@@ -1046,7 +1043,7 @@ BOOL GameLoadObjectDff(const char* path, int model)
         return FALSE;
     }
     GameRwStreamClose(stream, 0);
-    GameSetModelField8(model, 0);
+    GameSetModelReferenceCount(model, 0);
     *(BYTE*)0x41b1d0 = 0x64;
     g_gameCustomStreamRead = false;
     return TRUE;
@@ -1116,7 +1113,7 @@ void* GameRwGetGeometrySkin(void* geometry)
 void* GameRwGetClumpSkin(void* clump)
 {
     void* atomic = GameRwGetFirstAtomic(clump);
-    return GameRwGetGeometrySkin(*(void**)((BYTE*)atomic + 0x18));
+    return GameRwGetGeometrySkin(((GameRwAtomic*)atomic)->geometry);
 }
 
 // GTA SA virtual address: 0x00734B10, exactly one clump argument.

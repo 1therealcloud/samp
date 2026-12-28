@@ -9,12 +9,12 @@
 // 0x0006b560
 CHelpDialog::CHelpDialog(IDirect3DDevice9* device)
 {
-    *(IDirect3DDevice9**)nativeState = device;
+    this->device = device;
 }
 
 // 0x0006b570
 void CHelpDialog::Show()
 {
-    if (!*(DWORD*)(g_renderDialog->nativeState + 0x28))
+    if (!g_renderDialog->active)
         g_renderDialog->Show(1, 0, "SA-MP Keys:", g_helpDialogText, "OK", "", FALSE);
 }

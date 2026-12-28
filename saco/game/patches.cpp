@@ -436,13 +436,13 @@ void GameApplyInGamePatches()
 {
     if (g_gameVersion == 1)
     {
-        g_gameVersionAddressA = 0x7ee2a0;
-        g_gameVersionAddressB = 0x7ee2a9;
+        g_gameSetFarClipAddress = 0x7ee2a0;
+        g_gameSetFarClipReturn = 0x7ee2a9;
     }
     else
     {
-        g_gameVersionAddressA = 0x7ee2e0;
-        g_gameVersionAddressB = 0x7ee2e9;
+        g_gameSetFarClipAddress = 0x7ee2e0;
+        g_gameSetFarClipReturn = 0x7ee2e9;
     }
     GameRelocateScanList();
     GameRelocatePedModels();

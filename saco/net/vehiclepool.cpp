@@ -69,7 +69,7 @@ void CVehiclePool::AssignSpecialParams(WORD id, BYTE objective, BYTE locked)
     if (id >= 2000 || !m_bNotEmpty[id])
         return;
     CVehicle* vehicle = m_pObjects[id];
-    if (!vehicle || !stateBD14[id])
+    if (!vehicle || !isActive[id])
         return;
     if (objective)
     {
@@ -110,7 +110,7 @@ int CVehiclePool::FindNearestToLocalPlayer()
     WORD x = 0;
     while (x <= m_nLargestId)
     {
-        if (DoesExist(x) && stateBD14[x])
+        if (DoesExist(x) && isActive[x])
         {
             thisDistance = m_pObjects[x]->GetDistanceToLocalPlayer();
             if (thisDistance < leastDistance)
@@ -135,7 +135,7 @@ int CVehiclePool::FindNearestToPoint(float x, float y, float z)
     WORD id = 0;
     while (id <= m_nLargestId)
     {
-        if (m_bNotEmpty[id] && stateBD14[id])
+        if (m_bNotEmpty[id] && isActive[id])
         {
             thisDistance = m_pObjects[id]->GetDistanceToPoint(x, y, z);
             if (thisDistance < leastDistance)
@@ -172,13 +172,12 @@ void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
 // 0x0001e830
 void CVehiclePool::ConstructLicensePlates()
 {
-    BYTE* state = (BYTE*)this;
-    if (!*(DWORD*)(state + 0x17894))
+    if (!licensePlatesReady)
         return;
-    if (g_devicePlateManager && !((CLicensePlate*)g_devicePlateManager)->defaultTexture)
+    if (g_devicePlateManager && !g_devicePlateManager->defaultTexture)
     {
-        IDirect3DTexture9* created = ((CLicensePlate*)g_devicePlateManager)->Create("XYZSR998");
-        ((CLicensePlate*)g_devicePlateManager)->defaultTexture = created;
+        IDirect3DTexture9* created = g_devicePlateManager->Create("XYZSR998");
+        g_devicePlateManager->defaultTexture = created;
     }
     DWORD counter = 0;
     if ((int)(WORD)counter <= m_nLargestId)
@@ -186,8 +185,8 @@ void CVehiclePool::ConstructLicensePlates()
         do
         {
             WORD slot = (WORD)counter;
-            if (*(DWORD*)(state + 0x3074 + slot * 4))
-                (*(CVehicle**)(state + 0x1134 + slot * 4))->ConstructLicensePlate();
+            if (m_bNotEmpty[slot])
+                m_pObjects[slot]->ConstructLicensePlate();
         }
         while ((int)(WORD)++counter <= m_nLargestId);
     }
@@ -196,15 +195,14 @@ void CVehiclePool::ConstructLicensePlates()
 // 0x0001e8a0
 void CVehiclePool::ShutdownLicensePlates()
 {
-    BYTE* state = (BYTE*)this;
     DWORD counter = 0;
     if ((int)(WORD)counter <= m_nLargestId)
     {
         do
         {
             WORD slot = (WORD)counter;
-            if (*(DWORD*)(state + 0x3074 + slot * 4))
-                (*(CVehicle**)(state + 0x1134 + slot * 4))->ShutdownLicensePlate();
+            if (m_bNotEmpty[slot])
+                m_pObjects[slot]->ShutdownLicensePlate();
         }
         while ((int)(WORD)++counter <= m_nLargestId);
     }
@@ -304,18 +302,17 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
         m_pObjects[entry->id]->SetHealth(entry->health);
         m_pGameObjects[entry->id] = m_pObjects[entry->id]->m_pGameVehicle;
         m_bNotEmpty[entry->id] = TRUE;
-        BYTE* state = (BYTE*)this;
-        *(float*)(state + 0x11ad4 + entry->id * 12) = entry->position.x;
-        *(float*)(state + 0x11ad8 + entry->id * 12) = entry->position.y;
-        *(float*)(state + 0x11adc + entry->id * 12) = entry->position.z;
+        spawnPosition[entry->id].x = entry->position.x;
+        spawnPosition[entry->id].y = entry->position.y;
+        spawnPosition[entry->id].z = entry->position.z;
         if (entry->interior > 0 && m_bNotEmpty[entry->id])
             m_pObjects[entry->id]->ChangeInterior(entry->interior);
         if (entry->panels || entry->doors || entry->lights)
             m_pObjects[entry->id]->UpdateDamage(entry->panels, entry->doors, entry->lights);
         m_pObjects[entry->id]->SetTires(entry->tires);
-        stateBD14[entry->id] = 1;
-        *(DWORD*)(state + 0xdc54 + entry->id * 4) = 0;
-        *(DWORD*)(state + 0xfb94 + entry->id * 4) = 0;
+        isActive[entry->id] = 1;
+        isDestroyed[entry->id] = 0;
+        destroyTick[entry->id] = 0;
         UpdateLargestId();
         return TRUE;
     }
@@ -331,7 +328,7 @@ void CVehiclePool::SendDestroyNotification(WORD id)
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
-        g_pNetGame->rakClient->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
         local->m_state.lastVehicle = 0xffff;
     }
@@ -380,10 +377,9 @@ void CVehiclePool::Process()
         if (id < 2000 && m_bNotEmpty[id] == 1)
         {
             CVehicle* vehicle = m_pObjects[id];
-            if (stateBD14[id])
+            if (isActive[id])
             {
-                BYTE* state = (BYTE*)this;
-                if (*(DWORD*)(state + 0xdc54 + id * 4) && (int)(now - *(DWORD*)(state + 0xfb94 + id * 4)) > 15000)
+                if (isDestroyed[id] && (int)(now - destroyTick[id]) > 15000)
                 {
                     Delete(id);
                     continue;
@@ -395,10 +391,10 @@ void CVehiclePool::Process()
                 if (vehicle->GetHealth() == 0.0f)
                 {
                     SendDestroyNotification(id);
-                    if (!*(DWORD*)(state + 0xdc54 + id * 4))
+                    if (!isDestroyed[id])
                     {
-                        *(DWORD*)(state + 0xdc54 + id * 4) = 1;
-                        *(DWORD*)(state + 0xfb94 + id * 4) = GetTickCount();
+                        isDestroyed[id] = 1;
+                        destroyTick[id] = GetTickCount();
                     }
                     continue;
                 }
@@ -416,32 +412,32 @@ void CVehiclePool::Process()
                         ++sent;
                     }
                 }
-                BYTE* settings = *(BYTE**)((BYTE*)g_pNetGame + 0x3d5);
-                if (!settings[0x2b])
+                CNetGameSettings* settings = g_pNetGame->settings;
+                if (!settings->manualVehicleControl)
                 {
-                    if (vehicle->GetField50() == 0xffffffff)
+                    if (vehicle->GetEngineState() == 0xffffffff)
                     {
                         if (vehicle->HasDriver())
                             vehicle->EnableEngine(TRUE);
                         else
                             vehicle->EnableEngine(FALSE);
                     }
-                    else if (vehicle->GetField50() == 0)
+                    else if (vehicle->GetEngineState() == 0)
                         vehicle->EnableEngine(FALSE);
-                    else if (vehicle->GetField50() == 1)
+                    else if (vehicle->GetEngineState() == 1)
                         vehicle->EnableEngine(TRUE);
-                    if (vehicle->GetField54() == 0)
+                    if (vehicle->GetLightsState() == 0)
                         vehicle->EnableLights(0);
-                    else if (vehicle->GetField54() == 1)
+                    else if (vehicle->GetLightsState() == 1)
                         vehicle->EnableLights(1);
                 }
                 else
                 {
-                    if ((int)vehicle->GetField50() <= 0)
+                    if ((int)vehicle->GetEngineState() <= 0)
                         vehicle->EnableEngine(FALSE);
                     else
                         vehicle->EnableEngine(TRUE);
-                    if ((int)vehicle->GetField54() <= 0)
+                    if ((int)vehicle->GetLightsState() <= 0)
                         vehicle->EnableLights(0);
                     else
                         vehicle->EnableLights(1);

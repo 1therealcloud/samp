@@ -68,12 +68,7 @@ struct TextDrawState
 };
 class CTextDraw
 {
-    union
-    {
-        TextDrawState data;
-        // Retained for the precision-sensitive native drawing assembly.
-        BYTE nativeState[0x9d6];
-    };
+    TextDrawState data;
 
 public:
     // 0x000b32e0
@@ -100,13 +95,13 @@ public:
     void Draw();
     // Preview coordinator; actual GTA preview execution remains unverified.
     // 0x000b30a0
-    void Native0B30A0();
+    void PrepareModelPreview();
     // 0x000b32b0
     void OnLostDevice();
     // 0x000b2c90
-    void Native0B2C90();
+    void DrawSprite();
     // 0x000b2da0
-    void Native0B2DA0();
+    void DrawString();
 };
 #pragma pack(pop)
 // Shared texture-slot release entry.

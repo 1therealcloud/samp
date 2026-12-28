@@ -12,11 +12,11 @@ class CObjectPool
     // 0x00019b20
     friend void ScrAttachCameraToObject(RPCParameters* parameters);
     friend class CRemotePlayer;
+
+public:
     int largestId;
     DWORD active[1000];
     CObject* objects[1000];
-
-public:
     // 0x00012670
     int GetLargestId()
     {
@@ -60,10 +60,10 @@ public:
     // 0x00012910
     int GetId(void* backend);
     // 0x00002e10 (out-of-line copy where it is not inlined)
-    CEntity* Get(WORD id)
+    CObject* Get(WORD id)
     {
         if (id <= 1000 && active[id])
-            return (CEntity*)objects[id];
+            return objects[id];
         return 0;
     }
     // 0x00012950

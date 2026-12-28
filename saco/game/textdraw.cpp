@@ -167,15 +167,14 @@ CTextDraw::~CTextDraw()
 // 0x000b2b60
 void CTextDraw::SetText(const char* text)
 {
-    BYTE* state = (BYTE*)this;
     // Clear precedes input length lookup, including aliased input.
-    memset(state, 0, 800);
+    memset(data.text, 0, 800);
     if (strlen(text) >= 800)
         return;
-    strncpy((char*)state, text, 800);
-    state[800] = 0;
+    strncpy(data.text, text, 800);
+    data.text[800] = 0;
     data.hasKeyCodes = 0;
-    char* p = (char*)state;
+    char* p = data.text;
     bool inside = false, valid = true;
     int length = 0;
     for (; *p; ++p)
@@ -200,12 +199,12 @@ void CTextDraw::SetText(const char* text)
     }
     if (!valid || inside)
     {
-        memcpy(state, "Error: unmatched tilde", 23);
+        memcpy(data.text, "Error: unmatched tilde", 23);
         data.hasKeyCodes = 0;
     }
-    if (data.hasKeyCodes && strlen((char*)state) > 255)
+    if (data.hasKeyCodes && strlen(data.text) > 255)
     {
-        memcpy(state, "Error: can't use k-codes in long string", 40);
+        memcpy(data.text, "Error: can't use k-codes in long string", 40);
         data.hasKeyCodes = 0;
     }
     if (data.format.style == 4 && data.format.textureSlot != -1)
@@ -217,7 +216,7 @@ void CTextDraw::SetText(const char* text)
 }
 
 // 0x000b2c90
-void CTextDraw::Native0B2C90()
+void CTextDraw::DrawSprite()
 {
     // GTA SA virtual address: 640x448 scale 0x00859520
     float scaleX = g_pGame->GetScreenWidth() * g_pGame->GetHudHorizScale();
@@ -245,7 +244,7 @@ void CTextDraw::Native0B2C90()
 }
 
 // 0x000b2da0
-void CTextDraw::Native0B2DA0()
+void CTextDraw::DrawString()
 {
     if (!this)
         return;
@@ -264,13 +263,13 @@ void CTextDraw::Native0B2DA0()
         Font_SetColor(data.hoverColor);
     else
         Font_SetColor(data.format.letterColor);
-    Font_Unk12(0);
+    Font_SetJustify(0);
     if (data.format.alignRight)
-        Font_SetJustify(2);
+        Font_SetOrientation(2);
     else if (data.format.centered)
-        Font_SetJustify(0);
+        Font_SetOrientation(0);
     else
-        Font_SetJustify(1);
+        Font_SetOrientation(1);
     float wrapX = screenW * data.format.lineWidth * hudX;
     Font_SetLineWidth(wrapX);
     float wrapY = screenW * data.format.lineHeight * hudX;
@@ -284,9 +283,9 @@ void CTextDraw::Native0B2DA0()
     else
         Font_SetShadow(data.format.shadow);
     Font_SetFontStyle(data.format.style);
-    Font_UnkConv(buffer, -1, -1, -1, -1, -1, -1, buffer);
+    Font_InsertNumbers(buffer, -1, -1, -1, -1, -1, -1, buffer);
     if (data.hasKeyCodes)
-        Font_UnkConv2(buffer);
+        Font_InsertControlKeys(buffer);
     float posY = screenH - (448.0f - data.format.y) * (screenH * hudY);
     float posX = screenW - (640.0f - data.format.x) * (screenW * hudX);
     Font_PrintString(posX, posY, buffer);
@@ -320,13 +319,13 @@ void CTextDraw::Native0B2DA0()
 void CTextDraw::Draw()
 {
     if (data.format.textureSlot != -1)
-        Native0B2C90();
+        DrawSprite();
     else
-        Native0B2DA0();
+        DrawString();
 }
 
 // 0x000b30a0
-void CTextDraw::Native0B30A0()
+void CTextDraw::PrepareModelPreview()
 {
     if (data.format.style != 5 || data.format.textureSlot != -1)
         return;
@@ -365,7 +364,7 @@ void CTextDraw::Native0B30A0()
     {
         if (*model >= 0)
             return;
-        if (!GameModelQueryB4170(*model))
+        if (!GameIsModelInfoValid(*model))
             *model = 0x48c7;
         created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
     }

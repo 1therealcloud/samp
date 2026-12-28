@@ -40,10 +40,10 @@ void CNetStats::Draw()
 {
     if (!g_pNetGame)
         return;
-    RakClientInterface* client = g_pNetGame->rakClient;
+    RakClientInterface* client = g_pNetGame->GetRakClient();
     if (!client || !client->IsConnected())
         return;
-    RakNetStatisticsStruct* stats = g_pNetGame->rakClient->GetStatistics();
+    RakNetStatisticsStruct* stats = g_pNetGame->GetRakClient()->GetStatistics();
     if (GetTickCount() - lastUpdateTick > 1000)
     {
         lastUpdateTick = GetTickCount();
@@ -75,7 +75,7 @@ void CNetStats::Draw()
         objectCount = objects->GetCount();
     if (vehicles)
     {
-        int loadedModels = g_pGame->CountBackendVehicleModelRecords();
+        int loadedModels = g_pGame->CountLoadedVehicleModels();
         for (int id = 0; id != 2000; id++)
         {
             if (vehicles->DoesExist(id))
@@ -86,7 +86,7 @@ void CNetStats::Draw()
                     // the original inlines this second Get too, ours runs out of inline budget
                     WORD vehicleId = (WORD)id;
                     CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId] ? vehicles->m_pObjects[vehicleId] : 0;
-                    int model = *(WORD*)((BYTE*)vehicle->m_pGameVehicle + 0x22);
+                    int model = vehicle->m_pGameVehicle->model;
                     modelCounts[model - 400]++;
                 }
             }
@@ -97,7 +97,7 @@ void CNetStats::Draw()
                 uniqueModels++;
         }
         char text[256];
-        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetBackendWordB71804(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
+        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetRwObjectCount(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
         strcat(g_netStatsDisplay, text);
     }
     if (ped)

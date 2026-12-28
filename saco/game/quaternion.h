@@ -56,6 +56,6 @@ void GameQuaternionFromVectorsHalf(GameQuaternion* out, const CVector* from, con
 float GameQuaternionLengthSquared(const GameQuaternion* quaternion);
 
 // 0x000b4da0
-void GameQuaternionFromMatrixComponents4DA0(const CMatrix* matrix, GameQuaternion* out);
+void GameQuaternionFromCMatrix(const CMatrix* matrix, GameQuaternion* out);
 // 0x000b4f60
-void GameQuaternionToMatrixComponents4F60(const GameQuaternion* quaternion, CMatrix* matrix);
+void GameQuaternionToCMatrix(const GameQuaternion* quaternion, CMatrix* matrix);
