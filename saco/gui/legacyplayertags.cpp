@@ -39,17 +39,16 @@ __declspec(align(4)) BYTE g_legacyPlayerTagStorage[448] = {
     0x0d, 0x0d, 0x0d, 0x0d, 0x08, 0x08, 0x08, 0x08, 0x10, 0x10, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x0f, 0x0f, 0x0f, 0x0f, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d,
     0x0d, 0x0d, 0x14, 0x0b, 0x0d, 0x0d, 0x0d, 0x0d, 0x06, 0x06, 0x06, 0x06, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x11, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0c, 0x0d, 0x0c};
 
-struct LegacyHealthBarVertex
+struct HealthBarVertices_s
 {
     float x, y, z;
-    DWORD color;
+    DWORD c;
 };
-#define HealthBarBDRVertices ((LegacyHealthBarVertex*)(g_legacyPlayerTagStorage))
-#define HealthBarBGVertices ((LegacyHealthBarVertex*)(g_legacyPlayerTagStorage + 64))
-#define HealthBarVertices ((LegacyHealthBarVertex*)(g_legacyPlayerTagStorage + 128))
-#define HealthBarVertices_s LegacyHealthBarVertex
+#define HealthBarBDRVertices ((HealthBarVertices_s*)(g_legacyPlayerTagStorage))
+#define HealthBarBGVertices ((HealthBarVertices_s*)(g_legacyPlayerTagStorage + 64))
+#define HealthBarVertices ((HealthBarVertices_s*)(g_legacyPlayerTagStorage + 128))
 // 0x0006d8b0
-void CLegacyPlayerTags::NameTextVertex_s::Initialise(float fX, float fY, float fTu, float fTv)
+void CPlayerTags::NameTextVertex_s::Initialise(float fX, float fY, float fTu, float fTv)
 {
     x = fX;
     y = fY;
@@ -59,7 +58,7 @@ void CLegacyPlayerTags::NameTextVertex_s::Initialise(float fX, float fY, float f
 }
 
 // 0x0006d8e0
-CLegacyPlayerTags::CLegacyPlayerTags(IDirect3DDevice9* pDevice)
+CPlayerTags::CPlayerTags(IDirect3DDevice9* pDevice)
 {
     m_pDevice = pDevice;
     m_pTexture = NULL;
@@ -73,7 +72,7 @@ CLegacyPlayerTags::CLegacyPlayerTags(IDirect3DDevice9* pDevice)
 }
 
 // 0x0006d910
-CLegacyPlayerTags::~CLegacyPlayerTags()
+CPlayerTags::~CPlayerTags()
 {
     if (m_pTexture)
         m_pTexture->Release();
@@ -86,7 +85,7 @@ CLegacyPlayerTags::~CLegacyPlayerTags()
 }
 
 // 0x0006d950
-void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pVB)
+void CPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pVB)
 {
     float x2 = x + ((float)g_legacyPlayerTagStorage[192 + c] * m_fScale);
     float y = y2 + (m_fCharHeight * m_fScale);
@@ -104,7 +103,7 @@ void CLegacyPlayerTags::InitQuad(char c, float x, float y2, NameTextVertex_s* pV
 }
 
 // 0x0006da80
-void CLegacyPlayerTags::DeleteDeviceObjects()
+void CPlayerTags::DeleteDeviceObjects()
 {
     if (m_pVB)
     {
@@ -126,7 +125,7 @@ void CLegacyPlayerTags::DeleteDeviceObjects()
 }
 
 // 0x0006dad0
-void CLegacyPlayerTags::RestoreDeviceObjects()
+void CPlayerTags::RestoreDeviceObjects()
 {
     if (!m_pTexture)
     {
@@ -212,7 +211,7 @@ void CLegacyPlayerTags::RestoreDeviceObjects()
 }
 
 // 0x0006df10
-void CLegacyPlayerTags::Begin()
+void CPlayerTags::Begin()
 {
     if ((!m_pOldStates) || (!m_pNewStates))
     {
@@ -225,7 +224,7 @@ void CLegacyPlayerTags::Begin()
 }
 
 // 0x0006df50
-void CLegacyPlayerTags::End()
+void CPlayerTags::End()
 {
     if (!m_pOldStates)
     {
@@ -237,7 +236,7 @@ void CLegacyPlayerTags::End()
 }
 
 // 0x0006df80
-void CLegacyPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD dwColor, float fHealth)
+void CPlayerTags::Draw(D3DXMATRIX* pWorldTransform, char* pNameText, DWORD dwColor, float fHealth)
 {
     if ((!m_pVB) || (!m_pTexture))
     {

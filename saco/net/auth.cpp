@@ -53,7 +53,7 @@ void __cdecl NetGenerateGpci(char* output, const char* seed, DWORD factor)
         BYTE high = c > d ? (BYTE)((c << 2) | d) : (BYTE)((d << 2) | c);
         transformed[i] = (BYTE)((high << 4) | low);
     }
-    if (!g_pNetGame)
+    if (!pNetGame)
         --factor;
     char hex[41];
     NetDigestToHex(hex, transformed);
@@ -67,23 +67,23 @@ void __cdecl NetGenerateGpci(char* output, const char* seed, DWORD factor)
 void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
 {
     ArchiveNameSha1 sha;
-    if (!g_pGame)
+    if (!pGame)
         return;
-    if (!GameFindLocalPed())
+    if (!GamePool_FindPlayerPed())
         return;
-    g_pGame->GetCamera()->SetPosition(1093.0f, -2036.0f, 90.0f, 0.0f, 0.0f, 0.0f);
-    g_pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
+    pGame->GetCamera()->SetPosition(1093.0f, -2036.0f, 90.0f, 0.0f, 0.0f, 0.0f);
+    pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
     DWORD digest[5];
     memset(digest, 0, sizeof(digest));
     sha.Input(challenge, (DWORD)strlen(challenge));
     sha.Result(digest);
     BYTE result[20];
     memcpy(result, digest, 20);
-    g_pGame->GetPlayerPed()->GetDistanceToCamera();
-    DWORD index = g_pArchive->GetFileIndex((DWORD)0xbaddea6b);
+    pGame->FindPlayerPed()->GetDistanceToCamera();
+    DWORD index = pFileSystem->GetFileIndex((DWORD)0xbaddea6b);
     if (index != 0xffffffff)
     {
-        BYTE* data = g_pArchive->GetFileData(index);
+        BYTE* data = pFileSystem->GetFileData(index);
         int i = 0;
         for (; i != 5; i++)
             for (int j = 0; j != 100; j++)

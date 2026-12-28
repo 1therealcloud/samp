@@ -5,7 +5,7 @@
 #include <string.h>
 
 // 0x0015535c
-CVector g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+VECTOR g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 // Raw return ABI: stack cleanup POPs intentionally overwrite backend EAX.
 // GTA SA engine slot C97B24, entry+20; slot purpose remains unresolved.
 // Two raw words are passed, and the final popped second word is returned.
@@ -92,7 +92,7 @@ void* GameRwForAllAtomics(void* clump, GameRwObjectCallback callback, void* data
 // 0x000b10c0
 void* GameRwForAllFrameObjects(void* frame, GameRwObjectCallback callback, void* data)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7f1200 : 0x7f1240;
+    DWORD target = iGtaVersion == 1 ? 0x7f1200 : 0x7f1240;
     void* result;
     // clang-format off
     __asm {
@@ -202,8 +202,8 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
         if (atomic->geometry)
         {
             int count = atomic->geometry->materialCount;
-            if (g_pChat)
-                g_pChat->AddDebugMessage("NumMaterials = %d", count);
+            if (pChatWindow)
+                pChatWindow->AddDebugMessage("NumMaterials = %d", count);
             for (int i = 0; i < count; ++i)
             {
                 GameRwMaterial* material = atomic->geometry->materials[i];
@@ -212,11 +212,11 @@ void* GameRwDumpAtomicMaterials(void* object, void* data)
                     GameRwTexture* texture = material->texture;
                     if (texture)
                     {
-                        if (g_pChat)
-                            g_pChat->AddDebugMessage("Material Index: %d TextureName: %s", i, texture->name);
+                        if (pChatWindow)
+                            pChatWindow->AddDebugMessage("Material Index: %d TextureName: %s", i, texture->name);
                     }
-                    else if (g_pChat)
-                        g_pChat->AddDebugMessage("Material Index: %d Texture: NULL", i);
+                    else if (pChatWindow)
+                        pChatWindow->AddDebugMessage("Material Index: %d Texture: NULL", i);
                 }
             }
         }
@@ -252,7 +252,7 @@ void* __stdcall GameRwEnumerateObjectFrameType1(void* object)
 void* GameRwCreateRaster(int width, int height, int depth, int flags)
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7fb230 : 0x7fb270;
+    DWORD target = iGtaVersion == 1 ? 0x7fb230 : 0x7fb270;
     // clang-format off
     __asm {
         push flags
@@ -275,7 +275,7 @@ void* GameRwCreateRaster(int width, int height, int depth, int flags)
 void* GameRwCreateTexture(void* raster)
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7f37c0 : 0x7f3800;
+    DWORD target = iGtaVersion == 1 ? 0x7f37c0 : 0x7f3800;
     // clang-format off
     __asm {
         push raster
@@ -292,7 +292,7 @@ void* GameRwCreateTexture(void* raster)
 // 0x000b1360
 void GameRwDestroyTexture(void* texture)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7f3820 : 0x7f3860;
+    DWORD target = iGtaVersion == 1 ? 0x7f3820 : 0x7f3860;
     // clang-format off
     __asm {
         push texture
@@ -307,7 +307,7 @@ void GameRwDestroyTexture(void* texture)
 void* GameRwCreateFrame()
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7f0410 : 0x7f0450;
+    DWORD target = iGtaVersion == 1 ? 0x7f0410 : 0x7f0450;
     // clang-format off
     __asm {
         mov edx,target
@@ -322,7 +322,7 @@ void* GameRwCreateFrame()
 // 0x000b13d0
 void GameRwDestroyFrame(void* frame)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7f05a0 : 0x7f05e0;
+    DWORD target = iGtaVersion == 1 ? 0x7f05a0 : 0x7f05e0;
     // clang-format off
     __asm {
         push frame
@@ -337,7 +337,7 @@ void GameRwDestroyFrame(void* frame)
 // 0x000b1400
 void GameRwDestroyAtomic(void* atomic)
 {
-    DWORD target = g_gameVersion == 1 ? 0x749dc0 : 0x749e10;
+    DWORD target = iGtaVersion == 1 ? 0x749dc0 : 0x749e10;
     // clang-format off
     __asm {
         push atomic
@@ -352,7 +352,7 @@ void GameRwDestroyAtomic(void* atomic)
 void* GameRwCreateCamera()
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7ee4f0 : 0x7ee530;
+    DWORD target = iGtaVersion == 1 ? 0x7ee4f0 : 0x7ee530;
     // clang-format off
     __asm {
         mov edx,target
@@ -367,7 +367,7 @@ void* GameRwCreateCamera()
 // 0x000b1470
 void GameRwDestroyRaster(void* raster)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7fb020 : 0x7fb060;
+    DWORD target = iGtaVersion == 1 ? 0x7fb020 : 0x7fb060;
     // clang-format off
     __asm {
         push raster
@@ -404,7 +404,7 @@ void GameRwWorldAddCamera(void* camera)
     void* world = *(void**)0xc17038;
     if (world)
     {
-        DWORD target = g_gameVersion == 1 ? 0x750f20 : 0x750f70;
+        DWORD target = iGtaVersion == 1 ? 0x750f20 : 0x750f70;
         // clang-format off
         __asm {
             push camera
@@ -422,7 +422,7 @@ void GameRwWorldAddCamera(void* camera)
 // 0x000b14f0
 void GameRwClearCamera(void* camera, const void* color, DWORD flags)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7ee340 : 0x7ee380;
+    DWORD target = iGtaVersion == 1 ? 0x7ee340 : 0x7ee380;
     // clang-format off
     __asm {
         push flags
@@ -441,7 +441,7 @@ void GameRwClearCamera(void* camera, const void* color, DWORD flags)
 // 0x000b1520
 void GameRwBeginCameraUpdate(void* camera)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7ee190 : 0x7ee1d0;
+    DWORD target = iGtaVersion == 1 ? 0x7ee190 : 0x7ee1d0;
     // clang-format off
     __asm {
         push camera
@@ -456,7 +456,7 @@ void GameRwBeginCameraUpdate(void* camera)
 // 0x000b1550
 void GameRwEndCameraUpdate(void* camera)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7ee180 : 0x7ee1c0;
+    DWORD target = iGtaVersion == 1 ? 0x7ee180 : 0x7ee1c0;
     // clang-format off
     __asm {
         push camera
@@ -470,7 +470,7 @@ void GameRwEndCameraUpdate(void* camera)
 // 0x000b1580
 void GameRwSetObjectFrame(void* object, void* frame)
 {
-    DWORD target = g_gameVersion == 1 ? 0x804ef0 : 0x804f30;
+    DWORD target = iGtaVersion == 1 ? 0x804ef0 : 0x804f30;
     // clang-format off
     __asm {
         push frame
@@ -501,7 +501,7 @@ void GameRwSetCameraRasters(void* camera, void* color, void* depth)
 // 0x000b15d0
 void GameRwRenderClump(void* clump)
 {
-    DWORD target = g_gameVersion == 1 ? 0x749b20 : 0x749b70;
+    DWORD target = iGtaVersion == 1 ? 0x749b20 : 0x749b70;
     // clang-format off
     __asm {
         push clump
@@ -574,7 +574,7 @@ void GameRwWorldRender()
 void GameRwSetClipDistances(void* camera, float farClip, float nearClip)
 {
     DWORD farAddress, nearAddress;
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
     {
         farAddress = 0x7ee2a0;
         nearAddress = 0x7ee1d0;
@@ -605,7 +605,7 @@ void GameRwSetClipDistances(void* camera, float farClip, float nearClip)
 // 0x000b16d0
 void GameRwSetViewWindow(void* camera, const float* window)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7ee410 : 0x7ee450;
+    DWORD target = iGtaVersion == 1 ? 0x7ee410 : 0x7ee450;
     // clang-format off
     __asm {
         push window
@@ -622,7 +622,7 @@ void GameRwSetViewWindow(void* camera, const float* window)
 void* GameRwCreateLight(int lightType)
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x752110 : 0x752160;
+    DWORD target = iGtaVersion == 1 ? 0x752110 : 0x752160;
     // clang-format off
     __asm {
         push lightType
@@ -639,7 +639,7 @@ void* GameRwCreateLight(int lightType)
 // 0x000b1740
 void GameRwAddClumpLight(void* clump, void* light)
 {
-    DWORD target = g_gameVersion == 1 ? 0x74a4f0 : 0x74a540;
+    DWORD target = iGtaVersion == 1 ? 0x74a4f0 : 0x74a540;
     void* result;
     // Native captures the backend return word but does not expose it.
     // clang-format off
@@ -658,7 +658,7 @@ void GameRwAddClumpLight(void* clump, void* light)
 // 0x000b1770
 void GameRwSetLightColor(void* light, const float* rgba)
 {
-    DWORD target = g_gameVersion == 1 ? 0x751a90 : 0x751ae0;
+    DWORD target = iGtaVersion == 1 ? 0x751a90 : 0x751ae0;
     // clang-format off
     __asm {
         push rgba
@@ -695,7 +695,7 @@ void GameRwWorldAddLight(void* light)
     void* world = *(void**)0xc17038;
     if (world)
     {
-        DWORD target = g_gameVersion == 1 ? 0x751910 : 0x751960;
+        DWORD target = iGtaVersion == 1 ? 0x751910 : 0x751960;
         // clang-format off
         __asm {
             push light
@@ -716,7 +716,7 @@ void GameRwWorldRemoveLight(void* light)
     void* world = *(void**)0xc17038;
     if (world)
     {
-        DWORD target = g_gameVersion == 1 ? 0x751960 : 0x7519b0;
+        DWORD target = iGtaVersion == 1 ? 0x751960 : 0x7519b0;
         // clang-format off
         __asm {
             push light
@@ -768,7 +768,7 @@ void* GameRwCloneClump(void* clump)
 BOOL GameRwDestroyClump(void* clump)
 {
     int result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x74a310 : 0x74a360;
+    DWORD target = iGtaVersion == 1 ? 0x74a310 : 0x74a360;
     // clang-format off
     __asm {
         push clump
@@ -784,7 +784,7 @@ BOOL GameRwDestroyClump(void* clump)
 // 0x000b18c0
 void GameRwSetProjection(void* camera, int projection)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7ee3a0 : 0x7ee3e0;
+    DWORD target = iGtaVersion == 1 ? 0x7ee3a0 : 0x7ee3e0;
     // clang-format off
     __asm {
         push projection
@@ -798,9 +798,9 @@ void GameRwSetProjection(void* camera, int projection)
 }
 
 // 0x000b18f0
-void GameRwTranslateFrame(void* frame, const CVector* position, int combine)
+void GameRwTranslateFrame(void* frame, const VECTOR* position, int combine)
 {
-    DWORD target = g_gameVersion == 1 ? 0x7f0e30 : 0x7f0e70;
+    DWORD target = iGtaVersion == 1 ? 0x7f0e30 : 0x7f0e70;
     // clang-format off
     __asm {
         push combine
@@ -818,8 +818,8 @@ void GameRwTranslateFrame(void* frame, const CVector* position, int combine)
 // 0x000b1920
 void GameRwRotateFrame(void* frame, int axis, float angle)
 {
-    const CVector* direction = g_rwPreviewAxes + axis;
-    DWORD target = g_gameVersion == 1 ? 0x7f1010 : 0x7f1050;
+    const VECTOR* direction = g_rwPreviewAxes + axis;
+    DWORD target = iGtaVersion == 1 ? 0x7f1010 : 0x7f1050;
     // clang-format off
     __asm {
         push 1
@@ -886,7 +886,7 @@ void* GameRwStreamOpen(int streamType, int access, const void* data)
 {
     void* result = 0;
     // GTA SA virtual addresses; every version other than 1 uses the EU path.
-    DWORD target = g_gameVersion == 1 ? 0x7ecef0 : 0x7ecf30;
+    DWORD target = iGtaVersion == 1 ? 0x7ecef0 : 0x7ecf30;
     // clang-format off
     __asm {
         push data
@@ -907,7 +907,7 @@ void* GameRwStreamOpen(int streamType, int access, const void* data)
 BOOL GameRwStreamClose(void* stream, void* data)
 {
     BOOL result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7ece20 : 0x7ece60;
+    DWORD target = iGtaVersion == 1 ? 0x7ece20 : 0x7ece60;
     // clang-format off
     __asm {
         push data
@@ -926,7 +926,7 @@ BOOL GameRwStreamClose(void* stream, void* data)
 DWORD GameReadStream(void* stream, void* buffer, DWORD dataLength)
 {
     DWORD result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7ec9d0 : 0x7eca10;
+    DWORD target = iGtaVersion == 1 ? 0x7ec9d0 : 0x7eca10;
     // clang-format off
     __asm {
         push dataLength
@@ -947,7 +947,7 @@ DWORD GameReadStream(void* stream, void* buffer, DWORD dataLength)
 BOOL GameRwFindChunk(void* stream, DWORD chunkType, DWORD* chunkLength, DWORD* version)
 {
     BOOL result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7ed2d0 : 0x7ed310;
+    DWORD target = iGtaVersion == 1 ? 0x7ed2d0 : 0x7ed310;
     // clang-format off
     __asm {
         push version
@@ -970,7 +970,7 @@ BOOL GameRwFindChunk(void* stream, DWORD chunkType, DWORD* chunkLength, DWORD* v
 void* GameRwReadClump(void* stream)
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x74b420 : 0x74b470;
+    DWORD target = iGtaVersion == 1 ? 0x74b420 : 0x74b470;
     // clang-format off
     __asm {
         push stream
@@ -1078,7 +1078,7 @@ BOOL GameCleanupModelAndTxd(int model)
 void* GameRwGetFirstAtomic(void* clump)
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x734820 : 0x734880;
+    DWORD target = iGtaVersion == 1 ? 0x734820 : 0x734880;
     // clang-format off
     __asm {
         push clump
@@ -1096,7 +1096,7 @@ void* GameRwGetFirstAtomic(void* clump)
 void* GameRwGetGeometrySkin(void* geometry)
 {
     void* result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x7c7550 : 0x7c7590;
+    DWORD target = iGtaVersion == 1 ? 0x7c7550 : 0x7c7590;
     // clang-format off
     __asm {
         push geometry
@@ -1164,7 +1164,7 @@ int GameRwStub000b1d90()
 int GameRwRegisterClumpPlugin(DWORD pluginId)
 {
     int result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x74bdd0 : 0x74be20;
+    DWORD target = iGtaVersion == 1 ? 0x74bdd0 : 0x74be20;
     *(DWORD*)0xc97b20 = 0;
     // clang-format off
     __asm {
@@ -1193,7 +1193,7 @@ int GameRwRegisterClumpPlugin(DWORD pluginId)
 int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback)
 {
     int result = 0;
-    DWORD target = g_gameVersion == 1 ? 0x74be70 : 0x74bec0;
+    DWORD target = iGtaVersion == 1 ? 0x74be70 : 0x74bec0;
     *(DWORD*)0xc97b20 = 0;
     // clang-format off
     __asm {
@@ -1218,7 +1218,7 @@ int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback)
 // 0x000b1e60
 void GameRwEnableAutoMipmapping()
 {
-    DWORD target = g_gameVersion == 1 ? 0x7f3560 : 0x7f35a0;
+    DWORD target = iGtaVersion == 1 ? 0x7f3560 : 0x7f35a0;
     // clang-format off
     __asm {
         push 1

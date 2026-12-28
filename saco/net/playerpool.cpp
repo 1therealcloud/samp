@@ -11,7 +11,7 @@
 
 #include <string.h>
 // 0x0013c428
-char g_playerQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
+char szQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
 
 // 0x00156b84
 DWORD g_playerPoolProcessCount = 0;
@@ -24,7 +24,7 @@ DWORD g_unused156B8C = 0;
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)
 {
     if (player <= 1004)
-        players[player] = info;
+        m_pPlayers[player] = info;
 }
 
 // 0x00013650
@@ -32,17 +32,17 @@ void CPlayerPool::UpdateLargestId()
 {
     int largest = 0;
     for (int id = 0; id < 1004; id++)
-        if (connected[id])
+        if (m_bPlayerSlotState[id])
             largest = id;
-    largestId = largest;
+    m_iLargestID = largest;
 }
 
 // 0x00013fd0
 CPlayerPool::~CPlayerPool()
 {
-    if (local)
-        delete local;
-    local = 0;
+    if (m_pLocalPlayer)
+        delete m_pLocalPlayer;
+    m_pLocalPlayer = 0;
     for (WORD id = 0; id < 1004; id++)
         Delete(id, 0);
 }
@@ -52,22 +52,22 @@ BOOL CPlayerPool::Process()
 {
     ++g_playerPoolProcessCount;
     for (WORD id = 0; id < 1004; ++id)
-        if (connected[id] == 1)
+        if (m_bPlayerSlotState[id] == 1)
         {
             __try
             {
-                GetPlayer(id)->Process();
+                GetAt(id)->Process();
             }
             __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s001"))
             {
-                if (GetPlayer(id))
-                    GetPlayer(id)->Remove();
+                if (GetAt(id))
+                    GetAt(id)->Remove();
             }
         }
     __try
     {
-        if (local)
-            local->Process();
+        if (m_pLocalPlayer)
+            m_pLocalPlayer->Process();
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s002"))
     {
@@ -77,21 +77,21 @@ BOOL CPlayerPool::Process()
 }
 
 // 0x000137c0
-WORD CPlayerPool::Find(void* ped)
+WORD CPlayerPool::FindRemotePlayerIDFromGtaPtr(void* ped)
 {
-    CPed* playerPed;
+    CPlayerPed* playerPed;
 
-    for (WORD player = 0; player <= largestId; player++)
+    for (WORD player = 0; player <= m_iLargestID; player++)
     {
-        if (TRUE == IsConnected(player))
+        if (TRUE == GetSlotState(player))
         {
-            playerPed = GetPlayer(player)->GetPed();
+            playerPed = GetAt(player)->GetPlayerPed();
 
             if (playerPed)
             {
-                GamePed* testActor = playerPed->m_pGamePed;
+                PED_TYPE* testActor = playerPed->m_pPed;
                 if (testActor && ped == testActor)
-                    return GetPlayer(player)->GetId();
+                    return GetAt(player)->GetID();
             }
         }
     }
@@ -102,26 +102,26 @@ WORD CPlayerPool::Find(void* ped)
 // 0x00013840
 void CPlayerPool::ProcessPedAttachments()
 {
-    CLocalPlayer* local = this->local;
-    if (local && local->GetPed())
+    CLocalPlayer* local = this->m_pLocalPlayer;
+    if (local && local->GetPlayerPed())
     {
-        local->GetPed()->ProcessAnimationPose();
-        local = this->local;
-        local->GetPed()->ProcessAccessories();
+        local->GetPlayerPed()->ProcessAnimationPose();
+        local = this->m_pLocalPlayer;
+        local->GetPlayerPed()->ProcessAccessories();
     }
     // Native captures the highest ID once; the WORD counter wraps naturally.
-    int highest = largestId;
+    int highest = m_iLargestID;
     for (WORD player = 0; (int)player <= highest; ++player)
     {
-        if (player >= 1004 || connected[player] != 1)
+        if (player >= 1004 || m_bPlayerSlotState[player] != 1)
             continue;
-        CPlayerInfo* entry = players[player];
-        CRemotePlayer* remote = entry ? entry->remote : 0;
+        CPlayerInfo* entry = m_pPlayers[player];
+        CRemotePlayer* remote = entry ? entry->m_pPlayer : 0;
         // Preserve the native unchecked remote+4 read for inconsistent records.
-        if (remote->GetPed())
+        if (remote->GetPlayerPed())
         {
-            remote->GetPed()->ProcessAnimationPose();
-            remote->GetPed()->ProcessAccessories();
+            remote->GetPlayerPed()->ProcessAnimationPose();
+            remote->GetPlayerPed()->ProcessAccessories();
         }
     }
 }
@@ -133,27 +133,27 @@ int CPlayerPool::GetCount(BOOL includeFlagged)
     if (includeFlagged)
     {
         for (int id = 0; id < 1004; ++id)
-            if (IsConnected((WORD)id) == 1)
+            if (GetSlotState((WORD)id) == 1)
                 ++count;
     }
     else
     {
         for (int id = 0; id < 1004; ++id)
-            if (IsConnected((WORD)id) == 1 && !players[(WORD)id]->npc)
+            if (GetSlotState((WORD)id) == 1 && !m_pPlayers[(WORD)id]->m_bNPC)
                 ++count;
     }
     return count;
 }
 
 // 0x000139f0
-void CPlayerPool::Deactivate()
+void CPlayerPool::DeactivateAll()
 {
-    local->m_state.active = 0;
-    *(DWORD*)&this->local->m_state.selectedClass = 0;
+    m_pLocalPlayer->m_bIsActive = 0;
+    *(DWORD*)&this->m_pLocalPlayer->m_iSelectedClass = 0;
     for (WORD id = 0; id < 1004; ++id)
-        if (IsConnected(id) == 1)
+        if (GetSlotState(id) == 1)
         {
-            CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
+            CRemotePlayer* remote = m_pPlayers[id] ? m_pPlayers[id]->m_pPlayer : 0;
             remote->ResetStateAndLabels();
         }
 }
@@ -161,32 +161,32 @@ void CPlayerPool::Deactivate()
 // 0x00013a40
 CObject* CPlayerPool::FindAccessory(void* backend)
 {
-    CPed* ped;
-    if (local)
+    CPlayerPed* ped;
+    if (m_pLocalPlayer)
     {
-        ped = local->GetPed();
+        ped = m_pLocalPlayer->GetPlayerPed();
         if (ped)
         {
             for (int i = 0; i < 10; i++)
             {
                 CObject* object = ped->GetAccessory(i);
-                if (object && object->m_pGameEntity == backend)
+                if (object && object->m_pEntity == backend)
                     return ped->GetAccessory(i);
             }
         }
     }
-    int largest = largestId;
+    int largest = m_iLargestID;
     for (WORD player = 0; player <= largest; player++)
     {
-        if (TRUE == IsConnected(player))
+        if (TRUE == GetSlotState(player))
         {
-            ped = GetPlayer(player)->GetPed();
+            ped = GetAt(player)->GetPlayerPed();
             if (ped)
             {
                 for (int i = 0; i < 10; i++)
                 {
                     CObject* object = ped->GetAccessory(i);
-                    if (object && object->m_pGameEntity == backend)
+                    if (object && object->m_pEntity == backend)
                         return ped->GetAccessory(i);
                 }
             }
@@ -198,16 +198,16 @@ CObject* CPlayerPool::FindAccessory(void* backend)
 // 0x00013b50
 void CPlayerPool::ForceCollision()
 {
-    int highest = largestId;
+    int highest = m_iLargestID;
     for (WORD id = 0; (int)id <= highest; id++)
     {
-        if (id >= 1004 || connected[id] != 1)
+        if (id >= 1004 || m_bPlayerSlotState[id] != 1)
             continue;
-        CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->GetPed();
+        CRemotePlayer* remote = m_pPlayers[id] ? m_pPlayers[id]->m_pPlayer : 0;
+        CPlayerPed* ped = remote->GetPlayerPed();
         if (ped && !ped->IsInVehicle())
         {
-            savedCollision[id] = ped->GetCollisionFlag();
+            m_dwSavedCollision[id] = ped->GetCollisionFlag();
             ped->SetCollisionFlag(TRUE);
         }
     }
@@ -216,16 +216,16 @@ void CPlayerPool::ForceCollision()
 // 0x00013bd0
 void CPlayerPool::RestoreCollision()
 {
-    int highest = largestId;
+    int highest = m_iLargestID;
     for (WORD id = 0; (int)id <= highest; id++)
     {
-        if (id >= 1004 || connected[id] != 1)
+        if (id >= 1004 || m_bPlayerSlotState[id] != 1)
             continue;
-        CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->GetPed();
+        CRemotePlayer* remote = m_pPlayers[id] ? m_pPlayers[id]->m_pPlayer : 0;
+        CPlayerPed* ped = remote->GetPlayerPed();
         if (ped && !ped->IsInVehicle())
         {
-            if (savedCollision[id])
+            if (m_dwSavedCollision[id])
                 ped->SetCollisionFlag(TRUE);
             else
                 ped->SetCollisionFlag(FALSE);
@@ -234,40 +234,40 @@ void CPlayerPool::RestoreCollision()
 }
 
 // 0x00013c50
-WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius)
+WORD CPlayerPool::FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius)
 {
     struct RaySphere
     {
-        CVector centre;
+        VECTOR centre;
         float radius;
         DWORD surface; // never set
     };
     RaySphere from, to;
-    from.centre.x = origin->x;
-    from.centre.y = origin->y;
-    from.centre.z = origin->z;
+    from.centre.X = origin->X;
+    from.centre.Y = origin->Y;
+    from.centre.Z = origin->Z;
     from.radius = radius;
-    to.centre.x = end->x;
-    to.centre.y = end->y;
-    to.centre.z = end->z;
+    to.centre.X = end->X;
+    to.centre.Y = end->Y;
+    to.centre.Z = end->Z;
     to.radius = radius;
     float closest = 100000.0f;
     int selected = 0xffff;
-    for (int i = 0; i <= largestId; i++)
+    for (int i = 0; i <= m_iLargestID; i++)
     {
-        if (!connected[i])
+        if (!m_bPlayerSlotState[i])
             continue;
-        CRemotePlayer* remote = GetPlayer((WORD)i);
-        CPed* ped = remote->GetPed();
+        CRemotePlayer* remote = GetAt((WORD)i);
+        CPlayerPed* ped = remote->GetPlayerPed();
         if (!ped || !ped->DoesExist())
             continue;
         if (!(ped->GetDistanceToCamera() < maxCameraDistance))
             continue;
-        CVector centre;
+        VECTOR centre;
         ped->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.centre, &to.centre, ped->m_pGameEntity, &centre, 1.5f, 1))
+        if (!GameTestEntityLineSphere(&from.centre, &to.centre, ped->m_pEntity, &centre, 1.5f, 1))
             continue;
-        float distance = ped->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        float distance = ped->GetDistanceFromPoint(origin->X, origin->Y, origin->Z);
         if (distance < closest)
         {
             closest = distance;
@@ -283,44 +283,44 @@ CPlayerPool::CPlayerPool()
     for (WORD id = 0; id < 1004; id++)
     {
         if (id <= 1004)
-            players[id] = 0;
-        connected[id] = 0;
+            m_pPlayers[id] = 0;
+        m_bPlayerSlotState[id] = 0;
     }
-    local = new CLocalPlayer;
-    localScore = 0;
-    localPing = 0;
-    localId = 0;
-    largestId = 0;
+    m_pLocalPlayer = new CLocalPlayer;
+    m_iLocalPlayerScore = 0;
+    m_dwLocalPlayerPing = 0;
+    m_wLocalPlayerID = 0;
+    m_iLargestID = 0;
 }
 
 // 0x00013f40
 BOOL CPlayerPool::Delete(WORD id, BYTE reason)
 {
     (void)reason;
-    if (id >= 1004 || !connected[id] || !players[id])
+    if (id >= 1004 || !m_bPlayerSlotState[id] || !m_pPlayers[id])
         return FALSE;
-    if (local && local->IsSpectating() && local->m_state.spectateId == id)
-        local->ToggleSpectating(FALSE);
-    connected[id] = 0;
-    delete players[id];
-    players[id] = 0;
+    if (m_pLocalPlayer && m_pLocalPlayer->IsSpectating() && m_pLocalPlayer->m_SpectateID == id)
+        m_pLocalPlayer->ToggleSpectating(FALSE);
+    m_bPlayerSlotState[id] = 0;
+    delete m_pPlayers[id];
+    m_pPlayers[id] = 0;
     UpdateLargestId();
     return TRUE;
 }
 
 // 0x00014100
-BOOL CPlayerPool::Create(WORD id, const char* name, DWORD npc)
+BOOL CPlayerPool::New(WORD id, const char* name, DWORD npc)
 {
     CPlayerInfo* info = new CPlayerInfo(name, npc);
     if (id > 1004)
         return FALSE;
-    players[id] = info;
+    m_pPlayers[id] = info;
     if (info)
     {
-        info->remote->SetId(id);
+        info->m_pPlayer->SetID(id);
         if (npc)
-            GetPlayer(id)->SetNpc(1);
-        connected[id] = 1;
+            GetAt(id)->SetNpc(1);
+        m_bPlayerSlotState[id] = 1;
         UpdateLargestId();
         return TRUE;
     }

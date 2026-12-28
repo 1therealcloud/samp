@@ -5,22 +5,22 @@
 
 #pragma pack(push, 1)
 // Packed 40-byte record.
-struct VehiclePoolQueueEntry
+struct VEHICLE_SPAWN_INFO
 {
     union
     {
-        DWORD words[10];
+        DWORD dwWords[10];
         struct
         {
-            WORD id;
-            int model;
-            CVector position;
-            float rotation;
-            signed char primaryColor, secondaryColor;
-            float health;
-            BYTE interior;
-            DWORD doors, panels;
-            BYTE lights, tires, siren;
+            WORD VehicleID;
+            int iVehicleType;
+            VECTOR vecPos;
+            float fRotation;
+            signed char cColor1, cColor2;
+            float fHealth;
+            BYTE byteInterior;
+            DWORD dwDoors, dwPanels;
+            BYTE byteLights, byteTires, byteSiren;
         };
     };
 };
@@ -29,22 +29,22 @@ class CVehiclePool
 public:
     // First native stack word unused; endpoints are the second and third words.
     // 0x0001e970
-    WORD FindInLine(DWORD unused, const CVector* origin, const CVector* end);
+    WORD FindInLine(DWORD unused, const VECTOR* origin, const VECTOR* end);
 
     // Fourth raw word is copied into both native ray records.
     // 0x0001e9f0
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius);
+    WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius);
     // 0x0001ee80
     void Process();
     // Native Create indexes the WORD ID without a bounds guard.
     // 0x0001eb40
-    BOOL Create(const VehiclePoolQueueEntry* entry);
+    BOOL New(const VEHICLE_SPAWN_INFO* entry);
     // Mutates queued train IDs/models in place and clears active even on failure.
     // 0x0001edc0
     void ProcessWaitingList();
     // Does not consume this; original stack argument is a WORD vehicle ID.
     // 0x0001ecf0
-    void SendDestroyNotification(WORD id);
+    void NotifyVehicleDeath(WORD id);
     // 0x0001e470
     void UpdateLargestId();
     // 0x0001e4d0
@@ -55,15 +55,15 @@ public:
     BOOL Delete(WORD id);
     // Native unchecked WORD index.
     // 0x0001e5c0
-    void ChangeInterior(WORD id, int interior);
+    void LinkToInterior(WORD id, int interior);
     // 0x0001e5f0
-    void AssignSpecialParams(WORD id, BYTE objective, BYTE locked);
+    void AssignSpecialParamsToVehicle(WORD id, BYTE objective, BYTE locked);
     // 0x0001e6c0
-    int FindNearestToLocalPlayer();
+    int FindNearestToLocalPlayerPed();
     // 0x0001e730
     int FindNearestToPoint(float x, float y, float z);
     // 0x0001e7d0
-    void Queue(const VehiclePoolQueueEntry* entry);
+    void Queue(const VEHICLE_SPAWN_INFO* entry);
     // Native ID overload has no bounds check.
     // 0x0001e680
     DWORD GetRef(int id);
@@ -73,40 +73,40 @@ public:
     // Native unbounded live-largest-ID scan; returns bool in AL.
     // 0x0001e8e0
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
-    int m_nLargestId;
-    VehiclePoolQueueEntry queue[100];
-    DWORD queueActive[100];
-    CVehicle* m_pObjects[2000];
-    BOOL m_bNotEmpty[2000];
-    void* m_pGameObjects[2000];
+    int m_iLargestID;
+    VEHICLE_SPAWN_INFO m_SpawnInfo[100];
+    DWORD m_bSpawnInfoActive[100];
+    CVehicle* m_pVehicles[2000];
+    BOOL m_bVehicleSlotState[2000];
+    void* m_pGTAVehicles[2000];
     DWORD unknown6ef4[2000];
     // the name is ours
-    WORD unoccupiedSyncOwner[2000];
-    DWORD lastTick[2000];
-    BOOL isActive[2000];
-    BOOL isDestroyed[2000];
-    DWORD destroyTick[2000];
-    CVector spawnPosition[2000];
-    DWORD licensePlatesReady;
+    WORD m_wUnoccupiedSyncOwner[2000];
+    DWORD m_dwLastTick[2000];
+    BOOL m_bIsActive[2000];
+    BOOL m_bIsWasted[2000];
+    DWORD m_dwDestroyTick[2000];
+    VECTOR m_vecSpawnPosition[2000];
+    DWORD m_bLicensePlatesReady;
     // 0x00002df0
     void SetUnoccupiedSyncOwner(WORD vehicle, WORD player)
     {
-        unoccupiedSyncOwner[vehicle] = player;
+        m_wUnoccupiedSyncOwner[vehicle] = player;
     }
     // 0x00001120
-    CVehicle* Get(WORD id)
+    CVehicle* GetAt(WORD id)
     {
-        return id < 2000 && m_bNotEmpty[id] ? m_pObjects[id] : 0;
+        return id < 2000 && m_bVehicleSlotState[id] ? m_pVehicles[id] : 0;
     }
     // 0x00001150
-    BOOL DoesExist(WORD id)
+    BOOL GetSlotState(WORD id)
     {
         if (id >= 2000)
             return FALSE;
-        return m_bNotEmpty[id];
+        return m_bVehicleSlotState[id];
     }
     // 0x0001e650
-    WORD Find(void* gameObject);
+    WORD FindIDFromGtaPtr(void* gameObject);
     // Native unbounded largest-ID loop; complete pool extent remains open.
     // 0x0001e8a0
     void ShutdownLicensePlates();

@@ -42,7 +42,7 @@ public:
     HRESULT __stdcall DestroyMeshContainer(D3DXMESHCONTAINER* container);
 };
 
-class CMatrix;
+class MATRIX4X4;
 // Descriptive class name. Native has only a virtual scalar destructor slot.
 // samp.dll vtable RVA: 0x0011f8a0
 class CSkinnedMesh
@@ -68,7 +68,7 @@ public:
     void SetAnimation(DWORD index);
     // Returns1 without device,2 without mesh,0 after drawing.
     // 0x000b8d60
-    int Render(const CMatrix* matrix);
+    int Render(const MATRIX4X4* matrix);
     // 0x000b9190
     void DrawFrame(SkinFrame* frame);
     // Actual native RET12; original parameter meanings/identifier not established.

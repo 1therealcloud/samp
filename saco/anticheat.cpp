@@ -27,9 +27,9 @@ BYTE g_integritySuppressCount = 0;
 // 0x0018dc38
 DWORD g_clientStartupMarker = 0;
 // 0x0018dc3c
-unsigned long g_clientD3D9BaseEncoded = 0; // CheckDuplicateD3D9Dlls (legacy)
+unsigned long dwD3D9DllBaseAddr = 0; // CheckDuplicateD3D9Dlls (legacy)
 // 0x0018dc40
-unsigned long g_clientD3D9ImageSize = 0; // CheckDuplicateD3D9Dlls (legacy)
+unsigned long dwD3D9DllSize = 0; // CheckDuplicateD3D9Dlls (legacy)
 
 
 
@@ -195,8 +195,8 @@ unsigned long CheckDuplicateD3D9Dlls() // legacy
         strcpy(moduleName, entry.szModule);
         if (!strcmp(d3d9Name, moduleName))
         {
-            g_clientD3D9BaseEncoded = (unsigned long)entry.modBaseAddr ^ 0xacacacac;
-            g_clientD3D9ImageSize = entry.modBaseSize;
+            dwD3D9DllBaseAddr = (unsigned long)entry.modBaseAddr ^ 0xacacacac;
+            dwD3D9DllSize = entry.modBaseSize;
             ++matches;
         }
     }

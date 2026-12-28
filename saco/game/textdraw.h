@@ -7,82 +7,77 @@
 #pragma pack(push, 1)
 // Packed native transmit record; fields are transferred as raw bits by the constructor.
 // The DL record starts with the flags.
-struct TextDrawTransmit
+struct TEXT_DRAW_TRANSMIT
 {
     union
     {
-        BYTE data[63];
+        BYTE byteData[63];
         struct
         {
-            BYTE flags;
-            float letterWidth, letterHeight;
-            DWORD letterColor;
-            float lineWidth, lineHeight;
-            DWORD boxColor;
-            BYTE shadow, outline;
-            DWORD backgroundColor;
-            BYTE style, selectable;
-            float x, y;
-            short model;
-            float rotation[3];
-            float zoom;
-            short vehicleColor1, vehicleColor2;
+            BYTE byteFlags;
+            float fLetterWidth, fLetterHeight;
+            DWORD dwLetterColor;
+            float fLineWidth, fLineHeight;
+            DWORD dwBoxColor;
+            BYTE byteShadow, byteOutline;
+            DWORD dwBackgroundColor;
+            BYTE byteStyle, byteSelectable;
+            float fX, fY;
+            short sModel;
+            float fRotation[3];
+            float fZoom;
+            short sVehicleColor1, sVehicleColor2;
         };
     };
 };
 // Native format/preview block cleared as 91 bytes by the constructor.
 // Unknown bytes remain explicit; the 0.2x layout is not used as a DL offset map.
-struct TextDrawData
+struct TEXT_DRAW_DATA
 {
-    float letterWidth, letterHeight;
-    DWORD letterColor;
-    BYTE unknown0c, centered, box;
-    float lineWidth, lineHeight;
-    DWORD boxColor;
-    BYTE proportional;
-    DWORD backgroundColor;
-    BYTE shadow, outline, alignLeft, alignRight;
-    DWORD style;
-    float x, y;
+    float fLetterWidth, fLetterHeight;
+    DWORD dwLetterColor;
+    BYTE unknown0c, byteCentered, byteBox;
+    float fLineWidth, fLineHeight;
+    DWORD dwBoxColor;
+    BYTE byteProportional;
+    DWORD dwBackgroundColor;
+    BYTE byteShadow, byteOutline, byteAlignLeft, byteAlignRight;
+    DWORD dwStyle;
+    float fX, fY;
     BYTE unknown30[8];
-    DWORD parameter1, parameter2;
-    int textureSlot;
-    BYTE selectable;
-    short model;
-    float rotation[3];
-    float zoom;
-    short vehicleColor1, vehicleColor2;
-};
-// Plain storage records have no established standalone native methods.
-struct TextDrawState
-{
-    char text[801];
-    char processedText[801];
-    BYTE unknown642[801];
-    TextDrawData format;
-    BYTE unknown9be;
-    BYTE hasSelectableRect, hasKeyCodes;
-    RECT selectableRect;
-    BYTE hovered;
-    DWORD hoverColor;
+    DWORD dwParam1, dwParam2;
+    int iTextureSlot;
+    BYTE byteSelectable;
+    short sModel;
+    float fRotation[3];
+    float fZoom;
+    short sVehicleColor1, sVehicleColor2;
 };
 class CTextDraw
 {
-    TextDrawState data;
-
 public:
+    char m_szText[801];
+    char m_szString[801];
+    BYTE unknown642[801];
+    TEXT_DRAW_DATA m_TextDrawData;
+    BYTE unknown9be;
+    BYTE m_byteHasSelectableRect, m_byteHasKeyCodes;
+    RECT m_rcSelectable;
+    BYTE m_byteHovered;
+    DWORD m_dwHoverColor;
+
     // 0x000b32e0
-    CTextDraw(const TextDrawTransmit* info, const char* text);
+    CTextDraw(const TEXT_DRAW_TRANSMIT* info, const char* text);
     // 0x00070d10
     RECT* GetSelectableRect()
     {
-        return data.format.selectable && data.hasSelectableRect ? &data.selectableRect : 0;
+        return m_TextDrawData.byteSelectable && m_byteHasSelectableRect ? &m_rcSelectable : 0;
     }
     // 0x00070d30
     void SetHover(BYTE active, DWORD color)
     {
-        data.hovered = active;
-        data.hoverColor = color;
+        m_byteHovered = active;
+        m_dwHoverColor = color;
     }
     // 0x000b2b50
     ~CTextDraw();
@@ -97,7 +92,7 @@ public:
     // 0x000b30a0
     void PrepareModelPreview();
     // 0x000b32b0
-    void OnLostDevice();
+    void DeleteDeviceObjects();
     // 0x000b2c90
     void DrawSprite();
     // 0x000b2da0

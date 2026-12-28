@@ -70,8 +70,8 @@ void CCustomModels::Initialize()
     _snprintf(localDirectory, 260, "%s\\local", ClientGetCacheDirectory());
     char host[26];
     memset(host, 0, sizeof(host));
-    SanitizeCacheHost(host, 25, g_pNetGame->hostOrIp);
-    _snprintf(cacheDirectory, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, g_pNetGame->serverPort);
+    SanitizeCacheHost(host, 25, pNetGame->m_szHostOrIp);
+    _snprintf(cacheDirectory, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, pNetGame->m_iPort);
     if (!GameFileExists(cacheDirectory))
         CreateDirectoryA(cacheDirectory, 0);
     initialized = 1;
@@ -224,12 +224,12 @@ bool CCustomModels::VerifyTxd(const char* filename, DWORD hash)
     CTxdFile file;
     if (!file.LoadFile(filename))
     {
-        g_pChat->AddInfoMessage("[warning] Could not verify 0x%X.txd. Error(%d) Deleting..", hash, file.GetError());
+        pChatWindow->AddInfoMessage("[warning] Could not verify 0x%X.txd. Error(%d) Deleting..", hash, file.GetError());
         return false;
     }
     if (file.GetTextureCount() > 1024)
     {
-        g_pChat->AddInfoMessage("[warning] Too many textures in 0x%X.txd. (%u) Deleting..", hash, file.GetTextureCount());
+        pChatWindow->AddInfoMessage("[warning] Too many textures in 0x%X.txd. (%u) Deleting..", hash, file.GetTextureCount());
         return false;
     }
     ModelTrace("txd 0x%X: root %u, %u bytes\n", hash, file.root->GetType(), file.root->GetLength());
@@ -367,8 +367,8 @@ BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
 {
     if (!FillDownloadInfo(type, hash, &directDownload))
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("Can't fill download info for CRC: 0x%X", hash);
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("Can't fill download info for CRC: 0x%X", hash);
         return FALSE;
     }
     compressedLength = 0;
@@ -386,16 +386,16 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
 {
     (void)index;
     (void)size;
-    if (!g_pNetGame)
+    if (!pNetGame)
         return FALSE;
     if (!g_renderDownloadWindow->IsShown())
         g_renderDownloadWindow->Show(MarkResourceRequests());
     RakNet::BitStream stream;
     stream.Write(hash);
     if (type == 1)
-        g_pNetGame->GetRakClient()->RPC(RPC_RequestDFF, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        pNetGame->GetRakClient()->RPC(RPC_RequestDFF, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     else if (type == 2)
-        g_pNetGame->GetRakClient()->RPC(RPC_RequestTXD, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        pNetGame->GetRakClient()->RPC(RPC_RequestTXD, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     transferState = 1;
     PauseReadyWorker();
     return TRUE;
@@ -446,8 +446,8 @@ void CCustomModels::Process()
         requestsFinished = 1;
         RakNet::BitStream stream;
         stream.Write(true);
-        if (g_pNetGame)
-            g_pNetGame->GetRakClient()->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+        if (pNetGame)
+            pNetGame->GetRakClient()->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     }
 }
 
@@ -908,17 +908,17 @@ bool CCustomModels::VerifyDff(const char* filename, DWORD hash)
     CDffFile file;
     if (!file.LoadFile(filename))
     {
-        g_pChat->AddInfoMessage("[warning] Could not validate 0x%X.dff. Error(%d) Deleting..", hash, file.error);
+        pChatWindow->AddInfoMessage("[warning] Could not validate 0x%X.dff. Error(%d) Deleting..", hash, file.error);
         return false;
     }
     if (!file.ReadFrames())
     {
-        g_pChat->AddInfoMessage("[warning] Could not validate 0x%X.dff. Error(%d:0x%X) Deleting..", hash, file.error, file.detail);
+        pChatWindow->AddInfoMessage("[warning] Could not validate 0x%X.dff. Error(%d:0x%X) Deleting..", hash, file.error, file.detail);
         return false;
     }
     if (!file.ReadGeometries())
     {
-        g_pChat->AddInfoMessage("[warning] Could not validate 0x%X.dff. Error(%d:0x%X) Deleting..", hash, file.error, file.detail);
+        pChatWindow->AddInfoMessage("[warning] Could not validate 0x%X.dff. Error(%d:0x%X) Deleting..", hash, file.error, file.detail);
         return false;
     }
     return true;
@@ -937,8 +937,8 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
     }
     if (download->downloaded != download->total)
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("[error] file 0x%X bad length got:%u expected:%u. Deleting..", download->hash, download->downloaded, download->total);
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("[error] file 0x%X bad length got:%u expected:%u. Deleting..", download->hash, download->downloaded, download->total);
         DeleteFileA(download->temporaryPath);
         record->failed = 1;
         if (g_renderDownloadWindow)
@@ -948,8 +948,8 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
     }
     if (download->crc != download->hash)
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("[error] file 0x%X bad checksum (0x%X). Deleting..", download->hash, download->crc);
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("[error] file 0x%X bad checksum (0x%X). Deleting..", download->hash, download->crc);
         DeleteFileA(download->temporaryPath);
         record->failed = 1;
         if (g_renderDownloadWindow)
@@ -1089,8 +1089,8 @@ bool CCustomModels::StartWorkers()
 // 0x0000e0a0
 void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
 {
-    if (g_pChat && g_pConfig && g_pConfig->GetIntValue("logurls"))
-        g_pChat->AddInfoMessage("[url 0x%X]: %s", download->hash, url);
+    if (pChatWindow && g_pConfig && g_pConfig->GetIntValue("logurls"))
+        pChatWindow->AddInfoMessage("[url 0x%X]: %s", download->hash, url);
     g_customDownloadManager = this;
     if (!workersStarted)
         StartWorkers();
@@ -1105,8 +1105,8 @@ void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
             return;
         }
     }
-    if (g_pChat)
-        g_pChat->AddDebugMessage("[error] AddURLRequest: No free slots!");
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("[error] AddURLRequest: No free slots!");
 }
 
 // 0x0000e180
@@ -1115,16 +1115,16 @@ void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
     CustomModelDownload download;
     if (!FillDownloadInfo(type, hash, &download))
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("DownloadRedirect: Can't fill download info!");
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("DownloadRedirect: Can't fill download info!");
         return;
     }
     compressedLength = 0;
     download.file = fopen(download.temporaryPath, "wb");
     if (!download.file)
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("DownloadRedirect: Can't open temp file for writing!");
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("DownloadRedirect: Can't open temp file for writing!");
         return;
     }
     QueueUrl(&download, url);

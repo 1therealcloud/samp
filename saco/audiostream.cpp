@@ -36,7 +36,7 @@ DWORD g_audioStreamHandle = 0;
 // 0x0016c7d0
 BYTE g_audioStreamRadioActive = 0;
 // 0x0016c7d4
-CVector g_audioStreamPosition = {0};
+VECTOR g_audioStreamPosition = {0};
 // 0x0016c7e0
 BYTE g_audioStreamSpatial = 0;
 // 0x0016c7e4
@@ -63,7 +63,7 @@ BOOL CAudioStream::Reset()
     if (BASS_Init(-1, 44100, 0, 0, 0))
     {
         BASS_SetConfigPtr(16, g_audioStreamAgent);
-        DWORD volume = (DWORD)(__int64)(g_pGame->m_pAudio->GetRadioVolume() * 7000.0f);
+        DWORD volume = (DWORD)(__int64)(pGame->m_pAudio->GetRadioVolume() * 7000.0f);
         BASS_SetConfig(5, volume);
         BASS_SetConfig(21, 1);
         BASS_SetConfig(11, 10000);
@@ -167,19 +167,19 @@ void __cdecl CAudioStream::Worker(void*)
     while (!*(volatile BYTE*)&g_audioStreamStopRequested)
     {
         BASS_StreamGetFilePosition(g_audioStreamHandle, 4);
-        if (!g_pGame->IsMenuVisible())
+        if (!pGame->IsMenuActive())
         {
             HWND window = (*(HWND*)0x00c97c1c);
             if (GetForegroundWindow() == window)
             {
                 if (g_audioStreamSpatial)
                 {
-                    int baseVolume = (int)(g_pGame->m_pAudio->GetRadioVolume() * 8000.0f);
+                    int baseVolume = (int)(pGame->m_pAudio->GetRadioVolume() * 8000.0f);
                     int volume = 0;
-                    CPed* ped = g_pGame->GetPlayerPed();
+                    CPlayerPed* ped = pGame->FindPlayerPed();
                     if (ped)
                     {
-                        const float distance = ped->GetDistanceToPoint(g_audioStreamPosition.x, g_audioStreamPosition.y, g_audioStreamPosition.z);
+                        const float distance = ped->GetDistanceFromPoint(g_audioStreamPosition.X, g_audioStreamPosition.Y, g_audioStreamPosition.Z);
                         if (distance < g_audioStreamRadius)
                             volume = (int)(baseVolume * (1.0f - distance / g_audioStreamRadius));
                     }
@@ -187,7 +187,7 @@ void __cdecl CAudioStream::Worker(void*)
                 }
                 else
                 {
-                    BASS_SetConfig(5, (DWORD)(int)(g_pGame->m_pAudio->GetRadioVolume() * 7000.0f));
+                    BASS_SetConfig(5, (DWORD)(int)(pGame->m_pAudio->GetRadioVolume() * 7000.0f));
                 }
             }
             else
@@ -213,20 +213,20 @@ BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius
         BASS_ChannelStop(g_audioStreamHandle);
         g_audioStreamHandle = 0;
     }
-    if (g_pGame->m_pAudio->GetRadioVolume() <= 0.0f)
+    if (pGame->m_pAudio->GetRadioVolume() <= 0.0f)
         return FALSE;
     memset(g_audioStreamUrl, 0, 257);
     strncpy(g_audioStreamUrl, url, 256);
     memset(g_audioStreamTitle, 0, 257);
     memset(g_audioStreamStation, 0, 257);
     memset(g_audioStreamStationUrl, 0, 257);
-    memcpy(&g_audioStreamPosition.x, &x, 4);
-    memcpy(&g_audioStreamPosition.y, &y, 4);
-    memcpy(&g_audioStreamPosition.z, &z, 4);
+    memcpy(&g_audioStreamPosition.X, &x, 4);
+    memcpy(&g_audioStreamPosition.Y, &y, 4);
+    memcpy(&g_audioStreamPosition.Z, &z, 4);
     memcpy(&g_audioStreamRadius, &radius, 4);
     g_audioStreamSpatial = spatial;
     if (!g_pConfig->GetIntValue("audiomsgoff"))
-        g_pChat->AddInfoMessage("Audio stream: %s", g_audioStreamUrl);
+        pChatWindow->AddInfoMessage("Audio stream: %s", g_audioStreamUrl);
     g_audioStreamStopRequested = 0;
     _beginthread(Worker, 0, 0);
     return TRUE;
@@ -237,8 +237,8 @@ void CAudioStream::ControlGameRadio()
 {
     if (initialized && g_audioStreamRadioActive)
     {
-        g_pGame->m_pAudio->StartRadio(-1);
-        g_pGame->m_pAudio->StopRadio();
+        pGame->m_pAudio->StartRadio(-1);
+        pGame->m_pAudio->StopRadio();
     }
 }
 
@@ -252,17 +252,17 @@ void CAudioStream::DrawInfo()
     if (!strlen(g_audioStreamTitle) || !strlen(g_audioStreamStation))
         return;
     _snprintf(text, 256, "%s - %s", g_audioStreamTitle, g_audioStreamStation);
-    DWORD height = g_pGame->GetScreenHeight(), width = g_pGame->GetScreenWidth();
+    DWORD height = pGame->GetScreenHeight(), width = pGame->GetScreenWidth();
     RECT rect;
     rect.left = 15;
     rect.top = (LONG)(height - 20);
     rect.bottom = (LONG)((DWORD)rect.top + 30);
     rect.right = (LONG)width;
-    g_deviceFonts->DrawLittleText(0, text, rect, 0x100, 0x99ffffff, FALSE);
+    pDefaultFont->RenderLittleText(0, text, rect, 0x100, 0x99ffffff, FALSE);
 }
 
 // 0x00066610
-void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
+void __cdecl AudioStreamSwapYZNegateX(const VECTOR* input, VECTOR* output)
 {
     // clang-format off
     __asm {
@@ -280,7 +280,7 @@ void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output)
 }
 
 // 0x00066630
-void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
+void __cdecl AudioStreamSwapNegateYZ(const VECTOR* input, VECTOR* output)
 {
     // clang-format off
     __asm {
@@ -301,18 +301,18 @@ void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output)
 // 0x00066650
 void CAudioStream::Update3D()
 {
-    CPed* ped = g_pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (!ped)
         return;
-    const CVector* camera = (CVector*)ped->GetCameraAim();
+    const VECTOR* camera = (VECTOR*)ped->GetCameraAim();
     {
-        CVector converted, velocity, offset, aim[3];
-        aim[0].x = camera[0].x;
-        aim[0].y = camera[0].y;
-        aim[0].z = camera[0].z;
-        aim[1].x = camera[1].x;
-        aim[1].y = camera[1].y;
-        aim[1].z = camera[1].z;
+        VECTOR converted, velocity, offset, aim[3];
+        aim[0].X = camera[0].X;
+        aim[0].Y = camera[0].Y;
+        aim[0].Z = camera[0].Z;
+        aim[1].X = camera[1].X;
+        aim[1].Y = camera[1].Y;
+        aim[1].Z = camera[1].Z;
         AudioStreamSwapNegateYZ(&aim[0], &converted);
         aim[2] = converted;
         AudioStreamSwapYZNegateX(&aim[1], &converted);
@@ -321,32 +321,32 @@ void CAudioStream::Update3D()
         memset(&velocity, 0, sizeof(velocity));
         if (ped->IsInVehicle())
         {
-            GameVehicle* vehicle = ped->GetVehicle();
+            VEHICLE_TYPE* vehicle = ped->GetGtaVehicle();
             if (!vehicle)
                 return;
-            velocity.x = vehicle->speed.x;
-            velocity.y = vehicle->speed.y;
-            velocity.z = vehicle->speed.z;
+            velocity.X = vehicle->vecMoveSpeed.X;
+            velocity.Y = vehicle->vecMoveSpeed.Y;
+            velocity.Z = vehicle->vecMoveSpeed.Z;
         }
         else
         {
-            GamePed* native = ped->m_pGamePed;
-            velocity.x = native->speed.x;
-            velocity.y = native->speed.y;
-            velocity.z = native->speed.z;
+            PED_TYPE* native = ped->m_pPed;
+            velocity.X = native->vecMoveSpeed.X;
+            velocity.Y = native->vecMoveSpeed.Y;
+            velocity.Z = native->vecMoveSpeed.Z;
         }
         BASS_Set3DFactors(1.0f, 1.0f, 2.0f);
         BASS_Set3DPosition(0, (const BASS_3DVECTOR*)&velocity, (const BASS_3DVECTOR*)&aim[2], 0);
         if (g_audioStreamHandle && g_audioStreamSpatial)
         {
-            offset.x = aim[0].x - converted.x;
-            offset.y = aim[0].y - converted.y;
-            offset.z = aim[0].z - converted.z;
-            g_pChat->AddDebugMessage("BASS_ChannelSet3DAttributes offset: %f %f %f", offset.x, offset.y, offset.z);
+            offset.X = aim[0].X - converted.X;
+            offset.Y = aim[0].Y - converted.Y;
+            offset.Z = aim[0].Z - converted.Z;
+            pChatWindow->AddDebugMessage("BASS_ChannelSet3DAttributes offset: %f %f %f", offset.X, offset.Y, offset.Z);
             if (!BASS_ChannelSet3DAttributes(g_audioStreamHandle, 1, 10.0f, 100.0f, 360, 360, 1.0f))
-                g_pChat->AddDebugMessage("BASS_ChannelSet3DAttributes Error");
+                pChatWindow->AddDebugMessage("BASS_ChannelSet3DAttributes Error");
             if (!BASS_ChannelSet3DPosition(g_audioStreamHandle, (const BASS_3DVECTOR*)&offset, 0, 0))
-                g_pChat->AddDebugMessage("BASS_ChannelSet3DPosition Error");
+                pChatWindow->AddDebugMessage("BASS_ChannelSet3DPosition Error");
         }
         BASS_Apply3D();
     }

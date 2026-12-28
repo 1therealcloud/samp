@@ -19,9 +19,9 @@
 #include <string.h>
 
 // 0x0006e310
-void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second)
+void SwapPlayerInfo(PLAYER_SCORE_INFO* first, PLAYER_SCORE_INFO* second)
 {
-    ScoreboardRow temporary;
+    PLAYER_SCORE_INFO temporary;
     memcpy(&temporary, first, 45);
     memcpy(first, second, 45);
     memcpy(second, &temporary, 45);
@@ -34,203 +34,203 @@ void ScoreboardStub0006e350()
 }
 
 // 0x0006e360
-void CScoreboard::Recalc()
+void CScoreBoard::Recalc()
 {
     RECT rect;
     GetClientRect((*(HWND*)0x00c97c1c), &rect);
-    scale = 1.0f;
-    x = (float)rect.right * 0.5f - width * 0.5f;
-    y = (float)rect.bottom * 0.5f - height * 0.5f;
+    m_fScalar = 1.0f;
+    m_fScreenOffsetX = (float)rect.right * 0.5f - m_fWidth * 0.5f;
+    m_fScreenOffsetY = (float)rect.bottom * 0.5f - m_fHeight * 0.5f;
 }
 
 // 0x0006e3c0
-void CScoreboard::GetRect(RECT* rect)
+void CScoreBoard::GetRect(RECT* rect)
 {
-    int left = (int)x;
+    int left = (int)m_fScreenOffsetX;
     rect->left = left;
-    rect->right = left + (int)width;
-    int top = (int)y;
+    rect->right = left + (int)m_fWidth;
+    int top = (int)m_fScreenOffsetY;
     rect->top = top;
-    rect->bottom = top + (int)height;
+    rect->bottom = top + (int)m_fHeight;
 }
 
 // 0x0006e410
-void CScoreboard::Close(bool restoreCursor)
+void CScoreBoard::Disable(bool restoreCursor)
 {
-    if (enabled && dialog)
+    if (m_bEnabled && m_pGameUI)
     {
-        dialog->SetVisible(false);
-        list->SetEnabled(false);
-        list->SetVisible(false);
+        m_pGameUI->SetVisible(false);
+        m_pListBox->SetEnabled(false);
+        m_pListBox->SetVisible(false);
         if (restoreCursor)
-            g_pGame->SetCursorMode(0, FALSE);
-        enabled = 0;
+            pGame->SetCursorMode(0, FALSE);
+        m_bEnabled = 0;
     }
 }
 
 // 0x0006e460
-CScoreboard::CScoreboard(IDirect3DDevice9* device)
+CScoreBoard::CScoreBoard(IDirect3DDevice9* device)
 {
-    this->device = device;
-    dialog = 0;
-    list = 0;
+    this->m_pDevice = device;
+    m_pGameUI = 0;
+    m_pListBox = 0;
     unknown3c = 0;
-    sortMode = 0;
-    playerCount = 0;
-    if (!g_pGame || (*(int*)0x00c17044) <= 800)
+    m_iSortMode = 0;
+    m_iPlayerCount = 0;
+    if (!pGame || (*(int*)0x00c17044) <= 800)
     {
-        width = 640.0f;
-        height = 480.0f;
+        m_fWidth = 640.0f;
+        m_fHeight = 480.0f;
     }
     else
     {
-        width = 800.0f;
-        height = 600.0f;
+        m_fWidth = 800.0f;
+        m_fHeight = 600.0f;
     }
-    headerHeight = 60.0f;
+    m_fHeaderHeight = 60.0f;
     unknown20 = 0;
-    idWidthRatio = 0.085f;
-    scoreWidthRatio = 0.265625f;
-    nameWidthRatio = 0.4375f;
+    m_fIdWidthRatio = 0.085f;
+    m_fScoreWidthRatio = 0.265625f;
+    m_fNameWidthRatio = 0.4375f;
     Recalc();
-    enabled = 0;
+    m_bEnabled = 0;
 }
 
 // 0x0006e4e0
-void CScoreboard::ResetDialogControls(CDXUTDialog* parent)
+void CScoreBoard::ResetDialogControls(CDXUTDialog* parent)
 {
-    dialog = parent;
+    m_pGameUI = parent;
     if (!parent)
         return;
-    parent->SetSize((int)width, (int)height);
-    list = new CDXUTListBox(dialog);
-    dialog->AddControl(list);
-    list->SetLocation(0, (int)headerHeight);
-    list->SetSize((int)width, (int)(height - headerHeight));
-    list->OnInit();
-    list->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
-    list->m_nColumnCount = 3;
-    list->m_nColumnWidth[0] = (int)(idWidthRatio * width);
-    list->m_nColumnWidth[2] = (int)(scoreWidthRatio * width);
-    list->m_nColumnWidth[1] = (int)(nameWidthRatio * width);
-    list->SetEnabled(false);
-    list->SetVisible(false);
+    parent->SetSize((int)m_fWidth, (int)m_fHeight);
+    m_pListBox = new CDXUTListBox(m_pGameUI);
+    m_pGameUI->AddControl(m_pListBox);
+    m_pListBox->SetLocation(0, (int)m_fHeaderHeight);
+    m_pListBox->SetSize((int)m_fWidth, (int)(m_fHeight - m_fHeaderHeight));
+    m_pListBox->OnInit();
+    m_pListBox->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
+    m_pListBox->m_nColumnCount = 3;
+    m_pListBox->m_nColumnWidth[0] = (int)(m_fIdWidthRatio * m_fWidth);
+    m_pListBox->m_nColumnWidth[2] = (int)(m_fScoreWidthRatio * m_fWidth);
+    m_pListBox->m_nColumnWidth[1] = (int)(m_fNameWidthRatio * m_fWidth);
+    m_pListBox->SetEnabled(false);
+    m_pListBox->SetVisible(false);
     Recalc();
 }
 
 // 0x0006e640
-void CScoreboard::SendNotification()
+void CScoreBoard::SendNotification()
 {
-    if (!enabled || !dialog)
+    if (!m_bEnabled || !m_pGameUI)
         return;
-    DXUTListBoxItem* item = list->GetSelectedItem();
+    DXUTListBoxItem* item = m_pListBox->GetSelectedItem();
     if (item)
     {
         WORD player = (WORD)atoi(item->strText);
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
-        g_pNetGame->GetRakClient()->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        pNetGame->GetRakClient()->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
-    Close(true);
+    Disable(true);
 }
 
 // 0x0006e760
-void CScoreboard::UpdateList()
+void CScoreBoard::UpdateList()
 {
-    if (!g_pNetGame)
+    if (!pNetGame)
         return;
-    CPlayerPool* players = g_pNetGame->GetPlayerPool();
-    if (!players || !enabled || !dialog)
+    CPlayerPool* players = pNetGame->GetPlayerPool();
+    if (!players || !m_bEnabled || !m_pGameUI)
         return;
-    int selected = list->GetSelectedIndex(-1);
-    CDXUTScrollBar* scroll = list->GetScrollBar();
+    int selected = m_pListBox->GetSelectedIndex(-1);
+    CDXUTScrollBar* scroll = m_pListBox->GetScrollBar();
     int position = scroll->GetTrackPos();
-    list->RemoveAllItems();
-    players = g_pNetGame->GetPlayerPool();
+    m_pListBox->RemoveAllItems();
+    players = pNetGame->GetPlayerPool();
     int count = players->GetCount(FALSE) + 1;
-    DWORD localId = players->localId;
-    ScoreboardRow* rows = (ScoreboardRow*)calloc(count, sizeof(ScoreboardRow));
+    DWORD localId = players->m_wLocalPlayerID;
+    PLAYER_SCORE_INFO* rows = (PLAYER_SCORE_INFO*)calloc(count, sizeof(PLAYER_SCORE_INFO));
     // Native has no allocation failure branch and copies names without a bound.
-    strcpy(rows[0].name, players->GetLocalPlayerName());
-    rows[0].color = players->GetLocalPlayer()->GetColorAsARGB();
-    rows[0].score = players->GetLocalScore();
-    rows[0].ping = players->GetLocalPing();
-    rows[0].id = players->localId;
+    strcpy(rows[0].szName, players->GetLocalPlayerName());
+    rows[0].dwColor = players->GetLocalPlayer()->GetPlayerColorAsARGB();
+    rows[0].iScore = players->GetLocalPlayerScore();
+    rows[0].dwPing = players->GetLocalPlayerPing();
+    rows[0].dwId = players->m_wLocalPlayerID;
     int index = 1;
     for (int id = 0; id < 1004; id++)
     {
-        if (players->IsConnected((WORD)id) == 1 && (DWORD)id != localId && !players->GetPlayerInfoFlag((WORD)id))
+        if (players->GetSlotState((WORD)id) == 1 && (DWORD)id != localId && !players->GetPlayerInfoFlag((WORD)id))
         {
-            rows[index].ping = players->GetPing((WORD)id);
-            strcpy(rows[index].name, players->GetName((WORD)id));
-            rows[index].score = players->GetScore((WORD)id);
-            rows[index].color = players->GetPlayer((WORD)id)->GetColorAsARGB();
-            rows[index].id = id;
+            rows[index].dwPing = players->GetPlayerPing((WORD)id);
+            strcpy(rows[index].szName, players->GetPlayerName((WORD)id));
+            rows[index].iScore = players->GetPlayerScore((WORD)id);
+            rows[index].dwColor = players->GetAt((WORD)id)->GetPlayerColorAsARGB();
+            rows[index].dwId = id;
             index++;
         }
     }
-    if (sortMode == 1)
+    if (m_iSortMode == 1)
     {
         for (int pass = 0; pass < count - 1; pass++)
         {
             for (int i = 0; i < count - 1 - pass; i++)
             {
-                if (strcmp(rows[i + 1].name, rows[i].name) < 0)
-                    ScoreboardSwapRows(&rows[i], &rows[i + 1]);
+                if (strcmp(rows[i + 1].szName, rows[i].szName) < 0)
+                    SwapPlayerInfo(&rows[i], &rows[i + 1]);
             }
         }
     }
-    else if (sortMode == 2)
+    else if (m_iSortMode == 2)
     {
         for (int pass = 0; pass < count - 1; pass++)
         {
             for (int i = 0; i < count - 1 - pass; i++)
             {
-                if (rows[i + 1].score > rows[i].score)
-                    ScoreboardSwapRows(&rows[i], &rows[i + 1]);
+                if (rows[i + 1].iScore > rows[i].iScore)
+                    SwapPlayerInfo(&rows[i], &rows[i + 1]);
             }
         }
     }
     char text[260];
     for (int i = 0; i < count; i++)
     {
-        sprintf(text, "%u", rows[i].id);
-        list->AddItem(text, (void*)rows[i].id, rows[i].color);
-        if (list->GetItem(i) && rows[i].name[0])
+        sprintf(text, "%u", rows[i].dwId);
+        m_pListBox->AddItem(text, (void*)rows[i].dwId, rows[i].dwColor);
+        if (m_pListBox->GetItem(i) && rows[i].szName[0])
         {
-            list->SetSubItemText(i, 0, rows[i].name);
-            sprintf(text, "%d", rows[i].score);
-            list->SetSubItemText(i, 1, text);
-            sprintf(text, "%u", rows[i].ping);
-            list->SetSubItemText(i, 2, text);
+            m_pListBox->SetSubItemText(i, 0, rows[i].szName);
+            sprintf(text, "%d", rows[i].iScore);
+            m_pListBox->SetSubItemText(i, 1, text);
+            sprintf(text, "%u", rows[i].dwPing);
+            m_pListBox->SetSubItemText(i, 2, text);
         }
     }
     if (selected >= 0)
-        list->SelectItem(selected);
+        m_pListBox->SelectItem(selected);
     else
-        list->SelectItem(-1);
+        m_pListBox->SelectItem(-1);
     free(rows);
     scroll->SetTrackPos(position);
 }
 
 // 0x0006eaf0
-void CScoreboard::Draw()
+void CScoreBoard::Draw()
 {
-    if (!enabled)
+    if (!m_bEnabled)
         return;
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        CPlayerPool* players = g_pNetGame->GetPlayerPool();
+        CPlayerPool* players = pNetGame->GetPlayerPool();
         int count = players->GetCount(FALSE) + 1;
-        if (count != playerCount)
+        if (count != m_iPlayerCount)
         {
-            playerCount = count;
+            m_iPlayerCount = count;
             UpdateList();
         }
-        g_pNetGame->UpdatePlayersInfo();
+        pNetGame->UpdatePlayerScoresAndPings();
     }
-    if (dialog)
+    if (m_pGameUI)
     {
         // GTA SA virtual addresses: screen width 0x00c17044, height 0x00c17048.
         int screenWidth = *(int*)0xc17044;
@@ -238,61 +238,61 @@ void CScoreboard::Draw()
         {
             int screenHeight = *(int*)0xc17048;
             if (screenHeight > 0)
-                dialog->SetLocation(screenWidth / 2 - (int)width / 2, screenHeight / 2 - (int)height / 2);
+                m_pGameUI->SetLocation(screenWidth / 2 - (int)m_fWidth / 2, screenHeight / 2 - (int)m_fHeight / 2);
         }
-        dialog->OnRender(10.0f);
+        m_pGameUI->OnRender(10.0f);
     }
     int count = 0;
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        CPlayerPool* players = g_pNetGame->GetPlayerPool();
+        CPlayerPool* players = pNetGame->GetPlayerPool();
         if (players)
             count = players->GetCount(FALSE) + 1;
     }
     char counter[64];
     sprintf(counter, "Players: %d", count);
     RECT rect;
-    rect.left = (LONG)(x + 5.0f);
-    rect.top = (LONG)(y + 5.0f);
-    rect.right = (LONG)(x + width);
-    rect.bottom = (LONG)(headerHeight + y);
+    rect.left = (LONG)(m_fScreenOffsetX + 5.0f);
+    rect.top = (LONG)(m_fScreenOffsetY + 5.0f);
+    rect.right = (LONG)(m_fScreenOffsetX + m_fWidth);
+    rect.bottom = (LONG)(m_fHeaderHeight + m_fScreenOffsetY);
     // Native reaches this dereference even after the nullable earlier net gates.
-    g_deviceFonts->DrawLittleText(0, g_pNetGame->hostName, rect, 0x120, 0xffbebebe, TRUE);
-    SIZE size = g_deviceFonts->GetLittleTextScreenSize("Players: 10000", 0);
-    rect.left = (LONG)((width - size.cx) + x);
-    rect.right = (LONG)(x + width);
-    g_deviceFonts->DrawLittleText(0, counter, rect, 0x120, 0xffbebebe, TRUE);
-    rect.left = (LONG)((scale * 10.0f) + x);
-    rect.right = (LONG)(scale * 56.0f + x);
-    int header = (int)headerHeight;
-    rect.top = (LONG)((float)(header - g_deviceFonts->GetLittleFontHeight() - 3) + y);
-    rect.bottom = (LONG)(header + y);
-    g_deviceFonts->DrawLittleText(0, "id", rect, 0x120, 0xff95b0d0, TRUE);
-    int advance = (int)(idWidthRatio * width);
+    pDefaultFont->RenderLittleText(0, pNetGame->m_szHostName, rect, 0x120, 0xffbebebe, TRUE);
+    SIZE size = pDefaultFont->MeasureLittleText("Players: 10000", 0);
+    rect.left = (LONG)((m_fWidth - size.cx) + m_fScreenOffsetX);
+    rect.right = (LONG)(m_fScreenOffsetX + m_fWidth);
+    pDefaultFont->RenderLittleText(0, counter, rect, 0x120, 0xffbebebe, TRUE);
+    rect.left = (LONG)((m_fScalar * 10.0f) + m_fScreenOffsetX);
+    rect.right = (LONG)(m_fScalar * 56.0f + m_fScreenOffsetX);
+    int header = (int)m_fHeaderHeight;
+    rect.top = (LONG)((float)(header - pDefaultFont->GetLittleFontHeight() - 3) + m_fScreenOffsetY);
+    rect.bottom = (LONG)(header + m_fScreenOffsetY);
+    pDefaultFont->RenderLittleText(0, "id", rect, 0x120, 0xff95b0d0, TRUE);
+    int advance = (int)(m_fIdWidthRatio * m_fWidth);
     rect.left += advance;
     rect.right += advance;
-    g_deviceFonts->DrawLittleText(0, "name", rect, 0x120, 0xff95b0d0, TRUE);
-    advance = (int)(nameWidthRatio * width);
+    pDefaultFont->RenderLittleText(0, "name", rect, 0x120, 0xff95b0d0, TRUE);
+    advance = (int)(m_fNameWidthRatio * m_fWidth);
     rect.left += advance;
     rect.right += advance;
-    g_deviceFonts->DrawLittleText(0, "score", rect, 0x120, 0xff95b0d0, TRUE);
-    advance = (int)(scoreWidthRatio * width);
+    pDefaultFont->RenderLittleText(0, "score", rect, 0x120, 0xff95b0d0, TRUE);
+    advance = (int)(m_fScoreWidthRatio * m_fWidth);
     rect.left += advance;
     rect.right += advance;
-    g_deviceFonts->DrawLittleText(0, "ping", rect, 0x120, 0xff95b0d0, TRUE);
+    pDefaultFont->RenderLittleText(0, "ping", rect, 0x120, 0xff95b0d0, TRUE);
 }
 
 // 0x0006ee10
-void CScoreboard::Enable()
+void CScoreBoard::Enable()
 {
-    if (!enabled && dialog)
+    if (!m_bEnabled && m_pGameUI)
     {
-        dialog->SetVisible(true);
-        list->SetEnabled(true);
-        list->UpdateRects();
-        list->SetVisible(true);
+        m_pGameUI->SetVisible(true);
+        m_pListBox->SetEnabled(true);
+        m_pListBox->UpdateRects();
+        m_pListBox->SetVisible(true);
         UpdateList();
-        g_pGame->SetCursorMode(3, FALSE);
-        enabled = 1;
+        pGame->SetCursorMode(3, FALSE);
+        m_bEnabled = 1;
     }
 }

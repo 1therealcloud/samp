@@ -10,7 +10,7 @@
 // Five DWORDs passed to the collision adapter.
 struct GameEntityCollisionShape
 {
-    CVector position;
+    VECTOR position;
     DWORD unknown0C, unknown10;
 };
 // 0x000b3990
@@ -25,7 +25,7 @@ class CEntity
 public:
     // Five history vectors occupy existing bytes04..3F; in-place shift order retained.
     // 0x0009eb80
-    void SetAveragedSpeed(CVector speed);
+    void SetAveragedSpeed(VECTOR speed);
     // Native x87 sine/cosine; writes nine coefficients, preserving matrix padding/position.
     // 0x0009f630
     void SetEulerRotation(float x, float y, float z);
@@ -48,16 +48,16 @@ public:
 
     union
     {
-        CVector m_aSpeedHistory[5];
+        VECTOR m_vecSpeedHistory[5];
         // Raw view retained for historical native fixtures.
         BYTE unknown04[60];
     };
-    GameEntity* m_pGameEntity;
-    DWORD m_nHandle;
+    ENTITY_TYPE* m_pEntity;
+    DWORD m_dwGTAId;
     // 0x0009bce0
     CEntity()
     {
-        memset(m_aSpeedHistory, 0, sizeof(m_aSpeedHistory));
+        memset(m_vecSpeedHistory, 0, sizeof(m_vecSpeedHistory));
     }
 
     // Native only resets the vptr; backend/history storage is untouched.
@@ -71,32 +71,32 @@ public:
     // 0x0009f5c0
     void ClearCollidable();
     // 0x0009e950
-    void GetMatrix(CMatrix* matrix);
+    void GetMatrix(MATRIX4X4* matrix);
     // 0x0009fb40
-    void ApplyMatrix(CMatrix matrix);
+    void ApplyMatrix(MATRIX4X4 matrix);
     // 0x0009f0f0
-    float GetDistanceToPoint(float x, float y, float z);
+    float GetDistanceFromPoint(float x, float y, float z);
     // 0x0009ea00
-    void SetMatrix(CMatrix matrix);
+    void SetMatrix(MATRIX4X4 matrix);
     // 0x0009eb20
-    void GetSpeed(CVector* speed);
+    void GetMoveSpeedVector(VECTOR* speed);
     // 0x0009eb50
-    void SetSpeed(CVector speed);
+    void SetMoveSpeedVector(VECTOR speed);
     // 0x0009ec70
-    void GetTurnSpeed(CVector* speed);
+    void GetTurnSpeedVector(VECTOR* speed);
     // 0x0009eca0
-    void SetTurnSpeed(CVector speed);
+    void SetTurnSpeedVector(VECTOR speed);
     // 0x0009ecd0
     void ApplyTurnSpeed();
     // 0x0009ecf0
     float GetDistanceFromCentreOfMassToBaseOfModel();
     // 0x0009ed30
-    void GetBoundCentre(CVector* centre);
+    void GetBoundCentre(VECTOR* centre);
     // 0x0009ee70
     int GetModelIndex();
     // Uses camera position for the two observed local-player mode flags.
     // 0x0009ef00
-    float GetDistanceToLocalPlayer();
+    float GetDistanceFromLocalPlayerPed();
     // 0x0009efd0
     float GetDistanceToCamera();
     // 0x0009f030
@@ -117,7 +117,7 @@ public:
     // 0x0009f960
     void RenderNow();
     // 0x0009fba0
-    void ApplyLinearSpeed();
+    void ApplyMoveSpeed();
     // 0x0009fa40
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, BYTE mode);
     // Returns TRUE only when this call requested/loaded the model, not merely
@@ -150,13 +150,13 @@ public:
     // 0x0009eac0
     void UpdateRwFrame();
     // 0x0009ee80
-    void Teleport(float x, float y, float z);
+    void TeleportTo(float x, float y, float z);
 };
 #pragma pack(pop)
 // 0x000b3720
-void __stdcall GameWorldAdd(void* entity);
+void __stdcall WorldAddEntity(void* entity);
 // 0x000b3740
-void __stdcall GameWorldRemove(void* entity);
+void __stdcall WorldRemoveEntity(void* entity);
 // 0x001181b8
 // 0x0011c660
 // 0x0011e644
@@ -191,7 +191,7 @@ bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* fi
 // Only the four-float sphere prefix is read by this GTA query.
 struct GameCollisionSphere
 {
-    CVector centre;
+    VECTOR centre;
     float radius;
 };
 // 0x000b60e0
@@ -201,8 +201,8 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
 BYTE GameHasCollisionLoaded(const void* data);
 // Raw native flag words are forwarded without bool normalization; result is AL.
 // 0x000b3710
-DWORD GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
-                               DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
+DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects, DWORD dummies,
+                         DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
 #endif
 
 #ifndef SAMP_ENTITY_DETACH_H

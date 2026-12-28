@@ -8,9 +8,9 @@ struct BuildingRemovalRecord
     float x, y, z, radius;
 };
 // 0x0009ca80
-void GameHideObjectEntity(GameEntity* entity);
+void GameHideObjectEntity(ENTITY_TYPE* entity);
 // 0x0009cab0
-void GameHideBuildingEntity(GameEntity* entity);
+void GameHideBuildingEntity(ENTITY_TYPE* entity);
 // 0x0009cb50
 void GameRemoveLodBuildings(float x, float y, float z, float radius);
 // 0x0009cc10

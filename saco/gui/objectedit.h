@@ -5,7 +5,7 @@
 
 #include "game/entity.h"
 
-class CMatrix;
+class MATRIX4X4;
 #pragma pack(push, 1)
 class CObjectEdit
 {
@@ -33,12 +33,12 @@ public:
     WORD objectId;
     int attachedSlot;
     BOOL playerObject;
-    CVector rotation;
+    VECTOR rotation;
     DWORD lastTick;
     BYTE canScale, dragging, axisReversed[3];
     POINT mousePosition, clickPosition;
     BOOL axisVertical[3];
-    CMatrix dragMatrix;
+    MATRIX4X4 dragMatrix;
     IDirect3DDevice9* device;
     ID3DXLine* line;
     ID3DXFont *smallFont, *largeFont;
@@ -59,14 +59,14 @@ public:
     // 0x00071fe0
     void DrawButton(int processType, RECT rect);
     // 0x000726d0
-    BOOL RenderControlsForObject(const CMatrix* matrix, float axisSize);
+    BOOL RenderControlsForObject(const MATRIX4X4* matrix, float axisSize);
     // Native forwarding entry to RenderControlsForObject.
     // 0x00072ca0
-    BOOL RenderControls(const CMatrix* matrix, float axisSize);
+    BOOL RenderControls(const MATRIX4X4* matrix, float axisSize);
     // 0x000716c0
-    float WorldToScreen(const CVector* position, float* screen);
+    float WorldToScreen(const VECTOR* position, float* screen);
     // 0x000717c0
-    int RenderAxes(const CMatrix* matrix, float axisSize);
+    int RenderAxes(const MATRIX4X4* matrix, float axisSize);
     // 0x00071b40
     void TryChangeProcessType();
     // 0x00071c90
@@ -97,6 +97,6 @@ public:
 #pragma pack(pop)
 // Output stores may alias. API failures are ignored.
 // 0x000739e0
-void __cdecl ObjectEditBuildCursorRay(float rayLength, CVector* origin, CVector* end);
+void __cdecl ObjectEditBuildCursorRay(float rayLength, VECTOR* origin, VECTOR* end);
 
 #endif // OBJECTEDIT_H

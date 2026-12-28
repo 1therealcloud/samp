@@ -59,16 +59,16 @@
 #include "game/debugscript.h"
 
 class CNetGame;// clang-format on
-class CInput;
-class CChat;
+class CCmdWindow;
+class CChatWindow;
 // 0x002aca3c
-extern CGame* g_pGame;
+extern CGame* pGame;
 // 0x002aca14
-extern CInput* g_pInput;
+extern CCmdWindow* pCmdWindow;
 // 0x002aca10
-extern CChat* g_pChat;
+extern CChatWindow* pChatWindow;
 // 0x002aca24
-extern CNetGame* g_pNetGame;
+extern CNetGame* pNetGame;
 // Opaque native startup marker; callers and write are established, broader
 // meaning is not assigned from the address alone.
 // 0x0018dc38
@@ -77,56 +77,56 @@ extern DWORD g_clientStartupMarker;
 void GameMarkStartupStage();
 // CRT _beginthread callback. Native termination is ExitThread, not _endthread.
 // 0x000c5150
-void __cdecl ClientStartupThread(void* argument);
+void __cdecl LaunchMonitor(void* argument);
 
 // 0x002ac9c8
-extern HMODULE g_clientModule;
+extern HMODULE hInstance;
 // 0x000c6780
 BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved);
 // Crash diagnostics are declared in exceptions.h.
 // 0x00060430
-LONG WINAPI ClientExceptionFilter(EXCEPTION_POINTERS* exception);
+LONG WINAPI exc_handler(EXCEPTION_POINTERS* exception);
 // Native frame callback.
 // 0x000c66b0
-void ClientGameLoop();
+void TheGameLoop();
 
 struct IDirect3DDevice9;
 // 0x002abe70
 extern IDirect3DDevice9* g_clientSavedGameDevice;
 // 0x002aca40
-extern DWORD g_clientDeviceInitialized;
+extern DWORD bGameInited;
 // 0x002aca44
-extern DWORD g_clientNetworkInitialized;
+extern DWORD bNetworkInited;
 // 0x000c5e70
-void ClientInitializeDeviceAndGui();
+void DoInitStuff();
 
 // 0x00061cf0
-int ClientFindScreenshotFilename(std::string* path);
+int GetScreenshotFileName(std::string* path);
 // 0x00075040
 void ClientCaptureScreenshot();
 // Render-target capture; returns 1..4 for surface-operation failure, otherwise 0.
 // 0x00073b80
 int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename);
 // 0x0016be78
-extern WNDPROC g_clientPreviousWindowProcedure;
+extern WNDPROC hOldProc;
 // 0x00061940
 void ClientRefreshWindowProcedure();
 // 0x00061970
-BOOL ClientInstallWindowProcedure();
+BOOL SubclassGameWindow();
 // Native message routing; downstream input/UI dependencies remain explicit.
 // 0x000610d0
-LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
+LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 // 0x0016be84
 extern DWORD g_clientInputOutsideClick;
 // 0x0016be88
 extern DWORD g_clientScoreboardOutsideClick;
 // 0x00061010
-BOOL ClientHandleCharacter(unsigned int character);
+BOOL HandleCharacterInput(unsigned int character);
 // 0x00060d90
-void ClientToggleWindowedMode();
+void SwitchWindowedMode();
 // Keyboard release dispatcher remains a dependency.
 // 0x00060de0
-BOOL ClientHandleKeyRelease(unsigned int key);
+BOOL HandleKeyPress(unsigned int key);
 
 // 0x002aca60
 extern DWORD g_clientIntegrityFailures;
@@ -135,10 +135,10 @@ extern DWORD g_clientIntegrityFailed;
 // 0x002aca68
 extern DWORD g_clientSkipGameFrame;
 // 0x002ac9c0
-extern DWORD g_clientQuitRequested;
+extern DWORD bQuitGame;
 // 0x002ac9c4
-extern DWORD g_clientQuitStarted;
+extern DWORD dwStartQuitTick;
 // 0x000c6630
-void ClientProcessFrame();
+void TheGraphicsLoop();
 
 #endif // MAIN_H

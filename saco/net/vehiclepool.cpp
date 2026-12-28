@@ -22,9 +22,9 @@ void CVehiclePool::UpdateLargestId()
 {
     int largest = 0;
     for (int i = 0; i < 2000; i++)
-        if (m_bNotEmpty[i])
+        if (m_bVehicleSlotState[i])
             largest = i;
-    m_nLargestId = largest;
+    m_iLargestID = largest;
 }
 // 0x0001e4d0
 CVehiclePool::CVehiclePool()
@@ -32,58 +32,58 @@ CVehiclePool::CVehiclePool()
     DWORD(WINAPI * tick)() = GetTickCount;
     for (int i = 0; i < 2000; i++)
     {
-        m_bNotEmpty[i] = FALSE;
-        m_pObjects[i] = 0;
-        m_pGameObjects[i] = 0;
-        lastTick[i] = tick();
+        m_bVehicleSlotState[i] = FALSE;
+        m_pVehicles[i] = 0;
+        m_pGTAVehicles[i] = 0;
+        m_dwLastTick[i] = tick();
     }
-    memset(queueActive, 0, sizeof(queueActive));
-    m_nLargestId = 0;
-    licensePlatesReady = 1;
+    memset(m_bSpawnInfoActive, 0, sizeof(m_bSpawnInfoActive));
+    m_iLargestID = 0;
+    m_bLicensePlatesReady = 1;
 }
 // 0x0001e540
 BOOL CVehiclePool::Delete(WORD id)
 {
-    if (id >= 2000 || !m_bNotEmpty[id] || !m_pObjects[id])
+    if (id >= 2000 || !m_bVehicleSlotState[id] || !m_pVehicles[id])
         return FALSE;
-    m_pObjects[id]->ShutdownLicensePlate();
-    CVehicle* vehicle = m_pObjects[id];
-    m_bNotEmpty[id] = FALSE;
+    m_pVehicles[id]->ShutdownLicensePlate();
+    CVehicle* vehicle = m_pVehicles[id];
+    m_bVehicleSlotState[id] = FALSE;
     delete vehicle;
-    m_pObjects[id] = 0;
-    m_pGameObjects[id] = 0;
+    m_pVehicles[id] = 0;
+    m_pGTAVehicles[id] = 0;
     UpdateLargestId();
     return TRUE;
 }
 
 // 0x0001e5c0
-void CVehiclePool::ChangeInterior(WORD id, int interior)
+void CVehiclePool::LinkToInterior(WORD id, int interior)
 {
-    if (m_bNotEmpty[id])
-        m_pObjects[id]->ChangeInterior(interior);
+    if (m_bVehicleSlotState[id])
+        m_pVehicles[id]->LinkToInterior(interior);
 }
 
 // 0x0001e5f0
-void CVehiclePool::AssignSpecialParams(WORD id, BYTE objective, BYTE locked)
+void CVehiclePool::AssignSpecialParamsToVehicle(WORD id, BYTE objective, BYTE locked)
 {
-    if (id >= 2000 || !m_bNotEmpty[id])
+    if (id >= 2000 || !m_bVehicleSlotState[id])
         return;
-    CVehicle* vehicle = m_pObjects[id];
-    if (!vehicle || !isActive[id])
+    CVehicle* vehicle = m_pVehicles[id];
+    if (!vehicle || !m_bIsActive[id])
         return;
     if (objective)
     {
-        vehicle->m_byteObjective = 1;
-        vehicle->m_dwObjectiveMarker = 0;
+        vehicle->m_byteObjectiveVehicle = 1;
+        vehicle->m_dwObjectiveMarkerID = 0;
     }
-    vehicle->Lock(locked);
+    vehicle->SetDoorState(locked);
 }
 
 // 0x0001e650
-WORD CVehiclePool::Find(void* gameObject)
+WORD CVehiclePool::FindIDFromGtaPtr(void* gameObject)
 {
-    for (int i = 1; i <= m_nLargestId; i++)
-        if (gameObject == m_pGameObjects[i])
+    for (int i = 1; i <= m_iLargestID; i++)
+        if (gameObject == m_pGTAVehicles[i])
             return (WORD)i;
     return 0xffff;
 }
@@ -91,28 +91,28 @@ WORD CVehiclePool::Find(void* gameObject)
 // 0x0001e680
 DWORD CVehiclePool::GetRef(int id)
 {
-    return m_pGameObjects[id] ? GamePoolVehicleGetIndex(m_pGameObjects[id]) : 0xffff;
+    return m_pGTAVehicles[id] ? GamePool_Vehicle_GetIndex(m_pGTAVehicles[id]) : 0xffff;
 }
 
 // 0x0001e6a0
 DWORD CVehiclePool::GetRef(void* backend)
 {
-    return backend ? GamePoolVehicleGetIndex(backend) : 0xffff;
+    return backend ? GamePool_Vehicle_GetIndex(backend) : 0xffff;
 }
 
 // 0x0001e6c0
-int CVehiclePool::FindNearestToLocalPlayer()
+int CVehiclePool::FindNearestToLocalPlayerPed()
 {
     float leastDistance = 10000.0f;
     float thisDistance;
     WORD closest = 0xffff;
 
     WORD x = 0;
-    while (x <= m_nLargestId)
+    while (x <= m_iLargestID)
     {
-        if (DoesExist(x) && isActive[x])
+        if (GetSlotState(x) && m_bIsActive[x])
         {
-            thisDistance = m_pObjects[x]->GetDistanceToLocalPlayer();
+            thisDistance = m_pVehicles[x]->GetDistanceFromLocalPlayerPed();
             if (thisDistance < leastDistance)
             {
                 leastDistance = thisDistance;
@@ -133,11 +133,11 @@ int CVehiclePool::FindNearestToPoint(float x, float y, float z)
     WORD closest = 0xffff;
 
     WORD id = 0;
-    while (id <= m_nLargestId)
+    while (id <= m_iLargestID)
     {
-        if (m_bNotEmpty[id] && isActive[id])
+        if (m_bVehicleSlotState[id] && m_bIsActive[id])
         {
-            thisDistance = m_pObjects[id]->GetDistanceToPoint(x, y, z);
+            thisDistance = m_pVehicles[id]->GetDistanceFromPoint(x, y, z);
             if (thisDistance < leastDistance)
             {
                 leastDistance = thisDistance;
@@ -151,28 +151,28 @@ int CVehiclePool::FindNearestToPoint(float x, float y, float z)
 }
 
 // 0x0001e7d0
-void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
+void CVehiclePool::Queue(const VEHICLE_SPAWN_INFO* entry)
 {
     int slot = 0;
     do
     {
-        if (!queueActive[slot])
+        if (!m_bSpawnInfoActive[slot])
             break;
     }
     while (++slot != 100);
     if (slot == 100)
     {
-        g_pChat->AddDebugMessage("All vehicle waiting slots are consumed!");
+        pChatWindow->AddDebugMessage("All vehicle waiting slots are consumed!");
         return;
     }
-    queueActive[slot] = 1;
-    queue[slot] = *entry;
+    m_bSpawnInfoActive[slot] = 1;
+    m_SpawnInfo[slot] = *entry;
 }
 
 // 0x0001e830
 void CVehiclePool::ConstructLicensePlates()
 {
-    if (!licensePlatesReady)
+    if (!m_bLicensePlatesReady)
         return;
     if (g_devicePlateManager && !g_devicePlateManager->defaultTexture)
     {
@@ -180,15 +180,15 @@ void CVehiclePool::ConstructLicensePlates()
         g_devicePlateManager->defaultTexture = created;
     }
     DWORD counter = 0;
-    if ((int)(WORD)counter <= m_nLargestId)
+    if ((int)(WORD)counter <= m_iLargestID)
     {
         do
         {
             WORD slot = (WORD)counter;
-            if (m_bNotEmpty[slot])
-                m_pObjects[slot]->ConstructLicensePlate();
+            if (m_bVehicleSlotState[slot])
+                m_pVehicles[slot]->ConstructLicensePlate();
         }
-        while ((int)(WORD)++counter <= m_nLargestId);
+        while ((int)(WORD)++counter <= m_iLargestID);
     }
 }
 
@@ -196,25 +196,25 @@ void CVehiclePool::ConstructLicensePlates()
 void CVehiclePool::ShutdownLicensePlates()
 {
     DWORD counter = 0;
-    if ((int)(WORD)counter <= m_nLargestId)
+    if ((int)(WORD)counter <= m_iLargestID)
     {
         do
         {
             WORD slot = (WORD)counter;
-            if (m_bNotEmpty[slot])
-                m_pObjects[slot]->ShutdownLicensePlate();
+            if (m_bVehicleSlotState[slot])
+                m_pVehicles[slot]->ShutdownLicensePlate();
         }
-        while ((int)(WORD)++counter <= m_nLargestId);
+        while ((int)(WORD)++counter <= m_iLargestID);
     }
 }
 // 0x0001e8e0
 bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
-    for (int index = 0; index <= m_nLargestId; index++)
+    for (int index = 0; index <= m_iLargestID; index++)
     {
-        if (!m_bNotEmpty[index])
+        if (!m_bVehicleSlotState[index])
             continue;
-        CVehicle* vehicle = m_pObjects[index];
+        CVehicle* vehicle = m_pVehicles[index];
         if (!vehicle || !vehicle->CEntity::DoesExist())
             continue;
         if (!(vehicle->GetDistanceToCamera() < 300.0f) || vehicle->IsIgnored())
@@ -226,50 +226,50 @@ bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, co
 }
 
 // 0x0001e970
-WORD CVehiclePool::FindInLine(DWORD unused, const CVector* origin, const CVector* end)
+WORD CVehiclePool::FindInLine(DWORD unused, const VECTOR* origin, const VECTOR* end)
 {
     BYTE collision[52];
     void* entity = 0;
-    GameProcessLineOfSightRaw(origin, end, collision, &entity, 0, 1, 0, 0, 0, 0, 0, 0);
+    ProcessLineOfSight(origin, end, collision, &entity, 0, 1, 0, 0, 0, 0, 0, 0);
     if (!entity)
         return 0xffff;
-    return Find(entity);
+    return FindIDFromGtaPtr(entity);
 }
 
 // 0x0001e9f0
-WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius)
+WORD CVehiclePool::FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius)
 {
     struct RaySphere
     {
-        CVector centre;
+        VECTOR centre;
         float radius;
         DWORD surface; // never set
     };
     RaySphere from, to;
-    from.centre.x = origin->x;
-    from.centre.y = origin->y;
-    from.centre.z = origin->z;
+    from.centre.X = origin->X;
+    from.centre.Y = origin->Y;
+    from.centre.Z = origin->Z;
     from.radius = radius;
-    to.centre.x = end->x;
-    to.centre.y = end->y;
-    to.centre.z = end->z;
+    to.centre.X = end->X;
+    to.centre.Y = end->Y;
+    to.centre.Z = end->Z;
     to.radius = radius;
     float closest = 100000.0f;
     int selected = 0xffff;
-    for (int i = 0; i <= m_nLargestId; i++)
+    for (int i = 0; i <= m_iLargestID; i++)
     {
-        if (!m_bNotEmpty[i])
+        if (!m_bVehicleSlotState[i])
             continue;
-        CVehicle* vehicle = m_pObjects[i];
+        CVehicle* vehicle = m_pVehicles[i];
         if (!vehicle || !vehicle->CEntity::DoesExist())
             continue;
         if (!(vehicle->GetDistanceToCamera() < maxCameraDistance) || vehicle->HasPlayerPed())
             continue;
-        CVector centre;
+        VECTOR centre;
         vehicle->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.centre, &to.centre, vehicle->m_pGameEntity, &centre, 1.0f, 1))
+        if (!GameTestEntityLineSphere(&from.centre, &to.centre, vehicle->m_pEntity, &centre, 1.0f, 1))
             continue;
-        float distance = vehicle->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        float distance = vehicle->GetDistanceFromPoint(origin->X, origin->Y, origin->Z);
         if (distance < closest)
         {
             closest = distance;
@@ -287,32 +287,32 @@ CVehiclePool::~CVehiclePool()
 }
 
 // 0x0001eb40
-BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
+BOOL CVehiclePool::New(const VEHICLE_SPAWN_INFO* entry)
 {
-    if (m_pObjects[entry->id])
+    if (m_pVehicles[entry->VehicleID])
     {
-        g_pChat->AddDebugMessage("Warning: vehicle %u was not deleted", (unsigned)entry->id);
-        Delete(entry->id);
+        pChatWindow->AddDebugMessage("Warning: vehicle %u was not deleted", (unsigned)entry->VehicleID);
+        Delete(entry->VehicleID);
     }
-    m_pObjects[entry->id] = g_pGame->CreateVehicle(entry->model, entry->position.x, entry->position.y, entry->position.z, entry->rotation, entry->siren);
-    if (m_pObjects[entry->id])
+    m_pVehicles[entry->VehicleID] = pGame->NewVehicle(entry->iVehicleType, entry->vecPos.X, entry->vecPos.Y, entry->vecPos.Z, entry->fRotation, entry->byteSiren);
+    if (m_pVehicles[entry->VehicleID])
     {
-        if (entry->primaryColor != -1 || entry->secondaryColor != -1)
-            m_pObjects[entry->id]->SetColor(entry->primaryColor, entry->secondaryColor);
-        m_pObjects[entry->id]->SetHealth(entry->health);
-        m_pGameObjects[entry->id] = m_pObjects[entry->id]->m_pGameVehicle;
-        m_bNotEmpty[entry->id] = TRUE;
-        spawnPosition[entry->id].x = entry->position.x;
-        spawnPosition[entry->id].y = entry->position.y;
-        spawnPosition[entry->id].z = entry->position.z;
-        if (entry->interior > 0 && m_bNotEmpty[entry->id])
-            m_pObjects[entry->id]->ChangeInterior(entry->interior);
-        if (entry->panels || entry->doors || entry->lights)
-            m_pObjects[entry->id]->UpdateDamage(entry->panels, entry->doors, entry->lights);
-        m_pObjects[entry->id]->SetTires(entry->tires);
-        isActive[entry->id] = 1;
-        isDestroyed[entry->id] = 0;
-        destroyTick[entry->id] = 0;
+        if (entry->cColor1 != -1 || entry->cColor2 != -1)
+            m_pVehicles[entry->VehicleID]->SetColor(entry->cColor1, entry->cColor2);
+        m_pVehicles[entry->VehicleID]->SetHealth(entry->fHealth);
+        m_pGTAVehicles[entry->VehicleID] = m_pVehicles[entry->VehicleID]->m_pVehicle;
+        m_bVehicleSlotState[entry->VehicleID] = TRUE;
+        m_vecSpawnPosition[entry->VehicleID].X = entry->vecPos.X;
+        m_vecSpawnPosition[entry->VehicleID].Y = entry->vecPos.Y;
+        m_vecSpawnPosition[entry->VehicleID].Z = entry->vecPos.Z;
+        if (entry->byteInterior > 0 && m_bVehicleSlotState[entry->VehicleID])
+            m_pVehicles[entry->VehicleID]->LinkToInterior(entry->byteInterior);
+        if (entry->dwPanels || entry->dwDoors || entry->byteLights)
+            m_pVehicles[entry->VehicleID]->UpdateDamage(entry->dwPanels, entry->dwDoors, entry->byteLights);
+        m_pVehicles[entry->VehicleID]->SetWheelPopped(entry->byteTires);
+        m_bIsActive[entry->VehicleID] = 1;
+        m_bIsWasted[entry->VehicleID] = 0;
+        m_dwDestroyTick[entry->VehicleID] = 0;
         UpdateLargestId();
         return TRUE;
     }
@@ -320,17 +320,17 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
 }
 
 // 0x0001ecf0
-void CVehiclePool::SendDestroyNotification(WORD id)
+void CVehiclePool::NotifyVehicleDeath(WORD id)
 {
-    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
-    if (local->m_state.lastVehicle == id)
+    CLocalPlayer* local = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    if (local->m_LastVehicle == id)
     {
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
-        g_pNetGame->GetRakClient()->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-        local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
-        local->m_state.lastVehicle = 0xffff;
+        pNetGame->GetRakClient()->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        local = pNetGame->GetPlayerPool()->GetLocalPlayer();
+        local->m_LastVehicle = 0xffff;
     }
 }
 
@@ -338,31 +338,31 @@ void CVehiclePool::SendDestroyNotification(WORD id)
 void CVehiclePool::ProcessWaitingList()
 {
     for (int i = 0; i < 100; ++i)
-        if (queueActive[i] && g_pGame->IsModelAvailable(queue[i].model))
+        if (m_bSpawnInfoActive[i] && pGame->IsModelLoaded(m_SpawnInfo[i].iVehicleType))
         {
-            VehiclePoolQueueEntry* entry = queue + i;
-            Create(entry);
-            if (entry->model == 537)
+            VEHICLE_SPAWN_INFO* entry = m_SpawnInfo + i;
+            New(entry);
+            if (entry->iVehicleType == 537)
             {
-                ++entry->id;
-                entry->model = 569;
-                Create(entry);
-                ++entry->id;
-                Create(entry);
-                ++entry->id;
-                Create(entry);
+                ++entry->VehicleID;
+                entry->iVehicleType = 569;
+                New(entry);
+                ++entry->VehicleID;
+                New(entry);
+                ++entry->VehicleID;
+                New(entry);
             }
-            if (entry->model == 538)
+            if (entry->iVehicleType == 538)
             {
-                ++entry->id;
-                entry->model = 570;
-                Create(entry);
-                ++entry->id;
-                Create(entry);
-                ++entry->id;
-                Create(entry);
+                ++entry->VehicleID;
+                entry->iVehicleType = 570;
+                New(entry);
+                ++entry->VehicleID;
+                New(entry);
+                ++entry->VehicleID;
+                New(entry);
             }
-            queueActive[i] = 0;
+            m_bSpawnInfoActive[i] = 0;
         }
 }
 
@@ -371,53 +371,53 @@ void CVehiclePool::Process()
 {
     DWORD now = GetTickCount();
     int sent = 0;
-    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
-    for (WORD id = 0; id <= m_nLargestId; ++id)
+    CLocalPlayer* local = pNetGame->GetPlayerPool()->GetLocalPlayer();
+    for (WORD id = 0; id <= m_iLargestID; ++id)
     {
-        if (id < 2000 && m_bNotEmpty[id] == 1)
+        if (id < 2000 && m_bVehicleSlotState[id] == 1)
         {
-            CVehicle* vehicle = m_pObjects[id];
-            if (isActive[id])
+            CVehicle* vehicle = m_pVehicles[id];
+            if (m_bIsActive[id])
             {
-                if (isDestroyed[id] && (int)(now - destroyTick[id]) > 15000)
+                if (m_bIsWasted[id] && (int)(now - m_dwDestroyTick[id]) > 15000)
                 {
                     Delete(id);
                     continue;
                 }
-                if (vehicle->DriverIsPlayerPed())
+                if (vehicle->IsDriverLocalPlayer())
                     vehicle->SetInvulnerable(FALSE);
                 else
                     vehicle->SetInvulnerable(TRUE);
                 if (vehicle->GetHealth() == 0.0f)
                 {
-                    SendDestroyNotification(id);
-                    if (!isDestroyed[id])
+                    NotifyVehicleDeath(id);
+                    if (!m_bIsWasted[id])
                     {
-                        isDestroyed[id] = 1;
-                        destroyTick[id] = GetTickCount();
+                        m_bIsWasted[id] = 1;
+                        m_dwDestroyTick[id] = GetTickCount();
                     }
                     continue;
                 }
-                float distance = vehicle->GetDistanceToLocalPlayer();
-                if (vehicle->GetSubtype() != 4 && distance < 200.0f && vehicle->IsSunk())
+                float distance = vehicle->GetDistanceFromLocalPlayerPed();
+                if (vehicle->GetVehicleSubtype() != 4 && distance < 200.0f && vehicle->HasSunk())
                 {
-                    SendDestroyNotification(id);
+                    NotifyVehicleDeath(id);
                     continue;
                 }
-                if (!vehicle->IsTrainPart() && (!vehicle->IsTrailer() || !vehicle->GetTractor()) && sent < 3 && (int)(now - lastTick[id]) > 100)
+                if (!vehicle->IsATrainPart() && (!vehicle->IsTrailer() || !vehicle->GetTractor()) && sent < 3 && (int)(now - m_dwLastTick[id]) > 100)
                 {
                     if (local->ProcessUnoccupiedSync(id, vehicle))
                     {
-                        lastTick[id] = GetTickCount();
+                        m_dwLastTick[id] = GetTickCount();
                         ++sent;
                     }
                 }
-                CNetGameSettings* settings = g_pNetGame->settings;
-                if (!settings->manualVehicleControl)
+                CNetGameSettings* settings = pNetGame->m_pSettings;
+                if (!settings->m_bManualVehicleControl)
                 {
                     if (vehicle->GetEngineState() == 0xffffffff)
                     {
-                        if (vehicle->HasDriver())
+                        if (vehicle->HasADriver())
                             vehicle->EnableEngine(TRUE);
                         else
                             vehicle->EnableEngine(FALSE);
@@ -442,8 +442,8 @@ void CVehiclePool::Process()
                     else
                         vehicle->EnableLights(1);
                 }
-                if (vehicle->m_pGameVehicle != m_pGameObjects[id])
-                    m_pGameObjects[id] = vehicle->m_pGameVehicle;
+                if (vehicle->m_pVehicle != m_pGTAVehicles[id])
+                    m_pGTAVehicles[id] = vehicle->m_pVehicle;
                 vehicle->UpdateColor();
                 vehicle->ProcessMarkers();
             }

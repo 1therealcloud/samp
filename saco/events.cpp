@@ -15,75 +15,75 @@
 #include <RakClientInterface.h>
 
 // 0x00156980
-CPed* g_driverPed = 0;
+CPlayerPed* pDriverPed = 0;
 // 0x00156984
 DWORD g_unused156984 = 0;
 // 0x00156988
-DWORD g_scmEventParameters[4] = {0};
+DWORD dwParams[4] = {0};
 // 0x00156998
-BOOL g_driverCompareFlag = 0;
+BOOL IsDriving = 0;
 // 0x0015699c
-void* g_driverScriptThread = 0;
+void* ScmInst = 0;
 
 // 0x00001aa0
-void GameProcessIncomingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD param2, DWORD param3)
+void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD param2, DWORD param3)
 {
-    if (!g_pNetGame || g_localSkipInitialState)
+    if (!pNetGame || g_localSkipInitialState)
         return;
-    CNetGamePools* pools = g_pNetGame->pools;
-    CVehiclePool* vehicles = pools->vehicles;
-    CPlayerPool* players = pools->players;
+    CNetGamePools* pools = pNetGame->m_pPools;
+    CVehiclePool* vehicles = pools->m_pVehiclePool;
+    CPlayerPool* players = pools->m_pPlayerPool;
     if (!players || !vehicles)
         return;
     CVehicle* car;
     switch (eventType)
     {
         case 1:
-            car = vehicles->Get(vehicle);
+            car = vehicles->GetAt(vehicle);
             if (car)
                 car->SetPaintjob((BYTE)param2);
             break;
         case 2:
-            car = vehicles->Get(vehicle);
+            car = vehicles->GetAt(vehicle);
             if (car)
                 car->AddComponent((WORD)param2);
             break;
         case 3:
-            car = vehicles->Get(vehicle);
+            car = vehicles->GetAt(vehicle);
             if (car)
                 car->SetColor((int)param2, (int)param3);
             break;
         case 4:
             if (player <= 1004)
             {
-                CRemotePlayer* remote = players->GetPlayer(player);
+                CRemotePlayer* remote = players->GetAt(player);
                 CLocalPlayer* local = players->GetLocalPlayer();
-                car = vehicles->Get(vehicle);
+                car = vehicles->GetAt(vehicle);
                 if (!car || !remote || !local)
                     return;
-                CPed* localPed = local->m_state.ped;
-                CPed* remotePed = remote->GetPed();
+                CPlayerPed* localPed = local->m_pPlayerPed;
+                CPlayerPed* remotePed = remote->GetPlayerPed();
                 if (!localPed || !remotePed)
                     return;
-                if (!remotePed->IsInVehicle() || !localPed->IsInVehicle() || remotePed->IsPassenger() || !localPed->IsPassenger())
+                if (!remotePed->IsInVehicle() || !localPed->IsInVehicle() || remotePed->IsAPassenger() || !localPed->IsAPassenger())
                     return;
-                DWORD remoteRef = remotePed->GetVehicleRef();
-                if (remoteRef != localPed->GetVehicleRef())
+                DWORD remoteRef = remotePed->GetCurrentVehicleID();
+                if (remoteRef != localPed->GetCurrentVehicleID())
                     return;
-                CVehicle* remoteVehicle = remote->m_state.vehicle;
+                CVehicle* remoteVehicle = remote->m_pCurrentVehicle;
                 if (param2)
                 {
                     if (remoteVehicle)
-                        remoteVehicle->ChangeInterior(param3);
-                    localPed->LinkToInterior((BYTE)param3, FALSE);
-                    localPed->SetControllable(FALSE);
+                        remoteVehicle->LinkToInterior(param3);
+                    localPed->SetInterior((BYTE)param3, FALSE);
+                    localPed->TogglePlayerControllable(FALSE);
                 }
                 else
                 {
                     if (remoteVehicle)
-                        remoteVehicle->ChangeInterior(0);
-                    localPed->LinkToInterior(0, FALSE);
-                    localPed->SetControllable(TRUE);
+                        remoteVehicle->LinkToInterior(0);
+                    localPed->SetInterior(0, FALSE);
+                    localPed->TogglePlayerControllable(TRUE);
                 }
             }
             break;
@@ -102,68 +102,68 @@ struct ScmNetGameView
 };
 #pragma pack(pop)
 // 0x00001d10
-void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType)
+void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType)
 {
-    if (!g_pNetGame)
+    if (!pNetGame)
         return;
 
     int id;
     CVehicle* vehicle;
-    CVehiclePool* pool = ((ScmNetGameView*)g_pNetGame)->pools->vehicles;
+    CVehiclePool* pool = ((ScmNetGameView*)pNetGame)->pools->vehicles;
     RakNet::BitStream stream;
 
     switch (eventType)
     {
     case 1:
-        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
         if (id != 0xffff)
         {
             stream.Write(id);
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            g_pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         break;
 
     case 2:
-        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
         if (id != 0xffff)
         {
             stream.Write(id);
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            g_pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         break;
 
     case 3:
-        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
         if (id != 0xffff)
         {
             stream.Write(id);
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            g_pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-            vehicle = pool->Get(id);
+            pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            vehicle = pool->GetAt(id);
             if (vehicle)
                 vehicle->SetColor((int)param2, (int)param3);
         }
         break;
 
     case 4:
-        id = pool->Find(GamePoolVehicleGetAt((int)vehicleHandle));
-        vehicle = pool->Get(id);
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
+        vehicle = pool->GetAt(id);
         if (id != 0xffff)
         {
             stream.Write(id);
             stream.Write(param2);
             stream.Write(param3);
             stream.Write(eventType);
-            g_pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-            if (vehicle && vehicle->m_pGameVehicle)
+            pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            if (vehicle && vehicle->m_pVehicle)
             {
                 if (param2)
                 {
@@ -171,7 +171,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
                 }
                 else
                 {
-                    vehicle->SetColor(vehicle->m_pGameVehicle->color1, vehicle->m_pGameVehicle->color2);
+                    vehicle->SetColor(vehicle->m_pVehicle->byteColor1, vehicle->m_pVehicle->byteColor2);
                     vehicle->m_bInModShop = FALSE;
                 }
             }
@@ -181,7 +181,7 @@ void GameProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, D
 }
 
 // 0x000020c0
-__declspec(naked) void GameSetEventOpcode()
+__declspec(naked) void SetEventCustomOpcode()
 {
     // clang-format off
     __asm {
@@ -193,11 +193,11 @@ __declspec(naked) void GameSetEventOpcode()
     }
     // clang-format on
 
-    g_scmEventParameters[1] = *(DWORD*)0xa43c7c;
-    g_scmEventParameters[2] = *(DWORD*)0xa43c80;
-    g_scmEventParameters[3] = *(DWORD*)0xa43c84;
-    g_scmEventParameters[0] = *(DWORD*)0xa43c78;
-    GameProcessOutgoingEvent(g_scmEventParameters[1], g_scmEventParameters[2], g_scmEventParameters[3], g_scmEventParameters[0]);
+    dwParams[1] = *(DWORD*)0xa43c7c;
+    dwParams[2] = *(DWORD*)0xa43c80;
+    dwParams[3] = *(DWORD*)0xa43c84;
+    dwParams[0] = *(DWORD*)0xa43c78;
+    ProcessOutgoingEvent(dwParams[1], dwParams[2], dwParams[3], dwParams[0]);
 
     // clang-format off
     __asm {
@@ -209,30 +209,30 @@ __declspec(naked) void GameSetEventOpcode()
 }
 
 // 0x00001c60
-__declspec(naked) void GamePlayerDriverOpcode()
+__declspec(naked) void PlayerDriverCustomOpcode()
 {
     // clang-format off
     __asm {
         pushad
-        mov g_driverScriptThread,esi
-        mov g_driverCompareFlag,1
-        cmp g_pGame,0
+        mov ScmInst,esi
+        mov IsDriving,1
+        cmp pGame,0
         je compare
-        mov ecx,g_pGame
-        call CGame::GetPlayerPed
-        mov g_driverPed,eax
-        mov ecx,g_driverPed
-        call CPed::IsInVehicle
+        mov ecx,pGame
+        call CGame::FindPlayerPed
+        mov pDriverPed,eax
+        mov ecx,pDriverPed
+        call CPlayerPed::IsInVehicle
         test eax,eax
         je compare
-        mov ecx,g_driverPed
-        call CPed::IsPassenger
+        mov ecx,pDriverPed
+        call CPlayerPed::IsAPassenger
         test eax,eax
         jne compare
-        mov g_driverCompareFlag,0
+        mov IsDriving,0
     compare:
-        push g_driverCompareFlag
-        mov ecx,g_driverScriptThread
+        push IsDriving
+        mov ecx,ScmInst
         mov ebx,0x4859d0
         call ebx
         popad
@@ -243,8 +243,8 @@ __declspec(naked) void GamePlayerDriverOpcode()
 }
 
 // 0x00002130
-void GameInstallEventOpcodes()
+void InstallSCMEventsProcessor()
 {
-    *(DWORD*)0x47bf54 = (DWORD)GameSetEventOpcode;
-    *(DWORD*)0x47bf88 = (DWORD)GamePlayerDriverOpcode;
+    *(DWORD*)0x47bf54 = (DWORD)SetEventCustomOpcode;
+    *(DWORD*)0x47bf88 = (DWORD)PlayerDriverCustomOpcode;
 }

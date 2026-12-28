@@ -10,9 +10,9 @@ void CActorPool::UpdateLargestId()
 {
     int largest = 0;
     for (int i = 0; i < 1000; ++i)
-        if (active[i])
+        if (m_bActorSlotState[i])
             largest = i;
-    largestId = largest;
+    m_iLargestID = largest;
 }
 
 // 0x000016c0
@@ -20,23 +20,23 @@ CActorPool::CActorPool()
 {
     for (int i = 0; i < 1000; ++i)
     {
-        active[i] = 0;
-        actors[i] = 0;
-        peds[i] = 0;
+        m_bActorSlotState[i] = 0;
+        m_pActors[i] = 0;
+        m_pGTAActors[i] = 0;
     }
-    largestId = 0;
+    m_iLargestID = 0;
 }
 
 // 0x000016f0
 BOOL CActorPool::Delete(WORD id)
 {
-    if (!DoesExist(id) || !actors[id])
+    if (!GetSlotState(id) || !m_pActors[id])
         return FALSE;
-    CActor* actor = actors[id];
-    active[id] = 0;
+    CActor* actor = m_pActors[id];
+    m_bActorSlotState[id] = 0;
     delete actor;
-    actors[id] = 0;
-    peds[id] = 0;
+    m_pActors[id] = 0;
+    m_pGTAActors[id] = 0;
     UpdateLargestId();
     return TRUE;
 }
@@ -48,40 +48,40 @@ void __stdcall ActorPoolUnused(int, int)
 }
 
 // 0x00001770
-WORD CActorPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue)
+WORD CActorPool::FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float rayValue)
 {
     struct RayPoint
     {
-        CVector point;
+        VECTOR point;
         float value;
         DWORD unknown10;
     };
     RayPoint from, to;
-    from.point.x = origin->x;
-    from.point.y = origin->y;
-    from.point.z = origin->z;
+    from.point.X = origin->X;
+    from.point.Y = origin->Y;
+    from.point.Z = origin->Z;
     from.value = rayValue;
-    to.point.x = end->x;
-    to.point.y = end->y;
-    to.point.z = end->z;
+    to.point.X = end->X;
+    to.point.Y = end->Y;
+    to.point.Z = end->Z;
     to.value = rayValue;
     // Neither unknown10 word is initialized by native code.
     float closest = 100000.0f;
     DWORD selected = 0xffff;
-    for (int i = 0; i <= largestId; ++i)
+    for (int i = 0; i <= m_iLargestID; ++i)
     {
-        if (!active[i])
+        if (!m_bActorSlotState[i])
             continue;
-        CActor* actor = Get((WORD)i);
+        CActor* actor = GetAt((WORD)i);
         if (!actor || !actor->DoesExist())
             continue;
         if (!(actor->GetDistanceToCamera() < maxCameraDistance))
             continue;
-        CVector centre;
+        VECTOR centre;
         actor->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.point, &to.point, actor->m_pGameEntity, &centre, 1.5f, 1))
+        if (!GameTestEntityLineSphere(&from.point, &to.point, actor->m_pEntity, &centre, 1.5f, 1))
             continue;
-        float distance = actor->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        float distance = actor->GetDistanceFromPoint(origin->X, origin->Y, origin->Z);
         if (distance < closest)
         {
             closest = distance;
@@ -92,15 +92,15 @@ WORD CActorPool::FindInRay(float maxCameraDistance, const CVector* origin, const
 }
 
 // 0x000018b0
-WORD CActorPool::Find(void* ped)
+WORD CActorPool::FindIDFromGtaPtr(void* ped)
 {
-    int limit = largestId;
+    int limit = m_iLargestID;
     DWORD actor = 0;
     if (limit >= 0)
     {
         do
         {
-            if (ped == peds[actor])
+            if (ped == m_pGTAActors[actor])
                 return actor;
         }
         while ((LONG)++actor <= limit);
@@ -117,34 +117,34 @@ CActorPool::~CActorPool()
 }
 
 // 0x00001900
-BOOL CActorPool::Create(const ActorCreateInfo* info)
+BOOL CActorPool::New(const ActorCreateInfo* info)
 {
     // Native deliberately performs no ID bounds check.
-    if (actors[info->id])
+    if (m_pActors[info->id])
     {
-        g_pChat->AddDebugMessage("Warning: actor %u was not deleted", (unsigned)info->id);
+        pChatWindow->AddDebugMessage("Warning: actor %u was not deleted", (unsigned)info->id);
         Delete(info->id);
     }
-    actors[info->id] = new CActor(info->model, info->position.x, info->position.y, info->position.z, info->heading);
-    if (actors[info->id])
+    m_pActors[info->id] = new CActor(info->model, info->position.X, info->position.Y, info->position.Z, info->heading);
+    if (m_pActors[info->id])
     {
         // Actor backend is distinct from the base CEntity pointer.
-        peds[info->id] = actors[info->id]->m_pGamePed;
-        active[info->id] = 1;
-        actors[info->id]->SetHealth(info->health);
+        m_pGTAActors[info->id] = m_pActors[info->id]->m_pPed;
+        m_bActorSlotState[info->id] = 1;
+        m_pActors[info->id]->SetHealth(info->health);
         if (info->invulnerable)
-            actors[info->id]->SetInvulnerable(1);
+            m_pActors[info->id]->SetInvulnerable(1);
         else
-            actors[info->id]->SetInvulnerable(0);
-        state2ee4[info->id] = 1;
-        state3e84[info->id] = 0;
+            m_pActors[info->id]->SetInvulnerable(0);
+        m_bState2ee4[info->id] = 1;
+        m_bState3e84[info->id] = 0;
         UpdateLargestId();
         if (g_customModels && info->customModel > 20000)
         {
             if (GameIsPedModel(info->customModel))
-                actors[info->id]->SetModelIndex(info->customModel);
+                m_pActors[info->id]->SetModelIndex(info->customModel);
             else if (g_customModels->DoesExist(info->customModel))
-                actors[info->id]->SetModelIndex(info->customModel);
+                m_pActors[info->id]->SetModelIndex(info->customModel);
         }
         return TRUE;
     }

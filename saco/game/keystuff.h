@@ -30,47 +30,44 @@ struct GameControllerState
     WORD vehicleMouseLook;
     WORD radioTrackSkip;
 };
-struct KeyPad
+struct GTA_CONTROLSET
 {
     GameControllerState current, previous;
     BYTE unknown60[212];
 };
 // 0x00152ac0
-extern KeyPad* g_keysInternal;
+extern GTA_CONTROLSET* pGcsInternalKeys;
 // 0x00152ac4
-extern BYTE* g_keysDriveLeft;
+extern BYTE* pbyteDriveByLeft;
 // 0x00152ac8
-extern BYTE* g_keysDriveRight;
+extern BYTE* pbyteDriveByRight;
 // 0x00190660
-extern KeyPad g_keysLocal;
+extern GTA_CONTROLSET GcsLocalPlayerKeys;
 // 0x00190798
-extern KeyPad g_keysPlayers[210];
+extern GTA_CONTROLSET GcsRemotePlayerKeys[210];
 // 0x001a0440
-extern BYTE g_keysSavedDriveLeft;
+extern BYTE byteSaveDriveByLeft;
 // 0x001a0441
-extern BYTE g_keysSavedDriveRight;
-namespace KeyStuff
-{
+extern BYTE byteSaveDriveByRight;
 // 0x000a6fe0
-void Initialize();
+void GameKeyStatesInit();
 // 0x000a7000
-void UpdateKeys();
+void GameStoreLocalPlayerKeys();
 // 0x000a7040
-void ApplyLocalKeys();
+void GameSetLocalPlayerKeys();
 // 0x000a7080
-void SetKeys(int player, const KeyPad* keys);
+void GameStoreRemotePlayerKeys(int player, const GTA_CONTROLSET* keys);
 // 0x000a70a0
-void ApplyPlayerKeys(int player);
+void GameSetRemotePlayerKeys(int player);
 // 0x000a70f0
-KeyPad* GetInternalKeys();
+GTA_CONTROLSET* GameGetInternalKeys();
 // 0x000a7100
-KeyPad* GetLocalKeys();
+GTA_CONTROLSET* GameGetLocalPlayerKeys();
 // 0x000a7110
-KeyPad* GetPlayerKeys(int player);
+GTA_CONTROLSET* GameGetPlayerKeys(int player);
 // 0x000a7120
-void ResetKeys(int player);
+void GameResetPlayerKeys(int player);
 // 0x000a7140
-void ResetInternalKeys();
-} // namespace KeyStuff
+void GameResetInternalKeys();
 
 #endif // KEYSTUFF_H

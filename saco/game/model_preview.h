@@ -17,13 +17,13 @@ public:
     // 0x0006b9d0
     void RenderTestScene(int model);
     // 0x0006bb80
-    void* RenderPed(int model, DWORD background, const CVector* rotation, float zoom);
+    void* RenderPed(int model, DWORD background, const VECTOR* rotation, float zoom);
     // 0x0006be00
-    void* RenderVehicle(int model, DWORD background, const CVector* rotation, float zoom, int primary, int secondary);
+    void* RenderVehicle(int model, DWORD background, const VECTOR* rotation, float zoom, int primary, int secondary);
     // 0x0006c0b0
-    void* RenderObjectEntity(int model, DWORD background, const CVector* rotation, float zoom);
+    void* RenderObjectEntity(int model, DWORD background, const VECTOR* rotation, float zoom);
     // 0x0006c3f0
-    void* RenderObject(int model, DWORD background, const CVector* rotation, float zoom);
+    void* RenderObject(int model, DWORD background, const VECTOR* rotation, float zoom);
     // 0x0006c6b0
     void Draw();
 };

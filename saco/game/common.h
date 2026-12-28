@@ -4,55 +4,55 @@
 #include <stddef.h>
 #include <windows.h>
 
-struct CVector
+struct VECTOR
 {
-    float x, y, z;
+    float X, Y, Z;
 };
 
-class CMatrix
+class MATRIX4X4
 {
 public:
-    CVector right;
+    VECTOR right;
     DWORD flags;
-    CVector up;
-    DWORD pad1;
-    CVector at;
-    DWORD pad2;
-    CVector position;
-    DWORD pad3;
+    VECTOR up;
+    DWORD pad_u;
+    VECTOR at;
+    DWORD pad_a;
+    VECTOR pos;
+    DWORD pad_p;
 };
 
 // objects of the game itself, only the fields the client uses have names
 #pragma pack(push, 1)
-struct GameEntity
+struct ENTITY_TYPE
 {
     DWORD vtable;
     // used when there is no matrix
-    CVector position;
-    float heading;
-    CMatrix* matrix;
-    DWORD* rwObject;
-    DWORD flags;
+    VECTOR vecPosition;
+    float fRotZBeforeMat;
+    MATRIX4X4* mat;
+    DWORD* pdwRenderWare;
+    DWORD dwProcessingFlags;
     BYTE unknown20[2];
-    short model;
+    short nModelIndex;
     BYTE unknown24[11];
-    BYTE interior;
+    BYTE byteInterior;
     BYTE unknown30[6];
     // type in the low 3 bits, status in the others
-    BYTE entityType;
+    BYTE nControlFlags;
     BYTE unknown37[9];
-    DWORD physicalFlags;
-    CVector speed;
-    CVector turnSpeed;
+    DWORD dwPhysicalFlags;
+    VECTOR vecMoveSpeed;
+    VECTOR vecTurnSpeed;
     BYTE unknown5c[88];
     // set while the entity is in the world
-    DWORD movingList;
+    DWORD dwMovingList;
 };
 
 struct GameCollision
 {
-    CVector minimum, maximum;
-    CVector centre;
+    VECTOR minimum, maximum;
+    VECTOR centre;
     float radius;
     BYTE unknown28[4];
     void* data;
@@ -76,31 +76,31 @@ struct GamePedModelInfo : GameModelInfo
     BYTE unknown20[36];
 };
 
-struct GamePed;
-struct GameVehicle;
+struct PED_TYPE;
+struct VEHICLE_TYPE;
 
-struct GamePedTasks
+struct PED_TASKS_TYPE
 {
-    GamePed* ped;
-    DWORD* damage;
-    DWORD* fallEnterExit;
-    DWORD* swimWasted;
-    DWORD* jumpJetpack;
-    DWORD* action;
-    DWORD* fighting;
-    DWORD* crouching;
-    DWORD* say;
-    DWORD* facial;
-    DWORD* partialAnim;
-    DWORD* ik;
+    PED_TYPE* pdwPed;
+    DWORD* pdwDamage;
+    DWORD* pdwFallEnterExit;
+    DWORD* pdwSwimWasted;
+    DWORD* pdwJumpJetPack;
+    DWORD* pdwAction;
+    DWORD* pdwFighting;
+    DWORD* pdwCrouching;
+    DWORD* pdwExtUnk1;
+    DWORD* pdwExtUnk2;
+    DWORD* pdwExtUnk3;
+    DWORD* pdwExtUnk4;
 };
 
-struct GameWeaponSlot
+struct WEAPON_SLOT_TYPE
 {
-    DWORD type;
-    DWORD state;
-    DWORD ammoInClip;
-    DWORD ammo;
+    DWORD dwType;
+    DWORD dwState;
+    DWORD dwAmmoInClip;
+    DWORD dwAmmo;
     BYTE unknown10[12];
 };
 
@@ -153,7 +153,7 @@ struct GameRwAtomic : GameRwObject
 struct GameAnimFrame
 {
     float rotation[4];
-    CVector translation;
+    VECTOR translation;
 };
 
 struct GameAnimInterpolator
@@ -179,20 +179,20 @@ struct GamePool
 
 struct GameColPoint
 {
-    CVector position;
+    VECTOR position;
     BYTE unknown0c[40];
 };
 
 struct GameProjectileInfo
 {
     DWORD weapon;
-    GameEntity* creator;
+    ENTITY_TYPE* creator;
 };
 
 // 2d effects of a custom model
 struct GameLightEffect
 {
-    CVector position;
+    VECTOR position;
     DWORD type;
     DWORD color;
     float coronaFarClip;
@@ -213,15 +213,15 @@ struct GameLightEffect
 
 struct GameEscalatorEffect
 {
-    CVector position;
+    VECTOR position;
     DWORD type;
-    CVector bottom, top, end;
+    VECTOR bottom, top, end;
     BYTE goingUp;
 };
 
 struct GameDamageResponse
 {
-    GameEntity* entity;
+    ENTITY_TYPE* entity;
     float damage;
     DWORD bodyPart;
     DWORD weapon;
@@ -230,7 +230,7 @@ struct GameDamageResponse
 // one object line of an ipl file
 struct GameObjectInstance
 {
-    CVector position;
+    VECTOR position;
     float rotation[4];
     int model;
 };
@@ -238,108 +238,108 @@ struct GameObjectInstance
 struct GameCam
 {
     BYTE unknown000[0x19c];
-    CVector source;
+    VECTOR source;
 };
 
-struct GamePed : GameEntity
+struct PED_TYPE : ENTITY_TYPE
 {
     BYTE unknownb8[948];
     // 0x100 is set in a vehicle
-    DWORD stateFlags;
-    DWORD immunityFlags;
+    DWORD dwStateFlags;
+    DWORD dwInvulFlags;
     BYTE unknown474[8];
-    GamePedTasks* tasks;
-    void* playerData;
+    PED_TASKS_TYPE* Tasks;
+    void* pPlayerInfo;
     BYTE unknown484[12];
-    GamePedBone* bones[19];
+    GamePedBone* pBones[19];
     BYTE unknown4dc[36];
-    void* goggles;
+    void* pGoggles;
     BYTE unknown504[44];
-    DWORD state;
+    DWORD dwAction;
     BYTE unknown534[12];
-    float health;
-    float maxHealth;
-    float armour;
+    float fHealth;
+    float fMaxHealth;
+    float fArmour;
     BYTE unknown54c[12];
-    float rotation;
-    float targetRotation;
+    float fRotation1;
+    float fRotation2;
     BYTE unknown560[8];
-    GameVehicle* contactVehicle;
+    VEHICLE_TYPE* pContactVehicle;
     BYTE unknown56c[24];
-    GameEntity* contactEntity;
+    ENTITY_TYPE* pContactEntity;
     BYTE unknown588[4];
-    GameVehicle* vehicle;
+    VEHICLE_TYPE* pVehicle;
     BYTE unknown590[8];
-    DWORD type;
+    DWORD dwPedType;
     BYTE unknown59c[4];
-    GameWeaponSlot weapons[13];
+    WEAPON_SLOT_TYPE WeaponSlots[13];
     BYTE unknown70c[12];
-    BYTE currentWeaponSlot;
+    BYTE byteCurWeaponSlot;
     BYTE unknown719[23];
-    void* fire;
+    void* pFireObject;
     BYTE unknown734[44];
-    DWORD damageWeapon;
-    GameEntity* damageEntity;
+    DWORD dwWeaponUsed;
+    ENTITY_TYPE* pdwDamageEntity;
     BYTE unknown768[52];
-    GamePed* target;
+    PED_TYPE* pTarget;
 };
 
-struct GameVehicle : GameEntity
+struct VEHICLE_TYPE : ENTITY_TYPE
 {
     BYTE unknownb8[318];
-    BYTE horn;
+    BYTE byteHorn;
     BYTE unknown1f7[561];
-    BYTE vehicleFlags[8];
+    BYTE byteVehicleFlags[8];
     BYTE unknown430[4];
-    BYTE color1;
-    BYTE color2;
+    BYTE byteColor1;
+    BYTE byteColor2;
     BYTE unknown436[38];
-    WORD alarmState;
+    WORD wAlarmState;
     BYTE unknown45e[2];
-    GamePed* driver;
-    GamePed* passengers[8];
+    PED_TYPE* pDriver;
+    PED_TYPE* pPassengers[8];
     BYTE unknown484[4];
-    BYTE maxPassengers;
+    BYTE byteMaxPassengers;
     BYTE unknown489[7];
-    void* fire;
+    void* pFireObject;
     BYTE unknown494[20];
-    BYTE lightFlags;
+    BYTE byteLightFlags;
     BYTE unknown4a9[7];
-    float dirtLevel;
+    float fDirtLevel;
     BYTE unknown4b4[12];
-    float health;
-    GameVehicle* tractor;
-    GameVehicle* trailer;
+    float fHealth;
+    VEHICLE_TYPE* pTractor;
+    VEHICLE_TYPE* pTrailer;
     BYTE unknown4cc[44];
-    DWORD doorsLocked;
+    DWORD dwDoorsLocked;
     BYTE unknown4fc[24];
-    BYTE horn2;
+    BYTE byteHorn2;
     BYTE unknown515[143];
     union
     {
-        float trainSpeed;
+        float fTrainSpeed;
         struct
         {
             BYTE unknown5a4;
-            BYTE wheelPopped[4];
-            DWORD doorsDamage;
+            BYTE bCarWheelPopped[4];
+            DWORD dwDoorsDamage;
         };
     };
     BYTE unknown5ad[3];
-    DWORD lightsDamage;
-    DWORD panelsDamage;
+    DWORD dwLightsDamage;
+    DWORD dwPanelsDamage;
     BYTE unknown5b8[28];
-    GameVehicle* nextCarriage;
+    VEHICLE_TYPE* pNextCarriage;
     BYTE unknown5d8[112];
-    float bikeLean;
-    float bikeLeanTarget;
+    float fBikeLean;
+    float fBikeLeanTarget;
     BYTE unknown650[12];
-    BYTE bikeWheelPopped[2];
+    BYTE bBikeWheelPopped[2];
     BYTE unknown65e[526];
-    DWORD hydraThrusters;
+    DWORD dwHydraThrusters;
     BYTE unknown870[220];
-    float tankRotationX;
-    float tankRotationY;
+    float fTankRotX;
+    float fTankRotY;
 };
 #pragma pack(pop)
 

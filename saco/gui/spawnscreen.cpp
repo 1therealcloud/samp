@@ -36,32 +36,32 @@ struct SpawnScreenVertex
 // 0x000709d0
 CSpawnScreen::~CSpawnScreen()
 {
-    if (text)
-        ::operator delete(text);
-    if (texture || states[1] || states[0])
-        OnLostDevice();
-    CFonts* ownedFonts = fonts;
-    if (ownedFonts != g_deviceFonts && ownedFonts)
+    if (m_szSpawnText)
+        ::operator delete(m_szSpawnText);
+    if (m_pTexture || m_pStateBlocks[1] || m_pStateBlocks[0])
+        DeleteDeviceObjects();
+    CFontRender* ownedFonts = m_pFont;
+    if (ownedFonts != pDefaultFont && ownedFonts)
     {
         delete ownedFonts;
-        fonts = 0;
+        m_pFont = 0;
     }
 }
 
 // 0x00070a30
 void CSpawnScreen::Draw()
 {
-    if (fonts && text)
+    if (m_pFont && m_szSpawnText)
     {
-        SIZE size = fonts->GetTextScreenSize(text, 0);
+        SIZE size = m_pFont->MeasureText(m_szSpawnText, 0);
 
         RECT rect;
-        rect.bottom = g_pGame->GetScreenHeight() - 30;
+        rect.bottom = pGame->GetScreenHeight() - 30;
         rect.top = rect.bottom - size.cy;
         rect.left = 20;
         rect.right = rect.left + size.cx;
 
-        fonts->DrawText(0, text, rect, 0xffffffff, TRUE);
+        m_pFont->RenderText(0, m_szSpawnText, rect, 0xffffffff, TRUE);
 
         const int texWidth = 185;
         const int texHeight = 73;
@@ -71,7 +71,7 @@ void CSpawnScreen::Draw()
         rect.left = 20;
         rect.right = rect.left + texWidth;
 
-        if (texture)
+        if (m_pTexture)
         {
             SpawnScreenVertex v[4];
             float l = rect.left - 0.5f;
@@ -83,127 +83,127 @@ void CSpawnScreen::Draw()
             v[2] = SpawnScreenVertex(D3DXVECTOR3(r, b, 0.1f), 1.0f, 0xffffffff, 1.0f, 1.0f);
             v[3] = SpawnScreenVertex(D3DXVECTOR3(r, t, 0.1f), 1.0f, 0xffffffff, 1.0f, 0.0f);
 
-            states[0]->Capture();
-            states[1]->Apply();
+            m_pStateBlocks[0]->Capture();
+            m_pStateBlocks[1]->Apply();
 
-            device->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
-            device->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+            m_pD3DDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+            m_pD3DDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
 
-            device->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
-            device->SetPixelShader(NULL);
-            device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(SpawnScreenVertex));
+            m_pD3DDevice->SetFVF(D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1);
+            m_pD3DDevice->SetPixelShader(NULL);
+            m_pD3DDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(SpawnScreenVertex));
 
-            states[0]->Apply();
+            m_pStateBlocks[0]->Apply();
         }
 
         char* versionText = (char*)"SA-MP 0.3.DL-R1";
-        size = fonts->GetTextScreenSize(versionText, 0);
+        size = m_pFont->MeasureText(versionText, 0);
         rect.top = rect.bottom;
         rect.bottom = rect.top + size.cy;
         rect.left = 20 + (texWidth - size.cx) / 2;
         rect.right = rect.left + size.cx;
 
-        fonts->DrawText(0, versionText, rect, 0xff27abfa, TRUE);
+        m_pFont->RenderText(0, versionText, rect, 0xff27abfa, TRUE);
     }
 }
 
 // 0x00070630
-void CSpawnScreen::SetText(const char* value)
+void CSpawnScreen::SetSpawnText(const char* value)
 {
-    if (text)
-        ::operator delete(text);
-    text = 0;
+    if (m_szSpawnText)
+        ::operator delete(m_szSpawnText);
+    m_szSpawnText = 0;
     if (value)
     {
-        text = new char[strlen(value) + 1];
-        strcpy(text, value);
+        m_szSpawnText = new char[strlen(value) + 1];
+        strcpy(m_szSpawnText, value);
     }
 }
 
 // 0x00070690
-void CSpawnScreen::OnResetDevice()
+void CSpawnScreen::RestoreDeviceObjects()
 {
-    if (device)
+    if (m_pD3DDevice)
     {
-        if (texture)
-            texture->Release();
-        DWORD index = g_pArchive->GetFileIndex(0xbaddea6b);
+        if (m_pTexture)
+            m_pTexture->Release();
+        DWORD index = pFileSystem->GetFileIndex(0xbaddea6b);
         if (index != 0xffffffff)
         {
-            BYTE* data = g_pArchive->GetFileData(index);
-            DWORD size = g_pArchive->GetFileSize(index);
-            D3DXCreateTextureFromFileInMemory(device, data, size, &texture);
+            BYTE* data = pFileSystem->GetFileData(index);
+            DWORD size = pFileSystem->GetFileSize(index);
+            D3DXCreateTextureFromFileInMemory(m_pD3DDevice, data, size, &m_pTexture);
         }
         for (int i = 0; i < 2; i++)
         {
-            device->BeginStateBlock();
-            device->SetTexture(0, texture);
-            device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
-            device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
-            device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
-            device->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
-            device->SetRenderState(D3DRS_ALPHAREF, 8);
-            device->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
-            device->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
-            device->SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
-            device->SetRenderState(D3DRS_STENCILENABLE, FALSE);
-            device->SetRenderState(D3DRS_CLIPPING, TRUE);
-            device->SetRenderState(D3DRS_CLIPPLANEENABLE, FALSE);
-            device->SetRenderState(D3DRS_VERTEXBLEND, D3DVBF_DISABLE);
-            device->SetRenderState(D3DRS_INDEXEDVERTEXBLENDENABLE, FALSE);
-            device->SetRenderState(D3DRS_FOGENABLE, FALSE);
-            device->SetRenderState(D3DRS_COLORWRITEENABLE, 0xf);
-            device->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-            device->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-            device->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-            device->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
-            device->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-            device->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
-            device->SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
-            device->SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
-            device->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-            device->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-            device->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
-            device->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
-            device->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
+            m_pD3DDevice->BeginStateBlock();
+            m_pD3DDevice->SetTexture(0, m_pTexture);
+            m_pD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+            m_pD3DDevice->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
+            m_pD3DDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+            m_pD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
+            m_pD3DDevice->SetRenderState(D3DRS_ALPHAREF, 8);
+            m_pD3DDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATEREQUAL);
+            m_pD3DDevice->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+            m_pD3DDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+            m_pD3DDevice->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+            m_pD3DDevice->SetRenderState(D3DRS_CLIPPING, TRUE);
+            m_pD3DDevice->SetRenderState(D3DRS_CLIPPLANEENABLE, FALSE);
+            m_pD3DDevice->SetRenderState(D3DRS_VERTEXBLEND, D3DVBF_DISABLE);
+            m_pD3DDevice->SetRenderState(D3DRS_INDEXEDVERTEXBLENDENABLE, FALSE);
+            m_pD3DDevice->SetRenderState(D3DRS_FOGENABLE, FALSE);
+            m_pD3DDevice->SetRenderState(D3DRS_COLORWRITEENABLE, 0xf);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_TEXCOORDINDEX, 0);
+            m_pD3DDevice->SetTextureStageState(0, D3DTSS_TEXTURETRANSFORMFLAGS, D3DTTFF_DISABLE);
+            m_pD3DDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+            m_pD3DDevice->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+            m_pD3DDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+            m_pD3DDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+            m_pD3DDevice->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
             if (!i)
-                device->EndStateBlock(&states[0]);
+                m_pD3DDevice->EndStateBlock(&m_pStateBlocks[0]);
             else
-                device->EndStateBlock(&states[1]);
+                m_pD3DDevice->EndStateBlock(&m_pStateBlocks[1]);
         }
     }
-    if (fonts && fonts != g_deviceFonts)
-        fonts->OnResetDevice();
+    if (m_pFont && m_pFont != pDefaultFont)
+        m_pFont->RestoreDeviceObjects();
 }
 
 // 0x00070940
-void CSpawnScreen::OnLostDevice()
+void CSpawnScreen::DeleteDeviceObjects()
 {
-    if (texture)
-        texture->Release();
-    if (states[0])
-        states[0]->Release();
-    if (states[1])
-        states[1]->Release();
-    texture = 0;
-    states[0] = 0;
-    states[1] = 0;
-    if (fonts && fonts != g_deviceFonts)
+    if (m_pTexture)
+        m_pTexture->Release();
+    if (m_pStateBlocks[0])
+        m_pStateBlocks[0]->Release();
+    if (m_pStateBlocks[1])
+        m_pStateBlocks[1]->Release();
+    m_pTexture = 0;
+    m_pStateBlocks[0] = 0;
+    m_pStateBlocks[1] = 0;
+    if (m_pFont && m_pFont != pDefaultFont)
     {
-        fonts->OnLostDevice();
-        fonts = 0;
+        m_pFont->DeleteDeviceObjects();
+        m_pFont = 0;
     }
 }
 
 // 0x00070990
 CSpawnScreen::CSpawnScreen(IDirect3DDevice9* value)
 {
-    device = value;
-    text = 0;
-    texture = 0;
-    states[1] = 0;
-    states[0] = 0;
-    if (device)
-        fonts = g_deviceFonts;
-    OnResetDevice();
+    m_pD3DDevice = value;
+    m_szSpawnText = 0;
+    m_pTexture = 0;
+    m_pStateBlocks[1] = 0;
+    m_pStateBlocks[0] = 0;
+    if (m_pD3DDevice)
+        m_pFont = pDefaultFont;
+    RestoreDeviceObjects();
 }

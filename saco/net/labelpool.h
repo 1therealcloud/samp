@@ -10,7 +10,7 @@ struct TextLabel
 {
     char* text;
     DWORD color;
-    CVector position;
+    VECTOR position;
     float drawDistance;
     BYTE behindWalls;
     WORD attachedPlayer, attachedVehicle;
@@ -20,21 +20,21 @@ class CLabelPool
 public:
     // Returns the raw activity DWORD; out-of-range IDs return zero.
     // 0x0000e3c0
-    DWORD IsActive(WORD id)
+    DWORD GetSlotState(WORD id)
     {
         if (id >= 2048)
             return 0;
-        return active[id];
+        return m_bSlotState[id];
     }
-    TextLabel labels[2048];
-    DWORD active[2048];
+    TextLabel m_Labels[2048];
+    DWORD m_bSlotState[2048];
     // 0x00001190
     CLabelPool();
     // 0x000015e0
     ~CLabelPool();
     // Native color input is RGBA; attachment flags/IDs are stored raw.
     // 0x000011d0
-    void Create(WORD id, const char* text, DWORD color, float x, float y, float z, float drawDistance, BYTE behindWalls, WORD player, WORD vehicle);
+    void New(WORD id, const char* text, DWORD color, float x, float y, float z, float drawDistance, BYTE behindWalls, WORD player, WORD vehicle);
     // 0x000012e0
     BOOL Delete(WORD id);
     // 0x00001350

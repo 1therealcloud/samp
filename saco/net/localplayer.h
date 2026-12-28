@@ -8,221 +8,173 @@
 #include <windows.h>
 
 #pragma pack(push, 1)
-struct LocalOnfootSyncData
+struct ONFOOT_SYNC_DATA
 {
-    WORD leftRight, upDown, keys;
-    CVector position;
-    GameQuaternion rotation;
-    BYTE health, armour;
-    BYTE weapon : 6;
-    BYTE aim : 2;
-    BYTE specialAction;
-    CVector speed, surfingOffset;
-    WORD surfingVehicle;
-    DWORD animation;
+    WORD lrAnalog, udAnalog, wKeys;
+    VECTOR vecPos;
+    GameQuaternion quatRotation;
+    BYTE byteHealth, byteArmour;
+    BYTE byteCurrentWeapon : 6;
+    BYTE byteAim : 2;
+    BYTE byteSpecialAction;
+    VECTOR vecMoveSpeed, vecSurfOffsets;
+    WORD SurfVehicleId;
+    DWORD dwAnimation;
 };
-struct LocalIncarSyncData
+struct INCAR_SYNC_DATA
 {
-    WORD vehicle, leftRight, upDown, keys;
-    GameQuaternion rotation;
-    CVector position, speed;
-    float health;
-    BYTE pedHealth, armour;
-    BYTE weapon : 6;
-    BYTE aim : 2;
-    BYTE siren, landingGear;
-    WORD trailer;
+    WORD VehicleID, lrAnalog, udAnalog, wKeys;
+    GameQuaternion quatRotation;
+    VECTOR vecPos, vecMoveSpeed;
+    float fCarHealth;
+    BYTE bytePlayerHealth, bytePlayerArmour;
+    BYTE byteCurrentWeapon : 6;
+    BYTE byteAim : 2;
+    BYTE byteSirenOn, byteLandingGearState;
+    WORD TrailerID;
     union
     {
-        DWORD modelData;
-        float trainSpeed;
+        DWORD dwModelData;
+        float fTrainSpeed;
     };
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
-struct LocalAimSyncData
+struct AIM_SYNC_DATA
 {
-    BYTE cameraMode;
-    CVector front;
-    CVector position;
-    float aimZ;
-    BYTE zoom : 6;
-    BYTE weaponState : 2;
-    BYTE aspect;
+    BYTE byteCamMode;
+    VECTOR vecAimf1;
+    VECTOR vecAimPos;
+    float fAimZ;
+    BYTE byteCamExtZoom : 6;
+    BYTE byteWeaponState : 2;
+    BYTE byteAspectRatio;
 };
-struct LocalTrailerSyncData
+struct TRAILER_SYNC_DATA
 {
-    WORD vehicle;
-    CVector position;
-    GameQuaternion rotation;
-    CVector speed, turnSpeed;
+    WORD TrailerID;
+    VECTOR vecPos;
+    GameQuaternion quatRotation;
+    VECTOR vecMoveSpeed, vecTurnSpeed;
 };
-struct LocalPassengerSyncData
+struct PASSENGER_SYNC_DATA
 {
-    WORD vehicle;
-    BYTE seat : 6;
-    BYTE driveBy : 1;
-    BYTE cuffed : 1;
-    BYTE weapon : 6;
-    BYTE aim : 2;
-    BYTE health, armour;
-    WORD leftRight, upDown, keys;
-    CVector position;
+    WORD VehicleID;
+    BYTE byteSeatFlags : 6;
+    BYTE byteDriveBy : 1;
+    BYTE byteCuffed : 1;
+    BYTE byteCurrentWeapon : 6;
+    BYTE byteAim : 2;
+    BYTE bytePlayerHealth, bytePlayerArmour;
+    WORD lrAnalog, udAnalog, wKeys;
+    VECTOR vecPos;
 };
-struct LocalSpectatorSyncData
+struct SPECTATOR_SYNC_DATA
 {
-    WORD leftRight, upDown, keys;
-    CVector position;
+    WORD lrAnalog, udAnalog, wKeys;
+    VECTOR vecPos;
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct UnoccupiedSyncData
 {
-    WORD vehicle;
-    BYTE seat;
-    CVector right, up, position, speed, turnSpeed;
-    float health;
+    WORD wVehicle;
+    BYTE byteSeat;
+    VECTOR vecRight, vecUp, vecPosition, vecSpeed, vecTurnSpeed;
+    float fHealth;
 };
 #pragma pack(pop)
 
 #pragma pack(push, 1)
 struct BulletSyncData
 {
-    BYTE type;
-    WORD targetId;
-    CVector origin, target, offset;
-    BYTE weapon;
+    BYTE byteType;
+    WORD wTargetId;
+    VECTOR vecOrigin, vecTarget, vecOffset;
+    BYTE byteWeapon;
 };
 #pragma pack(pop)
 
-class CPed;
+class CPlayerPed;
 class CEntity;
 class CVehicle;
-struct CVector;
+struct VECTOR;
 struct PedBulletData;
-namespace Scripting
-{
-struct OpcodeInfo;
-}
+struct SCRIPT_COMMAND;
 #pragma pack(push, 1)
-struct LocalSpawnInfo
+struct PLAYER_SPAWN_INFO
 {
-    BYTE team;
-    int model, customModel;
+    BYTE byteTeam;
+    int iSkin, iCustomModel;
     BYTE unknown09;
-    CVector position;
-    float rotation;
-    int weapons[3], ammo[3];
+    VECTOR vecPos;
+    float fRotation;
+    int iSpawnWeapons[3], iSpawnWeaponsAmmo[3];
 };
 
 enum
 {
-    LocalSpawnInfoWireSize = sizeof(LocalSpawnInfo)
+    LocalSpawnInfoWireSize = sizeof(PLAYER_SPAWN_INFO)
 };
 
-struct LocalPlayerState
-{
-    CPed* ped;
-    LocalTrailerSyncData trailer;
-    LocalOnfootSyncData onfoot;
-    LocalPassengerSyncData passenger;
-    LocalIncarSyncData incar;
-    LocalAimSyncData aim;
-    DWORD active, wasted;
-    WORD currentVehicle, lastVehicle;
-    DWORD animation, animationSent;
-    WORD cameraTargets[4];
-    DWORD cameraTargetTick;
-    CVector headDirection;
-    DWORD headUpdateTick, headTaskTick, lastChangedDataTick;
-    DWORD spectating;
-    BYTE team;
-    WORD unknown131;
-    DWORD lastSendTick, lastSpectatorSendTick, lastAimSendTick, lastStatsSendTick;
-    DWORD spawnPermission, classSelectionTick, initialSelectionTick;
-    LocalSpawnInfo spawnInfo;
-    DWORD hasSpawnInfo;
-    DWORD weaponsUpdateTick;
-    WORD aimedPlayer, aimedActor;
-    BYTE currentWeapon, lastWeapons[13];
-    DWORD lastAmmo[13];
-    DWORD passengerDriveby;
-    BYTE interior;
-    DWORD rcMode;
-    BYTE unknown1d8[0x100];
-    WORD surfingId;
-    DWORD surfingTick;
-    CEntity* surfingEntity;
-    DWORD surfingLocked, surfingMode;
-    CVector surfingOffset;
-    DWORD unknown2f6, rawSurfState2fa;
-    DWORD wantsAnotherClass;
-    int selectedClass;
-    DWORD waitingForSpawnReply, rawFlag30a, zoneDisplayTick;
-    BYTE spectateCameraMode, spectateType;
-    DWORD spectateId, spectateProcessed;
-    WORD damageVehicle;
-    DWORD panelsDamage, doorsDamage;
-    BYTE lightsDamage, tiresDamage;
-};
 class CLocalPlayer
 {
 public:
     // Raw DWORD flag used while the local ped is removed for RC driving.
     // 0x0009e940
-    DWORD GetRCModeState()
+    DWORD IsInRCMode()
     {
-        return m_state.rcMode;
+        return m_bInRCMode;
     }
     // Returns the raw DWORD, without bool normalization.
     // 0x00008170
-    DWORD GetActiveState()
+    DWORD IsActive()
     {
-        return m_state.active;
+        return m_bIsActive;
     }
     // 0x0000e2a0
     CEntity* GetSurfingEntity()
     {
-        return m_state.surfingEntity;
+        return m_pSurfingEntity;
     }
     // Clears only the entity and mode, retaining lock and offset state.
     // 0x00017760
     void ClearSurfingEntityAndMode()
     {
-        m_state.surfingEntity = 0;
-        m_state.surfingMode = 0;
+        m_pSurfingEntity = 0;
+        m_bSurfingMode = 0;
     }
     // Requests next class selection; does not spawn or change active state.
     // 0x00017770
     void ReturnToClassSelection()
     {
-        m_state.wantsAnotherClass = 1;
+        m_bWantsAnotherClass = 1;
     }
     // 0x00017780
     void SetTeam(BYTE team)
     {
-        m_state.team = team;
+        m_byteTeam = team;
     }
     // 0x000a21d0
     BYTE GetTeam()
     {
-        return m_state.team;
+        return m_byteTeam;
     }
     BYTE GetTeamOutOfLine();
     // 0x00004230
-    BYTE GetAimTargetOffset(WORD* id, CVector* offset);
+    BYTE GetAimTargetOffset(WORD* id, VECTOR* offset);
 
     // 0x00002da0
-    CPed* GetPed()
+    CPlayerPed* GetPlayerPed()
     {
-        return m_state.ped;
+        return m_pPlayerPed;
     }
     // 0x00002db0
-    DWORD GetSpawnPermission()
+    DWORD IsClearedToSpawn()
     {
-        return m_state.spawnPermission;
+        return m_bClearedToSpawn;
     }
     // 0x000135b0
     ~CLocalPlayer()
@@ -231,24 +183,66 @@ public:
     // 0x000135c0
     DWORD IsSpectating()
     {
-        return m_state.spectating;
+        return m_bIsSpectating;
     }
 
-    LocalPlayerState m_state;
+    CPlayerPed* m_pPlayerPed;
+    TRAILER_SYNC_DATA m_trSync;
+    ONFOOT_SYNC_DATA m_ofSync;
+    PASSENGER_SYNC_DATA m_psSync;
+    INCAR_SYNC_DATA m_icSync;
+    AIM_SYNC_DATA m_aimSync;
+    DWORD m_bIsActive, m_bIsWasted;
+    WORD m_CurrentVehicle, m_LastVehicle;
+    DWORD m_dwAnimation, m_dwAnimationSent;
+    WORD m_wCameraTargets[4];
+    DWORD m_dwCameraTargetTick;
+    VECTOR m_vecHeadDirection;
+    DWORD m_dwHeadUpdateTick, m_dwHeadTaskTick, m_dwLastChangedDataTick;
+    DWORD m_bIsSpectating;
+    BYTE m_byteTeam;
+    WORD unknown131;
+    DWORD m_dwLastSendTick, m_dwLastSendSpecTick, m_dwLastAimSendTick, m_dwLastStatsUpdateTick;
+    DWORD m_bClearedToSpawn, m_dwLastSpawnSelectionTick, m_dwInitialSelectionTick;
+    PLAYER_SPAWN_INFO m_SpawnInfo;
+    DWORD m_bHasSpawnInfo;
+    DWORD m_dwWeaponsUpdateTick;
+    WORD m_wAimedPlayer, m_wAimedActor;
+    BYTE m_byteCurrentWeapon, m_byteLastWeapon[13];
+    DWORD m_dwLastAmmo[13];
+    DWORD m_bPassengerDriveByMode;
+    BYTE m_byteCurInterior;
+    DWORD m_bInRCMode;
+    BYTE unknown1d8[0x100];
+    WORD m_SurfingID;
+    DWORD m_dwSurfingTick;
+    CEntity* m_pSurfingEntity;
+    DWORD m_bSurfingLocked, m_bSurfingMode;
+    VECTOR m_vecLockedSurfingOffsets;
+    DWORD unknown2f6, m_dwSurfState2fa;
+    DWORD m_bWantsAnotherClass;
+    int m_iSelectedClass;
+    DWORD m_bWaitingForSpawnRequestReply, m_dwFlag30a, m_iDisplayZoneTick;
+    BYTE m_byteSpectateMode, m_byteSpectateType;
+    DWORD m_SpectateID, m_bSpectateProcessed;
+    WORD m_DamageVehicle;
+    DWORD m_dwPanelsDamage, m_dwDoorsDamage;
+    BYTE m_byteLightsDamage, m_byteTiresDamage;
+
     // 0x000072d0
     BOOL Process();
     // 0x00002fd0
     void ProcessHead();
     // 0x00003e40
-    void ProcessWorldBoundaries();
+    void ProcessOnFootWorldBounds();
     // 0x00003ea0
-    void ProcessVehicleWorldBoundaries();
+    void ProcessInCarWorldBounds();
     // 0x00003f60
-    void PrepareForClassSelection();
+    void HandleClassSelection();
     // 0x00005c20
     void ProcessVehicleDamage(WORD vehicle);
     // 0x00006de0
-    void ProcessPassengerEntry();
+    void HandlePassengerEntry();
     // 0x00004a30
     WORD GetAimedPlayer();
     // 0x00004a60
@@ -256,7 +250,7 @@ public:
     // 0x00005f40
     void ProcessClassSelection();
     // 0x000060d0
-    void UpdateWeapons();
+    void CheckWeapons();
     // 0x00006360
     void ProcessSpectating();
     // Native returns true in AL; this pointer is unused.
@@ -269,45 +263,45 @@ public:
     // 0x00003390
     BYTE GetSpecialAction();
     // 0x00004db0
-    void SendOnfootData();
+    void SendOnFootFullSyncData();
     // 0x00006e80
-    void SendIncarData();
+    void SendInCarFullSyncData();
     // 0x000041c0
     DWORD NeedsToSendOnfootData(WORD keys, WORD upDown, WORD leftRight);
     // 0x000041f0
     DWORD NeedsToSendIncarData(WORD keys, WORD upDown, WORD leftRight);
     // 0x00005090
-    void SendAimData();
+    void SendAimSyncData();
     // 0x00005240
-    void SendTrailerData(WORD vehicle);
+    void SendTrailerFullSyncData(WORD vehicle);
     // 0x00005400
-    void SendPassengerData();
+    void SendPassengerFullSyncData();
     // 0x00005660
-    void WastedNotification();
+    void SendWastedNotification();
     // 0x00005b50
-    void SendStats();
+    void SendStatsUpdate();
     // 0x00004bd0
-    void SendUnoccupiedData(WORD vehicle, BYTE seat);
+    void SendUnoccupiedSyncData(WORD vehicle, BYTE seat);
     // Native bool result in AL; deliberately retains player0 selection behavior.
     // 0x00006c10
     bool ProcessUnoccupiedSync(WORD id, CVehicle* vehicle);
     // 0x0000e2b0
     void ClearSurfingState()
     {
-        m_state.surfingMode = 0;
+        m_bSurfingMode = 0;
         SetSurfingEntity(0, 0);
     }
     // 0x00003fb0
-    void PrepareForClassSelection_Outcome(BOOL outcome);
+    void HandleClassSelectionOutcome(BOOL outcome);
     // Copies the raw50-byte spawn record forward and marks it available.
     // 0x00003af0
     void SetSpawnInfo(const void* info);
     // 0x00004af0
     CLocalPlayer();
     // 0x00002ec0
-    void ResetData();
+    void ResetAllSyncAttributes();
     // 0x00003110
-    void SetSpecialAction(BYTE action);
+    void ApplySpecialAction(BYTE action);
     // 0x00003b20
     BOOL Spawn();
     // Returns the raw DWORD state.
@@ -318,9 +312,9 @@ public:
     // 0x00004140
     void SpectatePlayer(WORD player);
     // 0x00003de0
-    void SetColor(DWORD color);
+    void SetPlayerColor(DWORD color);
     // 0x00003e00
-    DWORD GetColorAsRGBA();
+    DWORD GetPlayerColorAsRGBA();
     // Raw DWORD result: returns1 after500ms or when any byte differs.
     // 0x00003970
     DWORD HasDataChanged(const void* previous, const void* current, DWORD length);
@@ -329,13 +323,13 @@ public:
     // 0x00005720
     void RequestClass(int selection);
     // 0x000057c0
-    void SendInteriorChange(BYTE interior);
+    void UpdateRemoteInterior(BYTE interior);
     // 0x00003e20
-    DWORD GetColorAsARGB();
+    DWORD GetPlayerColorAsARGB();
     // 0x000039c0
-    DWORD GetInCarSendRate();
+    DWORD GetOptimumInCarSendRate();
     // 0x00003a00
-    DWORD GetOnFootSendRate();
+    DWORD GetOptimumOnFootSendRate();
     // 0x00003a40
     DWORD GetSendRate();
     // 0x000034b0
@@ -344,10 +338,10 @@ public:
     void SetSurfingEntity(CEntity* entity, DWORD locked);
     // May transform data->offset in place for an unclassified backend target.
     // 0x000069d0
-    void SendBullet(PedBulletData* data);
+    void SendBulletSyncData(PedBulletData* data);
     // Damage amount is a native float; take/give apply scaling before serialization.
     // 0x00005920
-    void EnterVehicle(WORD vehicle, BOOL passenger);
+    void SendEnterVehicleNotification(WORD vehicle, BOOL passenger);
     // 0x000066b0
     void SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart);
     // 0x000067c0
@@ -355,12 +349,12 @@ public:
     // 0x000068d0
     void SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD bodyPart);
     // 0x00005a40
-    void ExitVehicle(WORD vehicle);
+    void SendExitVehicleNotification(WORD vehicle);
     // Network/pool dependency used only when Move finds a player pool.
     // 0x00003650
-    void ProcessSurfing();
+    void UpdateSurfing();
     // 0x00005860
-    void Chat(char* text);
+    void Say(char* text);
     // 0x00003f40
     void RequestSpawn();
     // 0x00005e30
@@ -370,7 +364,7 @@ public:
 };
 #pragma pack(pop)
 // 0x00117854
-extern const Scripting::OpcodeInfo g_localPedCameraCommand;
+extern const SCRIPT_COMMAND camera_on_actor;
 // 0x0013c0b0
 extern DWORD g_localAimSendRate;
 // 0x00117980
@@ -379,26 +373,26 @@ extern const char g_localClassSelectionMessage[];
 // 0x0013c0a0
 extern DWORD g_localSkipInitialState;
 // 0x00117840
-extern const Scripting::OpcodeInfo g_localTrainCameraCommand;
+extern const SCRIPT_COMMAND g_localTrainCameraCommand;
 // 0x0013c0a4
 extern DWORD g_localTrainCameraTick;
 
-struct CVector;
-class CMatrix;
+struct VECTOR;
+class MATRIX4X4;
 // 0x001569a8
-extern CVector g_localSurfPedTurnSpeed;
+extern VECTOR g_localSurfPedTurnSpeed;
 // 0x001569b8
-extern CMatrix g_localSurfPedMatrix;
+extern MATRIX4X4 g_localSurfPedMatrix;
 // 0x001569f8
-extern CVector g_localSurfEntitySpeed;
+extern VECTOR g_localSurfEntitySpeed;
 // 0x00156a08
-extern CMatrix g_localSurfInverseMatrix;
+extern MATRIX4X4 g_localSurfInverseMatrix;
 // 0x00156a48
-extern CVector g_localSurfPedSpeed;
+extern VECTOR g_localSurfPedSpeed;
 // 0x00156a58
-extern CMatrix g_localSurfEntityMatrix;
+extern MATRIX4X4 g_localSurfEntityMatrix;
 // 0x00156aa4
-extern CVector g_localSurfEntityTurnSpeed;
+extern VECTOR g_localSurfEntityTurnSpeed;
 
 // 0x0013c0a8
 extern DWORD g_localOnFootSendRate;

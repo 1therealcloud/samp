@@ -15,7 +15,7 @@
 
 
 // 0x0013c4b4
-const char* g_base64Encoding = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+const char* Base64Encoding = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
 
 // 0x000171a0
 int FormatChatBubbleText(char* text, int width, int tolerance)
@@ -273,10 +273,10 @@ void Util_Base64Encode(char* cpInput, char* cpOutput)
             nIdx[3] = 64;
         }
 
-        *(cpOutput + 0) = *(g_base64Encoding + nIdx[0]);
-        *(cpOutput + 1) = *(g_base64Encoding + nIdx[1]);
-        *(cpOutput + 2) = *(g_base64Encoding + nIdx[2]);
-        *(cpOutput + 3) = *(g_base64Encoding + nIdx[3]);
+        *(cpOutput + 0) = *(Base64Encoding + nIdx[0]);
+        *(cpOutput + 1) = *(Base64Encoding + nIdx[1]);
+        *(cpOutput + 2) = *(Base64Encoding + nIdx[2]);
+        *(cpOutput + 3) = *(Base64Encoding + nIdx[3]);
         cpOutput += 4;
     }
 

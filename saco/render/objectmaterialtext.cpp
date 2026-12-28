@@ -51,7 +51,7 @@ CObjectMaterialText::CObjectMaterialText(IDirect3DDevice9* value)
 IDirect3DTexture9* CObjectMaterialText::Create(const char* text, const char* face, unsigned fontSize, int width, int height, D3DCOLOR color, D3DCOLOR background, BOOL bold,
                                                BYTE alignment)
 {
-    if (!device || !g_deviceFonts)
+    if (!device || !pDefaultFont)
         return 0;
     D3DDISPLAYMODE display;
     device->GetDisplayMode(0, &display);
@@ -81,7 +81,7 @@ IDirect3DTexture9* CObjectMaterialText::Create(const char* text, const char* fac
     ID3DXFont* font;
     if (FAILED(D3DXCreateFontA(device, fontSize, 0, weight, 1, FALSE, 1, 0, 0, 0, face, &font)))
     {
-        g_pChat->AddDebugMessage("SignText: Can't create font %s", face);
+        pChatWindow->AddDebugMessage("SignText: Can't create font %s", face);
         return 0;
     }
     // Native leaks this eight-byte proxy; Release forwards to the underlying font.

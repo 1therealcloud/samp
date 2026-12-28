@@ -320,7 +320,7 @@ const char* CDialog::CopyLine(const char* value, char* output, int limit)
 // 0x0006f2a0
 void CDialog::Hide()
 {
-    g_pGame->SetCursorMode(0, FALSE);
+    pGame->SetCursorMode(0, FALSE);
     dialog->SetVisible(false);
     active = FALSE;
 }
@@ -328,9 +328,9 @@ void CDialog::Hide()
 // 0x0006f2d0
 void CDialog::Draw()
 {
-    if (!active || g_pInput->m_bEnabled || g_deviceScoreboard->enabled)
+    if (!active || pCmdWindow->m_bEnabled || pScoreBoard->m_bEnabled)
         return;
-    g_pGame->SetCursorMode(2, FALSE);
+    pGame->SetCursorMode(2, FALSE);
     if (!dialog)
         return;
     dialog->OnRender(10.0f);
@@ -340,7 +340,7 @@ void CDialog::Draw()
     {
         rect.left += 20;
         rect.top += dialog->GetCaptionHeight() + 5;
-        g_deviceFonts->DrawLittleText(0, text, rect, 0x140, 0xffa9c4e4, TRUE);
+        pDefaultFont->RenderLittleText(0, text, rect, 0x140, 0xffa9c4e4, TRUE);
         return;
     }
     if (type == 5)
@@ -350,7 +350,7 @@ void CDialog::Draw()
         for (int i = 0; i < columnCount; ++i)
         {
             rect.left = left;
-            g_deviceFonts->DrawLittleText(0, columnTitles[i], rect, 0x120, 0xffa9c4e4, TRUE);
+            pDefaultFont->RenderLittleText(0, columnTitles[i], rect, 0x120, 0xffa9c4e4, TRUE);
             left += columnWidths[i];
         }
     }
@@ -365,8 +365,8 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             Hide();
         return;
     }
-    if (g_pInput && g_pInput->m_bEnabled)
-        g_pInput->Close();
+    if (pCmdWindow && pCmdWindow->m_bEnabled)
+        pCmdWindow->Disable();
     id = requestId;
     type = style;
     serverSide = remote;
@@ -376,10 +376,10 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         free(text);
     text = (char*)calloc(1, strlen(value) + 64);
     strcpy(text, value);
-    textSize = g_deviceFonts->GetLittleTextScreenSize(text, 0x40);
+    textSize = pDefaultFont->MeasureLittleText(text, 0x40);
     if (strlen(caption))
     {
-        SIZE titleSize = g_deviceFonts->GetTextScreenSize("Y", 0);
+        SIZE titleSize = pDefaultFont->MeasureText("Y", 0);
         dialog->SetCaptionText(caption);
         dialog->EnableCaption(true);
         dialog->SetCaptionHeight(titleSize.cy + 4);
@@ -517,7 +517,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 listHeight = 200;
             else if (listHeight > 400)
                 listHeight = 400;
-            SIZE headerSize = g_deviceFonts->GetLittleTextScreenSize("Y", 0);
+            SIZE headerSize = pDefaultFont->MeasureLittleText("Y", 0);
             height = dialog->GetCaptionHeight() + buttonHeight + headerSize.cy + listHeight + 15;
             list->SetLocation(5, headerSize.cy + 5);
             list->SetSize(width - 10, listHeight);
@@ -591,7 +591,7 @@ void CDialog::Close(char response)
         stream.Write(length);
         if (length)
             stream.Write(reply, length);
-        g_pNetGame->GetRakClient()->RPC(RPC_DialogResponse, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        pNetGame->GetRakClient()->RPC(RPC_DialogResponse, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Hide();
 }

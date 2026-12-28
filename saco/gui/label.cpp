@@ -8,44 +8,44 @@
 #include "gui/gui.h"
 
 // 0x0011c640
-const Scripting::OpcodeInfo g_labelLineOfSightCommand = {0x6bd, "ffffffiiiii"};
+const SCRIPT_COMMAND g_labelLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 
 // 0x0006b5f0
 CLabel::CLabel(IDirect3DDevice9* value)
 {
-    device = value;
-    D3DXCreateSprite(device, &sprite);
+    m_pDevice = value;
+    D3DXCreateSprite(m_pDevice, &m_pSprite);
 }
 
 // 0x0006b610
 CLabel::~CLabel()
 {
-    if (sprite)
+    if (m_pSprite)
     {
-        ::operator delete(sprite);
-        sprite = 0;
+        ::operator delete(m_pSprite);
+        m_pSprite = 0;
     }
 }
 
 // 0x0006b630
-void CLabel::OnLostDevice()
+void CLabel::DeleteDeviceObjects()
 {
-    if (sprite)
-        sprite->OnLostDevice();
+    if (m_pSprite)
+        m_pSprite->OnLostDevice();
 }
 
 // 0x0006b640
-void CLabel::OnResetDevice()
+void CLabel::RestoreDeviceObjects()
 {
-    if (sprite)
-        sprite->OnResetDevice();
+    if (m_pSprite)
+        m_pSprite->OnResetDevice();
 }
 
 // 0x0006b650
 BOOL CLabel::HasLineOfSight(float x, float y, float z)
 {
-    CameraAim* aim = AimStuff::GetInternalAim();
-    if (aim && Scripting::ProcessCommand(&g_labelLineOfSightCommand, x, y, z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0))
+    CAMERA_AIM* aim = GameGetInternalAim();
+    if (aim && ScriptCommand(&g_labelLineOfSightCommand, x, y, z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0))
         return TRUE;
     return FALSE;
 }
@@ -53,26 +53,26 @@ BOOL CLabel::HasLineOfSight(float x, float y, float z)
 // 0x0006b6b0
 void CLabel::Begin()
 {
-    if (sprite)
-        sprite->Begin(D3DXSPRITE_ALPHABLEND);
+    if (m_pSprite)
+        m_pSprite->Begin(D3DXSPRITE_ALPHABLEND);
 }
 
 // 0x0006b6c0
 void CLabel::End()
 {
-    if (sprite)
-        sprite->End();
+    if (m_pSprite)
+        m_pSprite->End();
 }
 
 // 0x0006b6d0
-void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL shadow, BYTE status)
+void CLabel::Draw(const VECTOR* position, const char* text, DWORD color, BOOL shadow, BYTE status)
 {
-    if (!device)
+    if (!m_pDevice)
         return;
-    if (status && !HasLineOfSight(position->x, position->y, position->z))
+    if (status && !HasLineOfSight(position->X, position->Y, position->Z))
         return;
     D3DVIEWPORT9 viewport;
-    device->GetViewport(&viewport);
+    m_pDevice->GetViewport(&viewport);
     D3DXMATRIX identity;
     D3DXMatrixIdentity(&identity);
     D3DXVECTOR3 projected;
@@ -81,7 +81,7 @@ void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL s
         return;
     int x = (int)projected.x, y = (int)projected.y;
     RECT rect = {x, y, x + 1, y + 1};
-    g_deviceFonts->DrawLittleText(sprite, text, rect, 0x101, color, shadow);
+    pDefaultFont->RenderLittleText(m_pSprite, text, rect, 0x101, color, shadow);
 }
 
 // the original emits these two here, unreferenced
