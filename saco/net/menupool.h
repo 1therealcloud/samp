@@ -10,19 +10,19 @@ class CMenuPool
 {
     // 0x0001c390
     friend void ScrInitMenu(RPCParameters* parameters);
-    CMenu* menus[128];
-    DWORD active[128];
+    CMenu* m_pMenus[128];
+    DWORD m_bMenuSlotState[128];
     // pendingClose is intentionally untouched by native construction.
-    BYTE currentMenu, pendingClose;
+    BYTE m_byteCurrentMenu, m_byteExited;
 
 public:
     // Native includes ID128, reading a DWORD at400 across the allocation edge.
     // 0x000177b0
-    DWORD GetActiveState(BYTE id)
+    DWORD GetSlotState(BYTE id)
     {
         if (id > 128)
             return 0;
-        return active[id];
+        return m_bMenuSlotState[id];
     }
     // 0x00007ef0
     void Process();
@@ -33,13 +33,13 @@ public:
     // 0x00007eb0
     ~CMenuPool();
     // 0x00007b90
-    CMenu* Create(BYTE id, float x, float y, BYTE columns, float width1, float width2, const void* interaction);
+    CMenu* New(BYTE id, float x, float y, BYTE columns, float width1, float width2, const void* interaction);
     // 0x00007c60
     BOOL Delete(BYTE id);
     // 0x00007cb0
-    void Show(BYTE id);
+    void ShowMenu(BYTE id);
     // 0x00007d10
-    void Hide(BYTE id);
+    void HideMenu(BYTE id);
 };
 #pragma pack(pop)
 

@@ -64,7 +64,7 @@ void CDownloadWindow::ResetFonts()
     y = top;
     dialog->SetLocation(left, top);
     contentHeight = height - dialog->GetCaptionHeight();
-    SIZE measured = g_deviceFonts->GetLittleTextScreenSize("Y", 0);
+    SIZE measured = pDefaultFont->MeasureLittleText("Y", 0);
     list->SetLocation(2, measured.cy + 2);
     int listHeight = contentHeight - measured.cy - 4;
     int listWidth = width - 4;
@@ -84,7 +84,7 @@ void CDownloadWindow::GetRect(RECT* out)
 void CDownloadWindow::Show(int count)
 {
     requestedCount = count;
-    SIZE measured = g_deviceFonts->GetTextScreenSize("Y", 0);
+    SIZE measured = pDefaultFont->MeasureText("Y", 0);
     dialog->SetCaptionText("Updating models..");
     dialog->EnableCaption(true);
     dialog->SetCaptionHeight(measured.cy + 4);
@@ -118,7 +118,7 @@ void CDownloadWindow::Draw()
         const char* title = columnTitles[0];
         do
         {
-            g_deviceFonts->DrawLittleText(0, title, rect, 0x120, 0xffa9c4e4, TRUE);
+            pDefaultFont->RenderLittleText(0, title, rect, 0x120, 0xffa9c4e4, TRUE);
             rect.left = rect.left + *columnWidth;
             ++column;
             ++columnWidth;

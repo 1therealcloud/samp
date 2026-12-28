@@ -10,25 +10,25 @@
 // 0x00069580
 CDeathWindow::~CDeathWindow()
 {
-    if (font)
+    if (m_pD3DFont)
     {
-        font->Release();
-        font = 0;
+        m_pD3DFont->Release();
+        m_pD3DFont = 0;
     }
-    if (weaponFont)
+    if (m_pWeaponFont)
     {
-        weaponFont->Release();
-        weaponFont = 0;
+        m_pWeaponFont->Release();
+        m_pWeaponFont = 0;
     }
-    if (weaponBackgroundFont)
+    if (m_pWeaponBackgroundFont)
     {
-        weaponBackgroundFont->Release();
-        weaponBackgroundFont = 0;
+        m_pWeaponBackgroundFont->Release();
+        m_pWeaponBackgroundFont = 0;
     }
-    if (sprite)
+    if (m_pSprite)
     {
-        sprite->Release();
-        sprite = 0;
+        m_pSprite->Release();
+        m_pSprite = 0;
     }
     // Auxiliary fonts are deliberately untouched by the native destructor.
 }
@@ -36,41 +36,41 @@ CDeathWindow::~CDeathWindow()
 // 0x000695f0
 void CDeathWindow::CreateAuxiliaryFonts()
 {
-    D3DXCreateFontA(device, 20, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", &auxiliaryFont);
-    D3DXCreateFontA(device, 22, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", &auxiliaryBackgroundFont);
-    auxiliaryFontsInitialized = 1;
+    D3DXCreateFontA(m_pD3DDevice, 20, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", &m_pAuxiliaryFont);
+    D3DXCreateFontA(m_pD3DDevice, 22, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", &m_pAuxiliaryBackgroundFont);
+    m_bAuxiliaryFontsInitialized = 1;
 }
 
 // 0x00069660
 void CDeathWindow::PushBack()
 {
-    for (size_t i = 0; i < 4 * sizeof(DeathWindowEntry); ++i)
-        ((BYTE*)entries)[i] = ((BYTE*)(entries + 1))[i];
+    for (size_t i = 0; i < 4 * sizeof(DEATH_WINDOW_ENTRY); ++i)
+        ((BYTE*)m_DeathWindowEntries)[i] = ((BYTE*)(m_DeathWindowEntries + 1))[i];
 }
 
 // 0x00069680
-void CDeathWindow::DrawText(const char* text, RECT rect, DWORD color, int format)
+void CDeathWindow::RenderText(const char* text, RECT rect, DWORD color, int format)
 {
     rect.top--;
-    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
+    m_pD3DFont->DrawTextA(m_pSprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.top += 2;
-    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
+    m_pD3DFont->DrawTextA(m_pSprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.top--;
     rect.left--;
-    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
+    m_pD3DFont->DrawTextA(m_pSprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.left += 2;
-    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, 0xff000000);
+    m_pD3DFont->DrawTextA(m_pSprite, text, -1, &rect, format | 0x100, 0xff000000);
     rect.left--;
-    font->DrawTextA(sprite, text, -1, &rect, format | 0x100, color);
+    m_pD3DFont->DrawTextA(m_pSprite, text, -1, &rect, format | 0x100, color);
 }
 
 // 0x00069780
-void CDeathWindow::DrawWeaponSprite(const char* glyph, RECT rect, DWORD color)
+void CDeathWindow::RenderWeaponSprite(const char* glyph, RECT rect, DWORD color)
 {
     rect.top -= 5;
-    weaponBackgroundFont->DrawTextA(sprite, "G", -1, &rect, 0x100, 0xff000000);
-    weaponBackgroundFont->DrawTextA(sprite, "G", -1, &rect, 0x500, 0xff000000);
-    weaponFont->DrawTextA(sprite, glyph, -1, &rect, 0x105, color);
+    m_pWeaponBackgroundFont->DrawTextA(m_pSprite, "G", -1, &rect, 0x100, 0xff000000);
+    m_pWeaponBackgroundFont->DrawTextA(m_pSprite, "G", -1, &rect, 0x500, 0xff000000);
+    m_pWeaponFont->DrawTextA(m_pSprite, glyph, -1, &rect, 0x105, color);
 }
 
 // 0x00069810
@@ -81,8 +81,8 @@ SIZE CDeathWindow::GetWeaponSpriteRectSize()
     rect.bottom = 100;
     rect.left = 0;
     rect.right = 100;
-    if (weaponBackgroundFont)
-        weaponBackgroundFont->DrawTextA(0, "G", -1, &rect, 0x504, 0xff000000);
+    if (m_pWeaponBackgroundFont)
+        m_pWeaponBackgroundFont->DrawTextA(0, "G", -1, &rect, 0x504, 0xff000000);
     SIZE size;
     size.cx = rect.right - rect.left;
     size.cy = rect.bottom - rect.top;
@@ -90,7 +90,7 @@ SIZE CDeathWindow::GetWeaponSpriteRectSize()
 }
 
 // 0x00069890
-const char* CDeathWindow::GetWeaponSpriteId(BYTE weapon)
+const char* CDeathWindow::SpriteIDForWeapon(BYTE weapon)
 {
     switch (weapon)
     {
@@ -233,41 +233,41 @@ const char* CDeathWindow::GetWeaponSpriteId(BYTE weapon)
 }
 
 // 0x00069b90
-void CDeathWindow::ResetFonts()
+void CDeathWindow::CreateFonts()
 {
-    if (!device)
+    if (!m_pD3DDevice)
         return;
     RECT longest = {0, 0, 0, 0};
-    if (font)
+    if (m_pD3DFont)
     {
-        font->Release();
-        font = 0;
+        m_pD3DFont->Release();
+        m_pD3DFont = 0;
     }
-    if (weaponFont)
+    if (m_pWeaponFont)
     {
-        weaponFont->Release();
-        weaponFont = 0;
+        m_pWeaponFont->Release();
+        m_pWeaponFont = 0;
     }
-    if (weaponBackgroundFont)
+    if (m_pWeaponBackgroundFont)
     {
-        weaponBackgroundFont->Release();
-        weaponBackgroundFont = 0;
+        m_pWeaponBackgroundFont->Release();
+        m_pWeaponBackgroundFont = 0;
     }
-    if (sprite)
+    if (m_pSprite)
     {
-        sprite->Release();
-        sprite = 0;
+        m_pSprite->Release();
+        m_pSprite = 0;
     }
     int height = FontGetDeathWindowHeight();
-    D3DXCreateSprite(device, &sprite);
-    D3DXCreateFontA(device, height, 0, FontGetWeight(), 1, FALSE, 1, 0, 0, 0, FontGetFace(), &font);
-    if (font)
-        font->DrawTextA(0, "LONGESTNICKNICK_NICKNICK", -1, &longest, 0x400, 0xff000000);
-    longestNickWidth = longest.right - longest.left;
-    D3DXCreateFontA(device, height + 8, 0, 400, 1, FALSE, 2, 0, 0, 0, "GTAWEAPON3", &weaponFont);
-    D3DXCreateFontA(device, height + 12, 0, 400, 1, FALSE, 2, 0, 0, 0, "GTAWEAPON3", &weaponBackgroundFont);
-    weaponWidth = GetWeaponSpriteRectSize().cx;
-    weaponHeight = GetWeaponSpriteRectSize().cy;
+    D3DXCreateSprite(m_pD3DDevice, &m_pSprite);
+    D3DXCreateFontA(m_pD3DDevice, height, 0, FontGetWeight(), 1, FALSE, 1, 0, 0, 0, FontGetFace(), &m_pD3DFont);
+    if (m_pD3DFont)
+        m_pD3DFont->DrawTextA(0, "LONGESTNICKNICK_NICKNICK", -1, &longest, 0x400, 0xff000000);
+    m_iLongestNickLength = longest.right - longest.left;
+    D3DXCreateFontA(m_pD3DDevice, height + 8, 0, 400, 1, FALSE, 2, 0, 0, 0, "GTAWEAPON3", &m_pWeaponFont);
+    D3DXCreateFontA(m_pD3DDevice, height + 12, 0, 400, 1, FALSE, 2, 0, 0, 0, "GTAWEAPON3", &m_pWeaponBackgroundFont);
+    m_iWeaponWidth = GetWeaponSpriteRectSize().cx;
+    m_iWeaponHeight = GetWeaponSpriteRectSize().cy;
 }
 
 // 0x00069d20
@@ -277,90 +277,90 @@ void CDeathWindow::Draw()
     RECT nickSize;
     int verticalBase = (int)(*(int*)0xc17048 * 0.3f);
     int horizontalBase = (int)(*(int*)0xc17044 * 0.75f);
-    int totalWidth = weaponWidth + longestNickWidth * 2;
+    int totalWidth = m_iWeaponWidth + m_iLongestNickLength * 2;
     if (horizontalBase + totalWidth > *(int*)0xc17044)
         horizontalBase = *(int*)0xc17044 - totalWidth;
     rect.top = verticalBase;
     rect.left = horizontalBase;
     rect.bottom = rect.top + 30;
     rect.right = rect.left + 60;
-    if (font && weaponFont && enabled)
+    if (m_pD3DFont && m_pWeaponFont && m_bEnabled)
     {
-        sprite->Begin(0x10);
+        m_pSprite->Begin(0x10);
         for (int i = 0; i < 5; i++)
         {
-            if (strlen(entries[i].killer) && strlen(entries[i].victim))
+            if (strlen(m_DeathWindowEntries[i].szKiller) && strlen(m_DeathWindowEntries[i].szKillee))
             {
-                font->DrawTextA(0, entries[i].killer, -1, &nickSize, 0x400, 0xffffffff);
-                rect.left += longestNickWidth - (nickSize.right - nickSize.left);
-                DrawText(entries[i].killer, rect, entries[i].killerColor, 0);
-                rect.left = horizontalBase + longestNickWidth + 3;
+                m_pD3DFont->DrawTextA(0, m_DeathWindowEntries[i].szKiller, -1, &nickSize, 0x400, 0xffffffff);
+                rect.left += m_iLongestNickLength - (nickSize.right - nickSize.left);
+                RenderText(m_DeathWindowEntries[i].szKiller, rect, m_DeathWindowEntries[i].dwKillerColor, 0);
+                rect.left = horizontalBase + m_iLongestNickLength + 3;
                 rect.right = rect.left + 35;
-                DrawWeaponSprite(GetWeaponSpriteId(entries[i].weapon), rect, 0xffffffff);
-                rect.left += weaponWidth;
-                rect.right += weaponWidth;
-                DrawText(entries[i].victim, rect, entries[i].victimColor, 0);
+                RenderWeaponSprite(SpriteIDForWeapon(m_DeathWindowEntries[i].byteWeaponType), rect, 0xffffffff);
+                rect.left += m_iWeaponWidth;
+                rect.right += m_iWeaponWidth;
+                RenderText(m_DeathWindowEntries[i].szKillee, rect, m_DeathWindowEntries[i].dwKilleeColor, 0);
             }
-            else if (!strlen(entries[i].killer) && strlen(entries[i].victim))
+            else if (!strlen(m_DeathWindowEntries[i].szKiller) && strlen(m_DeathWindowEntries[i].szKillee))
             {
                 DWORD color = 0xffffffff;
-                font->DrawTextA(0, entries[i].victim, -1, &nickSize, 0x400, 0xff000000);
-                rect.left += longestNickWidth - (nickSize.right - nickSize.left);
-                DrawText(entries[i].victim, rect, entries[i].victimColor, 0);
-                rect.left = horizontalBase + longestNickWidth + 3;
+                m_pD3DFont->DrawTextA(0, m_DeathWindowEntries[i].szKillee, -1, &nickSize, 0x400, 0xff000000);
+                rect.left += m_iLongestNickLength - (nickSize.right - nickSize.left);
+                RenderText(m_DeathWindowEntries[i].szKillee, rect, m_DeathWindowEntries[i].dwKilleeColor, 0);
+                rect.left = horizontalBase + m_iLongestNickLength + 3;
                 rect.right = rect.left + 35;
-                if (entries[i].weapon == 200)
+                if (m_DeathWindowEntries[i].byteWeaponType == 200)
                     color = 0xff1111aa;
-                else if (entries[i].weapon == 201)
+                else if (m_DeathWindowEntries[i].byteWeaponType == 201)
                     color = 0xffaa1111;
-                DrawWeaponSprite(GetWeaponSpriteId(entries[i].weapon), rect, color);
+                RenderWeaponSprite(SpriteIDForWeapon(m_DeathWindowEntries[i].byteWeaponType), rect, color);
             }
-            rect.top += weaponHeight + 5;
-            rect.bottom += weaponHeight + 5;
+            rect.top += m_iWeaponHeight + 5;
+            rect.bottom += m_iWeaponHeight + 5;
             rect.left = horizontalBase;
             rect.right = rect.left + 60;
         }
-        sprite->End();
+        m_pSprite->End();
     }
 }
 
 // 0x0006a010
-void CDeathWindow::AddEntry(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
+void CDeathWindow::AddToDeathWindowBuffer(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
 {
     int n = 4;
     PushBack();
-    entries[n].weapon = weapon;
-    entries[n].victimColor = victimColor;
-    entries[n].killerColor = killerColor;
+    m_DeathWindowEntries[n].byteWeaponType = weapon;
+    m_DeathWindowEntries[n].dwKilleeColor = victimColor;
+    m_DeathWindowEntries[n].dwKillerColor = killerColor;
     if (killer)
-        strcpy(entries[n].killer, killer);
+        strcpy(m_DeathWindowEntries[n].szKiller, killer);
     else
-        entries[n].killer[0] = 0;
+        m_DeathWindowEntries[n].szKiller[0] = 0;
     if (victim)
-        strcpy(entries[n].victim, victim);
+        strcpy(m_DeathWindowEntries[n].szKillee, victim);
     else
-        entries[n].victim[0] = 0;
+        m_DeathWindowEntries[n].szKillee[0] = 0;
 }
 
 // 0x0006a090
 CDeathWindow::CDeathWindow(IDirect3DDevice9* device)
 {
-    font = 0;
-    weaponFont = 0;
-    weaponBackgroundFont = 0;
-    sprite = 0;
-    auxiliaryFontsInitialized = 0;
-    auxiliaryFont = 0;
-    auxiliaryBackgroundFont = 0;
-    enabled = 1;
-    this->device = device;
-    ResetFonts();
-    memset(entries, 0, sizeof(entries));
+    m_pD3DFont = 0;
+    m_pWeaponFont = 0;
+    m_pWeaponBackgroundFont = 0;
+    m_pSprite = 0;
+    m_bAuxiliaryFontsInitialized = 0;
+    m_pAuxiliaryFont = 0;
+    m_pAuxiliaryBackgroundFont = 0;
+    m_bEnabled = 1;
+    this->m_pD3DDevice = device;
+    CreateFonts();
+    memset(m_DeathWindowEntries, 0, sizeof(m_DeathWindowEntries));
 }
 
 // 0x0006a0f0
 void CDeathWindow::AddMessage(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon)
 {
-    AddEntry(killer, victim, killerColor, victimColor, weapon);
+    AddToDeathWindowBuffer(killer, victim, killerColor, victimColor, weapon);
 }
 

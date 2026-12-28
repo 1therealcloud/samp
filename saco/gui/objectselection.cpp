@@ -24,38 +24,38 @@ CObjectSelection::CObjectSelection()
 // 0x0006d450
 WORD CObjectSelection::DefineObject()
 {
-    if (!g_pNetGame)
+    if (!pNetGame)
         return 0xffff;
-    CVector origin, end;
+    VECTOR origin, end;
     ObjectEditBuildCursorRay(150.0f, &origin, &end);
     // Reload the network/pool globals after the cursor-ray helper.
-    CObjectPool* pool = g_pNetGame->GetObjectPool();
+    CObjectPool* pool = pNetGame->GetObjectPool();
     return pool->FindInRay(150.0f, &origin, &end);
 }
 
 // 0x0006d4a0
 void CObjectSelection::DrawLabels()
 {
-    if (!g_pNetGame)
+    if (!pNetGame)
         return;
-    CObjectPool* pool = g_pNetGame->GetObjectPool();
-    if (!pool->IsActive(objectId))
+    CObjectPool* pool = pNetGame->GetObjectPool();
+    if (!pool->GetSlotState(objectId))
         return;
-    CObject* object = pool->Get(objectId);
+    CObject* object = pool->GetAt(objectId);
     if (!object)
         return;
     if (!(object->GetDistanceToCamera() <= 150.0f))
         return;
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     object->GetMatrix(&matrix);
-    CVector position;
-    memcpy(&position, &matrix.position, 12);
+    VECTOR position;
+    memcpy(&position, &matrix.pos, 12);
     g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
     char text[260];
     sprintf(text, "[id: %d, type: %d]\nDistance: %.2fm\n", (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
-    g_deviceLabel->Begin();
-    g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
-    g_deviceLabel->End();
+    pLabel->Begin();
+    pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
+    pLabel->End();
 }
 
 // 0x0006d5c0
@@ -65,11 +65,11 @@ void CObjectSelection::Enable(BOOL on)
     {
         if (!on)
         {
-            g_pGame->SetCursorMode(0, TRUE);
-            if (g_pInput->m_bEnabled)
+            pGame->SetCursorMode(0, TRUE);
+            if (pCmdWindow->m_bEnabled)
             {
-                g_pInput->Close();
-                g_pInput->Open();
+                pCmdWindow->Disable();
+                pCmdWindow->Enable();
             }
         }
         if (enabled)
@@ -80,9 +80,9 @@ void CObjectSelection::Enable(BOOL on)
     }
     if (on)
     {
-        g_pGame->SetCursorMode(0, TRUE);
-        g_pGame->ResetInputEnableWait();
-        g_pGame->ProcessInputEnabling();
+        pGame->SetCursorMode(0, TRUE);
+        pGame->ResetInputEnableWait();
+        pGame->ProcessInputDisabling();
     }
     enabled = on;
 }
@@ -93,24 +93,24 @@ void CObjectSelection::Draw()
     if (!enabled)
         return;
     WORD leftRight, upDown;
-    WORD keys = g_pGame->GetPlayerPed()->GetKeys(&leftRight, &upDown);
+    WORD keys = pGame->FindPlayerPed()->GetKeys(&leftRight, &upDown);
     if (keys & 8)
-        g_pGame->SetCursorMode(0, TRUE);
+        pGame->SetCursorMode(0, TRUE);
     else
     {
-        g_gameD3DDevice->ShowCursor(TRUE);
-        g_pGame->SetCursorMode(3, FALSE);
+        pD3DDevice->ShowCursor(TRUE);
+        pGame->SetCursorMode(3, FALSE);
     }
     objectId = 0xffff;
-    if (!g_pGame->m_nCursorMode)
+    if (!pGame->m_iCursorMode)
         return;
     WORD id = DefineObject();
     if (id == 0xffff)
         return;
-    CObjectPool* pool = g_pNetGame->GetObjectPool();
-    if (!pool->IsActive(id))
+    CObjectPool* pool = pNetGame->GetObjectPool();
+    if (!pool->GetSlotState(id))
         return;
-    CEntity* object = pool->Get(id);
+    CEntity* object = pool->GetAt(id);
     if (!object)
         return;
     if (object->GetDistanceToCamera() <= 150.0f)
@@ -123,20 +123,20 @@ void CObjectSelection::Draw()
 // 0x0006d710
 void CObjectSelection::SendNotification()
 {
-    CObjectPool* pool = g_pNetGame->GetObjectPool();
-    CObject* object = pool->Get(objectId);
+    CObjectPool* pool = pNetGame->GetObjectPool();
+    CObject* object = pool->GetAt(objectId);
     if (!object)
         return;
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     object->GetMatrix(&matrix);
     RakNet::BitStream stream;
     stream.Write((int)0);
     stream.Write(objectId);
     stream.Write(object->GetModelIndex());
-    stream.Write(matrix.position.x);
-    stream.Write(matrix.position.y);
-    stream.Write(matrix.position.z);
-    g_pNetGame->GetRakClient()->RPC(RPC_SelectObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    stream.Write(matrix.pos.X);
+    stream.Write(matrix.pos.Y);
+    stream.Write(matrix.pos.Z);
+    pNetGame->GetRakClient()->RPC(RPC_SelectObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x0006d880

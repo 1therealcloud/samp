@@ -39,56 +39,56 @@ class CObject : public CEntity
 {
 public:
     // Set after successful backend lookup; IsAdded tests this raw byte.
-    BYTE backendCreationMarker;
-    BYTE renderReady;
-    DWORD streamingHideCount;
-    int modelIndex;
-    BYTE usesModelDrawDistance;
-    BYTE cameraCollisionDisabled;
-    float streamingDistance, collisionRadius;
-    CVector worldCentre;
-    float cameraDistance;
-    BYTE drawLast;
+    BYTE m_byteBackendCreationMarker;
+    BYTE m_byteRenderReady;
+    DWORD m_dwStreamingHideCount;
+    int m_iModelIndex;
+    BYTE m_byteUsesModelDrawDistance;
+    BYTE m_byteCameraCollisionDisabled;
+    float m_fStreamingDistance, m_fCollisionRadius;
+    VECTOR m_vecWorldCentre;
+    float m_fCameraDistance;
+    BYTE m_byteDrawLast;
     BYTE unknown6d[0x40];
-    CVector eulerRotation;
+    VECTOR m_vecEulerRotation;
     BYTE unknownb9;
     DWORD unknownba;
-    WORD attachedVehicle, attachedObject;
-    CVector attachmentOffset, attachmentRotation;
-    BYTE attachmentRotationSync;
-    CMatrix targetMatrix, baseMatrix;
-    float moveDistance;
-    DWORD moveStartTick, lastMoveTick;
-    GameQuaternion targetQuaternion, interpolatedQuaternion, startQuaternion;
+    WORD m_wAttachedVehicle, m_wAttachedObject;
+    VECTOR m_vecAttachmentOffset, m_vecAttachmentRotation;
+    BYTE m_byteAttachmentRotationSync;
+    MATRIX4X4 m_matTarget, m_matBase;
+    float m_fMoveDistance;
+    DWORD m_dwMoveStartTick, m_dwLastMoveTick;
+    GameQuaternion m_quatTargetQuaternion, m_quatInterpolatedQuaternion, m_quatStartQuaternion;
     // Native GetEulerInverted ordering: normalized input y, x, z.
-    CVector targetEuler, angleDelta;
-    BYTE motionFlags;
-    float moveSpeed;
-    BYTE unknown1b4, rotationEnabled;
+    VECTOR m_vecTargetEuler, m_vecAngleDelta;
+    BYTE m_byteMoving;
+    float m_fMoveSpeed;
+    BYTE unknown1b4, m_byteRotationEnabled;
     BYTE unknown1b6[0x0d];
-    ObjectMaterialState materials;
+    ObjectMaterialState m_Materials;
     // Native raw DWORD gate shared by ordinary and text materials.
-    BOOL hasMaterials;
-    DWORD materialPassState;
+    BOOL m_bHasMaterials;
+    DWORD m_dwMaterialPassState;
     // Raw lighting request and call-entry marker; original names remain unknown.
-    BYTE lightingPassRequested, lightingPassEntered;
+    BYTE m_byteLightingPassRequested, m_byteLightingPassEntered;
     DWORD unknown1195;
-    BYTE timeVisibilityEnabled, visibilityStartHour, visibilityEndHour;
+    BYTE m_byteTimeVisibilityEnabled, m_byteVisibilityStartHour, m_byteVisibilityEndHour;
 
     // Direct pointer to the internal Euler vector; no copy or backend query.
     // 0x000715c0
-    CVector* GetRotation()
+    VECTOR* GetRotation()
     {
-        return &eulerRotation;
+        return &m_vecEulerRotation;
     }
     // 0x00017750
     void DisableCameraCollision()
     {
-        cameraCollisionDisabled = 1;
+        m_byteCameraCollisionDisabled = 1;
     }
     // Native eleven-word entry; lightingRequest retains its raw byte.
     // 0x000a8d00
-    CObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour);
+    CObject(int model, float x, float y, float z, VECTOR rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour);
     // 0x000a9020
     virtual ~CObject();
     // 0x000a79a0
@@ -96,7 +96,7 @@ public:
     // 0x000a79f0
     virtual void Remove();
     // 0x000a7f30
-    void AttachToGameEntity(void* target, const CVector* offset, const CVector* rotation);
+    void AttachToGameEntity(void* target, const VECTOR* offset, const VECTOR* rotation);
     // 0x000a8b10
     void ProcessFrameObjectsOnce();
     // Render/Draw names follow the DL API map; original SA-MP spelling unconfirmed.
@@ -107,9 +107,9 @@ public:
     // 0x000a7a10
     void UpdateAttachedObjectRotation();
     // 0x000a7d00
-    void SetAttachedVehicle(WORD id, const CVector* offset, const CVector* rotation);
+    void SetAttachedVehicle(WORD id, const VECTOR* offset, const VECTOR* rotation);
     // 0x000a7d90
-    void SetAttachedObject(WORD id, const CVector* offset, const CVector* rotation, BYTE flag);
+    void SetAttachedObject(WORD id, const VECTOR* offset, const VECTOR* rotation, BYTE flag);
     // 0x000a80b0
     BOOL IsMoving();
     // 0x000a79c0
@@ -129,7 +129,7 @@ public:
     // 0x000a9150
     void ProcessStreaming();
     // 0x000a7bb0
-    float GetDistanceToTarget(const CMatrix* matrix);
+    float DistanceRemaining(const MATRIX4X4* matrix);
     // 0x000a7e30
     void AttachToVehicle(CVehicle* vehicle);
     // 0x000a7eb0
@@ -153,7 +153,7 @@ public:
     // 0x000a8ac0
     void ShutdownMaterialText();
     // 0x000a7c90
-    void SetRotation(const CVector* rotation);
+    void InstantRotate(const VECTOR* rotation);
     // 0x000a7c20
     void Stop();
     // Native angle helper ignores this but consumes two float words.
@@ -163,7 +163,7 @@ public:
     void Rotate(float x, float y, float z);
     // Original consumes seven float words.
     // 0x000a97c0
-    void Move(float x, float y, float z, float speed, float rotationX, float rotationY, float rotationZ);
+    void MoveTo(float x, float y, float z, float speed, float rotationX, float rotationY, float rotationZ);
 };
 #pragma pack(pop)
 // 0x00118200
@@ -173,13 +173,13 @@ public:
 // 0x001e04a8
 extern BYTE g_objectRenderFlag;
 // 0x001e0450
-extern CMatrix g_objectAttachmentMatrix;
+extern MATRIX4X4 g_objectAttachmentMatrix;
 // 0x001e049c
-extern CVector g_objectAttachmentZeroSpeed;
+extern VECTOR g_objectAttachmentZeroSpeed;
 // 0x001e0498
 extern void* g_objectSharedMaterialTexture;
 // 0x000b3830
-GameEntity* __stdcall GamePoolObjectGetAt(int handle);
+ENTITY_TYPE* __stdcall GamePool_Object_GetAt(int handle);
 // 0x000a8b00
 void* __cdecl ObjectFrameIdentity(void* object, void* data);
 // Raw render traversal callbacks return the input atomic pointer.

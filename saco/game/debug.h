@@ -5,38 +5,38 @@
 // Names follow the 0.2x task helper family; DL name lookup is disabled natively.
 // The unused task parameter follows that reference; DL consumes no argument.
 // 0x000b3cf0
-const char* GameGetTaskName(void* task);
+const char* GetTaskNameFromTask(void* task);
 // 0x0011f56c
 // 0x000b3ca0
-DWORD GameGetTaskType(void* task);
+DWORD GetTaskTypeFromTask(void* task);
 // Validates the raw GTA vtable range before calling virtual slot +8.
 // 0x000b3c50
-void* GameGetTaskChild(void* task);
-struct CVector;
-struct KeyPad;
+void* GetNextTaskFromTask(void* task);
+struct VECTOR;
+struct GTA_CONTROLSET;
 class CCamera;
 class CVehicle;
 // 0x0009dee0
-void GameSetDebugState(DWORD first, DWORD second, DWORD stage);
+void GameDebugEntity(DWORD first, DWORD second, DWORD stage);
 // 0x0009df00
-void GameClearDebugState();
+void GameDebugScreensOff();
 // 0x001518d4
-extern DWORD g_debugSelectedVehicleModel;
+extern DWORD iSelection;
 // 0x0018dd48
-extern KeyPad* g_debugVehicleKeys;
+extern GTA_CONTROLSET* pControls;
 // 0x0018dd4c
-extern CCamera* g_debugVehicleCamera;
+extern CCamera* pCam;
 // 0x0018de30
-extern DWORD g_debugVehicleSelectionActive;
+extern DWORD bSelVehicleInit;
 // 0x0018de34
-extern CVehicle* g_debugSelectedVehicle;
+extern CVehicle* pVehicle;
 // 0x0018ddec
 extern DWORD g_debugSelectionFlagA;
 // 0x0018ddf0
 extern DWORD g_debugSelectionFlagB;
 // 0x0011c198
 // 0x0009df10
-void GameRebuildDebugVehicle();
+void GameBuildRecreateVehicle();
 // Historical public name; the body is the native vehicle selector.
 // 0x0009df50
 void GameDrawDebugEntities();
@@ -60,7 +60,7 @@ extern FILE* g_debugHeightmapFile;
 // Existing shared mode storage in custommodels.cpp.
 // 0x00117d30
 // 0x0009dc80
-float GameDebugGroundHeight(const CVector* position);
+float GameDebugGroundHeight(const VECTOR* position);
 // 0x0009dcd0
 void GameDebugWriteHeightmap();
 // 0x0009dda0

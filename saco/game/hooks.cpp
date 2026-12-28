@@ -32,41 +32,41 @@
 // 0x00151950
 char g_gameEightByteName[9] = "SAMP03";
 // 0x0015195c
-BYTE* g_aimInternalCameraMode = (BYTE*)0xb6f1a8;
+BYTE* pbyteCameraMode = (BYTE*)0xb6f1a8;
 // 0x00151960
-BYTE* g_clientCrashPedContext = (BYTE*)0xb7cd74; // GTA SA virtual address.
+BYTE* pbyteCurrentPlayer = (BYTE*)0xb7cd74; // GTA SA virtual address.
 // 0x00151964
-WORD* g_hookCameraModeWord = (WORD*)0xb6f858;
+WORD* wCameraMode2 = (WORD*)0xb6f858;
 // 0x00151968
 DWORD* g_hookUnusedAddress = (DWORD*)0xb6b990;
 // 0x0015196c
-float g_gameFarClipDistance = 1400.0f;
+float fFarClip = 1400.0f;
 // 0x00151970
 WORD g_hookFaultPlayerId = 0xffff;
 // 0x00151974
 BYTE GameProcess_HookJmpCode[6] = {0xff, 0x25, 0xd1, 0xbe, 0x53, 0x00};
 // 0x0015197c
-BYTE g_enterVehicleHookJump[7] = {0xff, 0x25, 0xbb, 0x19, 0x69, 0x00, 0x90};
+BYTE TaskEnterVehicleDriver_HookJmpCode[7] = {0xff, 0x25, 0xbb, 0x19, 0x69, 0x00, 0x90};
 // 0x00151984
-BYTE g_exitVehicleHookJump[7] = {0xff, 0x25, 0xba, 0xb8, 0x63, 0x00, 0x90};
+BYTE TaskExitVehicle_HookJmpCode[7] = {0xff, 0x25, 0xba, 0xb8, 0x63, 0x00, 0x90};
 // 0x0015198c
-BYTE g_radarColourHookJump[7] = {0xff, 0x25, 0x79, 0x4a, 0x58, 0x00, 0x90};
+BYTE RadarTranslateColor_HookJmpCode[7] = {0xff, 0x25, 0x79, 0x4a, 0x58, 0x00, 0x90};
 // 0x00151994
-BYTE g_cheatStringHookJump[7] = {0xff, 0x25, 0xaa, 0x85, 0x43, 0x00, 0x90};
+BYTE CheatProcessHook_JmpCode[7] = {0xff, 0x25, 0xaa, 0x85, 0x43, 0x00, 0x90};
 // 0x0015199c
 BYTE AddVehicleHook_HookJmpCode[6] = {0xff, 0x25, 0x33, 0x14, 0x42, 0x00};
 // 0x001519a4
 BYTE SetFarClip_HookJmpCode[9] = {0xff, 0x25, 0x61, 0x36, 0x53, 0x00, 0x90, 0x90, 0x90};
 // 0x001519b0
-BYTE g_shutdownHookJump[7] = {0xff, 0x25, 0xf1, 0xc8, 0x53, 0x00, 0x90};
+BYTE CGameShutdown_HookJmpCode[7] = {0xff, 0x25, 0xf1, 0xc8, 0x53, 0x00, 0x90};
 // 0x001519b8
-BYTE g_pedDamageHookJump[6] = {0xff, 0x25, 0xbc, 0x5a, 0x4b, 0x00};
+BYTE PedDamage_HookJmpCode[6] = {0xff, 0x25, 0xbc, 0x5a, 0x4b, 0x00};
 // 0x001519c0
 BYTE VehicleAudio_HookJmpCode[10] = {0xff, 0x25, 0x74, 0x22, 0x50, 0x00, 0x90, 0x90, 0x90, 0x90};
 // 0x001519cc
 BYTE GenTaskAlloc_HookJmpCode[6] = {0xff, 0x25, 0x61, 0x38, 0x4c, 0x00};
 // 0x001519d4
-BYTE g_textGetHookJump[9] = {0xff, 0x25, 0x43, 0x00, 0x6a, 0x00, 0x90, 0x90, 0x90};
+BYTE GetText_HookJmpCode[9] = {0xff, 0x25, 0x43, 0x00, 0x6a, 0x00, 0x90, 0x90, 0x90};
 // 0x001519e0
 BYTE PedSay_HookJmpCode[7] = {0xff, 0x25, 0xd8, 0xff, 0x5e, 0x00, 0x90};
 // 0x001519e8
@@ -160,13 +160,13 @@ void** g_hookColModelPool = (void**)0xb744a4;
 // 0x0018e540
 DWORD g_hookTargetVectorCamera = 0;
 // 0x0018e544
-DWORD g_hookSayForceAudible = 0;
+DWORD dwSayParam5 = 0;
 // 0x0018e548
 DWORD g_hookOnFootAbortPriority = 0;
 // 0x0018e54c
 DWORD g_hookAimOrientation = 0;
 // 0x0018e550
-DWORD g_hookExitTask = 0;
+DWORD TaskPtr = 0;
 // 0x0018e554
 DWORD g_unused18E554 = 0;
 // 0x0018e558
@@ -174,7 +174,7 @@ DWORD g_unused18E558 = 0;
 // 0x0018e55c
 DWORD g_unused18E55C = 0;
 // 0x0018e560
-GamePed* g_hookCollisionPed = 0;
+PED_TYPE* g_hookCollisionPed = 0;
 // 0x0018e564
 DWORD g_hookFirePosition = 0;
 // 0x0018e568
@@ -182,7 +182,7 @@ WORD g_hookEventVehicleId = 0;
 // 0x0018e56c
 GameEntityCollisionShape g_hookCollisionSecond = {0};
 // 0x0018e580
-GameVehicle* g_hookTrailerBackend = 0;
+VEHICLE_TYPE* g_hookTrailerBackend = 0;
 // 0x0018e584
 DWORD* g_hookAnimationClump = 0;
 // 0x0018e588
@@ -192,15 +192,15 @@ DWORD g_hookEventType = 0;
 // 0x0018e590
 PedBulletData g_hookBulletHitData = {0};
 // 0x0018e5bc
-DWORD g_hookQuitDeadline = 0;
+DWORD dwShutDownTick = 0;
 // 0x0018e5c0
 int opt1 = 0;
 // 0x0018e5c4
 DWORD g_hookOpenDoorIndex = 0;
 // 0x0018e5c8
-WORD g_hookSavedCameraModeWord = 0;
+WORD wSavedCameraMode2 = 0;
 // 0x0018e5cc
-const char* g_hookMenuTextResult = 0;
+const char* szGotText = 0;
 // 0x0018e5d0
 int opt3 = 0;
 // 0x0018e5d4
@@ -222,7 +222,7 @@ DWORD g_hookPickupBackend = 0;
 // 0x0018e7fc
 CVehiclePool* g_hookTrailerPool = 0;
 // 0x0018e800
-CVector g_hookAimRayTarget = {0};
+VECTOR g_hookAimRayTarget = {0};
 // 0x0018e80c
 GameCam* g_hookAimCam = 0;
 // 0x0018e810
@@ -238,7 +238,7 @@ DWORD g_unused18E820 = 0;
 // 0x0018e824
 CRemotePlayer* g_hookFaultRemotePlayer = 0;
 // 0x0018e828
-CMatrix g_hookBulletInverseMatrix = {0};
+MATRIX4X4 g_hookBulletInverseMatrix = {0};
 // 0x0018e868
 CVehicle* g_hookExitVehicle = 0;
 // 0x0018e86c
@@ -248,7 +248,7 @@ DWORD g_unused18E870 = 0;
 // 0x0018e874
 DWORD g_hookTargetVectorOriginY = 0;
 // 0x0018e878
-CMatrix g_hookAimOffsetMatrix = {0};
+MATRIX4X4 g_hookAimOffsetMatrix = {0};
 // 0x0018e8b8
 DWORD g_hookSetClumpReturn = 0;
 // 0x0018e8bc
@@ -258,11 +258,11 @@ float g_hookPedHealth = 0;
 // 0x0018e8c4
 DWORD g_unused18E8C4 = 0;
 // 0x0018e8c8
-DWORD g_hookSayPhrase = 0;
+DWORD dwSayParam1 = 0;
 // 0x0018e8cc
 float g_hookVehicleLeanTarget = 0;
 // 0x0018e8d0
-GameVehicle* g_hookControlVehicle = 0;
+VEHICLE_TYPE* _pVehicle = 0;
 // 0x0018e8d4
 DWORD g_hookFireTargetEntity = 0;
 // 0x0018e8d8
@@ -270,39 +270,39 @@ DWORD g_unused18E8D8 = 0;
 // 0x0018e8dc
 DWORD g_unused18E8DC = 0;
 // 0x0018e8e0
-CMatrix g_hookSavedMatrix = {0};
+MATRIX4X4 g_hookSavedMatrix = {0};
 // 0x0018e920
 DWORD g_unused18E920 = 0;
 // 0x0018e924
 DWORD g_hookTargetVectorTarget = 0;
 // 0x0018e928
-DWORD g_hookSayFrontEnd = 0;
+DWORD dwSayParam6 = 0;
 // 0x0018e92c
 DWORD g_hookAimSpeed = 0;
 // 0x0018e930
 DWORD g_unused18E930 = 0;
 // 0x0018e934
-KeyPad* g_hookVehicleKeys = 0;
+GTA_CONTROLSET* g_hookVehicleKeys = 0;
 // 0x0018e938
 BYTE g_hookVehicleStatus = 0;
 // 0x0018e940
 char s[256] = {0};
 // 0x0018ea40
-CVector g_hookAimRayOrigin = {0};
+VECTOR g_hookAimRayOrigin = {0};
 // 0x0018ea4c
 char* vt = 0;
 // 0x0018ea50
 int opt4 = 0;
 // 0x0018ea54
-DWORD g_hookVehicleVtable = 0;
+DWORD vtbl = 0;
 // 0x0018ea58
-BYTE g_hookSavedCameraMode = 0;
+BYTE byteSavedCameraMode = 0;
 // 0x0018ea60
-CMatrix g_hookBulletOrthoMatrix = {0};
+MATRIX4X4 g_hookBulletOrthoMatrix = {0};
 // 0x0018eaa0
 DWORD g_hookTargetVectorOriginX = 0;
 // 0x0018eaa4
-float g_hookSayProbability = 0;
+float fSayParam3 = 0;
 // 0x0018eaa8
 DWORD g_hookOpenDoorReturn = 0;
 // 0x0018eaac
@@ -310,11 +310,11 @@ DWORD g_hookConvertBuffer = 0;
 // 0x0018eab0
 DWORD g_hookEnvMapMaterial = 0;
 // 0x0018eab4
-CVector g_hookSavedSpeed = {0};
+VECTOR g_hookSavedSpeed = {0};
 // 0x0018eac0
 GameEntityCollisionShape g_hookCollisionFirst = {0};
 // 0x0018ead8
-CMatrix g_hookMountedMatrix = {0};
+MATRIX4X4 g_hookMountedMatrix = {0};
 // 0x0018eb18
 CLocalPlayer* g_hookEventLocalPlayer = 0;
 // 0x0018eb1c
@@ -322,35 +322,35 @@ DWORD g_hookAnimationHierarchy = 0;
 // 0x0018eb20
 float g_hookVehicleLean = 0;
 // 0x0018eb24
-GameVehicle* g_hookHornVehicle = 0;
+VEHICLE_TYPE* _pHornVehicle = 0;
 // 0x0018eb28
 DWORD g_unused18EB28 = 0;
 // 0x0018eb2c
 DWORD g_hookRandomReturn = 0;
 // 0x0018eb30
-CMatrix g_hookExitMatrix = {0};
+MATRIX4X4 g_hookExitMatrix = {0};
 // 0x0018eb70
 DWORD g_hookTargetVectorOriginZ = 0;
 // 0x0018eb74
-CameraAim* g_hookAimCameraAim = 0;
+CAMERA_AIM* g_hookAimCameraAim = 0;
 // 0x0018eb78
 DWORD g_hookOpenDoorComponent = 0;
 // 0x0018eb7c
-CVector g_hookAdjustedShotPoint = {0};
+VECTOR g_hookAdjustedShotPoint = {0};
 // 0x0018eb88
 DWORD* g_hookAnimationLocalClump = 0;
 // 0x0018eb8c
 DWORD g_hookEventHandler = 0;
 // 0x0018eb90
-GamePed* g_hookAnimationPed = 0;
+PED_TYPE* g_hookAnimationPed = 0;
 // 0x0018eb98
 DWORD g_gamePreviewPed[488] = {0};
 // 0x0018f338
 DWORD g_hookAimSpeedWanted = 0;
 // 0x0018f33c
-DWORD g_hookSayOverrideSilence = 0;
+DWORD dwSayParam4 = 0;
 // 0x0018f340
-DWORD g_hookSayDelay = 0;
+DWORD dwSayParam2 = 0;
 // 0x0018f344
 DWORD g_hookConvertStream = 0;
 // 0x0018f348
@@ -382,7 +382,7 @@ CPlayerPool* g_hookFaultPlayerPool = 0;
 // 0x0018f37c
 DWORD g_hookUseGunResult = 0;
 // 0x0018f380
-GameVehicle* g_hookAimVehicle = 0;
+VEHICLE_TYPE* g_hookAimVehicle = 0;
 // 0x0018f388
 char g_gameFrameNodeError[256] = {0};
 // 0x0018f488
@@ -394,21 +394,21 @@ DWORD g_hookConvertModel = 0;
 // 0x0018f494
 DWORD g_unused18F494 = 0;
 // 0x0018f498
-DWORD g_gameSetFarClipAddress = 0;
+DWORD dwFarClipHookAddr = 0;
 // 0x0018f49c
-DWORD g_gameSetFarClipReturn = 0;
+DWORD dwFarClipReturnAddr = 0;
 // 0x0018f4a0
 BOOL bUsePassenger = FALSE;
 // 0x0018f4a4
 DWORD g_pedVehicleEntryFlag = 0;
 // 0x0018f4a8
-DWORD g_hookIgnoreNextExit = 0;
+DWORD bIgnoreNextExit = 0;
 // 0x0018f4ac
-BYTE g_hookSavedPlayer = 0;
+BYTE byteInternalPlayer = 0;
 // 0x0018f4b0
-GamePed* g_hookCameraPed = 0;
+PED_TYPE* _pPlayer = 0;
 // 0x0018f4b4
-BYTE g_hookPlayerIndex = 0;
+BYTE byteCurPlayer = 0;
 // 0x0018f4b8
 DWORD dwRGBARadar = 0;
 // 0x0018f4bc
@@ -418,11 +418,11 @@ DWORD g_hookPedControlThis = 0;
 // 0x0018f4c4
 DWORD g_hookAnimationReturn = 0;
 // 0x0018f4c8
-DWORD g_hookRadarIndex = 0;
+DWORD iRadarColor1 = 0;
 // 0x0018f4cc
-DWORD g_hookCheatFunction = 0;
+DWORD dwSavedCheatFn = 0;
 // 0x0018f4d0
-DWORD g_hookAllowVehicleCreation = 0;
+DWORD bAllowVehicleCreation = 0;
 // 0x0018f4d4
 BOOL bVehicleProcessControlLocal = FALSE;
 // 0x0018f4d8
@@ -469,15 +469,15 @@ DWORD g_hookLocalPedControl = 0;
 // 0x0018f528
 DWORD g_hookRestoreKeys = 0;
 // 0x0018f52c
-DWORD g_hookHornArgument = 0;
+DWORD _dwVehicleParams = 0;
 // 0x0018f530
-DWORD g_hookHornThis = 0;
+DWORD _dwAudioClass = 0;
 // 0x0018f534
-BYTE g_hookHornStatus = 0;
+BYTE _byteSavedControlFlags = 0;
 // 0x0018f538
 GameDamageResponse* g_hookDamageResponse = 0;
 // 0x0018f53c
-GamePed* g_hookDamagePed = 0;
+PED_TYPE* g_hookDamagePed = 0;
 // 0x0018f540
 DWORD g_hookProjectileObject = 0;
 // 0x0018f544
@@ -505,7 +505,7 @@ DWORD g_gameRasterDestroyReturn = 0;
 // 0x0018f570
 DWORD g_hookSavedEsi = 0;
 // 0x0018f574
-GameEntity* g_hookMaterialBackend = 0;
+ENTITY_TYPE* g_hookMaterialBackend = 0;
 // 0x0018f578
 CObject* g_hookObjectDrawWrapper = 0;
 // 0x0018f57c
@@ -521,9 +521,9 @@ DWORD g_unused18F58C = 0;
 // 0x0018f590
 DWORD g_unused18F590 = 0;
 // 0x0018f594
-GamePed* g_hookOpenDoorPed = 0;
+PED_TYPE* g_hookOpenDoorPed = 0;
 // 0x0018f598
-GameVehicle* g_hookLightsBackend = 0;
+VEHICLE_TYPE* g_hookLightsBackend = 0;
 // 0x0018f59c
 CVehiclePool* g_hookLightsVehiclePool = 0;
 // 0x0018f5a0
@@ -531,7 +531,7 @@ CVehicle* g_hookLightsVehicle = 0;
 // 0x0018f5a4
 DWORD g_hookSurfingIndex = 0;
 // 0x0018f5a8
-CVector g_hookPassengerCameraPosition = {0};
+VECTOR g_hookPassengerCameraPosition = {0};
 // 0x0018f5b4
 GameObjectInstance* g_hookMarker = 0;
 // 0x0018f5b8
@@ -545,7 +545,7 @@ DWORD g_hookRenderReturn = 0;
 // 0x0018f5c8
 DWORD g_hookDestroyedObject = 0;
 // 0x0018f5cc
-GameEntity* g_hookRenderObject = 0;
+ENTITY_TYPE* g_hookRenderObject = 0;
 // 0x0018f5d0
 DWORD g_unused18F5D0 = 0;
 // 0x0018f5d4
@@ -567,7 +567,7 @@ DWORD g_unused18F5F0 = 0;
 // 0x0018f5f4
 DWORD g_unused18F5F4 = 0;
 // 0x0018f5f8
-GameEntity* g_hookObjectBackend = 0;
+ENTITY_TYPE* g_hookObjectBackend = 0;
 // 0x0018f5fc
 CObject* g_hookObjectRotationWrapper = 0;
 // 0x0018f600
@@ -583,7 +583,7 @@ DWORD g_hookVisibilityResult = 0;
 // 0x0018f614
 CObjectPool* g_hookObjectDrawPool = 0;
 // 0x0018f618
-GameEntity* g_hookObjectDrawBackend = 0;
+ENTITY_TYPE* g_hookObjectDrawBackend = 0;
 // 0x0018f61c
 DWORD g_unused18F61C = 0;
 // 0x0018f620
@@ -591,9 +591,9 @@ DWORD g_unused18F620 = 0;
 // 0x0018f624
 CPlayerPool* g_hookDamagePlayerPool = 0;
 // 0x0018f628
-GameEntity* g_hookVehicleDamageAttacker = 0;
+ENTITY_TYPE* g_hookVehicleDamageAttacker = 0;
 // 0x0018f62c
-GameVehicle* g_hookVehicleDamageReceiver = 0;
+VEHICLE_TYPE* g_hookVehicleDamageReceiver = 0;
 // 0x0018f630
 DWORD g_hookVehicleDamageWord = 0;
 // 0x0018f634
@@ -603,9 +603,9 @@ DWORD g_hookVehicleDamageReturn = 0;
 // 0x0018f63c
 DWORD g_hookDamageEvent = 0;
 // 0x0018f640
-GamePed* g_hookDamageEventPed = 0;
+PED_TYPE* g_hookDamageEventPed = 0;
 // 0x0018f644
-GameEntity* g_hookBulletHitEntity = 0;
+ENTITY_TYPE* g_hookBulletHitEntity = 0;
 // 0x0018f648
 DWORD g_hookShotLineResult = 0;
 // 0x0018f64c
@@ -617,11 +617,11 @@ DWORD g_unused18F654 = 0;
 // 0x0018f658
 DWORD g_hookLockOnPed = 0;
 // 0x0018f65c
-CVector* g_hookAimingTarget = 0;
+VECTOR* g_hookAimingTarget = 0;
 // 0x0018f660
 DWORD g_hookAimingCamera = 0;
 // 0x0018f664
-CPed* g_pedFiringContext = 0;
+CPlayerPed* g_pedFiringContext = 0;
 // 0x0018f668
 PedBulletData* g_pedFiringData = 0;
 // 0x0018f66c
@@ -629,13 +629,13 @@ DWORD g_hookShotArguments[8] = {0};
 // 0x0018f68c
 BYTE g_hookCollisionResult = 0;
 // 0x0018f690
-GameVehicle* g_hookContactThis = 0;
+VEHICLE_TYPE* g_hookContactThis = 0;
 // 0x0018f694
-GameVehicle* g_hookContactOther = 0;
+VEHICLE_TYPE* g_hookContactOther = 0;
 // 0x0018f698
 DWORD g_hookContactReturn = 0;
 // 0x0018f69c
-GameVehicle* g_hookSirenVehicle = 0;
+VEHICLE_TYPE* g_hookSirenVehicle = 0;
 // 0x0018f6a0
 BYTE g_hookSirenResult = 0;
 // 0x0018f6a4
@@ -647,13 +647,13 @@ DWORD g_hookAudioArgument0 = 0;
 // 0x0018f6b0
 DWORD g_hookAudioArgument1 = 0;
 
-extern DWORD g_hookDisableFog;
-extern DWORD g_hookFogEnabled;
-extern DWORD g_clientRenderValue;
-extern DWORD g_clientRenderState;
-extern DWORD g_clientRenderCaller;
-extern DWORD g_clientPreviousRenderState;
-extern DWORD g_gameLoopAddress;
+extern DWORD gDisableAllFog;
+extern DWORD dwFogEnabled;
+extern DWORD dwSetStateParam;
+extern DWORD dwSetStateOption;
+extern DWORD dwSetStateCaller;
+extern DWORD dwOrgRwSetState;
+extern DWORD dwGameLoop;
 // 0x0018f6b4
 bool g_gameCustomStreamRead = 0;
 // 0x0018f6b8
@@ -662,20 +662,6 @@ DWORD g_hookRequestModelReturn = 0;
 
 // GTA CWeather::Update adapter. No native caller has been established.
 
-using AimStuff::ApplyLocalAim;
-using AimStuff::ApplyLocalCamera;
-using AimStuff::ApplyLocalSkills;
-using AimStuff::ApplyPlayerAim;
-using AimStuff::ApplyPlayerCamera;
-using AimStuff::ApplyPlayerSkills;
-using AimStuff::GetPlayerCameraMode;
-using AimStuff::UpdateAim;
-using AimStuff::UpdateCamera;
-using AimStuff::UpdateLocalSkills;
-using KeyStuff::ApplyLocalKeys;
-using KeyStuff::ApplyPlayerKeys;
-using KeyStuff::GetInternalKeys;
-using KeyStuff::UpdateKeys;
 
 // Yield before entering the original game update routine.
 // 0x000a2200
@@ -768,9 +754,9 @@ __declspec(naked) void CHud_DrawCrossHairs_Hook()
 {
     __asm pushad
     g_hookCameraHudPrepared = 0;
-    if (g_pGame && g_pGame->GetPlayerPed())
+    if (pGame && pGame->FindPlayerPed())
     {
-        if (g_pGame->GetPlayerPed()->GetCameraMode() == 0x35)
+        if (pGame->FindPlayerPed()->GetCameraMode() == 0x35)
         {
             GamePrepareHudDraw();
             g_hookCameraHudPrepared = 1;
@@ -797,8 +783,8 @@ __declspec(naked) void CWorld_ProcessPedsAfterPreRender_Hook()
     __asm mov edx, 0x563430
     __asm call edx
     __asm pushad
-    if (g_pNetGame && g_pNetGame->GetPlayerPool())
-        g_pNetGame->GetPlayerPool()->ProcessPedAttachments();
+    if (pNetGame && pNetGame->GetPlayerPool())
+        pNetGame->GetPlayerPool()->ProcessPedAttachments();
     __asm popad
     __asm ret
 }
@@ -807,8 +793,8 @@ __declspec(naked) void CWorld_ProcessPedsAfterPreRender_Hook()
 __declspec(naked) void CCamera_Process_Hook()
 {
     __asm pushad
-    if (g_pGame)
-        g_pGame->GetCamera()->SetToOwner();
+    if (pGame)
+        pGame->GetCamera()->SetBehindPlayer();
     __asm popad
     __asm mov eax, 0x52b730
     __asm jmp eax
@@ -817,15 +803,15 @@ __declspec(naked) void CCamera_Process_Hook()
 // 0x000a23d0
 void Idle_Hook()
 {
-    if (g_pGame)
-        g_pGame->ProcessFrameLimiter();
-    if (g_pNetGame)
+    if (pGame)
+        pGame->ProcessFrameLimiter();
+    if (pNetGame)
     {
-        if (g_pNetGame->GetObjectPool())
+        if (pNetGame->GetObjectPool())
         {
             __try
             {
-                g_pNetGame->GetObjectPool()->Process();
+                pNetGame->GetObjectPool()->Process();
             }
             __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s003"))
             {}
@@ -840,18 +826,18 @@ void Idle_Hook()
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s003d"))
         {}
     }
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        if (g_pNetGame->GetVehiclePool())
-            g_pNetGame->GetVehiclePool()->ConstructLicensePlates();
+        if (pNetGame->GetVehiclePool())
+            pNetGame->GetVehiclePool()->ConstructLicensePlates();
     }
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        if (g_pNetGame->GetObjectPool())
-            g_pNetGame->GetObjectPool()->ConstructMaterials();
+        if (pNetGame->GetObjectPool())
+            pNetGame->GetObjectPool()->ConstructMaterials();
     }
-    if (g_pChat)
-        g_pChat->RenderToSurface();
+    if (pChatWindow)
+        pChatWindow->RenderToSurface();
     __try
     {
         // clang-format off
@@ -863,10 +849,10 @@ void Idle_Hook()
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s007"))
     {}
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        if (g_pNetGame->GetTextDrawPool())
-            g_pNetGame->GetTextDrawPool()->PrepareModelPreviews();
+        if (pNetGame->GetTextDrawPool())
+            pNetGame->GetTextDrawPool()->PrepareModelPreviews();
     }
 }
 
@@ -877,7 +863,7 @@ void GameRunPedControlBackend()
     {
         // clang-format off
         __asm {
-            mov ecx, g_hookCameraPed
+            mov ecx, _pPlayer
             mov edx, 0x60ea90
             call edx
         }
@@ -885,21 +871,21 @@ void GameRunPedControlBackend()
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "playerped"))
     {
-        if (*g_clientCrashPedContext && g_pNetGame)
+        if (*pbyteCurrentPlayer && pNetGame)
         {
-            g_hookFaultPlayerPool = g_pNetGame->pools->players;
+            g_hookFaultPlayerPool = pNetGame->m_pPools->m_pPlayerPool;
             if (g_hookFaultPlayerPool)
             {
-                g_hookFaultPlayerId = g_hookFaultPlayerPool->Find(g_hookCameraPed);
+                g_hookFaultPlayerId = g_hookFaultPlayerPool->FindRemotePlayerIDFromGtaPtr(_pPlayer);
                 if (g_hookFaultPlayerId != 0xffff)
                 {
-                    g_hookFaultRemotePlayer = g_hookFaultPlayerPool->GetPlayer(g_hookFaultPlayerId);
+                    g_hookFaultRemotePlayer = g_hookFaultPlayerPool->GetAt(g_hookFaultPlayerId);
                     if (g_hookFaultRemotePlayer)
                     {
                         g_hookFaultRemotePlayer->Remove();
                     }
-                    if (g_pChat)
-                        g_pChat->AddDebugMessage("Removed player %u due to error.", (unsigned)g_hookFaultPlayerId);
+                    if (pChatWindow)
+                        pChatWindow->AddDebugMessage("Removed player %u due to error.", (unsigned)g_hookFaultPlayerId);
                 }
             }
         }
@@ -939,74 +925,73 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
 {
     // clang-format off
     __asm {
-        mov g_hookCameraPed,ecx
+        mov _pPlayer,ecx
         pushad
     }
     // clang-format on
-    g_hookCollisionPed = g_hookCameraPed;
-    g_hookSavedPlayer = *g_clientCrashPedContext;
-    g_hookPlayerIndex = GameFindPlayerPedIndex(g_hookCameraPed);
-    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    g_hookCollisionPed = _pPlayer;
+    byteInternalPlayer = *pbyteCurrentPlayer;
+    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
+    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
     {
-        KeyStuff::UpdateKeys();
-        KeyStuff::ApplyPlayerKeys(g_hookPlayerIndex);
-        g_hookSavedCameraMode = *g_aimInternalCameraMode;
-        *g_aimInternalCameraMode = AimStuff::GetPlayerCameraMode(g_hookPlayerIndex);
-        g_hookSavedCameraModeWord = *g_hookCameraModeWord;
-        *g_hookCameraModeWord = AimStuff::GetPlayerCameraMode(g_hookPlayerIndex);
-        if (*g_hookCameraModeWord == 4)
-            *g_hookCameraModeWord = 0;
-        AimStuff::UpdateCamera();
-        AimStuff::ApplyPlayerCamera(g_hookPlayerIndex);
-        AimStuff::UpdateAim();
-        AimStuff::ApplyPlayerAim(g_hookPlayerIndex);
-        AimStuff::UpdateLocalSkills();
-        AimStuff::ApplyPlayerSkills(g_hookPlayerIndex);
-        *g_clientCrashPedContext = g_hookPlayerIndex;
-        g_hookPedHealth = g_hookCollisionPed->health;
+        GameStoreLocalPlayerKeys();
+        GameSetRemotePlayerKeys(byteCurPlayer);
+        byteSavedCameraMode = *pbyteCameraMode;
+        *pbyteCameraMode = GameGetPlayerCameraMode(byteCurPlayer);
+        wSavedCameraMode2 = *wCameraMode2;
+        *wCameraMode2 = GameGetPlayerCameraMode(byteCurPlayer);
+        if (*wCameraMode2 == 4)
+            *wCameraMode2 = 0;
+        GameStoreLocalPlayerCameraExtZoom();
+        GameSetRemotePlayerCameraExtZoom(byteCurPlayer);
+        GameStoreLocalPlayerAim();
+        GameSetRemotePlayerAim(byteCurPlayer);
+        GameStoreLocalPlayerSkills();
+        GameSetRemotePlayerSkills(byteCurPlayer);
+        *pbyteCurrentPlayer = byteCurPlayer;
+        g_hookPedHealth = g_hookCollisionPed->fHealth;
         UnFuck((void*)0x5e92f4, 5);
         memset((void*)0x5e92f4, 0x90, 5);
         GameRunPedControlBackend();
         memcpy((void*)0x5e92f4, g_hookPedRemoteRestore, 5);
-        AimStuff::ApplyLocalSkills();
-        *g_aimInternalCameraMode = g_hookSavedCameraMode;
-        *g_hookCameraModeWord = g_hookSavedCameraModeWord;
-        AimStuff::ApplyLocalCamera();
-        *g_clientCrashPedContext = 0;
-        KeyStuff::ApplyLocalKeys();
-        AimStuff::ApplyLocalAim();
+        GameSetLocalPlayerSkills();
+        *pbyteCameraMode = byteSavedCameraMode;
+        *wCameraMode2 = wSavedCameraMode2;
+        GameSetLocalPlayerCameraExtZoom();
+        *pbyteCurrentPlayer = 0;
+        GameSetLocalPlayerKeys();
+        GameSetLocalPlayerAim();
     }
     else
     {
-        if (g_pNetGame && g_pNetGame->GetPlayerPool()->GetLocalPlayer()->GetActiveState())
+        if (pNetGame && pNetGame->GetPlayerPool()->GetLocalPlayer()->IsActive())
         {
-            CNetGameSettings* settings = g_pNetGame->settings;
-            if (g_pGame->GetPlayerPed()->HasExceededWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2],
-                                                                   settings->worldBounds[3]) && !g_pGame->GetCurrentInterior() &&
-                !(g_hookCollisionPed->stateFlags & 0x100) && (g_hookCollisionPed->stateFlags & 3))
+            CNetGameSettings* settings = pNetGame->m_pSettings;
+            if (pGame->FindPlayerPed()->HasExceededWorldBoundries(settings->m_WorldBounds[0], settings->m_WorldBounds[1], settings->m_WorldBounds[2], settings->m_WorldBounds[3]) &&
+                !pGame->GetActiveInterior() && !(g_hookCollisionPed->dwStateFlags & 0x100) && (g_hookCollisionPed->dwStateFlags & 3))
             {
-                g_hookVehicleKeys = KeyStuff::GetInternalKeys();
+                g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.square = 0xff;
                 g_hookVehicleKeys->previous.square = 0;
             }
         }
-        if (g_pGame->GetPlayerPed())
+        if (pGame->FindPlayerPed())
         {
-            if (g_pGame->GetPlayerPed()->m_bCrouchDisabled)
+            if (pGame->FindPlayerPed()->m_bCrouchDisabled)
             {
-                g_hookVehicleKeys = KeyStuff::GetInternalKeys();
+                g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.leftShock = 0;
                 g_hookVehicleKeys->previous.leftShock = 0;
             }
-            if (g_pGame->GetPlayerPed()->m_bJumpDisabled)
+            if (pGame->FindPlayerPed()->m_bJumpDisabled)
             {
-                g_hookVehicleKeys = KeyStuff::GetInternalKeys();
+                g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.square = 0;
                 g_hookVehicleKeys->previous.square = 0;
             }
-            if (g_pGame->GetPlayerPed()->m_bSprintDisabled)
+            if (pGame->FindPlayerPed()->m_bSprintDisabled)
             {
-                g_hookVehicleKeys = KeyStuff::GetInternalKeys();
+                g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.cross = 0;
                 g_hookVehicleKeys->previous.cross = 0;
             }
@@ -1015,7 +1000,7 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
         memcpy((void*)0x688200, g_hookPedRestoreB, 6);
         // clang-format off
         __asm {
-            mov ecx, g_hookCameraPed
+            mov ecx, _pPlayer
             mov edx, 0x60ea90
             call edx
         }
@@ -1034,34 +1019,34 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
 // 0x000a29d0
 __declspec(naked) void CCivilianPed_ProcessControl_Hook()
 {
-    __asm mov g_hookCameraPed, ecx
+    __asm mov _pPlayer, ecx
     __asm pushad
-    g_hookCollisionPed = g_hookCameraPed;
-    if (g_hookCollisionPed->physicalFlags & 0x40000 && g_hookCollisionPed->physicalFlags & 0x800000 && g_hookCollisionPed->physicalFlags & 0x200000)
+    g_hookCollisionPed = _pPlayer;
+    if (g_hookCollisionPed->dwPhysicalFlags & 0x40000 && g_hookCollisionPed->dwPhysicalFlags & 0x800000 && g_hookCollisionPed->dwPhysicalFlags & 0x200000)
     {
-        g_hookCollisionPed->speed.x = 0;
-        g_hookCollisionPed->speed.y = 0;
+        g_hookCollisionPed->vecMoveSpeed.X = 0;
+        g_hookCollisionPed->vecMoveSpeed.Y = 0;
     }
-    if (g_hookCollisionPed->matrix)
+    if (g_hookCollisionPed->mat)
     {
-        memcpy(&g_hookSavedMatrix, g_hookCollisionPed->matrix, sizeof(g_hookSavedMatrix));
-        g_hookSavedSpeed.x = g_hookCollisionPed->speed.x;
-        g_hookSavedSpeed.y = g_hookCollisionPed->speed.y;
-        g_hookSavedSpeed.z = g_hookCollisionPed->speed.z;
+        memcpy(&g_hookSavedMatrix, g_hookCollisionPed->mat, sizeof(g_hookSavedMatrix));
+        g_hookSavedSpeed.X = g_hookCollisionPed->vecMoveSpeed.X;
+        g_hookSavedSpeed.Y = g_hookCollisionPed->vecMoveSpeed.Y;
+        g_hookSavedSpeed.Z = g_hookCollisionPed->vecMoveSpeed.Z;
     }
-    __asm mov ecx, g_hookCameraPed
+    __asm mov ecx, _pPlayer
     __asm mov edx, 0x5ddbf0
     __asm call edx
-    if (g_hookCollisionPed->physicalFlags & 0x40000 && g_hookCollisionPed->physicalFlags & 0x800000 && g_hookCollisionPed->physicalFlags & 0x200000)
+    if (g_hookCollisionPed->dwPhysicalFlags & 0x40000 && g_hookCollisionPed->dwPhysicalFlags & 0x800000 && g_hookCollisionPed->dwPhysicalFlags & 0x200000)
     {
-        if (g_hookCollisionPed->matrix)
+        if (g_hookCollisionPed->mat)
         {
-            g_hookCollisionPed->matrix->position.x = g_hookSavedMatrix.position.x;
-            g_hookCollisionPed->matrix->position.y = g_hookSavedMatrix.position.y;
-            g_hookCollisionPed->matrix->position.z = g_hookSavedMatrix.position.z;
+            g_hookCollisionPed->mat->pos.X = g_hookSavedMatrix.pos.X;
+            g_hookCollisionPed->mat->pos.Y = g_hookSavedMatrix.pos.Y;
+            g_hookCollisionPed->mat->pos.Z = g_hookSavedMatrix.pos.Z;
         }
-        g_hookCollisionPed->speed.x = 0;
-        g_hookCollisionPed->speed.y = 0;
+        g_hookCollisionPed->vecMoveSpeed.X = 0;
+        g_hookCollisionPed->vecMoveSpeed.Y = 0;
     }
     __asm popad
     __asm ret
@@ -1070,18 +1055,18 @@ __declspec(naked) void CCivilianPed_ProcessControl_Hook()
 // 0x000a2ab0
 __declspec(naked) void CPed_GetWeaponSkill_Hook()
 {
-    __asm mov g_hookCameraPed, ecx
-    g_hookCollisionPed = g_hookCameraPed;
-    g_hookSavedPlayer = *g_clientCrashPedContext;
-    g_hookPlayerIndex = GameFindPlayerPedIndex(g_hookCameraPed);
-    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    __asm mov _pPlayer, ecx
+    g_hookCollisionPed = _pPlayer;
+    byteInternalPlayer = *pbyteCurrentPlayer;
+    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
+    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
     {
-        UpdateLocalSkills();
-        ApplyPlayerSkills(g_hookPlayerIndex);
+        GameStoreLocalPlayerSkills();
+        GameSetRemotePlayerSkills(byteCurPlayer);
         g_hookRestoreSkills = 1;
     }
     __asm {
-        mov ecx, g_hookCameraPed
+        mov ecx, _pPlayer
         movsx eax, byte ptr [ecx+0x718]
         imul eax, eax, 0x1c
         mov eax, [eax+ecx+0x5a0]
@@ -1092,7 +1077,7 @@ __declspec(naked) void CPed_GetWeaponSkill_Hook()
     }
     if (g_hookRestoreSkills)
     {
-        ApplyLocalSkills();
+        GameSetLocalPlayerSkills();
         g_hookRestoreSkills = 0;
     }
     __asm mov eax, g_hookWeaponResult
@@ -1104,47 +1089,47 @@ __declspec(naked) void TaskUseGun_SetPedPosition_Hook()
     __asm {
         mov g_hookPedControlThis, ecx
         mov eax, [esp+4]
-        mov g_hookCameraPed, eax
+        mov _pPlayer, eax
     }
-    g_hookSavedPlayer = *g_clientCrashPedContext;
-    g_hookPlayerIndex = GameFindPlayerPedIndex(g_hookCameraPed);
-    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    byteInternalPlayer = *pbyteCurrentPlayer;
+    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
+    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
     {
-        UpdateKeys();
-        ApplyPlayerKeys(g_hookPlayerIndex);
-        g_hookSavedCameraMode = *g_aimInternalCameraMode;
-        *g_aimInternalCameraMode = GetPlayerCameraMode(g_hookPlayerIndex);
-        g_hookSavedCameraModeWord = *g_hookCameraModeWord;
-        *g_hookCameraModeWord = GetPlayerCameraMode(g_hookPlayerIndex);
-        if (*g_hookCameraModeWord == 4)
-            *g_hookCameraModeWord = 0;
-        UpdateCamera();
-        ApplyPlayerCamera(g_hookPlayerIndex);
-        UpdateAim();
-        ApplyPlayerAim(g_hookPlayerIndex);
-        UpdateLocalSkills();
-        ApplyPlayerSkills(g_hookPlayerIndex);
-        *g_clientCrashPedContext = g_hookPlayerIndex;
+        GameStoreLocalPlayerKeys();
+        GameSetRemotePlayerKeys(byteCurPlayer);
+        byteSavedCameraMode = *pbyteCameraMode;
+        *pbyteCameraMode = GameGetPlayerCameraMode(byteCurPlayer);
+        wSavedCameraMode2 = *wCameraMode2;
+        *wCameraMode2 = GameGetPlayerCameraMode(byteCurPlayer);
+        if (*wCameraMode2 == 4)
+            *wCameraMode2 = 0;
+        GameStoreLocalPlayerCameraExtZoom();
+        GameSetRemotePlayerCameraExtZoom(byteCurPlayer);
+        GameStoreLocalPlayerAim();
+        GameSetRemotePlayerAim(byteCurPlayer);
+        GameStoreLocalPlayerSkills();
+        GameSetRemotePlayerSkills(byteCurPlayer);
+        *pbyteCurrentPlayer = byteCurPlayer;
         __asm {
             mov ecx, g_hookPedControlThis
-            push g_hookCameraPed
+            push _pPlayer
             mov eax, 0x624ed0
             call eax
         }
-        *g_aimInternalCameraMode = g_hookSavedCameraMode;
-        *g_hookCameraModeWord = g_hookSavedCameraModeWord;
-        ApplyLocalSkills();
-        ApplyLocalCamera();
-        *g_clientCrashPedContext = 0;
-        ApplyLocalAim();
-        ApplyLocalKeys();
+        *pbyteCameraMode = byteSavedCameraMode;
+        *wCameraMode2 = wSavedCameraMode2;
+        GameSetLocalPlayerSkills();
+        GameSetLocalPlayerCameraExtZoom();
+        *pbyteCurrentPlayer = 0;
+        GameSetLocalPlayerAim();
+        GameSetLocalPlayerKeys();
     }
     else
     {
         g_hookLocalPedControl = 1;
         __asm {
             mov ecx, g_hookPedControlThis
-            push g_hookCameraPed
+            push _pPlayer
             mov eax, 0x624ed0
             call eax
         }
@@ -1160,7 +1145,7 @@ __declspec(naked) void TaskUseGun_ProcessPed_Hook()
     __asm {
         mov dword ptr [g_hookPedControlThis], ecx
         mov eax, dword ptr [esp + 4]
-        mov dword ptr [g_hookCameraPed], eax
+        mov dword ptr [_pPlayer], eax
     }
     // clang-format on
     UnFuck((void*)0x858ef0, 4);
@@ -1169,7 +1154,7 @@ __declspec(naked) void TaskUseGun_ProcessPed_Hook()
     // clang-format off
     __asm {
         mov ecx, dword ptr [g_hookPedControlThis]
-        push dword ptr [g_hookCameraPed]
+        push dword ptr [_pPlayer]
         mov eax, 0x62a380
         call eax
         mov dword ptr [g_hookUseGunResult], eax
@@ -1189,34 +1174,34 @@ __declspec(naked) void TaskPlayerOnFoot_MakeAbortable_Hook()
     __asm {
         mov g_hookOnFootTask, ecx
         mov eax, [esp+4]
-        mov g_hookCameraPed, eax
+        mov _pPlayer, eax
         mov eax, [esp+8]
         mov g_hookOnFootAbortPriority, eax
         mov eax, [esp+0xc]
         mov g_hookOnFootAbortEvent, eax
     }
-    g_hookSavedPlayer = *g_clientCrashPedContext;
-    g_hookPlayerIndex = GameFindPlayerPedIndex(g_hookCameraPed);
-    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    byteInternalPlayer = *pbyteCurrentPlayer;
+    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
+    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
     {
-        UpdateLocalSkills();
-        ApplyPlayerSkills(g_hookPlayerIndex);
+        GameStoreLocalPlayerSkills();
+        GameSetRemotePlayerSkills(byteCurPlayer);
         __asm {
             push g_hookOnFootAbortEvent
             push g_hookOnFootAbortPriority
-            push g_hookCameraPed
+            push _pPlayer
             mov ecx, g_hookOnFootTask
             mov edx, 0x6857e0
             call edx
         }
-        ApplyLocalSkills();
+        GameSetLocalPlayerSkills();
     }
     else
     {
         __asm {
             push g_hookOnFootAbortEvent
             push g_hookOnFootAbortPriority
-            push g_hookCameraPed
+            push _pPlayer
             mov ecx, g_hookOnFootTask
             mov edx, 0x6857e0
             call edx
@@ -1229,27 +1214,27 @@ __declspec(naked) void TaskPlayerOnFoot_ProcessPed_Hook()
 {
     __asm {
         mov eax, [esp+4]
-        mov g_hookCameraPed, eax
+        mov _pPlayer, eax
         mov g_hookOnFootTask, ecx
     }
-    g_hookSavedPlayer = *g_clientCrashPedContext;
-    g_hookPlayerIndex = GameFindPlayerPedIndex(g_hookCameraPed);
-    if (g_hookCameraPed && g_hookPlayerIndex && !g_hookSavedPlayer)
+    byteInternalPlayer = *pbyteCurrentPlayer;
+    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
+    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
     {
-        UpdateLocalSkills();
-        ApplyPlayerSkills(g_hookPlayerIndex);
+        GameStoreLocalPlayerSkills();
+        GameSetRemotePlayerSkills(byteCurPlayer);
         __asm {
-            push g_hookCameraPed
+            push _pPlayer
             mov ecx, g_hookOnFootTask
             mov edx, 0x688810
             call edx
         }
-        ApplyLocalSkills();
+        GameSetLocalPlayerSkills();
     }
     else
     {
         __asm {
-            push g_hookCameraPed
+            push _pPlayer
             mov ecx, g_hookOnFootTask
             mov edx, 0x688810
             call edx
@@ -1262,55 +1247,54 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
 {
     // clang-format off
     __asm {
-        mov g_hookControlVehicle,ecx
+        mov _pVehicle,ecx
         mov eax,[ecx]
-        mov g_hookVehicleVtable,eax
+        mov vtbl,eax
         pushad
     }
     // clang-format on
-    if (g_hookVehicleVtable == 0x871120)
+    if (vtbl == 0x871120)
         g_hookVehicleProcess = 0x6b1880;
-    else if (g_hookVehicleVtable == 0x8721a0)
+    else if (vtbl == 0x8721a0)
         g_hookVehicleProcess = 0x6f1770;
-    else if (g_hookVehicleVtable == 0x871360)
+    else if (vtbl == 0x871360)
         g_hookVehicleProcess = 0x6b9250;
-    else if (g_hookVehicleVtable == 0x871948)
+    else if (vtbl == 0x871948)
         g_hookVehicleProcess = 0x6c9260;
-    else if (g_hookVehicleVtable == 0x871680)
+    else if (vtbl == 0x871680)
         g_hookVehicleProcess = 0x6c7050;
-    else if (g_hookVehicleVtable == 0x871528)
+    else if (vtbl == 0x871528)
         g_hookVehicleProcess = 0x6bfa30;
-    else if (g_hookVehicleVtable == 0x8717d8)
+    else if (vtbl == 0x8717d8)
         g_hookVehicleProcess = 0x6c8250;
-    else if (g_hookVehicleVtable == 0x871ae8)
+    else if (vtbl == 0x871ae8)
         g_hookVehicleProcess = 0x6cdcc0;
-    else if (g_hookVehicleVtable == 0x872370)
+    else if (vtbl == 0x872370)
         g_hookVehicleProcess = 0x6f86a0;
-    else if (g_hookVehicleVtable == 0x871c28)
+    else if (vtbl == 0x871c28)
         g_hookVehicleProcess = 0x6ced20;
 
-    g_hookSavedPlayer = *(BYTE*)0xb7cd74;
+    byteInternalPlayer = *(BYTE*)0xb7cd74;
 
-    if (g_hookControlVehicle->driver && !g_hookControlVehicle->driver->type &&
-        g_hookControlVehicle->driver != GameFindLocalPed() && !g_hookSavedPlayer)
+    if (_pVehicle->pDriver && !_pVehicle->pDriver->dwPedType && _pVehicle->pDriver != GamePool_FindPlayerPed() && !byteInternalPlayer)
     {
         // remote driver: run the vehicle with the driver's keys, camera and aim
-        g_hookPlayerIndex = GameFindPlayerPedIndex(g_hookControlVehicle->driver);
-        UpdateKeys();
-        ApplyPlayerKeys(g_hookPlayerIndex);
-        g_hookSavedCameraMode = *g_aimInternalCameraMode;
-        *g_aimInternalCameraMode = GetPlayerCameraMode(g_hookPlayerIndex);
-        g_hookSavedCameraModeWord = *g_hookCameraModeWord;
-        *g_hookCameraModeWord = GetPlayerCameraMode(g_hookPlayerIndex);
-        if (*g_hookCameraModeWord == 4)
-            *g_hookCameraModeWord = 0;
-        UpdateAim();
-        ApplyPlayerAim(g_hookPlayerIndex);
-        if (!(g_hookControlVehicle->vehicleFlags[0] & 0x10))
+        byteCurPlayer = FindPlayerNumFromPedPtr(_pVehicle->pDriver);
+        GameStoreLocalPlayerKeys();
+        GameSetRemotePlayerKeys(byteCurPlayer);
+        byteSavedCameraMode = *pbyteCameraMode;
+        *pbyteCameraMode = GameGetPlayerCameraMode(byteCurPlayer);
+        wSavedCameraMode2 = *wCameraMode2;
+        *wCameraMode2 = GameGetPlayerCameraMode(byteCurPlayer);
+        if (*wCameraMode2 == 4)
+            *wCameraMode2 = 0;
+        GameStoreLocalPlayerAim();
+        GameSetRemotePlayerAim(byteCurPlayer);
+        if (!(_pVehicle->byteVehicleFlags[0] & 0x10))
         {
-            if (g_hookVehicleVtable == 0x871680)
-                g_hookControlVehicle->entityType |= 0x20;
-            g_hookVehicleKeys = GetInternalKeys();
+            if (vtbl == 0x871680)
+                _pVehicle->nControlFlags |= 0x20;
+            g_hookVehicleKeys = GameGetInternalKeys();
             g_hookVehicleKeys->current.square = 0;
             g_hookVehicleKeys->previous.square = 0;
             g_hookVehicleKeys->current.cross = 0;
@@ -1318,65 +1302,64 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         }
         else
         {
-            g_hookControlVehicle->entityType &= 0xdf;
+            _pVehicle->nControlFlags &= 0xdf;
         }
-        g_hookVehicleLean = g_hookControlVehicle->bikeLean;
-        g_hookVehicleLeanTarget = g_hookControlVehicle->bikeLeanTarget;
-        *g_clientCrashPedContext = 0;
-        g_hookControlVehicle->driver->type = 4;
-        g_hookVehicleStatus = g_hookControlVehicle->entityType;
-        g_hookControlVehicle->entityType = 0x1a;
+        g_hookVehicleLean = _pVehicle->fBikeLean;
+        g_hookVehicleLeanTarget = _pVehicle->fBikeLeanTarget;
+        *pbyteCurrentPlayer = 0;
+        _pVehicle->pDriver->dwPedType = 4;
+        g_hookVehicleStatus = _pVehicle->nControlFlags;
+        _pVehicle->nControlFlags = 0x1a;
         // clang-format off
         __asm {
-            mov edx,g_hookControlVehicle
+            mov edx,_pVehicle
             lea ecx,[edx+0x138]
             mov edx,0x502280
             call edx
         }
         // clang-format on
-        g_hookControlVehicle->entityType = g_hookVehicleStatus;
-        g_hookControlVehicle->driver->type = 0;
-        *g_clientCrashPedContext = g_hookPlayerIndex;
-        if (g_hookControlVehicle->matrix)
+        _pVehicle->nControlFlags = g_hookVehicleStatus;
+        _pVehicle->pDriver->dwPedType = 0;
+        *pbyteCurrentPlayer = byteCurPlayer;
+        if (_pVehicle->mat)
         {
-            memcpy(&g_hookSavedMatrix, g_hookControlVehicle->matrix, sizeof(g_hookSavedMatrix));
-            g_hookSavedSpeed.x = g_hookControlVehicle->speed.x;
-            g_hookSavedSpeed.y = g_hookControlVehicle->speed.y;
-            g_hookSavedSpeed.z = g_hookControlVehicle->speed.z;
+            memcpy(&g_hookSavedMatrix, _pVehicle->mat, sizeof(g_hookSavedMatrix));
+            g_hookSavedSpeed.X = _pVehicle->vecMoveSpeed.X;
+            g_hookSavedSpeed.Y = _pVehicle->vecMoveSpeed.Y;
+            g_hookSavedSpeed.Z = _pVehicle->vecMoveSpeed.Z;
         }
         // clang-format off
         __asm {
-            mov ecx,g_hookControlVehicle
+            mov ecx,_pVehicle
             mov eax,g_hookVehicleProcess
             call eax
         }
         // clang-format on
-        if (g_hookControlVehicle->matrix && !GameIsVehicleInStreamingArea(g_hookControlVehicle) && !GameIsTrainVehicle(g_hookControlVehicle))
+        if (_pVehicle->mat && !GameIsVehicleInStreamingArea(_pVehicle) && !GameIsTrainVehicle(_pVehicle))
         {
-            g_hookControlVehicle->matrix->position.z = g_hookSavedMatrix.position.z;
-            g_hookControlVehicle->speed.z = g_hookSavedSpeed.z;
+            _pVehicle->mat->pos.Z = g_hookSavedMatrix.pos.Z;
+            _pVehicle->vecMoveSpeed.Z = g_hookSavedSpeed.Z;
         }
-        else if (g_hookControlVehicle->matrix &&
-                 (g_hookVehicleProcess == 0x6f1770 || g_hookVehicleProcess == 0x6c9260 || g_hookVehicleProcess == 0x6c7050))
+        else if (_pVehicle->mat && (g_hookVehicleProcess == 0x6f1770 || g_hookVehicleProcess == 0x6c9260 || g_hookVehicleProcess == 0x6c7050))
         {
-            g_hookControlVehicle->matrix->position.z = g_hookSavedMatrix.position.z;
-            g_hookControlVehicle->speed.z = g_hookSavedSpeed.z;
+            _pVehicle->mat->pos.Z = g_hookSavedMatrix.pos.Z;
+            _pVehicle->vecMoveSpeed.Z = g_hookSavedSpeed.Z;
         }
         if (g_hookVehicleProcess == 0x6bfa30 || g_hookVehicleProcess == 0x6b9250)
         {
-            g_hookControlVehicle->bikeLean = g_hookVehicleLean;
-            g_hookControlVehicle->bikeLeanTarget = g_hookVehicleLeanTarget;
-            float* lean = &g_hookControlVehicle->bikeLean;
+            _pVehicle->fBikeLean = g_hookVehicleLean;
+            _pVehicle->fBikeLeanTarget = g_hookVehicleLeanTarget;
+            float* lean = &_pVehicle->fBikeLean;
             if (lean[1] > lean[0])
                 lean[0] = (lean[1] - lean[0]) * 0.5f + lean[0];
             else if (lean[1] < lean[0])
                 lean[0] = lean[0] - (lean[0] - lean[1]) * 0.5f;
         }
-        *g_clientCrashPedContext = 0;
-        ApplyLocalKeys();
-        *g_aimInternalCameraMode = g_hookSavedCameraMode;
-        *g_hookCameraModeWord = g_hookSavedCameraModeWord;
-        ApplyLocalAim();
+        *pbyteCurrentPlayer = 0;
+        GameSetLocalPlayerKeys();
+        *pbyteCameraMode = byteSavedCameraMode;
+        *wCameraMode2 = wSavedCameraMode2;
+        GameSetLocalPlayerAim();
         // clang-format off
         __asm {
             popad
@@ -1384,17 +1367,17 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         }
         // clang-format on
     }
-    else if (g_hookControlVehicle->driver && !g_hookControlVehicle->driver->type &&
-             g_hookControlVehicle->driver == GameFindLocalPed())
+    else if (_pVehicle->pDriver && !_pVehicle->pDriver->dwPedType &&
+             _pVehicle->pDriver == GamePool_FindPlayerPed())
     {
         // local driver
-        if (!(g_hookControlVehicle->vehicleFlags[0] & 0x10))
+        if (!(_pVehicle->byteVehicleFlags[0] & 0x10))
         {
-            if (g_hookVehicleVtable == 0x871680)
-                g_hookControlVehicle->entityType |= 0x20;
+            if (vtbl == 0x871680)
+                _pVehicle->nControlFlags |= 0x20;
             g_hookRestoreKeys = 1;
-            UpdateKeys();
-            g_hookVehicleKeys = GetInternalKeys();
+            GameStoreLocalPlayerKeys();
+            g_hookVehicleKeys = GameGetInternalKeys();
             g_hookVehicleKeys->current.square = 0;
             g_hookVehicleKeys->previous.square = 0;
             g_hookVehicleKeys->current.cross = 0;
@@ -1402,15 +1385,15 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         }
         else
         {
-            g_hookControlVehicle->entityType &= 0xdf;
+            _pVehicle->nControlFlags &= 0xdf;
         }
         // clang-format off
         __asm {
-            mov edx,g_hookControlVehicle
+            mov edx,_pVehicle
             lea ecx,[edx+0x138]
             mov edx,0x502280
             call edx
-            mov ecx,g_hookControlVehicle
+            mov ecx,_pVehicle
             mov eax,g_hookVehicleProcess
             call eax
         }
@@ -1418,7 +1401,7 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         if (g_hookRestoreKeys)
         {
             g_hookRestoreKeys = 0;
-            ApplyLocalKeys();
+            GameSetLocalPlayerKeys();
         }
         // clang-format off
         __asm {
@@ -1429,23 +1412,22 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
     }
     else
     {
-        if (GameHasOccupiedLinkedVehicle(g_hookControlVehicle) || GameIsTrainVehicle(g_hookControlVehicle) ||
-            GameIsVehicleInStreamingArea(g_hookControlVehicle))
+        if (GameHasOccupiedLinkedVehicle(_pVehicle) || GameIsTrainVehicle(_pVehicle) || GameIsVehicleInStreamingArea(_pVehicle))
         {
-            if (g_hookControlVehicle->matrix)
+            if (_pVehicle->mat)
             {
-                memcpy(&g_hookSavedMatrix, g_hookControlVehicle->matrix, sizeof(g_hookSavedMatrix));
-                g_hookSavedSpeed.x = g_hookControlVehicle->speed.x;
-                g_hookSavedSpeed.y = g_hookControlVehicle->speed.y;
-                g_hookSavedSpeed.z = g_hookControlVehicle->speed.z;
+                memcpy(&g_hookSavedMatrix, _pVehicle->mat, sizeof(g_hookSavedMatrix));
+                g_hookSavedSpeed.X = _pVehicle->vecMoveSpeed.X;
+                g_hookSavedSpeed.Y = _pVehicle->vecMoveSpeed.Y;
+                g_hookSavedSpeed.Z = _pVehicle->vecMoveSpeed.Z;
             }
             // clang-format off
             __asm {
-                mov edx,g_hookControlVehicle
+                mov edx,_pVehicle
                 lea ecx,[edx+0x138]
                 mov edx,0x502280
                 call edx
-                mov ecx,g_hookControlVehicle
+                mov ecx,_pVehicle
                 mov eax,g_hookVehicleProcess
                 call eax
             }
@@ -1472,60 +1454,60 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
 __declspec(naked) void VehicleHorn_Hook()
 {
     __asm {
-        mov g_hookHornThis, ecx
+        mov _dwAudioClass, ecx
         mov edx, [esp+4]
-        mov g_hookHornArgument, edx
+        mov _dwVehicleParams, edx
         mov eax, [edx+0x10]
-        mov g_hookHornVehicle, eax
+        mov _pHornVehicle, eax
     }
-    g_hookHornStatus = g_hookHornVehicle->entityType;
-    if (g_hookHornVehicle->driver && g_hookHornVehicle->driver->stateFlags & 0x100)
-        g_hookHornVehicle->entityType = 2;
+    _byteSavedControlFlags = _pHornVehicle->nControlFlags;
+    if (_pHornVehicle->pDriver && _pHornVehicle->pDriver->dwStateFlags & 0x100)
+        _pHornVehicle->nControlFlags = 2;
     else
-        g_hookHornVehicle->entityType = 0x22;
+        _pHornVehicle->nControlFlags = 0x22;
     __asm {
-        push g_hookHornArgument
-        mov ecx, g_hookHornThis
+        push _dwVehicleParams
+        mov ecx, _dwAudioClass
         mov edx, 0x5002c0
         call edx
     }
-    g_hookHornVehicle->entityType = g_hookHornStatus;
+    _pHornVehicle->nControlFlags = _byteSavedControlFlags;
     __asm ret 4
 }
 // 0x000a3430
-BOOL GameNotifyEnterVehicle()
+BOOL NotifyEnterVehicle()
 {
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        g_hookEventVehiclePool = g_pNetGame->GetVehiclePool();
-        CPlayerPool* players = g_pNetGame->GetPlayerPool();
+        g_hookEventVehiclePool = pNetGame->GetVehiclePool();
+        CPlayerPool* players = pNetGame->GetPlayerPool();
         g_hookEventLocalPlayer = players->GetLocalPlayer();
-        g_hookEventVehicleId = g_hookEventVehiclePool->Find(g_hookControlVehicle);
+        g_hookEventVehicleId = g_hookEventVehiclePool->FindIDFromGtaPtr(_pVehicle);
         if (g_hookEventVehicleId == 0xffff)
             return FALSE;
-        if (!g_hookEventVehiclePool->DoesExist(g_hookEventVehicleId))
+        if (!g_hookEventVehiclePool->GetSlotState(g_hookEventVehicleId))
             return FALSE;
-        CVehicle* vehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
+        CVehicle* vehicle = g_hookEventVehiclePool->GetAt(g_hookEventVehicleId);
         g_hookEnterVehicle = vehicle;
-        if (vehicle->m_dwLocked || vehicle->m_pGameVehicle->model == 0x23a)
+        if (vehicle->m_bIsLocked || vehicle->m_pVehicle->nModelIndex == 0x23a)
             return FALSE;
-        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->IsCuffed())
+        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPlayerPed() && g_hookEventLocalPlayer->GetPlayerPed()->IsCuffed())
             return FALSE;
-        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->IsCarrying())
+        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPlayerPed() && g_hookEventLocalPlayer->GetPlayerPed()->IsCarrying())
             return FALSE;
-        GamePed* driver = g_hookEnterVehicle->m_pGameVehicle->driver;
+        PED_TYPE* driver = g_hookEnterVehicle->m_pVehicle->pDriver;
         if (driver)
         {
-            if (driver->type)
+            if (driver->dwPedType)
                 return FALSE;
-            WORD player = players->Find(driver);
-            if (players->IsConnected(player) && players->GetPlayerInfoFlag(player))
+            WORD player = players->FindRemotePlayerIDFromGtaPtr(driver);
+            if (players->GetSlotState(player) && players->GetPlayerInfoFlag(player))
                 return FALSE;
         }
         // Native deliberately has no local-player null guard on this final path.
-        if (g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->GetCurrentWeapon() == 46)
-            g_hookEventLocalPlayer->GetPed()->SetArmedWeapon(0, 0);
-        g_hookEventLocalPlayer->EnterVehicle(g_hookEventVehicleId, FALSE);
+        if (g_hookEventLocalPlayer->GetPlayerPed() && g_hookEventLocalPlayer->GetPlayerPed()->GetCurrentWeapon() == 46)
+            g_hookEventLocalPlayer->GetPlayerPed()->SetArmedWeapon(0, 0);
+        g_hookEventLocalPlayer->SendEnterVehicleNotification(g_hookEventVehicleId, FALSE);
     }
     return TRUE;
 }
@@ -1538,10 +1520,10 @@ __declspec(naked) void TaskEnterVehicleDriver_Hook()
         mov eax, [esp]
         mov g_hookAnimationReturn, eax
         mov eax, [esp+4]
-        mov g_hookControlVehicle, eax
+        mov _pVehicle, eax
         pushad
     }
-    if ((g_hookAnimationReturn == 0x570a20 || g_hookAnimationReturn == 0x570a99) && !GameNotifyEnterVehicle())
+    if ((g_hookAnimationReturn == 0x570a20 || g_hookAnimationReturn == 0x570a99) && !NotifyEnterVehicle())
     {
         __asm {
             popad
@@ -1573,35 +1555,35 @@ __declspec(naked) void TaskExitVehicle_Hook()
     // clang-format off
     __asm {
         mov ebp,esp
-        mov g_hookExitTask,ecx
+        mov TaskPtr,ecx
         mov eax,[ebp]
         mov g_hookAnimationReturn,eax
         mov eax,[ebp+4]
-        mov g_hookControlVehicle,eax
+        mov _pVehicle,eax
     }
     // clang-format on
     g_hookExitTaskArgument = 0xffffffff;
-    if (!g_hookIgnoreNextExit && (g_hookAnimationReturn == 0x5704a1 || g_hookAnimationReturn == 0x5703fc))
+    if (!bIgnoreNextExit && (g_hookAnimationReturn == 0x5704a1 || g_hookAnimationReturn == 0x5703fc))
     {
-        if (g_pNetGame && GameFindLocalPed()->vehicle == g_hookControlVehicle)
+        if (pNetGame && GamePool_FindPlayerPed()->pVehicle == _pVehicle)
         {
-            g_hookEventVehiclePool = g_pNetGame->GetVehiclePool();
-            g_hookEventVehicleId = g_hookEventVehiclePool->Find(GameFindLocalPed()->vehicle);
+            g_hookEventVehiclePool = pNetGame->GetVehiclePool();
+            g_hookEventVehicleId = g_hookEventVehiclePool->FindIDFromGtaPtr(GamePool_FindPlayerPed()->pVehicle);
             if (g_hookEventVehicleId != 0xffff)
             {
-                g_hookExitVehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
-                g_hookEventLocalPlayer = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
+                g_hookExitVehicle = g_hookEventVehiclePool->GetAt(g_hookEventVehicleId);
+                g_hookEventLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
                 if (g_hookExitVehicle && g_hookEventLocalPlayer)
                 {
-                    if (g_hookExitVehicle->IsTrainPart())
+                    if (g_hookExitVehicle->IsATrainPart())
                     {
                         g_hookExitTaskArgument = 1;
                         g_hookExitVehicle->GetMatrix(&g_hookExitMatrix);
-                        g_hookEventLocalPlayer->GetPed()->WarpFromVehicle(g_hookExitMatrix.position.x + 2.5f, g_hookExitMatrix.position.y + 2.5f, g_hookExitMatrix.position.z);
+                        g_hookEventLocalPlayer->GetPlayerPed()->RemoveFromVehicleAndPutAt(g_hookExitMatrix.pos.X + 2.5f, g_hookExitMatrix.pos.Y + 2.5f, g_hookExitMatrix.pos.Z);
                     }
                     else
                     {
-                        g_hookEventLocalPlayer->ExitVehicle(g_hookEventVehicleId);
+                        g_hookEventLocalPlayer->SendExitVehicleNotification(g_hookEventVehicleId);
                     }
                 }
             }
@@ -1609,13 +1591,13 @@ __declspec(naked) void TaskExitVehicle_Hook()
     }
     else
     {
-        g_hookIgnoreNextExit = 0;
+        bIgnoreNextExit = 0;
     }
     // clang-format off
     __asm {
         push g_hookExitTaskArgument
         push 0x841618
-        mov ecx,g_hookExitTask
+        mov ecx,TaskPtr
         mov edx,0x63b8c0
         add edx,7
         jmp edx
@@ -1626,7 +1608,7 @@ __declspec(naked) void TaskExitVehicle_Hook()
 __declspec(naked) void GetNewVehicleDependingOnCarModel_Hook()
 {
     __asm pushad
-    if (!g_hookAllowVehicleCreation)
+    if (!bAllowVehicleCreation)
     {
         __asm popad
         __asm xor eax, eax
@@ -1641,8 +1623,8 @@ __declspec(naked) void GetNewVehicleDependingOnCarModel_Hook()
 __declspec(naked) void CRadar_GetRadarTraceColour_Hook()
 {
     __asm mov eax, [esp+4]
-    __asm mov g_hookRadarIndex, eax
-    PlayerColors::Get(g_hookRadarIndex);
+    __asm mov iRadarColor1, eax
+    TranslateColorCodeToRGBA(iRadarColor1);
     __asm ret
 }
 
@@ -1650,7 +1632,7 @@ __declspec(naked) void CRadar_GetRadarTraceColour_Hook()
 __declspec(naked) void CCheat_AddToCheatString_Hook()
 {
     // clang-format off
-    __asm { mov g_hookCheatFunction,eax
+    __asm { mov dwSavedCheatFn,eax
         pushad
         mov edx,0x96918c
         mov byte ptr [edx],1
@@ -1666,10 +1648,10 @@ __declspec(naked) void RwCameraSetFarClipPlane_Hook()
 {
     // clang-format off
     __asm {
-        fld dword ptr [g_gameFarClipDistance]
+        fld dword ptr [fFarClip]
         push esi
         mov esi, dword ptr [esp + 8]
-        mov edx, dword ptr [g_gameSetFarClipReturn]
+        mov edx, dword ptr [dwFarClipReturnAddr]
         jmp edx
     }
     // clang-format on
@@ -1679,9 +1661,9 @@ __declspec(naked) void RwCameraSetFarClipPlane_Hook()
 // 0x000a3800
 __declspec(naked) void CGame_Shutdown_Hook()
 {
-    g_hookQuitDeadline = GetTickCount() + 2000;
-    ClientRequestQuit();
-    while (GetTickCount() < g_hookQuitDeadline)
+    dwShutDownTick = GetTickCount() + 2000;
+    QuitGame();
+    while (GetTickCount() < dwShutDownTick)
         Sleep(100);
     ExitProcess(0);
 }
@@ -1690,21 +1672,21 @@ WORD GameResolveDamagePlayer(void* entity)
 {
     if (!entity)
         return 0xffff;
-    CPlayerPool* players = g_pNetGame->GetPlayerPool();
-    WORD result = players->Find(entity);
+    CPlayerPool* players = pNetGame->GetPlayerPool();
+    WORD result = players->FindRemotePlayerIDFromGtaPtr(entity);
     if (result == 0xffff)
     {
-        CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
-        WORD vehicle = vehicles->Find(entity);
+        CVehiclePool* vehicles = pNetGame->GetVehiclePool();
+        WORD vehicle = vehicles->FindIDFromGtaPtr(entity);
         if (vehicle != 0xffff)
         {
             int last = players->GetLargestId();
             for (int player = 0; player <= last; player++)
             {
-                if (players->IsConnected((WORD)player))
+                if (players->GetSlotState((WORD)player))
                 {
-                    CRemotePlayer* remote = players->GetPlayer((WORD)player);
-                    if (remote->m_state.vehicleId == vehicle)
+                    CRemotePlayer* remote = players->GetAt((WORD)player);
+                    if (remote->m_VehicleID == vehicle)
                     {
                         result = (WORD)player;
                         break;
@@ -1721,17 +1703,17 @@ WORD GameResolveDamageActor(void* entity)
 {
     if (!entity)
         return 0xffff;
-    CActorPool* actors = g_pNetGame->GetActorPool();
-    return actors->Find(entity);
+    CActorPool* actors = pNetGame->GetActorPool();
+    return actors->FindIDFromGtaPtr(entity);
 }
 
 // 0x000a3910
 #pragma inline_depth(0)
-BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, GamePed* ped)
+BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, PED_TYPE* ped)
 {
-    GamePed* local = GameFindLocalPed();
+    PED_TYPE* local = GamePool_FindPlayerPed();
     BYTE taken = 0;
-    if (!g_pNetGame)
+    if (!pNetGame)
         return FALSE;
     if (damage->entity != local && ped && ped->vtable == 0x86c0a8)
         return TRUE;
@@ -1739,26 +1721,26 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, GamePed* ped)
         return FALSE;
     if (ped == local)
         taken = 1;
-    CPlayerPool* players = g_pNetGame->pools->players;
+    CPlayerPool* players = pNetGame->m_pPools->m_pPlayerPool;
     WORD player;
     if (taken)
     {
-        CEntity* surfing = players->local->m_state.surfingEntity;
+        CEntity* surfing = players->m_pLocalPlayer->m_pSurfingEntity;
         if (surfing)
         {
-            if (surfing->m_pGameEntity == damage->entity || damage->weapon == 54)
+            if (surfing->m_pEntity == damage->entity || damage->weapon == 54)
                 return TRUE;
         }
         player = GameResolveDamagePlayer(damage->entity);
-        players->local->SendTakeDamage(player, damage->damage, damage->weapon, damage->bodyPart);
+        players->m_pLocalPlayer->SendTakeDamage(player, damage->damage, damage->weapon, damage->bodyPart);
     }
     else
     {
         player = GameResolveDamagePlayer(ped);
         if (player != 0xffff)
         {
-            players->local->SendGiveDamage(player, damage->damage, damage->weapon, damage->bodyPart);
-            if (players->GetPlayer(player)->m_state.isNpc)
+            players->m_pLocalPlayer->SendGiveDamage(player, damage->damage, damage->weapon, damage->bodyPart);
+            if (players->GetAt(player)->m_bIsNPC)
                 return TRUE;
         }
         else
@@ -1766,17 +1748,17 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, GamePed* ped)
             WORD actor = GameResolveDamageActor(ped);
             if (actor != 0xffff)
             {
-                players->local->SendActorDamage(actor, damage->damage, damage->weapon, damage->bodyPart);
+                players->m_pLocalPlayer->SendActorDamage(actor, damage->damage, damage->weapon, damage->bodyPart);
                 return TRUE;
             }
         }
     }
-    if (g_pNetGame->settings->unknown22)
+    if (pNetGame->m_pSettings->unknown22)
     {
-        BYTE team = players->local->m_state.team;
+        BYTE team = players->m_pLocalPlayer->m_byteTeam;
         if (team != 0xff && player != 0xffff)
         {
-            if (g_pNetGame->pools->players->GetPlayer(player)->m_state.team == team)
+            if (pNetGame->m_pPools->m_pPlayerPool->GetAt(player)->m_byteTeam == team)
                 return TRUE;
         }
     }
@@ -1820,9 +1802,9 @@ __declspec(naked) void CCamera_CamShake_Sniper_Hook() { __asm ret }
 __declspec(naked) void CWeapon_TakePhotograph_Hook()
 {
     __asm mov ebx, [esp+8]
-    __asm mov g_hookCameraPed, ebx
+    __asm mov _pPlayer, ebx
     __asm pushad
-    if (g_hookCameraPed == GameFindLocalPed())
+    if (_pPlayer == GamePool_FindPlayerPed())
     {
         *(BYTE*)0xc8a7c0 = 1;
         *(BYTE*)0xc8a7c1 = 1;
@@ -1903,17 +1885,17 @@ __declspec(naked) void ComputeEventResponseTask_Hook()
 __declspec(naked) void CPed_Render_Hook()
 {
     __asm pushad
-    GameSetupD3DFog(0);
+    SetupD3DFog(0);
     __asm {
         popad
         mov edx, 0x5e7680
         call edx
         pushad
     }
-    if (g_hookFogEnabled)
-        GameSetupD3DFog(1);
+    if (dwFogEnabled)
+        SetupD3DFog(1);
     else
-        GameSetupD3DFog(0);
+        SetupD3DFog(0);
     __asm popad
     __asm ret
 }
@@ -1923,22 +1905,22 @@ __declspec(naked) void CPed_Say_Hook()
 {
     __asm {
         mov eax, [esp+4]
-        mov g_hookSayPhrase, eax
+        mov dwSayParam1, eax
         mov eax, [esp+8]
-        mov g_hookSayDelay, eax
+        mov dwSayParam2, eax
         mov eax, [esp+0xc]
-        mov g_hookSayProbability, eax
+        mov fSayParam3, eax
         mov eax, [esp+0x10]
-        mov g_hookSayOverrideSilence, eax
+        mov dwSayParam4, eax
         mov eax, [esp+0x14]
-        mov g_hookSayForceAudible, eax
+        mov dwSayParam5, eax
         mov eax, [esp+0x18]
-        mov g_hookSayFrontEnd, eax
+        mov dwSayParam6, eax
         pushad
     }
-    if (g_hookSayPhrase != 45 && g_pChat)
-        g_pChat->AddDebugMessage("CPed::Say(%u,%u,%f,%u,%u,%u)", g_hookSayPhrase, g_hookSayDelay, g_hookSayProbability, g_hookSayOverrideSilence,
-                                 g_hookSayForceAudible, g_hookSayFrontEnd);
+    if (dwSayParam1 != 45 && pChatWindow)
+        pChatWindow->AddDebugMessage("CPed::Say(%u,%u,%f,%u,%u,%u)", dwSayParam1, dwSayParam2, fSayParam3, dwSayParam4,
+                                 dwSayParam5, dwSayParam6);
     __asm {
         popad
         mov eax, [esp+4]
@@ -1955,8 +1937,8 @@ __declspec(naked) void CPed_Say_Hook()
 __declspec(naked) void ZoneOverlay_Hook()
 {
     __asm pushad
-    if (g_pNetGame && g_pNetGame->GetGangZonePool())
-        g_pNetGame->GetGangZonePool()->Draw();
+    if (pNetGame && pNetGame->GetGangZonePool())
+        pNetGame->GetGangZonePool()->Draw();
     __asm popad
     __asm ret
 }
@@ -1966,7 +1948,7 @@ __declspec(naked) void ZoneOverlay_Hook()
 __declspec(naked) void PlayerWalk_Hook()
 {
     __asm pushad
-    if (g_pNetGame && g_pNetGame->settings->useCJWalk)
+    if (pNetGame && pNetGame->m_pSettings->m_bUseCJWalk)
     {
         __asm popad
         __asm mov [esi+0x4d4], eax
@@ -1984,8 +1966,8 @@ __declspec(naked) void PickUpPickup_Hook()
 {
     __asm mov g_hookPickupBackend, esi
     __asm pushad
-    if (g_pNetGame && g_pNetGame->GetPickupPool())
-        g_pNetGame->GetPickupPool()->SendNotification((g_hookPickupBackend - 0x9788c0) / 32);
+    if (pNetGame && pNetGame->GetPickupPool())
+        pNetGame->GetPickupPool()->PickedUp((g_hookPickupBackend - 0x9788c0) / 32);
     __asm {
         popad
         mov al, [esi+0x1c]
@@ -2096,15 +2078,15 @@ __declspec(naked) void CText_Get_Hook()
         pushad
         mov g_hookPedControlThis, edi
     }
-    g_hookMenuTextResult = 0;
-    if (g_pNetGame && ((char*)g_hookPedControlThis)[0] == 'S' && ((char*)g_hookPedControlThis)[1] == 'A' && ((char*)g_hookPedControlThis)[2] == 'M' &&
-        ((char*)g_hookPedControlThis)[3] == 'P' && g_pNetGame->GetMenuPool())
-        g_hookMenuTextResult = g_pNetGame->GetMenuPool()->GetTextPointer((char*)g_hookPedControlThis + 4);
+    szGotText = 0;
+    if (pNetGame && ((char*)g_hookPedControlThis)[0] == 'S' && ((char*)g_hookPedControlThis)[1] == 'A' && ((char*)g_hookPedControlThis)[2] == 'M' &&
+        ((char*)g_hookPedControlThis)[3] == 'P' && pNetGame->GetMenuPool())
+        szGotText = pNetGame->GetMenuPool()->GetTextPointer((char*)g_hookPedControlThis + 4);
     __asm popad
-    if (g_hookMenuTextResult)
+    if (szGotText)
     {
         __asm {
-            mov eax, g_hookMenuTextResult
+            mov eax, szGotText
             pop edi
             pop esi
             add esp, 0x20
@@ -2206,9 +2188,9 @@ __declspec(naked) void CAnimManager_AddAnimation_Hook()
         mov g_hookAnimationId, edx
         pushad
     }
-    g_hookAnimationPed = GameFindLocalPed();
+    g_hookAnimationPed = GamePool_FindPlayerPed();
     if (g_hookAnimationPed)
-        g_hookAnimationLocalClump = g_hookAnimationPed->rwObject;
+        g_hookAnimationLocalClump = g_hookAnimationPed->pdwRenderWare;
     else
         g_hookAnimationLocalClump = 0;
     if (g_hookAnimationClump == g_hookAnimationLocalClump && (g_hookAnimationGroup || g_hookAnimationId != 0xa0))
@@ -2241,9 +2223,9 @@ __declspec(naked) void CAnimManager_BlendAnimation_Hook()
         mov g_hookAnimationBlend, edx
         pushad
     }
-    g_hookAnimationPed = GameFindLocalPed();
+    g_hookAnimationPed = GamePool_FindPlayerPed();
     if (g_hookAnimationPed)
-        g_hookAnimationLocalClump = g_hookAnimationPed->rwObject;
+        g_hookAnimationLocalClump = g_hookAnimationPed->pdwRenderWare;
     else
         g_hookAnimationLocalClump = 0;
     if (g_hookAnimationClump == g_hookAnimationLocalClump && (g_hookAnimationGroup || g_hookAnimationId != 0xa0))
@@ -2277,9 +2259,9 @@ __declspec(naked) void CAnimManager_BlendAnimationHierarchy_Hook()
         mov g_hookAnimationBlend, edx
         pushad
     }
-    g_hookAnimationPed = GameFindLocalPed();
+    g_hookAnimationPed = GamePool_FindPlayerPed();
     if (g_hookAnimationPed)
-        g_hookAnimationLocalClump = g_hookAnimationPed->rwObject;
+        g_hookAnimationLocalClump = g_hookAnimationPed->pdwRenderWare;
     else
         g_hookAnimationLocalClump = 0;
     __asm {
@@ -2370,7 +2352,7 @@ void* GameGetVehiclePlateTexture()
 void GameReleaseCachedRasterBuffer()
 {
     DWORD func = 0x7fb060;
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
         func = 0x7fb020;
     if (g_hookCachedBuffer)
     {
@@ -2389,7 +2371,7 @@ void GameReleaseCachedRasterBuffer()
 // 0x000a4240
 void* GameAllocateHookBuffer()
 {
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
         g_hookAllocateFunction = 0x7fb230;
     __asm {
         push 0x604
@@ -2412,7 +2394,7 @@ __declspec(naked) void PlateRasterCreate_Hook()
 {
     if (!g_hookCachedBuffer)
     {
-        if (g_gameVersion == 1)
+        if (iGtaVersion == 1)
             g_hookAllocateFunction = 0x7fb230;
         __asm {
             push 0x604
@@ -2452,18 +2434,18 @@ __declspec(naked) void CObject_Render_Hook()
         pushad
     }
     if (g_hookMaterialBackend)
-        g_clientCrashLastRenderedObject = g_hookMaterialBackend->model;
+        g_clientCrashLastRenderedObject = g_hookMaterialBackend->nModelIndex;
     g_hookObjectDrawWrapper = 0;
-    if (g_pNetGame && g_hookMaterialBackend && g_hookMaterialBackend->flags & 0x80000000)
+    if (pNetGame && g_hookMaterialBackend && g_hookMaterialBackend->dwProcessingFlags & 0x80000000)
     {
-        g_hookObjectDrawWrapper = g_pNetGame->GetObjectPool()->Find(g_hookMaterialBackend);
+        g_hookObjectDrawWrapper = pNetGame->GetObjectPool()->GetFromGtaPtr(g_hookMaterialBackend);
         if (g_hookObjectDrawWrapper)
         {
             g_hookObjectDrawWrapper->BeforeMaterialRender();
         }
         else
         {
-            g_hookMaterialPlayerPool = g_pNetGame->GetPlayerPool();
+            g_hookMaterialPlayerPool = pNetGame->GetPlayerPool();
             if (g_hookMaterialPlayerPool)
             {
                 g_hookObjectDrawWrapper = g_hookMaterialPlayerPool->FindAccessory(g_hookMaterialBackend);
@@ -2472,9 +2454,9 @@ __declspec(naked) void CObject_Render_Hook()
             }
         }
     }
-    if (g_debugScriptObjects && g_hookMaterialBackend && g_hookMaterialBackend->flags & 0x80000000)
+    if (g_debugScriptObjects && g_hookMaterialBackend && g_hookMaterialBackend->dwProcessingFlags & 0x80000000)
     {
-        g_hookObjectDrawWrapper = g_debugScriptObjects->Find(g_hookMaterialBackend);
+        g_hookObjectDrawWrapper = g_debugScriptObjects->GetFromGtaPtr(g_hookMaterialBackend);
         if (g_hookObjectDrawWrapper)
             g_hookObjectDrawWrapper->BeforeMaterialRender();
     }
@@ -2484,7 +2466,7 @@ __declspec(naked) void CObject_Render_Hook()
         call eax
         pushad
     }
-    if (g_pNetGame && g_hookObjectDrawWrapper)
+    if (pNetGame && g_hookObjectDrawWrapper)
         g_hookObjectDrawWrapper->AfterMaterialRender();
     if (g_debugScriptObjects && g_hookObjectDrawWrapper)
         g_hookObjectDrawWrapper->AfterMaterialRender();
@@ -2510,7 +2492,7 @@ __declspec(naked) void CAutomobile_OpenDoor_Hook()
         mov g_hookOpenDoorPlaySound, eax
         pushad
     }
-    if (g_hookOpenDoorPed == GameFindLocalPed() && g_pNetGame && g_pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed()->IsCuffed())
+    if (g_hookOpenDoorPed == GamePool_FindPlayerPed() && pNetGame && pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->IsCuffed())
     {
         __asm popad
         __asm ret 0x14
@@ -2525,19 +2507,19 @@ __declspec(naked) void CVehicle_GetVehicleLightsStatus_Hook()
 {
     __asm mov g_hookLightsBackend, esi
     __asm pushad
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        g_hookLightsVehiclePool = g_pNetGame->GetVehiclePool();
-        g_hookLightsVehicleId = g_hookLightsVehiclePool->Find(g_hookLightsBackend);
+        g_hookLightsVehiclePool = pNetGame->GetVehiclePool();
+        g_hookLightsVehicleId = g_hookLightsVehiclePool->FindIDFromGtaPtr(g_hookLightsBackend);
         if (g_hookLightsVehicleId != 0xffff)
         {
-            g_hookLightsVehicle = g_hookLightsVehiclePool->Get(g_hookLightsVehicleId);
+            g_hookLightsVehicle = g_hookLightsVehiclePool->GetAt(g_hookLightsVehicleId);
             if (g_hookLightsVehicle)
             {
                 if (g_hookLightsVehicle->GetLightsState())
-                    g_hookLightsBackend->vehicleFlags[0] |= 0x40;
+                    g_hookLightsBackend->byteVehicleFlags[0] |= 0x40;
                 else
-                    g_hookLightsBackend->vehicleFlags[0] &= 0xbf;
+                    g_hookLightsBackend->byteVehicleFlags[0] &= 0xbf;
             }
         }
     }
@@ -2570,27 +2552,27 @@ __declspec(naked) void CCam_ProcessAimWeapon_Hook()
         mov edx, 0x521500
         call edx
     }
-    g_pGame->GetPlayerPed()->GetAimOffsetMatrix(&g_hookAimOffsetMatrix);
-    if (g_pGame->GetPlayerPed()->IsInVehicle())
+    pGame->FindPlayerPed()->GetAimOffsetMatrix(&g_hookAimOffsetMatrix);
+    if (pGame->FindPlayerPed()->IsInVehicle())
     {
-        g_hookAimVehicle = g_pGame->GetPlayerPed()->GetVehicle();
+        g_hookAimVehicle = pGame->FindPlayerPed()->GetGtaVehicle();
         if (g_hookAimVehicle)
         {
-            memcpy(&g_hookMountedMatrix, g_hookAimVehicle->matrix, sizeof(CMatrix));
+            memcpy(&g_hookMountedMatrix, g_hookAimVehicle->mat, sizeof(MATRIX4X4));
             GameRotateRwMatrixOnAxis(&g_hookMountedMatrix, 2, 90.0f);
             GameRotateRwMatrixOnAxis(&g_hookMountedMatrix, 0, 90.0f);
-            g_hookAimCameraAim = AimStuff::GetInternalAim();
-            g_hookAimCameraAim->front.x = g_hookMountedMatrix.right.x;
-            g_hookAimCameraAim->front.y = g_hookMountedMatrix.right.y;
-            g_hookAimCameraAim->front.z = g_hookMountedMatrix.right.z;
-            g_hookAimCameraAim->up.x = g_hookMountedMatrix.up.x;
-            g_hookAimCameraAim->up.y = g_hookMountedMatrix.up.y;
-            g_hookAimCameraAim->up.z = g_hookMountedMatrix.up.z;
+            g_hookAimCameraAim = GameGetInternalAim();
+            g_hookAimCameraAim->front.x = g_hookMountedMatrix.right.X;
+            g_hookAimCameraAim->front.y = g_hookMountedMatrix.right.Y;
+            g_hookAimCameraAim->front.z = g_hookMountedMatrix.right.Z;
+            g_hookAimCameraAim->up.x = g_hookMountedMatrix.up.X;
+            g_hookAimCameraAim->up.y = g_hookMountedMatrix.up.Y;
+            g_hookAimCameraAim->up.z = g_hookMountedMatrix.up.Z;
         }
     }
-    g_hookAimCam->source.x = g_hookAimOffsetMatrix.position.x;
-    g_hookAimCam->source.y = g_hookAimOffsetMatrix.position.y;
-    g_hookAimCam->source.z = g_hookAimOffsetMatrix.position.z;
+    g_hookAimCam->source.X = g_hookAimOffsetMatrix.pos.X;
+    g_hookAimCam->source.Y = g_hookAimOffsetMatrix.pos.Y;
+    g_hookAimCam->source.Z = g_hookAimOffsetMatrix.pos.Z;
     __asm popad
     __asm ret 0x10
 }
@@ -2625,13 +2607,13 @@ __declspec(naked) void CWorld_ProcessAttachedEntities_Hook()
         pushad
     }
     // clang-format on
-    if (g_pNetGame && g_pNetGame->GetPlayerPool())
-        g_pNetGame->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
-    if (g_pNetGame && g_pNetGame->GetPlayerPool()) {
+    if (pNetGame && pNetGame->GetPlayerPool())
+        pNetGame->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
+    if (pNetGame && pNetGame->GetPlayerPool()) {
         for (g_hookSurfingIndex = 0; g_hookSurfingIndex != 1004; g_hookSurfingIndex++) {
-            if (g_pNetGame->GetPlayerPool()->IsConnected((WORD)g_hookSurfingIndex)) {
-                g_hookSurfingRemote = g_pNetGame->GetPlayerPool()->GetPlayer((WORD)g_hookSurfingIndex);
-                if (g_hookSurfingRemote && g_hookSurfingRemote->m_state.ped && g_hookSurfingRemote->m_state.playerState)
+            if (pNetGame->GetPlayerPool()->GetSlotState((WORD)g_hookSurfingIndex)) {
+                g_hookSurfingRemote = pNetGame->GetPlayerPool()->GetAt((WORD)g_hookSurfingIndex);
+                if (g_hookSurfingRemote && g_hookSurfingRemote->m_pPlayerPed && g_hookSurfingRemote->m_byteState)
                     g_hookSurfingRemote->ApplySurfingMatrix();
             }
         }
@@ -2648,7 +2630,7 @@ __declspec(naked) void CWorld_ProcessAttachedEntities_Hook()
 // 0x000a4770
 __declspec(naked) void FindPlayerSpeed_Hook()
 {
-    if (g_pGame && g_pGame->GetPlayerPed() && g_pGame->GetPlayerPed()->IsInVehicle() && g_pGame->GetPlayerPed()->IsPassenger())
+    if (pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->IsInVehicle() && pGame->FindPlayerPed()->IsAPassenger())
     {
         __asm lea eax, g_hookPassengerCameraPosition
         __asm ret
@@ -2667,7 +2649,7 @@ __declspec(naked) void CFileLoader_LoadObjectInstance_Hook()
         mov g_hookMarkerArgument, eax
         pushad
     }
-    if (g_hookMarker && GameShouldSuppressMarker(g_hookMarker->model, g_hookMarker->position.x, g_hookMarker->position.y, g_hookMarker->position.z))
+    if (g_hookMarker && GameShouldSuppressMarker(g_hookMarker->model, g_hookMarker->position.X, g_hookMarker->position.Y, g_hookMarker->position.Z))
         g_hookMarker->model = 19300;
     if (g_hookSuppressAllMarkers)
         g_hookMarker->model = 19300;
@@ -2724,8 +2706,8 @@ __declspec(naked) void CEntity_DeleteRwObject_Hook()
         mov g_hookRenderObject, ecx
         pushad
     }
-    if (g_hookRenderObject->model == 3586 || g_hookRenderObject->model == 3743 || g_hookRenderObject->model == 8980 ||
-        g_hookRenderObject->model == 8979)
+    if (g_hookRenderObject->nModelIndex == 3586 || g_hookRenderObject->nModelIndex == 3743 || g_hookRenderObject->nModelIndex == 8980 ||
+        g_hookRenderObject->nModelIndex == 8979)
     {
         UnFuck((void*)0x71791f, 5);
         memset((void*)0x71791f, 0x90, 5);
@@ -2780,14 +2762,14 @@ __declspec(naked) void CAutomobile_BreakTowLink_Hook()
 {
     __asm mov g_hookTrailerBackend, ecx
     __asm pushad
-    if (g_pNetGame && !g_vehicleDetachingTrailer && g_hookTrailerBackend && g_hookTrailerBackend->health > 0.0f)
+    if (pNetGame && !g_vehicleDetachingTrailer && g_hookTrailerBackend && g_hookTrailerBackend->fHealth > 0.0f)
     {
-        g_hookTrailerPool = g_pNetGame->GetVehiclePool();
-        g_hookTrailerId = g_hookTrailerPool->Find(g_hookTrailerBackend->tractor);
+        g_hookTrailerPool = pNetGame->GetVehiclePool();
+        g_hookTrailerId = g_hookTrailerPool->FindIDFromGtaPtr(g_hookTrailerBackend->pTractor);
         if (g_hookTrailerId != 0xffff)
         {
-            g_hookTrailerVehicle = g_hookTrailerPool->Get(g_hookTrailerId);
-            if (g_hookTrailerVehicle && !g_hookTrailerVehicle->DriverIsPlayerPed() && g_hookTrailerVehicle->m_pTrailer)
+            g_hookTrailerVehicle = g_hookTrailerPool->GetAt(g_hookTrailerId);
+            if (g_hookTrailerVehicle && !g_hookTrailerVehicle->IsDriverLocalPlayer() && g_hookTrailerVehicle->m_pTrailer)
             {
                 __asm popad
                 __asm ret
@@ -2847,8 +2829,8 @@ __declspec(naked) void CWeapon_Fire_Hook()
         mov g_hookFireMuzzle, ebx
         pushad
     }
-    if (g_pGame && g_pGame->GetPlayerPed())
-        g_pGame->GetPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
     __asm popad
     __asm mov ebx, 0x742300
     __asm jmp ebx
@@ -2874,8 +2856,8 @@ __declspec(naked) void CWeapon_FireInstantHit_Hook()
         mov g_hookFireFlag, ebx
         pushad
     }
-    if (g_pGame && g_pGame->GetPlayerPed())
-        g_pGame->GetPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
     __asm popad
     __asm mov ebx, 0x73fb10
     __asm jmp ebx
@@ -2892,8 +2874,8 @@ __declspec(naked) void CTimer_UpdateVariables_Hook()
         pop edx
         pushad
     }
-    if (g_pGame)
-        g_pGame->ProcessFrameLimiter();
+    if (pGame)
+        pGame->ProcessFrameLimiter();
     __asm popad
     __asm ret
 }
@@ -2911,9 +2893,9 @@ __declspec(naked) void CPhysical_PositionAttachedEntity_Hook()
         call ebx
         mov g_hookObjectResult, eax
     }
-    if (g_pNetGame && g_pNetGame->GetObjectPool())
+    if (pNetGame && pNetGame->GetObjectPool())
     {
-        g_hookObjectRotationWrapper = g_pNetGame->GetObjectPool()->Find(g_hookObjectBackend);
+        g_hookObjectRotationWrapper = pNetGame->GetObjectPool()->GetFromGtaPtr(g_hookObjectBackend);
         if (g_hookObjectRotationWrapper)
             g_hookObjectRotationWrapper->UpdateAttachedObjectRotation();
     }
@@ -2925,7 +2907,7 @@ __declspec(naked) void CPhysical_PositionAttachedEntity_Hook()
 // 0x000a4c90
 __declspec(naked) void CMessages_Display_Hook()
 {
-    if (g_pGame->IsMenuVisible())
+    if (pGame->IsMenuActive())
         __asm ret
     __asm mov edx, 0x69efc0
     __asm jmp edx
@@ -2989,9 +2971,9 @@ __declspec(naked) void CRenderer_RenderEverythingBarRoads_Hook()
 {
     __asm mov eax, 0x553aa0
     __asm call eax
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        g_hookObjectDrawPool = g_pNetGame->GetObjectPool();
+        g_hookObjectDrawPool = pNetGame->GetObjectPool();
         if (g_hookObjectDrawPool)
             g_hookObjectDrawPool->Draw();
     }
@@ -3006,9 +2988,9 @@ __declspec(naked) void CRenderer_RenderFadingInEntities_Hook()
 {
     __asm mov eax, 0x5531e0
     __asm call eax
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        g_hookObjectDrawPool = g_pNetGame->GetObjectPool();
+        g_hookObjectDrawPool = pNetGame->GetObjectPool();
         if (g_hookObjectDrawPool)
             g_hookObjectDrawPool->DrawLast();
     }
@@ -3025,20 +3007,20 @@ __declspec(naked) void CRenderer_AddEntityToRenderList_Hook()
     __asm mov esi, [esp + 8]
     __asm mov g_hookObjectDrawBackend, esi
     __asm pushad
-    if (g_pNetGame && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->flags & 0x80000000))
+    if (pNetGame && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->dwProcessingFlags & 0x80000000))
     {
-        g_hookObjectDrawWrapper = g_pNetGame->GetObjectPool()->Find(g_hookObjectDrawBackend);
-        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f || g_hookObjectDrawWrapper->timeVisibilityEnabled))
+        g_hookObjectDrawWrapper = pNetGame->GetObjectPool()->GetFromGtaPtr(g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->m_bHasMaterials || g_hookObjectDrawWrapper->m_fStreamingDistance > 300.0f || g_hookObjectDrawWrapper->m_byteTimeVisibilityEnabled))
         {
             __asm popad
             __asm pop esi
             __asm ret
         }
     }
-    if (g_debugScriptObjects && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->flags & 0x80000000))
+    if (g_debugScriptObjects && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->dwProcessingFlags & 0x80000000))
     {
-        g_hookObjectDrawWrapper = g_debugScriptObjects->Find(g_hookObjectDrawBackend);
-        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f))
+        g_hookObjectDrawWrapper = g_debugScriptObjects->GetFromGtaPtr(g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->m_bHasMaterials || g_hookObjectDrawWrapper->m_fStreamingDistance > 300.0f))
         {
             __asm popad
             __asm pop esi
@@ -3057,23 +3039,23 @@ __declspec(naked) void CRenderer_AddEntityToRenderList_Hook()
 }
 
 // 0x000a4fa0
-BOOL GameShouldBlockVehicleDamage(GameVehicle* vehicle, GameEntity* attacker, DWORD unused)
+BOOL GameShouldBlockVehicleDamage(VEHICLE_TYPE* vehicle, ENTITY_TYPE* attacker, DWORD unused)
 {
-    if (g_pNetGame && g_pGame && g_pGame->GetPlayerPed() && g_pGame->GetPlayerPed()->IsInVehicle() && !g_pGame->GetPlayerPed()->IsPassenger() &&
-        g_pGame->GetPlayerPed()->GetVehicle() == vehicle)
+    if (pNetGame && pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->IsInVehicle() && !pGame->FindPlayerPed()->IsAPassenger() &&
+        pGame->FindPlayerPed()->GetGtaVehicle() == vehicle)
     {
         g_hookDamagePlayerId = GameResolveDamagePlayer(attacker);
         if (g_hookDamagePlayerId != 0xffff)
         {
-            g_hookDamagePlayerPool = g_pNetGame->GetPlayerPool();
+            g_hookDamagePlayerPool = pNetGame->GetPlayerPool();
             if (g_hookDamagePlayerPool)
             {
-                if (g_pNetGame->settings->unknown22)
+                if (pNetGame->m_pSettings->unknown22)
                 {
-                    BYTE team = g_hookDamagePlayerPool->local->m_state.team;
+                    BYTE team = g_hookDamagePlayerPool->m_pLocalPlayer->m_byteTeam;
                     if (team == 0xff)
                         return FALSE;
-                    if (g_pNetGame->GetPlayerPool()->GetPlayer(g_hookDamagePlayerId)->m_state.team == team)
+                    if (pNetGame->GetPlayerPool()->GetAt(g_hookDamagePlayerId)->m_byteTeam == team)
                         return TRUE;
                 }
                 return FALSE;
@@ -3110,7 +3092,7 @@ __declspec(naked) void CVehicle_InflictDamage_Hook()
         }
         // clang-format on
     }
-    if (g_gameVersion == 1) {
+    if (iGtaVersion == 1) {
         // clang-format off
         __asm {
             push -1
@@ -3138,7 +3120,7 @@ __declspec(naked) void CEventDamage_AffectsPed_Hook()
         mov g_hookDamageEventPed, eax
         pushad
     }
-    if (g_pNetGame && g_hookDamageEventPed == GameFindLocalPed() && *g_clientCrashPedContext)
+    if (pNetGame && g_hookDamageEventPed == GamePool_FindPlayerPed() && *pbyteCurrentPlayer)
     {
         __asm {
             popad
@@ -3179,37 +3161,37 @@ int ReturnTwo_Hook()
 }
 
 // 0x000a5170
-void __stdcall GameRecordBulletHit(const CVector* origin, const CVector* target, const CVector* collision, void** entity)
+void __stdcall GameRecordBulletHit(const VECTOR* origin, const VECTOR* target, const VECTOR* collision, void** entity)
 {
     (void)target;
     memset(&g_hookBulletHitData, 0, sizeof(g_hookBulletHitData));
     memcpy(&g_hookBulletHitData.origin, origin, 12);
-    g_hookBulletHitData.target.x = collision->x;
-    g_hookBulletHitData.target.y = collision->y;
-    g_hookBulletHitData.target.z = collision->z;
+    g_hookBulletHitData.target.X = collision->X;
+    g_hookBulletHitData.target.Y = collision->Y;
+    g_hookBulletHitData.target.Z = collision->Z;
     if (entity)
     {
-        g_hookBulletHitEntity = (GameEntity*)*entity;
-        if (g_hookBulletHitEntity && g_hookBulletHitEntity->matrix)
+        g_hookBulletHitEntity = (ENTITY_TYPE*)*entity;
+        if (g_hookBulletHitEntity && g_hookBulletHitEntity->mat)
         {
             if (!g_netStatsShotCompMode)
             {
                 memset(&g_hookBulletInverseMatrix, 0, sizeof(g_hookBulletInverseMatrix));
                 memset(&g_hookBulletOrthoMatrix, 0, sizeof(g_hookBulletOrthoMatrix));
-                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, g_hookBulletHitEntity->matrix);
+                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, g_hookBulletHitEntity->mat);
                 GameInvertRwMatrix(&g_hookBulletInverseMatrix, &g_hookBulletOrthoMatrix);
                 GameTransformPoint(&g_hookBulletHitData.offset, &g_hookBulletInverseMatrix, collision);
             }
             else
             {
-                g_hookBulletHitData.offset.x = collision->x - g_hookBulletHitEntity->matrix->position.x;
-                g_hookBulletHitData.offset.y = collision->y - g_hookBulletHitEntity->matrix->position.y;
-                g_hookBulletHitData.offset.z = collision->z - g_hookBulletHitEntity->matrix->position.z;
+                g_hookBulletHitData.offset.X = collision->X - g_hookBulletHitEntity->mat->pos.X;
+                g_hookBulletHitData.offset.Y = collision->Y - g_hookBulletHitEntity->mat->pos.Y;
+                g_hookBulletHitData.offset.Z = collision->Z - g_hookBulletHitEntity->mat->pos.Z;
             }
             g_hookBulletHitData.entity = g_hookBulletHitEntity;
         }
     }
-    g_pGame->GetPlayerPed()->SetBulletData(&g_hookBulletHitData);
+    pGame->FindPlayerPed()->SetBulletData(&g_hookBulletHitData);
 }
 
 // 0x000a5290
@@ -3217,7 +3199,7 @@ __declspec(naked) void CPlayerPed_FindWeaponLockOnTarget_Hook()
 {
     __asm mov g_hookLockOnPed, ecx
     __asm pushad
-    if (g_pGame && g_pGame->UsingGamepad())
+    if (pGame && pGame->UsingGamepad())
     {
         __asm popad
         __asm mov ecx, g_hookLockOnPed
@@ -3242,9 +3224,9 @@ __declspec(naked) void CCamera_UpdateAimingCoors_Hook()
         mov g_hookAimingTarget, eax
         pushad
     }
-    if (g_pNetGame && g_pChat)
-        g_pChat->AddDebugMessage("Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f", g_pGame->UsingGamepad(), g_hookLocalPedControl, g_hookAimingTarget->x,
-                                 g_hookAimingTarget->y, g_hookAimingTarget->z);
+    if (pNetGame && pChatWindow)
+        pChatWindow->AddDebugMessage("Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f", pGame->UsingGamepad(), g_hookLocalPedControl, g_hookAimingTarget->X,
+                                 g_hookAimingTarget->Y, g_hookAimingTarget->Z);
     __asm {
         mov ecx, g_hookAimingCamera
         push g_hookAimingTarget
@@ -3263,43 +3245,42 @@ int ReturnZero_Hook()
 }
 
 // 0x000a5360
-DWORD GameProcessShotLineOfSight(const CVector* origin, CVector* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
-                                 DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
+DWORD GameProcessShotLineOfSight(const VECTOR* origin, VECTOR* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects, DWORD dummies,
+                                 DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
 {
-    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != g_pGame->GetPlayerPed())
+    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->FindPlayerPed())
     {
-        if (g_pedFiringData && g_pedFiringData->entity && g_pedFiringData->entity->vtable != 0x863c40 && g_pedFiringData->entity->matrix)
+        if (g_pedFiringData && g_pedFiringData->entity && g_pedFiringData->entity->vtable != 0x863c40 && g_pedFiringData->entity->mat)
         {
             if (!g_netStatsShotCompMode)
             {
-                GameTransformPoint(&g_hookAdjustedShotPoint, g_pedFiringData->entity->matrix, &g_pedFiringData->offset);
+                GameTransformPoint(&g_hookAdjustedShotPoint, g_pedFiringData->entity->mat, &g_pedFiringData->offset);
             }
             else
             {
-                g_hookAdjustedShotPoint.x = g_pedFiringData->entity->matrix->position.x + g_pedFiringData->offset.x;
-                g_hookAdjustedShotPoint.y = g_pedFiringData->entity->matrix->position.y + g_pedFiringData->offset.y;
-                g_hookAdjustedShotPoint.z = g_pedFiringData->entity->matrix->position.z + g_pedFiringData->offset.z;
+                g_hookAdjustedShotPoint.X = g_pedFiringData->entity->mat->pos.X + g_pedFiringData->offset.X;
+                g_hookAdjustedShotPoint.Y = g_pedFiringData->entity->mat->pos.Y + g_pedFiringData->offset.Y;
+                g_hookAdjustedShotPoint.Z = g_pedFiringData->entity->mat->pos.Z + g_pedFiringData->offset.Z;
             }
-            target->x = g_hookAdjustedShotPoint.x - origin->x + g_hookAdjustedShotPoint.x;
-            target->y = g_hookAdjustedShotPoint.y - origin->y + g_hookAdjustedShotPoint.y;
-            target->z = g_hookAdjustedShotPoint.z - origin->z + g_hookAdjustedShotPoint.z;
+            target->X = g_hookAdjustedShotPoint.X - origin->X + g_hookAdjustedShotPoint.X;
+            target->Y = g_hookAdjustedShotPoint.Y - origin->Y + g_hookAdjustedShotPoint.Y;
+            target->Z = g_hookAdjustedShotPoint.Z - origin->Z + g_hookAdjustedShotPoint.Z;
         }
     }
-    g_hookShotLineResult = GameProcessLineOfSightRaw(origin, target, collision, entity, buildings, vehicles, peds, objects, dummies, seeThrough, cameraIgnore, shootThrough);
-    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != g_pGame->GetPlayerPed() && g_pedFiringData && !g_pedFiringData->entity)
+    g_hookShotLineResult = ProcessLineOfSight(origin, target, collision, entity, buildings, vehicles, peds, objects, dummies, seeThrough, cameraIgnore, shootThrough);
+    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->FindPlayerPed() && g_pedFiringData && !g_pedFiringData->entity)
     {
-        if (*entity == GameFindLocalPed() ||
-            (GameFindLocalPed()->stateFlags & 0x100 && *entity == GameFindLocalPed()->vehicle))
+        if (*entity == GamePool_FindPlayerPed() || (GamePool_FindPlayerPed()->dwStateFlags & 0x100 && *entity == GamePool_FindPlayerPed()->pVehicle))
         {
             *entity = 0;
-            ((CVector*)collision)->x = 0.0f;
-            ((CVector*)collision)->y = 0.0f;
-            ((CVector*)collision)->z = 0.0f;
+            ((VECTOR*)collision)->X = 0.0f;
+            ((VECTOR*)collision)->Y = 0.0f;
+            ((VECTOR*)collision)->Z = 0.0f;
             return 0;
         }
     }
-    if (g_pedFiringContext && g_pedFiringContext == g_pGame->GetPlayerPed())
-        GameRecordBulletHit(origin, target, (CVector*)collision, entity);
+    if (g_pedFiringContext && g_pedFiringContext == pGame->FindPlayerPed())
+        GameRecordBulletHit(origin, target, (VECTOR*)collision, entity);
     return g_hookShotLineResult;
 }
 
@@ -3325,17 +3306,17 @@ __declspec(naked) void CWeapon_FireInstantHitCall_Hook()
         mov g_hookShotArguments[28], eax
         pushad
     }
-    if (g_hookShotArguments[0] != (DWORD)GameFindLocalPed())
+    if (g_hookShotArguments[0] != (DWORD)GamePool_FindPlayerPed())
     {
         __asm popad
         __asm ret 0x20
     }
-    if (g_pNetGame && g_pNetGame->GetPlayerPool())
-        g_pNetGame->GetPlayerPool()->ForceCollision();
-    if (g_pGame && g_pGame->GetPlayerPed())
-        g_pGame->GetPlayerPed()->FireWeapon();
-    if (g_pNetGame && g_pNetGame->GetPlayerPool())
-        g_pNetGame->GetPlayerPool()->RestoreCollision();
+    if (pNetGame && pNetGame->GetPlayerPool())
+        pNetGame->GetPlayerPool()->ForceCollision();
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->FireWeapon();
+    if (pNetGame && pNetGame->GetPlayerPool())
+        pNetGame->GetPlayerPool()->RestoreCollision();
     __asm popad
     __asm ret 0x20
 }
@@ -3346,13 +3327,13 @@ __declspec(naked) void CWeapon_FireSniperCall_Hook()
     __asm mov eax, [esp+4]
     __asm mov g_hookShotArguments, eax
     __asm pushad
-    if (g_hookShotArguments[0] != (DWORD)GameFindLocalPed())
+    if (g_hookShotArguments[0] != (DWORD)GamePool_FindPlayerPed())
     {
         __asm popad
         __asm ret 0xc
     }
-    if (g_pGame && g_pGame->GetPlayerPed())
-        g_pGame->GetPlayerPed()->FireWeapon();
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->FireWeapon();
     __asm popad
     __asm ret 0xc
 }
@@ -3404,13 +3385,14 @@ BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, con
         pop edx
     }
     // clang-format on
-    if (second->position.x > 3000.0f || second->position.x < -3000.0f || second->position.y > 3000.0f || second->position.y < -3000.0f)
+    if (second->position.X > 3000.0f || second->position.X < -3000.0f || second->position.Y > 3000.0f || second->position.Y < -3000.0f)
     {
-        if (g_pNetGame && !g_hookCollisionResult && g_pNetGame->GetObjectPool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+        if (pNetGame && !g_hookCollisionResult && pNetGame->GetObjectPool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
         if (g_debugScriptObjects && !g_hookCollisionResult && g_debugScriptObjects->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
-        if (g_pNetGame && !g_pNetGame->disableVehicleCollisions && !g_hookCollisionResult && g_pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+        if (pNetGame && !pNetGame->m_byteDisableVehicleCollisions && !g_hookCollisionResult &&
+            pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
     }
     return g_hookCollisionResult;
@@ -3420,7 +3402,7 @@ BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, con
 __declspec(naked) void CheckCameraCollisionVehicles_Hook()
 {
     __asm pushad
-    if (g_pNetGame && g_pNetGame->disableVehicleCollisions)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions)
     {
         __asm popad
         __asm xor eax, eax
@@ -3461,9 +3443,9 @@ __declspec(naked) void CAutomobile_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3486,9 +3468,9 @@ __declspec(naked) void CBike_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3511,9 +3493,9 @@ __declspec(naked) void CMonsterTruck_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3536,9 +3518,9 @@ __declspec(naked) void CPhysical_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (g_pNetGame && g_pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3568,10 +3550,10 @@ __declspec(naked) void CVehicle_UsesSiren_Hook()
     if (!g_hookSirenResult)
     {
         __asm pushad
-        if (g_pNetGame && g_pNetGame->GetVehiclePool())
+        if (pNetGame && pNetGame->GetVehiclePool())
         {
-            g_hookSirenVehicleId = g_pNetGame->GetVehiclePool()->Find(g_hookSirenVehicle);
-            if (g_hookSirenVehicleId != 0xffff && g_pNetGame->GetVehiclePool()->Get(g_hookSirenVehicleId)->HasSiren())
+            g_hookSirenVehicleId = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(g_hookSirenVehicle);
+            if (g_hookSirenVehicleId != 0xffff && pNetGame->GetVehiclePool()->GetAt(g_hookSirenVehicleId)->HasSiren())
                 g_hookSirenResult = 1;
         }
         __asm popad
@@ -3604,7 +3586,7 @@ __declspec(naked) void WeatherAudio_UpdateParameters_Hook()
     }
     // clang-format on
     g_hookAudioSavedState = *(DWORD*)0xb72914;
-    if (g_pGame && (*(BYTE**)g_pGame)[4])
+    if (pGame && (*(BYTE**)pGame)[4])
         *(DWORD*)0xb72914 = 1;
     // clang-format off
     __asm {
@@ -3648,7 +3630,7 @@ DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD nameLength, void* arg2)
     DWORD result = 0;
     if (nameLength >= 24)
     {
-        if (g_pGame)
+        if (pGame)
         {
             _snprintf(g_gameFrameNodeError, 256, "SA-MP: FrameNode name was too long (%u). SA-MP must exit.", nameLength);
             ShowWindow((*(HWND*)0x00c97c1c), SW_MINIMIZE);
@@ -3752,7 +3734,7 @@ void GameWriteProtectedDword(DWORD address, DWORD value)
 }
 
 // 0x000a5d80
-void GameInstallHook(DWORD address, DWORD function, DWORD storage, const BYTE* jumpCode, int size)
+void InstallHook(DWORD address, DWORD function, DWORD storage, const BYTE* jumpCode, int size)
 {
     DWORD oldProtect, ignored;
     VirtualProtect((void*)storage, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
@@ -3779,7 +3761,7 @@ void InstallCallHook(DWORD address, DWORD function, BYTE code)
 void GamePrepareHooks()
 {
     UnFuck((void*)0x53eb13, 4);
-    *(DWORD*)0x0053eb13 = g_gameLoopAddress - 0x53eb17;
+    *(DWORD*)0x0053eb13 = dwGameLoop - 0x53eb17;
     InstallCallHook(0x58fc53, (DWORD)CHud_DrawRadar_Hook);
     InstallCallHook(0x58fbbf, (DWORD)CHud_DrawCrossHairs_Hook);
     InstallCallHook(0x53c104, (DWORD)CCamera_Process_Hook);
@@ -3797,8 +3779,8 @@ void GamePrepareHooks()
 void GameInstallHooks()
 {
     GamePrepareHooks();
-    GameInstallHook(0x4d3aa0, (DWORD)CAnimManager_AddAnimation_Hook, 0x4d3934, g_addAnimationHookJump, 10);
-    GameInstallHook(0x4d4610, (DWORD)CAnimManager_BlendAnimation_Hook, 0x4d4609, g_blendAnimationHookJump, 7);
+    InstallHook(0x4d3aa0, (DWORD)CAnimManager_AddAnimation_Hook, 0x4d3934, g_addAnimationHookJump, 10);
+    InstallHook(0x4d4610, (DWORD)CAnimManager_BlendAnimation_Hook, 0x4d4609, g_blendAnimationHookJump, 7);
     GameWriteProtectedDword(0x86d190, (DWORD)CPlayerPed_ProcessControl_Hook);
     GameWriteProtectedDword(0x86c0d0, (DWORD)CCivilianPed_ProcessControl_Hook);
     GameWriteProtectedDword(0x86d744, (DWORD)TaskUseGun_SetPedPosition_Hook);
@@ -3828,32 +3810,32 @@ void GameInstallHooks()
     InstallCallHook(0x73c252, (DWORD)CWeapon_TakePhotograph_Hook, 0xe9);
     InstallCallHook(0x73ace2, (DWORD)CCamera_CamShake_Sniper_Hook);
     InstallCallHook(0x6f8cf8, (DWORD)CTrain_ProcessControl_Derailment_Hook);
-    GameInstallHook(0x6402f0, (DWORD)TaskEnterVehicleDriver_Hook, 0x6919bb, g_enterVehicleHookJump, 7);
-    GameInstallHook(0x63b8c0, (DWORD)TaskExitVehicle_Hook, 0x63b8ba, g_exitVehicleHookJump, 7);
-    GameInstallHook(0x438576, (DWORD)CCheat_AddToCheatString_Hook, 0x4385aa, g_cheatStringHookJump, 7);
-    GameInstallHook(0x584770, (DWORD)CRadar_GetRadarTraceColour_Hook, 0x584a79, g_radarColourHookJump, 7);
-    GameInstallHook(0x53c900, (DWORD)CGame_Shutdown_Hook, 0x53c8f1, g_shutdownHookJump, 7);
-    GameInstallHook(0x4b5ac0, (DWORD)PedDamage_Hook, 0x4b5abc, g_pedDamageHookJump, 6);
+    InstallHook(0x6402f0, (DWORD)TaskEnterVehicleDriver_Hook, 0x6919bb, TaskEnterVehicleDriver_HookJmpCode, 7);
+    InstallHook(0x63b8c0, (DWORD)TaskExitVehicle_Hook, 0x63b8ba, TaskExitVehicle_HookJmpCode, 7);
+    InstallHook(0x438576, (DWORD)CCheat_AddToCheatString_Hook, 0x4385aa, CheatProcessHook_JmpCode, 7);
+    InstallHook(0x584770, (DWORD)CRadar_GetRadarTraceColour_Hook, 0x584a79, RadarTranslateColor_HookJmpCode, 7);
+    InstallHook(0x53c900, (DWORD)CGame_Shutdown_Hook, 0x53c8f1, CGameShutdown_HookJmpCode, 7);
+    InstallHook(0x4b5ac0, (DWORD)PedDamage_Hook, 0x4b5abc, PedDamage_HookJmpCode, 6);
     InstallCallHook(0x4d41c0, (DWORD)CAnimManager_UncompressAnimation_Hook, 0xe9);
     InstallCallHook(0x4e7427, (DWORD)AddPoliceAudioEvent_Hook);
-    GameInstallHook(0x738f3a, (DWORD)CProjectileInfo_Update_Hook, 0x738b1b, g_projectileUpdateHookJump, 6);
-    GameInstallHook(0x738877, (DWORD)RemoveDetonatorProjectiles_Hook, 0x73885b, g_detonatorHookJump, 6);
-    GameInstallHook(0x6a0050, (DWORD)CText_Get_Hook, 0x6a0043, g_textGetHookJump, 9);
+    InstallHook(0x738f3a, (DWORD)CProjectileInfo_Update_Hook, 0x738b1b, g_projectileUpdateHookJump, 6);
+    InstallHook(0x738877, (DWORD)RemoveDetonatorProjectiles_Hook, 0x73885b, g_detonatorHookJump, 6);
+    InstallHook(0x6a0050, (DWORD)CText_Get_Hook, 0x6a0043, GetText_HookJmpCode, 9);
     InstallCallHook(0x6fded6, (DWORD)PlateRasterCreate_Hook);
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
     {
-        GameInstallHook(0x7fb020, (DWORD)RwRasterDestroy_Hook, 0x59c721, g_rasterDestroyHookJump, 6);
+        InstallHook(0x7fb020, (DWORD)RwRasterDestroy_Hook, 0x59c721, g_rasterDestroyHookJump, 6);
         g_gameRasterDestroyReturn = 0x7fb026;
     }
     else
     {
-        GameInstallHook(0x7fb060, (DWORD)RwRasterDestroy_Hook, 0x59c721, g_rasterDestroyHookJump, 6);
+        InstallHook(0x7fb060, (DWORD)RwRasterDestroy_Hook, 0x59c721, g_rasterDestroyHookJump, 6);
         g_gameRasterDestroyReturn = 0x7fb066;
     }
     InstallCallHook(0x6d0e7e, (DWORD)CVehicle_Render_Hook);
     GameWriteProtectedDword(0x866fa8, (DWORD)CObject_Render_Hook);
     InstallCallHook(0x586c0a, (DWORD)FindPlayerSpeed_Hook);
-    GameInstallHook(0x538090, (DWORD)CFileLoader_LoadObjectInstance_Hook, 0x538084, g_loadObjectHookJump, 7);
+    InstallHook(0x538090, (DWORD)CFileLoader_LoadObjectInstance_Hook, 0x538084, g_loadObjectHookJump, 7);
     InstallCallHook(0x718599, (DWORD)CEscalator_Update_Hook);
     GameWriteProtectedDword(0x866f7c, (DWORD)CObject_CreateRwObject_Hook);
     GameWriteProtectedDword(0x866f80, (DWORD)CEntity_DeleteRwObject_Hook);
@@ -3866,9 +3848,9 @@ void GameInstallHooks()
     InstallCallHook(0x5648d3, (DWORD)CPhysical_PositionAttachedEntity_Hook);
     InstallCallHook(0x53dfdd, (DWORD)CRenderer_RenderEverythingBarRoads_Hook);
     InstallCallHook(0x53e019, (DWORD)CRenderer_RenderFadingInEntities_Hook);
-    GameInstallHook(0x5534b0, (DWORD)CRenderer_AddEntityToRenderList_Hook, 0x5534a6, g_renderListHookJump, 9);
+    InstallHook(0x5534b0, (DWORD)CRenderer_AddEntityToRenderList_Hook, 0x5534a6, g_renderListHookJump, 9);
     InstallCallHook(0x5342f9, (DWORD)RenderRoadsignAtomic_Hook);
-    GameInstallHook(0x4b35a0, (DWORD)CEventDamage_AffectsPed_Hook, 0x4b3433, g_damageAffectsPedHookJump, 6);
+    InstallHook(0x4b35a0, (DWORD)CEventDamage_AffectsPed_Hook, 0x4b3433, g_damageAffectsPedHookJump, 6);
     InstallCallHook(0x41b02e, (DWORD)BuildCacheOfCameraCollision_Hook);
     InstallCallHook(0x41af80, (DWORD)CheckCameraCollisionVehicles_Hook);
     InstallCallHook(0x41ab78, (DWORD)CameraToIgnoreThisObject_Hook);
@@ -3884,14 +3866,14 @@ void GameInstallHooks()
     InstallCallHook(0x6b2bcb, (DWORD)CVehicle_UsesSiren_Hook);
     InstallCallHook(0x4f77da, (DWORD)CVehicle_UsesSiren_Hook);
     GameWriteProtectedDword(0x872a74, (DWORD)WeatherAudio_UpdateParameters_Hook);
-    GameInstallHook(0x5674e0, (DWORD)CWorld_ProcessVerticalLine_Hook, 0x5674db, g_verticalLineHookJump, 6);
+    InstallHook(0x5674e0, (DWORD)CWorld_ProcessVerticalLine_Hook, 0x5674db, g_verticalLineHookJump, 6);
     return;
 }
 
 // 0x000a6d30
 void GameInstallModelInfoHook()
 {
-    GameInstallHook(0x4087ea, (DWORD)CStreaming_RequestModel_Hook, 0x4087d7, g_requestModelHookJump, 6);
+    InstallHook(0x4087ea, (DWORD)CStreaming_RequestModel_Hook, 0x4087d7, g_requestModelHookJump, 6);
 }
 
 // 0x000a6d50

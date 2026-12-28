@@ -36,7 +36,7 @@ bool CModelPreview::Reset()
         depthRaster = GameRwCreateRaster(256, 256, 0, 1);
         camera = GameRwCreateCamera();
         frame = GameRwCreateFrame();
-        const CVector position = {0, 0, 50};
+        const VECTOR position = {0, 0, 50};
         GameRwTranslateFrame(frame, &position, 1);
         GameRwRotateFrame(frame, 0, 90.0f);
         if (camera && frame && colorRaster && depthRaster)
@@ -58,23 +58,23 @@ bool CModelPreview::Reset()
 // 0x0006b9d0
 void CModelPreview::RenderTestScene(int model)
 {
-    CVector initialRotation = {0, 0, 0};
-    if (!g_pGame->IsStarted() || !camera)
+    VECTOR initialRotation = {0, 0, 0};
+    if (!pGame->IsGameLoaded() || !camera)
         return;
     DWORD background = 0xff330033;
     GameRwSetVisibilityCamera(camera);
     GameRwClearCamera(camera, &background, 3);
     GameRwBeginCameraUpdate(camera);
     GameRwWorldAddLight(light);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    CVector position = {0, 0, 70.0f};
-    CObject* object = new CObject(model, position.x, position.y, position.z, initialRotation, 200.0f, 0, 0, 0);
+    CallRwRenderStateSet(6, 1);
+    CallRwRenderStateSet(8, 1);
+    CallRwRenderStateSet(7, 2);
+    VECTOR position = {0, 0, 70.0f};
+    CObject* object = new CObject(model, position.X, position.Y, position.Z, initialRotation, 200.0f, 0, 0, 0);
     object->Add();
-    object->Teleport(0.0f, 0.0f, 40.0f);
+    object->TeleportTo(0.0f, 0.0f, 40.0f);
     // GetMatrix deliberately leaves the four padding/flag words untouched.
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     object->GetMatrix(&matrix);
     GameRotateRwMatrixOnAxis(&matrix, 0, 50.0f);
     GameRotateRwMatrixOnAxis(&matrix, 2, -40.0f);
@@ -87,37 +87,37 @@ void CModelPreview::RenderTestScene(int model)
 }
 
 // 0x0006bb80
-void* CModelPreview::RenderPed(int model, DWORD background, const CVector* rotation, float zoom)
+void* CModelPreview::RenderPed(int model, DWORD background, const VECTOR* rotation, float zoom)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
     void* result = GameRwCreateTexture(raster);
-    CPed* ped = new CPed(208, 0, 0.0f, 0.0f, 0.0f, 0.0f);
+    CPlayerPed* ped = new CPlayerPed(208, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     if (!raster || !result || !ped)
         return 0;
     // Native special height is DWORD 0x42489999 (the lower neighbour of 50.15f).
-    ped->Teleport(0, zoom * (-2.25f), model != 162 ? 50.05f : 50.149997711181640625f);
+    ped->TeleportTo(0, zoom * (-2.25f), model != 162 ? 50.05f : 50.149997711181640625f);
     ped->SetModelIndex(model);
     ped->SetCollisionProcessed(FALSE);
     ped->SetCollisionFlag(FALSE);
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     memset(&matrix, 0, sizeof(matrix));
     ped->GetMatrix(&matrix);
-    if (rotation->x != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->x);
-    if (rotation->y != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->y);
-    if (rotation->z != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->z);
+    if (rotation->X != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->X);
+    if (rotation->Y != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->Y);
+    if (rotation->Z != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->Z);
     ped->ApplyMatrix(matrix);
     GameRwSetCameraRasters(camera, raster, depthRaster);
     GameRwSetVisibilityCamera(camera);
     GameRwClearCamera(camera, &background, 3);
     GameRwBeginCameraUpdate(camera);
     GameRwWorldAddLight(light);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    ClientSetRenderState(14, 0);
+    CallRwRenderStateSet(6, 1);
+    CallRwRenderStateSet(8, 1);
+    CallRwRenderStateSet(7, 2);
+    CallRwRenderStateSet(14, 0);
     ped->Add();
     ped->UpdateClumpAnimations(100.0f, 1);
     ped->RenderNow();
@@ -126,12 +126,12 @@ void* CModelPreview::RenderPed(int model, DWORD background, const CVector* rotat
     ped->Remove();
     delete ped;
     if (!GameGetModelReferenceCount(model))
-        g_pGame->ReleaseModel(model, 0);
+        pGame->RemoveModel(model, 0);
     return result;
 }
 
 // 0x0006be00
-void* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* rotation, float zoom, int primary, int secondary)
+void* CModelPreview::RenderVehicle(int model, DWORD background, const VECTOR* rotation, float zoom, int primary, int secondary)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
     void* result = GameRwCreateTexture(raster);
@@ -145,36 +145,36 @@ void* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* r
     vehicle->SetCollisionProcessed(FALSE);
     vehicle->SetCollisionFlag(FALSE);
     float distance = ((-1.0f) - 2.0f * GameGetModelCollisionRadius(model)) * zoom;
-    if (vehicle->GetSubtype() == 4)
+    if (vehicle->GetVehicleSubtype() == 4)
     {
         distance = (-5.5f) - 2.5f * GameGetModelCollisionRadius(model);
     }
-    vehicle->Teleport(0, distance, 50.0f);
+    vehicle->TeleportTo(0, distance, 50.0f);
     if (primary != -1 && secondary != -1)
         vehicle->SetColor(primary, secondary);
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     memset(&matrix, 0, sizeof(matrix));
     vehicle->GetMatrix(&matrix);
-    if (rotation->x != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->x);
-    if (rotation->y != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->y);
-    if (rotation->z != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->z);
+    if (rotation->X != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->X);
+    if (rotation->Y != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->Y);
+    if (rotation->Z != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->Z);
     vehicle->ApplyMatrix(matrix);
     GameRwSetCameraRasters(camera, raster, depthRaster);
     GameRwSetVisibilityCamera(camera);
     GameRwClearCamera(camera, &background, 3);
     GameRwBeginCameraUpdate(camera);
     GameRwWorldAddLight(light);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    ClientSetRenderState(14, 0);
+    CallRwRenderStateSet(6, 1);
+    CallRwRenderStateSet(8, 1);
+    CallRwRenderStateSet(7, 2);
+    CallRwRenderStateSet(14, 0);
     vehicle->Add();
-    g_hookDisableFog = 1;
+    gDisableAllFog = 1;
     vehicle->RenderNow();
-    g_hookDisableFog = 0;
+    gDisableAllFog = 0;
     GameRwEndCameraUpdate(camera);
     GameRwWorldRemoveLight(light);
     delete vehicle;
@@ -182,39 +182,39 @@ void* CModelPreview::RenderVehicle(int model, DWORD background, const CVector* r
 }
 
 // 0x0006c0b0
-void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVector* rotation, float zoom)
+void* CModelPreview::RenderObjectEntity(int model, DWORD background, const VECTOR* rotation, float zoom)
 {
-    CVector initialRotation = {0, 0, 0};
+    VECTOR initialRotation = {0, 0, 0};
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
     void* result = GameRwCreateTexture(raster);
     if (!raster || !result)
         return 0;
     if (model == 1373 || model == 3118 || model == 3552 || model == 3553)
         model = 18631;
-    CVector initialPosition = {0, 0, 50.0f};
-    CObject* object = new CObject(model, initialPosition.x, initialPosition.y, initialPosition.z, initialRotation, 0, 0, 0, 0);
-    if (!object || !object->m_pGameEntity)
+    VECTOR initialPosition = {0, 0, 50.0f};
+    CObject* object = new CObject(model, initialPosition.X, initialPosition.Y, initialPosition.Z, initialRotation, 0, 0, 0, 0);
+    if (!object || !object->m_pEntity)
         return result;
     float distance = (-0.1f - 2.25f * GameGetModelCollisionRadius(model)) * zoom;
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     memset(&matrix, 0, sizeof(matrix));
     object->GetMatrix(&matrix);
     if (model == 18631)
         GameRotateRwMatrixOnAxis(&matrix, 2, 180.0f);
     else
     {
-        if (rotation->x != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 0, rotation->x);
-        if (rotation->y != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 1, rotation->y);
-        if (rotation->z != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 2, rotation->z);
+        if (rotation->X != 0.0f)
+            GameRotateRwMatrixOnAxis(&matrix, 0, rotation->X);
+        if (rotation->Y != 0.0f)
+            GameRotateRwMatrixOnAxis(&matrix, 1, rotation->Y);
+        if (rotation->Z != 0.0f)
+            GameRotateRwMatrixOnAxis(&matrix, 2, rotation->Z);
     }
     object->ApplyMatrix(matrix);
-    CVector centre;
+    VECTOR centre;
     object->GetBoundCentre(&centre);
-    float height = 50.0f - (centre.z - 50.0f);
-    object->Teleport(-centre.x, distance, height);
+    float height = 50.0f - (centre.Z - 50.0f);
+    object->TeleportTo(-centre.X, distance, height);
     BOOL changed = FALSE;
     if (!object->GetRwObject())
         changed = object->SetModelIndex(model);
@@ -223,10 +223,10 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVect
     GameRwClearCamera(camera, &background, 3);
     GameRwBeginCameraUpdate(camera);
     GameRwWorldAddLight(light);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    ClientSetRenderState(14, 0);
+    CallRwRenderStateSet(6, 1);
+    CallRwRenderStateSet(8, 1);
+    CallRwRenderStateSet(7, 2);
+    CallRwRenderStateSet(14, 0);
     if (object->GetRwObject())
         object->RenderNow();
     GameGetModelInfo(model);
@@ -234,12 +234,12 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const CVect
     GameRwWorldRemoveLight(light);
     delete object;
     if (changed && !GameGetModelReferenceCount(model))
-        g_pGame->ReleaseModel(model, 0);
+        pGame->RemoveModel(model, 0);
     return result;
 }
 
 // 0x0006c3f0
-void* CModelPreview::RenderObject(int model, DWORD background, const CVector* rotation, float zoom)
+void* CModelPreview::RenderObject(int model, DWORD background, const VECTOR* rotation, float zoom)
 {
     void* raster = GameRwCreateRaster(256, 256, 0, 0x505);
     void* result = GameRwCreateTexture(raster);
@@ -254,12 +254,12 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     else if (model == 3553)
         model = 18631;
     BOOL requested = 0;
-    if (!g_pGame->IsModelAvailable(model))
+    if (!pGame->IsModelLoaded(model))
     {
         requested = 1;
-        g_pGame->RequestModel(model, 2);
-        g_pGame->LoadRequestedModels();
-        while (!g_pGame->IsModelAvailable(model))
+        pGame->RequestModel(model, 2);
+        pGame->LoadRequestedModels();
+        while (!pGame->IsModelLoaded(model))
             Sleep(1);
     }
     void* object = (void*)GameQueryModelVirtual2c(model);
@@ -267,23 +267,23 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
         return result;
     float distance = GameGetModelCollisionRadius(model) * 2.25f;
     distance = (-0.1f - distance) * zoom;
-    CVector centre = {0, 0, 0};
+    VECTOR centre = {0, 0, 0};
     GameGetModelCollisionCentre(model, &centre);
     void* objectFrame = ((GameRwObject*)object)->frame;
     if (objectFrame)
     {
-        CVector position = {-centre.x, distance, 50.0f - centre.z};
+        VECTOR position = {-centre.X, distance, 50.0f - centre.Z};
         GameRwTranslateFrame(objectFrame, &position, 1);
         if (model == 18631)
             GameRwRotateFrame(objectFrame, 2, 180.0f);
         else
         {
-            if (rotation->x != 0.0f)
-                GameRwRotateFrame(objectFrame, 0, rotation->x);
-            if (rotation->y != 0.0f)
-                GameRwRotateFrame(objectFrame, 1, rotation->y);
-            if (rotation->z != 0.0f)
-                GameRwRotateFrame(objectFrame, 2, rotation->z);
+            if (rotation->X != 0.0f)
+                GameRwRotateFrame(objectFrame, 0, rotation->X);
+            if (rotation->Y != 0.0f)
+                GameRwRotateFrame(objectFrame, 1, rotation->Y);
+            if (rotation->Z != 0.0f)
+                GameRwRotateFrame(objectFrame, 2, rotation->Z);
         }
     }
     GameRwSetCameraRasters(camera, raster, depthRaster);
@@ -291,19 +291,19 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     GameRwClearCamera(camera, &background, 3);
     GameRwBeginCameraUpdate(camera);
     GameRwWorldAddLight(light);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    ClientSetRenderState(30, 0);
-    ClientSetRenderState(20, 0);
-    ClientSetRenderState(14, 0);
+    CallRwRenderStateSet(6, 1);
+    CallRwRenderStateSet(8, 1);
+    CallRwRenderStateSet(7, 2);
+    CallRwRenderStateSet(30, 0);
+    CallRwRenderStateSet(20, 0);
+    CallRwRenderStateSet(14, 0);
     GameRwRenderObject(object);
     GameGetEntityVtable(GameGetModelInfo(model));
     GameRwEndCameraUpdate(camera);
     GameRwWorldRemoveLight(light);
     GameRwDestroyObject(object);
     if (requested)
-        g_pGame->ReleaseModel(model, 0);
+        pGame->RemoveModel(model, 0);
     return result;
 }
 

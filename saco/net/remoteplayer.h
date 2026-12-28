@@ -6,46 +6,13 @@
 #include <stddef.h>
 #include <windows.h>
 
-struct CVector;
-class CMatrix;
+struct VECTOR;
+class MATRIX4X4;
 #pragma pack(push, 1)
-class CPed;
+class CPlayerPed;
 class CVehicle;
 // Packed observed storage, not a separately constructed native object.
 // Unused cache regions retain offset names rather than inferred meanings.
-struct RemotePlayerState
-{
-    DWORD unknown00, showNameTag, jetpackState;
-    BYTE specialAction;
-    BYTE unknown0d[12];
-    LocalIncarSyncData incar;
-    LocalTrailerSyncData trailer;
-    LocalAimSyncData aim;
-    LocalPassengerSyncData passenger;
-    LocalOnfootSyncData onfoot;
-    BYTE team, playerState, seat;
-    DWORD isNpc, passengerDriveby;
-    BYTE unknown114[76];
-    CVector positionInaccuracy;
-    GameQuaternion incarTargetRotation;
-    CVector onfootTargetPosition, onfootTargetSpeed;
-    CVector incarTargetPosition, incarTargetSpeed;
-    float reportedArmour, reportedHealth;
-    DWORD appliedAnimation;
-    BYTE updateType;
-    DWORD lastUpdateTick, lastNetworkTimestamp;
-    // Script ApplyAnimation/ClearAnimations RPC flag, stored even without a ped.
-    DWORD scriptedAnimation;
-    DWORD status;
-    CVector headDirection;
-    DWORD lastHeadUpdateTick, lastHeadTaskTick;
-    CPed* ped;
-    CVehicle* vehicle;
-    WORD id, vehicleId;
-    DWORD markerEnabled;
-    int markerX, markerY, markerZ;
-    DWORD marker;
-};
 class CRemotePlayer
 {
 public:
@@ -53,75 +20,105 @@ public:
     // 0x00017790
     void ShowNameTag(BYTE show)
     {
-        m_state.showNameTag = show != 0;
+        m_bShowNameTag = show != 0;
     }
     // Synchronization caches, not queries to the GTA ped backend.
     // 0x000739c0
     float GetReportedHealth()
     {
-        return m_state.reportedHealth;
+        return m_fReportedHealth;
     }
     // 0x000739d0
     float GetReportedArmour()
     {
-        return m_state.reportedArmour;
+        return m_fReportedArmour;
     }
     // 0x00008180
     void SetTeam(BYTE team)
     {
-        m_state.team = team;
+        m_byteTeam = team;
     }
     // 0x000a21e0
     BYTE GetTeam();
     // 0x00001070
-    CPed* GetPed()
+    CPlayerPed* GetPlayerPed()
     {
-        return m_state.ped;
+        return m_pPlayerPed;
     }
     // Requires a ped pointer and nonzero native state byte.
     // 0x00001080
     BOOL IsActive()
     {
-        return m_state.ped && m_state.playerState != 0;
+        return m_pPlayerPed && m_byteState != 0;
     }
     // 0x00002dc0
     BYTE GetState()
     {
-        return m_state.playerState;
+        return m_byteState;
     }
     // 0x000135d0
-    void SetId(WORD id)
+    void SetID(WORD id)
     {
-        m_state.id = id;
+        m_PlayerID = id;
     }
     // 0x000135e0
-    WORD GetId()
+    WORD GetID()
     {
-        return m_state.id;
+        return m_PlayerID;
     }
     // 0x000135f0
     void SetNpc(DWORD value)
     {
-        m_state.isNpc = value;
+        m_bIsNPC = value;
     }
     // 0x00013600
     void ResetStateAndLabels()
     {
-        m_state.playerState = 0;
-        m_state.showNameTag = 1;
+        m_byteState = 0;
+        m_bShowNameTag = 1;
     }
     // 0x00014220
     BYTE GetSpecialAction();
     // 0x00014230
     DWORD IsNpc();
 
-    RemotePlayerState m_state;
+    DWORD unknown00, m_bShowNameTag, m_dwJetpackState;
+    BYTE m_byteSpecialAction;
+    BYTE unknown0d[12];
+    INCAR_SYNC_DATA m_icSync;
+    TRAILER_SYNC_DATA trailer;
+    AIM_SYNC_DATA aim;
+    PASSENGER_SYNC_DATA m_psSync;
+    ONFOOT_SYNC_DATA m_ofSync;
+    BYTE m_byteTeam, m_byteState, m_byteSeatID;
+    DWORD m_bIsNPC, m_bPassengerDriveByMode;
+    BYTE unknown114[76];
+    VECTOR m_vecPositionInaccuracy;
+    GameQuaternion m_quatIncarTargetRotation;
+    VECTOR m_vecOnfootTargetPos, m_vecOnfootTargetSpeed;
+    VECTOR m_vecIncarTargetPos, m_vecIncarTargetSpeed;
+    float m_fReportedArmour, m_fReportedHealth;
+    DWORD m_dwAppliedAnimation;
+    BYTE m_byteUpdateFromNetwork;
+    DWORD m_dwLastUpdateTick, m_dwLastNetworkTimestamp;
+    // Script ApplyAnimation/ClearAnimations RPC flag, stored even without a ped.
+    DWORD m_dwScriptedAnimation;
+    DWORD m_dwStatus;
+    VECTOR m_vecHeadDirection;
+    DWORD m_dwLastHeadUpdate, m_dwLastHeadTaskTick;
+    CPlayerPed* m_pPlayerPed;
+    CVehicle* m_pCurrentVehicle;
+    WORD m_PlayerID, m_VehicleID;
+    DWORD m_bMarkerEnabled;
+    int m_iMarkerX, m_iMarkerY, m_iMarkerZ;
+    DWORD m_dwMarkerID;
+
     // 0x00015600
-    void UpdateUnoccupied(const void* data);
+    void StoreUnoccupiedSyncData(const void* data);
     // 0x00015950
-    void UpdateTrailer(const void* data);
+    void StoreTrailerFullSyncData(const void* data);
     // 0x00016010
-    void UpdateBullet(const void* data);
+    void StoreBulletSyncData(const void* data);
     // 0x00016230
     void SetState(BYTE state);
     // 0x00016310
@@ -138,65 +135,65 @@ public:
     // 0x000144a0
     BOOL SurfingOnObject();
     // 0x00014780
-    void ProcessSpecialAction();
+    void ProcessSpecialActions();
     // 0x000149f0
-    void UpdateOnfootSpeedAndPosition();
+    void UpdateOnFootPositionAndSpeed();
     // 0x00014c00
     void UpdateOnfootXYSpeedAndPosition();
     // 0x00014ec0
-    void UpdateIncarSpeedAndPosition();
+    void UpdateInCarMatrixAndSpeed();
     // 0x00014d80
     void UpdateOnfootRotation();
     // 0x000151c0
     void UpdateIncarRotation();
     // 0x000153a0
-    void UpdateTrain(const CMatrix* matrix, const CVector* speed, float trainSpeed);
+    void UpdateTrainDriverMatrixAndSpeed(const MATRIX4X4* matrix, const VECTOR* speed, float trainSpeed);
     // 0x00014e50
-    void SetOnfootTarget(const CVector* position, const CVector* speed);
+    void UpdateOnfootTargetPosition(const VECTOR* position, const VECTOR* speed);
     // 0x00015330
-    void SetIncarTarget(const CMatrix* matrix, const CVector* position, const CVector* speed);
+    void UpdateIncarTargetPosition(const MATRIX4X4* matrix, const VECTOR* position, const VECTOR* speed);
     // Team argument is consumed by ABI but not read by this native body.
     // 0x00016c50
-    BOOL Spawn(BYTE team, int model, int customModel, const CVector* position, float rotation, DWORD color, BYTE fightingStyle);
+    BOOL Spawn(BYTE team, int model, int customModel, const VECTOR* position, float rotation, DWORD color, BYTE fightingStyle);
     // 0x00016da0
-    void UpdateOnfoot(const void* data, DWORD timestamp);
+    void StoreOnFootFullSyncData(const void* data, DWORD timestamp);
     // 0x00016e70
-    void UpdateIncar(const void* data, DWORD timestamp);
+    void StoreInCarFullSyncData(const void* data, DWORD timestamp);
     // 0x00016f60
-    void UpdatePassenger(const void* data);
+    void StorePassengerFullSyncData(const void* data);
     // 0x000154a0
-    void UpdateAim(const void* data);
+    void UpdateAimFromSyncData(const void* data);
     // 0x00014660
     void OnEnterVehicle();
     // 0x00014730
     void OnExitVehicle();
     // 0x00017120
-    void Chat(char* text);
+    void Say(char* text);
     // 0x00016250
     CRemotePlayer();
     // 0x000162c0
     ~CRemotePlayer();
     // 0x00015c60
-    void ResetData();
+    void ResetAllSyncAttributes();
     // Native distance returns extended ST0; the other ped has no extra null guard.
     // 0x00015d50
-    float GetDistanceToPlayer(CRemotePlayer* other);
+    float GetDistanceFromRemotePlayer(CRemotePlayer* other);
     // 0x00015dd0
-    float GetDistanceToLocalPlayer();
+    float GetDistanceFromLocalPlayer();
     // 0x00015e00
-    void SetColor(DWORD color);
+    void SetPlayerColor(DWORD color);
     // 0x00015e20
-    DWORD GetColorAsRGBA();
+    DWORD GetPlayerColorAsRGBA();
     // 0x00015e50
     void EnterVehicle(WORD id, BOOL passenger);
     // 0x00015ee0
     void ExitVehicle();
     // 0x00015f10
-    void ChangeState(BYTE newState, BYTE oldState);
+    void StateChange(BYTE newState, BYTE oldState);
     // 0x00017080
-    void Kill();
+    void HandleDeath();
     // 0x00015e30
-    DWORD GetColorAsARGB();
+    DWORD GetPlayerColorAsARGB();
     // 0x00015fd0
     int GetStatus();
     // Native on-foot attachment/surfing matrix pass.
@@ -212,9 +209,9 @@ public:
 extern DWORD g_remoteClampTurnSpeed;
 // Raw correction coefficients; native default values, other writers unreviewed.
 // 0x0013c498
-extern float g_remoteOnfootCorrection;
+extern float fOnFootCorrectionMultiplier;
 // 0x0013c49c
-extern float g_remoteIncarCorrection;
+extern float fInCarCorrectionMultiplier;
 // 0x0011797c
 // 0x00117868
 // 0x001181fc

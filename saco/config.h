@@ -77,15 +77,15 @@ public:
 extern CConfig* g_pConfig;
 
 #pragma pack(push, 1)
-struct ClientSettings
+struct GAME_SETTINGS
 {
-    BOOL debug, online;
+    BOOL bDebug, bPlayOnline;
     DWORD unknown08;
-    char password[257], host[257], port[257], nickname[257], debugScript[257];
+    char szConnectPass[257], szConnectHost[257], szConnectPort[257], szNickName[257], szDebugScript[257];
 };
 #pragma pack(pop)
 // 0x002abe78
-extern ClientSettings g_clientSettings;
+extern GAME_SETTINGS tSettings;
 
 namespace Settings
 {

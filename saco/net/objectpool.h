@@ -14,26 +14,26 @@ class CObjectPool
     friend class CRemotePlayer;
 
 public:
-    int largestId;
-    DWORD active[1000];
-    CObject* objects[1000];
+    int m_iLargestID;
+    DWORD m_bObjectSlotState[1000];
+    CObject* m_pObjects[1000];
     // 0x00012670
     int GetLargestId()
     {
-        return largestId;
+        return m_iLargestID;
     }
     // 0x00012680
-    DWORD IsActive(WORD id)
+    DWORD GetSlotState(WORD id)
     {
         if (id > 1000)
             return 0;
-        return active[id];
+        return m_bObjectSlotState[id];
     }
     // 0x000129d0
     void UpdateAttachedObjectRotations();
 
     // 0x00012d70
-    WORD FindInRay(float maxDistance, const CVector* origin, const CVector* end);
+    WORD FindInRay(float maxDistance, const VECTOR* origin, const VECTOR* end);
     // 0x00012ce0
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
     // 0x00012a90
@@ -42,7 +42,7 @@ public:
     void DrawLast();
     // Native Create has no ID bounds guard.
     // 0x000127d0
-    BOOL Create(WORD id, int model, CVector position, CVector rotation, float drawDistance);
+    BOOL New(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance);
     // 0x00012700
     CObjectPool();
     // 0x00013060
@@ -56,14 +56,14 @@ public:
     BOOL Delete(WORD id);
     // Starts at slot1, snapshots largest ID and ignores active flags.
     // 0x000128d0
-    CObject* Find(void* backend);
+    CObject* GetFromGtaPtr(void* backend);
     // 0x00012910
-    int GetId(void* backend);
+    int FindIDFromGtaPtr(void* backend);
     // 0x00002e10 (out-of-line copy where it is not inlined)
-    CObject* Get(WORD id)
+    CObject* GetAt(WORD id)
     {
-        if (id <= 1000 && active[id])
-            return objects[id];
+        if (id <= 1000 && m_bObjectSlotState[id])
+            return m_pObjects[id];
         return 0;
     }
     // 0x00012950

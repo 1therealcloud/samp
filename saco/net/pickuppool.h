@@ -6,15 +6,15 @@
 #include <windows.h>
 
 #pragma pack(push, 1)
-struct Pickup
+struct PICKUP
 {
-    int model, type;
-    float x, y, z;
+    int iModel, iType;
+    float fX, fY, fZ;
 };
-struct WeaponPickupState
+struct DROPPED_WEAPON
 {
-    BYTE enabled;
-    WORD owner;
+    BYTE bDroppedWeapon;
+    WORD wPlayerID;
 };
 class CPickupPool
 {
@@ -22,41 +22,41 @@ class CPickupPool
     {
         Capacity = 4096
     };
-    int count;
-    DWORD handles[Capacity];
-    int indices[Capacity];
-    DWORD cooldown[Capacity];
-    WeaponPickupState weapons[Capacity];
-    Pickup pickups[Capacity];
+    int m_iPickupCount;
+    DWORD m_dwHnd[Capacity];
+    int m_iIndex[Capacity];
+    DWORD m_iTimer[Capacity];
+    DROPPED_WEAPON m_droppedWeapon[Capacity];
+    PICKUP m_Pickups[Capacity];
 
 public:
     // 0x00013080
-    void CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner);
+    void New(int model, float x, float y, float z, int ammo, WORD owner);
     // 0x00013340
-    void SendNotification(int index);
+    void PickedUp(int index);
     // 0x00013420
     void Process();
     // 0x00008190
     CPickupPool()
     {
         // Native deliberately leaves the weapon-owner records untouched.
-        memset(pickups, 0, sizeof(pickups));
-        count = 0;
+        memset(m_Pickups, 0, sizeof(m_Pickups));
+        m_iPickupCount = 0;
         for (int i = 0; i < Capacity; ++i)
         {
-            handles[i] = 0;
-            cooldown[i] = 0;
-            indices[i] = -1;
+            m_dwHnd[i] = 0;
+            m_iTimer[i] = 0;
+            m_iIndex[i] = -1;
         }
     }
     // 0x00013310
     ~CPickupPool();
     // 0x00013170
-    void Create(const Pickup* pickup, int id);
+    void New(const PICKUP* pickup, int id);
     // 0x00013220
-    void Delete(int id);
+    void Destroy(int id);
     // 0x00013280
-    void DeleteWeapon(WORD owner);
+    void DestroyDropped(WORD owner);
     // 0x000132e0
     int GetIndex(int index);
 };

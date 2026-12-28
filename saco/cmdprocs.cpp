@@ -23,65 +23,65 @@
 #include <stdlib.h>
 #include <string.h>
 // 0x0011bdd0
-const Scripting::OpcodeInfo g_commandGetVehicleAngle = {0x174, "iv"};
+const SCRIPT_COMMAND get_car_z_angle = {0x174, "iv"};
 // 0x0011bde4
-const Scripting::OpcodeInfo g_commandGetInterior = {0x77e, "v"};
+const SCRIPT_COMMAND g_commandGetInterior = {0x77e, "v"};
 // 0x0011bdf8
-const Scripting::OpcodeInfo g_commandGetActorAngle = {0x172, "iv"};
+const SCRIPT_COMMAND get_actor_z_angle = {0x172, "iv"};
 
 // 0x001407f0
 DWORD g_unused1407F0 = 1;
 
 // 0x00067f50
-void Commands::Default(char* params)
+void cmdDefaultCmdProc(char* params)
 {
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        CNetGamePools* pools = g_pNetGame->pools;
-        CPlayerPool* players = pools->players;
-        players->local->Chat(params);
+        CNetGamePools* pools = pNetGame->m_pPools;
+        CPlayerPool* players = pools->m_pPlayerPool;
+        players->m_pLocalPlayer->Say(params);
     }
 }
 
 // 0x00067f70
-void Commands::TestDeathWindow(char*)
+void cmdTestDeathWindow(char*)
 {
-    if (!g_deviceDeathWindow)
+    if (!pDeathWindow)
         return;
-    g_deviceDeathWindow->AddMessage("Pooper", "Pooper333", 0xffffffff, 0xffffffff, 1);
-    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 5);
-    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 15);
-    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 14);
-    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 2);
-    g_deviceDeathWindow->AddMessage(0, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
-    g_deviceDeathWindow->AddMessage(0, "Pooper", 0xffffffff, 0xffffffff, 255);
-    g_deviceDeathWindow->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
+    pDeathWindow->AddMessage("Pooper", "Pooper333", 0xffffffff, 0xffffffff, 1);
+    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 5);
+    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 15);
+    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 14);
+    pDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 2);
+    pDeathWindow->AddMessage(0, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
+    pDeathWindow->AddMessage(0, "Pooper", 0xffffffff, 0xffffffff, 255);
+    pDeathWindow->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
 }
 
 // 0x00068050
-void Commands::ToggleCameraTargetLabels(char*)
+void cmdCameraTargetLabels(char*)
 {
     g_commandCameraTargetLabels = g_commandCameraTargetLabels == 0;
 }
 
 // 0x00068060
-void Commands::SetChatPageSize(char* params)
+void cmdPageSize(char* params)
 {
     int size;
     if (!strlen(params) || (size = atoi(params)) < 10 || size > 20)
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("pagesize [10-20] (lines)");
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("pagesize [10-20] (lines)");
         return;
     }
-    if (g_pChat)
-        g_pChat->SetPageSize(size);
+    if (pChatWindow)
+        pChatWindow->SetPageSize(size);
     if (g_pConfig)
         g_pConfig->WriteIntValue("pagesize", size, FALSE);
 }
 
 // 0x000680e0
-void Commands::SetChatFontSize(char* params)
+void cmdFontSize(char* params)
 {
     if (strlen(params))
     {
@@ -90,34 +90,34 @@ void Commands::SetChatFontSize(char* params)
         {
             if (g_pConfig)
                 g_pConfig->WriteIntValue("fontsize", size, FALSE);
-            if (g_deviceFonts)
-                g_deviceFonts->Reset();
-            if (g_pChat)
+            if (pDefaultFont)
+                pDefaultFont->CreateFonts();
+            if (pChatWindow)
             {
-                g_pChat->OnResetDevice();
-                g_pChat->UpdateScrollbar();
+                pChatWindow->RestoreDeviceObjects();
+                pChatWindow->ScrollBarPosFromCurrentPage();
             }
-            if (g_deviceDeathWindow)
-                g_deviceDeathWindow->ResetFonts();
+            if (pDeathWindow)
+                pDeathWindow->CreateFonts();
             ClientRefreshGuiFonts();
             return;
         }
     }
-    if (g_pChat)
-        g_pChat->AddDebugMessage("Valid fontsize: -3 to 5");
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("Valid fontsize: -3 to 5");
 }
 
 // 0x00068190
-void Commands::DrawNameTagStatus(char*)
+void cmdNameTagStatus(char*)
 {
-    if (g_pNetGame)
-        g_pNetGame->ToggleNameTagStatus();
+    if (pNetGame)
+        pNetGame->ToggleNameTagStatus();
 }
 
 // 0x000681a0
-void Commands::DrawChatTimestamps(char*)
+void cmdTimestamp(char*)
 {
-    CChat* chat = g_pChat;
+    CChatWindow* chat = pChatWindow;
     if (chat)
     {
         if (chat->GetTimestamps())
@@ -136,41 +136,41 @@ void Commands::DrawChatTimestamps(char*)
 }
 
 // 0x00068200
-void Commands::ToggleAudioStreamMessages(char*)
+void cmdAudioMsg(char*)
 {
     if (g_pConfig->GetIntValue("audiomsgoff") == 1)
     {
         g_pConfig->WriteIntValue("audiomsgoff", 0, FALSE);
-        if (g_pChat)
-            g_pChat->AddInfoMessage("Audio messages: On");
+        if (pChatWindow)
+            pChatWindow->AddInfoMessage("Audio messages: On");
     }
     else
     {
         g_pConfig->WriteIntValue("audiomsgoff", 1, FALSE);
-        if (g_pChat)
-            g_pChat->AddInfoMessage("Audio messages: Off");
+        if (pChatWindow)
+            pChatWindow->AddInfoMessage("Audio messages: Off");
     }
 }
 
 // 0x00068270
-void Commands::ToggleURLMessages(char*)
+void cmdLogUrls(char*)
 {
     if (g_pConfig->GetIntValue("logurls") == 1)
     {
         g_pConfig->WriteIntValue("logurls", 0, FALSE);
-        if (g_pChat)
-            g_pChat->AddInfoMessage("URL messages: Off");
+        if (pChatWindow)
+            pChatWindow->AddInfoMessage("URL messages: Off");
     }
     else
     {
         g_pConfig->WriteIntValue("logurls", 1, FALSE);
-        if (g_pChat)
-            g_pChat->AddInfoMessage("URL messages: On");
+        if (pChatWindow)
+            pChatWindow->AddInfoMessage("URL messages: On");
     }
 }
 
 // 0x000682e0
-void Commands::ToggleHudScaleFix(char*)
+void cmdHudScaleFix(char*)
 {
     if (g_hookHudAspectFix)
     {
@@ -185,66 +185,66 @@ void Commands::ToggleHudScaleFix(char*)
 }
 
 // 0x000682f0
-void Commands::PrintMemory(char*)
+void cmdMem(char*)
 {
     // GTA SA virtual address: 0x008a5a80.
-    g_pChat->AddDebugMessage("Memory: %u", *(DWORD*)0x8a5a80);
+    pChatWindow->AddDebugMessage("Memory: %u", *(DWORD*)0x8a5a80);
 }
 
 // 0x00068310
-void Commands::SetFrameLimiter(char* params)
+void cmdSetFrameLimit(char* params)
 {
     if (strlen(params))
     {
         DWORD value = atoi(params);
         if (value >= 20 && value <= 90)
         {
-            g_pGame->SetFrameLimiter(value);
+            pGame->SetFrameLimiter(value);
             if (g_pConfig)
                 g_pConfig->WriteIntValue("fpslimit", value, FALSE);
-            g_pChat->AddInfoMessage("-> Frame Limiter: %u", value);
+            pChatWindow->AddInfoMessage("-> Frame Limiter: %u", value);
         }
         else
-            g_pChat->AddInfoMessage("-> Frame Limiter: valid amounts are 20-90", value);
+            pChatWindow->AddInfoMessage("-> Frame Limiter: valid amounts are 20-90", value);
     }
 }
 
 // 0x000683a0
-void Commands::ToggleHeadMoves(char*)
+void cmdHeadMove(char*)
 {
-    if (g_pGame)
+    if (pGame)
     {
-        if (g_pGame->m_bHeadMove)
+        if (pGame->m_bHeadMove)
         {
-            g_pGame->SetHeadMovement(FALSE);
+            pGame->SetHeadMovement(FALSE);
             if (g_pConfig)
                 g_pConfig->WriteIntValue("disableheadmove", 1, FALSE);
-            g_pChat->AddInfoMessage("-> Head movements disabled");
+            pChatWindow->AddInfoMessage("-> Head movements disabled");
         }
         else
         {
-            g_pGame->SetHeadMovement(TRUE);
+            pGame->SetHeadMovement(TRUE);
             if (g_pConfig)
                 g_pConfig->WriteIntValue("disableheadmove", 0, FALSE);
-            g_pChat->AddInfoMessage("-> Head movements enabled");
+            pChatWindow->AddInfoMessage("-> Head movements enabled");
         }
     }
 }
 
 // 0x00068420
-void Commands::Quit(char*)
+void cmdQuit(char*)
 {
-    ClientRequestQuit();
+    QuitGame();
 }
 
 // Native empty callback, not a substitute for missing behavior.
 // 0x00068430
-void Commands::CmpStat(char*) {}
+void cmdCmpStat(char*) {}
 
 // 0x00068440
-void Commands::SavePosition(char* params)
+void cmdSavePos(char* params)
 {
-    CPed* ped = g_pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     FILE* file;
     DWORD vehicleId;
     float angle;
@@ -254,201 +254,199 @@ void Commands::SavePosition(char* params)
     file = fopen(path, "a");
     if (!file)
     {
-        g_pChat->AddDebugMessage("I can't open the savepositions.txt file for append.");
+        pChatWindow->AddDebugMessage("I can't open the savepositions.txt file for append.");
         return;
     }
 
     if (ped->IsInVehicle())
     {
-        GameVehicle* vehicle = ped->GetVehicle();
+        VEHICLE_TYPE* vehicle = ped->GetGtaVehicle();
 
-        vehicleId = GamePoolVehicleGetIndex(vehicle);
-        Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleId, &angle);
+        vehicleId = GamePool_Vehicle_GetIndex(vehicle);
+        ScriptCommand(&get_car_z_angle, vehicleId, &angle);
 
-        CMatrix* matrix = vehicle->matrix;
-        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)vehicle->model, matrix->position.x, matrix->position.y,
-                matrix->position.z, angle, vehicle->color1, vehicle->color2, params);
+        MATRIX4X4* matrix = vehicle->mat;
+        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, vehicle->byteColor1,
+                vehicle->byteColor2, params);
 
         fclose(file);
 
-        g_pChat->AddInfoMessage("-> InCar position saved");
+        pChatWindow->AddInfoMessage("-> InCar position saved");
 
         return;
     }
 
-    GamePed* actor = ped->m_pGamePed;
-    Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
+    PED_TYPE* actor = ped->m_pPed;
+    ScriptCommand(&get_actor_z_angle, ped->m_dwGTAId, &angle);
 
-    CMatrix* matrix = actor->matrix;
-    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->position.x, matrix->position.y, matrix->position.z,
-            angle, params);
+    MATRIX4X4* matrix = actor->mat;
+    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, params);
 
     fclose(file);
 
-    g_pChat->AddInfoMessage("-> OnFoot position saved");
+    pChatWindow->AddInfoMessage("-> OnFoot position saved");
 }
 
 // 0x000685c0
-void Commands::SavePositionOnly(char* params)
+void cmdRawSave(char* params)
 {
-    CPed* ped = g_pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     float angle;
     if (ped->IsInVehicle())
     {
         FILE* file = fopen("rawvehicles.txt", "a");
         if (!file)
         {
-            g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
+            pChatWindow->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
             return;
         }
-        GameVehicle* vehicle = ped->GetVehicle();
-        DWORD vehicleIndex = GamePoolVehicleGetIndex(vehicle);
-        Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleIndex, &angle);
-        CMatrix* matrix = vehicle->matrix;
-        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)vehicle->model, matrix->position.x, matrix->position.y, matrix->position.z, angle,
-                (unsigned)vehicle->color1, (unsigned)vehicle->color2, params);
+        VEHICLE_TYPE* vehicle = ped->GetGtaVehicle();
+        DWORD vehicleIndex = GamePool_Vehicle_GetIndex(vehicle);
+        ScriptCommand(&get_car_z_angle, vehicleIndex, &angle);
+        MATRIX4X4* matrix = vehicle->mat;
+        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, (unsigned)vehicle->byteColor1,
+                (unsigned)vehicle->byteColor2, params);
         fclose(file);
-        g_pChat->AddDebugMessage("-> InCar pos saved");
+        pChatWindow->AddDebugMessage("-> InCar pos saved");
     }
     else
     {
-        GamePed* backend = ped->m_pGamePed;
-        Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
+        PED_TYPE* backend = ped->m_pPed;
+        ScriptCommand(&get_actor_z_angle, ped->m_dwGTAId, &angle);
         char path[260];
         sprintf(path, "%s\\rawpositions.txt", ClientGetDataDirectory());
         FILE* file = fopen(path, "a");
         if (!file)
         {
-            g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
+            pChatWindow->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
             return;
         }
-        CMatrix* matrix = backend->matrix;
-        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", matrix->position.x, matrix->position.y, matrix->position.z, angle, params);
+        MATRIX4X4* matrix = backend->mat;
+        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, params);
         fclose(file);
-        g_pChat->AddDebugMessage("-> OnFoot pos saved");
+        pChatWindow->AddDebugMessage("-> OnFoot pos saved");
     }
 }
 
 // 0x00068740
-void Commands::DebugSetPlayerSkin(char* params)
+void cmdPlayerSkin(char* params)
 {
-    if (!g_clientSettings.debug)
+    if (!tSettings.bDebug)
         return;
     if (!strlen(params))
     {
-        g_pChat->AddDebugMessage("Usage: player_skin (skin number).");
+        pChatWindow->AddDebugMessage("Usage: player_skin (skin number).");
         return;
     }
     int model = atoi(params);
-    if (!g_pGame->IsStarted())
+    if (!pGame->IsGameLoaded())
         return;
-    CPed* ped = g_pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
         ped->SetModelIndex(model);
 }
 
 // 0x000687b0
-void Commands::DebugCreateVehicle(char* params)
+void cmdCreateVehicle(char* params)
 {
-    if (!g_clientSettings.debug)
+    if (!tSettings.bDebug)
         return;
 
     if (!strlen(params))
     {
-        g_pChat->AddDebugMessage("Usage: /v (vehicle id).");
+        pChatWindow->AddDebugMessage("Usage: /v (vehicle id).");
         return;
     }
     int model = atoi(params);
 
-    if (g_pGame->IsStarted())
+    if (pGame->IsGameLoaded())
     {
-        g_pGame->RequestModel(model, 2);
-        g_pGame->LoadRequestedModels();
+        pGame->RequestModel(model, 2);
+        pGame->LoadRequestedModels();
 
-        CPed* ped = g_pGame->GetPlayerPed();
+        CPlayerPed* ped = pGame->FindPlayerPed();
         if (ped)
         {
-            CMatrix matrix;
+            MATRIX4X4 matrix;
             ped->GetMatrix(&matrix);
             char blank[9] = "";
             sprintf(blank, "TYPE_%d", model);
-            CVehicle* vehicle = g_pGame->CreateVehicle(model, matrix.position.x - 5.0f, matrix.position.y - 5.0f,
-                                                       matrix.position.z + 1.0f, 0, FALSE);
+            CVehicle* vehicle = pGame->NewVehicle(model, matrix.pos.X - 5.0f, matrix.pos.Y - 5.0f, matrix.pos.Z + 1.0f, 0, FALSE);
             vehicle->Add();
             return;
         }
         else
         {
-            g_pChat->AddDebugMessage("I couldn't find the player actor.");
+            pChatWindow->AddDebugMessage("I couldn't find the player actor.");
             return;
         }
     }
     else
     {
-        g_pChat->AddDebugMessage("game not loaded.");
+        pChatWindow->AddDebugMessage("game not loaded.");
     }
 }
 
 // 0x000688f0
-void Commands::DebugEnableVehicleSelection(char*)
+void cmdSelectVehicle(char*)
 {
-    if (g_clientSettings.debug)
-        GameSetDebugState(0, 0, 10);
+    if (tSettings.bDebug)
+        GameDebugEntity(0, 0, 10);
 }
 
 // 0x00068910
-void Commands::DebugSetWorldWeather(char* params)
+void cmdSetWeather(char* params)
 {
     if (!strlen(params))
     {
-        g_pChat->AddDebugMessage("Usage: set_weather (weather number)");
+        pChatWindow->AddDebugMessage("Usage: set_weather (weather number)");
         return;
     }
-    g_pGame->SetWorldWeather(atoi(params));
+    pGame->SetWorldWeather(atoi(params));
 }
 
 // 0x00068960
-void Commands::DebugSetWorldTime(char* params)
+void cmdSetTime(char* params)
 {
     if (!strlen(params))
     {
-        g_pChat->AddDebugMessage("Usage: set_time (hour) (minute)");
+        pChatWindow->AddDebugMessage("Usage: set_time (hour) (minute)");
         return;
     }
     int hour = 0, minute = 0;
     sscanf(params, "%d%d", &hour, &minute);
     if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59)
     {
-        g_pGame->SetWorldTime(hour, minute);
+        pGame->SetWorldTime(hour, minute);
         return;
     }
-    g_pChat->AddDebugMessage("Invalid Time. Use /set_time (hour 0-23) (minute 0-59)");
+    pChatWindow->AddDebugMessage("Invalid Time. Use /set_time (hour 0-23) (minute 0-59)");
 }
 
 // 0x00068a10
-void Commands::PrintCurrentInterior(char*)
+void cmdShowInterior(char*)
 {
     int interior;
-    Scripting::ProcessCommand(&g_commandGetInterior, &interior);
-    g_pChat->AddDebugMessage("Current Interior: %u", interior);
+    ScriptCommand(&g_commandGetInterior, &interior);
+    pChatWindow->AddDebugMessage("Current Interior: %u", interior);
 }
 
 // 0x00068a40
-void Commands::ToggleObjectsLight(char*)
+void cmdToggleObjectLight(char*)
 {
     g_commandObjectLighting = g_commandObjectLighting == 0;
 }
 
 // 0x00068a60
-void Commands::ToggleDebugLabels(char*)
+void cmdDebugLabels(char*)
 {
     g_renderShowVehicleInfo = g_renderShowVehicleInfo == 0;
 }
 
 // 0x00068a70
-void Commands::SendRconCommand(char* params)
+void cmdRcon(char* params)
 {
-    if (!params || !g_pNetGame)
+    if (!params || !pNetGame)
         return;
     RakNet::BitStream stream;
     BYTE packet = 201;
@@ -456,41 +454,41 @@ void Commands::SendRconCommand(char* params)
     DWORD length = (DWORD)strlen(params);
     stream.Write(length);
     stream.Write(params, (int)length);
-    g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
+    pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
 }
 
 // 0x00068b50
-void Commands::Setup()
+void SetupCommands()
 {
-    g_pInput->SetDefaultCommand(Default);
-    g_pInput->AddCommand("quit", Quit);
-    g_pInput->AddCommand("q", Quit);
-    g_pInput->AddCommand("save", SavePosition);
-    g_pInput->AddCommand("rs", SavePositionOnly);
-    g_pInput->AddCommand("rcon", SendRconCommand);
-    g_pInput->AddCommand("mem", PrintMemory);
-    g_pInput->AddCommand("fpslimit", SetFrameLimiter);
-    g_pInput->AddCommand("pagesize", SetChatPageSize);
-    g_pInput->AddCommand("fontsize", SetChatFontSize);
-    g_pInput->AddCommand("nametagstatus", DrawNameTagStatus);
-    g_pInput->AddCommand("timestamp", DrawChatTimestamps);
-    g_pInput->AddCommand("headmove", ToggleHeadMoves);
-    g_pInput->AddCommand("hudscalefix", ToggleHudScaleFix);
-    g_pInput->AddCommand("testdw", TestDeathWindow);
-    if (g_clientSettings.debug)
+    pCmdWindow->AddDefaultCmdProc(cmdDefaultCmdProc);
+    pCmdWindow->AddCmdProc("quit", cmdQuit);
+    pCmdWindow->AddCmdProc("q", cmdQuit);
+    pCmdWindow->AddCmdProc("save", cmdSavePos);
+    pCmdWindow->AddCmdProc("rs", cmdRawSave);
+    pCmdWindow->AddCmdProc("rcon", cmdRcon);
+    pCmdWindow->AddCmdProc("mem", cmdMem);
+    pCmdWindow->AddCmdProc("fpslimit", cmdSetFrameLimit);
+    pCmdWindow->AddCmdProc("pagesize", cmdPageSize);
+    pCmdWindow->AddCmdProc("fontsize", cmdFontSize);
+    pCmdWindow->AddCmdProc("nametagstatus", cmdNameTagStatus);
+    pCmdWindow->AddCmdProc("timestamp", cmdTimestamp);
+    pCmdWindow->AddCmdProc("headmove", cmdHeadMove);
+    pCmdWindow->AddCmdProc("hudscalefix", cmdHudScaleFix);
+    pCmdWindow->AddCmdProc("testdw", cmdTestDeathWindow);
+    if (tSettings.bDebug)
     {
-        g_pInput->AddCommand("vsel", DebugEnableVehicleSelection);
-        g_pInput->AddCommand("v", DebugCreateVehicle);
-        g_pInput->AddCommand("vehicle", DebugCreateVehicle);
-        g_pInput->AddCommand("player_skin", DebugSetPlayerSkin);
-        g_pInput->AddCommand("set_weather", DebugSetWorldWeather);
-        g_pInput->AddCommand("set_time", DebugSetWorldTime);
+        pCmdWindow->AddCmdProc("vsel", cmdSelectVehicle);
+        pCmdWindow->AddCmdProc("v", cmdCreateVehicle);
+        pCmdWindow->AddCmdProc("vehicle", cmdCreateVehicle);
+        pCmdWindow->AddCmdProc("player_skin", cmdPlayerSkin);
+        pCmdWindow->AddCmdProc("set_weather", cmdSetWeather);
+        pCmdWindow->AddCmdProc("set_time", cmdSetTime);
     }
-    g_pInput->AddCommand("interior", PrintCurrentInterior);
-    g_pInput->AddCommand("togobjlight", ToggleObjectsLight);
-    g_pInput->AddCommand("cmpstat", CmpStat);
-    g_pInput->AddCommand("dl", ToggleDebugLabels);
-    g_pInput->AddCommand("ctd", ToggleCameraTargetLabels);
-    g_pInput->AddCommand("audiomsg", ToggleAudioStreamMessages);
-    g_pInput->AddCommand("logurls", ToggleURLMessages);
+    pCmdWindow->AddCmdProc("interior", cmdShowInterior);
+    pCmdWindow->AddCmdProc("togobjlight", cmdToggleObjectLight);
+    pCmdWindow->AddCmdProc("cmpstat", cmdCmpStat);
+    pCmdWindow->AddCmdProc("dl", cmdDebugLabels);
+    pCmdWindow->AddCmdProc("ctd", cmdCameraTargetLabels);
+    pCmdWindow->AddCmdProc("audiomsg", cmdAudioMsg);
+    pCmdWindow->AddCmdProc("logurls", cmdLogUrls);
 }

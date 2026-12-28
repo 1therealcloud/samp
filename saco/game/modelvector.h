@@ -2,11 +2,11 @@
 #define SAMP_GAME_MODELVECTOR_H
 #include "game/entity.h"
 
-float ModelDotProduct(const CVector* a, const CVector* b);
-void ModelCrossProduct(CVector* result, const CVector* a, const CVector* b);
-void ModelSubtract(CVector* result, const CVector* a, const CVector* b);
-void ModelAdd(CVector* result, const CVector* a, const CVector* b);
-float ModelLength(const CVector* value);
-void ModelNormalize(CVector* result, const CVector* value);
+float ModelDotProduct(const VECTOR* a, const VECTOR* b);
+void ModelCrossProduct(VECTOR* result, const VECTOR* a, const VECTOR* b);
+void ModelSubtract(VECTOR* result, const VECTOR* a, const VECTOR* b);
+void ModelAdd(VECTOR* result, const VECTOR* a, const VECTOR* b);
+float ModelLength(const VECTOR* value);
+void ModelNormalize(VECTOR* result, const VECTOR* value);
 
 #endif

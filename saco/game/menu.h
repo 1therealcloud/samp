@@ -6,31 +6,31 @@
 
 #pragma pack(push, 1)
 // Sixteen native DWORDs copied verbatim; only the first thirteen have known uses.
-struct CMenuInteraction
+struct MENU_INT
 {
-    DWORD enabled;
-    DWORD rows[12];
-    DWORD unknown[3];
+    DWORD bMenu;
+    DWORD bRow[12];
+    DWORD bPadding[3];
 };
 // Native layout; unknown00 and unknown3cd remain untouched by construction.
 class CMenu
 {
 public:
     BYTE unknown00;
-    char title[33];
-    char items[12][2][33];
-    char columnTitles[2][33];
-    float x, y, widths[2];
-    BYTE columns;
-    CMenuInteraction interaction;
+    char m_charTitle[33];
+    char m_charItems[12][2][33];
+    char m_charHeader[2][33];
+    float m_fXPos, m_fYPos, m_fColWidth[2];
+    BYTE m_byteColumns;
+    MENU_INT m_MenuInteraction;
     BYTE unknown3cd[2];
-    DWORD handle;
+    DWORD m_dwPanel;
     // 0x000a7260
     void Hide();
     // 0x000a72d0
     const char* MS(BYTE row, BYTE column);
     // 0x000a7300
-    BYTE GetActiveRow();
+    BYTE GetSelectedRow();
     // 0x000a7330
     void Show();
     // 0x000a7160
@@ -41,18 +41,18 @@ public:
     }
     void SetTitle(const char* text);
     // 0x000a7200
-    void AddItem(BYTE column, BYTE row, const char* text);
+    void AddMenuItem(BYTE column, BYTE row, const char* text);
     // 0x000a7230
     void SetColumnTitle(BYTE column, const char* text);
     // 0x000a7280
-    char* GetItem(BYTE column, BYTE row);
+    char* GetMenuItem(BYTE column, BYTE row);
     // 0x000a72a0
-    char* GetTitle();
+    char* GetMenuTitle();
     // 0x000a72b0
-    char* GetColumnTitle(BYTE column);
+    char* GetMenuHeader(BYTE column);
 };
 #pragma pack(pop)
 // 0x0013c0c8
-extern char g_menuItemKeys[24][33];
+extern char g_szMenuItems[24][33];
 
 #endif // MENU_H

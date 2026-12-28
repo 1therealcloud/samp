@@ -14,72 +14,72 @@ public:
     // 0x000010a0
     CRemotePlayer* GetRemotePlayer()
     {
-        return remote;
+        return m_pPlayer;
     }
     // 0x0006e270
     int GetScore()
     {
-        return score;
+        return m_iPlayerScore;
     }
     // 0x0006e280
     DWORD GetPing()
     {
-        return ping;
+        return m_dwPlayerPing;
     }
     // Native VC7 string length is at info+24; no terminator scan.
     // 0x0006e300
     DWORD GetNameLength()
     {
-        return (DWORD)name.size();
+        return (DWORD)m_strPlayerName.size();
     }
     // 0x000170c0
     const char* GetName()
     {
-        return name.c_str();
+        return m_strPlayerName.c_str();
     }
     // 0x0000e2d0
     DWORD GetNpcFlag()
     {
-        return npc;
+        return m_bNPC;
     }
     // 0x0000e2e0
     void SetScore(int value)
     {
-        score = value;
+        m_iPlayerScore = value;
     }
     // 0x0000e2f0
     void SetPing(DWORD value)
     {
-        ping = value;
+        m_dwPlayerPing = value;
     }
 
     DWORD unknown00;
-    int score;
-    DWORD npc;
-    DWORD ping;
-    CRemotePlayer* remote;
-    std::string name;
+    int m_iPlayerScore;
+    DWORD m_bNPC;
+    DWORD m_dwPlayerPing;
+    CRemotePlayer* m_pPlayer;
+    std::string m_strPlayerName;
     // 0x0001da20
     void SetName(const char* text)
     {
-        name = text;
+        m_strPlayerName = text;
     }
     // 0x00014060
     CPlayerInfo(const char* text, DWORD isNpc)
     {
-        npc = isNpc;
-        ping = 0;
-        score = 0;
-        name = text;
-        remote = new CRemotePlayer;
+        m_bNPC = isNpc;
+        m_dwPlayerPing = 0;
+        m_iPlayerScore = 0;
+        m_strPlayerName = text;
+        m_pPlayer = new CRemotePlayer;
     }
     // 0x00013e10
     ~CPlayerInfo()
     {
-        if (remote)
+        if (m_pPlayer)
         {
-            delete remote;
-            remote = 0;
+            delete m_pPlayer;
+            m_pPlayer = 0;
         }
     }
 };

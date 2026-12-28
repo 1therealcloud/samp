@@ -4,7 +4,7 @@
 #include "render/fontrender.h"
 
 #include <d3dx9.h>
-struct CVector;
+struct VECTOR;
 #pragma pack(push, 1)
 class CLicensePlate
 {

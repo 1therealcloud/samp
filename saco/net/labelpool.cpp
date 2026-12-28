@@ -13,8 +13,8 @@ CLabelPool::CLabelPool()
 {
     for (int id = 0; id < 2048; id++)
     {
-        memset(&labels[id], 0, sizeof(TextLabel));
-        active[id] = 0;
+        memset(&m_Labels[id], 0, sizeof(TextLabel));
+        m_bSlotState[id] = 0;
     }
 }
 
@@ -22,36 +22,36 @@ CLabelPool::CLabelPool()
 CLabelPool::~CLabelPool()
 {
     for (WORD id = 0; id < 2048; id++)
-        if (active[id])
+        if (m_bSlotState[id])
             Delete(id);
 }
 
 // 0x000011d0
-void CLabelPool::Create(WORD id, const char* text, DWORD color, float x, float y, float z, float drawDistance, BYTE behindWalls, WORD player, WORD vehicle)
+void CLabelPool::New(WORD id, const char* text, DWORD color, float x, float y, float z, float drawDistance, BYTE behindWalls, WORD player, WORD vehicle)
 {
     if (id >= 2048)
         return;
-    if (active[id])
+    if (m_bSlotState[id])
     {
-        if (labels[id].text)
-            free(labels[id].text);
-        memset(&labels[id], 0, sizeof(TextLabel));
+        if (m_Labels[id].text)
+            free(m_Labels[id].text);
+        memset(&m_Labels[id], 0, sizeof(TextLabel));
     }
     color = (color << 24) | (color >> 8);
-    labels[id].text = (char*)calloc(1, strlen(text) + 1);
-    strcpy(labels[id].text, text);
-    TextLabel* entry = &labels[id];
+    m_Labels[id].text = (char*)calloc(1, strlen(text) + 1);
+    strcpy(m_Labels[id].text, text);
+    TextLabel* entry = &m_Labels[id];
     if (strlen(entry->text) < 400)
         ChatPrepareMessage(entry->text, 399);
     entry->color = color;
-    entry->position.x = x;
-    entry->position.y = y;
-    entry->position.z = z;
+    entry->position.X = x;
+    entry->position.Y = y;
+    entry->position.Z = z;
     memcpy(&entry->drawDistance, &drawDistance, 4);
     entry->behindWalls = behindWalls;
     entry->attachedPlayer = player;
     entry->attachedVehicle = vehicle;
-    active[id] = 1;
+    m_bSlotState[id] = 1;
 }
 
 // 0x000012e0
@@ -59,90 +59,90 @@ BOOL CLabelPool::Delete(WORD id)
 {
     if (id >= 2048)
         return FALSE;
-    if (!active[id])
+    if (!m_bSlotState[id])
         return FALSE;
-    if (labels[id].text)
-        free(labels[id].text);
-    memset(&labels[id], 0, sizeof(TextLabel));
-    active[id] = 0;
+    if (m_Labels[id].text)
+        free(m_Labels[id].text);
+    memset(&m_Labels[id], 0, sizeof(TextLabel));
+    m_bSlotState[id] = 0;
     return TRUE;
 }
 
 // 0x00001350
 void CLabelPool::Draw()
 {
-    CPed* local = g_pGame->GetPlayerPed();
-    if (!local || !g_pNetGame)
+    CPlayerPed* local = pGame->FindPlayerPed();
+    if (!local || !pNetGame)
         return;
-    CPlayerPool* players = g_pNetGame->GetPlayerPool();
-    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
-    if (g_deviceLabel)
-        g_deviceLabel->Begin();
+    CPlayerPool* players = pNetGame->GetPlayerPool();
+    CVehiclePool* vehicles = pNetGame->GetVehiclePool();
+    if (pLabel)
+        pLabel->Begin();
     for (int id = 0; id < 2048; id++)
     {
-        if (!active[id])
+        if (!m_bSlotState[id])
             continue;
-        TextLabel* entry = &labels[id];
+        TextLabel* entry = &m_Labels[id];
         BOOL shadow = (entry->color & 0xff000000) == 0xff000000;
         if (!entry->text || !*entry->text)
             continue;
         D3DXVECTOR3 position;
         if (entry->attachedPlayer != 0xffff)
         {
-            if (!players->IsConnected(entry->attachedPlayer))
+            if (!players->GetSlotState(entry->attachedPlayer))
                 continue;
             // Native calls the predicate before a separate live lookup.
-            if (!players->GetPlayer(entry->attachedPlayer)->IsActive())
+            if (!players->GetAt(entry->attachedPlayer)->IsActive())
                 continue;
-            CPed* ped = players->GetPlayer(entry->attachedPlayer)->GetPed();
+            CPlayerPed* ped = players->GetAt(entry->attachedPlayer)->GetPlayerPed();
             if (!ped)
                 continue;
-            if (!(ped->GetDistanceToLocalPlayer() <= entry->drawDistance))
+            if (!(ped->GetDistanceFromLocalPlayerPed() <= entry->drawDistance))
                 continue;
-            CVector bone;
+            VECTOR bone;
             ped->GetBonePosition(8, &bone);
-            position.x = bone.x + entry->position.x;
-            position.y = bone.y + entry->position.y;
-            position.z = bone.z;
-            position.z += ped->GetDistanceToCamera() * 0.05f + entry->position.z;
+            position.x = bone.X + entry->position.X;
+            position.y = bone.Y + entry->position.Y;
+            position.z = bone.Z;
+            position.z += ped->GetDistanceToCamera() * 0.05f + entry->position.Z;
         }
         else if (entry->attachedVehicle != 0xffff)
         {
             WORD vehicle = entry->attachedVehicle;
-            if (!vehicles->DoesExist(vehicle))
+            if (!vehicles->GetSlotState(vehicle))
                 continue;
-            CVehicle* object = vehicles->Get(vehicle);
+            CVehicle* object = vehicles->GetAt(vehicle);
             if (!object)
                 continue;
-            if (!(object->GetDistanceToLocalPlayer() <= entry->drawDistance))
+            if (!(object->GetDistanceFromLocalPlayerPed() <= entry->drawDistance))
                 continue;
-            CMatrix matrix;
+            MATRIX4X4 matrix;
             object->GetMatrix(&matrix);
-            CVector offset;
-            offset.x = entry->position.x;
-            offset.y = entry->position.y;
-            offset.z = entry->position.z;
-            CVector world;
+            VECTOR offset;
+            offset.X = entry->position.X;
+            offset.Y = entry->position.Y;
+            offset.Z = entry->position.Z;
+            VECTOR world;
             GameTransformPoint(&world, &matrix, &offset);
-            position.x = world.x;
-            position.y = world.y;
-            position.z = world.z;
-            g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
+            position.x = world.X;
+            position.y = world.Y;
+            position.z = world.Z;
+            pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
             continue;
         }
         else
         {
-            if (!(local->GetDistanceToPoint(entry->position.x, entry->position.y, entry->position.z) <= entry->drawDistance))
+            if (!(local->GetDistanceFromPoint(entry->position.X, entry->position.Y, entry->position.Z) <= entry->drawDistance))
                 continue;
-            position.x = entry->position.x;
-            position.y = entry->position.y;
-            position.z = entry->position.z;
-            g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
+            position.x = entry->position.X;
+            position.y = entry->position.Y;
+            position.z = entry->position.Z;
+            pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
             continue;
         }
         // Per-label Draw remains unconditional even when Begin was skipped.
-        g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
+        pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
     }
-    if (g_deviceLabel)
-        g_deviceLabel->End();
+    if (pLabel)
+        pLabel->End();
 }

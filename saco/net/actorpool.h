@@ -11,39 +11,39 @@ struct ActorCreateInfo
 {
     WORD id;
     int model;
-    CVector position;
+    VECTOR position;
     float heading, health;
     BYTE invulnerable;
 };
 class CActorPool
 {
-    int largestId;
-    CActor* actors[1000];
-    DWORD active[1000];
-    void* peds[1000];
+    int m_iLargestID;
+    CActor* m_pActors[1000];
+    DWORD m_bActorSlotState[1000];
+    void* m_pGTAActors[1000];
     // The constructor leaves both arrays untouched.
-    DWORD state2ee4[1000];
-    DWORD state3e84[1000];
+    DWORD m_bState2ee4[1000];
+    DWORD m_bState3e84[1000];
 
 public:
     // 0x00001610
-    CActor* Get(WORD id)
+    CActor* GetAt(WORD id)
     {
-        return id < 1000 && active[id] ? actors[id] : 0;
+        return id < 1000 && m_bActorSlotState[id] ? m_pActors[id] : 0;
     }
     // Raw active DWORD, not normalized to bool.
     // 0x00001640
-    BOOL DoesExist(WORD id)
+    BOOL GetSlotState(WORD id)
     {
         if (id >= 1000)
             return FALSE;
-        return active[id];
+        return m_bActorSlotState[id];
     }
     // Copies the fourth float directly into the ray records.
     // 0x00001770
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue);
+    WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float rayValue);
     // 0x00001900
-    BOOL Create(const ActorCreateInfo* info);
+    BOOL New(const ActorCreateInfo* info);
     // 0x000016c0
     CActorPool();
     // 0x000018e0
@@ -54,7 +54,7 @@ public:
     BOOL Delete(WORD id);
     // ID in AX; native failure preserves the high half of the EAX counter.
     // 0x000018b0
-    WORD Find(void* ped);
+    WORD FindIDFromGtaPtr(void* ped);
 };
 #pragma pack(pop)
 

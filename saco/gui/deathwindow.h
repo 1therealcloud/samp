@@ -6,11 +6,11 @@
 #include <stddef.h>
 
 #pragma pack(push, 1)
-struct DeathWindowEntry
+struct DEATH_WINDOW_ENTRY
 {
-    char killer[25], victim[25];
-    DWORD killerColor, victimColor;
-    BYTE weapon;
+    char szKiller[25], szKillee[25];
+    DWORD dwKillerColor, dwKilleeColor;
+    BYTE byteWeaponType;
 };
 class CDeathWindow
 {
@@ -19,44 +19,44 @@ public:
     // 0x0006c720
     BOOL AreAuxiliaryFontsInitialized()
     {
-        return auxiliaryFontsInitialized;
+        return m_bAuxiliaryFontsInitialized;
     }
     // 0x00069580
     ~CDeathWindow();
     // 0x000695f0
     void CreateAuxiliaryFonts();
-    BOOL enabled;
-    DeathWindowEntry entries[5];
-    int longestNickWidth, weaponWidth, weaponHeight;
-    ID3DXFont *font, *weaponFont, *weaponBackgroundFont;
-    ID3DXSprite* sprite;
-    IDirect3DDevice9* device;
-    BOOL auxiliaryFontsInitialized;
-    ID3DXFont *auxiliaryFont, *auxiliaryBackgroundFont;
+    BOOL m_bEnabled;
+    DEATH_WINDOW_ENTRY m_DeathWindowEntries[5];
+    int m_iLongestNickLength, m_iWeaponWidth, m_iWeaponHeight;
+    ID3DXFont *m_pD3DFont, *m_pWeaponFont, *m_pWeaponBackgroundFont;
+    ID3DXSprite* m_pSprite;
+    IDirect3DDevice9* m_pD3DDevice;
+    BOOL m_bAuxiliaryFontsInitialized;
+    ID3DXFont *m_pAuxiliaryFont, *m_pAuxiliaryBackgroundFont;
     // 0x00060d70
     void ToggleEnabled()
     {
-        enabled = !enabled;
+        m_bEnabled = !m_bEnabled;
     }
     // 0x00069660
     void PushBack();
     // 0x00069680
-    void DrawText(const char* text, RECT rect, DWORD color, int format);
+    void RenderText(const char* text, RECT rect, DWORD color, int format);
     // 0x00069780
-    void DrawWeaponSprite(const char* glyph, RECT rect, DWORD color);
+    void RenderWeaponSprite(const char* glyph, RECT rect, DWORD color);
     // Native returns the caller-provided output pointer in EAX.
     // 0x00069810
     SIZE GetWeaponSpriteRectSize();
     // 0x00069890
-    const char* GetWeaponSpriteId(BYTE weapon);
+    const char* SpriteIDForWeapon(BYTE weapon);
     // 0x0006a010
-    void AddEntry(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon);
+    void AddToDeathWindowBuffer(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon);
     // 0x0006a0f0
     void AddMessage(const char* killer, const char* victim, DWORD killerColor, DWORD victimColor, BYTE weapon);
     // 0x0006a090
     CDeathWindow(IDirect3DDevice9* device);
     // 0x00069b90
-    void ResetFonts();
+    void CreateFonts();
     // 0x00069d20
     void Draw();
 };

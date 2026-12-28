@@ -17,27 +17,27 @@
 #include <stdio.h>
 #include <string.h>
 // 0x0015fa68
-CONTEXT* g_clientExceptionContext = 0;
+CONTEXT* pContextRecord = 0;
 // 0x0015fa70
-char g_clientCrashText[16384] = {0};
+char szErrorString[16384] = {0};
 // 0x00163a70
-int g_gameExceptionCount = 0;
+int iExceptMessageDisplayed = 0;
 extern WORD g_clientCrashLastRenderedObject;
 
 // 0x0005fc20
-void ClientDumpNetworkState(char* text)
+void DumpNetworkStateInformation(char* text)
 {
-    CPlayerPool* pool = g_pNetGame->GetPlayerPool();
+    CPlayerPool* pool = pNetGame->GetPlayerPool();
     char line[16384];
     text[0] = 0;
-    sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*g_clientCrashPedContext);
+    sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*pbyteCurrentPlayer);
     for (WORD index = 0; index != 1004; ++index)
     {
-        if (pool->IsConnected(index))
+        if (pool->GetSlotState(index))
         {
-            CPlayerInfo* info = pool->players[index];
-            CRemotePlayer* player = info ? info->remote : 0;
-            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->GetState(), (unsigned)player->m_state.vehicleId);
+            CPlayerInfo* info = pool->m_pPlayers[index];
+            CRemotePlayer* player = info ? info->m_pPlayer : 0;
+            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->GetState(), (unsigned)player->m_VehicleID);
             strcat(text, line);
             if (index > 0 && ((index + 1) % 4) == 0)
                 strcat(text, "\r\n");
@@ -71,7 +71,7 @@ void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords)
 }
 
 // 0x0005fee0
-void ClientDumpLoadedModules(char* text)
+void DumpLoadedModules(char* text)
 {
     MODULEENTRY32 entry;
     char line[16384];
@@ -102,47 +102,47 @@ void ClientDumpLoadedModules(char* text)
 }
 
 // 0x00060070
-void ClientConstructCrashText(BOOL includeModules)
+void DumpMain(BOOL includeModules)
 {
     char text[16384];
-    sprintf(g_clientCrashText,
+    sprintf(szErrorString,
             "SA-MP %s\r\nException At Address: 0x%08X\r\nBase: 0x%08X\r\n\r\nRegisters:\r\nEAX: 0x%08X\tEBX: 0x%08X\tECX: 0x%08X\tEDX: 0x%08X\r\nESI: 0x%08X\tEDI: 0x%08X\tEBP: "
             "0x%08X\tESP: 0x%08X\r\nEFLAGS: 0x%08X\r\n\r\nStack:\r\n",
-            "0.3.7-R5",
-            g_clientExceptionContext->Eip, g_clientModule, g_clientExceptionContext->Eax, g_clientExceptionContext->Ebx, g_clientExceptionContext->Ecx, g_clientExceptionContext->Edx, g_clientExceptionContext->Esi, g_clientExceptionContext->Edi, g_clientExceptionContext->Ebp, g_clientExceptionContext->Esp, g_clientExceptionContext->EFlags);
+            "0.3.7-R5", pContextRecord->Eip, hInstance, pContextRecord->Eax, pContextRecord->Ebx, pContextRecord->Ecx, pContextRecord->Edx, pContextRecord->Esi,
+            pContextRecord->Edi, pContextRecord->Ebp, pContextRecord->Esp, pContextRecord->EFlags);
 
-    ClientDumpMemory((const BYTE*)g_clientExceptionContext->Esp, 640, g_clientCrashText, TRUE);
-    sprintf(text, "\r\nSCM Op: 0x%X, lDbg: %d LastRendObj: %u\r\n", g_scriptLastOpcode, g_scriptLocalDebug, (unsigned)g_clientCrashLastRenderedObject);
-    strcat(g_clientCrashText, text);
-    const char* version = g_gameVersion == 1 ? "US 1.0" : g_gameVersion == 2 ? "EU 1.0" : "UNKNOWN";
+    ClientDumpMemory((const BYTE*)pContextRecord->Esp, 640, szErrorString, TRUE);
+    sprintf(text, "\r\nSCM Op: 0x%X, lDbg: %d LastRendObj: %u\r\n", dwScmOpcodeDebug, bScmLocalDebug, (unsigned)g_clientCrashLastRenderedObject);
+    strcat(szErrorString, text);
+    const char* version = iGtaVersion == 1 ? "US 1.0" : iGtaVersion == 2 ? "EU 1.0" : "UNKNOWN";
     sprintf(text, "\r\nGame Version: %s\r\n", version);
-    strcat(g_clientCrashText, text);
-    if (g_pNetGame)
+    strcat(szErrorString, text);
+    if (pNetGame)
     {
-        ClientDumpNetworkState(text);
-        strcat(g_clientCrashText, text);
+        DumpNetworkStateInformation(text);
+        strcat(szErrorString, text);
     }
     if (includeModules)
     {
-        ClientDumpLoadedModules(text);
-        strcat(g_clientCrashText, text);
+        DumpLoadedModules(text);
+        strcat(szErrorString, text);
     }
 }
 
 // 0x00060260
-void ClientSendCrashReport()
+void DoCrashReportingStuff()
 {
     CHttpClient http;
     char url[256], encoded[16384];
-    ClientConstructCrashText(TRUE);
+    DumpMain(TRUE);
     strcpy(encoded, "data=");
-    Util_Base64Encode(g_clientCrashText, encoded + 5);
-    sprintf(url, "team.sa-mp.com/report_037.php?addr=0x%X&gta=sa", g_clientExceptionContext->Eip);
+    Util_Base64Encode(szErrorString, encoded + 5);
+    sprintf(url, "team.sa-mp.com/report_037.php?addr=0x%X&gta=sa", pContextRecord->Eip);
     http.ProcessURL(HTTP_POST, url, encoded, "www.sa-mp.com");
 }
 
 // 0x00060330
-INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
+INT_PTR CALLBACK GuiDlgProcMain(HWND dialog, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
     {
@@ -152,8 +152,8 @@ INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM wParam,
             DestroyWindow((*(HWND*)0x00c97c1c));
             break;
         case WM_INITDIALOG:
-            ClientConstructCrashText(FALSE);
-            SetDlgItemTextA(dialog, 1000, g_clientCrashText);
+            DumpMain(FALSE);
+            SetDlgItemTextA(dialog, 1000, szErrorString);
             SetForegroundWindow(GetDlgItem(dialog, 101));
             SetFocus(GetDlgItem(dialog, 1001));
             SetCursor(LoadCursorA(0, MAKEINTRESOURCEA(32512)));
@@ -166,7 +166,7 @@ INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM wParam,
                     EndDialog(dialog, TRUE);
                     break;
                 case 1002:
-                    ClientSendCrashReport();
+                    DoCrashReportingStuff();
                     EnableWindow(GetDlgItem(dialog, 1002), FALSE);
                     SetDlgItemTextA(dialog, 1000, "Thanks for reporting this problem.");
                     break;
@@ -177,11 +177,11 @@ INT_PTR CALLBACK ClientExceptionDialog(HWND dialog, UINT message, WPARAM wParam,
 }
 
 // 0x00060430
-LONG WINAPI ClientExceptionFilter(EXCEPTION_POINTERS* exception)
+LONG WINAPI exc_handler(EXCEPTION_POINTERS* exception)
 {
-    g_clientExceptionContext = exception->ContextRecord;
+    pContextRecord = exception->ContextRecord;
     ShowWindow((*(HWND*)0x00c97c1c), SW_MINIMIZE);
-    DialogBoxParamA(g_clientModule, MAKEINTRESOURCEA(101), (*(HWND*)0x00c97c1c), ClientExceptionDialog, 0);
+    DialogBoxParamA(hInstance, MAKEINTRESOURCEA(101), (*(HWND*)0x00c97c1c), GuiDlgProcMain, 0);
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
@@ -189,23 +189,23 @@ LONG WINAPI ClientExceptionFilter(EXCEPTION_POINTERS* exception)
 // 0x00060470
 int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, const char* warning)
 {
-    if (g_pChat)
+    if (pChatWindow)
     {
         if (!strcmp(warning, "opcode"))
         {
-            if (g_scriptLastOpcode == 0x6e7)
+            if (dwScmOpcodeDebug == 0x6e7)
             {
-                g_pChat->AddDebugMessage("Warning(add_car_component %u): Exception 0x%X at 0x%X", g_vehicleLastComponent, code, pointers->ContextRecord->Eip);
+                pChatWindow->AddDebugMessage("Warning(add_car_component %u): Exception 0x%X at 0x%X", g_vehicleLastComponent, code, pointers->ContextRecord->Eip);
                 return EXCEPTION_EXECUTE_HANDLER;
             }
-            g_pChat->AddDebugMessage("Warning(opcode 0x%X): Exception 0x%X at 0x%X", g_scriptLastOpcode, code, pointers->ContextRecord->Eip);
+            pChatWindow->AddDebugMessage("Warning(opcode 0x%X): Exception 0x%X at 0x%X", dwScmOpcodeDebug, code, pointers->ContextRecord->Eip);
         }
         else
-            g_pChat->AddDebugMessage("Warning(%s): Exception 0x%X at 0x%X", warning, code, pointers->ContextRecord->Eip);
+            pChatWindow->AddDebugMessage("Warning(%s): Exception 0x%X at 0x%X", warning, code, pointers->ContextRecord->Eip);
     }
-    if (g_gameExceptionCount < 10)
+    if (iExceptMessageDisplayed < 10)
     {
-        ++g_gameExceptionCount;
+        ++iExceptMessageDisplayed;
         return EXCEPTION_EXECUTE_HANDLER;
     }
     return EXCEPTION_CONTINUE_SEARCH;

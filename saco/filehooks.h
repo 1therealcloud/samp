@@ -4,72 +4,72 @@
 #include <windows.h>
 
 #pragma pack(push, 1)
-struct ArchiveFileRecord
+struct ARCH_FILE_RECORD
 {
-    HANDLE handle;
-    DWORD position, size;
-    BYTE *start, *current;
+    HANDLE hHandle;
+    DWORD dwReadPosition, dwFileSize;
+    BYTE *pbyteDataStart, *pbyteDataCurrent;
 };
 #pragma pack(pop)
 // 0x0016bf60
-extern ArchiveFileRecord g_archiveOpenRecords[50];
+extern ARCH_FILE_RECORD OpenArchRecords[50];
 // 0x0016be98
-extern BOOL g_archiveRecordUsed[50];
+extern BOOL bArchRecordSlotState[50];
 // 0x0016c378
-extern BOOL g_archiveHooksInstalled;
+extern BOOL bFileHooksInstalled;
 // 0x0016c34c
-extern BYTE* g_archiveRealGetFileSize;
+extern BYTE* Real_GetFileSize;
 // 0x0016c350
-extern BYTE* g_archiveRealSetFilePointer;
+extern BYTE* Real_SetFilePointer;
 // 0x0016c354
-extern BYTE* g_archiveRealCreateFileA;
+extern BYTE* Real_CreateFileA;
 // 0x0016c35c
-extern BYTE* g_archiveRealReadFile;
+extern BYTE* Real_ReadFile;
 // 0x0016c360
-extern BYTE* g_archiveRealCloseHandle;
+extern BYTE* Real_CloseHandle;
 // 0x0016c364
-extern BYTE* g_archiveRealGetFileType;
+extern BYTE* Real_GetFileType;
 // 0x0016c368
-extern BYTE* g_archiveRealShowCursor;
+extern BYTE* Real_ShowCursor;
 // 0x00062720
-void ArchiveInstallFileHooks();
+void InstallFileSystemHooks();
 // 0x000623f0
 void ArchiveInstallCursorHook();
 // 0x00062810
-void ArchiveRemoveHooks();
+void UninstallFileSystemHooks();
 // 0x000623e0
 int WINAPI Arch_ShowCursor(BOOL visible);
 // 0x00140338
-extern DWORD g_archiveNextHandle;
+extern DWORD iCustomHandle;
 // 0x00062000
-BOOL ArchiveIsCustomHandle(DWORD handle);
+BOOL IsCustomFileHandle(DWORD handle);
 // 0x00062020
-int ArchiveFindUnusedRecord();
+int FindUnusedArchRecordIndex();
 // 0x00062040
-int ArchiveFindRecord(HANDLE handle);
+int FindArchRecordIndexFromHandle(HANDLE handle);
 // 0x00062070
-HANDLE ArchiveCreateRecord(DWORD index);
+HANDLE CreateArchRecord(DWORD index);
 // This native helper removes ONE trailing space in place, despite the const
 // filename type in CreateFileA. Leading separator at byte zero is not skipped.
 // 0x00062410
-char* ArchiveFileNameOnly(char* path);
+char* FileNameOnly(char* path);
 // 0x000624d0
-char* ArchiveLowercaseName(char* name);
+char* strtolower(char* name);
 // Additional observed callback; native installer62720 does not install this entry.
 // 0x0016c358
 extern BYTE* g_archiveRealCreateFileAValidation;
 // Three-byte prefix check only: no terminator requirement.
 // 0x00061df0
-BOOL ArchiveIsIdeOrIplExtension(const char* extension);
+BOOL IsCheckableFile(const char* extension);
 // Signed byte accumulation and arithmetic shifts, not unsigned Jenkins hashing.
 // 0x00061f90
-DWORD ArchiveHashLowercaseName(const char* name);
+DWORD GetFileNameHash(const char* name);
 // Removes one trailing space, then finds the last non-leading dot.
 // 0x00062470
-char* ArchiveFileExtension(char* path);
+char* ExtensionOnly(char* path);
 // Observed digest comparison has no enforcement or published result.
 // 0x00061e50
-void ArchiveCheckFileDigest(DWORD hash, HANDLE file);
+void CheckFileHash(DWORD hash, HANDLE file);
 // 0x000626b0
 HANDLE WINAPI Arch_CreateFileAWithValidation(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile);
 // 0x000625d0

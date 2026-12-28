@@ -18,9 +18,9 @@
 #include <string.h>
 
 // 0x002acab0
-CDXUTDialogResourceManager* g_deviceDialogResources = 0;
+CDXUTDialogResourceManager* pDialogResourceManager = 0;
 // 0x002acab4
-CDXUTDialog* g_renderFirstDialog = 0;
+CDXUTDialog* pGameUI = 0;
 // 0x002acab8
 CDXUTDialog* g_guiScoreboardDialog = 0;
 // 0x002acabc
@@ -35,16 +35,16 @@ CDXUTDialog* g_guiDownloadDialog = 0;
 IDirect3DSurface9* g_deviceCursorSurface = 0;
 
 extern CObjectMaterialText* g_deviceMaterialText;
-extern CSpawnScreen* g_deviceSpawnScreen;
+extern CSpawnScreen* pSpawnScreen;
 extern CAudioStream* g_renderAudioStream;
-extern CDeathWindow* g_deviceDeathWindow;
+extern CDeathWindow* pDeathWindow;
 extern CObjectEdit* g_deviceObjectEdit;
-extern CLabel* g_deviceLabel;
-extern CScoreboard* g_deviceScoreboard;
-extern CPlayerTags* g_devicePlayerTags;
+extern CLabel* pLabel;
+extern CScoreBoard* pScoreBoard;
+extern CNewPlayerTags* pNewPlayerTags;
 extern BYTE g_renderMenuWasVisible;
 extern IUnknown* g_gameLastReleasedResource;
-extern DWORD g_gameDebugStage;
+extern DWORD iGameDebugType;
 extern HWND g_gameInputCooperativeWindow;
 
 // 0x000c6950
@@ -101,23 +101,23 @@ const char* FontGetFace()
 // 0x000c6a60
 void ClientInitializeDialogResources()
 {
-    g_deviceDialogResources = new CDXUTDialogResourceManager;
-    g_deviceDialogResources->OnCreateDevice(g_gameD3DDevice);
-    g_deviceDialogResources->OnResetDevice();
+    pDialogResourceManager = new CDXUTDialogResourceManager;
+    pDialogResourceManager->OnCreateDevice(pD3DDevice);
+    pDialogResourceManager->OnResetDevice();
 }
 
 // 0x000c6ce0
-void ClientInitializeGui()
+void SetupGameUI()
 {
     if (g_guiScoreboardDialog)
     {
         delete g_guiScoreboardDialog;
         g_guiScoreboardDialog = 0;
     }
-    if (g_renderFirstDialog)
+    if (pGameUI)
     {
-        delete g_renderFirstDialog;
-        g_renderFirstDialog = 0;
+        delete pGameUI;
+        pGameUI = 0;
     }
     if (g_deviceCursorSurface)
     {
@@ -145,7 +145,7 @@ void ClientInitializeGui()
         g_guiDownloadDialog = 0;
     }
     g_guiScoreboardDialog = new CDXUTDialog;
-    g_guiScoreboardDialog->Init(g_deviceDialogResources);
+    g_guiScoreboardDialog->Init(pDialogResourceManager);
     g_guiScoreboardDialog->SetCallback(ClientGuiScoreboardEvent, 0);
     g_guiScoreboardDialog->SetSize(640, 480);
     g_guiScoreboardDialog->SetLocation(0, 0);
@@ -153,17 +153,17 @@ void ClientInitializeGui()
     g_guiScoreboardDialog->EnableMouseInput(true);
     g_guiScoreboardDialog->EnableKeyboardInput(true);
     g_guiScoreboardDialog->SetVisible(false);
-    if (g_deviceScoreboard)
-        g_deviceScoreboard->ResetDialogControls(g_guiScoreboardDialog);
-    g_renderFirstDialog = new CDXUTDialog;
-    g_renderFirstDialog->Init(g_deviceDialogResources);
-    g_renderFirstDialog->SetCallback(ClientGuiInputEvent, 0);
-    g_renderFirstDialog->SetLocation(0, 0);
-    g_renderFirstDialog->SetSize(*(int*)0xc17044, *(int*)0xc17048);
-    g_renderFirstDialog->EnableMouseInput(true);
-    g_renderFirstDialog->EnableKeyboardInput(true);
+    if (pScoreBoard)
+        pScoreBoard->ResetDialogControls(g_guiScoreboardDialog);
+    pGameUI = new CDXUTDialog;
+    pGameUI->Init(pDialogResourceManager);
+    pGameUI->SetCallback(ClientGuiInputEvent, 0);
+    pGameUI->SetLocation(0, 0);
+    pGameUI->SetSize(*(int*)0xc17044, *(int*)0xc17048);
+    pGameUI->EnableMouseInput(true);
+    pGameUI->EnableKeyboardInput(true);
     g_renderSecondDialog = new CDXUTDialog;
-    g_renderSecondDialog->Init(g_deviceDialogResources);
+    g_renderSecondDialog->Init(pDialogResourceManager);
     g_renderSecondDialog->SetCallback(ClientGuiSpawnEvent, 0);
     g_renderSecondDialog->SetLocation(0, 0);
     g_renderSecondDialog->SetSize(310, 40);
@@ -174,13 +174,13 @@ void ClientInitializeGui()
     g_renderSecondDialog->AddButton(6, "<<", 10, 5, 90, 30, 0, false, 0);
     g_renderSecondDialog->AddButton(5, ">>", 110, 5, 90, 30, 0, false, 0);
     g_renderSecondDialog->AddButton(4, "Spawn", 210, 5, 90, 30, 0, false, 0);
-    if (g_pChat)
-        g_pChat->ResetDialogControls(g_renderFirstDialog);
-    if (g_pInput)
-        g_pInput->ResetDialogControls(g_renderFirstDialog);
+    if (pChatWindow)
+        pChatWindow->ResetDialogControls(pGameUI);
+    if (pCmdWindow)
+        pCmdWindow->ResetDialogControls(pGameUI);
     g_guiServerDialog = new CDXUTDialog;
-    g_guiServerDialog->Init(g_deviceDialogResources);
-    g_guiServerDialog->SetCallback(ClientGuiDialogEvent, 0);
+    g_guiServerDialog->Init(pDialogResourceManager);
+    g_guiServerDialog->SetCallback(OnGUIEvent, 0);
     g_guiServerDialog->SetLocation(0, 0);
     g_guiServerDialog->SetSize(600, 300);
     g_guiServerDialog->EnableMouseInput(true);
@@ -190,7 +190,7 @@ void ClientInitializeGui()
     if (g_renderDialog)
         g_renderDialog->ResetDialogControls(g_guiServerDialog);
     g_guiPanelDialog = new CDXUTDialog;
-    g_guiPanelDialog->Init(g_deviceDialogResources);
+    g_guiPanelDialog->Init(pDialogResourceManager);
     g_guiPanelDialog->SetCallback(ClientGuiPanelEvent, 0);
     g_guiPanelDialog->SetLocation(0, 0);
     g_guiPanelDialog->SetSize(500, 160);
@@ -201,7 +201,7 @@ void ClientInitializeGui()
     if (g_renderPanel)
         g_renderPanel->ResetDialogControls(g_guiPanelDialog);
     g_guiDownloadDialog = new CDXUTDialog;
-    g_guiDownloadDialog->Init(g_deviceDialogResources);
+    g_guiDownloadDialog->Init(pDialogResourceManager);
     g_guiDownloadDialog->SetCallback(ClientGuiDownloadEvent, 0);
     g_guiDownloadDialog->SetLocation(0, 0);
     g_guiDownloadDialog->SetSize(500, 160);
@@ -213,10 +213,10 @@ void ClientInitializeGui()
         g_renderDownloadWindow->ResetDialogControls(g_guiDownloadDialog);
     if (!g_deviceCursorSurface)
     {
-        g_gameD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &g_deviceCursorSurface, 0);
+        pD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &g_deviceCursorSurface, 0);
         D3DXLoadSurfaceFromFileA(g_deviceCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
         if (g_deviceCursorSurface)
-            g_gameD3DDevice->SetCursorProperties(0, 0, g_deviceCursorSurface);
+            pD3DDevice->SetCursorProperties(0, 0, g_deviceCursorSurface);
     }
 }
 
@@ -225,8 +225,8 @@ void ClientRefreshGuiFonts()
 {
     if (g_guiScoreboardDialog)
         g_guiScoreboardDialog->InitFont();
-    if (g_renderFirstDialog)
-        g_renderFirstDialog->InitFont();
+    if (pGameUI)
+        pGameUI->InitFont();
     if (g_renderSecondDialog)
         g_renderSecondDialog->InitFont();
     if (g_guiServerDialog)
@@ -240,14 +240,14 @@ void ClientRefreshGuiFonts()
 }
 
 // 0x000c6b60
-void CALLBACK ClientGuiDialogEvent(UINT event, int id, CDXUTControl* control, void* context)
+void CALLBACK OnGUIEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     switch (id)
     {
         case 19:
             if (event == 0x601)
             {
-                if (g_renderDialog && !g_pInput->IsActive())
+                if (g_renderDialog && !pCmdWindow->IsActive())
                     g_renderDialog->Close(1);
                 return;
             }
@@ -279,8 +279,8 @@ void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, voi
     switch (id)
     {
         case 1:
-            if (event == 0x601 && g_pInput && !g_pInput->IsActive())
-                g_pInput->ProcessInput();
+            if (event == 0x601 && pCmdWindow && !pCmdWindow->IsActive())
+                pCmdWindow->ProcessInput();
             break;
     }
 }
@@ -288,17 +288,17 @@ void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, voi
 // 0x000c6c30
 void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
-    if (g_guiScoreboardDialog && event == 0x701 && g_deviceScoreboard)
-        g_deviceScoreboard->SendNotification();
+    if (g_guiScoreboardDialog && event == 0x701 && pScoreBoard)
+        pScoreBoard->SendNotification();
 }
 
 // 0x000c6c60
 void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     // Native resolves these pointers even for events that do not dispatch a command.
-    CNetGamePools* pools = g_pNetGame->pools;
-    CPlayerPool* players = pools->players;
-    CLocalPlayer* local = players->local;
+    CNetGamePools* pools = pNetGame->m_pPools;
+    CPlayerPool* players = pools->m_pPlayerPool;
+    CLocalPlayer* local = players->m_pLocalPlayer;
     switch (id)
     {
         case 4:

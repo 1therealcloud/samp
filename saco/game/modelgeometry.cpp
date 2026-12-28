@@ -18,9 +18,9 @@ struct ModelGeometryTriangle
     WORD first, second, material, third;
 };
 
-void ModelLightColor(BYTE* result, const BYTE* color, const CVector* normal, const CVector* direction, float minimum, float maximum)
+void ModelLightColor(BYTE* result, const BYTE* color, const VECTOR* normal, const VECTOR* direction, float minimum, float maximum)
 {
-    if (direction->x == 0 && direction->y == 0 && direction->z == 0)
+    if (direction->X == 0 && direction->Y == 0 && direction->Z == 0)
     {
         result[0] = color[0];
         result[1] = color[1];
@@ -39,28 +39,28 @@ void ModelLightColor(BYTE* result, const BYTE* color, const CVector* normal, con
 
 void CModelGeometry::CalculateNormals()
 {
-    CVector a, b, normal;
+    VECTOR a, b, normal;
     int i = 0;
     while (i != triangleCount)
     {
-        CVector* first = &((CVector*)vertices)[((ModelGeometryTriangle*)triangles)[i].first];
-        CVector* second = &((CVector*)vertices)[((ModelGeometryTriangle*)triangles)[i].second];
-        CVector* third = &((CVector*)vertices)[((ModelGeometryTriangle*)triangles)[i].third];
+        VECTOR* first = &((VECTOR*)vertices)[((ModelGeometryTriangle*)triangles)[i].first];
+        VECTOR* second = &((VECTOR*)vertices)[((ModelGeometryTriangle*)triangles)[i].second];
+        VECTOR* third = &((VECTOR*)vertices)[((ModelGeometryTriangle*)triangles)[i].third];
         ModelSubtract(&a, first, second);
         ModelSubtract(&b, third, second);
         ModelCrossProduct(&normal, &a, &b);
-        CVector* target = &((CVector*)normals)[((ModelGeometryTriangle*)triangles)[i].first];
+        VECTOR* target = &((VECTOR*)normals)[((ModelGeometryTriangle*)triangles)[i].first];
         ModelAdd(target, target, &normal);
-        target = &((CVector*)normals)[((ModelGeometryTriangle*)triangles)[i].second];
+        target = &((VECTOR*)normals)[((ModelGeometryTriangle*)triangles)[i].second];
         ModelAdd(target, target, &normal);
-        target = &((CVector*)normals)[((ModelGeometryTriangle*)triangles)[i].third];
+        target = &((VECTOR*)normals)[((ModelGeometryTriangle*)triangles)[i].third];
         ModelAdd(target, target, &normal);
         i++;
     }
     i = 0;
     while (i != vertexCount)
     {
-        ModelNormalize(&((CVector*)normals)[i], &((CVector*)normals)[i]);
+        ModelNormalize(&((VECTOR*)normals)[i], &((VECTOR*)normals)[i]);
         i++;
     }
 }
@@ -78,7 +78,7 @@ DWORD CModelGeometry::GenerateNormals()
     return 0;
 }
 
-DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second, const CVector* firstDirection, const CVector* secondDirection, float minimum, float maximum)
+DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second, const VECTOR* firstDirection, const VECTOR* secondDirection, float minimum, float maximum)
 {
     modified = 1;
     flags = (WORD)((flags & 0xffdf) | 8);
@@ -97,7 +97,7 @@ DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* sec
     colors = calloc(vertexCount, 4);
     nightColors = calloc(vertexCount, 4);
     int i;
-    CVector normal;
+    VECTOR normal;
     i = 0;
     while (i != vertexCount)
     {
@@ -107,9 +107,9 @@ DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* sec
         ((BYTE*)colors)[i * 4 + 3] = first[3];
         if (hasNormals && firstDirection)
         {
-            normal.x = ((CVector*)normals)[i].x;
-            normal.y = ((CVector*)normals)[i].y;
-            normal.z = ((CVector*)normals)[i].z;
+            normal.X = ((VECTOR*)normals)[i].X;
+            normal.Y = ((VECTOR*)normals)[i].Y;
+            normal.Z = ((VECTOR*)normals)[i].Z;
             ModelLightColor((BYTE*)colors + i * 4, first, &normal, firstDirection, minimum, maximum);
         }
         i++;
@@ -123,9 +123,9 @@ DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* sec
         ((BYTE*)nightColors)[i * 4 + 3] = second[3];
         if (hasNormals && secondDirection)
         {
-            normal.x = ((CVector*)normals)[i].x;
-            normal.y = ((CVector*)normals)[i].y;
-            normal.z = ((CVector*)normals)[i].z;
+            normal.X = ((VECTOR*)normals)[i].X;
+            normal.Y = ((VECTOR*)normals)[i].Y;
+            normal.Z = ((VECTOR*)normals)[i].Z;
             ModelLightColor((BYTE*)nightColors + i * 4, second, &normal, secondDirection, minimum, maximum);
         }
         i++;

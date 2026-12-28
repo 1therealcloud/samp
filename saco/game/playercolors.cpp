@@ -4,21 +4,21 @@
 #include <string.h>
 
 // 0x00151b20
-DWORD g_playerDefaultColors[1000] = {
+DWORD dwHudColors[1000] = {
 #include "game/player_color_values.inc"
 };
 
 // 0x0018f6c0
-DWORD g_playerColors[1000] = {0};
+DWORD dwUseHudColors[1000] = {0};
 // 0x000a6f50
-void __stdcall PlayerColors::Set(DWORD index, DWORD color)
+void __stdcall SetRadarColor(DWORD index, DWORD color)
 {
-    if (index < sizeof(g_playerColors))
-        g_playerColors[index] = color;
+    if (index < sizeof(dwUseHudColors))
+        dwUseHudColors[index] = color;
 }
 
 // 0x000a6f70
-DWORD __stdcall PlayerColors::Get(DWORD index)
+DWORD __stdcall TranslateColorCodeToRGBA(DWORD index)
 {
     if (index == 1004)
         return 0x89a4c440;
@@ -26,13 +26,13 @@ DWORD __stdcall PlayerColors::Get(DWORD index)
         return 0xaa0000ff;
     if (index == 1006)
         return 0xe2c063ff;
-    if (index < sizeof(g_playerColors))
-        return g_playerColors[index];
+    if (index < sizeof(dwUseHudColors))
+        return dwUseHudColors[index];
     return index;
 }
 
 // 0x000a6fc0
-void PlayerColors::Initialize()
+void GameResetRadarColors()
 {
-    memcpy(g_playerColors, g_playerDefaultColors, sizeof(g_playerColors));
+    memcpy(dwUseHudColors, dwHudColors, sizeof(dwUseHudColors));
 }

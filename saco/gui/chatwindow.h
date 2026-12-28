@@ -13,13 +13,13 @@ class CDXUTScrollBar;
 #include "render/fontrender.h"
 
 #pragma pack(push, 1)
-class CChat
+class CChatWindow
 {
 public:
     // 0x00068e00
     LONG GetChatWindowBottom()
     {
-        return m_nWindowBottom;
+        return m_lChatWindowBottom;
     }
     // Stores the raw timestamp byte and always requests redraw.
     // 0x00067f20
@@ -52,71 +52,71 @@ public:
         MAX_LINE_LENGTH = 72,
         MAX_MESSAGE_LENGTH = 144
     };
-    struct ChatEntry
+    struct CHAT_WINDOW_ENTRY
     {
-        long timestamp;
-        char prefix[28];
-        char text[144];
-        char unused[64];
-        int type;
-        D3DCOLOR textColor, prefixColor;
+        long lTimestamp;
+        char szNick[28];
+        char szMessage[144];
+        char szUnused[64];
+        int eType;
+        D3DCOLOR dwTextColor, dwNickColor;
     };
-    unsigned int m_nPageSize;
+    unsigned int m_iPageSize;
     char* m_szLastMessage;
-    int m_nMode;
+    int m_iEnabled;
     bool m_bTimestamps;
     BOOL m_bDoesLogExist;
     char m_szLogPath[261];
-    CDXUTDialog* m_pGameUi;
-    CDXUTEditBox* m_pEditbox;
-    CDXUTScrollBar* m_pScrollbar;
-    D3DCOLOR m_textColor, m_infoColor, m_debugColor;
-    long m_nWindowBottom;
-    ChatEntry m_entry[MAX_MESSAGES];
-    CFonts* m_pFontRenderer;
-    ID3DXSprite *m_pTextSprite, *m_pSprite;
-    IDirect3DDevice9* m_pDevice;
+    CDXUTDialog* m_pGameUI;
+    CDXUTEditBox* m_pEditBackground;
+    CDXUTScrollBar* m_pScrollBar;
+    D3DCOLOR m_dwChatTextColor, m_dwChatInfoColor, m_dwChatDebugColor;
+    long m_lChatWindowBottom;
+    CHAT_WINDOW_ENTRY m_ChatWindowEntries[MAX_MESSAGES];
+    CFontRender* m_pFontRenderer;
+    ID3DXSprite *m_pChatTextSprite, *m_pSprite;
+    IDirect3DDevice9* m_pD3DDevice;
     BOOL m_bRenderToSurface;
     ID3DXRenderToSurface* m_pRenderToSurface;
     IDirect3DTexture9* m_pTexture;
     IDirect3DSurface9* m_pSurface;
-    D3DDISPLAYMODE m_displayMode;
-    DWORD m_lastSurfaceUpdate;
+    D3DDISPLAYMODE m_DisplayMode;
+    DWORD m_dwLastSurfaceUpdate;
     BOOL m_bSurfaceValid;
     BOOL m_bRedraw;
-    long m_nScrollbarPos, m_nCharHeight, m_nTimestampWidth;
+    long m_lScrollBarPos, m_lFontSizeY, m_lTimestampWidth;
 
     // 0x00067df0
-    CChat(IDirect3DDevice9*, CFonts*, const char*);
+    CChatWindow(IDirect3DDevice9*, CFontRender*, const char*);
     // 0x00060d30
     int GetMode()
     {
-        return m_nMode;
+        return m_iEnabled;
     }
     // 0x00060d40
-    void SwitchMode()
+    void CycleMode()
     {
-        int mode = m_nMode;
+        int mode = m_iEnabled;
         m_bRedraw = TRUE;
         if (mode == DISPLAY_MODE_OFF)
         {
-            m_nMode = DISPLAY_MODE_NORMAL;
+            m_iEnabled = DISPLAY_MODE_NORMAL;
             return;
         }
         if (mode == DISPLAY_MODE_NOSHADOW)
         {
-            m_nMode = DISPLAY_MODE_OFF;
+            m_iEnabled = DISPLAY_MODE_OFF;
             return;
         }
         if (mode == DISPLAY_MODE_NORMAL)
-            m_nMode = DISPLAY_MODE_NOSHADOW;
+            m_iEnabled = DISPLAY_MODE_NOSHADOW;
     }
     // 0x00066b90
     void RecalcFontSize();
     // 0x00066c10
-    void OnLostDevice();
+    void DeleteDeviceObjects();
     // 0x00066c70
-    void UpdateScrollbar();
+    void ScrollBarPosFromCurrentPage();
     // 0x00066d10
     void SetPageSize(int);
     // 0x00066d40
@@ -130,7 +130,7 @@ public:
     // 0x00066e80
     void OnDestroyDevice();
     // 0x00066e90
-    void FilterOutInvalidChars(char*);
+    void FilterInvalidChars(char*);
     // 0x00066ec0
     void PushBack();
     // 0x00067240
@@ -138,11 +138,11 @@ public:
     // 0x00067310
     void ResetDialogControls(CDXUTDialog*);
     // 0x00067650
-    void AddEntry(int, const char*, const char*, D3DCOLOR, D3DCOLOR);
+    void AddToChatWindowBuffer(int, const char*, const char*, D3DCOLOR, D3DCOLOR);
     // 0x00067a90
     void AddChatMessage(const char*, D3DCOLOR, char*);
     // 0x00067be0
-    void AddMessage(D3DCOLOR, char*);
+    void AddClientMessage(D3DCOLOR, char*);
     // 0x00067ae0
     void AddInfoMessage(const char*, ...);
     // 0x00067b60
@@ -150,7 +150,7 @@ public:
 
     // Rendering is reconstructed too; exact-match status is per method.
     // 0x00066ee0
-    void RenderEntry(const char*, RECT, D3DCOLOR);
+    void RenderText(const char*, RECT, D3DCOLOR);
     // 0x000673b0
     void Render();
     // 0x00067870
@@ -158,7 +158,7 @@ public:
     // 0x00067940
     void RenderToSurface();
     // 0x00067c40
-    void OnResetDevice();
+    void RestoreDeviceObjects();
 };
 #pragma pack(pop)
 

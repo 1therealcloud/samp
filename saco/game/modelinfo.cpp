@@ -210,7 +210,7 @@ BOOL GamePatchModelInfoReferences()
     {
         BYTE* address;
         BYTE opcode;
-        if (g_gameVersion == 1)
+        if (iGtaVersion == 1)
         {
             address = (BYTE*)g_gameModelReferencePatchesUS[i].address;
             opcode = g_gameModelReferencePatchesUS[i].opcode;
@@ -350,13 +350,13 @@ BOOL GameRegisterCustomObject(int base, int model, const char* name, const char*
         {
             if (GameLoadObjectDff(dff, model))
                 return TRUE;
-            if (g_pChat)
-                g_pChat->AddDebugMessage("[error] Failed to load model ID: %d", model);
+            if (pChatWindow)
+                pChatWindow->AddDebugMessage("[error] Failed to load model ID: %d", model);
         }
         else
         {
-            if (g_pChat)
-                g_pChat->AddDebugMessage("[error] Failed to load texture for model ID: %d", model);
+            if (pChatWindow)
+                pChatWindow->AddDebugMessage("[error] Failed to load texture for model ID: %d", model);
         }
     }
     return FALSE;
@@ -371,8 +371,8 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
     GameReadStream(stream, data, length);
     if (*(DWORD*)data != 0x334c4f43)
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("[Error] not a COL3 collision");
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("[Error] not a COL3 collision");
         free(data);
         return 0;
     }
@@ -385,11 +385,11 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
             free(data);
             return 1;
         }
-        if (g_pChat)
-            g_pChat->AddDebugMessage("[Error] model loader failed to load col.");
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("[Error] model loader failed to load col.");
     }
-    else if (g_pChat)
-        g_pChat->AddDebugMessage("[Error] model loader failed to allocated a new col.");
+    else if (pChatWindow)
+        pChatWindow->AddDebugMessage("[Error] model loader failed to allocated a new col.");
     free(data);
     return 0;
 }

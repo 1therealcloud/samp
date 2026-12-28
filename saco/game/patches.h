@@ -23,23 +23,23 @@ extern float g_gamePatchValue1546f0;
 // 0x001546f4
 extern DWORD g_gamePatchValue1546f4;
 // 0x0018f498
-extern DWORD g_gameSetFarClipAddress;
+extern DWORD dwFarClipHookAddr;
 // 0x0018f49c
-extern DWORD g_gameSetFarClipReturn;
+extern DWORD dwFarClipReturnAddr;
 // 0x000aaad0
-void GameApplyInGamePatches();
+void ApplyInGamePatches();
 // 0x00002130
-void GameInstallEventOpcodes();
-// Native opcode callbacks; the driver path also constructs the local CPed lazily.
+void InstallSCMEventsProcessor();
+// Native opcode callbacks; the driver path also constructs the local CPlayerPed lazily.
 // 0x000020c0
-void GameSetEventOpcode();
+void SetEventCustomOpcode();
 // 0x00001c60
-void GamePlayerDriverOpcode();
+void PlayerDriverCustomOpcode();
 
 #pragma pack(push, 1)
-struct GamePedModelRecord
+struct PED_MODEL
 {
-    DWORD vtable;
+    DWORD func_tbl;
     BYTE data[64];
 };
 struct GameModelRecord32
@@ -51,7 +51,7 @@ struct GameModelRecord32
 // 0x001e04b0
 extern DWORD g_gameScanList[40000];
 // 0x002075b0
-extern GamePedModelRecord g_gamePedModels[319];
+extern PED_MODEL g_gamePedModels[319];
 // 0x0020ca70
 extern GameModelRecord32 g_gameModelRecords[20000];
 // 0x002a8e70
@@ -105,6 +105,6 @@ void GamePatchCount44(DWORD count);
 // 0x000aa130
 void GameSetFontPatchBytes3();
 // 0x000aaa50
-void GameApplyDebugInitializationPatches();
+void ApplyDebugLevelPatches();
 
 #endif // PATCHES_H

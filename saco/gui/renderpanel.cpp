@@ -77,7 +77,7 @@ void CRenderPanel::GetRect(RECT* out)
 // 0x00071350
 void CRenderPanel::Show()
 {
-    SIZE measured = g_deviceFonts->GetTextScreenSize("Y", 0);
+    SIZE measured = pDefaultFont->MeasureText("Y", 0);
     dialog->SetCaptionText(g_renderPanelTitle);
     dialog->EnableCaption(true);
     dialog->SetCaptionHeight(measured.cy + 4);

@@ -2,82 +2,82 @@
 
 #include <string.h>
 // 0x00152ac0
-KeyPad* g_keysInternal = (KeyPad*)0xb73458;
+GTA_CONTROLSET* pGcsInternalKeys = (GTA_CONTROLSET*)0xb73458;
 // 0x00152ac4
-BYTE* g_keysDriveLeft = (BYTE*)0xb6f1a4;
+BYTE* pbyteDriveByLeft = (BYTE*)0xb6f1a4;
 // 0x00152ac8
-BYTE* g_keysDriveRight = (BYTE*)0xb6f1a5;
+BYTE* pbyteDriveByRight = (BYTE*)0xb6f1a5;
 // 0x00190660
-KeyPad g_keysLocal = {0};
+GTA_CONTROLSET GcsLocalPlayerKeys = {0};
 // 0x00190798
-KeyPad g_keysPlayers[210] = {0};
+GTA_CONTROLSET GcsRemotePlayerKeys[210] = {0};
 // 0x001a0440
-BYTE g_keysSavedDriveLeft = 0;
+BYTE byteSaveDriveByLeft = 0;
 // 0x001a0441
-BYTE g_keysSavedDriveRight = 0;
+BYTE byteSaveDriveByRight = 0;
 // 0x000a6fe0
-void KeyStuff::Initialize()
+void GameKeyStatesInit()
 {
-    memset(&g_keysLocal, 0, sizeof(g_keysLocal));
-    memset(g_keysPlayers, 0, sizeof(g_keysPlayers));
+    memset(&GcsLocalPlayerKeys, 0, sizeof(GcsLocalPlayerKeys));
+    memset(GcsRemotePlayerKeys, 0, sizeof(GcsRemotePlayerKeys));
 }
 
 // 0x000a7000
-void KeyStuff::UpdateKeys()
+void GameStoreLocalPlayerKeys()
 {
-    memcpy(&g_keysLocal, g_keysInternal, sizeof(KeyPad));
-    g_keysSavedDriveLeft = *g_keysDriveLeft;
-    g_keysSavedDriveRight = *g_keysDriveRight;
+    memcpy(&GcsLocalPlayerKeys, pGcsInternalKeys, sizeof(GTA_CONTROLSET));
+    byteSaveDriveByLeft = *pbyteDriveByLeft;
+    byteSaveDriveByRight = *pbyteDriveByRight;
 }
 
 // 0x000a7040
-void KeyStuff::ApplyLocalKeys()
+void GameSetLocalPlayerKeys()
 {
-    memcpy(g_keysInternal, &g_keysLocal, sizeof(KeyPad));
-    *g_keysDriveLeft = g_keysSavedDriveLeft;
-    *g_keysDriveRight = g_keysSavedDriveRight;
+    memcpy(pGcsInternalKeys, &GcsLocalPlayerKeys, sizeof(GTA_CONTROLSET));
+    *pbyteDriveByLeft = byteSaveDriveByLeft;
+    *pbyteDriveByRight = byteSaveDriveByRight;
 }
 
 // 0x000a7080
-void KeyStuff::SetKeys(int player, const KeyPad* keys)
+void GameStoreRemotePlayerKeys(int player, const GTA_CONTROLSET* keys)
 {
-    memcpy(&g_keysPlayers[player], keys, sizeof(KeyPad));
+    memcpy(&GcsRemotePlayerKeys[player], keys, sizeof(GTA_CONTROLSET));
 }
 
 // 0x000a70a0
-void KeyStuff::ApplyPlayerKeys(int player)
+void GameSetRemotePlayerKeys(int player)
 {
-    memcpy(g_keysInternal, &g_keysPlayers[player], sizeof(KeyPad));
-    *g_keysDriveLeft = g_keysPlayers[player].current.leftShoulder2 != 0;
-    *g_keysDriveRight = g_keysPlayers[player].current.rightShoulder2 != 0;
+    memcpy(pGcsInternalKeys, &GcsRemotePlayerKeys[player], sizeof(GTA_CONTROLSET));
+    *pbyteDriveByLeft = GcsRemotePlayerKeys[player].current.leftShoulder2 != 0;
+    *pbyteDriveByRight = GcsRemotePlayerKeys[player].current.rightShoulder2 != 0;
 }
 
 // 0x000a70f0
-KeyPad* KeyStuff::GetInternalKeys()
+GTA_CONTROLSET* GameGetInternalKeys()
 {
-    return g_keysInternal;
+    return pGcsInternalKeys;
 }
 
 // 0x000a7100
-KeyPad* KeyStuff::GetLocalKeys()
+GTA_CONTROLSET* GameGetLocalPlayerKeys()
 {
-    return &g_keysLocal;
+    return &GcsLocalPlayerKeys;
 }
 
 // 0x000a7110
-KeyPad* KeyStuff::GetPlayerKeys(int player)
+GTA_CONTROLSET* GameGetPlayerKeys(int player)
 {
-    return &g_keysPlayers[player];
+    return &GcsRemotePlayerKeys[player];
 }
 
 // 0x000a7120
-void KeyStuff::ResetKeys(int player)
+void GameResetPlayerKeys(int player)
 {
-    memset(&g_keysPlayers[player], 0, sizeof(KeyPad));
+    memset(&GcsRemotePlayerKeys[player], 0, sizeof(GTA_CONTROLSET));
 }
 
 // 0x000a7140
-void KeyStuff::ResetInternalKeys()
+void GameResetInternalKeys()
 {
-    memset(g_keysInternal, 0, sizeof(GameControllerState) * 2);
+    memset(pGcsInternalKeys, 0, sizeof(GameControllerState) * 2);
 }

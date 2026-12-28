@@ -17,76 +17,76 @@
 #include <string.h>
 
 // 0x00163a78
-char g_netStatsLine[1024] = {0};
+char szDrawLine[1024] = {0};
 // 0x00163e78
-char g_netStatsScratch[16384] = {0};
+char szStatBuf[16384] = {0};
 // 0x00167e78
-char g_netStatsDisplay[16384] = {0};
+char szDispBuf[16384] = {0};
 // 0x0011b858
 
 // 0x000607c0
 CNetStats::CNetStats(IDirect3DDevice9* value)
 {
-    lastUpdateTick = GetTickCount();
-    lastTotalReceived = 0;
-    lastTotalSent = 0;
-    downloadRate = 0;
-    uploadRate = 0;
-    device = value;
+    m_dwLastUpdateTick = GetTickCount();
+    m_dwLastTotalBytesRecv = 0;
+    m_dwLastTotalBytesSent = 0;
+    m_dwBPSDownload = 0;
+    m_dwBPSUpload = 0;
+    m_pD3DDevice = value;
 }
 
 // 0x000607f0
 void CNetStats::Draw()
 {
-    if (!g_pNetGame)
+    if (!pNetGame)
         return;
-    RakClientInterface* client = g_pNetGame->GetRakClient();
+    RakClientInterface* client = pNetGame->GetRakClient();
     if (!client || !client->IsConnected())
         return;
-    RakNetStatisticsStruct* stats = g_pNetGame->GetRakClient()->GetStatistics();
-    if (GetTickCount() - lastUpdateTick > 1000)
+    RakNetStatisticsStruct* stats = pNetGame->GetRakClient()->GetStatistics();
+    if (GetTickCount() - m_dwLastUpdateTick > 1000)
     {
-        lastUpdateTick = GetTickCount();
-        downloadRate = (DWORD)(stats->bitsReceived >> 3) - lastTotalReceived;
-        lastTotalReceived = (DWORD)(stats->bitsReceived >> 3);
-        uploadRate = (DWORD)(stats->totalBitsSent >> 3) - lastTotalSent;
-        lastTotalSent = (DWORD)(stats->totalBitsSent >> 3);
+        m_dwLastUpdateTick = GetTickCount();
+        m_dwBPSDownload = (DWORD)(stats->bitsReceived >> 3) - m_dwLastTotalBytesRecv;
+        m_dwLastTotalBytesRecv = (DWORD)(stats->bitsReceived >> 3);
+        m_dwBPSUpload = (DWORD)(stats->totalBitsSent >> 3) - m_dwLastTotalBytesSent;
+        m_dwLastTotalBytesSent = (DWORD)(stats->totalBitsSent >> 3);
     }
     float down, up;
-    if (downloadRate != 0)
-        down = (float)downloadRate / 1024;
+    if (m_dwBPSDownload != 0)
+        down = (float)m_dwBPSDownload / 1024;
     else
         down = 0.0f;
-    if (uploadRate != 0)
-        up = (float)uploadRate / 1024;
+    if (m_dwBPSUpload != 0)
+        up = (float)m_dwBPSUpload / 1024;
     else
         up = 0.0f;
-    CNetGamePools* pools = g_pNetGame->pools;
-    CLocalPlayer* local = pools->players->local;
-    CPed* ped = local->GetPed();
-    sprintf(g_netStatsDisplay, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", down, up);
+    CNetGamePools* pools = pNetGame->m_pPools;
+    CLocalPlayer* local = pools->m_pPlayerPool->m_pLocalPlayer;
+    CPlayerPed* ped = local->GetPlayerPed();
+    sprintf(szDispBuf, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", down, up);
     BYTE modelCounts[212];
     memset(modelCounts, 0, sizeof(modelCounts));
-    pools = g_pNetGame->pools;
-    CVehiclePool* vehicles = pools->vehicles;
-    CObjectPool* objects = pools->objects;
+    pools = pNetGame->m_pPools;
+    CVehiclePool* vehicles = pools->m_pVehiclePool;
+    CObjectPool* objects = pools->m_pObjectPool;
     DWORD vehicleCount = 0, uniqueModels = 0, objectCount = 0;
     if (objects)
         objectCount = objects->GetCount();
     if (vehicles)
     {
-        int loadedModels = g_pGame->CountLoadedVehicleModels();
+        int loadedModels = pGame->CountLoadedVehicleModels();
         for (int id = 0; id != 2000; id++)
         {
-            if (vehicles->DoesExist(id))
+            if (vehicles->GetSlotState(id))
             {
                 vehicleCount++;
-                if (vehicles->Get(id)->m_pGameVehicle)
+                if (vehicles->GetAt(id)->m_pVehicle)
                 {
                     // the original inlines this second Get too, ours runs out of inline budget
                     WORD vehicleId = (WORD)id;
-                    CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId] ? vehicles->m_pObjects[vehicleId] : 0;
-                    int model = vehicle->m_pGameVehicle->model;
+                    CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bVehicleSlotState[vehicleId] ? vehicles->m_pVehicles[vehicleId] : 0;
+                    int model = vehicle->m_pVehicle->nModelIndex;
                     modelCounts[model - 400]++;
                 }
             }
@@ -97,55 +97,57 @@ void CNetStats::Draw()
                 uniqueModels++;
         }
         char text[256];
-        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetRwObjectCount(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
-        strcat(g_netStatsDisplay, text);
+        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n",
+                vehicleCount, uniqueModels, loadedModels, pGame->GetRwObjectCount(), pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode,
+                GameCountUnusedModelSlots());
+        strcat(szDispBuf, text);
     }
     if (ped)
     {
         if (!ped->IsInVehicle())
-            sprintf(g_netStatsScratch, "OnFoot Send Rate: %u\n", local->GetOnFootSendRate());
+            sprintf(szStatBuf, "OnFoot Send Rate: %u\n", local->GetOptimumOnFootSendRate());
         else
-            sprintf(g_netStatsScratch, "InCar Send Rate: %u\n", local->GetInCarSendRate());
-        strcat(g_netStatsDisplay, g_netStatsScratch);
+            sprintf(szStatBuf, "InCar Send Rate: %u\n", local->GetOptimumInCarSendRate());
+        strcat(szDispBuf, szStatBuf);
     }
-    if (g_pGame)
+    if (pGame)
     {
-        DWORD used = g_pGame->GetUsedMemory();
-        DWORD total = g_pGame->GetStreamingMemory();
+        DWORD used = pGame->GetUsedMemory();
+        DWORD total = pGame->GetStreamingMemory();
         if (used && total)
-            sprintf(g_netStatsScratch, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", used >> 20, total >> 20, g_gamePhysicalMegabytes);
+            sprintf(szStatBuf, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", used >> 20, total >> 20, g_gamePhysicalMegabytes);
         // Native appends the previous scratch contents when either value is0.
-        strcat(g_netStatsDisplay, g_netStatsScratch);
+        strcat(szDispBuf, szStatBuf);
     }
     PROCESS_MEMORY_COUNTERS memory;
     memset(&memory, 0, sizeof(memory));
     if (GetProcessMemoryInfo(GetCurrentProcess(), &memory, sizeof(memory)))
     {
-        sprintf(g_netStatsScratch, "Process Mem: %uKB Working Set: %uKB\n", memory.PagefileUsage >> 10, memory.WorkingSetSize >> 10);
-        strcat(g_netStatsDisplay, g_netStatsScratch);
+        sprintf(szStatBuf, "Process Mem: %uKB Working Set: %uKB\n", memory.PagefileUsage >> 10, memory.WorkingSetSize >> 10);
+        strcat(szDispBuf, szStatBuf);
     }
-    StatisticsToString(stats, g_netStatsScratch, 4);
-    strcat(g_netStatsDisplay, g_netStatsScratch);
-    SIZE fullSize = g_deviceFonts->GetTextScreenSize(g_netStatsDisplay, 0);
-    SIZE probe = g_deviceFonts->GetTextScreenSize("Y", 0);
+    StatisticsToString(stats, szStatBuf, 4);
+    strcat(szDispBuf, szStatBuf);
+    SIZE fullSize = pDefaultFont->MeasureText(szDispBuf, 0);
+    SIZE probe = pDefaultFont->MeasureText("Y", 0);
     RECT rect;
     rect.top = 10;
     // GTA SA virtual address: screen width 0x00C17044
-    rect.right = g_pGame->GetScreenWidth() - 150;
+    rect.right = pGame->GetScreenWidth() - 150;
     rect.left = 10;
     rect.bottom = rect.top + probe.cy;
-    char* text = g_netStatsDisplay;
+    char* text = szDispBuf;
     int x = 0;
-    g_deviceFonts->DrawText(0, "Client Network Stats", rect, 0xff8888ee, TRUE);
+    pDefaultFont->RenderText(0, "Client Network Stats", rect, 0xff8888ee, TRUE);
     rect.top += probe.cy;
     rect.bottom += probe.cy;
     while (*text)
     {
-        g_netStatsLine[x] = *text;
-        if (g_netStatsLine[x] == '\n')
+        szDrawLine[x] = *text;
+        if (szDrawLine[x] == '\n')
         {
-            g_netStatsLine[x] = 0;
-            g_deviceFonts->DrawText(0, g_netStatsLine, rect, 0xffffffff, TRUE);
+            szDrawLine[x] = 0;
+            pDefaultFont->RenderText(0, szDrawLine, rect, 0xffffffff, TRUE);
             rect.top += probe.cy;
             rect.bottom += probe.cy;
             x = 0;

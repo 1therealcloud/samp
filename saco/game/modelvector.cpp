@@ -2,47 +2,47 @@
 
 #include <math.h>
 
-float ModelDotProduct(const CVector* a, const CVector* b)
+float ModelDotProduct(const VECTOR* a, const VECTOR* b)
 {
-    return a->x * b->x + a->y * b->y + a->z * b->z;
+    return a->X * b->X + a->Y * b->Y + a->Z * b->Z;
 }
 
-void ModelCrossProduct(CVector* result, const CVector* a, const CVector* b)
+void ModelCrossProduct(VECTOR* result, const VECTOR* a, const VECTOR* b)
 {
-    float yz = a->y * b->z;
-    float zy = a->z * b->y;
-    result->x = yz - zy;
-    float zx = a->z * b->x;
-    float xz = a->x * b->z;
-    result->y = zx - xz;
-    float xy = a->x * b->y;
-    float yx = a->y * b->x;
-    result->z = xy - yx;
+    float yz = a->Y * b->Z;
+    float zy = a->Z * b->Y;
+    result->X = yz - zy;
+    float zx = a->Z * b->X;
+    float xz = a->X * b->Z;
+    result->Y = zx - xz;
+    float xy = a->X * b->Y;
+    float yx = a->Y * b->X;
+    result->Z = xy - yx;
 }
 
-void ModelSubtract(CVector* result, const CVector* a, const CVector* b)
+void ModelSubtract(VECTOR* result, const VECTOR* a, const VECTOR* b)
 {
-    result->x = a->x - b->x;
-    result->y = a->y - b->y;
-    result->z = a->z - b->z;
+    result->X = a->X - b->X;
+    result->Y = a->Y - b->Y;
+    result->Z = a->Z - b->Z;
 }
 
-void ModelAdd(CVector* result, const CVector* a, const CVector* b)
+void ModelAdd(VECTOR* result, const VECTOR* a, const VECTOR* b)
 {
-    result->x = a->x + b->x;
-    result->y = a->y + b->y;
-    result->z = a->z + b->z;
+    result->X = a->X + b->X;
+    result->Y = a->Y + b->Y;
+    result->Z = a->Z + b->Z;
 }
 
-float ModelLength(const CVector* value)
+float ModelLength(const VECTOR* value)
 {
-    return (float)sqrt(value->z * value->z + value->y * value->y + value->x * value->x);
+    return (float)sqrt(value->Z * value->Z + value->Y * value->Y + value->X * value->X);
 }
 
-void ModelNormalize(CVector* result, const CVector* value)
+void ModelNormalize(VECTOR* result, const VECTOR* value)
 {
     float scale = 1.0f / ModelLength(value);
-    result->x = scale * value->x;
-    result->y = scale * value->y;
-    result->z = scale * value->z;
+    result->X = scale * value->X;
+    result->Y = scale * value->Y;
+    result->Z = scale * value->Z;
 }

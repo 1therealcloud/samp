@@ -8,7 +8,7 @@
 
 #include "game/modelarray.h"
 
-struct CVector;
+struct VECTOR;
 
 // tracing is compiled out
 #define ModelTrace 1 ? (void)0 : (void)printf
@@ -510,7 +510,7 @@ struct CModelGeometry
         return colors;
     }
     // 0x000bc510
-    DWORD SetRepeatedVertexColors(const BYTE* first, const BYTE* second, const CVector* firstDirection, const CVector* secondDirection, float minimum, float maximum);
+    DWORD SetRepeatedVertexColors(const BYTE* first, const BYTE* second, const VECTOR* firstDirection, const VECTOR* secondDirection, float minimum, float maximum);
     void CalculateNormals();
     DWORD GenerateNormals();
     // 0x000bc600
