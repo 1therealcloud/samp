@@ -32,13 +32,13 @@
 // 0x00118274
 const SCRIPT_COMMAND toggle_widescreen = {0x2a3, "i"};
 // 0x00118288
-const SCRIPT_COMMAND g_rpcAttachObjectToPlayerCommand = {0x69b, "iiffffff"};
+const SCRIPT_COMMAND attach_object_to_actor = {0x69b, "iiffffff"};
 // 0x0011829c
 const SCRIPT_COMMAND create_explosion_with_radius = {0x948, "fffii"};
 // 0x001182b0
-const SCRIPT_COMMAND g_rpcDrunkVisualsCommand = {0x52c, "ii"};
+const SCRIPT_COMMAND set_player_drunk_visuals = {0x52c, "ii"};
 // 0x001182c4
-const SCRIPT_COMMAND g_rpcDrunkHandlingCommand = {0x3fd, "ii"};
+const SCRIPT_COMMAND handling_responsiveness = {0x3fd, "ii"};
 
 // 0x00017860
 void ScrEnableStuntBonus(RPCParameters* parameters)
@@ -247,7 +247,7 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrResetPlayerMoney);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrResetPlayerWeapons);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrGivePlayerWeapon);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown64);
+    client->UnregisterAsRemoteProcedureCall(RPC_Nop64);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrLinkVehicleToInterior);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrDeathMessage);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrAttachCameraToObject);
@@ -427,7 +427,7 @@ void ScrSetPlayerDrunkVisuals(RPCParameters* parameters)
     DWORD value;
     stream.Read(value);
     if (pGame->FindPlayerPed())
-        ScriptCommand(&g_rpcDrunkVisualsCommand, 0, value);
+        ScriptCommand(&set_player_drunk_visuals, 0, value);
 }
 
 // 0x00018800
@@ -439,7 +439,7 @@ void ScrSetPlayerDrunkHandling(RPCParameters* parameters)
     DWORD value;
     stream.Read(value);
     if (pGame->FindPlayerPed())
-        ScriptCommand(&g_rpcDrunkHandlingCommand, 0, value);
+        ScriptCommand(&handling_responsiveness, 0, value);
 }
 
 // 0x000188b0
@@ -935,7 +935,7 @@ void ScrGivePlayerWeapon(RPCParameters* parameters)
 }
 
 // 0x0001a230
-void ScrRpc64(RPCParameters* parameters)
+void ScrNop64(RPCParameters* parameters)
 {
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
@@ -1557,7 +1557,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
     if (player == pNetGame->GetPlayerPool()->GetLocalPlayerID())
     {
         CPlayerPed* ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
-        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY, (double)offsetZ, (double)rotationX, (double)rotationY,
+        ScriptCommand(&attach_object_to_actor, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY, (double)offsetZ, (double)rotationX, (double)rotationY,
                       (double)rotationZ);
     }
     else
@@ -1566,7 +1566,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
         if (!remote)
             return;
         CPlayerPed* ped = remote->GetPlayerPed();
-        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY, (double)offsetZ, (double)rotationX, (double)rotationY,
+        ScriptCommand(&attach_object_to_actor, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY, (double)offsetZ, (double)rotationX, (double)rotationY,
                       (double)rotationZ);
     }
 }
@@ -2162,7 +2162,7 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrResetPlayerMoney, ScrResetMoney);
     client->RegisterAsRemoteProcedureCall(RPC_ScrResetPlayerWeapons, ScrResetPlayerWeapons);
     client->RegisterAsRemoteProcedureCall(RPC_ScrGivePlayerWeapon, ScrGivePlayerWeapon);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown64, ScrRpc64);
+    client->RegisterAsRemoteProcedureCall(RPC_Nop64, ScrNop64);
     client->RegisterAsRemoteProcedureCall(RPC_ScrLinkVehicleToInterior, ScrLinkVehicle);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetPlayerArmor, ScrSetPlayerArmour);
     client->RegisterAsRemoteProcedureCall(RPC_ScrDeathMessage, ScrDeathMessage);

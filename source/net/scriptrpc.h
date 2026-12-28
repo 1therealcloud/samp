@@ -21,8 +21,6 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters);
 void ScrSetPlayerAttachedObject(RPCParameters* parameters);
 // 0x0001d780
 void ScrSetPlayerVirtualWorld(RPCParameters* parameters);
-// 0x00118288
-extern const SCRIPT_COMMAND g_rpcAttachObjectToPlayerCommand;
 // 0x0001da90
 void ScrSetPlayerName(RPCParameters* parameters);
 // 0x000188b0
@@ -50,11 +48,9 @@ void ScrSetPlayerDrunkHandling(RPCParameters* parameters);
 void ScrNop125(RPCParameters* parameters);
 // reads a word and ignores it
 // 0x0001a230
-void ScrRpc64(RPCParameters* parameters);
-// 0x001182b0
-extern const SCRIPT_COMMAND g_rpcDrunkVisualsCommand;
+void ScrNop64(RPCParameters* parameters);
 // 0x001182c4
-extern const SCRIPT_COMMAND g_rpcDrunkHandlingCommand;
+extern const SCRIPT_COMMAND handling_responsiveness;
 // 0x00017a60
 void ScrSetSpawnInfo(RPCParameters* parameters);
 // 0x00018250

@@ -43,7 +43,7 @@
 #include <static_assert.h>
 
 // 0x001179c8
-const SCRIPT_COMMAND g_netRemoveMapIconCommand = {0x164, "i"};
+const SCRIPT_COMMAND disable_marker = {0x164, "i"};
 // 0x00117a39
 
 // 0x00156b2c
@@ -51,7 +51,7 @@ DWORD iVehiclePoolProcessFlag = 0;
 // 0x00156b30
 DWORD iPickupPoolProcessFlag = 0;
 // 0x00156b34
-DWORD dwNetGameUnused = 0;
+DWORD pPacketLogger = 0;
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
 
@@ -79,7 +79,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     pGame->EnableZoneNames(0);
     m_pSettings->m_iDeathDropMoney = 0;
     m_pSettings->m_iSpawnsAvailable = 0;
-    m_pSettings->m_bNameTagLineOfSight = 1;
+    m_pSettings->m_bNameTagLOS = 1;
     m_pSettings->m_byteHoldTime = 1;
     m_pSettings->m_bUseCJWalk = 0;
     m_pSettings->m_bDisableEnterExits = 0;
@@ -682,7 +682,7 @@ void CNetGame::ShutdownForGameModeRestart()
     m_pSettings->m_byteWorldMinute = 0;
     m_pSettings->m_byteWeather = 1;
     m_pSettings->m_byteHoldTime = 1;
-    m_pSettings->m_bNameTagLineOfSight = 1;
+    m_pSettings->m_bNameTagLOS = 1;
     m_pSettings->m_bUseCJWalk = 0;
     *(DWORD*)&m_pSettings->m_fGravity = 0x3c03126f;
     m_pSettings->m_iDeathDropMoney = 0;
@@ -914,7 +914,7 @@ inline void CNetGame::DisableMapIcon(BYTE index)
 {
     if (index < 100)
     {
-        ScriptCommand(&g_netRemoveMapIconCommand, m_dwMapIcon[index]);
+        ScriptCommand(&disable_marker, m_dwMapIcon[index]);
         m_dwMapIcon[index] = 0;
     }
 }

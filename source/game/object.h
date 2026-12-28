@@ -11,8 +11,8 @@ struct IDirect3DTexture9;
 #pragma pack(push, 1)
 struct ObjectMaterialTextInfo
 {
-    BYTE unknown00, index;
-    BYTE unknown02[0x88];
+    BYTE _pad00, index;
+    BYTE _pad02[0x88];
     BYTE size;
     char font[65];
     BYTE fontSize, bold;
@@ -46,10 +46,10 @@ public:
     VECTOR m_vecWorldCentre;
     float m_fCameraDistance;
     BYTE m_byteDrawLast;
-    BYTE unknown6d[0x40];
+    MATRIX4X4 m_matCurrent;
     VECTOR m_vecEulerRotation;
-    BYTE unknownb9;
-    DWORD unknownba;
+    BYTE m_byteAttached; // a guess
+    DWORD m_dwAttachedGTAId; // a guess
     WORD m_wAttachedVehicle, m_wAttachedObject;
     VECTOR m_vecAttachmentOffset, m_vecAttachmentRotation;
     BYTE m_byteAttachmentRotationSync;
@@ -61,13 +61,15 @@ public:
     VECTOR m_vecTargetEuler, m_vecAngleDelta;
     BYTE m_byteMoving;
     float m_fMoveSpeed;
-    BYTE unknown1b4, m_byteRotationEnabled;
-    BYTE unknown1b6[0x0d];
+    BYTE m_byteRotating; // a guess
+    BYTE m_byteRotationEnabled;
+    BYTE m_bIsPlayerSurfing;
+    VECTOR m_vecPlayerSurfOffs;
     ObjectMaterialState m_Materials;
     BOOL m_bHasMaterials;
     DWORD m_dwMaterialPassState;
     BYTE m_byteLightingPassRequested, m_byteLightingPassEntered;
-    DWORD unknown1195;
+    DWORD m_dwMaterialCount; // a guess
     BYTE m_byteTimeVisibilityEnabled, m_byteVisibilityStartHour, m_byteVisibilityEndHour;
 
     // 0x000715c0

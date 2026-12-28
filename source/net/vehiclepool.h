@@ -6,7 +6,7 @@
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-struct VEHICLE_SPAWN_INFO
+struct NEW_VEHICLE
 {
     WORD VehicleID;
     int iVehicleType;
@@ -30,7 +30,7 @@ public:
     void Process();
     // no bounds check
     // 0x0001eb40
-    BOOL New(const VEHICLE_SPAWN_INFO* entry);
+    BOOL New(const NEW_VEHICLE* entry);
     // clears the flag even on failure
     // 0x0001edc0
     void ProcessWaitingList();
@@ -54,7 +54,7 @@ public:
     // 0x0001e730
     int FindNearestToPoint(float x, float y, float z);
     // 0x0001e7d0
-    void Queue(const VEHICLE_SPAWN_INFO* entry);
+    void Queue(const NEW_VEHICLE* entry);
     // no bounds check
     // 0x0001e680
     DWORD GetRef(int id);
@@ -63,24 +63,23 @@ public:
     // 0x0001e8e0
     bool TestCollisionShapes(const GameColSphere* first, const GameColSphere* second);
     int m_iLargestID;
-    VEHICLE_SPAWN_INFO m_SpawnInfo[100];
-    DWORD m_bSpawnInfoActive[100];
+    NEW_VEHICLE m_NewVehicleWaiting[100];
+    DWORD m_bWaitingSlotState[100];
     CVehicle* m_pVehicles[2000];
     BOOL m_bVehicleSlotState[2000];
     void* m_pGTAVehicles[2000];
-    DWORD unknown6ef4[2000];
-    // the name is ours
-    WORD m_wUnoccupiedSyncOwner[2000];
+    int m_iRespawnDelay[2000];
+    WORD m_LastUndrivenID[2000];
     DWORD m_dwLastTick[2000];
     BOOL m_bIsActive[2000];
     BOOL m_bIsWasted[2000];
     DWORD m_dwDestroyTick[2000];
-    VECTOR m_vecSpawnPosition[2000];
+    VECTOR m_vecSpawnPos[2000];
     DWORD m_bLicensePlatesReady;
     // 0x00002df0
     void SetUnoccupiedSyncOwner(WORD vehicle, WORD player)
     {
-        m_wUnoccupiedSyncOwner[vehicle] = player;
+        m_LastUndrivenID[vehicle] = player;
     }
     // 0x00001120
     CVehicle* GetAt(WORD id)
@@ -105,15 +104,15 @@ public:
 STATIC_ASSERT(offsetof(CVehiclePool, m_pVehicles) == 0x1134);
 STATIC_ASSERT(offsetof(CVehiclePool, m_bVehicleSlotState) == 0x3074);
 STATIC_ASSERT(offsetof(CVehiclePool, m_pGTAVehicles) == 0x4fb4);
-STATIC_ASSERT(offsetof(CVehiclePool, m_bSpawnInfoActive) == 0xfa4);
-STATIC_ASSERT(offsetof(CVehiclePool, m_wUnoccupiedSyncOwner) == 0x8e34);
+STATIC_ASSERT(offsetof(CVehiclePool, m_bWaitingSlotState) == 0xfa4);
+STATIC_ASSERT(offsetof(CVehiclePool, m_LastUndrivenID) == 0x8e34);
 STATIC_ASSERT(offsetof(CVehiclePool, m_dwLastTick) == 0x9dd4);
 STATIC_ASSERT(offsetof(CVehiclePool, m_bIsActive) == 0xbd14);
 STATIC_ASSERT(offsetof(CVehiclePool, m_bLicensePlatesReady) == 0x17894);
 STATIC_ASSERT(sizeof(CVehiclePool) == 0x17898);
-STATIC_ASSERT(sizeof(VEHICLE_SPAWN_INFO) == 40);
-STATIC_ASSERT(offsetof(VEHICLE_SPAWN_INFO, iVehicleType) == 2);
-STATIC_ASSERT(offsetof(VEHICLE_SPAWN_INFO, fHealth) == 0x18);
-STATIC_ASSERT(offsetof(VEHICLE_SPAWN_INFO, byteSiren) == 0x27);
+STATIC_ASSERT(sizeof(NEW_VEHICLE) == 40);
+STATIC_ASSERT(offsetof(NEW_VEHICLE, iVehicleType) == 2);
+STATIC_ASSERT(offsetof(NEW_VEHICLE, fHealth) == 0x18);
+STATIC_ASSERT(offsetof(NEW_VEHICLE, byteSiren) == 0x27);
 
 #endif // VEHICLEPOOL_H

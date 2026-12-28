@@ -10,7 +10,7 @@ class CModelPreview
 {
 public:
     void *camera, *frame, *light, *texture, *colorRaster, *depthRaster;
-    DWORD unknown18;
+    DWORD clump; // a guess
     // 0x0006c700
     CModelPreview();
     // 0x0006b880

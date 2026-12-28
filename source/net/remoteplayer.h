@@ -96,14 +96,14 @@ public:
     INCAR_SYNC_DATA m_icSync;
     TRAILER_SYNC_DATA m_trSync;
     AIM_SYNC_DATA m_aimSync;
-    BYTE unknown114[12];
+    BYTE _pad114[12];
     VECTOR m_vecOnfootTargetPos, m_vecOnfootTargetSpeed;
     VECTOR m_vecIncarTargetPos, m_vecIncarTargetSpeed;
-    BYTE unknown150[0x40];
+    MATRIX4X4 m_matIncarTarget;
     VECTOR m_vecPositionInaccuracy;
     GameQuaternion m_quatIncarTargetRotation;
     float m_fReportedArmour, m_fReportedHealth;
-    BYTE unknown1b4[12];
+    VECTOR m_vecReferencePosition;
     DWORD m_dwAppliedAnimation;
     BYTE m_byteUpdateFromNetwork;
     DWORD m_dwLastUpdateTick, m_dwLastNetworkTimestamp;

@@ -26,8 +26,8 @@ class CActorPool
     DWORD m_bActorSlotState[1000];
     void* m_pGTAActors[1000];
     // the arrays are not cleared
-    DWORD m_bState1[1000];
-    DWORD m_bState2[1000];
+    DWORD m_bIsActive[1000];
+    DWORD m_bIsWasted[1000];
 
 public:
     // 0x00001610

@@ -23,7 +23,7 @@ public:
     BOOL m_bEnabled;
     int m_iPlayerCount;
     float m_fScreenOffsetX, m_fScreenOffsetY, m_fScalar, m_fWidth, m_fHeight, m_fHeaderHeight;
-    DWORD unknown20;
+    BOOL m_bSorted;
     float m_fIdWidthRatio, m_fScoreWidthRatio, m_fNameWidthRatio;
     IDirect3DDevice9* m_pDevice;
     CDXUTDialog* m_pGameUI;

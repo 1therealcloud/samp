@@ -48,8 +48,6 @@ extern MATRIX4X4 matLocal;
 extern VECTOR g_nametagBone;
 // 0x0017ebf4
 extern VECTOR PlayerPos;
-// 0x0011c7a4
-extern const SCRIPT_COMMAND g_nametagLineOfSightCommand;
 // 0x0011c7b8
 // 0x00074dc0
 void ClientDrawLabels();

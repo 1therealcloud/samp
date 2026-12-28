@@ -17,15 +17,15 @@ const SCRIPT_COMMAND restore_camera_jumpcut = {0x2eb, {0x0, 0x0, 0x0, 0x0, 0x0, 
 // 0x0011e460
 const SCRIPT_COMMAND set_camera_position = {0x15f, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e474
-const SCRIPT_COMMAND g_cameraStop = {0x925, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND camera_reset_new_scriptables = {0x925, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e488
-const SCRIPT_COMMAND g_cameraMove = {0x936, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND camera_set_vector_move = {0x936, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e49c
-const SCRIPT_COMMAND g_cameraTrack = {0x920, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND camera_set_vector_track = {0x920, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e4b0
-const SCRIPT_COMMAND g_cameraPersistTrack = {0x92f, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND camera_persist_track = {0x92f, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e4c4
-const SCRIPT_COMMAND g_cameraPersistPosition = {0x930, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND camera_persist_pos = {0x930, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 
 // 0x0009d280
 void CCamera::Fade(BOOL in)
@@ -92,16 +92,16 @@ void CCamera::TakeControl(void* target, int mode, int switchType)
 // 0x0009d3d0
 void CCamera::SetMoveVector(VECTOR* from, VECTOR* to, int time, BYTE mode)
 {
-    ScriptCommand(&g_cameraStop);
-    ScriptCommand(&g_cameraPersistPosition, 1);
-    ScriptCommand(&g_cameraMove, (double)from->X, (double)from->Y, (double)from->Z, (double)to->X, (double)to->Y, (double)to->Z, time, (int)mode);
+    ScriptCommand(&camera_reset_new_scriptables);
+    ScriptCommand(&camera_persist_pos, 1);
+    ScriptCommand(&camera_set_vector_move, (double)from->X, (double)from->Y, (double)from->Z, (double)to->X, (double)to->Y, (double)to->Z, time, (int)mode);
 }
 
 // 0x0009d440
 void CCamera::SetTrackVector(VECTOR* from, VECTOR* to, int time, BYTE mode)
 {
-    ScriptCommand(&g_cameraPersistTrack, 1);
-    ScriptCommand(&g_cameraTrack, (double)from->X, (double)from->Y, (double)from->Z, (double)to->X, (double)to->Y, (double)to->Z, time, (int)mode);
+    ScriptCommand(&camera_persist_track, 1);
+    ScriptCommand(&camera_set_vector_track, (double)from->X, (double)from->Y, (double)from->Z, (double)to->X, (double)to->Y, (double)to->Z, time, (int)mode);
 }
 
 // 0x0009d4a0
@@ -141,8 +141,8 @@ float CCamera::GetDistanceToPoint(VECTOR* point)
 // 0x0009d580
 void CCamera::Restore()
 {
-    ScriptCommand(&g_cameraPersistPosition, 0);
-    ScriptCommand(&g_cameraStop);
+    ScriptCommand(&camera_persist_pos, 0);
+    ScriptCommand(&camera_reset_new_scriptables);
     m_pAttachedTo = 0;
     ScriptCommand(&set_camera_behind_player);
     ScriptCommand(&restore_camera_jumpcut);
@@ -151,7 +151,7 @@ void CCamera::Restore()
 // 0x0009d5c0
 void CCamera::SetPosition(float x, float y, float z, float rotationX, float rotationY, float rotationZ)
 {
-    ScriptCommand(&g_cameraStop);
+    ScriptCommand(&camera_reset_new_scriptables);
     m_pAttachedTo = 0;
     ScriptCommand(&set_camera_position, (double)x, (double)y, (double)z, (double)rotationX, (double)rotationY, (double)rotationZ);
 }
@@ -159,7 +159,7 @@ void CCamera::SetPosition(float x, float y, float z, float rotationX, float rota
 // 0x0009d620
 void CCamera::LookAtPoint(float x, float y, float z, int type)
 {
-    ScriptCommand(&g_cameraStop);
+    ScriptCommand(&camera_reset_new_scriptables);
     m_pAttachedTo = 0;
     ScriptCommand(&point_camera, (double)x, (double)y, (double)z, type);
 }

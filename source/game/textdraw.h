@@ -57,7 +57,7 @@ public:
     char m_szText[801];
     char m_szString[801 * 2];
     TEXT_DRAW_DATA m_TextDrawData;
-    BYTE unknown9be;
+    BYTE _pad9be;
     BYTE m_byteHasSelectableRect, m_byteHasKeyCodes;
     RECT m_rcSelectable;
     BYTE m_byteHovered;

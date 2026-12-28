@@ -60,7 +60,7 @@ char* FileNameOnly(char* path);
 // 0x000624d0
 char* strtolower(char* name);
 // 0x0016c358
-extern BYTE* g_archiveRealCreateFileAValidation;
+extern BYTE* Real_CreateFileW;
 // compares three bytes only
 // 0x00061df0
 BOOL IsCheckableFile(const char* extension);
@@ -73,7 +73,7 @@ char* ExtensionOnly(char* path);
 // 0x00061e50
 void CheckFileHash(DWORD hash, HANDLE file);
 // 0x000626b0
-HANDLE WINAPI Arch_CreateFileAWithValidation(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile);
+HANDLE WINAPI Arch_CreateFileW(WORD* name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile);
 // 0x000625d0
 HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile);
 // 0x00062270

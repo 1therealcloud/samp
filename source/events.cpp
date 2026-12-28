@@ -19,7 +19,7 @@
 // 0x00156980
 CPlayerPed* pDriverPed = 0;
 // 0x00156984
-DWORD dwEventUnused = 0;
+DWORD dwStack = 0;
 // 0x00156988
 DWORD dwParams[4] = {0};
 // 0x00156998
@@ -30,7 +30,7 @@ void* ScmInst = 0;
 // 0x00001aa0
 void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD dwParam2, DWORD dwParam3)
 {
-    if (!pNetGame || g_localSkipInitialState)
+    if (!pNetGame || bFirstSpawn)
         return;
     CNetGamePools* pools = pNetGame->m_pPools;
     CVehiclePool* vehicles = pools->m_pVehiclePool;

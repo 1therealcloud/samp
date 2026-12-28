@@ -51,7 +51,7 @@
 #define RPC_ScrShowDialog                 "\x3d" // 61
 #define RPC_DialogResponse                "\x3e" // 62
 #define RPC_ScrDestroyPickup              "\x3f" // 63
-#define RPC_Unknown64                     "\x40" // 64
+#define RPC_Nop64                         "\x40" // 64
 #define RPC_ScrLinkVehicleToInterior      "\x41" // 65
 #define RPC_ScrSetPlayerArmor             "\x42" // 66
 #define RPC_ScrSetPlayerArmedWeapon       "\x43" // 67

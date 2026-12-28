@@ -71,17 +71,17 @@ const SCRIPT_COMMAND set_current_time = {0xc0, "ii"};
 // 0x0011e6a0
 const SCRIPT_COMMAND is_model_available = {0x248, "i"};
 // 0x0011e6b4
-const SCRIPT_COMMAND g_gameDeleteMarkerCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND disable_marker = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e6c8
-const SCRIPT_COMMAND g_gameMarkerColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_marker_color = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e6dc
 const SCRIPT_COMMAND create_radar_marker_without_sphere = {0x4ce, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e6f0
-const SCRIPT_COMMAND g_gameMarkerModeCommand = {0x168, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND show_on_radar = {0x168, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e704
 const SCRIPT_COMMAND create_icon_marker_sphere = {0x2a7, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e718
-const SCRIPT_COMMAND g_gameCreateMarkerType1Command = {0x2a8, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND add_sprite_blip_for_coord = {0x2a8, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e72c
 const SCRIPT_COMMAND is_actor_near_point_3d = {0xfe, {0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e740
@@ -97,9 +97,9 @@ const SCRIPT_COMMAND enable_train_traffic = {0x6d7, {0x69, 0x0, 0x0, 0x0, 0x0, 0
 // 0x0011e7a4
 const SCRIPT_COMMAND release_model = {0x249, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e7b8
-const SCRIPT_COMMAND g_gameCurrentInteriorCommand = {0x77e, "v"};
+const SCRIPT_COMMAND get_active_interior = {0x77e, "v"};
 // 0x0011e7cc
-const SCRIPT_COMMAND g_gameRefreshRendererCommand = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND refresh_streaming_at = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e7e0
 const SCRIPT_COMMAND request_animation = {0x4ed, {0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e7f4
@@ -139,9 +139,9 @@ CGame::CGame()
     m_iCursorMode = 0;
     m_iInputEnableWaitFrames = 0;
     m_bClockEnabled = FALSE;
-    unknown6d = 0;
+    m_byteClockFrozen = 0;
     memset(g_gameUsedPlayerSlots, 0, sizeof(g_gameUsedPlayerSlots));
-    memset(m_bKeepLoadedVehicleModels, 0, sizeof(m_bKeepLoadedVehicleModels));
+    memset(m_byteKeepLoadedVehicles, 0, sizeof(m_byteKeepLoadedVehicles));
     m_dwTrackedNameDigestMatches = 0;
     m_bHeadMove = TRUE;
     m_iFrameLimiter = 90;
@@ -248,7 +248,7 @@ CVehicle* CGame::NewVehicle(int model, float x, float y, float z, float rotation
 {
     // no check of the model range
     DWORD keepLoaded = 0;
-    if (m_bKeepLoadedVehicleModels[model - 400])
+    if (m_byteKeepLoadedVehicles[model - 400])
         keepLoaded = 1;
     CVehicle* vehicle = new CVehicle(model, x, y, z, rotation, keepLoaded, siren);
     // leaks the wrapper when the game does not create the object
@@ -744,7 +744,7 @@ void CGame::DisableTrainTraffic()
 // 0x000a0a60
 void CGame::RefreshStreamingAt(float x, float y)
 {
-    ScriptCommand(&g_gameRefreshRendererCommand, (double)x, (double)y);
+    ScriptCommand(&refresh_streaming_at, (double)x, (double)y);
 }
 
 // 0x000a0a90
@@ -812,7 +812,7 @@ DWORD CGame::CreateRadarMarkerIcon(int icon, float x, float y, float z, DWORD co
     if (type == 0)
         ScriptCommand(&create_radar_marker_without_sphere, (double)x, (double)y, (double)z, icon, &marker);
     else if (type == 1)
-        ScriptCommand(&g_gameCreateMarkerType1Command, (double)x, (double)y, (double)z, icon, &marker);
+        ScriptCommand(&add_sprite_blip_for_coord, (double)x, (double)y, (double)z, icon, &marker);
     else if (type == 2)
         ScriptCommand(&create_radar_marker_icon, (double)x, (double)y, (double)z, icon, &marker);
     else if (type == 3)
@@ -823,13 +823,13 @@ DWORD CGame::CreateRadarMarkerIcon(int icon, float x, float y, float z, DWORD co
     {
         if (color < 1004u)
         {
-            ScriptCommand(&g_gameMarkerColorCommand, marker, color);
-            ScriptCommand(&g_gameMarkerModeCommand, marker, 2);
+            ScriptCommand(&set_marker_color, marker, color);
+            ScriptCommand(&show_on_radar, marker, 2);
         }
         else
         {
-            ScriptCommand(&g_gameMarkerColorCommand, marker, color);
-            ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
+            ScriptCommand(&set_marker_color, marker, color);
+            ScriptCommand(&show_on_radar, marker, 3);
         }
     }
     return marker;
@@ -838,14 +838,14 @@ DWORD CGame::CreateRadarMarkerIcon(int icon, float x, float y, float z, DWORD co
 // 0x000a0ce0
 void CGame::DisableMarker(DWORD marker)
 {
-    ScriptCommand(&g_gameDeleteMarkerCommand, marker);
+    ScriptCommand(&disable_marker, marker);
 }
 
 // 0x000a0d00
 BYTE CGame::GetActiveInterior()
 {
     DWORD interior;
-    ScriptCommand(&g_gameCurrentInteriorCommand, &interior);
+    ScriptCommand(&get_active_interior, &interior);
     return (BYTE)interior;
 }
 
@@ -856,7 +856,7 @@ void CGame::UpdateFarClippingPlane()
     if (ped)
     {
         DWORD interior;
-        ScriptCommand(&g_gameCurrentInteriorCommand, &interior);
+        ScriptCommand(&get_active_interior, &interior);
         if ((BYTE)interior == 0)
         {
             fFarClip = 1250.0f - ped->mat->pos.Z * 2.0f;
@@ -1224,7 +1224,7 @@ int CGame::CountLoadedVehicleModels()
 // 0x000a1430
 void CGame::SetRequiredVehicleModels(BYTE* priorities)
 {
-    memset(m_bKeepLoadedVehicleModels, 0, sizeof(m_bKeepLoadedVehicleModels));
+    memset(m_byteKeepLoadedVehicles, 0, sizeof(m_byteKeepLoadedVehicles));
     int model = 400;
     do
     {
@@ -1267,7 +1267,7 @@ void CGame::SetRequiredVehicleModels(BYTE* priorities)
             int model = models[i];
             ScriptCommand(&request_model, model);
             ScriptCommand(&load_requested_models);
-            m_bKeepLoadedVehicleModels[model - 400] = true;
+            m_byteKeepLoadedVehicles[model - 400] = true;
         }
     }
     while (++i != 80);
@@ -1509,12 +1509,12 @@ void CGame::SetCheckpointInformation(const VECTOR* position, const VECTOR* size)
     s->m_vecCheckpointExtent = *size;
     if (s->m_dwCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, s->m_dwCheckpointMarker);
+        ScriptCommand(&disable_marker, s->m_dwCheckpointMarker);
         s->m_dwCheckpointMarker = 0;
         DWORD marker = 0;
         ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecCheckpointPos.X, (double)s->m_vecCheckpointPos.Y, (double)s->m_vecCheckpointPos.Z, 0, &marker);
-        ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
-        ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
+        ScriptCommand(&set_marker_color, marker, 1005);
+        ScriptCommand(&show_on_radar, marker, 3);
         s->m_dwCheckpointMarker = marker;
     }
 }
@@ -1550,15 +1550,15 @@ void CGame::UpdateCheckpoints()
             {
                 DWORD marker = 0;
                 ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecCheckpointPos.X, (double)s->m_vecCheckpointPos.Y, (double)s->m_vecCheckpointPos.Z, 0, &marker);
-                ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
-                ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
+                ScriptCommand(&set_marker_color, marker, 1005);
+                ScriptCommand(&show_on_radar, marker, 3);
                 s->m_dwCheckpointMarker = marker;
             }
         }
     }
     else if (s->m_dwCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, s->m_dwCheckpointMarker);
+        ScriptCommand(&disable_marker, s->m_dwCheckpointMarker);
         s->m_dwCheckpointMarker = 0;
     }
     if (s->m_bRaceCheckpointsEnabled)
@@ -1568,14 +1568,14 @@ void CGame::UpdateCheckpoints()
             DWORD marker = 0;
             ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecRaceCheckpointPos.X, (double)s->m_vecRaceCheckpointPos.Y, (double)s->m_vecRaceCheckpointPos.Z, 0,
                           &marker);
-            ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
-            ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
+            ScriptCommand(&set_marker_color, marker, 1005);
+            ScriptCommand(&show_on_radar, marker, 3);
             s->m_dwRaceCheckpointMarker = marker;
         }
     }
     else if (s->m_dwRaceCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, s->m_dwRaceCheckpointMarker);
+        ScriptCommand(&disable_marker, s->m_dwRaceCheckpointMarker);
         if (s->m_dwRaceCheckpointHandle)
         {
             ScriptCommand(&destroy_racing_checkpoint, s->m_dwRaceCheckpointHandle);
@@ -1608,13 +1608,13 @@ void CGame::SetRaceCheckpointInformation(BYTE type, const VECTOR* position, cons
     m_checkpoints.m_byteRaceType = type;
     if (m_checkpoints.m_dwRaceCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, m_checkpoints.m_dwRaceCheckpointMarker);
+        ScriptCommand(&disable_marker, m_checkpoints.m_dwRaceCheckpointMarker);
         m_checkpoints.m_dwRaceCheckpointMarker = 0;
         DWORD marker = 0;
         ScriptCommand(&create_radar_marker_without_sphere, (double)m_checkpoints.m_vecRaceCheckpointPos.X, (double)m_checkpoints.m_vecRaceCheckpointPos.Y,
                       (double)m_checkpoints.m_vecRaceCheckpointPos.Z, 0, &marker);
-        ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
-        ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
+        ScriptCommand(&set_marker_color, marker, 1005);
+        ScriptCommand(&show_on_radar, marker, 3);
         m_checkpoints.m_dwRaceCheckpointMarker = marker;
     }
     MakeRaceCheckpoint();

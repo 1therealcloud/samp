@@ -134,7 +134,7 @@ DWORD dwFogEnabled = 0;
 // 0x002aca70
 DWORD gDisableAllFog = 0;
 // 0x002aca74
-DWORD dwMainUnused = 0;
+DWORD dwLastFrameRateCheck = 0;
 // 0x002aca78
 DWORD g_clientIntegrityFramePrevious = 0;
 // 0x002aca7c

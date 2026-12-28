@@ -22,8 +22,8 @@ struct SkinMeshContainer : D3DXMESHCONTAINER
     ID3DXMesh* workingMesh;
     D3DXMATRIX* boneOffsets;
     D3DXMATRIX** boneFrames;
-    void* unknown38;
-    DWORD unknown3c;
+    void* attributeTable;
+    DWORD attributeGroups;
 };
 
 // 0x0011f8c8 (vtable)

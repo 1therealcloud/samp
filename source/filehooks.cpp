@@ -32,7 +32,7 @@ BYTE* Real_SetFilePointer = 0;
 // 0x0016c354
 BYTE* Real_CreateFileA = 0;
 // 0x0016c358
-BYTE* g_archiveRealCreateFileAValidation = 0;
+BYTE* Real_CreateFileW = 0;
 // 0x0016c35c
 BYTE* Real_ReadFile = 0;
 // 0x0016c360
@@ -42,9 +42,9 @@ BYTE* Real_GetFileType = 0;
 // 0x0016c368
 BYTE* Real_ShowCursor = 0;
 // 0x0016c36c
-DWORD dwFileUnused2 = 0;
+DWORD Real_GetAsyncKeyState = 0;
 // 0x0016c370
-DWORD dwFileUnused3 = 0;
+DWORD Real_GetModuleHandleA = 0;
 // 0x0016c374
 DWORD dwFileUnused4 = 0;
 // 0x0016c378
@@ -385,10 +385,10 @@ HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURIT
 }
 
 // 0x000626b0
-HANDLE WINAPI Arch_CreateFileAWithValidation(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile)
+HANDLE WINAPI Arch_CreateFileW(WORD* name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile)
 {
-    typedef HANDLE(WINAPI * Original)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
-    HANDLE file = ((Original)g_archiveRealCreateFileAValidation)(name, access, share, security, disposition, flags, templateFile);
+    typedef HANDLE(WINAPI * Original)(WORD*, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
+    HANDLE file = ((Original)Real_CreateFileW)(name, access, share, security, disposition, flags, templateFile);
     if (IsCheckableFile(ExtensionOnly((char*)name)))
         CheckFileHash(GetFileNameHash(strtolower(FileNameOnly((char*)name))), file);
     return file;

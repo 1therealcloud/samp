@@ -577,7 +577,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(const void* data)
         if (FloatOffset(sync->vecPosition.Z, matrix.pos.Z) > 0.05)
             speed.Z += (sync->vecPosition.Z - matrix.pos.Z) * fInCarCorrectionMultiplier;
         vehicle->SetMoveSpeedVector(speed);
-        vehicle->m_dwRemoteUnoccupiedSync = 1;
+        vehicle->m_bRemoteUnocSync = 1;
     }
 }
 

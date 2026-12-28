@@ -36,11 +36,11 @@ float g_debugHeightmapStartY = 0;
 // 0x0018dde8
 DWORD iGameDebugType = 0;
 // 0x0018ddec
-DWORD g_debugSelectionFlagA = 0;
+DWORD dwDebugEntity1 = 0;
 // 0x0018ddf0
-DWORD g_debugSelectionFlagB = 0;
+DWORD dwDebugEntity2 = 0;
 // 0x0018ddf4
-DWORD dwDebugUnused1 = 0;
+DWORD debug_draw_top = 0;
 // 0x0018ddf8
 DWORD dwDebugUnused2 = 0;
 // 0x0018ddfc
@@ -150,7 +150,7 @@ void GameDebugWriteHeightmap()
 void GameDebugOpenHeightmap()
 {
     g_debugHeightmapFile = fopen("c:\\blocks\\SA2_bos.hmap", "wb");
-    g_debugHeightmapFlagCopy = g_debugSelectionFlagA;
+    g_debugHeightmapFlagCopy = dwDebugEntity1;
     g_debugHeightmapStage = 1;
 }
 
@@ -199,8 +199,8 @@ void GameDebugProcessHeightmap()
 void GameDebugEntity(DWORD first, DWORD second, DWORD stage)
 {
     iGameDebugType = stage;
-    g_debugSelectionFlagA = first;
-    g_debugSelectionFlagB = second;
+    dwDebugEntity1 = first;
+    dwDebugEntity2 = second;
 }
 
 // 0x0009df00
@@ -274,8 +274,8 @@ void GameDrawDebugEntities()
         pVehicle = 0;
         pCam->Restore();
         iGameDebugType = 0;
-        g_debugSelectionFlagA = 0;
-        g_debugSelectionFlagB = 0;
+        dwDebugEntity1 = 0;
+        dwDebugEntity2 = 0;
         CPlayerPed* ped = pGame->FindPlayerPed();
         if (ped)
         {
