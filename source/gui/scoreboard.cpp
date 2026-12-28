@@ -74,7 +74,7 @@ CScoreBoard::CScoreBoard(IDirect3DDevice9* device)
     this->m_pDevice = device;
     m_pGameUI = 0;
     m_pListBox = 0;
-    unknown3c = 0;
+    m_iOffset = 0;
     m_iSortMode = 0;
     m_iPlayerCount = 0;
     if (!pGame || (*(int*)0x00c17044) <= 800)

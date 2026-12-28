@@ -52,23 +52,16 @@ void __stdcall ActorPoolUnused(int, int)
 // 0x00001770
 WORD CActorPool::FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float rayValue)
 {
-    struct RayPoint
-    {
-        VECTOR point;
-        float value;
-        DWORD unknown10;
-    };
-    STATIC_ASSERT(sizeof(RayPoint) == 20);
-    RayPoint from, to;
-    from.point.X = origin->X;
-    from.point.Y = origin->Y;
-    from.point.Z = origin->Z;
-    from.value = rayValue;
-    to.point.X = end->X;
-    to.point.Y = end->Y;
-    to.point.Z = end->Z;
-    to.value = rayValue;
-    // unknown10 is not initialized
+    GameColSphere from, to;
+    from.centre.X = origin->X;
+    from.centre.Y = origin->Y;
+    from.centre.Z = origin->Z;
+    from.radius = rayValue;
+    to.centre.X = end->X;
+    to.centre.Y = end->Y;
+    to.centre.Z = end->Z;
+    to.radius = rayValue;
+    // data is not initialized
     float closest = 100000.0f;
     DWORD selected = 0xffff;
     for (int i = 0; i <= m_iLargestID; ++i)
@@ -82,7 +75,7 @@ WORD CActorPool::FindInRay(float maxCameraDistance, const VECTOR* origin, const 
             continue;
         VECTOR centre;
         actor->GetBoundCentre(&centre);
-        if (!GameTestEntityLineSphere(&from.point, &to.point, actor->m_pEntity, &centre, 1.5f, 1))
+        if (!GameTestEntityLineSphere(&from.centre, &to.centre, actor->m_pEntity, &centre, 1.5f, 1))
             continue;
         float distance = actor->GetDistanceFromPoint(origin->X, origin->Y, origin->Z);
         if (distance < closest)

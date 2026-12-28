@@ -40,7 +40,7 @@ public:
     CVehicle* m_pTrailer;
     VEHICLE_TYPE* m_pVehicle;
     DWORD m_dwEngineState, m_dwLightsState;
-    DWORD m_bIsInvulnerable, m_dwUnknown5c, m_bIsLocked;
+    DWORD m_bIsInvulnerable, m_bIsLocked, m_bDoorsLocked;
     BYTE m_byteObjectiveVehicle;
     DWORD m_dwObjectiveMarkerID, m_dwTimeSinceLastDriven, m_bHasBeenDriven;
     BOOL m_bInModShop;
@@ -200,7 +200,7 @@ STATIC_ASSERT(offsetof(CVehicle, m_pVehicle) == 0x4c);
 STATIC_ASSERT(offsetof(CVehicle, m_bColorChanged) == 0x7b);
 STATIC_ASSERT(offsetof(CVehicle, m_dwEngineState) == 0x50);
 STATIC_ASSERT(offsetof(CVehicle, m_bIsInvulnerable) == 0x58);
-STATIC_ASSERT(offsetof(CVehicle, m_bIsLocked) == 0x60);
+STATIC_ASSERT(offsetof(CVehicle, m_bDoorsLocked) == 0x60);
 STATIC_ASSERT(offsetof(CVehicle, m_byteObjectiveVehicle) == 0x64);
 STATIC_ASSERT(offsetof(CVehicle, m_dwObjectiveMarkerID) == 0x65);
 STATIC_ASSERT(offsetof(CVehicle, m_dwTimeSinceLastDriven) == 0x69);
@@ -223,7 +223,7 @@ extern DWORD g_vehicleDetachingTrailer;
 // 0x001181a4
 // 0x0011812c
 // 0x000b3eb0
-void __stdcall GameRemoveDriverByState598(VEHICLE_TYPE* vehicle);
+void __stdcall GameRemoveNpcDriver(VEHICLE_TYPE* vehicle);
 // 0x002abe64
 extern VEHICLE_TYPE* g_vehicleTrainCursor;
 // 0x002abe68

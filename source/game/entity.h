@@ -9,10 +9,12 @@
 
 #include "game/common.h"
 
-struct GameEntityCollisionShape
+// CColSphere
+struct GameColSphere
 {
-    VECTOR position;
-    DWORD unknown0C, unknown10;
+    VECTOR centre;
+    float radius;
+    BYTE data[4];
 };
 // 0x000b3990
 void GameReplaceBuildingModel(void* entity, DWORD model);
@@ -97,7 +99,7 @@ public:
     // 0x0009f5d0
     void SetClumpAlpha(DWORD argument);
     // 0x0009f810
-    void ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
+    void ApplyTurnForce(float fx, float fy, float fz, float ox, float oy, float oz);
     // 0x0009f840
     void AddVehicleAudioEvent(DWORD argument);
     // 0x0009f960
@@ -105,7 +107,7 @@ public:
     // 0x0009fba0
     void ApplyMoveSpeed();
     // 0x0009fa40
-    bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, BYTE mode);
+    bool TestCollisionShapes(const GameColSphere* first, const GameColSphere* second, BYTE mode);
     // true only if the model had to be loaded, not whenever it was changed
     // 0x0009ed90
     BOOL SetModelIndex(int model);
@@ -152,11 +154,11 @@ void __stdcall WorldRemoveEntity(void* entity);
 #ifndef SAMP_ENTITY_COLLISION_H
 #define SAMP_ENTITY_COLLISION_H
 #include "game/util.h"
-typedef bool(__cdecl* GameEntityCollisionBackend)(const GameEntityCollisionShape*, const GameEntityCollisionShape*, void*);
+typedef bool(__cdecl* GameEntityCollisionBackend)(const GameColSphere*, const GameColSphere*, void*);
 // 0x0018de60
-extern GameEntityCollisionShape g_entityCollisionShapeA;
+extern GameColSphere g_entityCollisionShapeA;
 // 0x0018de4c
-extern GameEntityCollisionShape g_entityCollisionShapeB;
+extern GameColSphere g_entityCollisionShapeB;
 // 0x0018de7c
 extern void* g_entityCollisionEntity;
 // 0x00155404
@@ -170,9 +172,9 @@ extern BYTE g_entityCollisionResult;
 // 0x000b5ea0
 float __cdecl GameGetModelCollisionRadius(int model);
 // 0x000b6070
-bool __stdcall GameEntityCollisionQueryDirect(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity);
+bool __stdcall GameEntityCollisionQueryDirect(const GameColSphere* first, const GameColSphere* second, void* entity);
 // 0x000b6090
-bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity);
+bool __stdcall GameEntityCollisionQueryScoped(const GameColSphere* first, const GameColSphere* second, void* entity);
 struct GameCollisionSphere
 {
     VECTOR centre;

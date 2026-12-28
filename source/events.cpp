@@ -28,7 +28,7 @@ BOOL IsDriving = 0;
 void* ScmInst = 0;
 
 // 0x00001aa0
-void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD param2, DWORD param3)
+void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD dwParam2, DWORD dwParam3)
 {
     if (!pNetGame || g_localSkipInitialState)
         return;
@@ -43,17 +43,17 @@ void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD par
         case 1:
             car = vehicles->GetAt(vehicle);
             if (car)
-                car->SetPaintjob((BYTE)param2);
+                car->SetPaintjob((BYTE)dwParam2);
             break;
         case 2:
             car = vehicles->GetAt(vehicle);
             if (car)
-                car->AddComponent((WORD)param2);
+                car->AddComponent((WORD)dwParam2);
             break;
         case 3:
             car = vehicles->GetAt(vehicle);
             if (car)
-                car->SetColor((int)param2, (int)param3);
+                car->SetColor((int)dwParam2, (int)dwParam3);
             break;
         case 4:
             if (player <= 1004)
@@ -73,11 +73,11 @@ void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD par
                 if (remoteRef != localPed->GetCurrentVehicleID())
                     return;
                 CVehicle* remoteVehicle = remote->m_pCurrentVehicle;
-                if (param2)
+                if (dwParam2)
                 {
                     if (remoteVehicle)
-                        remoteVehicle->LinkToInterior(param3);
-                    localPed->SetInterior((BYTE)param3, FALSE);
+                        remoteVehicle->LinkToInterior(dwParam3);
+                    localPed->SetInterior((BYTE)dwParam3, FALSE);
                     localPed->TogglePlayerControllable(FALSE);
                 }
                 else
@@ -92,7 +92,7 @@ void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD par
     }
 }
 // 0x00001d10
-void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType)
+void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD dwParam2, DWORD dwParam3, DWORD eventType)
 {
     if (!pNetGame)
         return;
@@ -109,8 +109,8 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
         if (id != 0xffff)
         {
             stream.Write(id);
-            stream.Write(param2);
-            stream.Write(param3);
+            stream.Write(dwParam2);
+            stream.Write(dwParam3);
             stream.Write(eventType);
             pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
@@ -121,8 +121,8 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
         if (id != 0xffff)
         {
             stream.Write(id);
-            stream.Write(param2);
-            stream.Write(param3);
+            stream.Write(dwParam2);
+            stream.Write(dwParam3);
             stream.Write(eventType);
             pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
@@ -133,13 +133,13 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
         if (id != 0xffff)
         {
             stream.Write(id);
-            stream.Write(param2);
-            stream.Write(param3);
+            stream.Write(dwParam2);
+            stream.Write(dwParam3);
             stream.Write(eventType);
             pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             vehicle = pool->GetAt(id);
             if (vehicle)
-                vehicle->SetColor((int)param2, (int)param3);
+                vehicle->SetColor((int)dwParam2, (int)dwParam3);
         }
         break;
 
@@ -149,13 +149,13 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
         if (id != 0xffff)
         {
             stream.Write(id);
-            stream.Write(param2);
-            stream.Write(param3);
+            stream.Write(dwParam2);
+            stream.Write(dwParam3);
             stream.Write(eventType);
             pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
             if (vehicle && vehicle->m_pVehicle)
             {
-                if (param2)
+                if (dwParam2)
                 {
                     vehicle->m_bInModShop = TRUE;
                 }

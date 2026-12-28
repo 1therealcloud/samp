@@ -4,9 +4,32 @@
 #include <windows.h>
 struct GAME_SCRIPT_THREAD
 {
-    BYTE unknown00[0x3c];
-    DWORD dwLocalVar[18];
-    BYTE unknown84[0x5c];
+    GAME_SCRIPT_THREAD* pNext;
+    GAME_SCRIPT_THREAD* pPrevious;
+    char ScriptName[8];
+    BYTE* BaseAddressOfThisScript;
+    BYTE* PCPointer;
+    BYTE* PCStack[8];
+    WORD StackDepth;
+    BYTE _pad3a[2];
+    // the last two are timers
+    DWORD dwLocalVar[34];
+    BYTE bActive;
+    BYTE CmpFlag;
+    BYTE IsThisAMissionScript;
+    BYTE bIsThisAStreamedScript;
+    BYTE bIsThisAMiniGameScript;
+    char ScriptBrainType;
+    BYTE _padca[2];
+    DWORD ActivateTime;
+    WORD AndOrState;
+    BYTE NotForLatestExpression;
+    BYTE DeatharrestCheckEnabled;
+    BYTE DoneDeatharrest;
+    BYTE _padd5[3];
+    int EndOfScriptedCutscenePC;
+    BYTE ThisMustBeTheOnlyMissionRunning;
+    BYTE _paddd[3];
 };
 // 0x002a93f0
 extern GAME_SCRIPT_THREAD* gst;

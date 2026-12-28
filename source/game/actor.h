@@ -10,7 +10,8 @@ class CActor : public CEntity
 {
     friend class CActorPool;
     PED_TYPE* m_pPed;
-    BYTE unknown4c[9];
+    DWORD m_dwMarkerID, m_dwArrow;
+    BYTE m_byteCreateMarker;
     BYTE m_byteInvulnerable;
 
 public:

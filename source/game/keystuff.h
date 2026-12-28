@@ -36,7 +36,32 @@ STATIC_ASSERT(sizeof(GameControllerState) == 48);
 struct GTA_CONTROLSET
 {
     GameControllerState current, previous;
-    BYTE unknown60[212];
+    short SteeringLeftRightBuffer[10];
+    int DrunkDrivingBufferUsed;
+    GameControllerState PCTempKeyState, PCTempJoyState, PCTempMouseState;
+    BYTE Phase;
+    BYTE _pad109;
+    WORD Mode;
+    short ShakeDur;
+    WORD DisablePlayerControls;
+    BYTE ShakeFreq;
+    BYTE HornHistory[5];
+    BYTE CurrHornHistory;
+    BYTE JustOutOfFrontEnd;
+    BYTE bApplyBrakes;
+    BYTE bDisablePlayerEnterCar;
+    BYTE bDisablePlayerDuck;
+    BYTE bDisablePlayerFireWeapon;
+    BYTE bDisablePlayerFireWeaponWithL1;
+    BYTE bDisablePlayerCycleWeapon;
+    BYTE bDisablePlayerJump;
+    BYTE bDisablePlayerDisplayVitalStats;
+    DWORD LastTimeTouched;
+    int AverageWeapon;
+    int AverageEntries;
+    DWORD NoShakeBeforeThis;
+    BYTE NoShakeFreq;
+    BYTE _pad131[3];
 };
 STATIC_ASSERT(sizeof(GTA_CONTROLSET) == 308);
 // 0x00152ac0

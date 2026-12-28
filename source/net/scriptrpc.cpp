@@ -142,7 +142,7 @@ void ScrResetPlayerWeapons(RPCParameters* parameters)
 
 // empty in the original
 // 0x00017bd0
-void ScrRpc125(RPCParameters* parameters)
+void ScrNop125(RPCParameters* parameters)
 {
     (void)parameters;
 }
@@ -210,7 +210,7 @@ void UnRegisterScriptRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrStopObject);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrSetNumberPlate);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrTogglePlayerSpectating);
-    client->UnregisterAsRemoteProcedureCall(RPC_Unknown125);
+    client->UnregisterAsRemoteProcedureCall(RPC_Nop125);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayerSpectatePlayer);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrPlayerSpectateVehicle);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrMoveVehicleComponent);
@@ -2107,7 +2107,7 @@ void RegisterScriptRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ScrStopObject, ScrStopObject);
     client->RegisterAsRemoteProcedureCall(RPC_ScrSetNumberPlate, ScrNumberPlate);
     client->RegisterAsRemoteProcedureCall(RPC_ScrTogglePlayerSpectating, ScrTogglePlayerSpectating);
-    client->RegisterAsRemoteProcedureCall(RPC_Unknown125, ScrRpc125);
+    client->RegisterAsRemoteProcedureCall(RPC_Nop125, ScrNop125);
     client->RegisterAsRemoteProcedureCall(RPC_ScrPlayerSpectatePlayer, ScrPlayerSpectatePlayer);
     client->RegisterAsRemoteProcedureCall(RPC_ScrPlayerSpectateVehicle, ScrPlayerSpectateVehicle);
     client->RegisterAsRemoteProcedureCall(RPC_ScrMoveVehicleComponent, ScrRemoveComponent);

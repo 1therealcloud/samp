@@ -72,7 +72,7 @@ public:
     // 0x00012d70
     WORD FindInRay(float maxDistance, const VECTOR* origin, const VECTOR* end);
     // 0x00012ce0
-    bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
+    bool TestCollisionShapes(const GameColSphere* first, const GameColSphere* second);
     // 0x00012a90
     void Draw();
     // 0x00012ad0
@@ -114,9 +114,9 @@ public:
 STATIC_ASSERT(sizeof(CObjectPool) == 0x41a4);
 // the fifth word is not initialized
 // 0x00156b5c
-extern GameEntityCollisionShape g_objectPoolRayOrigin;
+extern GameColSphere g_objectPoolRayOrigin;
 // 0x00156b48
-extern GameEntityCollisionShape g_objectPoolRayEnd;
+extern GameColSphere g_objectPoolRayEnd;
 // 0x00156b70
 extern CObject* g_objectPoolRayDebugObject;
 // 0x00012f50

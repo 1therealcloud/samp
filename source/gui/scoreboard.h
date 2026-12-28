@@ -28,7 +28,7 @@ public:
     IDirect3DDevice9* m_pDevice;
     CDXUTDialog* m_pGameUI;
     CDXUTListBox* m_pListBox;
-    DWORD unknown3c;
+    int m_iOffset;
     int m_iSortMode;
     // 0x0006e460
     CScoreBoard(IDirect3DDevice9* device);

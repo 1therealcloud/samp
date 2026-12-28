@@ -12,17 +12,17 @@ public:
     // 0x000c5120
     CTextDrawSelection()
     {
-        enabled = 0;
-        unknown08 = 0xffff;
-        unknown04 = 0xffffffff;
+        m_bEnabled = 0;
+        m_wHoverID = 0xffff;
+        m_dwHoverColor = 0xffffffff;
     }
     // 0x0000e420
     DWORD IsEnabled()
     {
-        return enabled;
+        return m_bEnabled;
     }
-    DWORD enabled, unknown04;
-    WORD unknown08;
+    DWORD m_bEnabled, m_dwHoverColor;
+    WORD m_wHoverID;
     // 0x00070ee0
     void Enable(DWORD color);
     // 0x00070db0

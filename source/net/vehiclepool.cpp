@@ -208,7 +208,7 @@ void CVehiclePool::ShutdownLicensePlates()
     }
 }
 // 0x0001e8e0
-bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
+bool CVehiclePool::TestCollisionShapes(const GameColSphere* first, const GameColSphere* second)
 {
     for (int index = 0; index <= m_iLargestID; index++)
     {

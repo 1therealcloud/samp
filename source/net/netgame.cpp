@@ -86,7 +86,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     m_pSettings->m_bZoneNames = 0;
     m_pSettings->m_bInstagib = 0;
     *(DWORD*)&m_pSettings->m_fNameTagDrawDistance = 0x42700000;
-    m_pSettings->unknown22 = 1;
+    m_pSettings->m_byteFriendlyFire = 1;
     m_pSettings->m_byteWorldTime = 12;
     m_pSettings->m_byteWorldMinute = 0;
     m_pSettings->m_byteWeather = 1;
