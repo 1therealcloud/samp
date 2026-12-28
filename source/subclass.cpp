@@ -25,11 +25,11 @@ DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88
 DWORD g_clientScoreboardOutsideClick = 0;
 // 0x0016be8c
-DWORD g_unused16BE8C = 0;
+DWORD dwSubclassUnused1 = 0;
 // 0x0016be90
-DWORD g_unused16BE90 = 0;
+DWORD dwSubclassUnused2 = 0;
 // 0x0016be94
-DWORD g_unused16BE94 = 0;
+DWORD dwSubclassUnused3 = 0;
 
 // 0x000610d0
 LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)

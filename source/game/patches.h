@@ -15,13 +15,13 @@ void GameApplyManualVehicleControlPatches();
 // 0x001546c0
 extern BYTE g_gamePatchStreamBytes[7];
 // 0x001546c8
-extern DWORD g_gamePatchValue1546c8;
+extern DWORD g_boundsMax;
 // 0x001546cc
-extern DWORD g_gamePatchValue1546cc;
+extern DWORD g_boundsMin;
 // 0x001546f0
-extern float g_gamePatchValue1546f0;
+extern float g_scaledTimeLimit;
 // 0x001546f4
-extern DWORD g_gamePatchValue1546f4;
+extern DWORD g_pickupVisibleDistanceSq;
 // 0x0018f498
 extern DWORD dwFarClipHookAddr;
 // 0x0018f49c

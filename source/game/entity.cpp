@@ -19,9 +19,9 @@ GameEntityCollisionShape g_entityCollisionShapeB = {0};
 // 0x0018de60
 GameEntityCollisionShape g_entityCollisionShapeA = {0};
 // 0x0018de74
-DWORD g_unused18DE74 = 0;
+DWORD dwEntityUnused1 = 0;
 // 0x0018de78
-DWORD g_unused18DE78 = 0;
+DWORD dwEntityUnused2 = 0;
 // 0x0018de7c
 void* g_entityCollisionEntity = 0;
 

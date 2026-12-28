@@ -40,13 +40,13 @@ VECTOR g_audioStreamPosition = {0};
 // 0x0016c7e0
 BYTE g_audioStreamSpatial = 0;
 // 0x0016c7e4
-DWORD g_unused16C7E4 = 0;
+DWORD dwAudioUnused1 = 0;
 // 0x0016c7e8
-DWORD g_unused16C7E8 = 0;
+DWORD dwAudioUnused2 = 0;
 // 0x0016c7ec
-DWORD g_unused16C7EC = 0;
+DWORD dwAudioUnused3 = 0;
 // 0x0016c7f0
-DWORD g_unused16C7F0 = 0;
+DWORD dwAudioUnused4 = 0;
 
 // the original emits an unreferenced this getter here
 // 0x00065ef0

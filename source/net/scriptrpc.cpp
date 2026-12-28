@@ -65,7 +65,7 @@ void ScrDisableVehicleCollisions(RPCParameters* parameters)
 
 // not used
 // 0x00017950
-void ScrStub00017950(RPCParameters*)
+void ScrNop(RPCParameters*)
 {
 }
 

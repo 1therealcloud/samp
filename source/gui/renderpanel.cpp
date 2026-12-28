@@ -49,7 +49,7 @@ void CRenderPanel::ResetDialogControls(CDXUTDialog* parent)
 
 // not used
 // 0x000712b0
-int __stdcall RenderPanelStub000712b0(int, int, int)
+int __stdcall RenderPanelNop(int, int, int)
 {
     return 0;
 }

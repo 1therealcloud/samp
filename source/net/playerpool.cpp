@@ -18,7 +18,7 @@ DWORD g_playerPoolProcessCount = 0;
 // 0x00156b88
 int iExceptPlayerMessageDisplayed = 0;
 // 0x00156b8c
-DWORD g_unused156B8C = 0;
+DWORD dwPlayerPoolUnused = 0;
 
 // 0x00013630
 void CPlayerPool::SetAt(WORD player, CPlayerInfo* info)

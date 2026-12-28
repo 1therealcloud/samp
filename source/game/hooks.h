@@ -528,7 +528,7 @@ extern VEHICLE_TYPE* _pHornVehicle;
 // 0x0018f534
 extern BYTE _byteSavedControlFlags;
 // 0x0018f4c4
-extern DWORD g_hookAnimationReturn;
+extern DWORD dwRetAddr;
 // 0x0018e584
 extern DWORD* g_hookAnimationClump;
 // 0x0018f548
@@ -584,7 +584,7 @@ extern BYTE byteInternalPlayer;
 // 0x0018f4b4
 extern BYTE byteCurPlayer;
 // 0x0018f4c0
-extern DWORD g_hookPedControlThis;
+extern DWORD dwSavedEcx;
 // 0x0018f51c
 extern DWORD g_hookWeaponResult;
 // 0x0018f520
@@ -598,13 +598,13 @@ extern BYTE byteSavedCameraMode;
 // 0x0018e5c8
 extern WORD wSavedCameraMode2;
 // 0x0018e810
-extern DWORD g_hookVehicleProcess;
+extern DWORD call_addr;
 // 0x0018e8d0
 extern VEHICLE_TYPE* _pVehicle;
 // 0x0018ea54
 extern DWORD vtbl;
 // 0x0018e934
-extern GTA_CONTROLSET* g_hookVehicleKeys;
+extern GTA_CONTROLSET* pGcsKeys;
 // 0x0018e938
 extern BYTE g_hookVehicleStatus;
 // 0x0018eb20
@@ -639,7 +639,7 @@ class CVehiclePool;
 class CObject;
 struct VECTOR;
 // 0x0018e7f8
-extern DWORD g_hookPickupBackend;
+extern DWORD dwParam1;
 // 0x0018e5cc
 extern const char* szGotText;
 // 0x0018f5a8
@@ -726,7 +726,7 @@ void ClientRenderStateHook();
 
 class CLocalPlayer;
 // 0x0018e8c0
-extern float g_hookPedHealth;
+extern float fHealth;
 // 0x0018f378
 extern CPlayerPool* g_hookFaultPlayerPool;
 // 0x00151970
@@ -750,13 +750,13 @@ extern DWORD bIgnoreNextExit;
 // 0x0018e550
 extern DWORD TaskPtr;
 // 0x0018e5d4
-extern CVehiclePool* g_hookEventVehiclePool;
+extern CVehiclePool* pVehiclePool;
 // 0x0018e568
-extern WORD g_hookEventVehicleId;
+extern WORD VehicleID;
 // 0x0018e868
 extern CVehicle* g_hookExitVehicle;
 // 0x0018eb18
-extern CLocalPlayer* g_hookEventLocalPlayer;
+extern CLocalPlayer* pLocalPlayer;
 // 0x0018eb30
 extern MATRIX4X4 g_hookExitMatrix;
 // 0x00151aa0
@@ -773,7 +773,7 @@ WORD GameResolveDamagePlayer(void* entity);
 // 0x000a38e0
 WORD GameResolveDamageActor(void* entity);
 // 0x0018e81c
-extern CVehicle* g_hookEnterVehicle;
+extern CVehicle* pVehicleClass;
 
 // 0x000a5b80
 void GameUpdateWeather();

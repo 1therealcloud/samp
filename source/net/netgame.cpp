@@ -51,7 +51,7 @@ DWORD iVehiclePoolProcessFlag = 0;
 // 0x00156b30
 DWORD iPickupPoolProcessFlag = 0;
 // 0x00156b34
-DWORD g_unused156B34 = 0;
+DWORD dwNetGameUnused = 0;
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
 

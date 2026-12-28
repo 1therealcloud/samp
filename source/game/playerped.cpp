@@ -662,7 +662,7 @@ void CPlayerPed::EnterVehicle(int vehicle, BOOL passenger)
     VEHICLE_TYPE* backend = GamePool_Vehicle_GetAt(vehicle);
     if (!backend || !GamePool_Ped_GetAt(m_dwGTAId))
         return;
-    g_pedVehicleEntryFlag = 1;
+    bIgnoreNextEntry = 1;
     if (GetCurrentWeapon() == 46)
         SetArmedWeapon(0, 0);
     if (passenger)
@@ -731,7 +731,7 @@ int CPlayerPed::GetVehicleTransitionTaskState()
 }
 
 // 0x000ac260
-BOOL CPlayerPed::HasTaskType704()
+BOOL CPlayerPed::IsExitingVehicle()
 {
     if (!GamePool_Ped_GetAt(m_dwGTAId) || !m_pPed)
         return FALSE;
@@ -739,7 +739,7 @@ BOOL CPlayerPed::HasTaskType704()
     if (!tasks)
         return FALSE;
     DWORD* task = tasks->pdwJumpJetPack;
-    if (task && GetTaskTypeFromTask(task) == 704)
+    if (task && GetTaskTypeFromTask(task) == TASK_COMPLEX_LEAVE_CAR)
         return TRUE;
     return FALSE;
 }
@@ -970,13 +970,13 @@ void CPlayerPed::HoldItem(DWORD object)
 }
 
 // 0x000ac830
-BOOL CPlayerPed::HasTaskType211()
+BOOL CPlayerPed::IsJumping()
 {
     PED_TYPE* ped = m_pPed;
     if (!ped || (ped->dwStateFlags & 0x100))
         return FALSE;
     DWORD* task = ped->Tasks->pdwJumpJetPack;
-    return task ? GetTaskTypeFromTask(task) == 211 : FALSE;
+    return task ? GetTaskTypeFromTask(task) == TASK_COMPLEX_JUMP : FALSE;
 }
 
 // 0x000ac870
@@ -986,28 +986,28 @@ BOOL CPlayerPed::IsFighting()
     if (!ped || (ped->dwStateFlags & 0x100))
         return FALSE;
     void* task = ped->Tasks->pdwFighting;
-    return task ? GetTaskTypeFromTask(task) == 1016 : FALSE;
+    return task ? GetTaskTypeFromTask(task) == TASK_SIMPLE_FIGHT : FALSE;
 }
 
 // 0x000ac8b0
-BOOL CPlayerPed::HasTaskType208()
+BOOL CPlayerPed::IsFallingAndGettingUp()
 {
     PED_TYPE* ped = m_pPed;
     if (!ped || (ped->dwStateFlags & 0x100))
         return FALSE;
     void* task = ped->Tasks->pdwDamage;
-    return task ? GetTaskTypeFromTask(task) == 208 : FALSE;
+    return task ? GetTaskTypeFromTask(task) == TASK_COMPLEX_FALL_AND_GET_UP : FALSE;
 }
 
 // 0x000ac8f0
-BOOL CPlayerPed::HasTaskType268()
+BOOL CPlayerPed::IsInWater()
 {
     PED_TYPE* ped = m_pPed;
     if (ped && !(ped->dwStateFlags & 0x100))
     {
         void* task = ped->Tasks->pdwSwimWasted;
         if (task)
-            return GetTaskTypeFromTask(task) == 0x10c;
+            return GetTaskTypeFromTask(task) == TASK_COMPLEX_IN_WATER;
     }
     return FALSE;
 }
@@ -1078,7 +1078,7 @@ BOOL CPlayerPed::HasAimTarget()
 
 // not used
 // 0x000aca50
-BOOL CPlayerPed::Stub000aca50()
+BOOL CPlayerPed::NopFalse()
 {
     return FALSE;
 }
@@ -1169,7 +1169,7 @@ BOOL CPlayerPed::IsDoingDriveby()
     if (!m_pPed || !GamePool_Ped_GetAt(m_dwGTAId))
         return FALSE;
     DWORD* task = m_pPed->Tasks->pdwJumpJetPack;
-    if (task && GetTaskTypeFromTask(task) == 1022)
+    if (task && GetTaskTypeFromTask(task) == TASK_SIMPLE_GANG_DRIVEBY)
         return TRUE;
     return FALSE;
 }
@@ -1180,7 +1180,7 @@ void CPlayerPed::StopDriveby()
     if (!m_pPed || !GamePool_Ped_GetAt(m_dwGTAId))
         return;
     DWORD* task = m_pPed->Tasks->pdwJumpJetPack;
-    if (!task || GetTaskTypeFromTask(task) != 1022)
+    if (!task || GetTaskTypeFromTask(task) != TASK_SIMPLE_GANG_DRIVEBY)
         return;
     // clang-format off
     __asm {
@@ -1550,7 +1550,7 @@ BOOL CPlayerPed::IsPerformingCustomAnim()
 }
 
 // 0x000ad640
-BOOL CPlayerPed::HasTaskType401()
+BOOL CPlayerPed::IsPlayingNamedAnim()
 {
     PED_TYPE* ped = m_pPed;
     if (!ped)
@@ -1562,14 +1562,14 @@ BOOL CPlayerPed::HasTaskType401()
     DWORD* task = ped->Tasks->pdwJumpJetPack;
     if (!task)
         return FALSE;
-    if (GetTaskTypeFromTask(task) != 401)
+    if (GetTaskTypeFromTask(task) != TASK_SIMPLE_NAMED_ANIM)
     {
         task = (DWORD*)GetNextTaskFromTask(task);
         while (task)
         {
-            if (GetTaskTypeFromTask(task) == 401)
+            if (GetTaskTypeFromTask(task) == TASK_SIMPLE_NAMED_ANIM)
             {
-                return task && GetTaskTypeFromTask(task) == 401;
+                return task && GetTaskTypeFromTask(task) == TASK_SIMPLE_NAMED_ANIM;
             }
             task = (DWORD*)GetNextTaskFromTask(task);
         }
@@ -1742,7 +1742,7 @@ void CPlayerPed::SetDrunkLevel(DWORD level)
 
 // not used
 // 0x000adbc0
-void CPlayerPed::Stub000adbc0(int, int, int)
+void CPlayerPed::Nop(int, int, int)
 {
 }
 
@@ -2117,14 +2117,14 @@ void* CPlayerPed::FindAnimationTask()
     DWORD* task = m_pPed->Tasks->pdwJumpJetPack;
     if (!task)
         return 0;
-    if (GetTaskTypeFromTask(task) == 401 || GetTaskTypeFromTask(task) == 934)
+    if (GetTaskTypeFromTask(task) == TASK_SIMPLE_NAMED_ANIM || GetTaskTypeFromTask(task) == TASK_SIMPLE_SLIDE_TO_COORD)
         return task;
     task = (DWORD*)GetNextTaskFromTask(task);
     while (task)
     {
-        if (GetTaskTypeFromTask(task) == 401 || GetTaskTypeFromTask(task) == 934)
+        if (GetTaskTypeFromTask(task) == TASK_SIMPLE_NAMED_ANIM || GetTaskTypeFromTask(task) == TASK_SIMPLE_SLIDE_TO_COORD)
         {
-            if (task && (GetTaskTypeFromTask(task) == 401 || GetTaskTypeFromTask(task) == 934))
+            if (task && (GetTaskTypeFromTask(task) == TASK_SIMPLE_NAMED_ANIM || GetTaskTypeFromTask(task) == TASK_SIMPLE_SLIDE_TO_COORD))
                 return task;
             return 0;
         }

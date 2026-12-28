@@ -4,6 +4,18 @@
 #include <windows.h>
 // 0x000b3cf0
 const char* GetTaskNameFromTask(void* task);
+// task types of the game
+enum
+{
+    TASK_COMPLEX_FALL_AND_GET_UP = 208,
+    TASK_COMPLEX_JUMP = 211,
+    TASK_COMPLEX_IN_WATER = 268,
+    TASK_SIMPLE_NAMED_ANIM = 401,
+    TASK_COMPLEX_LEAVE_CAR = 704,
+    TASK_SIMPLE_SLIDE_TO_COORD = 934,
+    TASK_SIMPLE_FIGHT = 1016,
+    TASK_SIMPLE_GANG_DRIVEBY = 1022,
+};
 // 0x0011f56c
 // 0x000b3ca0
 DWORD GetTaskTypeFromTask(void* task);

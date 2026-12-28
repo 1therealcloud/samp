@@ -34,7 +34,7 @@ CCmdWindow::CCmdWindow(IDirect3DDevice9* device)
 
 // not used
 // 0x00068e70
-void InputStub00068e70()
+void InputNop()
 {
 }
 

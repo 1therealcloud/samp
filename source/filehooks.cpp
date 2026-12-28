@@ -24,7 +24,7 @@ BOOL bArchRecordSlotState[50] = {0};
 // 0x0016bf60
 ARCH_FILE_RECORD OpenArchRecords[50] = {0};
 // 0x0016c348
-DWORD g_unused16C348 = 0;
+DWORD dwFileUnused1 = 0;
 // 0x0016c34c
 BYTE* Real_GetFileSize = 0;
 // 0x0016c350
@@ -42,11 +42,11 @@ BYTE* Real_GetFileType = 0;
 // 0x0016c368
 BYTE* Real_ShowCursor = 0;
 // 0x0016c36c
-DWORD g_unused16C36C = 0;
+DWORD dwFileUnused2 = 0;
 // 0x0016c370
-DWORD g_unused16C370 = 0;
+DWORD dwFileUnused3 = 0;
 // 0x0016c374
-DWORD g_unused16C374 = 0;
+DWORD dwFileUnused4 = 0;
 // 0x0016c378
 BOOL bFileHooksInstalled = 0;
 

@@ -66,11 +66,11 @@ VECTOR g_localSurfEntityTurnSpeed = {0};
 // 0x00156ab0
 DWORD g_netStatsShotCompMode = 0;
 // 0x00156ab4
-DWORD g_unused156AB4 = 0;
+DWORD dwLocalPlayerUnused1 = 0;
 // 0x00156ab8
-DWORD g_unused156AB8 = 0;
+DWORD dwLocalPlayerUnused2 = 0;
 // 0x00156abc
-DWORD g_unused156ABC = 0;
+DWORD dwLocalPlayerUnused3 = 0;
 
 // 0x00004af0
 CLocalPlayer::CLocalPlayer()
@@ -286,7 +286,7 @@ BYTE CLocalPlayer::GetSpecialAction()
         return 1;
     if (GetPlayerPed()->GetVehicleTransitionTaskState())
         return 3;
-    if (GetPlayerPed()->HasTaskType704())
+    if (GetPlayerPed()->IsExitingVehicle())
         return 4;
     if (GetPlayerPed()->GetStuff())
     {
@@ -317,7 +317,7 @@ void CLocalPlayer::ApplySurfingPhysics()
     WORD leftRight, upDown;
     m_pPlayerPed->GetKeys(&leftRight, &upDown);
     GameGetInternalKeys();
-    if (m_bSurfingLocked && !leftRight && !upDown && !m_pPlayerPed->HasTaskType211())
+    if (m_bSurfingLocked && !leftRight && !upDown && !m_pPlayerPed->IsJumping())
     {
         GameTransformPoint(&g_localSurfPedMatrix.pos, &g_localSurfEntityMatrix, &m_vecLockedSurfingOffsets);
         m_pPlayerPed->ApplyMatrix(g_localSurfPedMatrix);
@@ -378,7 +378,7 @@ void CLocalPlayer::UpdateSurfing()
             }
         }
     }
-    if (m_pPlayerPed->HasTaskType208() || m_pPlayerPed->HasTaskType704() || m_pPlayerPed->GetVehicleTransitionTaskState())
+    if (m_pPlayerPed->IsFallingAndGettingUp() || m_pPlayerPed->IsExitingVehicle() || m_pPlayerPed->GetVehicleTransitionTaskState())
     {
         m_dwSurfState2fa = 0;
         m_pSurfingEntity = 0;

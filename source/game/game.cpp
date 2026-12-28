@@ -171,7 +171,7 @@ void CGame::SetTimeScale(float scale)
 {
     *(float*)0xb7cb5c = scale;
     *(float*)0xb7cb58 = scale;
-    g_gamePatchValue1546f0 = scale * 3.0f;
+    g_scaledTimeLimit = scale * 3.0f;
 }
 
 // 0x0009fed0
@@ -695,7 +695,7 @@ BYTE CGame::IsHudEnabled()
 }
 
 // 0x000a09c0
-void __stdcall GameStub000a09c0(int)
+void __stdcall GameNop(int)
 {
 }
 
@@ -1426,7 +1426,7 @@ void CGame::ProcessFrameLimiter()
     {
         *(DWORD*)0xb7cb5c = 0x3f800000;
         *(DWORD*)0xb7cb58 = 0x3f800000;
-        g_gamePatchValue1546f0 = 3.0f;
+        g_scaledTimeLimit = 3.0f;
         g_frameSampleTick = RakNet::GetTime();
         g_frameSleepTick = g_frameSampleTick;
         return;
@@ -1440,13 +1440,13 @@ void CGame::ProcessFrameLimiter()
         float scale = g_frameScale;
         *(float*)0xb7cb5c = g_frameScale;
         *(float*)0xb7cb58 = scale;
-        g_gamePatchValue1546f0 = scale * 3.0f;
+        g_scaledTimeLimit = scale * 3.0f;
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }
     CPlayerPed* ped = FindPlayerPed();
     DWORD elapsed;
-    if (ped && FindPlayerPed()->HasTaskType268())
+    if (ped && FindPlayerPed()->IsInWater())
     {
         if (*(BYTE*)0xba6794 && (DWORD)m_iFrameLimiter <= 45)
         {

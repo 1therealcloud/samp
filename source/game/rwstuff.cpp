@@ -1107,7 +1107,7 @@ void* GameRwCreateHierarchyAnimation(void* hierarchy)
 
 // not used
 // 0x000b1d90
-int GameRwStub000b1d90()
+int GameRwNop()
 {
     return 0;
 }

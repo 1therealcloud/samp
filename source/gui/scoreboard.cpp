@@ -29,7 +29,7 @@ void SwapPlayerInfo(PLAYER_SCORE_INFO* first, PLAYER_SCORE_INFO* second)
 
 // not used
 // 0x0006e350
-void ScoreboardStub0006e350()
+void ScoreboardNop()
 {
 }
 

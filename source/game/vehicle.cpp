@@ -371,7 +371,7 @@ BOOL CVehicle::GetLandingGearState()
 
 // not used
 // 0x000b71d0
-int GameVehicleStub000b71d0()
+int GameVehicleNop()
 {
     return 0;
 }

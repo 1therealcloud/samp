@@ -13,7 +13,7 @@
 #include <string.h>
 
 // 0x0006a190
-int __stdcall DownloadWindowStub0006a190(int, int, int)
+int __stdcall DownloadWindowNop(int, int, int)
 {
     return 0;
 }

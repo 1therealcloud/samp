@@ -105,7 +105,7 @@ public:
     // 0x000ac1f0
     int GetVehicleTransitionTaskState();
     // 0x000ac260
-    BOOL HasTaskType704();
+    BOOL IsExitingVehicle();
     // 0x000ac2b0
     BOOL IsDucking();
     // 0x000ac2e0
@@ -113,17 +113,17 @@ public:
     // 0x000ac340
     void ClearDuckingFlag();
     // 0x000ac830
-    BOOL HasTaskType211();
+    BOOL IsJumping();
     // 0x000ac870
     BOOL IsFighting();
     // 0x000ac8b0
-    BOOL HasTaskType208();
+    BOOL IsFallingAndGettingUp();
     // 0x000aca20
     BOOL HasAimTarget();
     // 0x000aca50
-    BOOL Stub000aca50();
+    BOOL NopFalse();
     // 0x000adbc0
-    void Stub000adbc0(int, int, int);
+    void Nop(int, int, int);
     // 0x000aca70
     void SetCarrying(DWORD state);
     // 0x000acab0
@@ -141,7 +141,7 @@ public:
     // 0x000ad060
     void CheckParachuteWeapon();
     // 0x000ad640
-    BOOL HasTaskType401();
+    BOOL IsPlayingNamedAnim();
     // 0x000adcb0
     DWORD GetFightingStyle();
     // 0x000ae0d0
@@ -444,7 +444,7 @@ public:
     // 0x000adba0
     DWORD GetDrunkLevel();
     // 0x000ac8f0
-    BOOL HasTaskType268();
+    BOOL IsInWater();
     // 0x000acb10
     BOOL IsCuffed();
     // 0x000aca60
@@ -472,7 +472,7 @@ PED_TYPE* __stdcall GamePool_Ped_GetAt(int handle);
 extern void* g_pedCommandTaskSnapshot;
 // 0x0011f258
 // 0x0018f4a4
-extern DWORD g_pedVehicleEntryFlag;
+extern DWORD bIgnoreNextEntry;
 // 0x002a92a4
 extern DWORD g_pedDrunkVehicleTick;
 // 0x001181c0

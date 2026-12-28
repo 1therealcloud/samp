@@ -30,7 +30,7 @@ const SCRIPT_COMMAND g_commandGetInterior = {0x77e, "v"};
 const SCRIPT_COMMAND get_actor_z_angle = {0x172, "iv"};
 
 // 0x001407f0
-DWORD g_unused1407F0 = 1;
+DWORD iCurrentPlayerTest = 1;
 
 // 0x00067f50
 void cmdDefaultCmdProc(char* params)

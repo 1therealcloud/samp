@@ -13,17 +13,17 @@ BYTE g_gamePoolPatchTwo[5] = {0x68, 0xff, 0x7e, 0x00, 0x00};
 // 0x001546c0
 BYTE g_gamePatchStreamBytes[7] = {0xb8, 0x89, 0x8f, 0x6f, 0x0, 0xff, 0xe0};
 // 0x001546c8
-DWORD g_gamePatchValue1546c8 = 0x469c4000;
+DWORD g_boundsMax = 0x469c4000;
 // 0x001546cc
-DWORD g_gamePatchValue1546cc = 0xc69c4000;
+DWORD g_boundsMin = 0xc69c4000;
 // 0x001546d0
 DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
 // 0x001546ec
 float g_gamePatchUnusedScale = 0.14f;
 // 0x001546f0
-float g_gamePatchValue1546f0 = 2.0f;
+float g_scaledTimeLimit = 2.0f;
 // 0x001546f4
-DWORD g_gamePatchValue1546f4 = 0x461c4000;
+DWORD g_pickupVisibleDistanceSq = 0x461c4000;
 // 0x001e04b0
 DWORD g_gameScanList[40000] = {0};
 // 0x002075b0
@@ -601,9 +601,9 @@ void ApplyInGamePatches()
         *(BYTE*)0x00746a00 = 0xc0;
     }
     UnFuck((void*)0x0061e0c2, 4);
-    *(DWORD*)0x0061e0c2 = (DWORD)&g_gamePatchValue1546f0;
+    *(DWORD*)0x0061e0c2 = (DWORD)&g_scaledTimeLimit;
     UnFuck((void*)0x00454cc9, 4);
-    *(DWORD*)0x00454cc9 = (DWORD)&g_gamePatchValue1546f4;
+    *(DWORD*)0x00454cc9 = (DWORD)&g_pickupVisibleDistanceSq;
     UnFuck((void*)0x005952a6, 5);
     memset((void*)0x005952a6, 0x90, 5);
     UnFuck((void*)0x006884c4, 6);
@@ -656,13 +656,13 @@ void ApplyInGamePatches()
     *(BYTE*)0x0071a5b6 = 3;
     *(BYTE*)0x0071a3bb = 3;
     UnFuck((void*)0x007361b2, 4);
-    *(DWORD*)0x007361b2 = (DWORD)&g_gamePatchValue1546cc;
+    *(DWORD*)0x007361b2 = (DWORD)&g_boundsMin;
     UnFuck((void*)0x007361cb, 4);
-    *(DWORD*)0x007361cb = (DWORD)&g_gamePatchValue1546c8;
+    *(DWORD*)0x007361cb = (DWORD)&g_boundsMax;
     UnFuck((void*)0x007361e0, 4);
-    *(DWORD*)0x007361e0 = (DWORD)&g_gamePatchValue1546cc;
+    *(DWORD*)0x007361e0 = (DWORD)&g_boundsMin;
     UnFuck((void*)0x007361f5, 4);
-    *(DWORD*)0x007361f5 = (DWORD)&g_gamePatchValue1546c8;
+    *(DWORD*)0x007361f5 = (DWORD)&g_boundsMax;
     UnFuck((void*)0x00524582, 5);
     memset((void*)0x00524582, 0x90, 5);
     UnFuck((void*)0x00712025, 1);

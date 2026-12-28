@@ -138,7 +138,7 @@ void __stdcall WorldRemoveEntity(void* entity)
 }
 
 // 0x000b3760
-void GameStub000b3760()
+void GamePoolNop()
 {
 }
 
@@ -2216,9 +2216,9 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, VECTOR* centre)
     return TRUE;
 }
 
+// reads the stack instead of the entity
 // 0x000b5fb0
-// 0x000b5fb0
-WORD GameStub000b5fb0(void* entity)
+WORD GameGetEntityWord12(void* entity)
 {
     if (!entity)
         return 0;

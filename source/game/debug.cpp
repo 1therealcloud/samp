@@ -40,23 +40,23 @@ DWORD g_debugSelectionFlagA = 0;
 // 0x0018ddf0
 DWORD g_debugSelectionFlagB = 0;
 // 0x0018ddf4
-DWORD g_unused18DDF4 = 0;
+DWORD dwDebugUnused1 = 0;
 // 0x0018ddf8
-DWORD g_unused18DDF8 = 0;
+DWORD dwDebugUnused2 = 0;
 // 0x0018ddfc
-DWORD g_unused18DDFC = 0;
+DWORD dwDebugUnused3 = 0;
 // 0x0018de00
-DWORD g_unused18DE00 = 0;
+DWORD dwDebugUnused4 = 0;
 // 0x0018de04
-DWORD g_unused18DE04 = 0;
+DWORD dwDebugUnused5 = 0;
 // 0x0018de08
-DWORD g_unused18DE08 = 0;
+DWORD dwDebugUnused6 = 0;
 // 0x0018de0c
-DWORD g_unused18DE0C = 0;
+DWORD dwDebugUnused7 = 0;
 // 0x0018de10
-DWORD g_unused18DE10 = 0;
+DWORD dwDebugUnused8 = 0;
 // 0x0018de14
-DWORD g_unused18DE14 = 0;
+DWORD dwDebugUnused9 = 0;
 // 0x0018de18
 DWORD g_debugHeightmapStage = 0;
 // 0x0018de1c

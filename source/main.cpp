@@ -114,7 +114,7 @@ DWORD bNetworkInited = 0;
 // 0x002aca48
 BYTE g_renderShowVehicleInfo = 0;
 // 0x002aca4c
-DWORD g_unused2ACA4C = 0;
+DWORD uiCounter = 0;
 // 0x002aca50
 DWORD dwOrgRwSetState = 0;
 // 0x002aca54
@@ -134,7 +134,7 @@ DWORD dwFogEnabled = 0;
 // 0x002aca70
 DWORD gDisableAllFog = 0;
 // 0x002aca74
-DWORD g_unused2ACA74 = 0;
+DWORD dwMainUnused = 0;
 // 0x002aca78
 DWORD g_clientIntegrityFramePrevious = 0;
 // 0x002aca7c
