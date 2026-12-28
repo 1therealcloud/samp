@@ -54,7 +54,7 @@ public:
 	void SetFont(WORD wText, BYTE byteFont) { m_TextDraw[wText]->byteStyle = byteFont; };
 	void SetTextString(WORD wText, char* szText);
 	void SetProportional(WORD wText, BYTE byteSet) { m_TextDraw[wText]->byteProportional = byteSet ? 1 : 0; };
-	void SetPreviewModel(WORD wText, WORD wModel) { m_TextDraw[wText]->sModel = wModel; };
+	void SetPreviewModel(WORD wText, int iModel) { m_TextDraw[wText]->sModel = iModel; };
 	void SetPreviewRot(WORD wText, float fRotX, float fRotY, float fRotZ, float fZoom)
 	{
 		m_TextDraw[wText]->vecRotation.X = fRotX;
@@ -62,10 +62,10 @@ public:
 		m_TextDraw[wText]->vecRotation.Z = fRotZ;
 		m_TextDraw[wText]->fZoom = fZoom;
 	};
-	void SetPreviewVehCol(WORD wText, WORD wColor1, WORD wColor2)
+	void SetPreviewVehCol(WORD wText, short sColor1, short sColor2)
 	{
-		m_TextDraw[wText]->sColor1 = wColor1;
-		m_TextDraw[wText]->sColor2 = wColor2;
+		m_TextDraw[wText]->sColor1 = sColor1;
+		m_TextDraw[wText]->sColor2 = sColor2;
 	};
 };
 

@@ -401,6 +401,9 @@ public:
 		if(m_pFileTransfer) m_pFileTransfer->SetID(PlayerID);
 	};
 
+	CPlayer3DLabels * GetLabels() { return m_pLabels; };
+	CFileTransfer * GetFileTransfer() { return m_pFileTransfer; };
+
 	void StoreOnFootFullSyncData(ONFOOT_SYNC_DATA * pofSync, DWORD dwTick);
 	void StoreInCarFullSyncData(INCAR_SYNC_DATA * picSync, DWORD dwTick);
 	void StorePassengerFullSyncData(PASSENGER_SYNC_DATA *ppsSync);

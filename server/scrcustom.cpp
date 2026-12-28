@@ -25,7 +25,7 @@
 
 #define CHECK_PARAMS(n) { if (params[0] != (n * sizeof(cell))) { logprintf("SCRIPT: Bad parameter count (Count is %d, Should be %d): ", params[0] / sizeof(cell), n); return 0; } }
 
-#define ARGB_TO_ABGR(n) (((n >> 16) & 0xFF) | ((n & 0xFF) << 16) | (n & 0xFF00FF00))
+#define ARGB_TO_ABGR(n) (((n & 0xFF) << 16) | (n & 0xFF00) | ((n >> 16) & 0xFF) | (n & 0xFF000000))
 
 extern BOOL bGameModeFinished;
 extern CNetGame* pNetGame;
@@ -45,14 +45,6 @@ inline int GetVehicleComponentType(WORD wComponent)
 	if(wComponent < 1000 || wComponent > 1193) return -1;
 	return c_byteVehModSlots[(BYTE)(wComponent - 1000)];
 }
-//----------------------------------------------------------------------------------
-
-// 0x407de0
-static cell AMX_NATIVE_CALL n_SetTeamCount(AMX *amx, cell *params)
-{
-	return 0;
-}
-
 //----------------------------------------------------------------------------------
 
 // 0x46feb0
@@ -77,6 +69,14 @@ static cell AMX_NATIVE_CALL n_SetGameModeText(AMX *amx, cell *params)
 	amx_StrParam(amx, params[1], szGameModeText);
 	pConsole->SetStringVariable("gamemodetext", szGameModeText);
 
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// 0x407de0
+static cell AMX_NATIVE_CALL n_SetTeamCount(AMX *amx, cell *params)
+{
 	return 0;
 }
 
@@ -215,6 +215,26 @@ static cell AMX_NATIVE_CALL n_SetVehicleToRespawn(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native LinkVehicleToInterior(vehicleid, interiorid)
+// 0x47a120
+static cell AMX_NATIVE_CALL n_LinkVehicleToInterior(AMX *amx, cell *params)
+{
+	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[1]);
+	if(pVehicle != NULL)
+	{
+		pVehicle->SetVehicleInterior(params[2]);
+
+		RakNet::BitStream bsData;
+		bsData.Write((VEHICLEID)params[1]);
+		bsData.Write((BYTE)params[2]);
+		pNetGame->BroadcastVehicleRPC(RPC_ScrLinkVehicleToInterior, &bsData, (VEHICLEID)params[1], INVALID_PLAYER_ID);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetVehicleModelInfo(model, infotype, &Float:X, &Float:Y, &Float:Z)
 // 0x470390
 static cell AMX_NATIVE_CALL n_GetVehicleModelInfo(AMX *amx, cell *params)
@@ -324,7 +344,8 @@ static cell AMX_NATIVE_CALL n_ChangeVehiclePaintjob(AMX *amx, cell *params)
 // 0x470570
 static cell AMX_NATIVE_CALL n_SetVehicleNumberPlate(AMX *amx, cell *params)
 {
-	if (pNetGame->GetVehiclePool() && pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[1]))
+	if (!pNetGame->GetVehiclePool()) return 0;
+	if (pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[1]))
 	{
 		char *szPlate;
 		amx_StrParam(amx, params[2], szPlate);
@@ -373,11 +394,9 @@ static cell AMX_NATIVE_CALL n_GetVehicleComponentInSlot(AMX *amx, cell *params)
 	if (pVehiclePool && pVehiclePool->GetSlotState((VEHICLEID)params[1])) {
 		BYTE byteSlot = (BYTE)params[2];
 		CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
-		if(pVehicle) {
-			if(byteSlot < 14) {
-				BYTE *pMods = (BYTE*)&pVehicle->m_CarModInfo;
-				if(pMods[byteSlot]) return pMods[byteSlot] + 999;
-			}
+		if(pVehicle && byteSlot < 14) {
+			BYTE *pMods = (BYTE*)&pVehicle->m_CarModInfo;
+			if(pMods[byteSlot]) return pMods[byteSlot] + 999;
 		}
 	}
 	return 0;
@@ -440,6 +459,31 @@ static cell AMX_NATIVE_CALL n_DestroyPickup(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerWorldBounds(playerid, Float:x_max, Float:x_min, Float:y_max, Float:y_min)
+// 0x47a230
+static cell AMX_NATIVE_CALL n_SetPlayerWorldBounds(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsBounds;
+	float fBounds[4];
+
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	if(!pPlayer) return 0;
+
+	fBounds[0] = amx_ctof(params[2]);
+	fBounds[1] = amx_ctof(params[3]);
+	fBounds[2] = amx_ctof(params[4]);
+	fBounds[3] = amx_ctof(params[5]);
+
+	bsBounds.Write(fBounds[0]);
+	bsBounds.Write(fBounds[1]);
+	bsBounds.Write(fBounds[2]);
+	bsBounds.Write(fBounds[3]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerWorldBounds, &bsBounds, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native Kick(playerid)
 // 0x4708c0
 static cell AMX_NATIVE_CALL n_Kick(AMX *amx, cell *params)
@@ -494,13 +538,13 @@ static cell AMX_NATIVE_CALL n_BanEx(AMX *amx, cell *params)
 // 0x470aa0
 static cell AMX_NATIVE_CALL n_BlockIpAddress(AMX *amx, cell *params)
 {
-	if(!pNetGame) return 0;
-
-	char *szIp;
-	amx_StrParam(amx, params[1], szIp);
-	if(szIp) {
-		pNetGame->AddToBanList(szIp, params[2]);
-		return 1;
+	if(pNetGame) {
+		char *szIp;
+		amx_StrParam(amx, params[1], szIp);
+		if(szIp) {
+			pNetGame->AddToBanList(szIp, params[2]);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -511,13 +555,13 @@ static cell AMX_NATIVE_CALL n_BlockIpAddress(AMX *amx, cell *params)
 // 0x470b30
 static cell AMX_NATIVE_CALL n_UnBlockIpAddress(AMX *amx, cell *params)
 {
-	if(!pNetGame) return 0;
-
-	char *szIp;
-	amx_StrParam(amx, params[1], szIp);
-	if(szIp) {
-		pNetGame->RemoveFromBanList(szIp);
-		return 1;
+	if(pNetGame) {
+		char *szIp;
+		amx_StrParam(amx, params[1], szIp);
+		if(szIp) {
+			pNetGame->RemoveFromBanList(szIp);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -588,6 +632,25 @@ static cell AMX_NATIVE_CALL n_SetSpawnInfo(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SpawnPlayer(playerid)
+// 0x47a380
+static cell AMX_NATIVE_CALL n_SpawnPlayer(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		if(pPlayer) pPlayer->m_bSpawnRequested = TRUE;
+
+		RakNet::BitStream bsData;
+		bsData.Write((int)2); // 2 - overwrite default behaviour
+		pNetGame->SendRPC(RPC_RequestSpawn, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native ForceClassSelection(playerid)
 // 0x470d90
 static cell AMX_NATIVE_CALL n_ForceClassSelection(AMX *amx, cell *params)
@@ -617,6 +680,91 @@ static cell AMX_NATIVE_CALL n_GetPlayerTeam(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerName(playerid, name[])
+// 0x47a490
+static cell AMX_NATIVE_CALL n_SetPlayerName(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		char *szNewNick;
+		char szOldNick[MAX_PLAYER_NAME+1];
+		amx_StrParam(amx, params[2], szNewNick);
+
+		if(ContainsInvalidNickChars(szNewNick)) return -1;
+
+		PLAYERID PlayerID = (PLAYERID)params[1];
+		BYTE byteNickLen = strlen(szNewNick);
+		BYTE byteSuccess;
+
+		if(byteNickLen > MAX_PLAYER_NAME) return -1;
+
+		strncpy(szOldNick, pNetGame->GetPlayerPool()->GetPlayerName(PlayerID), MAX_PLAYER_NAME);
+
+		if(byteNickLen == 0 || pNetGame->GetPlayerPool()->IsNickInUse(szNewNick)) {
+			byteSuccess = 0;
+		} else {
+			byteSuccess = 1;
+		}
+
+		RakNet::BitStream bsData;
+		bsData.Write(PlayerID);
+		bsData.Write(byteNickLen);
+		bsData.Write(szNewNick, byteNickLen);
+		bsData.Write(byteSuccess);
+
+		if(byteSuccess) {
+			pNetGame->GetPlayerPool()->SetPlayerName(PlayerID, szNewNick);
+			if(pConsole && pConsole->GetIntVariable("chatlogging")) {
+				logprintf("[nick] %s nick changed to %s", szOldNick, szNewNick);
+			}
+			pNetGame->BroadcastRPC(RPC_ScrSetPlayerName, &bsData, INVALID_PLAYER_ID);
+		}
+
+		return byteSuccess;
+	}
+	else return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerSkin(playerid, skinid)
+// 0x47a6b0
+static cell AMX_NATIVE_CALL n_SetPlayerSkin(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()) return 0;
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		int iSkin = params[2];
+		int iBaseSkin;
+		if(pArtwork && iSkin > 20000 && (iBaseSkin = pArtwork->GetBaseID(iSkin)) != -1) {
+			pPlayer->m_SpawnInfo.iSkin = iBaseSkin;
+			pPlayer->m_SpawnInfo.iCustomModel = iSkin;
+		} else {
+			pPlayer->m_SpawnInfo.iSkin = iSkin;
+			pPlayer->m_SpawnInfo.iCustomModel = 0;
+		}
+
+		if(pPlayer->m_bHasSpawnInfo)
+		{
+			RakNet::BitStream bsData;
+			bsData.Write((PLAYERID)params[1]);
+			bsData.Write(pPlayer->m_SpawnInfo.iSkin);
+			bsData.Write(pPlayer->m_SpawnInfo.iCustomModel);
+			pNetGame->BroadcastPlayerRPC(RPC_ScrSetPlayerSkin, &bsData, (PLAYERID)params[1]);
+			pNetGame->SendRPC(RPC_ScrSetPlayerSkin, &bsData, (PLAYERID)params[1], 2);
+
+			bsData.Reset();
+			bsData.Write((char *)&pPlayer->m_SpawnInfo, sizeof(PLAYER_SPAWN_INFO));
+			pNetGame->SendRPC(RPC_ScrSetSpawnInfo, &bsData, (PLAYERID)params[1], 2);
+		}
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerSkin(playerid)
 // 0x470ea0
 static cell AMX_NATIVE_CALL n_GetPlayerSkin(AMX *amx, cell *params)
@@ -635,13 +783,13 @@ static cell AMX_NATIVE_CALL n_GetPlayerSkin(AMX *amx, cell *params)
 // 0x470ee0
 static cell AMX_NATIVE_CALL n_SetPlayerVirtualWorld(AMX *amx, cell *params)
 {
-	if(!pNetGame) return 0;
-
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if (pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1]))
-	{
-		pPlayerPool->SetPlayerVirtualWorld((PLAYERID)params[1], params[2]);
-		return 1;
+	if(pNetGame) {
+		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+		if (pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1]))
+		{
+			pPlayerPool->SetPlayerVirtualWorld((PLAYERID)params[1], params[2]);
+			return 1;
+		}
 	}
 	return 0;
 }
@@ -687,6 +835,98 @@ static cell AMX_NATIVE_CALL n_GetVehicleVirtualWorld(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native TogglePlayerSpectating(playerid, toggle)
+// 0x47a8a0
+static cell AMX_NATIVE_CALL n_TogglePlayerSpectating(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		pPlayer->m_SpectateID = 0xFFFFFFFF;
+		pPlayer->m_byteSpectateType = SPECTATE_TYPE_NONE;
+
+		RakNet::BitStream bsData;
+		bsData.Write(params[2]);
+		pNetGame->SendRPC(RPC_ScrTogglePlayerSpectating, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native PlayerSpectateVehicle(playerid, targetvehicleid, mode)
+// 0x47a9b0
+static cell AMX_NATIVE_CALL n_PlayerSpectateVehicle(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) && pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[2]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		pPlayer->m_SpectateID = (VEHICLEID)params[2];
+		pPlayer->m_byteSpectateType = SPECTATE_TYPE_VEHICLE;
+
+		CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[2]);
+		pPlayer->UpdatePosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z, true);
+		pPlayer->SetExpectedPosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z);
+		pPlayer->SetState(PLAYER_STATE_SPECTATING);
+
+		RakNet::BitStream bsData;
+		bsData.Write((VEHICLEID)params[2]);
+		bsData.Write((BYTE)params[3]);
+		pNetGame->SendRPC(RPC_ScrPlayerSpectateVehicle, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native PlayerSpectatePlayer(playerid, targetplayerid, mode)
+// 0x47ab50
+static cell AMX_NATIVE_CALL n_PlayerSpectatePlayer(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		pPlayer->m_SpectateID = (PLAYERID)params[2];
+		pPlayer->m_byteSpectateType = SPECTATE_TYPE_PLAYER;
+
+		CPlayer *pTarget = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2]);
+		pPlayer->UpdatePosition(pTarget->m_vecPos.X, pTarget->m_vecPos.Y, pTarget->m_vecPos.Z, true);
+		pPlayer->SetExpectedPosition(pTarget->m_vecPos.X, pTarget->m_vecPos.Y, pTarget->m_vecPos.Z);
+		pPlayer->SetState(PLAYER_STATE_SPECTATING);
+
+		RakNet::BitStream bsData;
+		bsData.Write((PLAYERID)params[2]);
+		bsData.Write((BYTE)params[3]);
+		pNetGame->SendRPC(RPC_ScrPlayerSpectatePlayer, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerTeam(playerid, teamid)
+// 0x47ad00
+static cell AMX_NATIVE_CALL n_SetPlayerTeam(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		pPlayer->m_SpawnInfo.byteTeam = (BYTE)params[2];
+
+		RakNet::BitStream bsData;
+		bsData.Write((PLAYERID)params[1]);
+		bsData.Write((BYTE)params[2]);
+		pNetGame->BroadcastRPC(RPC_ScrSetPlayerTeam, &bsData, INVALID_PLAYER_ID);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerPos(playerid, &Float:X, &Float:Y, &Float:Z)
 // 0x470ff0
 static cell AMX_NATIVE_CALL n_GetPlayerPos(AMX *amx, cell *params)
@@ -706,6 +946,52 @@ static cell AMX_NATIVE_CALL n_GetPlayerPos(AMX *amx, cell *params)
 		amx_GetAddr(amx, params[4], &cptr);
 		*cptr = amx_ftoc(pPlayer->m_vecPos.Z);
 
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerPos(playerid, Float:x, Float:y, Float:z)
+// 0x47ae30
+static cell AMX_NATIVE_CALL n_SetPlayerPos(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		VECTOR vecPos;
+		vecPos.X = amx_ctof(params[2]);
+		vecPos.Y = amx_ctof(params[3]);
+		vecPos.Z = amx_ctof(params[4]);
+
+		RakNet::BitStream bsData;
+		bsData.Write(vecPos.X);
+		bsData.Write(vecPos.Y);
+		bsData.Write(vecPos.Z);
+		pNetGame->SendRPC(RPC_ScrSetPlayerPosition, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerPosFindZ(playerid, Float:x, Float:y, Float:z)
+// 0x47af60
+static cell AMX_NATIVE_CALL n_SetPlayerPosFindZ(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		VECTOR vecPos;
+		vecPos.X = amx_ctof(params[2]);
+		vecPos.Y = amx_ctof(params[3]);
+		vecPos.Z = amx_ctof(params[4]);
+
+		RakNet::BitStream bsData;
+		bsData.Write(vecPos.X);
+		bsData.Write(vecPos.Y);
+		bsData.Write(vecPos.Z);
+		pNetGame->SendRPC(RPC_ScrSetPlayerPositionFindZ, &bsData, (PLAYERID)params[1], 2);
 		return 1;
 	}
 	return 0;
@@ -761,6 +1047,52 @@ static cell AMX_NATIVE_CALL n_GetPlayerHealth(AMX *amx, cell *params)
 	} else {
 		return 0;
 	}
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerHealth(playerid, Float:health)
+// 0x47b090
+static cell AMX_NATIVE_CALL n_SetPlayerHealth(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+
+		float fHealth = amx_ctof(params[2]);
+		RakNet::BitStream bsData;
+		bsData.Write(fHealth);
+		pNetGame->SendRPC(RPC_ScrSetPlayerHealth, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native PutPlayerInVehicle(playerid, vehicleid, seatid)
+// 0x47b180
+static cell AMX_NATIVE_CALL n_PutPlayerInVehicle(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetVehiclePool()) return 0;
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
+		!pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[2])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((VEHICLEID)params[2]);
+	bsData.Write((BYTE)params[3]);
+
+	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[2]);
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	if(!pVehicle || !pPlayer) return 0;
+
+	pPlayer->StreamVehicleIn((VEHICLEID)params[2], false);
+	if((WORD)params[3] == 0) pVehicle->m_DriverID = (PLAYERID)params[1];
+	pPlayer->m_VehicleID = (VEHICLEID)params[2];
+	pPlayer->UpdatePosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z, true);
+	pPlayer->SetExpectedPosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z);
+
+	pNetGame->SendRPC(RPC_ScrPutPlayerInVehicle, &bsData, (PLAYERID)params[1], 2);
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -825,8 +1157,7 @@ static cell AMX_NATIVE_CALL n_IsPlayerInAnyVehicle(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetPlayerName(AMX *amx, cell *params)
 {
 	PLAYERID PlayerID = (PLAYERID)params[1];
-
-	if (pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
+	if (PlayerID <= MAX_PLAYERS && pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
 	{
 		return set_amxstring(amx, params[2], pNetGame->GetPlayerPool()->GetPlayerName(PlayerID), params[3]);
 	}
@@ -840,8 +1171,7 @@ static cell AMX_NATIVE_CALL n_GetPlayerName(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetPlayerVersion(AMX *amx, cell *params)
 {
 	PLAYERID PlayerID = (PLAYERID)params[1];
-
-	if (pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
+	if (PlayerID <= MAX_PLAYERS && pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
 	{
 		return set_amxstring(amx, params[2], pNetGame->GetPlayerPool()->GetPlayerVersion(PlayerID), params[3]);
 	}
@@ -855,8 +1185,7 @@ static cell AMX_NATIVE_CALL n_GetPlayerVersion(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_gpci(AMX *amx, cell *params)
 {
 	PLAYERID PlayerID = (PLAYERID)params[1];
-
-	if (pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
+	if (PlayerID <= MAX_PLAYERS && pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
 	{
 		return set_amxstring(amx, params[2], pNetGame->GetPlayerPool()->GetPlayerSerial(PlayerID), params[3]);
 	}
@@ -899,8 +1228,8 @@ static cell AMX_NATIVE_CALL n_GetActorPoolSize(AMX *amx, cell *params)
 // 0x4714c0
 static cell AMX_NATIVE_CALL n_IsPlayerInRangeOfPoint(AMX *amx, cell *params)
 {
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	PLAYERID PlayerID = (PLAYERID)params[1];
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 
 	if(!pPlayerPool || !pPlayerPool->GetSlotState(PlayerID)) return 0;
 
@@ -908,11 +1237,11 @@ static cell AMX_NATIVE_CALL n_IsPlayerInRangeOfPoint(AMX *amx, cell *params)
 	if (pPlayer)
 	{
 		float fRange = amx_ctof(params[2]);
-		VECTOR v; v.X = amx_ctof(params[3]); v.Y = amx_ctof(params[4]); v.Z = amx_ctof(params[5]);
-		float fZ = pPlayer->m_vecPos.Z - v.Z;
-		float fY = pPlayer->m_vecPos.Y - v.Y;
-		float fX = pPlayer->m_vecPos.X - v.X;
-		if((fX * fX) + (fY * fY) + (fZ * fZ) <= fRange * fRange) return 1;
+		float fX = amx_ctof(params[3]);
+		float fY = amx_ctof(params[4]);
+		float fZ = amx_ctof(params[5]);
+		if((pPlayer->m_vecPos.X - fX) * (pPlayer->m_vecPos.X - fX) + (pPlayer->m_vecPos.Y - fY) * (pPlayer->m_vecPos.Y - fY) +
+			(pPlayer->m_vecPos.Z - fZ) * (pPlayer->m_vecPos.Z - fZ) <= fRange * fRange) return 1;
 	}
 	return 0;
 }
@@ -926,8 +1255,8 @@ static cell AMX_NATIVE_CALL n_GetPlayerDistanceFromPoint(AMX *amx, cell *params)
 	float fX, fY, fZ;
 	float fDistance = 0.0f;
 	float fRet;
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	PLAYERID PlayerID = (PLAYERID)params[1];
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 
 	if(pPlayerPool && pPlayerPool->GetSlotState(PlayerID))
 	{
@@ -957,8 +1286,8 @@ static cell AMX_NATIVE_CALL n_GetVehicleDistanceFromPoint(AMX *amx, cell *params
 	float fX, fY, fZ;
 	float fDistance = 0.0f;
 	float fRet;
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
 	VEHICLEID VehicleID = (VEHICLEID)params[1];
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
 
 	if(pVehiclePool && pVehiclePool->GetSlotState(VehicleID))
 	{
@@ -1004,14 +1333,14 @@ static cell AMX_NATIVE_CALL n_IsPlayerStreamedIn(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_IsVehicleStreamedIn(AMX *amx, cell *params)
 {
 	VEHICLEID VehicleID = (VEHICLEID)params[1];
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	PLAYERID ForPlayerID = (PLAYERID)params[2];
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
 
-	if(pPlayerPool && pVehiclePool && pVehiclePool->GetSlotState(VehicleID) && pPlayerPool->GetSlotState(ForPlayerID)) {
-		CPlayer *pPlayer = pPlayerPool->GetAt(ForPlayerID);
-		if(pPlayer && pPlayer->IsVehicleStreamedIn(VehicleID)) return 1;
-	}
+	if(!pPlayerPool || !pVehiclePool || !pVehiclePool->GetSlotState(VehicleID) || !pPlayerPool->GetSlotState(ForPlayerID)) return 0;
+
+	CPlayer *pPlayer = pPlayerPool->GetAt(ForPlayerID);
+	if(pPlayer && pPlayer->IsVehicleStreamedIn(VehicleID)) return 1;
 	return 0;
 }
 
@@ -1022,14 +1351,14 @@ static cell AMX_NATIVE_CALL n_IsVehicleStreamedIn(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_IsActorStreamedIn(AMX *amx, cell *params)
 {
 	WORD wActorID = (WORD)params[1];
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	PLAYERID ForPlayerID = (PLAYERID)params[2];
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	CActorPool *pActorPool = pNetGame->GetActorPool();
 
-	if(pPlayerPool && pActorPool && pActorPool->GetSlotState(wActorID) && pPlayerPool->GetSlotState(ForPlayerID)) {
-		CPlayer *pPlayer = pPlayerPool->GetAt(ForPlayerID);
-		if(pPlayer && pPlayer->IsActorStreamedIn(wActorID)) return 1;
-	}
+	if(!pPlayerPool || !pActorPool || !pActorPool->GetSlotState(wActorID) || !pPlayerPool->GetSlotState(ForPlayerID)) return 0;
+
+	CPlayer *pPlayer = pPlayerPool->GetAt(ForPlayerID);
+	if(pPlayer && pPlayer->IsActorStreamedIn(wActorID)) return 1;
 	return 0;
 }
 
@@ -1120,8 +1449,8 @@ static cell AMX_NATIVE_CALL n_GetVehiclePos(AMX *amx, cell *params)
 // 0x471980
 static cell AMX_NATIVE_CALL n_SetVehiclePos(AMX *amx, cell *params)
 {
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	if(!pVehiclePool || !pPlayerPool) return 0;
 
 	CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
@@ -1190,15 +1519,62 @@ static cell AMX_NATIVE_CALL n_StopRecordingPlayerData(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_SendClientMessage(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-
-	if(pPlayerPool->GetSlotState((PLAYERID)params[1]))
+	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1]))
 	{
 		char* szMessage;
 		amx_StrParam(amx, params[3], szMessage);
 		if(!szMessage) szMessage = szEmptyString;
 
 		pNetGame->SendClientMessage((PLAYERID)params[1], params[2], szMessage);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SendPlayerMessageToPlayer(playerid, senderid, message[])
+// 0x47b370
+static cell AMX_NATIVE_CALL n_SendPlayerMessageToPlayer(AMX *amx, cell *params)
+{
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(pPlayerPool->GetSlotState((PLAYERID)params[1]))
+	{
+		if(!pPlayerPool->GetSlotState((PLAYERID)params[2])) return 0;
+
+		char *szMessage;
+		amx_StrParam(amx, params[3], szMessage);
+		if(!szMessage) szMessage = szEmptyString;
+
+		BYTE byteTextLen = strlen(szMessage);
+		RakNet::BitStream bsData;
+		bsData.Write((PLAYERID)params[2]);
+		bsData.Write(byteTextLen);
+		bsData.Write(szMessage, byteTextLen);
+		pNetGame->SendRPC(RPC_Chat, &bsData, (PLAYERID)params[1], 3);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SendPlayerMessageToAll(senderid, message[])
+// 0x47b4f0
+static cell AMX_NATIVE_CALL n_SendPlayerMessageToAll(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		char *szMessage;
+		amx_StrParam(amx, params[2], szMessage);
+		if(!szMessage) szMessage = szEmptyString;
+
+		BYTE byteTextLen = strlen(szMessage);
+		RakNet::BitStream bsData;
+		bsData.Write((PLAYERID)params[1]);
+		bsData.Write(byteTextLen);
+		bsData.Write(szMessage, byteTextLen);
+		pNetGame->BroadcastRPC(RPC_Chat, &bsData, INVALID_PLAYER_ID, 3);
 		return 1;
 	}
 	return 0;
@@ -1216,6 +1592,34 @@ static cell AMX_NATIVE_CALL n_SendClientMessageToAll(AMX *amx, cell *params)
 
 	pNetGame->SendClientMessageToAll(params[1], szMessage);
 
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SendDeathMessage(killer, killee, weapon)
+// 0x47b650
+static cell AMX_NATIVE_CALL n_SendDeathMessage(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	bsData.Write((PLAYERID)params[1]);
+	bsData.Write((PLAYERID)params[2]);
+	bsData.Write((BYTE)params[3]);
+	pNetGame->BroadcastRPC(RPC_ScrDeathMessage, &bsData, INVALID_PLAYER_ID, 3);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SendDeathMessageToPlayer(playerid, killer, killee, weapon)
+// 0x47b730
+static cell AMX_NATIVE_CALL n_SendDeathMessageToPlayer(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	bsData.Write((PLAYERID)params[2]);
+	bsData.Write((PLAYERID)params[3]);
+	bsData.Write((BYTE)params[4]);
+	pNetGame->SendRPC(RPC_ScrDeathMessage, &bsData, (PLAYERID)params[1], 3);
 	return 1;
 }
 
@@ -1272,13 +1676,12 @@ static cell AMX_NATIVE_CALL n_GetPlayerSurfingVehicleID(AMX *amx, cell *params)
 	if(!pPlayerPool) return INVALID_ID;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-	if(!pPlayer) return INVALID_ID;
-	if(pPlayer->GetState() != PLAYER_STATE_ONFOOT) return INVALID_ID;
+	if(!pPlayer || pPlayer->GetState() != PLAYER_STATE_ONFOOT) return INVALID_ID;
 
-	VEHICLEID SurfID = pPlayer->m_ofSync.SurfVehicleId;
-	if(!SurfID || SurfID >= MAX_VEHICLES) return INVALID_ID;
-
-	return SurfID;
+	if(pPlayer->m_ofSync.SurfVehicleId) {
+		if(pPlayer->m_ofSync.SurfVehicleId < MAX_VEHICLES) return pPlayer->m_ofSync.SurfVehicleId;
+	}
+	return INVALID_ID;
 }
 
 //----------------------------------------------------------------------------------
@@ -1291,14 +1694,15 @@ static cell AMX_NATIVE_CALL n_GetPlayerSurfingObjectID(AMX *amx, cell *params)
 	if(!pPlayerPool) return INVALID_ID;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-	if(!pPlayer) return INVALID_ID;
-	if(pPlayer->GetState() != PLAYER_STATE_ONFOOT) return INVALID_ID;
+	if(!pPlayer || pPlayer->GetState() != PLAYER_STATE_ONFOOT) return INVALID_ID;
 
 	// the objects come after the vehicles
-	VEHICLEID SurfID = pPlayer->m_ofSync.SurfVehicleId;
-	if(!SurfID || SurfID < MAX_VEHICLES || SurfID >= MAX_VEHICLES + MAX_OBJECTS) return INVALID_ID;
-
-	return SurfID - MAX_VEHICLES;
+	if(pPlayer->m_ofSync.SurfVehicleId) {
+		if(pPlayer->m_ofSync.SurfVehicleId >= MAX_VEHICLES) {
+			if(pPlayer->m_ofSync.SurfVehicleId < MAX_VEHICLES + MAX_OBJECTS) return pPlayer->m_ofSync.SurfVehicleId - MAX_VEHICLES;
+		}
+	}
+	return INVALID_ID;
 }
 
 //----------------------------------------------------------------------------------
@@ -1410,6 +1814,80 @@ static cell AMX_NATIVE_CALL n_IsPlayerInRaceCheckpoint(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native GameTextForAll(const string[], time, style)
+// 0x47b810
+static cell AMX_NATIVE_CALL n_GameTextForAll(AMX *amx, cell *params)
+{
+	char *szMessage;
+	int iLength;
+	int iTime;
+	int iStyle;
+
+	amx_StrParam(amx, params[1], szMessage);
+	iTime = params[2];
+	iStyle = params[3];
+	if(!szMessage) szMessage = szEmptyString;
+	iLength = strlen(szMessage);
+	if(!iLength) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write(iStyle);
+	bsData.Write(iTime);
+	bsData.Write(iLength);
+	bsData.Write(szMessage, iLength);
+	pNetGame->BroadcastRPC(RPC_ScrDisplayGametext, &bsData, INVALID_PLAYER_ID, 3);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native GameTextForPlayer(playerid, const string[], time, style)
+// 0x47b970
+static cell AMX_NATIVE_CALL n_GameTextForPlayer(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		char *szMessage;
+		int iLength;
+		int iTime;
+		int iStyle;
+
+		amx_StrParam(amx, params[2], szMessage);
+		iTime = params[3];
+		iStyle = params[4];
+		if(!szMessage) szMessage = szEmptyString;
+		iLength = strlen(szMessage);
+		if(iLength)
+		{
+			RakNet::BitStream bsData;
+			bsData.Write(iStyle);
+			bsData.Write(iTime);
+			bsData.Write(iLength);
+			bsData.Write(szMessage, iLength);
+			pNetGame->SendRPC(RPC_ScrDisplayGametext, &bsData, (PLAYERID)params[1], 3);
+			return 1;
+		}
+		return 0;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerInterior(playerid, interiorid)
+// 0x47bb00
+static cell AMX_NATIVE_CALL n_SetPlayerInterior(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((BYTE)params[2]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerInterior, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerInterior(playerid,interiorid)
 // 0x472010
 static cell AMX_NATIVE_CALL n_GetPlayerInterior(AMX *amx, cell *params)
@@ -1424,16 +1902,48 @@ static cell AMX_NATIVE_CALL n_GetPlayerInterior(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerSpecialAction(playerid, actionid)
+// 0x47bbe0
+static cell AMX_NATIVE_CALL n_SetPlayerSpecialAction(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((BYTE)params[2]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerSpecialAction, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerSpecialAction(playerid)
 // 0x472040
 static cell AMX_NATIVE_CALL n_GetPlayerSpecialAction(AMX *amx, cell *params)
 {
-	if (pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		return (pPlayer && pPlayer->GetState() == PLAYER_STATE_ONFOOT) ? pPlayer->m_ofSync.byteSpecialAction : 0;
-	}
-	return 0;
+	if (!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	return (pPlayer && pPlayer->GetState() == PLAYER_STATE_ONFOOT) ? pPlayer->m_ofSync.byteSpecialAction : 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerCameraPos(playerid, Float:x, Float:y, Float:z)
+// 0x47bcc0
+static cell AMX_NATIVE_CALL n_SetPlayerCameraPos(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	VECTOR vecPos;
+	vecPos.X = amx_ctof(params[2]);
+	vecPos.Y = amx_ctof(params[3]);
+	vecPos.Z = amx_ctof(params[4]);
+	bsData.Write(vecPos.X);
+	bsData.Write(vecPos.Y);
+	bsData.Write(vecPos.Z);
+	pNetGame->SendRPC(RPC_ScrSetPlayerCameraPosition, &bsData, (PLAYERID)params[1], 2);
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -1504,13 +2014,9 @@ static cell AMX_NATIVE_CALL n_GetPlayerCameraFrontVector(AMX *amx, cell *params)
 // 0x472230
 static cell AMX_NATIVE_CALL n_EnablePlayerCameraTarget(AMX *amx, cell *params)
 {
-	if(!pNetGame) return 0;
+	if(!pNetGame || !pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
 
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
-
-	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
 	if (pPlayer)
 	{
 		if(params[2]) pPlayer->ToggleCameraTarget(TRUE);
@@ -1582,6 +2088,29 @@ static cell AMX_NATIVE_CALL n_GetPlayerCameraTargetActor(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerCameraLookAt(playerid, Float:x, Float:y, Float:z, cut)
+// 0x47bde0
+static cell AMX_NATIVE_CALL n_SetPlayerCameraLookAt(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	VECTOR vecPos;
+	vecPos.X = amx_ctof(params[2]);
+	vecPos.Y = amx_ctof(params[3]);
+	vecPos.Z = amx_ctof(params[4]);
+	BYTE byteCutType = (BYTE)params[5];
+	if(byteCutType < 1 || byteCutType > 2) byteCutType = 2;
+	bsData.Write(vecPos.X);
+	bsData.Write(vecPos.Y);
+	bsData.Write(vecPos.Z);
+	bsData.Write(byteCutType);
+	pNetGame->SendRPC(RPC_ScrSetPlayerCameraLookAt, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native SetCameraBehindPlayer(playerid)
 // 0x4723e0
 static cell AMX_NATIVE_CALL n_SetCameraBehindPlayer(AMX *amx, cell *params)
@@ -1600,8 +2129,7 @@ static cell AMX_NATIVE_CALL n_SetCameraBehindPlayer(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetPlayerCameraMode(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return -1;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return -1;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return -1;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 	if(pPlayer) return pPlayer->m_aimSync.byteCamMode;
@@ -1617,10 +2145,10 @@ static cell AMX_NATIVE_CALL n_GetPlayerCameraAspectRatio(AMX *amx, cell *params)
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	float fAspect = 0.0f;
 
-	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1])) {
-		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-		if(pPlayer) fAspect = pPlayer->GetCameraAspectRatio();
-	}
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return amx_ftoc(fAspect);
+
+	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+	if(pPlayer) fAspect = pPlayer->GetCameraAspectRatio();
 	return amx_ftoc(fAspect);
 }
 
@@ -1636,8 +2164,145 @@ static cell AMX_NATIVE_CALL n_GetPlayerCameraZoom(AMX *amx, cell *params)
 	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1])) {
 		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 		if(pPlayer) fZoom = pPlayer->GetCameraZoom();
+		return amx_ftoc(fZoom);
 	}
 	return amx_ftoc(fZoom);
+}
+
+//----------------------------------------------------------------------------------
+
+// native AttachCameraToObject(playerid, objectid)
+// 0x47bf20
+static cell AMX_NATIVE_CALL n_AttachCameraToObject(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pNetGame->GetObjectPool()->GetAt((WORD)params[2])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((WORD)params[2]);
+	pNetGame->SendRPC(RPC_ScrAttachCameraToObject, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native AttachCameraToPlayerObject(playerid, playerobjectid)
+// 0x47c020
+static cell AMX_NATIVE_CALL n_AttachCameraToPlayerObject(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((WORD)params[2]);
+	pNetGame->SendRPC(RPC_ScrAttachCameraToObject, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native InterpolateCameraPos(playerid, Float:FromX, Float:FromY, Float:FromZ, Float:ToX, Float:ToY, Float:ToZ, time, cut)
+// 0x47c130
+static cell AMX_NATIVE_CALL n_InterpolateCameraPos(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	VECTOR vecFrom, vecTo;
+	vecFrom.X = amx_ctof(params[2]);
+	vecFrom.Y = amx_ctof(params[3]);
+	vecFrom.Z = amx_ctof(params[4]);
+	vecTo.X = amx_ctof(params[5]);
+	vecTo.Y = amx_ctof(params[6]);
+	vecTo.Z = amx_ctof(params[7]);
+	int iTime = params[8];
+	BYTE byteCutType = (BYTE)params[9];
+	if(byteCutType < 1 || byteCutType > 2) byteCutType = 2;
+
+	bsData.Write(true);
+	bsData.Write(vecFrom.X);
+	bsData.Write(vecFrom.Y);
+	bsData.Write(vecFrom.Z);
+	bsData.Write(vecTo.X);
+	bsData.Write(vecTo.Y);
+	bsData.Write(vecTo.Z);
+	bsData.Write(iTime);
+	bsData.Write(byteCutType);
+	pNetGame->SendRPC(RPC_ScrInterpolateCamera, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native InterpolateCameraLookAt(playerid, Float:FromX, Float:FromY, Float:FromZ, Float:ToX, Float:ToY, Float:ToZ, time, cut)
+// 0x47c300
+static cell AMX_NATIVE_CALL n_InterpolateCameraLookAt(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	VECTOR vecFrom, vecTo;
+	vecFrom.X = amx_ctof(params[2]);
+	vecFrom.Y = amx_ctof(params[3]);
+	vecFrom.Z = amx_ctof(params[4]);
+	vecTo.X = amx_ctof(params[5]);
+	vecTo.Y = amx_ctof(params[6]);
+	vecTo.Z = amx_ctof(params[7]);
+	int iTime = params[8];
+	BYTE byteCutType = (BYTE)params[9];
+	if(byteCutType < 1 || byteCutType > 2) byteCutType = 2;
+
+	bsData.Write(false);
+	bsData.Write(vecFrom.X);
+	bsData.Write(vecFrom.Y);
+	bsData.Write(vecFrom.Z);
+	bsData.Write(vecTo.X);
+	bsData.Write(vecTo.Y);
+	bsData.Write(vecTo.Z);
+	bsData.Write(iTime);
+	bsData.Write(byteCutType);
+	pNetGame->SendRPC(RPC_ScrInterpolateCamera, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native TogglePlayerControllable(playerid, toggle)
+// 0x47c4d0
+static cell AMX_NATIVE_CALL n_TogglePlayerControllable(AMX *amx, cell *params)
+{
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+	if(pPlayer) pPlayer->m_iControllable = (params[2] != 0);
+
+	RakNet::BitStream bsData;
+	bsData.Write((BYTE)params[2]);
+	pNetGame->SendRPC(RPC_ScrTogglePlayerControllable, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetVehicleParamsForPlayer(vehicleid, playerid, objective, doorslocked)
+// 0x47c5d0
+static cell AMX_NATIVE_CALL n_SetVehicleParamsForPlayer(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2]))
+	{
+		if(pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[1]))
+		{
+			RakNet::BitStream bsData;
+			bsData.Write((VEHICLEID)params[1]);
+			bsData.Write((BYTE)params[3]);
+			bsData.Write((BYTE)params[4]);
+			pNetGame->SendRPC(RPC_ScrSetVehicleParamsForPlayer, &bsData, (PLAYERID)params[2], 2);
+			return 1;
+		}
+		return 0;
+	}
+	return 0;
 }
 
 //----------------------------------------------------------------------------------
@@ -1838,6 +2503,25 @@ static cell AMX_NATIVE_CALL n_GetPlayerScore(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native GivePlayerMoney(playerid, money)
+// 0x47c710
+static cell AMX_NATIVE_CALL n_GivePlayerMoney(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	bsData.Write(params[2]);
+
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(pPlayerPool->GetSlotState((PLAYERID)params[1]))
+	{
+		pPlayerPool->SetPlayerMoney((PLAYERID)params[1], pPlayerPool->GetPlayerMoney((PLAYERID)params[1]) + params[2]);
+		pNetGame->SendRPC(RPC_ScrGivePlayerMoney, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // 0x472b40
 static cell AMX_NATIVE_CALL n_GetPlayerMoney(AMX *amx, cell *params)
 {	
@@ -1882,6 +2566,24 @@ static cell AMX_NATIVE_CALL n_GetPlayerAmmo(AMX *amx, cell *params)
 		int iSlot = pPlayer->GetWeaponSlot(pPlayer->m_byteCurrentWeapon);
 		if(iSlot == -1) return 0;
 		return (short)pPlayer->m_dwSlotAmmo[iSlot];
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerAmmo(playerid, weaponslot, ammo)
+// 0x47c820
+static cell AMX_NATIVE_CALL n_SetPlayerAmmo(AMX *amx, cell *params)
+{
+	PLAYERID PlayerID = (PLAYERID)params[1];
+	if(pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
+	{
+		RakNet::BitStream bsData;
+		bsData.Write((BYTE)params[2]);
+		bsData.Write((WORD)params[3]);
+		pNetGame->SendRPC(RPC_ScrSetPlayerAmmo, &bsData, PlayerID, 2);
+		return 1;
 	}
 	return 0;
 }
@@ -1971,6 +2673,20 @@ static cell AMX_NATIVE_CALL n_GetPlayerState(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerFacingAngle(playerid, Float:ang)
+// 0x47c920
+static cell AMX_NATIVE_CALL n_SetPlayerFacingAngle(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write(params[2]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerFacingAngle, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerFacingAngle(playerid, &Float:Angle)
 // 0x472e30
 static cell AMX_NATIVE_CALL n_GetPlayerFacingAngle(AMX *amx, cell *params)
@@ -1996,6 +2712,35 @@ static cell AMX_NATIVE_CALL n_ResetPlayerWeapons(AMX *amx, cell *params)
 
 	RakNet::BitStream bsData;
 	pNetGame->SendRPC(RPC_ScrResetPlayerWeapons, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native GivePlayerWeapon(playerid, weaponid, ammo)
+// 0x47ca00
+static cell AMX_NATIVE_CALL n_GivePlayerWeapon(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write(params[2]);
+	bsData.Write(params[3]);
+	pNetGame->SendRPC(RPC_ScrGivePlayerWeapon, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerArmedWeapon(playerid, weaponid)
+// 0x47caf0
+static cell AMX_NATIVE_CALL n_SetPlayerArmedWeapon(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write(params[2]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerArmedWeapon, &bsData, (PLAYERID)params[1], 2);
 	return 1;
 }
 
@@ -2183,24 +2928,23 @@ static cell AMX_NATIVE_CALL n_GetVehicleZAngle(AMX *amx, cell *params)
 	CVehicle* pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
 	if(pVehicle)
 	{
+		cell* cptr;
+		amx_GetAddr(amx, params[2], &cptr);
 
-	cell* cptr;
-	amx_GetAddr(amx, params[2], &cptr);
+		// never moved
+		if(pVehicle->m_matWorld.up.X == 0.0f && pVehicle->m_matWorld.up.Y == 0.0f) {
+			*cptr = amx_ftoc(pVehicle->m_SpawnInfo.fRotation);
+			return 1;
+		}
 
-	// never moved
-	if(pVehicle->m_matWorld.up.X == 0.0f && pVehicle->m_matWorld.up.Y == 0.0f) {
-		*cptr = amx_ftoc(pVehicle->m_SpawnInfo.fRotation);
+		float fZAngle = (float)atan2(-pVehicle->m_matWorld.up.X, pVehicle->m_matWorld.up.Y) * 180.0f / 3.1415927f;
+
+		// Bound it to [0, 360)
+		if(fZAngle < 0.0f) fZAngle += 360.0f;
+		else if(fZAngle >= 360.0f) fZAngle -= 360.0f;
+
+		*cptr = amx_ftoc(fZAngle);
 		return 1;
-	}
-
-	float fZAngle = atan2(-pVehicle->m_matWorld.up.X, pVehicle->m_matWorld.up.Y) * DEGREES_PER_RADIAN;
-
-	// Bound it to [0, 360)
-	if(fZAngle < 0.0f) fZAngle += 360.0f;
-	else if(fZAngle >= 360.0f) fZAngle -= 360.0f;
-
-	*cptr = amx_ftoc(fZAngle);
-	return 1;
 	}
 	return 0;
 }
@@ -2237,11 +2981,67 @@ static cell AMX_NATIVE_CALL n_GetVehicleRotationQuat(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetVehicleZAngle(vehicleid, Float:z_angle)
+// 0x47cbd0
+static cell AMX_NATIVE_CALL n_SetVehicleZAngle(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetVehiclePool()) return 0;
+
+	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[1]);
+	if(pVehicle)
+	{
+		if(pVehicle->m_DriverID != INVALID_PLAYER_ID)
+		{
+			RakNet::BitStream bsData;
+			bsData.Write((VEHICLEID)params[1]);
+			bsData.Write(params[2]);
+			pNetGame->SendRPC(RPC_ScrSetVehicleZAngle, &bsData, pVehicle->m_DriverID, 2);
+		}
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native PlayerPlaySound(playerid, soundid, Float:x, Float:y, Float:z)
+// 0x47ccf0
+static cell AMX_NATIVE_CALL n_PlayerPlaySound(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write(params[2]);
+	bsData.Write(params[3]);
+	bsData.Write(params[4]);
+	bsData.Write(params[5]);
+	pNetGame->SendRPC(RPC_ScrPlaySound, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native ShowNameTags(show)
 // 0x473460
 static cell AMX_NATIVE_CALL n_ShowNameTags(AMX *amx, cell *params)
 {	
 	pNetGame->m_bShowNameTags = (bool)params[1];
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native ShowPlayerNameTagForPlayer(playerid, showplayerid, show)
+// 0x47ce10
+static cell AMX_NATIVE_CALL n_ShowPlayerNameTagForPlayer(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
+		!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((PLAYERID)params[2]);
+	bsData.Write((BYTE)params[3]);
+	pNetGame->SendRPC(RPC_ScrShowPlayerNametagForPlayer, &bsData, (PLAYERID)params[1], 2);
 	return 1;
 }
 
@@ -2487,8 +3287,8 @@ static cell AMX_NATIVE_CALL n_NetStats_GetIpPort(AMX *amx, cell *params)
 {
 	RakServerInterface *pRak = pNetGame->GetRakServer();
 	PlayerID Player = pRak->GetPlayerIDFromIndexAnyState(params[1]);
-	if(pRak->GetRemoteSystemFromPlayerID(Player)) return set_amxstring(amx, params[2], Player.ToString(), params[3]);
-	return 0;
+	RakPeer::RemoteSystemStruct *pRemote = pRak->GetRemoteSystemFromPlayerID(Player);
+	return pRemote ? set_amxstring(amx, params[2], Player.ToString(), params[3]) : 0;
 }
 
 //----------------------------------------------------------------------------------
@@ -2583,6 +3383,77 @@ static cell AMX_NATIVE_CALL n_GetPlayerArmour(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerArmour(playerid, Float:armour)
+// 0x47cf30
+static cell AMX_NATIVE_CALL n_SetPlayerArmour(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	float fArmour = amx_ctof(params[2]);
+	RakNet::BitStream bsData;
+	bsData.Write(fArmour);
+	pNetGame->SendRPC(RPC_ScrSetPlayerArmor, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerMarkerForPlayer(playerid, showplayerid, color)
+// 0x47d010
+static cell AMX_NATIVE_CALL n_SetPlayerMarkerForPlayer(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]) ||
+		!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((PLAYERID)params[2]);
+	bsData.Write(params[3]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerColor, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerMapIcon(playerid, iconid, Float:x, Float:y, Float:z, markertype, color, style)
+// 0x47d130
+static cell AMX_NATIVE_CALL n_SetPlayerMapIcon(AMX *amx, cell *params)
+{
+	if((BYTE)params[2] >= 100) return 0;
+
+	RakNet::BitStream bsData;
+	if(!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])) return 0;
+
+	bsData.Write((BYTE)params[2]);
+	bsData.Write(params[3]);
+	bsData.Write(params[4]);
+	bsData.Write(params[5]);
+	bsData.Write((BYTE)params[6]);
+	bsData.Write(params[7]);
+	bsData.Write((BYTE)params[8]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerMapIcon, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native RemovePlayerMapIcon(playerid, iconid)
+// 0x47d2c0
+static cell AMX_NATIVE_CALL n_RemovePlayerMapIcon(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]))
+	{
+		if((BYTE)params[2] >= 100) return 0;
+
+		RakNet::BitStream bsData;
+		bsData.Write((BYTE)params[2]);
+		pNetGame->SendRPC(RPC_ScrRemovePlayerMapIcon, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerKeys(playerid, &keys, &updown, &leftright)
 // 0x473e30
 static cell AMX_NATIVE_CALL n_GetPlayerKeys(AMX *amx, cell *params)
@@ -2592,22 +3463,24 @@ static cell AMX_NATIVE_CALL n_GetPlayerKeys(AMX *amx, cell *params)
 	if (pPlayer)
 	{
 		int iState = pPlayer->GetState();
-		if(	iState != PLAYER_STATE_ONFOOT && iState != PLAYER_STATE_DRIVER &&
-			iState != PLAYER_STATE_PASSENGER && iState != PLAYER_STATE_SPECTATING ) return 0;
+		if(	iState == PLAYER_STATE_ONFOOT || iState == PLAYER_STATE_DRIVER ||
+			iState == PLAYER_STATE_PASSENGER || iState == PLAYER_STATE_SPECTATING )
+		{
+			cell *cptr;
+			cell cKeys = pPlayer->m_dwKeys;
+			cell cUpDown = (short)pPlayer->m_udAnalog;
+			cell cLeftRight = (short)pPlayer->m_lrAnalog;
 
-		cell *cptr;
-		cell cKeys = pPlayer->m_dwKeys;
-		cell cUpDown = (short)pPlayer->m_udAnalog;
-		cell cLeftRight = (short)pPlayer->m_lrAnalog;
+			amx_GetAddr(amx, params[2], &cptr);
+			*cptr = cKeys;
+			amx_GetAddr(amx, params[3], &cptr);
+			*cptr = cUpDown;
+			amx_GetAddr(amx, params[4], &cptr);
+			*cptr = cLeftRight;
 
-		amx_GetAddr(amx, params[2], &cptr);
-		*cptr = cKeys;
-		amx_GetAddr(amx, params[3], &cptr);
-		*cptr = cUpDown;
-		amx_GetAddr(amx, params[4], &cptr);
-		*cptr = cLeftRight;
-
-		return 1;
+			return 1;
+		}
+		return 0;
 	}
 	return 0;
 }
@@ -2644,6 +3517,20 @@ static cell AMX_NATIVE_CALL n_SetWeather(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerWeather(playerid, weatherid)
+// 0x47d3b0
+static cell AMX_NATIVE_CALL n_SetPlayerWeather(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((BYTE)params[2]);
+	pNetGame->SendRPC(RPC_ScrSetWeather, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native Float:VectorSize(Float:x, Float:y, Float:z)
 // 0x473f40
 static cell AMX_NATIVE_CALL n_VectorSize(AMX *amx, cell *params)
@@ -2662,7 +3549,7 @@ static cell AMX_NATIVE_CALL n_VectorSize(AMX *amx, cell *params)
 // 0x473f70
 static cell AMX_NATIVE_CALL n_asin(AMX *amx, cell *params)
 {
-	float fResult = (float)asin(amx_ctof(params[1])) * DEGREES_PER_RADIAN;
+	float fResult = (float)(asin(amx_ctof(params[1])) * 180.0f / 3.1415927f);
 	return amx_ftoc(fResult);
 }
 
@@ -2671,7 +3558,7 @@ static cell AMX_NATIVE_CALL n_asin(AMX *amx, cell *params)
 // 0x473f90
 static cell AMX_NATIVE_CALL n_acos(AMX *amx, cell *params)
 {
-	float fResult = (float)acos(amx_ctof(params[1])) * DEGREES_PER_RADIAN;
+	float fResult = (float)(acos(amx_ctof(params[1])) * 180.0f / 3.1415927f);
 	return amx_ftoc(fResult);
 }
 
@@ -2680,7 +3567,7 @@ static cell AMX_NATIVE_CALL n_acos(AMX *amx, cell *params)
 // 0x473fb0
 static cell AMX_NATIVE_CALL n_atan(AMX *amx, cell *params)
 {
-	float fResult = (float)atan(amx_ctof(params[1])) * DEGREES_PER_RADIAN;
+	float fResult = (float)(atan(amx_ctof(params[1])) * 180.0f / 3.1415927f);
 	return amx_ftoc(fResult);
 }
 
@@ -2689,7 +3576,7 @@ static cell AMX_NATIVE_CALL n_atan(AMX *amx, cell *params)
 // 0x473fd0
 static cell AMX_NATIVE_CALL n_atan2(AMX *amx, cell *params)
 {
-	float fResult = (float)atan2(amx_ctof(params[1]), amx_ctof(params[2])) * DEGREES_PER_RADIAN;
+	float fResult = (float)(atan2(amx_ctof(params[1]), amx_ctof(params[2])) * 180.0f / 3.1415927f);
 	return amx_ftoc(fResult);
 }
 
@@ -2769,20 +3656,93 @@ static cell AMX_NATIVE_CALL n_GetVehicleHealth(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native ApplyAnimation(playerid, animlib[], animname[], Float:fDelta, loop, lockx, locky, freeze, time, forcesync)
+// 0x47d490
+static cell AMX_NATIVE_CALL n_ApplyAnimation(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	char *szAnimLib;
+	char *szAnimName;
+	BYTE byteAnimLibLen;
+	BYTE byteAnimNameLen;
+
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 1;
+
+	amx_StrParam(amx, params[2], szAnimLib);
+	amx_StrParam(amx, params[3], szAnimName);
+
+	byteAnimLibLen = strlen(szAnimLib);
+	byteAnimNameLen = strlen(szAnimName);
+
+	float fS = amx_ctof(params[4]);
+	bool bLockX, bLockY, bFreeze;
+	int iTime, iForceSync;
+	bool bLoop;
+
+	bLoop = params[5] != 0;
+	bLockX = params[6] != 0;
+	bLockY = params[7] != 0;
+	bFreeze = params[8] != 0;
+	iTime = params[9];
+	iForceSync = params[10];
+
+	bsData.Write((PLAYERID)params[1]);
+	bsData.Write(byteAnimLibLen);
+	bsData.Write(szAnimLib, byteAnimLibLen);
+	bsData.Write(byteAnimNameLen);
+	bsData.Write(szAnimName, byteAnimNameLen);
+	bsData.Write(fS);
+	bsData.Write(bLoop);
+	bsData.Write(bLockX);
+	bsData.Write(bLockY);
+	bsData.Write(bFreeze);
+	bsData.Write(iTime);
+
+	if(iForceSync || pPlayerPool->IsNPC((PLAYERID)params[1])) {
+		pNetGame->BroadcastPlayerRPC(RPC_ScrApplyAnimation, &bsData, (PLAYERID)params[1]);
+	}
+	if(iForceSync == 0 || iForceSync == 1) {
+		pNetGame->SendRPC(RPC_ScrApplyAnimation, &bsData, (PLAYERID)params[1], 2);
+	}
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native ClearAnimations(playerid, forcesync)
+// 0x47d7a0
+static cell AMX_NATIVE_CALL n_ClearAnimations(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 1;
+
+	int iForceSync = params[2];
+	bsData.Write((PLAYERID)params[1]);
+
+	if(iForceSync || pPlayerPool->IsNPC((PLAYERID)params[1])) {
+		pNetGame->BroadcastPlayerRPC(RPC_ScrClearAnimations, &bsData, (PLAYERID)params[1]);
+	}
+	pNetGame->SendRPC(RPC_ScrClearAnimations, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerAnimationIndex(playerid)
 // 0x4741e0
 static cell AMX_NATIVE_CALL n_GetPlayerAnimationIndex(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-	if(pPlayer->GetState() == PLAYER_STATE_ONFOOT) {
-		int iAnimation = pPlayer->m_ofSync.dwAnimation;
-		if(iAnimation) return (short)iAnimation;
-	}
-	return 0;
+	if(pPlayer->GetState() != PLAYER_STATE_ONFOOT) return 0;
+
+	int iAnimation = pPlayer->m_ofSync.dwAnimation;
+	if(!iAnimation) return 0;
+	return (short)iAnimation;
 }
 
 //----------------------------------------------------------------------------------
@@ -2792,8 +3752,8 @@ static cell AMX_NATIVE_CALL n_GetPlayerAnimationIndex(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetAnimationName(AMX *amx, cell *params)
 {
 	char *szAnimation = GameGetAnimationName((short)params[1]);
-	char szAnimName[32];
 	char szAnimLib[32];
+	char szAnimName[32];
 
 	memset(szAnimLib,0,sizeof(szAnimLib));
 	memset(szAnimName,0,sizeof(szAnimName));
@@ -2835,13 +3795,49 @@ static cell AMX_NATIVE_CALL n_AllowAdminTeleport(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native AttachTrailerToVehicle(trailerid, vehicleid)
+// 0x47d8a0
+static cell AMX_NATIVE_CALL n_AttachTrailerToVehicle(AMX *amx, cell *params)
+{
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	if(!pVehiclePool) return 0;
+
+	if(pVehiclePool->GetAt((VEHICLEID)params[1]) && pVehiclePool->GetAt((VEHICLEID)params[2]))
+	{
+		RakNet::BitStream bsData;
+		bsData.Write((VEHICLEID)params[1]);
+		bsData.Write((VEHICLEID)params[2]);
+		pNetGame->BroadcastVehicleRPC(RPC_ScrAttachTrailerToVehicle, &bsData, (VEHICLEID)params[1], INVALID_PLAYER_ID);
+	}
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native DetachTrailerFromVehicle(vehicleid)
+// 0x47d9d0
+static cell AMX_NATIVE_CALL n_DetachTrailerFromVehicle(AMX *amx, cell *params)
+{
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	if(!pVehiclePool) return 0;
+
+	if(pVehiclePool->GetAt((VEHICLEID)params[1]))
+	{
+		RakNet::BitStream bsData;
+		bsData.Write((VEHICLEID)params[1]);
+		pNetGame->BroadcastVehicleRPC(RPC_ScrDetachTrailerFromVehicle, &bsData, (VEHICLEID)params[1], INVALID_PLAYER_ID);
+	}
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native IsTrailerAttachedToVehicle(vehicleid)
 // 0x474360
 static cell AMX_NATIVE_CALL n_IsTrailerAttachedToVehicle(AMX *amx, cell *params)
 {
 	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(!pVehiclePool) return 0;
-	if(!pVehiclePool->GetSlotState((VEHICLEID)params[1])) return 0;
+	if(!pVehiclePool || !pVehiclePool->GetSlotState((VEHICLEID)params[1])) return 0;
 
 	CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
 	if(pVehicle && pVehicle->m_TrailerID && pVehicle->m_TrailerID != INVALID_ID) return 1;
@@ -2855,8 +3851,7 @@ static cell AMX_NATIVE_CALL n_IsTrailerAttachedToVehicle(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetVehicleTrailer(AMX *amx, cell *params)
 {
 	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(!pVehiclePool) return 0;
-	if(!pVehiclePool->GetSlotState((VEHICLEID)params[1])) return 0;
+	if(!pVehiclePool || !pVehiclePool->GetSlotState((VEHICLEID)params[1])) return 0;
 
 	CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
 	if(pVehicle && pVehicle->m_TrailerID && pVehicle->m_TrailerID != INVALID_ID) return pVehicle->m_TrailerID;
@@ -3266,11 +4261,13 @@ static cell AMX_NATIVE_CALL n_SetObjectMaterial(AMX *amx, cell *params)
 
 	CObject *pObject = pObjectPool->GetAt(wObjectID);
 
-	if(!szTxdName || !strlen(szTxdName) || strlen(szTxdName) > 32) return 0;
-	if(!szTextureName || !strlen(szTextureName) || strlen(szTextureName) > 32) return 0;
+	if(!szTxdName || !strlen(szTxdName) || strlen(szTxdName) > 32 ||
+		!szTextureName || !strlen(szTextureName) || strlen(szTextureName) > 32) return 0;
+
+	dwColor = ARGB_TO_ABGR(dwColor);
 	if(!pObject) return 0;
 
-	pObject->SetMaterial(byteSlot, wModel, szTxdName, szTextureName, ARGB_TO_ABGR(dwColor));
+	pObject->SetMaterial(byteSlot, wModel, szTxdName, szTextureName, dwColor);
 
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	if(!pPlayerPool) return 0;
@@ -3307,11 +4304,16 @@ static cell AMX_NATIVE_CALL n_SetObjectMaterialText(AMX *amx, cell *params)
 	amx_StrParam(amx, params[5], szFontName);
 	if(!szFontName || !strlen(szFontName) || strlen(szFontName) > 32) return 0;
 
+	BYTE byteFontSize = (BYTE)params[6];
+	BYTE byteBold = (BYTE)params[7];
+	DWORD dwFontColor = (DWORD)params[8];
+	DWORD dwBackColor = (DWORD)params[9];
+	BYTE byteAlign = (BYTE)params[10];
+
 	CObject *pObject = pObjectPool->GetAt(wObjectID);
 	if(!pObject) return 0;
 
-	pObject->SetMaterialText(byteSlot, szText, byteMaterialSize, szFontName, (BYTE)params[6], (BYTE)params[7],
-		(DWORD)params[8], (DWORD)params[9], (BYTE)params[10]);
+	pObject->SetMaterialText(byteSlot, szText, byteMaterialSize, szFontName, byteFontSize, byteBold, dwFontColor, dwBackColor, byteAlign);
 
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	if(!pPlayerPool) return 0;
@@ -3323,6 +4325,37 @@ static cell AMX_NATIVE_CALL n_SetObjectMaterialText(AMX *amx, cell *params)
 		i++;
 	}
 
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetObjectPos(objectid, Float:X, Float:Y, Float:Z)
+// 0x47dab0
+static cell AMX_NATIVE_CALL n_SetObjectPos(AMX *amx, cell *params)
+{
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(!pObjectPool) return 0;
+
+	CObject *pObject = pObjectPool->GetAt((WORD)params[1]);
+	if(pObject)
+	{
+		VECTOR vecPos;
+		vecPos.X = amx_ctof(params[2]);
+		vecPos.Y = amx_ctof(params[3]);
+		vecPos.Z = amx_ctof(params[4]);
+
+		pObject->m_matWorld.pos.X = vecPos.X;
+		pObject->m_matWorld.pos.Y = vecPos.Y;
+		pObject->m_matWorld.pos.Z = vecPos.Z;
+
+		RakNet::BitStream bsData;
+		bsData.Write((WORD)params[1]);
+		bsData.Write(vecPos.X);
+		bsData.Write(vecPos.Y);
+		bsData.Write(vecPos.Z);
+		pNetGame->BroadcastRPC(RPC_ScrSetObjectPosition, &bsData, INVALID_PLAYER_ID);
+	}
 	return 1;
 }
 
@@ -3348,6 +4381,36 @@ static cell AMX_NATIVE_CALL n_GetObjectPos(AMX *amx, cell *params)
 		return 1;
 	}
 	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetObjectRot(objectid, Float:RotX, Float:RotY, Float:RotZ)
+// 0x47dc10
+static cell AMX_NATIVE_CALL n_SetObjectRot(AMX *amx, cell *params)
+{
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(!pObjectPool) return 0;
+
+	CObject *pObject = pObjectPool->GetAt((WORD)params[1]);
+
+	VECTOR vecRot;
+	vecRot.X = amx_ctof(params[2]);
+	vecRot.Y = amx_ctof(params[3]);
+	vecRot.Z = amx_ctof(params[4]);
+
+	if(pObject)
+	{
+		pObject->SetRotation(&vecRot);
+
+		RakNet::BitStream bsData;
+		bsData.Write((WORD)params[1]);
+		bsData.Write(vecRot.X);
+		bsData.Write(vecRot.Y);
+		bsData.Write(vecRot.Z);
+		pNetGame->BroadcastRPC(RPC_ScrSetObjectRotation, &bsData, INVALID_PLAYER_ID);
+	}
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -3384,9 +4447,7 @@ static cell AMX_NATIVE_CALL n_GetObjectModel(AMX *amx, cell *params)
 	if(pNetGame->GetObjectPool())
 	{
 		CObject *pObject = pNetGame->GetObjectPool()->GetAt((WORD)params[1]);
-		if(!pObject) return -1;
-
-		return pObject->m_iModel;
+		if(pObject) return pObject->m_iModel;
 	}
 	return -1;
 }
@@ -3439,6 +4500,27 @@ static cell AMX_NATIVE_CALL n_IsValidObject(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native DestroyObject(objectid)
+// 0x47dd60
+static cell AMX_NATIVE_CALL n_DestroyObject(AMX *amx, cell *params)
+{
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(!pObjectPool) return 0;
+
+	if(pObjectPool->GetAt((WORD)params[1]))
+	{
+		pObjectPool->Delete((WORD)params[1]);
+
+		RakNet::BitStream bsData;
+		bsData.Write((WORD)params[1]);
+		pNetGame->BroadcastRPC(RPC_ScrDestroyObject, &bsData, INVALID_PLAYER_ID);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native IsObjectMoving(objectid)
 // 0x4754a0
 static cell AMX_NATIVE_CALL n_IsObjectMoving(AMX *amx, cell *params)
@@ -3451,6 +4533,135 @@ static cell AMX_NATIVE_CALL n_IsObjectMoving(AMX *amx, cell *params)
 			return pObject->m_byteMoving & 1;
 		}
 		return 0;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native MoveObject(objectid, Float:X, Float:Y, Float:Z, Float:Speed, Float:RotX, Float:RotY, Float:RotZ)
+// 0x47de70
+static cell AMX_NATIVE_CALL n_MoveObject(AMX *amx, cell *params)
+{
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(!pObjectPool) return 0;
+
+	WORD wObjectID = (WORD)params[1];
+	CObject *pObject = pObjectPool->GetAt(wObjectID);
+	float ret = 0.0f;
+
+	if(pObject)
+	{
+		if(pObject->IsMoving())
+		{
+			pObject->Stop();
+			RakNet::BitStream bsStop;
+			bsStop.Write(wObjectID);
+			pNetGame->BroadcastRPC(RPC_ScrStopObject, &bsStop, INVALID_PLAYER_ID);
+		}
+
+		RakNet::BitStream bsData;
+		float x = amx_ctof(params[2]);
+		float y = amx_ctof(params[3]);
+		float z = amx_ctof(params[4]);
+		float s = amx_ctof(params[5]);
+		float rx = amx_ctof(params[6]);
+		float ry = amx_ctof(params[7]);
+		float rz = amx_ctof(params[8]);
+
+		bsData.Write(wObjectID);
+		bsData.Write(pObject->m_matWorld.pos.X);
+		bsData.Write(pObject->m_matWorld.pos.Y);
+		bsData.Write(pObject->m_matWorld.pos.Z);
+		bsData.Write(x);
+		bsData.Write(y);
+		bsData.Write(z);
+		bsData.Write(s);
+		bsData.Write(rx);
+		bsData.Write(ry);
+		bsData.Write(rz);
+		pNetGame->BroadcastRPC(RPC_ScrMoveObject, &bsData, INVALID_PLAYER_ID);
+
+		ret = pObject->MoveTo(x, y, z, s, rx, ry, rz);
+	}
+	return (int)(ret * 1000.0f);
+}
+
+//----------------------------------------------------------------------------------
+
+// native StopObject(objectid)
+// 0x47e140
+static cell AMX_NATIVE_CALL n_StopObject(AMX *amx, cell *params)
+{
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(!pObjectPool) return 0;
+
+	WORD wObjectID = (WORD)params[1];
+	CObject *pObject = pObjectPool->GetAt(wObjectID);
+	if(pObject && pObject->IsMoving())
+	{
+		pObject->Stop();
+
+		RakNet::BitStream bsData;
+		bsData.Write(wObjectID);
+		pNetGame->BroadcastRPC(RPC_ScrStopObject, &bsData, INVALID_PLAYER_ID);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native EditObject(playerid, objectid)
+// 0x47e250
+static cell AMX_NATIVE_CALL n_EditObject(AMX *amx, cell *params)
+{
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1]))
+	{
+		if(!pObjectPool) return 0;
+
+		WORD wObjectID = (WORD)params[2];
+		CObject *pObject = pObjectPool->GetAt(wObjectID);
+		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+		if(pPlayer && pObject)
+		{
+			RakNet::BitStream bsData;
+			bsData.Write(false);
+			bsData.Write(wObjectID);
+			pNetGame->SendRPC(RPC_EditObject, &bsData, (PLAYERID)params[1], 2);
+			pPlayer->m_bEditingObject = TRUE;
+		}
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native EditPlayerObject(playerid, objectid)
+// 0x47e390
+static cell AMX_NATIVE_CALL n_EditPlayerObject(AMX *amx, cell *params)
+{
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1]))
+	{
+		if(!pObjectPool) return 0;
+
+		WORD wObjectID = (WORD)params[2];
+		CObject *pObject = pObjectPool->GetAtIndividual((PLAYERID)params[1], wObjectID);
+		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+		if(pPlayer && pObject)
+		{
+			RakNet::BitStream bsData;
+			bsData.Write(true);
+			bsData.Write(wObjectID);
+			pNetGame->SendRPC(RPC_EditObject, &bsData, (PLAYERID)params[1], 2);
+			pPlayer->m_bEditingObject = TRUE;
+		}
+		return 1;
 	}
 	return 0;
 }
@@ -3526,6 +4737,35 @@ static cell AMX_NATIVE_CALL n_CreatePlayerObject(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetPlayerObjectPos(playerid, objectid, Float:X, Float:Y, Float:Z)
+// 0x47e4d0
+static cell AMX_NATIVE_CALL n_SetPlayerObjectPos(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetObjectPool()) return 0;
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
+		!pNetGame->GetObjectPool()->GetPlayerSlotState((PLAYERID)params[1], (WORD)params[2])) return 0;
+
+	VECTOR vecPos;
+	vecPos.X = amx_ctof(params[3]);
+	vecPos.Y = amx_ctof(params[4]);
+	vecPos.Z = amx_ctof(params[5]);
+
+	RakNet::BitStream bsData;
+	bsData.Write((WORD)params[2]);
+	bsData.Write(vecPos.X);
+	bsData.Write(vecPos.Y);
+	bsData.Write(vecPos.Z);
+	pNetGame->SendRPC(RPC_ScrSetObjectPosition, &bsData, (PLAYERID)params[1], 2);
+
+	CObject *pObject = pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
+	pObject->m_matWorld.pos.X = vecPos.X;
+	pObject->m_matWorld.pos.Y = vecPos.Y;
+	pObject->m_matWorld.pos.Z = vecPos.Z;
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerObjectPos(playerid, objectid, &Float:X, &Float:Y, &Float:Z)
 // 0x475780
 static cell AMX_NATIVE_CALL n_GetPlayerObjectPos(AMX *amx, cell *params)
@@ -3549,6 +4789,32 @@ static cell AMX_NATIVE_CALL n_GetPlayerObjectPos(AMX *amx, cell *params)
 		return 1;
 	}
 	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerObjectRot(playerid, objectid, Float:RotX, Float:RotY, Float:RotZ)
+// 0x47e690
+static cell AMX_NATIVE_CALL n_SetPlayerObjectRot(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
+		!pNetGame->GetObjectPool()->GetPlayerSlotState((PLAYERID)params[1], (WORD)params[2])) return 0;
+
+	VECTOR vecRot;
+	vecRot.X = amx_ctof(params[3]);
+	vecRot.Y = amx_ctof(params[4]);
+	vecRot.Z = amx_ctof(params[5]);
+
+	RakNet::BitStream bsData;
+	bsData.Write((WORD)params[2]);
+	bsData.Write(vecRot.X);
+	bsData.Write(vecRot.Y);
+	bsData.Write(vecRot.Z);
+	pNetGame->SendRPC(RPC_ScrSetObjectRotation, &bsData, (PLAYERID)params[1], 2);
+
+	CObject *pObject = pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
+	if(pObject) pObject->SetRotation(&vecRot);
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -3582,19 +4848,35 @@ static cell AMX_NATIVE_CALL n_GetPlayerObjectRot(AMX *amx, cell *params)
 // 0x475900
 static cell AMX_NATIVE_CALL n_GetPlayerObjectModel(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(pObjectPool)
 	{
-		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+		CObject *pObject = pObjectPool->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
+		if(pObject) return pObject->m_iModel;
+	}
+	return -1;
+}
 
-		CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-		if(pObjectPool)
+//----------------------------------------------------------------------------------
+
+// native SetPlayerObjectNoCameraCol(playerid, objectid)
+// 0x47e860
+static cell AMX_NATIVE_CALL n_SetPlayerObjectNoCameraCol(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) && pNetGame->GetObjectPool())
+	{
+		CObject *pObject = pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
+		if(pObject)
 		{
-			CObject *pObject = pObjectPool->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
-			if(!pObject) return -1;
+			pObject->m_byteNoCameraCollision = 1;
 
-			return pObject->m_iModel;
+			RakNet::BitStream bsData;
+			bsData.Write((WORD)params[2]);
+			pNetGame->SendRPC(RPC_ScrStopObjectCameraCollision, &bsData, (PLAYERID)params[1], 2);
+			return 1;
 		}
-		return -1;
 	}
 	return 0;
 }
@@ -3615,6 +4897,27 @@ static cell AMX_NATIVE_CALL n_IsValidPlayerObject(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native DestroyPlayerObject(playerid, objectid)
+// 0x47e980
+static cell AMX_NATIVE_CALL n_DestroyPlayerObject(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+		if(pObjectPool->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]) &&
+			pObjectPool->DeleteForPlayer((PLAYERID)params[1], (WORD)params[2]))
+	{
+			RakNet::BitStream bsData;
+			bsData.Write((WORD)params[2]);
+			pNetGame->SendRPC(RPC_ScrDestroyObject, &bsData, (PLAYERID)params[1], 2);
+		}
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native IsPlayerObjectMoving(playerid, objectid)
 // 0x4759d0
 static cell AMX_NATIVE_CALL n_IsPlayerObjectMoving(AMX *amx, cell *params)
@@ -3625,6 +4928,182 @@ static cell AMX_NATIVE_CALL n_IsPlayerObjectMoving(AMX *amx, cell *params)
 		if(pObject) return pObject->m_byteMoving & 1;
 	}
 	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native MovePlayerObject(playerid, objectid, Float:X, Float:Y, Float:Z, Float:Speed, Float:RotX, Float:RotY, Float:RotZ)
+// 0x47eab0
+static cell AMX_NATIVE_CALL n_MovePlayerObject(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	PLAYERID PlayerID = (PLAYERID)params[1];
+	WORD wObjectID = (WORD)params[2];
+	CObject *pObject = pObjectPool->GetAtIndividual(PlayerID, wObjectID);
+	float ret = 0.0f;
+
+	if(pObject)
+	{
+		if(pObject->IsMoving())
+		{
+			pObject->Stop();
+			RakNet::BitStream bsStop;
+			bsStop.Write(wObjectID);
+			pNetGame->SendRPC(RPC_ScrStopObject, &bsStop, PlayerID, 2);
+		}
+
+		RakNet::BitStream bsData;
+		float x = amx_ctof(params[3]);
+		float y = amx_ctof(params[4]);
+		float z = amx_ctof(params[5]);
+		float s = amx_ctof(params[6]);
+		float rx = amx_ctof(params[7]);
+		float ry = amx_ctof(params[8]);
+		float rz = amx_ctof(params[9]);
+
+		if(rx < -999.0f) rx = pObject->m_vecRotation.X;
+		if(ry < -999.0f) ry = pObject->m_vecRotation.Y;
+		if(rz < -999.0f) rz = pObject->m_vecRotation.Z;
+
+		bsData.Write(wObjectID);
+		bsData.Write(pObject->m_matWorld.pos.X);
+		bsData.Write(pObject->m_matWorld.pos.Y);
+		bsData.Write(pObject->m_matWorld.pos.Z);
+		bsData.Write(x);
+		bsData.Write(y);
+		bsData.Write(z);
+		bsData.Write(s);
+		bsData.Write(rx);
+		bsData.Write(ry);
+		bsData.Write(rz);
+		pNetGame->SendRPC(RPC_ScrMoveObject, &bsData, PlayerID, 2);
+
+		ret = pObject->MoveTo(x, y, z, s, rx, ry, rz);
+	}
+	return (int)(ret * 1000.0f);
+}
+
+//----------------------------------------------------------------------------------
+
+// native StopPlayerObject(playerid, objectid)
+// 0x47edf0
+static cell AMX_NATIVE_CALL n_StopPlayerObject(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	PLAYERID PlayerID = (PLAYERID)params[1];
+	WORD wObjectID = (WORD)params[2];
+	CObject *pObject = pObjectPool->GetAtIndividual(PlayerID, wObjectID);
+	if(pObject && pObject->IsMoving())
+	{
+		pObject->Stop();
+
+		RakNet::BitStream bsData;
+		bsData.Write(wObjectID);
+		pNetGame->SendRPC(RPC_ScrStopObject, &bsData, PlayerID, 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerObjectMaterial(playerid, objectid, materialindex, modelid, txdname[], texturename[], materialcolor)
+// 0x47ef20
+static cell AMX_NATIVE_CALL n_SetPlayerObjectMaterial(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(pObjectPool)
+	{
+		WORD wObjectID = (WORD)params[2];
+		BYTE byteSlot = (BYTE)params[3];
+		WORD wModel = (WORD)params[4];
+		char *szTxdName;
+		char *szTextureName;
+		amx_StrParam(amx, params[5], szTxdName);
+		if(!szTxdName) szTxdName = szEmptyString;
+		amx_StrParam(amx, params[6], szTextureName);
+		if(!szTextureName) szTextureName = szEmptyString;
+
+		CObject *pObject = pObjectPool->GetAtIndividual((PLAYERID)params[1], wObjectID);
+
+		if(!szTxdName || !strlen(szTxdName) || strlen(szTxdName) > 32 ||
+			!szTextureName || !strlen(szTextureName) || strlen(szTextureName) > 32) return 0;
+
+		DWORD dwColor = (DWORD)params[7];
+		dwColor = ARGB_TO_ABGR(dwColor);
+		if(!pObject) return 0;
+
+		RakNet::BitStream bsData;
+		bsData.Write(wObjectID);
+		bsData.Write((BYTE)OBJECT_MATERIAL_TEXTURE);
+		bsData.Write(byteSlot);
+		bsData.Write(wModel);
+		BYTE byteLen = strlen(szTxdName);
+		bsData.Write(byteLen);
+		bsData.Write(szTxdName, byteLen);
+		byteLen = strlen(szTextureName);
+		bsData.Write(byteLen);
+		bsData.Write(szTextureName, byteLen);
+		bsData.Write(dwColor);
+		pNetGame->SendRPC(RPC_ScrSetObjectMaterial, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerObjectMaterialText(playerid, objectid, text[], materialindex, materialsize, fontface[], fontsize, bold, fontcolor, backcolor, textalignment)
+// 0x47f270
+static cell AMX_NATIVE_CALL n_SetPlayerObjectMaterialText(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+	if(!pObjectPool) return 0;
+
+	WORD wObjectID = (WORD)params[2];
+	char *szText;
+	char *szFontName;
+	amx_StrParam(amx, params[3], szText);
+	if(!szText || !strlen(szText) || strlen(szText) > 2048) return 0;
+
+	BYTE byteSlot = (BYTE)params[4];
+	BYTE byteMaterialSize = (BYTE)params[5];
+	amx_StrParam(amx, params[6], szFontName);
+	if(!szFontName || !strlen(szFontName) || strlen(szFontName) > 32) return 0;
+
+	BYTE byteFontSize = (BYTE)params[7];
+	BYTE byteBold = (BYTE)params[8];
+	DWORD dwFontColor = params[9];
+	DWORD dwBackColor = params[10];
+	BYTE byteAlignment = (BYTE)params[11];
+
+	CObject *pObject = pObjectPool->GetAtIndividual((PLAYERID)params[1], wObjectID);
+	if(!pObject) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write(wObjectID);
+	bsData.Write((BYTE)OBJECT_MATERIAL_TEXT);
+	bsData.Write(byteSlot);
+	bsData.Write(byteMaterialSize);
+	BYTE byteLen = strlen(szFontName);
+	bsData.Write(byteLen);
+	bsData.Write(szFontName, byteLen);
+	bsData.Write(byteFontSize);
+	bsData.Write(byteBold);
+	bsData.Write(dwFontColor);
+	bsData.Write(dwBackColor);
+	bsData.Write(byteAlignment);
+	stringCompressor->EncodeString(szText, strlen(szText) + 1, &bsData);
+	pNetGame->SendRPC(RPC_ScrSetObjectMaterial, &bsData, (PLAYERID)params[1], 2);
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -3740,11 +5219,7 @@ static cell AMX_NATIVE_CALL n_HideMenuForPlayer(AMX *amx, cell *params)
 // 0x475da0
 static cell AMX_NATIVE_CALL n_IsValidMenu(AMX *amx, cell *params)
 {
-	if(pNetGame->GetMenuPool())
-	{
-		if(!pNetGame->GetMenuPool()->GetSlotState((BYTE)params[1])) return 0;
-		return 1;
-	}
+	if(pNetGame->GetMenuPool() && pNetGame->GetMenuPool()->GetSlotState((BYTE)params[1])) return 1;
 	return 0;
 }
 
@@ -3790,6 +5265,38 @@ static cell AMX_NATIVE_CALL n_GetPlayerMenu(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native CreateExplosion(Float:X, Float:Y, Float:Z, type, Float:Radius)
+// 0x47f5d0
+static cell AMX_NATIVE_CALL n_CreateExplosion(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	bsData.Write(params[1]);
+	bsData.Write(params[2]);
+	bsData.Write(params[3]);
+	bsData.Write(params[4]);
+	bsData.Write(params[5]);
+	pNetGame->BroadcastRPC(RPC_ScrCreateExplosion, &bsData, INVALID_PLAYER_ID);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
+// native CreateExplosionForPlayer(playerid, Float:X, Float:Y, Float:Z, type, Float:Radius)
+// 0x47f6d0
+static cell AMX_NATIVE_CALL n_CreateExplosionForPlayer(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	bsData.Write(params[2]);
+	bsData.Write(params[3]);
+	bsData.Write(params[4]);
+	bsData.Write(params[5]);
+	bsData.Write(params[6]);
+	pNetGame->SendRPC(RPC_ScrCreateExplosion, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native SetDisabledWeapons(...)
 // 0x475e90
 static cell AMX_NATIVE_CALL n_SetDisabledWeapons(AMX *amx, cell *params)
@@ -3810,11 +5317,64 @@ static cell AMX_NATIVE_CALL n_EnableZoneNames(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native AttachObjectToPlayer(objectid, playerid, Float:OffsetX, Float:OffsetY, Float:OffsetZ, Float:rX, Float:rY, Float:rZ)
+// 0x47f7e0
+static cell AMX_NATIVE_CALL n_AttachObjectToPlayer(AMX *amx, cell *params)
+{
+	if(pNetGame->GetObjectPool()->GetAt((WORD)params[1]) &&
+		pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2]))
+	{
+		RakNet::BitStream bsData;
+		bsData.Write((WORD)params[1]);
+		bsData.Write((PLAYERID)params[2]);
+
+		VECTOR vecOffsets, vecRotations;
+		vecOffsets.X = amx_ctof(params[3]);
+		vecOffsets.Y = amx_ctof(params[4]);
+		vecOffsets.Z = amx_ctof(params[5]);
+		vecRotations.X = amx_ctof(params[6]);
+		vecRotations.Y = amx_ctof(params[7]);
+		vecRotations.Z = amx_ctof(params[8]);
+
+		bsData.Write(vecOffsets.X);
+		bsData.Write(vecOffsets.Y);
+		bsData.Write(vecOffsets.Z);
+		bsData.Write(vecRotations.X);
+		bsData.Write(vecRotations.Y);
+		bsData.Write(vecRotations.Z);
+
+		pNetGame->BroadcastPlayerRPC(RPC_ScrAttachObjectToPlayer, &bsData, (PLAYERID)params[2]);
+		pNetGame->SendRPC(RPC_ScrAttachObjectToPlayer, &bsData, (PLAYERID)params[2], 2);
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native AttachPlayerObjectToPlayer(objectplayer, objectid, attachplayer, Float:OffsetX, Float:OffsetY, Float:OffsetZ, Float:rX, Float:rY, Float:rZ)
 // 0x475ed0
 static cell AMX_NATIVE_CALL n_AttachPlayerObjectToPlayer(AMX *amx, cell *params)
 {
 	logprintf("AttachPlayerObjectToPlayer : removed in 0.3. I can only attach global objects.");
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerWantedLevel(playerid, level)
+// 0x47f9d0
+static cell AMX_NATIVE_CALL n_SetPlayerWantedLevel(AMX *amx, cell *params)
+{
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	if(pPlayer)
+	{
+		pPlayer->SetWantedLevel((BYTE)params[2]);
+
+		RakNet::BitStream bsData;
+		bsData.Write((BYTE)params[2]);
+		pNetGame->SendRPC(RPC_ScrSetPlayerWantedLevel, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
 	return 0;
 }
 
@@ -3834,13 +5394,36 @@ static cell AMX_NATIVE_CALL n_GetPlayerWantedLevel(AMX *amx, cell *params)
 // 0x475f10
 static cell AMX_NATIVE_CALL n_GetPlayerFightingStyle(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
-	{
-		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 4;
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 4;
 
-		return pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])->m_byteFightingStyle;
+	return pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])->m_byteFightingStyle;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerFightingStyle(playerid, style)
+// 0x47fac0
+static cell AMX_NATIVE_CALL n_SetPlayerFightingStyle(AMX *amx, cell *params)
+{
+	PLAYERID PlayerID = (PLAYERID)params[1];
+	BYTE byteStyle = (BYTE)params[2];
+
+	if(!pNetGame->GetPlayerPool()) return 0;
+	if(byteStyle == 4 || byteStyle == 5 || byteStyle == 6 || byteStyle == 7 || byteStyle == 15 || byteStyle == 16)
+	{
+		if(pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
+		{
+			pNetGame->GetPlayerPool()->GetAt(PlayerID)->m_byteFightingStyle = byteStyle;
+
+			RakNet::BitStream bsData;
+			bsData.Write(PlayerID);
+			bsData.Write(byteStyle);
+			pNetGame->BroadcastPlayerRPC(RPC_ScrSetPlayerFightingStyle, &bsData, (PLAYERID)params[1]);
+			pNetGame->SendRPC(RPC_ScrSetPlayerFightingStyle, &bsData, (PLAYERID)params[1], 2);
+		}
+		return 1;
 	}
-	return 4;
+	return 0;
 }
 
 //----------------------------------------------------------------------------------
@@ -3868,19 +5451,15 @@ static cell AMX_NATIVE_CALL n_TextDrawCreate(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_TextDrawSetString(AMX *amx, cell *params)
 {
 	CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
-	if(pTextDrawPool)
+	if(pTextDrawPool && pTextDrawPool->GetSlotState((WORD)params[1]))
 	{
-		if(pTextDrawPool->GetSlotState((WORD)params[1]))
-		{
-			char *szText;
-			amx_StrParam(amx, params[2], szText);
-			if(!szText) szText = szEmptyString;
+		char *szText;
+		amx_StrParam(amx, params[2], szText);
+		if(!szText) szText = szEmptyString;
 
-			pTextDrawPool->SetTextString((WORD)params[1], szText);
+		pTextDrawPool->SetTextString((WORD)params[1], szText);
 
-			return 1;
-		}
-		return 0;
+		return 1;
 	}
 	return 0;
 }
@@ -4074,7 +5653,7 @@ static cell AMX_NATIVE_CALL n_TextDrawSetPreviewModel(AMX *amx, cell *params)
 	CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
 	if (pTextDrawPool && pTextDrawPool->GetSlotState((WORD)params[1]))
 	{
-		pTextDrawPool->SetPreviewModel((WORD)params[1], (WORD)params[2]);
+		pTextDrawPool->SetPreviewModel((WORD)params[1], (short)params[2]);
 		return 1;
 	}
 	return 0;
@@ -4110,7 +5689,49 @@ static cell AMX_NATIVE_CALL n_TextDrawSetPreviewVehCol(AMX *amx, cell *params)
 	CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
 	if (pTextDrawPool && pTextDrawPool->GetSlotState((WORD)params[1]))
 	{
-		pTextDrawPool->SetPreviewVehCol((WORD)params[1], (WORD)params[2], (WORD)params[3]);
+		pTextDrawPool->SetPreviewVehCol((WORD)params[1], (short)params[2], (short)params[3]);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SelectTextDraw(playerid, hovercolor)
+// 0x47fc10
+static cell AMX_NATIVE_CALL n_SelectTextDraw(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		if(pPlayer)
+	{
+			RakNet::BitStream bsData;
+			bsData.Write(true);
+			bsData.Write(params[2]);
+			pNetGame->SendRPC(RPC_ClickTextDraw, &bsData, (PLAYERID)params[1], 2);
+		}
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native CancelSelectTextDraw(playerid)
+// 0x47fd20
+static cell AMX_NATIVE_CALL n_CancelSelectTextDraw(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		if(pPlayer)
+	{
+			RakNet::BitStream bsData;
+			bsData.Write(false);
+			bsData.Write((int)0);
+			pNetGame->SendRPC(RPC_ClickTextDraw, &bsData, (PLAYERID)params[1], 2);
+		}
 		return 1;
 	}
 	return 0;
@@ -4122,14 +5743,13 @@ static cell AMX_NATIVE_CALL n_TextDrawSetPreviewVehCol(AMX *amx, cell *params)
 // 0x476500
 static cell AMX_NATIVE_CALL n_TextDrawShowForPlayer(AMX *amx, cell *params)
 {
-	if (pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	if (!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
+	if (pTextDrawPool && pTextDrawPool->GetSlotState((WORD)params[2]))
 	{
-		CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
-		if (pTextDrawPool && pTextDrawPool->GetSlotState((WORD)params[2]))
-		{
-			pTextDrawPool->ShowForPlayer((PLAYERID)params[1], (WORD)params[2]);
-			return 1;
-		}
+		pTextDrawPool->ShowForPlayer((PLAYERID)params[1], (WORD)params[2]);
+		return 1;
 	}
 	return 0;
 }
@@ -4140,14 +5760,13 @@ static cell AMX_NATIVE_CALL n_TextDrawShowForPlayer(AMX *amx, cell *params)
 // 0x476560
 static cell AMX_NATIVE_CALL n_TextDrawHideForPlayer(AMX *amx, cell *params)
 {
-	if (pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	if (!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
+	if (pTextDrawPool && pTextDrawPool->GetSlotState((WORD)params[2]))
 	{
-		CTextDrawPool *pTextDrawPool = pNetGame->GetTextDrawPool();
-		if (pTextDrawPool && pTextDrawPool->GetSlotState((WORD)params[2]))
-		{
-			pTextDrawPool->HideForPlayer((PLAYERID)params[1], (WORD)params[2]);
-			return 1;
-		}
+		pTextDrawPool->HideForPlayer((PLAYERID)params[1], (WORD)params[2]);
+		return 1;
 	}
 	return 0;
 }
@@ -4226,8 +5845,7 @@ static cell AMX_NATIVE_CALL n_PlayerTextDrawSetString(AMX *amx, cell *params)
 	if(!pNetGame || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayerTextDraws *pTextDraws = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])->m_pTextDraws;
-	if(!pTextDraws) return 0;
-	if(!pTextDraws->GetSlotState((WORD)params[2])) return 0;
+	if(!pTextDraws || !pTextDraws->GetSlotState((WORD)params[2])) return 0;
 
 	char *szText;
 	amx_StrParam(amx, params[3], szText);
@@ -4493,7 +6111,7 @@ static cell AMX_NATIVE_CALL n_PlayerTextDrawSetPreviewVehCol(AMX *amx, cell *par
 	CPlayerTextDraws *pTextDraws = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])->m_pTextDraws;
 	if (pTextDraws && pTextDraws->GetSlotState((WORD)params[2]))
 	{
-		pTextDraws->SetPreviewVehCol((WORD)params[2], (WORD)params[3], (WORD)params[4]);
+		pTextDraws->SetPreviewVehCol((WORD)params[2], (short)params[3], (short)params[4]);
 		return 1;
 	}
 	return 0;
@@ -4586,14 +6204,13 @@ static cell AMX_NATIVE_CALL n_GangZoneDestroy(AMX *amx, cell *params)
 // 0x477220
 static cell AMX_NATIVE_CALL n_GangZoneShowForPlayer(AMX *amx, cell *params)
 {
-	if (pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	if (!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
+	if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
 	{
-		CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
-		if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
-		{
-			pGangZonePool->ShowForPlayer((PLAYERID)params[1], (WORD)params[2], (DWORD)params[3]);
-			return 1;
-		}
+		pGangZonePool->ShowForPlayer((PLAYERID)params[1], (WORD)params[2], (DWORD)params[3]);
+		return 1;
 	}
 	return 0;
 }
@@ -4619,14 +6236,13 @@ static cell AMX_NATIVE_CALL n_GangZoneShowForAll(AMX *amx, cell *params)
 // 0x4772d0
 static cell AMX_NATIVE_CALL n_GangZoneHideForPlayer(AMX *amx, cell *params)
 {
-	if (pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	if (!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
+	if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
 	{
-		CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
-		if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
-		{
-			pGangZonePool->HideForPlayer((PLAYERID)params[1], (WORD)params[2]);
-			return 1;
-		}
+		pGangZonePool->HideForPlayer((PLAYERID)params[1], (WORD)params[2]);
+		return 1;
 	}
 	return 0;
 }
@@ -4652,14 +6268,13 @@ static cell AMX_NATIVE_CALL n_GangZoneHideForAll(AMX *amx, cell *params)
 // 0x477370
 static cell AMX_NATIVE_CALL n_GangZoneFlashForPlayer(AMX *amx, cell *params)
 {
-	if (pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	if (!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
+	if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
 	{
-		CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
-		if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
-		{
-			pGangZonePool->FlashForPlayer((PLAYERID)params[1], (WORD)params[2], (DWORD)params[3]);
-			return 1;
-		}
+		pGangZonePool->FlashForPlayer((PLAYERID)params[1], (WORD)params[2], (DWORD)params[3]);
+		return 1;
 	}
 	return 0;
 }
@@ -4685,14 +6300,13 @@ static cell AMX_NATIVE_CALL n_GangZoneFlashForAll(AMX *amx, cell *params)
 // 0x477420
 static cell AMX_NATIVE_CALL n_GangZoneStopFlashForPlayer(AMX *amx, cell *params)
 {
-	if (pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	if (!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
+	if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
 	{
-		CGangZonePool *pGangZonePool = pNetGame->GetGangZonePool();
-		if (pGangZonePool && pGangZonePool->GetSlotState((WORD)params[2]))
-		{
-			pGangZonePool->StopFlashForPlayer((PLAYERID)params[1], (WORD)params[2]);
-			return 1;
-		}
+		pGangZonePool->StopFlashForPlayer((PLAYERID)params[1], (WORD)params[2]);
+		return 1;
 	}
 	return 0;
 }
@@ -4815,10 +6429,19 @@ static cell AMX_NATIVE_CALL n_DisableNameTagLOS(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetPlayerVelocity(AMX *amx, cell *params)
 {
 	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-	cell* cptr;
 	float fZero = 0.0f;
 
-	if(!pPlayer || pPlayer->GetState() != PLAYER_STATE_ONFOOT) {
+	if(pPlayer && pPlayer->GetState() == PLAYER_STATE_ONFOOT) {
+		cell* cptr;
+		amx_GetAddr(amx, params[2], &cptr);
+		*cptr = amx_ftoc(pPlayer->m_vecMoveSpeed.X);
+		amx_GetAddr(amx, params[3], &cptr);
+		*cptr = amx_ftoc(pPlayer->m_vecMoveSpeed.Y);
+		amx_GetAddr(amx, params[4], &cptr);
+		*cptr = amx_ftoc(pPlayer->m_vecMoveSpeed.Z);
+		return 1;
+	} else {
+		cell* cptr;
 		amx_GetAddr(amx, params[2], &cptr);
 		*cptr = amx_ftoc(fZero);
 		amx_GetAddr(amx, params[3], &cptr);
@@ -4827,14 +6450,21 @@ static cell AMX_NATIVE_CALL n_GetPlayerVelocity(AMX *amx, cell *params)
 		*cptr = amx_ftoc(fZero);
 		return 0;
 	}
+}
 
-	amx_GetAddr(amx, params[2], &cptr);
-	*cptr = amx_ftoc(pPlayer->m_vecMoveSpeed.X);
-	amx_GetAddr(amx, params[3], &cptr);
-	*cptr = amx_ftoc(pPlayer->m_vecMoveSpeed.Y);
-	amx_GetAddr(amx, params[4], &cptr);
-	*cptr = amx_ftoc(pPlayer->m_vecMoveSpeed.Z);
+//----------------------------------------------------------------------------------
 
+// native SetPlayerVelocity(playerid, Float:X, Float:Y, Float:Z)
+// 0x47fe30
+static cell AMX_NATIVE_CALL n_SetPlayerVelocity(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write(params[2]);
+	bsData.Write(params[3]);
+	bsData.Write(params[4]);
+	pNetGame->SendRPC(RPC_ScrSetPlayerVelocity, &bsData, (PLAYERID)params[1], 2);
 	return 1;
 }
 
@@ -4862,19 +6492,114 @@ static cell AMX_NATIVE_CALL n_GetVehicleVelocity(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetVehicleVelocity(vehicleid, Float:X, Float:Y, Float:Z)
+// 0x47ff40
+static cell AMX_NATIVE_CALL n_SetVehicleVelocity(AMX *amx, cell *params)
+{
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	if(!pVehiclePool) return 0;
+
+	CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
+	if(pVehicle)
+	{
+		if(pVehicle->m_DriverID == INVALID_PLAYER_ID) return 0;
+
+		RakNet::BitStream bsData;
+		bsData.Write((BYTE)0);
+		bsData.Write(params[2]);
+		bsData.Write(params[3]);
+		bsData.Write(params[4]);
+		pNetGame->SendRPC(RPC_ScrSetVehicleVelocity, &bsData, pVehicle->m_DriverID, 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetVehicleAngularVelocity(vehicleid, Float:X, Float:Y, Float:Z)
+// 0x480090
+static cell AMX_NATIVE_CALL n_SetVehicleAngularVelocity(AMX *amx, cell *params)
+{
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	if(!pVehiclePool) return 0;
+
+	CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
+	if(pVehicle)
+	{
+		if(pVehicle->m_DriverID == INVALID_PLAYER_ID) return 0;
+
+		RakNet::BitStream bsData;
+		bsData.Write((BYTE)1);
+		bsData.Write(params[2]);
+		bsData.Write(params[3]);
+		bsData.Write(params[4]);
+		pNetGame->SendRPC(RPC_ScrSetVehicleVelocity, &bsData, pVehicle->m_DriverID, 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetPlayerDrunkLevel(playerid)
 // 0x4779c0
 static cell AMX_NATIVE_CALL n_GetPlayerDrunkLevel(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
 	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			return pNetGame->GetPlayerPool()->GetPlayerDrunkLevel((PLAYERID)params[1]);
-		}
-		return 0;
+		return pNetGame->GetPlayerPool()->GetPlayerDrunkLevel((PLAYERID)params[1]);
 	}
 	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerDrunkLevel(playerid, level)
+// 0x4801e0
+static cell AMX_NATIVE_CALL n_SetPlayerDrunkLevel(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		RakNet::BitStream bsData;
+		bsData.Write(params[2]);
+		pNetGame->SendRPC(RPC_ScrSetPlayerDrunkLevel, &bsData, (PLAYERID)params[1], 2);
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetPlayerChatBubble(playerid, text[], color, Float:drawdistance, expiretime)
+// 0x4802d0
+static cell AMX_NATIVE_CALL n_SetPlayerChatBubble(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	if(!pPlayer) return 0;
+	if(!pPlayer->IsActive()) return 0;
+
+	char *szText;
+	amx_StrParam(amx, params[2], szText);
+	if(!szText) szText = szEmptyString;
+
+	DWORD dwColor = params[3];
+	float fDrawDistance = amx_ctof(params[4]);
+	int iExpireTime = params[5];
+	BYTE byteTextLen = strlen(szText);
+	if(byteTextLen > 144) return 0;
+
+	RakNet::BitStream bsData;
+	bsData.Write((PLAYERID)params[1]);
+	bsData.Write(dwColor);
+	bsData.Write(fDrawDistance);
+	bsData.Write(iExpireTime);
+	bsData.Write(byteTextLen);
+	bsData.Write(szText, byteTextLen);
+	pNetGame->BroadcastPlayerRPC(RPC_ScrChatBubble, &bsData, (PLAYERID)params[1]);
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -4901,19 +6626,18 @@ static cell AMX_NATIVE_CALL n_Create3DTextLabel(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_CreatePlayer3DTextLabel(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-		if(pPlayer)
-		{
-		char *szText;
-			amx_StrParam(amx, params[2], szText);
-			if(!szText) szText = szEmptyString;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0xFFFF;
 
-			CPlayer3DLabels *pLabels = pPlayer->m_pLabels;
-			return pLabels->New(szText, (DWORD)params[3], amx_ctof(params[4]), amx_ctof(params[5]), amx_ctof(params[6]),
-				amx_ctof(params[7]), (PLAYERID)params[8], (VEHICLEID)params[9], (bool&)params[10]);
-		}
+	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+	if(pPlayer)
+	{
+	char *szText;
+	amx_StrParam(amx, params[2], szText);
+	if(!szText) szText = szEmptyString;
+
+	CPlayer3DLabels *pLabels = pPlayer->m_pLabels;
+	return pLabels->New(szText, (DWORD)params[3], amx_ctof(params[4]), amx_ctof(params[5]), amx_ctof(params[6]),
+		amx_ctof(params[7]), (PLAYERID)params[8], (VEHICLEID)params[9], (bool&)params[10]);
 	}
 	return 0xFFFF;
 }
@@ -4943,20 +6667,14 @@ static cell AMX_NATIVE_CALL n_Delete3DTextLabel(AMX *amx, cell *params)
 // 0x477c10
 static cell AMX_NATIVE_CALL n_DeletePlayer3DTextLabel(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
-	{
-		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
 
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		if(!pPlayer) return 0;
-		if(pPlayer->m_pLabels->GetSlotState((WORD)params[2]))
-		{
-			pPlayer->m_pLabels->Delete((WORD)params[2]);
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	if(!pPlayer || !pPlayer->GetLabels()->GetSlotState((WORD)params[2])) return 0;
 
-			return 1;
-		}
-	}
-	return 0;
+	pPlayer->GetLabels()->Delete((WORD)params[2]);
+
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -5016,28 +6734,18 @@ static cell AMX_NATIVE_CALL n_Update3DTextLabelText(AMX *amx, cell *params)
 // 0x477dd0
 static cell AMX_NATIVE_CALL n_UpdatePlayer3DTextLabelText(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	char *szText;
+	amx_StrParam(amx, params[4], szText);
+	if(!szText) szText = szEmptyString;
+
+	if(pPlayer && pPlayer->GetLabels()->GetSlotState((WORD)params[2]))
 	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-			char *szText;
-			amx_StrParam(amx, params[4], szText);
-			if(!szText) szText = szEmptyString;
+		pPlayer->GetLabels()->Update((WORD)params[2], (DWORD)params[3], szText);
 
-			if(pPlayer)
-			{
-				if(pPlayer->m_pLabels->GetSlotState((WORD)params[2]))
-				{
-					pPlayer->m_pLabels->Update((WORD)params[2], (DWORD)params[3], szText);
-
-					return 1;
-				}
-				return 0;
-			}
-			return 0;
-		}
-		return 0;
+		return 1;
 	}
 	return 0;
 }
@@ -5050,8 +6758,8 @@ static cell AMX_NATIVE_CALL n_ConnectNPC(AMX *amx, cell *params)
 {
 	char *szName;
 	char *szScript;
-	char szBind[256];
 	char szParams[512];
+	char szBind[256];
 
 	amx_StrParam(amx, params[1], szName);
 	amx_StrParam(amx, params[2], szScript);
@@ -5078,8 +6786,8 @@ static cell AMX_NATIVE_CALL n_ConnectNPC(AMX *amx, cell *params)
 #ifdef WIN32
 	ShellExecute(NULL, "open", "samp-npc.exe", szParams, NULL, SW_HIDE);
 #else
-	char szDir[512];
-	char szCommand[512];
+	char szDir[MAX_PATH + 1];
+	char szCommand[MAX_PATH * 2];
 	getcwd(szDir, MAX_PATH + 1);
 	sprintf(szCommand, "%s/samp-npc %s &", szDir, szParams);
 	system(szCommand);
@@ -5104,13 +6812,105 @@ static cell AMX_NATIVE_CALL n_IsPlayerNPC(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native PlayCrimeReportForPlayer(playerid, suspectid, crime)
+// 0x4804d0
+static cell AMX_NATIVE_CALL n_PlayCrimeReportForPlayer(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	int iCrime = params[3];
+
+	int iVehicleType;
+	int iColor1;
+
+	if(pNetGame)
+	{
+		if(!pNetGame->GetPlayerPool()) return 0;
+		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2])) return 0;
+		CPlayer *pSuspect = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2]);
+		if(!pSuspect) return 0;
+
+		if(pSuspect->GetState() == PLAYER_STATE_DRIVER || pSuspect->GetState() == PLAYER_STATE_PASSENGER)
+		{
+			CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+			if(!pVehiclePool) return 0;
+			if(!pVehiclePool->GetSlotState(pSuspect->m_VehicleID)) return 0;
+
+			CVehicle *pVehicle = pVehiclePool->GetAt(pSuspect->m_VehicleID);
+			if(pVehicle)
+			{
+				iVehicleType = pVehicle->m_SpawnInfo.iVehicleType;
+				iColor1 = pVehicle->m_CarModInfo.iColor0;
+				if(iColor1 == -1) iColor1 = pVehicle->m_SpawnInfo.iColor1;
+
+				bsData.Write((PLAYERID)params[2]);
+				bsData.Write((int)1);
+				bsData.Write(iVehicleType);
+				bsData.Write(iColor1);
+				bsData.Write(iCrime);
+				bsData.Write(pVehicle->m_vecPos.X);
+				bsData.Write(pVehicle->m_vecPos.Y);
+				bsData.Write(pVehicle->m_vecPos.Z);
+				pNetGame->SendRPC(RPC_ScrPlayCrimeReport, &bsData, (PLAYERID)params[1], 2);
+				return 1;
+			}
+		}
+		else if(pSuspect->GetState() == PLAYER_STATE_ONFOOT)
+		{
+			bsData.Write((PLAYERID)params[2]);
+			bsData.Write((int)0);
+			bsData.Write((int)0);
+			bsData.Write((int)0);
+			bsData.Write(iCrime);
+			bsData.Write(pSuspect->m_vecPos.X);
+			bsData.Write(pSuspect->m_vecPos.Y);
+			bsData.Write(pSuspect->m_vecPos.Z);
+			pNetGame->SendRPC(RPC_ScrPlayCrimeReport, &bsData, (PLAYERID)params[1], 2);
+			return 1;
+		}
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native PlayAudioStreamForPlayer(playerid, url[], Float:posX, Float:posY, Float:posZ, Float:distance, usepos)
+// 0x4807f0
+static cell AMX_NATIVE_CALL n_PlayAudioStreamForPlayer(AMX *amx, cell *params)
+{
+	if(!pNetGame || !pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+
+	VECTOR vecPos;
+	RakNet::BitStream bsData;
+	char *szUrl;
+	amx_StrParam(amx, params[2], szUrl);
+	if(!szUrl) szUrl = szEmptyString;
+
+	BYTE byteUrlLen = strlen(szUrl);
+	vecPos.X = amx_ctof(params[3]);
+	vecPos.Y = amx_ctof(params[4]);
+	vecPos.Z = amx_ctof(params[5]);
+	float fDistance = amx_ctof(params[6]);
+	BYTE byteUsePos = (BYTE)params[7];
+
+	bsData.Write(byteUrlLen);
+	bsData.Write(szUrl, byteUrlLen);
+	bsData.Write(vecPos.X);
+	bsData.Write(vecPos.Y);
+	bsData.Write(vecPos.Z);
+	bsData.Write(fDistance);
+	bsData.Write(byteUsePos);
+	pNetGame->SendRPC(RPC_ScrPlayAudioStream, &bsData, (PLAYERID)params[1], 2);
+	return 1;
+}
+
+//----------------------------------------------------------------------------------
+
 // native StopAudioStreamForPlayer(playerid)
 // 0x478170
 static cell AMX_NATIVE_CALL n_StopAudioStreamForPlayer(AMX *amx, cell *params)
 {
-	if(pNetGame)
+	if(pNetGame && pNetGame->GetPlayerPool())
 	{
-		if(!pNetGame->GetPlayerPool()) return 0;
 		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
 		{
 			RakNet::BitStream bsData;
@@ -5128,8 +6928,8 @@ static cell AMX_NATIVE_CALL n_StopAudioStreamForPlayer(AMX *amx, cell *params)
 // 0x478240
 static cell AMX_NATIVE_CALL n_SetPlayerShopName(AMX *amx, cell *params)
 {
-	char szShopName[32];
 	RakNet::BitStream bsData;
+	char szShopName[32];
 	if(!pNetGame->GetPlayerPool()) return 0;
 	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
 	if(!pPlayer) return 0;
@@ -5137,10 +6937,11 @@ static cell AMX_NATIVE_CALL n_SetPlayerShopName(AMX *amx, cell *params)
 	amx_StrParam(amx, params[2], szName);
 	if(!szName) szName = szEmptyString;
 	if(strlen(szName) > 31) return 0;
-		strcpy(szShopName, szName);
-		bsData.Write(szName, sizeof(szShopName));
-		pNetGame->SendRPC(RPC_ScrSetPlayerShopName, &bsData, (PLAYERID)params[1], 2);
-		return 1;
+	memset(szShopName, 0, sizeof(szShopName));
+	strcpy(szShopName, szName);
+	bsData.Write(szName, sizeof(szShopName));
+	pNetGame->SendRPC(RPC_ScrSetPlayerShopName, &bsData, (PLAYERID)params[1], 2);
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -5162,13 +6963,65 @@ static cell AMX_NATIVE_CALL n_SetPlayerSkillLevel(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native ShowPlayerDialog(playerid, dialogid, style, caption[], info[], button1[], button2[])
+// 0x4809f0
+static cell AMX_NATIVE_CALL n_ShowPlayerDialog(AMX *amx, cell *params)
+{
+	RakNet::BitStream bsData;
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(!pPlayerPool) return 0;
+
+	if(pPlayerPool->GetSlotState((PLAYERID)params[1]))
+	{
+		PLAYERID PlayerID = (PLAYERID)params[1];
+		WORD wDialogID = (WORD)params[2];
+		BYTE byteStyle = (BYTE)params[3];
+		char *szCaption;
+		amx_StrParam(amx, params[4], szCaption);
+		if(!szCaption) szCaption = szEmptyString;
+		BYTE byteCaptionLen = strlen(szCaption);
+
+		char *szButton1;
+		amx_StrParam(amx, params[6], szButton1);
+		if(!szButton1) szButton1 = szEmptyString;
+		BYTE byteButton1Len = strlen(szButton1);
+
+		char *szButton2;
+		amx_StrParam(amx, params[7], szButton2);
+		if(!szButton2) szButton2 = szEmptyString;
+		BYTE byteButton2Len = strlen(szButton2);
+
+		char *szInfo;
+		amx_StrParam(amx, params[5], szInfo);
+		if(!szInfo) szInfo = szEmptyString;
+
+		bsData.Write(wDialogID);
+		bsData.Write(byteStyle);
+		bsData.Write(byteCaptionLen);
+		bsData.Write(szCaption, byteCaptionLen);
+		bsData.Write(byteButton1Len);
+		bsData.Write(szButton1, byteButton1Len);
+		bsData.Write(byteButton2Len);
+		bsData.Write(szButton2, byteButton2Len);
+		stringCompressor->EncodeString(szInfo, strlen(szInfo) + 1, &bsData);
+		pNetGame->SendRPC(RPC_ScrShowDialog, &bsData, PlayerID, 2);
+
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
+		if(pPlayer) pPlayer->m_wDialogID = wDialogID;
+
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native SetPVarInt(playerid, varname[], int_value)
 // 0x4783e0
 static cell AMX_NATIVE_CALL n_SetPVarInt(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 
@@ -5185,23 +7038,19 @@ static cell AMX_NATIVE_CALL n_SetPVarInt(AMX *amx, cell *params)
 // 0x4784b0
 static cell AMX_NATIVE_CALL n_SetPVarString(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
-	{
-		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
 
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
 
-		char *szVarName;
-		amx_StrParam(amx, params[2], szVarName);
-		if(!szVarName) return 0;
+	char *szVarName;
+	amx_StrParam(amx, params[2], szVarName);
+	if(!szVarName) return 0;
 
-		char *szValue;
-		amx_StrParam(amx, params[3], szValue);
-		if(!szValue) szValue = szEmptyString;
+	char *szValue;
+	amx_StrParam(amx, params[3], szValue);
+	if(!szValue) szValue = szEmptyString;
 
-		return (pPlayer->m_pPlayerVars->SetString(szVarName, szValue, FALSE) != 0);
-	}
-	return 0;
+	return (pPlayer->m_pPlayerVars->SetString(szVarName, szValue, FALSE) != 0);
 }
 
 //----------------------------------------------------------------------------------
@@ -5211,8 +7060,7 @@ static cell AMX_NATIVE_CALL n_SetPVarString(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_SetPVarFloat(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 
@@ -5230,8 +7078,7 @@ static cell AMX_NATIVE_CALL n_SetPVarFloat(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetPVarInt(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 
@@ -5249,8 +7096,7 @@ static cell AMX_NATIVE_CALL n_GetPVarInt(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetPVarFloat(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 
@@ -5268,28 +7114,19 @@ static cell AMX_NATIVE_CALL n_GetPVarFloat(AMX *amx, cell *params)
 // 0x478840
 static cell AMX_NATIVE_CALL n_GetPVarString(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
-	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
-			char *szVarName;
-			amx_StrParam(amx, params[2], szVarName);
-			if(szVarName)
-			{
-				char *szValue = pPlayer->m_pPlayerVars->GetString(szVarName);
-				if(szValue)
-				{
-					return set_amxstring(amx, params[3], szValue, params[4]);
-				}
-				return 0;
-			}
-			return 0;
-		}
-		return 0;
-	}
-	return 0;
+	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+
+	char *szVarName;
+	amx_StrParam(amx, params[2], szVarName);
+	if(!szVarName) return 0;
+
+	char *szValue = pPlayer->m_pPlayerVars->GetString(szVarName);
+	if(!szValue) return 0;
+
+	return set_amxstring(amx, params[3], szValue, params[4]);
 }
 
 //----------------------------------------------------------------------------------
@@ -5299,8 +7136,7 @@ static cell AMX_NATIVE_CALL n_GetPVarString(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_DeletePVar(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 
@@ -5318,8 +7154,7 @@ static cell AMX_NATIVE_CALL n_DeletePVar(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_GetPVarType(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
 
@@ -5357,15 +7192,11 @@ static cell AMX_NATIVE_CALL n_GetPVarNameAtIndex(AMX *amx, cell *params)
 // 0x478b20
 static cell AMX_NATIVE_CALL n_GetPVarsUpperIndex(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
 	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
 
-			return pPlayer->m_pPlayerVars->GetUpperIndex();
-		}
-		return 0;
+		return pPlayer->m_pPlayerVars->GetUpperIndex();
 	}
 	return 0;
 }
@@ -5511,15 +7342,11 @@ static cell AMX_NATIVE_CALL n_GetSVarsUpperIndex(AMX *amx, cell *params)
 // 0x479080
 static cell AMX_NATIVE_CALL n_GetPlayerWeaponState(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
-	{
-		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pNetGame->GetPlayerPool() || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
 
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		if(pPlayer->GetState() != PLAYER_STATE_ONFOOT) return -1;
-		return pPlayer->m_aimSync.byteWeaponState;
-	}
-	return 0;
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+	if(pPlayer->GetState() != PLAYER_STATE_ONFOOT) return -1;
+	return pPlayer->m_aimSync.byteWeaponState & 3;
 }
 
 //----------------------------------------------------------------------------------
@@ -5528,30 +7355,26 @@ static cell AMX_NATIVE_CALL n_GetPlayerWeaponState(AMX *amx, cell *params)
 // 0x4790e0
 static cell AMX_NATIVE_CALL n_GetVehicleDamageStatus(AMX *amx, cell *params)
 {
-	if(pNetGame)
+	CVehiclePool *pVehiclePool;
+	if(pNetGame && (pVehiclePool = pNetGame->GetVehiclePool()))
 	{
-		CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-		if(pVehiclePool)
-		{
-			if(pVehiclePool->GetSlotState((VEHICLEID)params[1]))
-			{
-				CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
+	if(pVehiclePool->GetSlotState((VEHICLEID)params[1]))
+	{
+		CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
 
-				cell* cptr;
-				amx_GetAddr(amx, params[2], &cptr);
-				*cptr = pVehicle->m_dwPanelDamageStatus;
-				amx_GetAddr(amx, params[3], &cptr);
-				*cptr = pVehicle->m_dwDoorDamageStatus;
-				amx_GetAddr(amx, params[4], &cptr);
-				*cptr = pVehicle->m_byteLightDamageStatus;
-				amx_GetAddr(amx, params[5], &cptr);
-				*cptr = pVehicle->m_byteTireDamageStatus;
+		cell* cptr;
+		amx_GetAddr(amx, params[2], &cptr);
+		*cptr = pVehicle->m_dwPanelDamageStatus;
+		amx_GetAddr(amx, params[3], &cptr);
+		*cptr = pVehicle->m_dwDoorDamageStatus;
+		amx_GetAddr(amx, params[4], &cptr);
+		*cptr = pVehicle->m_byteLightDamageStatus;
+		amx_GetAddr(amx, params[5], &cptr);
+		*cptr = pVehicle->m_byteTireDamageStatus;
 
-				return 1;
-			}
-			return 0;
-		}
-		return 0;
+	return 1;
+	}
+	return 0;
 	}
 	return 0;
 }
@@ -5577,7 +7400,36 @@ static cell AMX_NATIVE_CALL n_UpdateVehicleDamageStatus(AMX *amx, cell *params)
 			}
 			return 0;
 		}
-		return 0;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native RemoveBuildingForPlayer(playerid, modelid, Float:fX, Float:fY, Float:fZ, Float:fRadius)
+// 0x480d70
+static cell AMX_NATIVE_CALL n_RemoveBuildingForPlayer(AMX *amx, cell *params)
+{
+	if(!pNetGame) return 0;
+
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(pPlayerPool)
+	{
+		if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+
+		int iModel = params[2];
+		RakNet::BitStream bsData;
+		float fX = amx_ctof(params[3]);
+		float fY = amx_ctof(params[4]);
+		float fZ = amx_ctof(params[5]);
+		float fRadius = amx_ctof(params[6]);
+
+		bsData.Write(iModel);
+		bsData.Write(fX);
+		bsData.Write(fY);
+		bsData.Write(fZ);
+		bsData.Write(fRadius);
+		pNetGame->SendRPC(RPC_ScrRemoveBuildingForPlayer, &bsData, (PLAYERID)params[1], 2);
 	}
 	return 0;
 }
@@ -5592,6 +7444,7 @@ static cell AMX_NATIVE_CALL n_SetPlayerAttachedObject(AMX *amx, cell *params)
 	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1]))
 	{
 		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
+		int iIndex = params[2];
 		ATTACHED_OBJECT Attached;
 
 		Attached.iModel = params[3];
@@ -5608,7 +7461,7 @@ static cell AMX_NATIVE_CALL n_SetPlayerAttachedObject(AMX *amx, cell *params)
 		Attached.dwMaterialColor1 = ARGB_TO_ABGR((DWORD)params[14]);
 		Attached.dwMaterialColor2 = ARGB_TO_ABGR((DWORD)params[15]);
 
-		pPlayer->SetAttachedObject(params[2], &Attached);
+		pPlayer->SetAttachedObject(iIndex, &Attached);
 
 		return 1;
 	}
@@ -5621,16 +7474,12 @@ static cell AMX_NATIVE_CALL n_SetPlayerAttachedObject(AMX *amx, cell *params)
 // 0x479330
 static cell AMX_NATIVE_CALL n_RemovePlayerAttachedObject(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
 	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-			pPlayer->RemoveAttachedObject(params[2]);
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		pPlayer->RemoveAttachedObject(params[2]);
 
-			return 1;
-		}
-		return 0;
+		return 1;
 	}
 	return 0;
 }
@@ -5654,19 +7503,45 @@ static cell AMX_NATIVE_CALL n_IsPlayerAttachedObjectSlotUsed(AMX *amx, cell *par
 
 //----------------------------------------------------------------------------------
 
+// native EditAttachedObject(playerid, index)
+// 0x480ed0
+static cell AMX_NATIVE_CALL n_EditAttachedObject(AMX *amx, cell *params)
+{
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		if(pPlayer)
+		{
+			if(pPlayer->IsAttachedObjectSlotUsed(params[2]))
+	{
+				RakNet::BitStream bsData;
+				bsData.Write(params[2]);
+				pNetGame->SendRPC(RPC_EditAttachedObject, &bsData, (PLAYERID)params[1], 2);
+				pPlayer->m_bEditingAttachedObject = TRUE;
+			}
+		}
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native HTTP(index, type, url[], data[], callback[])
 // 0x4793f0
 static cell AMX_NATIVE_CALL n_HTTP(AMX *amx, cell *params)
 {
 	if(!pNetGame) return 0;
 
+	int iIndex;
+	int iType;
 	char *szUrl;
 	char *szData;
 	char *szCallback;
 	bool bNoCallback = false;
-	int iIndex = params[1];
-	int iType = params[2];
 
+	iIndex = params[1];
+	iType = params[2];
 	amx_StrParam(amx, params[3], szUrl);
 	amx_StrParam(amx, params[4], szData);
 	amx_StrParam(amx, params[5], szCallback);
@@ -5683,16 +7558,16 @@ static cell AMX_NATIVE_CALL n_HTTP(AMX *amx, cell *params)
 // 0x479570
 static cell AMX_NATIVE_CALL n_SendClientCheck(AMX *amx, cell *params)
 {
-	if(pNetGame->GetPlayerPool())
+	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
 	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-			if(pPlayer) pPlayer->SendClientCheck((BYTE)params[2], params[3], (WORD)params[4], (WORD)params[5]);
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
+		BYTE byteType = (BYTE)params[2];
+		int iAddress = params[3];
+		WORD wOffset = (WORD)params[4];
+		WORD wCount = (WORD)params[5];
+		if(pPlayer) pPlayer->SendClientCheck(byteType, iAddress, wOffset, wCount);
 
-			return 1;
-		}
-		return 0;
+		return 1;
 	}
 	return 0;
 }
@@ -5746,6 +7621,49 @@ static cell AMX_NATIVE_CALL n_DestroyActor(AMX *amx, cell *params)
 
 //----------------------------------------------------------------------------------
 
+// native SetActorPos(actorid, Float:X, Float:Y, Float:Z)
+// 0x480ff0
+static cell AMX_NATIVE_CALL n_SetActorPos(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetActorPool()) return 0;
+
+	CActor *pActor = pNetGame->GetActorPool()->GetAt((WORD)params[1]);
+	if(pActor)
+	{
+		VECTOR vecPos;
+		vecPos.X = amx_ctof(params[2]);
+		vecPos.Y = amx_ctof(params[3]);
+		vecPos.Z = amx_ctof(params[4]);
+		pActor->SetPosition(vecPos.X, vecPos.Y, vecPos.Z);
+
+		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+		if(!pPlayerPool) return 0;
+
+		RakNet::BitStream bsData;
+		bsData.Write((WORD)params[1]);
+		bsData.Write(vecPos.X);
+		bsData.Write(vecPos.Y);
+		bsData.Write(vecPos.Z);
+
+		int i = 0;
+		int iLast = pNetGame->GetPlayerPool()->GetLastPlayerID();
+		while(i <= iLast)
+		{
+			if(pPlayerPool->GetSlotState(i))
+			{
+				CPlayer *pPlayer = pPlayerPool->GetAt(i);
+				if(pPlayer && pPlayer->IsActorStreamedIn((WORD)params[1]))
+					pNetGame->SendRPC(RPC_ScrSetActorPosition, &bsData, i, 2);
+			}
+			i++;
+		}
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
 // native GetActorPos(actorid, &Float:X, &Float:Y, &Float:Z)
 // 0x479740
 static cell AMX_NATIVE_CALL n_GetActorPos(AMX *amx, cell *params)
@@ -5765,6 +7683,43 @@ static cell AMX_NATIVE_CALL n_GetActorPos(AMX *amx, cell *params)
 		amx_GetAddr(amx, params[4], &cptr);
 		*cptr = amx_ftoc(pActor->m_vecPos.Z);
 
+		return 1;
+	}
+	return 0;
+}
+
+//----------------------------------------------------------------------------------
+
+// native SetActorFacingAngle(actorid, Float:ang)
+// 0x4811e0
+static cell AMX_NATIVE_CALL n_SetActorFacingAngle(AMX *amx, cell *params)
+{
+	if(!pNetGame->GetActorPool()) return 0;
+
+	CActor *pActor = pNetGame->GetActorPool()->GetAt((WORD)params[1]);
+	if(pActor)
+	{
+		pActor->SetRotation(amx_ctof(params[2]));
+
+		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+		if(!pPlayerPool) return 0;
+
+		RakNet::BitStream bsData;
+		bsData.Write((WORD)params[1]);
+		bsData.Write(params[2]);
+
+		int i = 0;
+		int iLast = pNetGame->GetPlayerPool()->GetLastPlayerID();
+		while(i <= iLast)
+		{
+			if(pPlayerPool->GetSlotState(i))
+			{
+				CPlayer *pPlayer = pPlayerPool->GetAt(i);
+				if(pPlayer && pPlayer->IsActorStreamedIn((WORD)params[1]))
+					pNetGame->SendRPC(RPC_ScrSetActorRotation, &bsData, i, 2);
+			}
+			i++;
+		}
 		return 1;
 	}
 	return 0;
@@ -5793,14 +7748,10 @@ static cell AMX_NATIVE_CALL n_GetActorFacingAngle(AMX *amx, cell *params)
 // 0x479850
 static cell AMX_NATIVE_CALL n_SetActorVirtualWorld(AMX *amx, cell *params)
 {
-	if(!pNetGame) return 0;
+	if (!pNetGame || !pNetGame->GetActorPool()->GetSlotState((WORD)params[1])) return 0;
 
-	if (pNetGame->GetActorPool()->GetSlotState((WORD)params[1]))
-	{
-		pNetGame->GetActorPool()->SetVirtualWorld((WORD)params[1], params[2]);
-		return 1;
-	}
-	return 0;
+	pNetGame->GetActorPool()->SetVirtualWorld((WORD)params[1], params[2]);
+	return 1;
 }
 
 //----------------------------------------------------------------------------------
@@ -5809,13 +7760,9 @@ static cell AMX_NATIVE_CALL n_SetActorVirtualWorld(AMX *amx, cell *params)
 // 0x479890
 static cell AMX_NATIVE_CALL n_GetActorVirtualWorld(AMX *amx, cell *params)
 {
-	if(!pNetGame) return 0;
+	if (!pNetGame || !pNetGame->GetActorPool()->GetSlotState((WORD)params[1])) return 0;
 
-	if (pNetGame->GetActorPool()->GetSlotState((WORD)params[1]))
-	{
-		return pNetGame->GetActorPool()->GetVirtualWorld((WORD)params[1]);
-	}
-	return 0;
+	return pNetGame->GetActorPool()->GetVirtualWorld((WORD)params[1]);
 }
 
 //----------------------------------------------------------------------------------
@@ -5825,8 +7772,7 @@ static cell AMX_NATIVE_CALL n_GetActorVirtualWorld(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_ApplyActorAnimation(AMX *amx, cell *params)
 {
 	CActorPool *pActorPool = pNetGame->GetActorPool();
-	if(!pActorPool) return 0;
-	if(!pActorPool->GetSlotState((WORD)params[1])) return 0;
+	if(!pActorPool || !pActorPool->GetSlotState((WORD)params[1])) return 0;
 
 	char *szAnimLib;
 	char *szAnimName;
@@ -5848,15 +7794,11 @@ static cell AMX_NATIVE_CALL n_ApplyActorAnimation(AMX *amx, cell *params)
 // 0x479a30
 static cell AMX_NATIVE_CALL n_ClearActorAnimations(AMX *amx, cell *params)
 {
-	if(pNetGame->GetActorPool())
+	if(pNetGame->GetActorPool() && pNetGame->GetActorPool()->GetSlotState((WORD)params[1]))
 	{
-		if(pNetGame->GetActorPool()->GetSlotState((WORD)params[1]))
-		{
-			pNetGame->GetActorPool()->GetAt((WORD)params[1])->ClearAnimations();
+		pNetGame->GetActorPool()->GetAt((WORD)params[1])->ClearAnimations();
 
-			return 1;
-		}
-		return 0;
+		return 1;
 	}
 	return 0;
 }
@@ -6071,19 +8013,18 @@ static cell AMX_NATIVE_CALL n_FindTextureFileNameFromCRC(AMX *amx, cell *params)
 static cell AMX_NATIVE_CALL n_RedirectDownload(AMX *amx, cell *params)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
+	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-	if(!pArtwork || !pPlayer) return 0;
+	if(pArtwork && pPlayer) {
+		char *szUrl;
+		amx_StrParam(amx, params[2], szUrl);
+		if(!szUrl) return 0;
 
-	char *szUrl;
-	amx_StrParam(amx, params[2], szUrl);
-	if(!szUrl) return 0;
-
-	pPlayer->m_pFileTransfer->SendUrl(szUrl);
-
-	return 1;
+		pPlayer->GetFileTransfer()->SendUrl(szUrl);
+		return 1;
+	}
+	return 0;
 }
 
 //----------------------------------------------------------------------------------
@@ -6100,2066 +8041,6 @@ static cell AMX_NATIVE_CALL n_GetPlayerCustomSkin(AMX *amx, cell *params)
 			return pPlayer->GetSpawnInfo()->iCustomModel;
 		}
 		return 0;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native LinkVehicleToInterior(vehicleid, interiorid)
-// 0x47a120
-static cell AMX_NATIVE_CALL n_LinkVehicleToInterior(AMX *amx, cell *params)
-{
-	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[1]);
-	if(pVehicle != NULL)
-	{
-		pVehicle->SetVehicleInterior(params[2]);
-
-		RakNet::BitStream bsData;
-		bsData.Write((VEHICLEID)params[1]);
-		bsData.Write((BYTE)params[2]);
-		pNetGame->BroadcastVehicleRPC(RPC_ScrLinkVehicleToInterior, &bsData, (VEHICLEID)params[1], INVALID_PLAYER_ID);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerWorldBounds(playerid, Float:x_max, Float:x_min, Float:y_max, Float:y_min)
-// 0x47a230
-static cell AMX_NATIVE_CALL n_SetPlayerWorldBounds(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsBounds;
-	float fBounds[4];
-
-	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-	if(!pPlayer) return 0;
-
-	fBounds[0] = amx_ctof(params[2]);
-	fBounds[1] = amx_ctof(params[3]);
-	fBounds[2] = amx_ctof(params[4]);
-	fBounds[3] = amx_ctof(params[5]);
-
-	bsBounds.Write(fBounds[0]);
-	bsBounds.Write(fBounds[1]);
-	bsBounds.Write(fBounds[2]);
-	bsBounds.Write(fBounds[3]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerWorldBounds, &bsBounds, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SpawnPlayer(playerid)
-// 0x47a380
-static cell AMX_NATIVE_CALL n_SpawnPlayer(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		if(pPlayer) pPlayer->m_bSpawnRequested = TRUE;
-
-		RakNet::BitStream bsData;
-		bsData.Write((int)2); // 2 - overwrite default behaviour
-		pNetGame->SendRPC(RPC_RequestSpawn, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerName(playerid, name[])
-// 0x47a490
-static cell AMX_NATIVE_CALL n_SetPlayerName(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		char *szNewNick;
-		char szOldNick[MAX_PLAYER_NAME+1];
-		amx_StrParam(amx, params[2], szNewNick);
-
-		if(ContainsInvalidNickChars(szNewNick)) return -1;
-
-		PLAYERID PlayerID = (PLAYERID)params[1];
-		BYTE byteNickLen = strlen(szNewNick);
-		BYTE byteSuccess;
-
-		if(byteNickLen > MAX_PLAYER_NAME) return -1;
-
-		strncpy(szOldNick, pNetGame->GetPlayerPool()->GetPlayerName(PlayerID), MAX_PLAYER_NAME);
-
-		if(byteNickLen == 0 || pNetGame->GetPlayerPool()->IsNickInUse(szNewNick)) {
-			byteSuccess = 0;
-		} else {
-			byteSuccess = 1;
-		}
-
-		RakNet::BitStream bsData;
-		bsData.Write(PlayerID);
-		bsData.Write(byteNickLen);
-		bsData.Write(szNewNick, byteNickLen);
-		bsData.Write(byteSuccess);
-
-		if(byteSuccess) {
-			pNetGame->GetPlayerPool()->SetPlayerName(PlayerID, szNewNick);
-			if(pConsole && pConsole->GetIntVariable("chatlogging")) {
-				logprintf("[nick] %s nick changed to %s", szOldNick, szNewNick);
-			}
-			pNetGame->BroadcastRPC(RPC_ScrSetPlayerName, &bsData, INVALID_PLAYER_ID);
-		}
-
-		return byteSuccess;
-	}
-	else return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerSkin(playerid, skinid)
-// 0x47a6b0
-static cell AMX_NATIVE_CALL n_SetPlayerSkin(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()) return 0;
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		int iSkin = params[2];
-		int iBaseSkin;
-		if(pArtwork && iSkin > 20000 && (iBaseSkin = pArtwork->GetBaseID(iSkin)) != -1) {
-			pPlayer->m_SpawnInfo.iSkin = iBaseSkin;
-			pPlayer->m_SpawnInfo.iCustomModel = iSkin;
-		} else {
-			pPlayer->m_SpawnInfo.iSkin = iSkin;
-			pPlayer->m_SpawnInfo.iCustomModel = 0;
-		}
-
-		if(pPlayer->m_bHasSpawnInfo)
-		{
-			RakNet::BitStream bsData;
-			bsData.Write((PLAYERID)params[1]);
-			bsData.Write(pPlayer->m_SpawnInfo.iSkin);
-			bsData.Write(pPlayer->m_SpawnInfo.iCustomModel);
-			pNetGame->BroadcastPlayerRPC(RPC_ScrSetPlayerSkin, &bsData, (PLAYERID)params[1]);
-			pNetGame->SendRPC(RPC_ScrSetPlayerSkin, &bsData, (PLAYERID)params[1], 2);
-
-			bsData.Reset();
-			bsData.Write((char *)&pPlayer->m_SpawnInfo, sizeof(PLAYER_SPAWN_INFO));
-			pNetGame->SendRPC(RPC_ScrSetSpawnInfo, &bsData, (PLAYERID)params[1], 2);
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native TogglePlayerSpectating(playerid, toggle)
-// 0x47a8a0
-static cell AMX_NATIVE_CALL n_TogglePlayerSpectating(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		pPlayer->m_SpectateID = 0xFFFFFFFF;
-		pPlayer->m_byteSpectateType = SPECTATE_TYPE_NONE;
-
-		RakNet::BitStream bsData;
-		bsData.Write(params[2]);
-		pNetGame->SendRPC(RPC_ScrTogglePlayerSpectating, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native PlayerSpectateVehicle(playerid, targetvehicleid, mode)
-// 0x47a9b0
-static cell AMX_NATIVE_CALL n_PlayerSpectateVehicle(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) && pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[2]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		pPlayer->m_SpectateID = (VEHICLEID)params[2];
-		pPlayer->m_byteSpectateType = SPECTATE_TYPE_VEHICLE;
-
-		CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[2]);
-		pPlayer->UpdatePosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z, true);
-		pPlayer->SetExpectedPosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z);
-		pPlayer->SetState(PLAYER_STATE_SPECTATING);
-
-		RakNet::BitStream bsData;
-		bsData.Write((VEHICLEID)params[2]);
-		bsData.Write((BYTE)params[3]);
-		pNetGame->SendRPC(RPC_ScrPlayerSpectateVehicle, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native PlayerSpectatePlayer(playerid, targetplayerid, mode)
-// 0x47ab50
-static cell AMX_NATIVE_CALL n_PlayerSpectatePlayer(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		pPlayer->m_SpectateID = (PLAYERID)params[2];
-		pPlayer->m_byteSpectateType = SPECTATE_TYPE_PLAYER;
-
-		CPlayer *pTarget = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2]);
-		pPlayer->UpdatePosition(pTarget->m_vecPos.X, pTarget->m_vecPos.Y, pTarget->m_vecPos.Z, true);
-		pPlayer->SetExpectedPosition(pTarget->m_vecPos.X, pTarget->m_vecPos.Y, pTarget->m_vecPos.Z);
-		pPlayer->SetState(PLAYER_STATE_SPECTATING);
-
-		RakNet::BitStream bsData;
-		bsData.Write((PLAYERID)params[2]);
-		bsData.Write((BYTE)params[3]);
-		pNetGame->SendRPC(RPC_ScrPlayerSpectatePlayer, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerTeam(playerid, teamid)
-// 0x47ad00
-static cell AMX_NATIVE_CALL n_SetPlayerTeam(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		pPlayer->m_SpawnInfo.byteTeam = (BYTE)params[2];
-
-		RakNet::BitStream bsData;
-		bsData.Write((PLAYERID)params[1]);
-		bsData.Write((BYTE)params[2]);
-		pNetGame->BroadcastRPC(RPC_ScrSetPlayerTeam, &bsData, INVALID_PLAYER_ID);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerPos(playerid, Float:x, Float:y, Float:z)
-// 0x47ae30
-static cell AMX_NATIVE_CALL n_SetPlayerPos(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		VECTOR vecPos;
-		vecPos.X = amx_ctof(params[2]);
-		vecPos.Y = amx_ctof(params[3]);
-		vecPos.Z = amx_ctof(params[4]);
-
-		RakNet::BitStream bsData;
-		bsData.Write(vecPos.X);
-		bsData.Write(vecPos.Y);
-		bsData.Write(vecPos.Z);
-		pNetGame->SendRPC(RPC_ScrSetPlayerPosition, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerPosFindZ(playerid, Float:x, Float:y, Float:z)
-// 0x47af60
-static cell AMX_NATIVE_CALL n_SetPlayerPosFindZ(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		VECTOR vecPos;
-		vecPos.X = amx_ctof(params[2]);
-		vecPos.Y = amx_ctof(params[3]);
-		vecPos.Z = amx_ctof(params[4]);
-
-		RakNet::BitStream bsData;
-		bsData.Write(vecPos.X);
-		bsData.Write(vecPos.Y);
-		bsData.Write(vecPos.Z);
-		pNetGame->SendRPC(RPC_ScrSetPlayerPositionFindZ, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerHealth(playerid, Float:health)
-// 0x47b090
-static cell AMX_NATIVE_CALL n_SetPlayerHealth(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-
-		float fHealth = amx_ctof(params[2]);
-		RakNet::BitStream bsData;
-		bsData.Write(fHealth);
-		pNetGame->SendRPC(RPC_ScrSetPlayerHealth, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native PutPlayerInVehicle(playerid, vehicleid, seatid)
-// 0x47b180
-static cell AMX_NATIVE_CALL n_PutPlayerInVehicle(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool() || !pNetGame->GetVehiclePool()) return 0;
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
-		!pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[2])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((VEHICLEID)params[2]);
-	bsData.Write((BYTE)params[3]);
-
-	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[2]);
-	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-	if(!pVehicle || !pPlayer) return 0;
-
-	pPlayer->StreamVehicleIn((VEHICLEID)params[2], false);
-	if((WORD)params[3] == 0) pVehicle->m_DriverID = (PLAYERID)params[1];
-	pPlayer->m_VehicleID = (VEHICLEID)params[2];
-	pPlayer->UpdatePosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z, true);
-	pPlayer->SetExpectedPosition(pVehicle->m_matWorld.pos.X, pVehicle->m_matWorld.pos.Y, pVehicle->m_matWorld.pos.Z);
-
-	pNetGame->SendRPC(RPC_ScrPutPlayerInVehicle, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SendPlayerMessageToPlayer(playerid, senderid, message[])
-// 0x47b370
-static cell AMX_NATIVE_CALL n_SendPlayerMessageToPlayer(AMX *amx, cell *params)
-{
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(pPlayerPool->GetSlotState((PLAYERID)params[1]))
-	{
-		if(!pPlayerPool->GetSlotState((PLAYERID)params[2])) return 0;
-
-		char *szMessage;
-		amx_StrParam(amx, params[3], szMessage);
-		if(!szMessage) szMessage = szEmptyString;
-
-		BYTE byteTextLen = strlen(szMessage);
-		RakNet::BitStream bsData;
-		bsData.Write((PLAYERID)params[2]);
-		bsData.Write(byteTextLen);
-		bsData.Write(szMessage, byteTextLen);
-		pNetGame->SendRPC(RPC_Chat, &bsData, (PLAYERID)params[1], 3);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SendPlayerMessageToAll(senderid, message[])
-// 0x47b4f0
-static cell AMX_NATIVE_CALL n_SendPlayerMessageToAll(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		char *szMessage;
-		amx_StrParam(amx, params[2], szMessage);
-		if(!szMessage) szMessage = szEmptyString;
-
-		BYTE byteTextLen = strlen(szMessage);
-		RakNet::BitStream bsData;
-		bsData.Write((PLAYERID)params[1]);
-		bsData.Write(byteTextLen);
-		bsData.Write(szMessage, byteTextLen);
-		pNetGame->BroadcastRPC(RPC_Chat, &bsData, INVALID_PLAYER_ID, 3);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SendDeathMessage(killer, killee, weapon)
-// 0x47b650
-static cell AMX_NATIVE_CALL n_SendDeathMessage(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	bsData.Write((PLAYERID)params[1]);
-	bsData.Write((PLAYERID)params[2]);
-	bsData.Write((BYTE)params[3]);
-	pNetGame->BroadcastRPC(RPC_ScrDeathMessage, &bsData, INVALID_PLAYER_ID, 3);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SendDeathMessageToPlayer(playerid, killer, killee, weapon)
-// 0x47b730
-static cell AMX_NATIVE_CALL n_SendDeathMessageToPlayer(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	bsData.Write((PLAYERID)params[2]);
-	bsData.Write((PLAYERID)params[3]);
-	bsData.Write((BYTE)params[4]);
-	pNetGame->SendRPC(RPC_ScrDeathMessage, &bsData, (PLAYERID)params[1], 3);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native GameTextForAll(const string[], time, style)
-// 0x47b810
-static cell AMX_NATIVE_CALL n_GameTextForAll(AMX *amx, cell *params)
-{
-	char *szMessage;
-	int iLength;
-	int iTime;
-	int iStyle;
-
-	amx_StrParam(amx, params[1], szMessage);
-	iTime = params[2];
-	iStyle = params[3];
-	if(!szMessage) szMessage = szEmptyString;
-	iLength = strlen(szMessage);
-	if(!iLength) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write(iStyle);
-	bsData.Write(iTime);
-	bsData.Write(iLength);
-	bsData.Write(szMessage, iLength);
-	pNetGame->BroadcastRPC(RPC_ScrDisplayGametext, &bsData, INVALID_PLAYER_ID, 3);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native GameTextForPlayer(playerid, const string[], time, style)
-// 0x47b970
-static cell AMX_NATIVE_CALL n_GameTextForPlayer(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool())
-	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			char *szMessage;
-			int iLength;
-			int iTime;
-			int iStyle;
-
-			amx_StrParam(amx, params[2], szMessage);
-			iTime = params[3];
-			iStyle = params[4];
-			if(!szMessage) szMessage = szEmptyString;
-			iLength = strlen(szMessage);
-			if(iLength)
-			{
-				RakNet::BitStream bsData;
-				bsData.Write(iStyle);
-				bsData.Write(iTime);
-				bsData.Write(iLength);
-				bsData.Write(szMessage, iLength);
-				pNetGame->SendRPC(RPC_ScrDisplayGametext, &bsData, (PLAYERID)params[1], 3);
-				return 1;
-			}
-			return 0;
-		}
-		return 0;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerInterior(playerid, interiorid)
-// 0x47bb00
-static cell AMX_NATIVE_CALL n_SetPlayerInterior(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((BYTE)params[2]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerInterior, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerSpecialAction(playerid, actionid)
-// 0x47bbe0
-static cell AMX_NATIVE_CALL n_SetPlayerSpecialAction(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((BYTE)params[2]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerSpecialAction, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerCameraPos(playerid, Float:x, Float:y, Float:z)
-// 0x47bcc0
-static cell AMX_NATIVE_CALL n_SetPlayerCameraPos(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	VECTOR vecPos;
-	vecPos.X = amx_ctof(params[2]);
-	vecPos.Y = amx_ctof(params[3]);
-	vecPos.Z = amx_ctof(params[4]);
-	bsData.Write(vecPos.X);
-	bsData.Write(vecPos.Y);
-	bsData.Write(vecPos.Z);
-	pNetGame->SendRPC(RPC_ScrSetPlayerCameraPosition, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerCameraLookAt(playerid, Float:x, Float:y, Float:z, cut)
-// 0x47bde0
-static cell AMX_NATIVE_CALL n_SetPlayerCameraLookAt(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	VECTOR vecPos;
-	vecPos.X = amx_ctof(params[2]);
-	vecPos.Y = amx_ctof(params[3]);
-	vecPos.Z = amx_ctof(params[4]);
-	BYTE byteCutType = (BYTE)params[5];
-	if(byteCutType < 1 || byteCutType > 2) byteCutType = 2;
-	bsData.Write(vecPos.X);
-	bsData.Write(vecPos.Y);
-	bsData.Write(vecPos.Z);
-	bsData.Write(byteCutType);
-	pNetGame->SendRPC(RPC_ScrSetPlayerCameraLookAt, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native AttachCameraToObject(playerid, objectid)
-// 0x47bf20
-static cell AMX_NATIVE_CALL n_AttachCameraToObject(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-	if(!pNetGame->GetObjectPool()->GetAt((WORD)params[2])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((WORD)params[2]);
-	pNetGame->SendRPC(RPC_ScrAttachCameraToObject, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native AttachCameraToPlayerObject(playerid, playerobjectid)
-// 0x47c020
-static cell AMX_NATIVE_CALL n_AttachCameraToPlayerObject(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-	if(!pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((WORD)params[2]);
-	pNetGame->SendRPC(RPC_ScrAttachCameraToObject, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native InterpolateCameraPos(playerid, Float:FromX, Float:FromY, Float:FromZ, Float:ToX, Float:ToY, Float:ToZ, time, cut)
-// 0x47c130
-static cell AMX_NATIVE_CALL n_InterpolateCameraPos(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	VECTOR vecFrom, vecTo;
-	vecFrom.X = amx_ctof(params[2]);
-	vecFrom.Y = amx_ctof(params[3]);
-	vecFrom.Z = amx_ctof(params[4]);
-	vecTo.X = amx_ctof(params[5]);
-	vecTo.Y = amx_ctof(params[6]);
-	vecTo.Z = amx_ctof(params[7]);
-	int iTime = params[8];
-	BYTE byteCutType = (BYTE)params[9];
-	if(byteCutType < 1 || byteCutType > 2) byteCutType = 2;
-
-	bsData.Write(true);
-	bsData.Write(vecFrom.X);
-	bsData.Write(vecFrom.Y);
-	bsData.Write(vecFrom.Z);
-	bsData.Write(vecTo.X);
-	bsData.Write(vecTo.Y);
-	bsData.Write(vecTo.Z);
-	bsData.Write(iTime);
-	bsData.Write(byteCutType);
-	pNetGame->SendRPC(RPC_ScrInterpolateCamera, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native InterpolateCameraLookAt(playerid, Float:FromX, Float:FromY, Float:FromZ, Float:ToX, Float:ToY, Float:ToZ, time, cut)
-// 0x47c300
-static cell AMX_NATIVE_CALL n_InterpolateCameraLookAt(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	VECTOR vecFrom, vecTo;
-	vecFrom.X = amx_ctof(params[2]);
-	vecFrom.Y = amx_ctof(params[3]);
-	vecFrom.Z = amx_ctof(params[4]);
-	vecTo.X = amx_ctof(params[5]);
-	vecTo.Y = amx_ctof(params[6]);
-	vecTo.Z = amx_ctof(params[7]);
-	int iTime = params[8];
-	BYTE byteCutType = (BYTE)params[9];
-	if(byteCutType < 1 || byteCutType > 2) byteCutType = 2;
-
-	bsData.Write(false);
-	bsData.Write(vecFrom.X);
-	bsData.Write(vecFrom.Y);
-	bsData.Write(vecFrom.Z);
-	bsData.Write(vecTo.X);
-	bsData.Write(vecTo.Y);
-	bsData.Write(vecTo.Z);
-	bsData.Write(iTime);
-	bsData.Write(byteCutType);
-	pNetGame->SendRPC(RPC_ScrInterpolateCamera, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native TogglePlayerControllable(playerid, toggle)
-// 0x47c4d0
-static cell AMX_NATIVE_CALL n_TogglePlayerControllable(AMX *amx, cell *params)
-{
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
-
-	CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-	if(pPlayer) pPlayer->m_iControllable = (params[2] != 0);
-
-	RakNet::BitStream bsData;
-	bsData.Write((BYTE)params[2]);
-	pNetGame->SendRPC(RPC_ScrTogglePlayerControllable, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetVehicleParamsForPlayer(vehicleid, playerid, objective, doorslocked)
-// 0x47c5d0
-static cell AMX_NATIVE_CALL n_SetVehicleParamsForPlayer(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2]))
-	{
-		if(pNetGame->GetVehiclePool()->GetSlotState((VEHICLEID)params[1]))
-		{
-			RakNet::BitStream bsData;
-			bsData.Write((VEHICLEID)params[1]);
-			bsData.Write((BYTE)params[3]);
-			bsData.Write((BYTE)params[4]);
-			pNetGame->SendRPC(RPC_ScrSetVehicleParamsForPlayer, &bsData, (PLAYERID)params[2], 2);
-			return 1;
-		}
-		return 0;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native GivePlayerMoney(playerid, money)
-// 0x47c710
-static cell AMX_NATIVE_CALL n_GivePlayerMoney(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	bsData.Write(params[2]);
-
-	if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		pNetGame->GetPlayerPool()->SetPlayerMoney((PLAYERID)params[1], pNetGame->GetPlayerPool()->GetPlayerMoney((PLAYERID)params[1]) + params[2]);
-		pNetGame->SendRPC(RPC_ScrGivePlayerMoney, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerAmmo(playerid, weaponslot, ammo)
-// 0x47c820
-static cell AMX_NATIVE_CALL n_SetPlayerAmmo(AMX *amx, cell *params)
-{
-	PLAYERID PlayerID = (PLAYERID)params[1];
-	if(pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
-	{
-		RakNet::BitStream bsData;
-		bsData.Write((BYTE)params[2]);
-		bsData.Write((WORD)params[3]);
-		pNetGame->SendRPC(RPC_ScrSetPlayerAmmo, &bsData, PlayerID, 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerFacingAngle(playerid, Float:ang)
-// 0x47c920
-static cell AMX_NATIVE_CALL n_SetPlayerFacingAngle(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write(params[2]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerFacingAngle, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native GivePlayerWeapon(playerid, weaponid, ammo)
-// 0x47ca00
-static cell AMX_NATIVE_CALL n_GivePlayerWeapon(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write(params[2]);
-	bsData.Write(params[3]);
-	pNetGame->SendRPC(RPC_ScrGivePlayerWeapon, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerArmedWeapon(playerid, weaponid)
-// 0x47caf0
-static cell AMX_NATIVE_CALL n_SetPlayerArmedWeapon(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write(params[2]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerArmedWeapon, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetVehicleZAngle(vehicleid, Float:z_angle)
-// 0x47cbd0
-static cell AMX_NATIVE_CALL n_SetVehicleZAngle(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetVehiclePool()) return 0;
-
-	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt((VEHICLEID)params[1]);
-	if(pVehicle)
-	{
-		if(pVehicle->m_DriverID != INVALID_PLAYER_ID)
-		{
-			RakNet::BitStream bsData;
-			bsData.Write((VEHICLEID)params[1]);
-			bsData.Write(params[2]);
-			pNetGame->SendRPC(RPC_ScrSetVehicleZAngle, &bsData, pVehicle->m_DriverID, 2);
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native PlayerPlaySound(playerid, soundid, Float:x, Float:y, Float:z)
-// 0x47ccf0
-static cell AMX_NATIVE_CALL n_PlayerPlaySound(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write(params[2]);
-	bsData.Write(params[3]);
-	bsData.Write(params[4]);
-	bsData.Write(params[5]);
-	pNetGame->SendRPC(RPC_ScrPlaySound, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native ShowPlayerNameTagForPlayer(playerid, showplayerid, show)
-// 0x47ce10
-static cell AMX_NATIVE_CALL n_ShowPlayerNameTagForPlayer(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
-		!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((PLAYERID)params[2]);
-	bsData.Write((BYTE)params[3]);
-	pNetGame->SendRPC(RPC_ScrShowPlayerNametagForPlayer, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerArmour(playerid, Float:armour)
-// 0x47cf30
-static cell AMX_NATIVE_CALL n_SetPlayerArmour(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	float fArmour = amx_ctof(params[2]);
-	RakNet::BitStream bsData;
-	bsData.Write(fArmour);
-	pNetGame->SendRPC(RPC_ScrSetPlayerArmor, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerMarkerForPlayer(playerid, showplayerid, color)
-// 0x47d010
-static cell AMX_NATIVE_CALL n_SetPlayerMarkerForPlayer(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]) ||
-		!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((PLAYERID)params[2]);
-	bsData.Write(params[3]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerColor, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerMapIcon(playerid, iconid, Float:x, Float:y, Float:z, markertype, color, style)
-// 0x47d130
-static cell AMX_NATIVE_CALL n_SetPlayerMapIcon(AMX *amx, cell *params)
-{
-	if((BYTE)params[2] >= 100) return 0;
-
-	RakNet::BitStream bsData;
-	if(!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])) return 0;
-
-	bsData.Write((BYTE)params[2]);
-	bsData.Write(params[3]);
-	bsData.Write(params[4]);
-	bsData.Write(params[5]);
-	bsData.Write((BYTE)params[6]);
-	bsData.Write(params[7]);
-	bsData.Write((BYTE)params[8]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerMapIcon, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native RemovePlayerMapIcon(playerid, iconid)
-// 0x47d2c0
-static cell AMX_NATIVE_CALL n_RemovePlayerMapIcon(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]))
-	{
-		if((BYTE)params[2] >= 100) return 0;
-
-		RakNet::BitStream bsData;
-		bsData.Write((BYTE)params[2]);
-		pNetGame->SendRPC(RPC_ScrRemovePlayerMapIcon, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerWeather(playerid, weatherid)
-// 0x47d3b0
-static cell AMX_NATIVE_CALL n_SetPlayerWeather(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write((BYTE)params[2]);
-	pNetGame->SendRPC(RPC_ScrSetWeather, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native ApplyAnimation(playerid, animlib[], animname[], Float:fDelta, loop, lockx, locky, freeze, time, forcesync)
-// 0x47d490
-static cell AMX_NATIVE_CALL n_ApplyAnimation(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	char *szAnimLib;
-	char *szAnimName;
-	BYTE byteAnimLibLen;
-	BYTE byteAnimNameLen;
-
-	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 1;
-
-	amx_StrParam(amx, params[2], szAnimLib);
-	amx_StrParam(amx, params[3], szAnimName);
-
-	byteAnimLibLen = strlen(szAnimLib);
-	byteAnimNameLen = strlen(szAnimName);
-
-	float fS = amx_ctof(params[4]);
-	bool bLoop = params[5] != 0;
-	bool bLockX = params[6] != 0;
-	bool bLockY = params[7] != 0;
-	bool bFreeze = params[8] != 0;
-	int iTime = params[9];
-	int iForceSync = params[10];
-
-	bsData.Write((PLAYERID)params[1]);
-	bsData.Write(byteAnimLibLen);
-	bsData.Write(szAnimLib, byteAnimLibLen);
-	bsData.Write(byteAnimNameLen);
-	bsData.Write(szAnimName, byteAnimNameLen);
-	bsData.Write(fS);
-	bsData.Write(bLoop);
-	bsData.Write(bLockX);
-	bsData.Write(bLockY);
-	bsData.Write(bFreeze);
-	bsData.Write(iTime);
-
-	if(iForceSync || pPlayerPool->IsNPC((PLAYERID)params[1])) {
-		pNetGame->BroadcastPlayerRPC(RPC_ScrApplyAnimation, &bsData, (PLAYERID)params[1]);
-	}
-	if(iForceSync == 0 || iForceSync == 1) {
-		pNetGame->SendRPC(RPC_ScrApplyAnimation, &bsData, (PLAYERID)params[1], 2);
-	}
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native ClearAnimations(playerid, forcesync)
-// 0x47d7a0
-static cell AMX_NATIVE_CALL n_ClearAnimations(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool || !pPlayerPool->GetSlotState((PLAYERID)params[1])) return 1;
-
-	int iForceSync = params[2];
-	bsData.Write((PLAYERID)params[1]);
-
-	if(iForceSync || pPlayerPool->IsNPC((PLAYERID)params[1])) {
-		pNetGame->BroadcastPlayerRPC(RPC_ScrClearAnimations, &bsData, (PLAYERID)params[1]);
-	}
-	pNetGame->SendRPC(RPC_ScrClearAnimations, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native AttachTrailerToVehicle(trailerid, vehicleid)
-// 0x47d8a0
-static cell AMX_NATIVE_CALL n_AttachTrailerToVehicle(AMX *amx, cell *params)
-{
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(!pVehiclePool) return 0;
-
-	if(pVehiclePool->GetAt((VEHICLEID)params[1]) && pVehiclePool->GetAt((VEHICLEID)params[2]))
-	{
-		RakNet::BitStream bsData;
-		bsData.Write((VEHICLEID)params[1]);
-		bsData.Write((VEHICLEID)params[2]);
-		pNetGame->BroadcastVehicleRPC(RPC_ScrAttachTrailerToVehicle, &bsData, (VEHICLEID)params[1], INVALID_PLAYER_ID);
-	}
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native DetachTrailerFromVehicle(vehicleid)
-// 0x47d9d0
-static cell AMX_NATIVE_CALL n_DetachTrailerFromVehicle(AMX *amx, cell *params)
-{
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(!pVehiclePool) return 0;
-
-	if(pVehiclePool->GetAt((VEHICLEID)params[1]))
-	{
-		RakNet::BitStream bsData;
-		bsData.Write((VEHICLEID)params[1]);
-		pNetGame->BroadcastVehicleRPC(RPC_ScrDetachTrailerFromVehicle, &bsData, (VEHICLEID)params[1], INVALID_PLAYER_ID);
-	}
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetObjectPos(objectid, Float:X, Float:Y, Float:Z)
-// 0x47dab0
-static cell AMX_NATIVE_CALL n_SetObjectPos(AMX *amx, cell *params)
-{
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(!pObjectPool) return 0;
-
-	CObject *pObject = pObjectPool->GetAt((WORD)params[1]);
-	if(pObject)
-	{
-		VECTOR vecPos;
-		vecPos.X = amx_ctof(params[2]);
-		vecPos.Y = amx_ctof(params[3]);
-		vecPos.Z = amx_ctof(params[4]);
-
-		pObject->m_matWorld.pos.X = vecPos.X;
-		pObject->m_matWorld.pos.Y = vecPos.Y;
-		pObject->m_matWorld.pos.Z = vecPos.Z;
-
-		RakNet::BitStream bsData;
-		bsData.Write((WORD)params[1]);
-		bsData.Write(vecPos.X);
-		bsData.Write(vecPos.Y);
-		bsData.Write(vecPos.Z);
-		pNetGame->BroadcastRPC(RPC_ScrSetObjectPosition, &bsData, INVALID_PLAYER_ID);
-	}
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetObjectRot(objectid, Float:RotX, Float:RotY, Float:RotZ)
-// 0x47dc10
-static cell AMX_NATIVE_CALL n_SetObjectRot(AMX *amx, cell *params)
-{
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(!pObjectPool) return 0;
-
-	CObject *pObject = pObjectPool->GetAt((WORD)params[1]);
-
-	VECTOR vecRot;
-	vecRot.X = amx_ctof(params[2]);
-	vecRot.Y = amx_ctof(params[3]);
-	vecRot.Z = amx_ctof(params[4]);
-
-	if(pObject)
-	{
-		pObject->SetRotation(&vecRot);
-
-		RakNet::BitStream bsData;
-		bsData.Write((WORD)params[1]);
-		bsData.Write(vecRot.X);
-		bsData.Write(vecRot.Y);
-		bsData.Write(vecRot.Z);
-		pNetGame->BroadcastRPC(RPC_ScrSetObjectRotation, &bsData, INVALID_PLAYER_ID);
-	}
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native DestroyObject(objectid)
-// 0x47dd60
-static cell AMX_NATIVE_CALL n_DestroyObject(AMX *amx, cell *params)
-{
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(!pObjectPool) return 0;
-
-	if(pObjectPool->GetAt((WORD)params[1]))
-	{
-		pObjectPool->Delete((WORD)params[1]);
-
-		RakNet::BitStream bsData;
-		bsData.Write((WORD)params[1]);
-		pNetGame->BroadcastRPC(RPC_ScrDestroyObject, &bsData, INVALID_PLAYER_ID);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native MoveObject(objectid, Float:X, Float:Y, Float:Z, Float:Speed, Float:RotX, Float:RotY, Float:RotZ)
-// 0x47de70
-static cell AMX_NATIVE_CALL n_MoveObject(AMX *amx, cell *params)
-{
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(!pObjectPool) return 0;
-
-	WORD wObjectID = (WORD)params[1];
-	CObject *pObject = pObjectPool->GetAt(wObjectID);
-	float ret = 0.0f;
-
-	if(pObject)
-	{
-		if(pObject->IsMoving())
-		{
-			pObject->Stop();
-			RakNet::BitStream bsStop;
-			bsStop.Write(wObjectID);
-			pNetGame->BroadcastRPC(RPC_ScrStopObject, &bsStop, INVALID_PLAYER_ID);
-		}
-
-		RakNet::BitStream bsData;
-		float x = amx_ctof(params[2]);
-		float y = amx_ctof(params[3]);
-		float z = amx_ctof(params[4]);
-		float s = amx_ctof(params[5]);
-		float rx = amx_ctof(params[6]);
-		float ry = amx_ctof(params[7]);
-		float rz = amx_ctof(params[8]);
-
-		bsData.Write(wObjectID);
-		bsData.Write(pObject->m_matWorld.pos.X);
-		bsData.Write(pObject->m_matWorld.pos.Y);
-		bsData.Write(pObject->m_matWorld.pos.Z);
-		bsData.Write(x);
-		bsData.Write(y);
-		bsData.Write(z);
-		bsData.Write(s);
-		bsData.Write(rx);
-		bsData.Write(ry);
-		bsData.Write(rz);
-		pNetGame->BroadcastRPC(RPC_ScrMoveObject, &bsData, INVALID_PLAYER_ID);
-
-		ret = pObject->MoveTo(x, y, z, s, rx, ry, rz);
-	}
-	return (int)(ret * 1000.0f);
-}
-
-//----------------------------------------------------------------------------------
-
-// native StopObject(objectid)
-// 0x47e140
-static cell AMX_NATIVE_CALL n_StopObject(AMX *amx, cell *params)
-{
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(!pObjectPool) return 0;
-
-	WORD wObjectID = (WORD)params[1];
-	CObject *pObject = pObjectPool->GetAt(wObjectID);
-	if(pObject && pObject->IsMoving())
-	{
-		pObject->Stop();
-
-		RakNet::BitStream bsData;
-		bsData.Write(wObjectID);
-		pNetGame->BroadcastRPC(RPC_ScrStopObject, &bsData, INVALID_PLAYER_ID);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native EditObject(playerid, objectid)
-// 0x47e250
-static cell AMX_NATIVE_CALL n_EditObject(AMX *amx, cell *params)
-{
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		if(!pObjectPool) return 0;
-
-		PLAYERID PlayerID = (PLAYERID)params[1];
-		WORD wObjectID = (WORD)params[2];
-		CObject *pObject = pObjectPool->GetAt(wObjectID);
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
-		if(pPlayer && pObject)
-	{
-			RakNet::BitStream bsData;
-			bsData.Write(false);
-			bsData.Write(wObjectID);
-			pNetGame->SendRPC(RPC_EditObject, &bsData, (PLAYERID)params[1], 2);
-			pPlayer->m_bEditingObject = TRUE;
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native EditPlayerObject(playerid, objectid)
-// 0x47e390
-static cell AMX_NATIVE_CALL n_EditPlayerObject(AMX *amx, cell *params)
-{
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		if(!pObjectPool) return 0;
-
-		PLAYERID PlayerID = (PLAYERID)params[1];
-		WORD wObjectID = (WORD)params[2];
-		CObject *pObject = pObjectPool->GetAtIndividual(PlayerID, wObjectID);
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
-		if(pPlayer && pObject)
-	{
-			RakNet::BitStream bsData;
-			bsData.Write(true);
-			bsData.Write(wObjectID);
-			pNetGame->SendRPC(RPC_EditObject, &bsData, (PLAYERID)params[1], 2);
-			pPlayer->m_bEditingObject = TRUE;
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerObjectPos(playerid, objectid, Float:X, Float:Y, Float:Z)
-// 0x47e4d0
-static cell AMX_NATIVE_CALL n_SetPlayerObjectPos(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool() || !pNetGame->GetObjectPool()) return 0;
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
-		!pNetGame->GetObjectPool()->GetPlayerSlotState((PLAYERID)params[1], (WORD)params[2])) return 0;
-
-	VECTOR vecPos;
-	vecPos.X = amx_ctof(params[3]);
-	vecPos.Y = amx_ctof(params[4]);
-	vecPos.Z = amx_ctof(params[5]);
-
-	RakNet::BitStream bsData;
-	bsData.Write((WORD)params[2]);
-	bsData.Write(vecPos.X);
-	bsData.Write(vecPos.Y);
-	bsData.Write(vecPos.Z);
-	pNetGame->SendRPC(RPC_ScrSetObjectPosition, &bsData, (PLAYERID)params[1], 2);
-
-	CObject *pObject = pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
-	pObject->m_matWorld.pos.X = vecPos.X;
-	pObject->m_matWorld.pos.Y = vecPos.Y;
-	pObject->m_matWorld.pos.Z = vecPos.Z;
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerObjectRot(playerid, objectid, Float:RotX, Float:RotY, Float:RotZ)
-// 0x47e690
-static cell AMX_NATIVE_CALL n_SetPlayerObjectRot(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) ||
-		!pNetGame->GetObjectPool()->GetPlayerSlotState((PLAYERID)params[1], (WORD)params[2])) return 0;
-
-	VECTOR vecRot;
-	vecRot.X = amx_ctof(params[3]);
-	vecRot.Y = amx_ctof(params[4]);
-	vecRot.Z = amx_ctof(params[5]);
-
-	RakNet::BitStream bsData;
-	bsData.Write((WORD)params[2]);
-	bsData.Write(vecRot.X);
-	bsData.Write(vecRot.Y);
-	bsData.Write(vecRot.Z);
-	pNetGame->SendRPC(RPC_ScrSetObjectRotation, &bsData, (PLAYERID)params[1], 2);
-
-	CObject *pObject = pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
-	if(pObject) pObject->SetRotation(&vecRot);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerObjectNoCameraCol(playerid, objectid)
-// 0x47e860
-static cell AMX_NATIVE_CALL n_SetPlayerObjectNoCameraCol(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		if(!pNetGame->GetObjectPool()) return 0;
-
-		CObject *pObject = pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]);
-		if(!pObject) return 0;
-
-		pObject->m_byteNoCameraCollision = 1;
-
-		RakNet::BitStream bsData;
-		bsData.Write((WORD)params[2]);
-		pNetGame->SendRPC(RPC_ScrStopObjectCameraCollision, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native DestroyPlayerObject(playerid, objectid)
-// 0x47e980
-static cell AMX_NATIVE_CALL n_DestroyPlayerObject(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-		if(pObjectPool->GetAtIndividual((PLAYERID)params[1], (WORD)params[2]) &&
-			pObjectPool->DeleteForPlayer((PLAYERID)params[1], (WORD)params[2]))
-	{
-			RakNet::BitStream bsData;
-			bsData.Write((WORD)params[2]);
-			pNetGame->SendRPC(RPC_ScrDestroyObject, &bsData, (PLAYERID)params[1], 2);
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native MovePlayerObject(playerid, objectid, Float:X, Float:Y, Float:Z, Float:Speed, Float:RotX, Float:RotY, Float:RotZ)
-// 0x47eab0
-static cell AMX_NATIVE_CALL n_MovePlayerObject(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	PLAYERID PlayerID = (PLAYERID)params[1];
-	WORD wObjectID = (WORD)params[2];
-	CObject *pObject = pObjectPool->GetAtIndividual(PlayerID, wObjectID);
-	float ret = 0.0f;
-
-	if(pObject)
-	{
-		if(pObject->IsMoving())
-		{
-			pObject->Stop();
-			RakNet::BitStream bsStop;
-			bsStop.Write(wObjectID);
-			pNetGame->SendRPC(RPC_ScrStopObject, &bsStop, PlayerID, 2);
-		}
-
-		RakNet::BitStream bsData;
-		float x = amx_ctof(params[3]);
-		float y = amx_ctof(params[4]);
-		float z = amx_ctof(params[5]);
-		float s = amx_ctof(params[6]);
-		float rx = amx_ctof(params[7]);
-		float ry = amx_ctof(params[8]);
-		float rz = amx_ctof(params[9]);
-
-		if(rx < -999.0f) rx = pObject->m_vecRotation.X;
-		if(ry < -999.0f) ry = pObject->m_vecRotation.Y;
-		if(rz < -999.0f) rz = pObject->m_vecRotation.Z;
-
-		bsData.Write(wObjectID);
-		bsData.Write(pObject->m_matWorld.pos.X);
-		bsData.Write(pObject->m_matWorld.pos.Y);
-		bsData.Write(pObject->m_matWorld.pos.Z);
-		bsData.Write(x);
-		bsData.Write(y);
-		bsData.Write(z);
-		bsData.Write(s);
-		bsData.Write(rx);
-		bsData.Write(ry);
-		bsData.Write(rz);
-		pNetGame->SendRPC(RPC_ScrMoveObject, &bsData, PlayerID, 2);
-
-		ret = pObject->MoveTo(x, y, z, s, rx, ry, rz);
-	}
-	return (int)(ret * 1000.0f);
-}
-
-//----------------------------------------------------------------------------------
-
-// native StopPlayerObject(playerid, objectid)
-// 0x47edf0
-static cell AMX_NATIVE_CALL n_StopPlayerObject(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	PLAYERID PlayerID = (PLAYERID)params[1];
-	WORD wObjectID = (WORD)params[2];
-	CObject *pObject = pObjectPool->GetAtIndividual(PlayerID, wObjectID);
-	if(pObject && pObject->IsMoving())
-	{
-		pObject->Stop();
-
-		RakNet::BitStream bsData;
-		bsData.Write(wObjectID);
-		pNetGame->SendRPC(RPC_ScrStopObject, &bsData, PlayerID, 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerObjectMaterial(playerid, objectid, materialindex, modelid, txdname[], texturename[], materialcolor)
-// 0x47ef20
-static cell AMX_NATIVE_CALL n_SetPlayerObjectMaterial(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(pObjectPool)
-	{
-		WORD wObjectID = (WORD)params[2];
-		BYTE byteSlot = (BYTE)params[3];
-		WORD wModel = (WORD)params[4];
-		char *szTxdName;
-		char *szTextureName;
-		amx_StrParam(amx, params[5], szTxdName);
-		if(!szTxdName) szTxdName = szEmptyString;
-		amx_StrParam(amx, params[6], szTextureName);
-		if(!szTextureName) szTextureName = szEmptyString;
-
-		CObject *pObject = pObjectPool->GetAtIndividual((PLAYERID)params[1], wObjectID);
-
-		if(!szTxdName || !strlen(szTxdName) || strlen(szTxdName) > 32) return 0;
-		if(!szTextureName || !strlen(szTextureName) || strlen(szTextureName) > 32) return 0;
-
-		DWORD dwColor = (DWORD)params[7];
-		dwColor = ARGB_TO_ABGR(dwColor);
-		if(!pObject) return 0;
-
-		RakNet::BitStream bsData;
-		bsData.Write(wObjectID);
-		bsData.Write((BYTE)OBJECT_MATERIAL_TEXTURE);
-		bsData.Write(byteSlot);
-		bsData.Write(wModel);
-		BYTE byteLen = strlen(szTxdName);
-		bsData.Write(byteLen);
-		bsData.Write(szTxdName, byteLen);
-		byteLen = strlen(szTextureName);
-		bsData.Write(byteLen);
-		bsData.Write(szTextureName, byteLen);
-		bsData.Write(dwColor);
-		pNetGame->SendRPC(RPC_ScrSetObjectMaterial, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerObjectMaterialText(playerid, objectid, text[], materialindex, materialsize, fontface[], fontsize, bold, fontcolor, backcolor, textalignment)
-// 0x47f270
-static cell AMX_NATIVE_CALL n_SetPlayerObjectMaterialText(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1])) return 0;
-
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-	if(!pObjectPool) return 0;
-
-	WORD wObjectID = (WORD)params[2];
-	char *szText;
-	char *szFontName;
-	amx_StrParam(amx, params[3], szText);
-	if(!szText || !strlen(szText) || strlen(szText) > 2048) return 0;
-
-	BYTE byteSlot = (BYTE)params[4];
-	BYTE byteMaterialSize = (BYTE)params[5];
-	amx_StrParam(amx, params[6], szFontName);
-	if(!szFontName || !strlen(szFontName) || strlen(szFontName) > 32) return 0;
-
-	BYTE byteFontSize = (BYTE)params[7];
-	BYTE byteBold = (BYTE)params[8];
-	DWORD dwFontColor = params[9];
-	DWORD dwBackColor = params[10];
-	BYTE byteAlignment = (BYTE)params[11];
-
-	CObject *pObject = pObjectPool->GetAtIndividual((PLAYERID)params[1], wObjectID);
-	if(!pObject) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write(wObjectID);
-	bsData.Write((BYTE)OBJECT_MATERIAL_TEXT);
-	bsData.Write(byteSlot);
-	bsData.Write(byteMaterialSize);
-	BYTE byteLen = strlen(szFontName);
-	bsData.Write(byteLen);
-	bsData.Write(szFontName, byteLen);
-	bsData.Write(byteFontSize);
-	bsData.Write(byteBold);
-	bsData.Write(dwFontColor);
-	bsData.Write(dwBackColor);
-	bsData.Write(byteAlignment);
-	stringCompressor->EncodeString(szText, strlen(szText) + 1, &bsData);
-	pNetGame->SendRPC(RPC_ScrSetObjectMaterial, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native CreateExplosion(Float:X, Float:Y, Float:Z, type, Float:Radius)
-// 0x47f5d0
-static cell AMX_NATIVE_CALL n_CreateExplosion(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	bsData.Write(params[1]);
-	bsData.Write(params[2]);
-	bsData.Write(params[3]);
-	bsData.Write(params[4]);
-	bsData.Write(params[5]);
-	pNetGame->BroadcastRPC(RPC_ScrCreateExplosion, &bsData, INVALID_PLAYER_ID);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native CreateExplosionForPlayer(playerid, Float:X, Float:Y, Float:Z, type, Float:Radius)
-// 0x47f6d0
-static cell AMX_NATIVE_CALL n_CreateExplosionForPlayer(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	bsData.Write(params[2]);
-	bsData.Write(params[3]);
-	bsData.Write(params[4]);
-	bsData.Write(params[5]);
-	bsData.Write(params[6]);
-	pNetGame->SendRPC(RPC_ScrCreateExplosion, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native AttachObjectToPlayer(objectid, playerid, Float:OffsetX, Float:OffsetY, Float:OffsetZ, Float:rX, Float:rY, Float:rZ)
-// 0x47f7e0
-static cell AMX_NATIVE_CALL n_AttachObjectToPlayer(AMX *amx, cell *params)
-{
-	if(pNetGame->GetObjectPool()->GetAt((WORD)params[1]) &&
-		pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2]))
-	{
-		RakNet::BitStream bsData;
-		bsData.Write((WORD)params[1]);
-		bsData.Write((PLAYERID)params[2]);
-
-		VECTOR vecOffsets, vecRotations;
-		vecOffsets.X = amx_ctof(params[3]);
-		vecOffsets.Y = amx_ctof(params[4]);
-		vecOffsets.Z = amx_ctof(params[5]);
-		vecRotations.X = amx_ctof(params[6]);
-		vecRotations.Y = amx_ctof(params[7]);
-		vecRotations.Z = amx_ctof(params[8]);
-
-		bsData.Write(vecOffsets.X);
-		bsData.Write(vecOffsets.Y);
-		bsData.Write(vecOffsets.Z);
-		bsData.Write(vecRotations.X);
-		bsData.Write(vecRotations.Y);
-		bsData.Write(vecRotations.Z);
-
-		pNetGame->BroadcastPlayerRPC(RPC_ScrAttachObjectToPlayer, &bsData, (PLAYERID)params[2]);
-		pNetGame->SendRPC(RPC_ScrAttachObjectToPlayer, &bsData, (PLAYERID)params[2], 2);
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerWantedLevel(playerid, level)
-// 0x47f9d0
-static cell AMX_NATIVE_CALL n_SetPlayerWantedLevel(AMX *amx, cell *params)
-{
-	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-	if(pPlayer)
-	{
-		pPlayer->SetWantedLevel((BYTE)params[2]);
-
-		RakNet::BitStream bsData;
-		bsData.Write((BYTE)params[2]);
-		pNetGame->SendRPC(RPC_ScrSetPlayerWantedLevel, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerFightingStyle(playerid, style)
-// 0x47fac0
-static cell AMX_NATIVE_CALL n_SetPlayerFightingStyle(AMX *amx, cell *params)
-{
-	PLAYERID PlayerID = (PLAYERID)params[1];
-	BYTE byteStyle = (BYTE)params[2];
-
-	if(!pNetGame->GetPlayerPool()) return 0;
-	if(byteStyle != 4 && byteStyle != 5 && byteStyle != 6 &&
-		byteStyle != 7 && byteStyle != 15 && byteStyle != 16) return 0;
-
-	if(pNetGame->GetPlayerPool()->GetSlotState(PlayerID))
-	{
-		pNetGame->GetPlayerPool()->GetAt(PlayerID)->m_byteFightingStyle = byteStyle;
-
-		RakNet::BitStream bsData;
-		bsData.Write(PlayerID);
-		bsData.Write(byteStyle);
-		pNetGame->BroadcastPlayerRPC(RPC_ScrSetPlayerFightingStyle, &bsData, (PLAYERID)params[1]);
-		pNetGame->SendRPC(RPC_ScrSetPlayerFightingStyle, &bsData, (PLAYERID)params[1], 2);
-	}
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SelectTextDraw(playerid, hovercolor)
-// 0x47fc10
-static cell AMX_NATIVE_CALL n_SelectTextDraw(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		if(pPlayer)
-	{
-			RakNet::BitStream bsData;
-			bsData.Write(true);
-			bsData.Write(params[2]);
-			pNetGame->SendRPC(RPC_ClickTextDraw, &bsData, (PLAYERID)params[1], 2);
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native CancelSelectTextDraw(playerid)
-// 0x47fd20
-static cell AMX_NATIVE_CALL n_CancelSelectTextDraw(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		if(pPlayer)
-	{
-			RakNet::BitStream bsData;
-			bsData.Write(false);
-			bsData.Write((int)0);
-			pNetGame->SendRPC(RPC_ClickTextDraw, &bsData, (PLAYERID)params[1], 2);
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerVelocity(playerid, Float:X, Float:Y, Float:Z)
-// 0x47fe30
-static cell AMX_NATIVE_CALL n_SetPlayerVelocity(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1])) return 0;
-
-	RakNet::BitStream bsData;
-	bsData.Write(params[2]);
-	bsData.Write(params[3]);
-	bsData.Write(params[4]);
-	pNetGame->SendRPC(RPC_ScrSetPlayerVelocity, &bsData, (PLAYERID)params[1], 2);
-	return 1;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetVehicleVelocity(vehicleid, Float:X, Float:Y, Float:Z)
-// 0x47ff40
-static cell AMX_NATIVE_CALL n_SetVehicleVelocity(AMX *amx, cell *params)
-{
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(!pVehiclePool) return 0;
-
-	CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
-	if(pVehicle && pVehicle->m_DriverID != INVALID_PLAYER_ID)
-	{
-		RakNet::BitStream bsData;
-		bsData.Write((BYTE)0);
-		bsData.Write(params[2]);
-		bsData.Write(params[3]);
-		bsData.Write(params[4]);
-		pNetGame->SendRPC(RPC_ScrSetVehicleVelocity, &bsData, pVehicle->m_DriverID, 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetVehicleAngularVelocity(vehicleid, Float:X, Float:Y, Float:Z)
-// 0x480090
-static cell AMX_NATIVE_CALL n_SetVehicleAngularVelocity(AMX *amx, cell *params)
-{
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(!pVehiclePool) return 0;
-
-	CVehicle *pVehicle = pVehiclePool->GetAt((VEHICLEID)params[1]);
-	if(pVehicle && pVehicle->m_DriverID != INVALID_PLAYER_ID)
-	{
-		RakNet::BitStream bsData;
-		bsData.Write((BYTE)1);
-		bsData.Write(params[2]);
-		bsData.Write(params[3]);
-		bsData.Write(params[4]);
-		pNetGame->SendRPC(RPC_ScrSetVehicleVelocity, &bsData, pVehicle->m_DriverID, 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerDrunkLevel(playerid, level)
-// 0x4801e0
-static cell AMX_NATIVE_CALL n_SetPlayerDrunkLevel(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		RakNet::BitStream bsData;
-		bsData.Write(params[2]);
-		pNetGame->SendRPC(RPC_ScrSetPlayerDrunkLevel, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetPlayerChatBubble(playerid, text[], color, Float:drawdistance, expiretime)
-// 0x4802d0
-static cell AMX_NATIVE_CALL n_SetPlayerChatBubble(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool())
-	{
-		if(pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-		{
-			CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-			if(pPlayer)
-			{
-				if(pPlayer->IsActive())
-				{
-					char *szText;
-					amx_StrParam(amx, params[2], szText);
-					if(!szText) szText = szEmptyString;
-
-					DWORD dwColor = params[3];
-					float fDrawDistance = amx_ctof(params[4]);
-					int iExpireTime = params[5];
-					BYTE byteTextLen = strlen(szText);
-					if(byteTextLen <= 144)
-					{
-						RakNet::BitStream bsData;
-						bsData.Write((PLAYERID)params[1]);
-						bsData.Write(dwColor);
-						bsData.Write(fDrawDistance);
-						bsData.Write(iExpireTime);
-						bsData.Write(byteTextLen);
-						bsData.Write(szText, byteTextLen);
-						pNetGame->BroadcastPlayerRPC(RPC_ScrChatBubble, &bsData, (PLAYERID)params[1]);
-						return 1;
-					}
-					return 0;
-				}
-				return 0;
-			}
-			return 0;
-		}
-		return 0;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native PlayCrimeReportForPlayer(playerid, suspectid, crime)
-// 0x4804d0
-static cell AMX_NATIVE_CALL n_PlayCrimeReportForPlayer(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	int iCrime = params[3];
-
-	if(pNetGame)
-	{
-		if(!pNetGame->GetPlayerPool()) return 0;
-		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2])) return 0;
-		PLAYERID SuspectID = (PLAYERID)params[2];
-
-		CPlayer *pSuspect = pNetGame->GetPlayerPool()->GetAt(SuspectID);
-		if(!pSuspect) return 0;
-
-		if(pSuspect->GetState() == PLAYER_STATE_DRIVER || pSuspect->GetState() == PLAYER_STATE_PASSENGER)
-		{
-			CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-			if(!pVehiclePool) return 0;
-			if(!pVehiclePool->GetSlotState(pSuspect->m_VehicleID)) return 0;
-
-			CVehicle *pVehicle = pVehiclePool->GetAt(pSuspect->m_VehicleID);
-			if(pVehicle)
-			{
-				int iColor1 = pVehicle->m_CarModInfo.iColor0;
-				int iVehicleType = pVehicle->m_SpawnInfo.iVehicleType;
-				if(iColor1 == -1) iColor1 = pVehicle->m_SpawnInfo.iColor1;
-
-				bsData.Write(SuspectID);
-				bsData.Write((int)1);
-				bsData.Write(iVehicleType);
-				bsData.Write(iColor1);
-				bsData.Write(iCrime);
-				bsData.Write(pVehicle->m_vecPos.X);
-				bsData.Write(pVehicle->m_vecPos.Y);
-				bsData.Write(pVehicle->m_vecPos.Z);
-				pNetGame->SendRPC(RPC_ScrPlayCrimeReport, &bsData, (PLAYERID)params[1], 2);
-				return 1;
-			}
-		}
-		else if(pSuspect->GetState() == PLAYER_STATE_ONFOOT)
-		{
-			bsData.Write(SuspectID);
-			bsData.Write((int)0);
-			bsData.Write((int)0);
-			bsData.Write((int)0);
-			bsData.Write(iCrime);
-			bsData.Write(pSuspect->m_vecPos.X);
-			bsData.Write(pSuspect->m_vecPos.Y);
-			bsData.Write(pSuspect->m_vecPos.Z);
-			pNetGame->SendRPC(RPC_ScrPlayCrimeReport, &bsData, (PLAYERID)params[1], 2);
-			return 1;
-		}
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native PlayAudioStreamForPlayer(playerid, url[], Float:posX, Float:posY, Float:posZ, Float:distance, usepos)
-// 0x4807f0
-static cell AMX_NATIVE_CALL n_PlayAudioStreamForPlayer(AMX *amx, cell *params)
-{
-	if(pNetGame)
-	{
-		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-		if(!pPlayerPool) return 0;
-		if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
-
-		RakNet::BitStream bsData;
-		char *szUrl;
-		amx_StrParam(amx, params[2], szUrl);
-		if(!szUrl) szUrl = szEmptyString;
-
-		BYTE byteUrlLen = strlen(szUrl);
-		VECTOR vecPos;
-		vecPos.X = amx_ctof(params[3]);
-		vecPos.Y = amx_ctof(params[4]);
-		vecPos.Z = amx_ctof(params[5]);
-		float fDistance = amx_ctof(params[6]);
-		BYTE byteUsePos = (BYTE)params[7];
-
-		bsData.Write(byteUrlLen);
-		bsData.Write(szUrl, byteUrlLen);
-		bsData.Write(vecPos.X);
-		bsData.Write(vecPos.Y);
-		bsData.Write(vecPos.Z);
-		bsData.Write(fDistance);
-		bsData.Write(byteUsePos);
-		pNetGame->SendRPC(RPC_ScrPlayAudioStream, &bsData, (PLAYERID)params[1], 2);
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native ShowPlayerDialog(playerid, dialogid, style, caption[], info[], button1[], button2[])
-// 0x4809f0
-static cell AMX_NATIVE_CALL n_ShowPlayerDialog(AMX *amx, cell *params)
-{
-	RakNet::BitStream bsData;
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool) return 0;
-
-	if(pPlayerPool->GetSlotState((PLAYERID)params[1]))
-	{
-		PLAYERID PlayerID = (PLAYERID)params[1];
-		WORD wDialogID = (WORD)params[2];
-		BYTE byteStyle = (BYTE)params[3];
-		char *szCaption;
-		char *szInfo;
-		char *szButton1;
-		char *szButton2;
-		BYTE byteCaptionLen;
-		BYTE byteButton1Len;
-		BYTE byteButton2Len;
-
-		amx_StrParam(amx, params[4], szCaption);
-		if(!szCaption) szCaption = szEmptyString;
-		byteCaptionLen = strlen(szCaption);
-
-		amx_StrParam(amx, params[6], szButton1);
-		if(!szButton1) szButton1 = szEmptyString;
-		byteButton1Len = strlen(szButton1);
-
-		amx_StrParam(amx, params[7], szButton2);
-		if(!szButton2) szButton2 = szEmptyString;
-		byteButton2Len = strlen(szButton2);
-
-		amx_StrParam(amx, params[5], szInfo);
-		if(!szInfo) szInfo = szEmptyString;
-
-		bsData.Write(wDialogID);
-		bsData.Write(byteStyle);
-		bsData.Write(byteCaptionLen);
-		bsData.Write(szCaption, byteCaptionLen);
-		bsData.Write(byteButton1Len);
-		bsData.Write(szButton1, byteButton1Len);
-		bsData.Write(byteButton2Len);
-		bsData.Write(szButton2, byteButton2Len);
-		stringCompressor->EncodeString(szInfo, strlen(szInfo) + 1, &bsData);
-		pNetGame->SendRPC(RPC_ScrShowDialog, &bsData, PlayerID, 2);
-
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
-		if(pPlayer) pPlayer->m_wDialogID = wDialogID;
-
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native RemoveBuildingForPlayer(playerid, modelid, Float:fX, Float:fY, Float:fZ, Float:fRadius)
-// 0x480d70
-static cell AMX_NATIVE_CALL n_RemoveBuildingForPlayer(AMX *amx, cell *params)
-{
-	if(!pNetGame) return 0;
-
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(pPlayerPool)
-	{
-		if(!pPlayerPool->GetSlotState((PLAYERID)params[1])) return 0;
-
-		int iModel = params[2];
-		RakNet::BitStream bsData;
-		float fX = amx_ctof(params[3]);
-		float fY = amx_ctof(params[4]);
-		float fZ = amx_ctof(params[5]);
-		float fRadius = amx_ctof(params[6]);
-
-		bsData.Write(iModel);
-		bsData.Write(fX);
-		bsData.Write(fY);
-		bsData.Write(fZ);
-		bsData.Write(fRadius);
-		pNetGame->SendRPC(RPC_ScrRemoveBuildingForPlayer, &bsData, (PLAYERID)params[1], 2);
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native EditAttachedObject(playerid, index)
-// 0x480ed0
-static cell AMX_NATIVE_CALL n_EditAttachedObject(AMX *amx, cell *params)
-{
-	if(pNetGame->GetPlayerPool() && pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]))
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[1]);
-		if(pPlayer)
-		{
-			if(pPlayer->IsAttachedObjectSlotUsed(params[2]))
-	{
-				RakNet::BitStream bsData;
-				bsData.Write(params[2]);
-				pNetGame->SendRPC(RPC_EditAttachedObject, &bsData, (PLAYERID)params[1], 2);
-				pPlayer->m_bEditingAttachedObject = TRUE;
-			}
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetActorPos(actorid, Float:X, Float:Y, Float:Z)
-// 0x480ff0
-static cell AMX_NATIVE_CALL n_SetActorPos(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetActorPool()) return 0;
-
-	CActor *pActor = pNetGame->GetActorPool()->GetAt((WORD)params[1]);
-	if(pActor)
-	{
-		VECTOR vecPos;
-		vecPos.X = amx_ctof(params[2]);
-		vecPos.Y = amx_ctof(params[3]);
-		vecPos.Z = amx_ctof(params[4]);
-		pActor->SetPosition(vecPos.X, vecPos.Y, vecPos.Z);
-
-		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-		if(!pPlayerPool) return 0;
-
-		RakNet::BitStream bsData;
-		bsData.Write((WORD)params[1]);
-		bsData.Write(vecPos.X);
-		bsData.Write(vecPos.Y);
-		bsData.Write(vecPos.Z);
-
-		int i = 0;
-		int iLast = pNetGame->GetPlayerPool()->GetLastPlayerID();
-		while(i <= iLast)
-		{
-			if(pPlayerPool->GetSlotState(i))
-			{
-				CPlayer *pPlayer = pPlayerPool->GetAt(i);
-				if(pPlayer && pPlayer->IsActorStreamedIn((WORD)params[1]))
-					pNetGame->SendRPC(RPC_ScrSetActorPosition, &bsData, i, 2);
-			}
-			i++;
-		}
-		return 1;
-	}
-	return 0;
-}
-
-//----------------------------------------------------------------------------------
-
-// native SetActorFacingAngle(actorid, Float:ang)
-// 0x4811e0
-static cell AMX_NATIVE_CALL n_SetActorFacingAngle(AMX *amx, cell *params)
-{
-	if(!pNetGame->GetActorPool()) return 0;
-
-	CActor *pActor = pNetGame->GetActorPool()->GetAt((WORD)params[1]);
-	if(pActor)
-	{
-		pActor->SetRotation(amx_ctof(params[2]));
-
-		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-		if(!pPlayerPool) return 0;
-
-		RakNet::BitStream bsData;
-		bsData.Write((WORD)params[1]);
-		bsData.Write(params[2]);
-
-		int i = 0;
-		int iLast = pNetGame->GetPlayerPool()->GetLastPlayerID();
-		while(i <= iLast)
-		{
-			if(pPlayerPool->GetSlotState(i))
-			{
-				CPlayer *pPlayer = pPlayerPool->GetAt(i);
-				if(pPlayer && pPlayer->IsActorStreamedIn((WORD)params[1]))
-					pNetGame->SendRPC(RPC_ScrSetActorRotation, &bsData, i, 2);
-			}
-			i++;
-		}
-		return 1;
 	}
 	return 0;
 }
