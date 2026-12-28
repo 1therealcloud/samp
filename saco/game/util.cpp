@@ -912,9 +912,9 @@ DWORD __stdcall GameGetModelTxdIndex(int model)
 }
 
 // 0x000b42c0
-void GameWriteGlobal9689E0(DWORD value)
+void GameSetCollisionModelInfo(DWORD modelInfo)
 {
-    *(DWORD*)0x9689e0 = value;
+    *(DWORD*)0x9689e0 = modelInfo;
 }
 
 // no null check in the two below

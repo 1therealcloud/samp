@@ -64,10 +64,10 @@ HRESULT __stdcall CSkinHierarchyAllocator::DestroyMeshContainer(D3DXMESHCONTAINE
         ::operator delete[](container->boneFrames);
         container->boneFrames = 0;
     }
-    if (container->unknown38)
+    if (container->attributeTable)
     {
-        ::operator delete[](container->unknown38);
-        container->unknown38 = 0;
+        ::operator delete[](container->attributeTable);
+        container->attributeTable = 0;
     }
     if (container->workingMesh)
     {

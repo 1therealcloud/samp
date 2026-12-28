@@ -29,7 +29,5 @@ public:
     void Draw(const VECTOR* position, const char* text, DWORD color, BOOL shadow, BYTE status);
 };
 #pragma pack(pop)
-// 0x0011c640
-extern const SCRIPT_COMMAND g_labelLineOfSightCommand;
 
 #endif // LABEL_H

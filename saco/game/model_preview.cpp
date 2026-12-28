@@ -19,7 +19,7 @@ CModelPreview::CModelPreview()
     camera = 0;
     frame = 0;
     texture = 0;
-    unknown18 = 0;
+    clump = 0;
     light = 0;
     Reset();
 }

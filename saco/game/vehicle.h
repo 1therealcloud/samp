@@ -40,14 +40,14 @@ public:
     DWORD m_dwEngineState, m_dwLightsState;
     DWORD m_bIsInvulnerable, m_bIsLocked, m_bDoorsLocked;
     BYTE m_byteObjectiveVehicle;
-    DWORD m_dwObjectiveMarkerID, m_dwTimeSinceLastDriven, m_bHasBeenDriven;
+    DWORD m_bSpecialMarkerEnabled, m_dwTimeSinceLastDriven, m_bHasBeenDriven;
     BOOL m_bInModShop;
-    DWORD m_dwEngineOverride75;
+    DWORD m_bRemoteHeliEngineOn;
     BYTE m_byteColor1;
     BYTE m_byteColor2;
     BOOL m_bColorChanged;
-    DWORD m_dwLocalUnoccupiedSync, m_dwRemoteUnoccupiedSync;
-    DWORD m_dwKeepLoaded, m_dwSiren;
+    DWORD m_bUnoccupiedSync, m_bRemoteUnocSync;
+    DWORD m_bKeepModelLoaded, m_dwSiren;
     IDirect3DTexture9* m_pLicensePlateTexture;
     char m_szLicensePlateText[33];
     DWORD m_dwMarkerID;

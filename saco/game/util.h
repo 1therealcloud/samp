@@ -350,7 +350,7 @@ DWORD GameCountTxdPoolSlots();
 // 0x000b4130
 void __stdcall GameMakeClumpModelInfo(GameModelInfo* info);
 // 0x000b42c0
-void GameWriteGlobal9689E0(DWORD value);
+void GameSetCollisionModelInfo(DWORD modelInfo);
 // 0x000b3620
 
 // 0x000b6260

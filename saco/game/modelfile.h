@@ -542,7 +542,7 @@ struct CDffFile
     BYTE hasCollision;
     CModelGeometryArray geometries;
     CModelFileChunk *root, *structure, *frames, *geometryList, *atomic, *extension;
-    DWORD unknown44;
+    DWORD frameCount; // a guess
     void* frameData;
     // 0x0000d820
     CDffFile()
@@ -557,7 +557,7 @@ struct CDffFile
         atomic = 0;
         extension = 0;
         hasCollision = 0;
-        unknown44 = 0;
+        frameCount = 0;
         frameData = 0;
     }
     // 0x0000d8f0
@@ -724,7 +724,7 @@ typedef std::vector<ModelCollisionTriangle> ModelCollisionTriangleVector;
 struct CModelCollisionNode
 {
     ModelCollisionBounds bounds;
-    DWORD unknown18;
+    DWORD _pad18;
     CModelCollisionNode *left, *right;
     ModelCollisionTriangleVector triangles;
     // 0x000bab60

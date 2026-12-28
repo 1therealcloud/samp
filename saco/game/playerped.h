@@ -13,7 +13,7 @@ class CObject;
 #pragma pack(push, 1)
 struct PedBulletData
 {
-    DWORD unknown0;
+    DWORD _pad0;
     VECTOR origin, target, offset;
     ENTITY_TYPE* entity;
 };
@@ -205,7 +205,8 @@ public:
     }
     void* GetGtaPed();
     PED_TYPE* m_pPed;
-    DWORD unknown2a8, unknown2ac;
+    BOOL m_bVisible;
+    BOOL m_bInitialised; // a guess
     BYTE m_bytePlayerNumber;
     DWORD m_dwMarkerID;
     int m_iParachuteState;
@@ -492,11 +493,7 @@ extern const SCRIPT_COMMAND set_actor_animation_set;
 // 0x0011f030
 extern const SCRIPT_COMMAND enter_passenger_driveby;
 
-// 0x0011efa4
-extern const SCRIPT_COMMAND g_pedBehaviorCreateObjectCommand;
 
-// 0x0011f120
-extern const SCRIPT_COMMAND g_pedBehaviorAttachCommand;
 
 // 0x0011f134
 extern const SCRIPT_COMMAND set_object_visible;
@@ -507,8 +504,6 @@ extern const SCRIPT_COMMAND set_object_scaling;
 // 0x0011f10c
 extern const SCRIPT_COMMAND apply_object_animation;
 
-// 0x0011efb8
-extern const SCRIPT_COMMAND g_pedBehaviorEffectCommand;
 
 // 0x0011a928
 

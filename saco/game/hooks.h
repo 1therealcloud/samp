@@ -83,9 +83,9 @@ extern BYTE CGameShutdown_HookJmpCode[7];
 // 0x001519b8
 extern BYTE PedDamage_HookJmpCode[6];
 // 0x001519e8
-extern BYTE g_projectileUpdateHookJump[6];
+extern BYTE CProjectileInfo_Update_HookJmpCode[6];
 // 0x001519f0
-extern BYTE g_detonatorHookJump[6];
+extern BYTE CWeapon__Satchel__Activate_HookJmpCode[6];
 // 0x001519d4
 extern BYTE GetText_HookJmpCode[9];
 // 0x00151a34
@@ -338,7 +338,7 @@ extern float fSayParam3;
 // 0x0018eaa8
 extern DWORD g_hookOpenDoorReturn;
 // 0x0018eab0
-extern DWORD g_hookEnvMapMaterial;
+extern DWORD dwMat;
 // 0x0018eb1c
 extern DWORD g_hookAnimationHierarchy;
 // 0x0018eb70
@@ -354,7 +354,7 @@ extern DWORD dwSayParam2;
 // 0x0018f34c
 extern DWORD g_hookFireTarget;
 // 0x0018f350
-extern DWORD g_hookEnvMapTexture;
+extern DWORD dwDataParam;
 // 0x0018f354
 extern DWORD g_hookOpenDoorPlaySound;
 // 0x0018f360
@@ -474,11 +474,11 @@ extern DWORD iRadarColor1;
 // 0x0018f4cc
 extern DWORD dwSavedCheatFn;
 // 0x0018f4b0
-extern PED_TYPE* _pPlayer;
+extern PED_TYPE* dwCurPlayerActor;
 // 0x0018f540
-extern DWORD g_hookProjectileObject;
+extern DWORD dwProjectile;
 // 0x0018f544
-extern GameProjectileInfo* g_hookProjectileInfo;
+extern GameProjectileInfo* dwProjectile_Pool_Entry;
 // 0x0018f568
 extern DWORD g_hookFreedBuffer;
 // 0x00151ab8
@@ -514,7 +514,7 @@ extern DWORD dwFogEnabled;
 // 0x002aca70
 extern DWORD gDisableAllFog;
 // 0x0018e560
-extern PED_TYPE* g_hookCollisionPed;
+extern PED_TYPE* _pPlayer;
 // 0x0018e8e0
 extern MATRIX4X4 g_hookSavedMatrix;
 // 0x0018eab4
@@ -606,7 +606,7 @@ extern DWORD vtbl;
 // 0x0018e934
 extern GTA_CONTROLSET* pGcsKeys;
 // 0x0018e938
-extern BYTE g_hookVehicleStatus;
+extern BYTE byteSaveControlFlags;
 // 0x0018eb20
 extern float g_hookVehicleLean;
 // 0x0018e8cc
@@ -728,11 +728,11 @@ class CLocalPlayer;
 // 0x0018e8c0
 extern float fHealth;
 // 0x0018f378
-extern CPlayerPool* g_hookFaultPlayerPool;
+extern CPlayerPool* pTempPlayerPool;
 // 0x00151970
-extern WORD g_hookFaultPlayerId;
+extern WORD wTempPlayerID;
 // 0x0018e824
-extern CRemotePlayer* g_hookFaultRemotePlayer;
+extern CRemotePlayer* pTempRemotePlayer;
 // 0x00151a70
 extern BYTE g_hookPedRestoreA[8];
 // 0x00151a88

@@ -217,15 +217,16 @@ public:
     CEntity* m_pSurfingEntity;
     DWORD m_bSurfingLocked, m_bSurfingMode;
     VECTOR m_vecLockedSurfingOffsets;
-    DWORD unknown2f6, m_iSurfingState;
+    DWORD _pad2f6;
+    int m_iSurfingState;
     DWORD m_bWantsAnotherClass;
     int m_iSelectedClass;
     DWORD m_bWaitingForSpawnRequestReply, m_bClassSelectionActive, m_iDisplayZoneTick;
     BYTE m_byteSpectateMode, m_byteSpectateType;
     DWORD m_SpectateID, m_bSpectateProcessed;
-    WORD m_DamageVehicle;
-    DWORD m_dwPanelsDamage, m_dwDoorsDamage;
-    BYTE m_byteLightsDamage, m_byteTiresDamage;
+    WORD m_DamageVehicleUpdating;
+    DWORD m_dwLastPanelDamageStatus, m_dwLastDoorDamageStatus;
+    BYTE m_byteLastLightsDamageStatus, m_byteLastTiresDamageStatus;
 
     // 0x000072d0
     BOOL Process();
@@ -358,16 +359,14 @@ public:
 // 0x00117854
 extern const SCRIPT_COMMAND camera_on_actor;
 // 0x0013c0b0
-extern DWORD g_localAimSendRate;
+extern DWORD iNetModeFiringSendRate;
 // 0x00117980
 extern const char g_localClassSelectionMessage[];
 // skips one SetInitialState when set
 // 0x0013c0a0
-extern DWORD g_localSkipInitialState;
-// 0x00117840
-extern const SCRIPT_COMMAND g_localTrainCameraCommand;
+extern DWORD bFirstSpawn;
 // 0x0013c0a4
-extern DWORD g_localTrainCameraTick;
+extern DWORD dwEnterVehTimeElasped;
 
 struct VECTOR;
 class MATRIX4X4;
@@ -387,8 +386,8 @@ extern MATRIX4X4 g_localSurfEntityMatrix;
 extern VECTOR g_localSurfEntityTurnSpeed;
 
 // 0x0013c0a8
-extern DWORD g_localOnFootSendRate;
+extern DWORD iNetModeNormalOnfootSendRate;
 // 0x0013c0ac
-extern DWORD g_localInCarSendRate;
+extern DWORD iNetModeNormalIncarSendRate;
 
 #endif // LOCALPLAYER_H

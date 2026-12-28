@@ -26,17 +26,17 @@
 #include <string.h>
 
 // 0x0011ede8
-extern const SCRIPT_COMMAND g_objectCreateCommand = {0x107, "ifffv"};
+extern const SCRIPT_COMMAND create_object = {0x107, "ifffv"};
 // 0x0011edfc
 const SCRIPT_COMMAND set_object_rotation = {0x453, "ifff"};
 // 0x0011ee10
-extern const SCRIPT_COMMAND g_objectAttachVehicleCommand = {0x681, "iiffffff"};
+extern const SCRIPT_COMMAND attach_object_to_car = {0x681, "iiffffff"};
 // 0x0011ee24
-extern const SCRIPT_COMMAND g_objectIsAttachedCommand = {0x685, "i"};
+extern const SCRIPT_COMMAND is_object_attached = {0x685, "i"};
 // 0x0011ee38
-extern const SCRIPT_COMMAND g_objectAttachObjectCommand = {0x69a, "iiffffff"};
+extern const SCRIPT_COMMAND attach_object_to_object = {0x69a, "iiffffff"};
 // 0x0011ee4c
-extern const SCRIPT_COMMAND g_objectDestroyCommand = {0x108, "i"};
+extern const SCRIPT_COMMAND destroy_object = {0x108, "i"};
 // 0x00154698
 DWORD g_commandObjectLighting = 1;
 // 0x001e0450
@@ -190,9 +190,9 @@ void CObject::SetAttachedObject(WORD id, const VECTOR* offset, const VECTOR* rot
 // 0x000a7e30
 void CObject::AttachToVehicle(CVehicle* vehicle)
 {
-    if (!ScriptCommand(&g_objectIsAttachedCommand, m_dwGTAId))
+    if (!ScriptCommand(&is_object_attached, m_dwGTAId))
     {
-        ScriptCommand(&g_objectAttachVehicleCommand, m_dwGTAId, vehicle->m_dwGTAId, (double)m_vecAttachmentOffset.X, (double)m_vecAttachmentOffset.Y,
+        ScriptCommand(&attach_object_to_car, m_dwGTAId, vehicle->m_dwGTAId, (double)m_vecAttachmentOffset.X, (double)m_vecAttachmentOffset.Y,
                       (double)m_vecAttachmentOffset.Z, (double)m_vecAttachmentRotation.X, (double)m_vecAttachmentRotation.Y, (double)m_vecAttachmentRotation.Z);
     }
 }
@@ -200,9 +200,9 @@ void CObject::AttachToVehicle(CVehicle* vehicle)
 // 0x000a7eb0
 void CObject::AttachToObject(CObject* object)
 {
-    if (!ScriptCommand(&g_objectIsAttachedCommand, m_dwGTAId))
+    if (!ScriptCommand(&is_object_attached, m_dwGTAId))
     {
-        ScriptCommand(&g_objectAttachObjectCommand, m_dwGTAId, object->m_dwGTAId, (double)m_vecAttachmentOffset.X, (double)m_vecAttachmentOffset.Y, (double)m_vecAttachmentOffset.Z,
+        ScriptCommand(&attach_object_to_object, m_dwGTAId, object->m_dwGTAId, (double)m_vecAttachmentOffset.X, (double)m_vecAttachmentOffset.Y, (double)m_vecAttachmentOffset.Z,
                       (double)m_vecAttachmentRotation.X, (double)m_vecAttachmentRotation.Y, (double)m_vecAttachmentRotation.Z);
     }
 }
@@ -733,10 +733,10 @@ CObject::CObject(int model, float x, float y, float z, VECTOR rotation, float dr
     m_vecAttachmentRotation.Y = 0;
     m_vecAttachmentRotation.Z = 0;
     m_byteAttachmentRotationSync = 1;
-    unknown1b4 = 0;
+    m_byteRotating = 0;
     m_byteLightingPassEntered = 0;
-    unknownb9 = 0;
-    unknownba = 0;
+    m_byteAttached = 0;
+    m_dwAttachedGTAId = 0;
     m_byteCameraCollisionDisabled = 0;
     m_byteTimeVisibilityEnabled = 0;
     m_byteVisibilityStartHour = 0;
@@ -758,7 +758,7 @@ CObject::CObject(int model, float x, float y, float z, VECTOR rotation, float dr
         UnFuck((void*)0x46977f, 1);
         *(BYTE*)0x46977f = 0x75;
     }
-    ScriptCommand(&g_objectCreateCommand, model, (double)x, (double)y, (double)z, &handle);
+    ScriptCommand(&create_object, model, (double)x, (double)y, (double)z, &handle);
     if (model < 0)
         *(BYTE*)0x46977f = 0x7d;
     if (handle && GamePool_Object_GetAt(handle))
@@ -768,7 +768,7 @@ CObject::CObject(int model, float x, float y, float z, VECTOR rotation, float dr
         m_byteBackendCreationMarker = 1;
         m_byteMoving = 0;
         m_fMoveSpeed = 0.0f;
-        unknown1b6[0] = 0;
+        m_bIsPlayerSurfing = 0;
         m_dwLastMoveTick = 0;
         m_iModelIndex = model;
         if (GameIsObjectModelInfo(info))
@@ -801,7 +801,7 @@ CObject::CObject(int model, float x, float y, float z, VECTOR rotation, float dr
     m_Materials.texturesChanged = 0;
     m_Materials.colorsChanged = 0;
     m_Materials.savedGeometryFlags = 0;
-    unknown1195 = 0;
+    m_dwMaterialCount = 0;
     for (int i = 0; i < 16; ++i)
     {
         m_Materials.savedTextures[i] = 0;
@@ -826,7 +826,7 @@ CObject::~CObject()
         return;
     if (GetRwObject())
         DeleteRwObject();
-    ScriptCommand(&g_objectDestroyCommand, m_dwGTAId);
+    ScriptCommand(&destroy_object, m_dwGTAId);
     int model = m_iModelIndex;
     if (model < 0 || !GameGetModelReferenceCount(model))
         pGame->RemoveModel(m_iModelIndex, 0);
