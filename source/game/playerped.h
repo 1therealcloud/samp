@@ -13,6 +13,8 @@ BYTE __stdcall GetPlayerCameraMode(BYTE player);
 void __stdcall SetPlayerCamera(BYTE player, float zoom, float aspect);
 void __stdcall SetPlayerCameraMode(BYTE mode, BYTE player);
 }
+class CObject;
+
 #pragma pack(push, 1)
 // Observed firing-data extent; the first DWORD is not copied by CPed::SetBulletData.
 struct PedBulletData
@@ -133,14 +135,14 @@ public:
     // 0x000adbc0
     void Stub000adbc0(int, int, int);
     // 0x000aca70
-    void SetSecondaryPoseState(DWORD state);
+    void SetCarrying(DWORD state);
     // 0x000acab0
-    void ProcessSecondaryPoseWeapon();
+    void ProcessCarrying();
     // Preserves the full state DWORD, not only a normalized BOOL.
     // 0x000acb20
-    void SetDancePoseState(DWORD state);
+    void SetCuffed(DWORD state);
     // 0x000acb40
-    void ProcessDancePoseWeapon();
+    void ProcessCuffed();
     // 0x000acc50
     BOOL HasTaskType1022();
     // 0x000acca0
@@ -223,17 +225,17 @@ public:
     BYTE m_nPlayerNumber;
     BYTE unknown2b1[8];
     DWORD m_parachuteObject;
-    BYTE unknown2bd[4];
+    DWORD m_urinatingParticle;
     DWORD m_stuffType, m_stuffObject, m_drunkLevel, m_arrow;
     BYTE unknown2d1;
-    DWORD unknown2d2;
-    BYTE unknown2d6[8];
     BOOL m_bDancing;
-    DWORD m_danceStyle, m_lastDanceMove;
+    int m_danceStyle, m_lastDanceMove;
+    BOOL m_bCuffed;
+    BOOL m_bCarrying, m_bGoggles;
     BYTE unknown2ea[8];
     BOOL m_bUrinating;
-    BYTE unknown2f6, unknown2f7, unknown2f8;
-    DWORD unknown2f9;
+    BYTE m_bJumpDisabled, m_bCrouchDisabled, m_bSprintDisabled;
+    CObject* m_pAimMarker;
     PedBulletData m_bulletData;
     BOOL m_bHasBulletData;
     // 0x000ab690
@@ -384,9 +386,9 @@ public:
     // 0x000ae7b0
     void* GetBoneQuaternion(int bone);
     // 0x000ae8b0
-    void ApplySecondaryPose();
+    void ApplyCarryPose();
     // 0x000b0360
-    void ApplyDancePose();
+    void ApplyCuffedPose();
     // 0x000b0e70
     void ProcessAnimationPose();
     // 0x000b0180
@@ -459,9 +461,9 @@ public:
     // 0x000ac8f0
     BOOL HasTaskType268();
     // 0x000acb10
-    BOOL HasDanceState();
+    BOOL IsCuffed();
     // 0x000aca60
-    BOOL HasDanceStyle();
+    BOOL IsCarrying();
     // 0x000ab870
     BYTE GetCurrentWeapon();
     // 0x000abc80
@@ -472,13 +474,13 @@ STATIC_ASSERT(sizeof(CPed) == 0x32d);
 STATIC_ASSERT(offsetof(CPed, m_pGamePed) == 0x2a4);
 STATIC_ASSERT(offsetof(CPed, m_nPlayerNumber) == 0x2b0);
 // 0x002a9da8
-extern void* g_gamePlayerPeds[210];
+extern GamePed* g_gamePlayerPeds[210];
 // 0x002aa0f0
 extern BYTE g_gamePlayerControllerState[210][16];
 // 0x000b3860
 GamePed* __stdcall GameFindLocalPed();
 // 0x000b3f20
-void __stdcall GameAssignPlayerPed(BYTE player, void* ped);
+void __stdcall GameAssignPlayerPed(BYTE player, GamePed* ped);
 // 0x000b3770
 GamePed* __stdcall GamePoolPedGetAt(int handle);
 // 0x002a92a0
@@ -550,7 +552,7 @@ int __stdcall GameGetWeaponModel(int weapon);
 void GameInitializePlayerPedTables();
 // Native has no bound check;210..255 reaches adjacent controller state.
 // 0x000b3f50
-void* __stdcall GameGetPlayerPedUnchecked(BYTE player);
+GamePed* __stdcall GameGetPlayerPedUnchecked(BYTE player);
 // 0x000b3f90
 void __stdcall GameSetPlayerControllerWords(BYTE player, DWORD first, DWORD second, DWORD third, DWORD fourth);
 // 0x000b3ff0

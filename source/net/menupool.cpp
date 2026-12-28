@@ -133,7 +133,7 @@ void CMenuPool::Process()
         return;
     KeyPad* keys = KeyStuff::GetInternalKeys();
     RakClientInterface* client = g_pNetGame->rakClient;
-    if (keys->keys1[16] && !keys->keys2[16])
+    if (keys->current.cross && !keys->previous.cross)
     {
         BYTE row = menus[currentMenu]->GetActiveRow();
         if (row != 0xff)
@@ -144,7 +144,7 @@ void CMenuPool::Process()
             client->RPC(RPC_MenuSelected, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
         }
     }
-    else if (keys->keys1[15] && !keys->keys2[15])
+    else if (keys->current.triangle && !keys->previous.triangle)
     {
         pendingClose = 1;
         client->RPC(RPC_MenuExited, (RakNet::BitStream*)0, HIGH_PRIORITY, RELIABLE, 0, false);

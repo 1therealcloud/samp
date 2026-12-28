@@ -375,7 +375,7 @@ extern GameModelBankStorage g_gameModelBankStorage;
 // 0x001e0444
 extern DWORD g_gameUseCustomModelInfo;
 // 0x00152ae0
-extern void** g_gameModelInfoTable;
+extern GameModelInfo** g_gameModelInfoTable;
 // Opaque native storage cleared immediately before the established model bank.
 #pragma pack(push, 1)
 struct GameModelReferencePatch
@@ -417,7 +417,7 @@ extern const Scripting::OpcodeInfo g_gameLoadModelsCommand;
 extern const Scripting::OpcodeInfo g_gameModelAvailableCommand;
 // 0x0011e618
 // 0x000a7630
-void* __stdcall GameGetModelInfo(int model);
+GameModelInfo* __stdcall GameGetModelInfo(int model);
 // Observed raw DWORD at model-info +0x1c. No additional null guard is native.
 // 0x000b41a0
 DWORD __stdcall GameGetModelData1c(int model);
@@ -441,9 +441,9 @@ WORD __stdcall GameGetModelFlagsWord(int model);
 // 0x000b5d90
 DWORD __cdecl GameQueryModelVirtual2c(int model);
 // 0x000b4150
-void __stdcall GameSetModelDrawDistance(void* info, float distance);
+void __stdcall GameSetModelDrawDistance(GameModelInfo* info, float distance);
 // 0x000b4160
-float __stdcall GameGetModelDrawDistance(const void* info);
+float __stdcall GameGetModelDrawDistance(const GameModelInfo* info);
 // 0x000b4200
 void __stdcall GameSetModelRenderObjectCall3c(int model, void* object);
 // 0x000b4230
@@ -451,7 +451,7 @@ void __stdcall GameSetModelCollision(int model, void* collision);
 // 0x000b4280
 DWORD __stdcall GameGetModelTxdIndex(int model);
 // 0x000b42d0
-void* __stdcall GameGetModelCollision(int model);
+GameCollision* __stdcall GameGetModelCollision(int model);
 // 0x000b4300
 WORD __stdcall GameGetModelReferenceCount(int model);
 // 0x000b1c40

@@ -37,13 +37,45 @@ struct GameEntity
     DWORD flags;
     BYTE unknown20[2];
     short model;
-    BYTE unknown24[28];
+    BYTE unknown24[11];
+    BYTE interior;
+    BYTE unknown30[6];
+    // type in the low 3 bits, status in the others
+    BYTE entityType;
+    BYTE unknown37[9];
     DWORD physicalFlags;
     CVector speed;
     CVector turnSpeed;
     BYTE unknown5c[88];
     // set while the entity is in the world
     DWORD movingList;
+};
+
+struct GameCollision
+{
+    CVector minimum, maximum;
+    CVector centre;
+    float radius;
+    BYTE unknown28[4];
+    void* data;
+};
+
+struct GameModelInfo
+{
+    DWORD vtable;
+    DWORD nameHash;
+    WORD referenceCount;
+    WORD txdIndex;
+    BYTE unknown0c[6];
+    WORD flags;
+    GameCollision* collision;
+    float drawDistance;
+    void* rwObject;
+};
+
+struct GamePedModelInfo : GameModelInfo
+{
+    BYTE unknown20[36];
 };
 
 struct GamePed;
@@ -184,10 +216,17 @@ struct GameVehicle : GameEntity
 
 STATIC_ASSERT(offsetof(GameEntity, matrix) == 0x14);
 STATIC_ASSERT(offsetof(GameEntity, model) == 0x22);
+STATIC_ASSERT(offsetof(GameEntity, interior) == 0x2f);
+STATIC_ASSERT(offsetof(GameEntity, entityType) == 0x36);
 STATIC_ASSERT(offsetof(GameEntity, physicalFlags) == 0x40);
 STATIC_ASSERT(offsetof(GameEntity, speed) == 0x44);
 STATIC_ASSERT(offsetof(GameEntity, movingList) == 0xb4);
 STATIC_ASSERT(sizeof(GameEntity) == 0xb8);
+STATIC_ASSERT(offsetof(GameCollision, data) == 0x2c);
+STATIC_ASSERT(offsetof(GameModelInfo, flags) == 0x12);
+STATIC_ASSERT(offsetof(GameModelInfo, drawDistance) == 0x18);
+STATIC_ASSERT(sizeof(GameModelInfo) == 0x20);
+STATIC_ASSERT(sizeof(GamePedModelInfo) == 0x44);
 STATIC_ASSERT(sizeof(GamePedTasks) == 0x30);
 STATIC_ASSERT(sizeof(GameWeaponSlot) == 28);
 STATIC_ASSERT(offsetof(GamePed, stateFlags) == 0x46c);

@@ -713,9 +713,9 @@ void CObject::ClearModelFlag0()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
-        BYTE* info = (BYTE*)GameGetModelInfo(modelIndex);
+        GameModelInfo* info = GameGetModelInfo(modelIndex);
         if (info)
-            *(DWORD*)(info + 0x12) &= 0xfffffffe;
+            *(DWORD*)&info->flags &= ~1;
     }
 }
 
@@ -831,7 +831,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
     }
     if (!GameModelQueryB4170(model))
         model = 18631;
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     drawLast = (GameGetModelFlagsByte(model) >> 1) & 1;
     if (drawDistance != 0.0f && info && GameIsObjectModelInfo(info))
         GameSetModelDrawDistance(info, drawDistance);

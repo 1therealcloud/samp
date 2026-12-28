@@ -8,6 +8,9 @@ class CMatrix;
 struct CVector;
 struct PedBulletData;
 struct GameEntity;
+struct GamePed;
+struct GameVehicle;
+struct KeyPad;
 struct GameEntityCollisionShape;
 // 0x0018f624
 extern CPlayerPool* g_hookDamagePlayerPool;
@@ -479,7 +482,7 @@ extern DWORD g_hookRadarIndex;
 // 0x0018f4cc
 extern DWORD g_hookCheatFunction;
 // 0x0018f4b0
-extern DWORD g_hookCameraPed;
+extern GamePed* g_hookCameraPed;
 // 0x0018f540
 extern DWORD g_hookRenderEsi;
 // 0x0018f544
@@ -519,17 +522,17 @@ extern DWORD g_hookFogEnabled;
 // 0x002aca70
 extern DWORD g_hookDisableFog;
 // 0x0018e560
-extern DWORD g_hookCollisionPed;
+extern GamePed* g_hookCollisionPed;
 // 0x0018e8e0
-extern DWORD g_hookSavedMatrix[16];
+extern CMatrix g_hookSavedMatrix;
 // 0x0018eab4
-extern DWORD g_hookSavedSpeed[3];
+extern CVector g_hookSavedSpeed;
 // 0x0018f52c
 extern DWORD g_hookHornArgument;
 // 0x0018f530
 extern DWORD g_hookHornThis;
 // 0x0018eb24
-extern DWORD g_hookHornVehicle;
+extern GameVehicle* g_hookHornVehicle;
 // 0x0018f534
 extern BYTE g_hookHornStatus;
 // 0x0018f4c4
@@ -605,36 +608,36 @@ extern WORD g_hookSavedCameraModeWord;
 // 0x0018e810
 extern DWORD g_hookVehicleProcess;
 // 0x0018e8d0
-extern DWORD g_hookControlVehicle;
+extern GameVehicle* g_hookControlVehicle;
 // 0x0018ea54
 extern DWORD g_hookVehicleVtable;
 // 0x0018e934
-extern DWORD g_hookVehicleKeys;
+extern KeyPad* g_hookVehicleKeys;
 // 0x0018e938
 extern BYTE g_hookVehicleStatus;
 // 0x0018eb20
-extern DWORD g_hookVehicleLean;
+extern float g_hookVehicleLean;
 // 0x0018e8cc
-extern DWORD g_hookVehicleLeanTarget;
+extern float g_hookVehicleLeanTarget;
 // 0x002a9a44
 extern int g_gameVehicleModel;
 // 0x002a9a48
-extern DWORD g_gameLinkedVehicle;
+extern GameVehicle* g_gameLinkedVehicle;
 // 0x002a9a4c
 extern float g_gameVehicleDistanceSquared;
 // 0x002a9da0
-extern DWORD g_gameLocalPedMatrix;
+extern CMatrix* g_gameLocalPedMatrix;
 // 0x002a9da4
-extern DWORD g_gameVehicleMatrix;
+extern CMatrix* g_gameVehicleMatrix;
 // 0x0011f5dc
 // 0x000b3f60
-BYTE __stdcall GameFindPlayerPedIndex(void* ped);
+BYTE __stdcall GameFindPlayerPedIndex(GamePed* ped);
 // 0x000b4410
-BOOL __stdcall GameIsTrainVehicle(void* vehicle);
+BOOL __stdcall GameIsTrainVehicle(GameEntity* vehicle);
 // 0x000b4460
-BOOL __stdcall GameHasOccupiedLinkedVehicle(void* vehicle);
+BOOL __stdcall GameHasOccupiedLinkedVehicle(GameVehicle* vehicle);
 // 0x000b6490
-BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle);
+BOOL __stdcall GameIsVehicleInStreamingArea(GameEntity* vehicle);
 
 class CObjectPool;
 // 0x0018de44
@@ -733,7 +736,7 @@ void ClientRenderStateHook();
 
 class CLocalPlayer;
 // 0x0018e8c0
-extern DWORD g_hookPedControlField540;
+extern float g_hookPedHealth;
 // 0x0018f378
 extern CPlayerPool* g_hookFaultPlayerPool;
 // 0x00151970

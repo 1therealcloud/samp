@@ -41,7 +41,7 @@ void CRemotePlayer::ProcessHead()
     CPed* ped = m_state.ped;
     if (!ped || !ped->DoesExist() || m_state.rawFlag1c)
         return;
-    if (g_pGame && !*(DWORD*)((BYTE*)g_pGame + 0x59))
+    if (g_pGame && !g_pGame->DoesHeadMoves())
         return;
     if (m_state.ped->GetStuff())
         return;
@@ -50,7 +50,7 @@ void CRemotePlayer::ProcessHead()
     DWORD now = GetTickCount();
     if (now - m_state.lastHeadUpdateTick > 1000)
     {
-        CameraAim* aim = AimStuff::GetPlayerAim(*((BYTE*)m_state.ped + 0x2b0));
+        CameraAim* aim = AimStuff::GetPlayerAim(m_state.ped->m_nPlayerNumber);
         CVector look;
         look.x = aim->front.x * 20.0f + matrix.position.x;
         look.y = aim->front.y * 20.0f + matrix.position.y;
@@ -260,14 +260,14 @@ void CRemotePlayer::ProcessSpecialAction()
         else
             m_state.ped->DropStuff();
     }
-    if (!m_state.ped->HasDanceState() && m_state.specialAction == 24)
-        m_state.ped->SetDancePoseState(1);
-    if (m_state.ped->HasDanceState() && m_state.specialAction != 24 && m_state.specialAction != 3 && m_state.specialAction != 4)
-        m_state.ped->SetDancePoseState(0);
-    if (!m_state.ped->HasDanceStyle() && m_state.specialAction == 25)
-        m_state.ped->SetSecondaryPoseState(1);
-    if (m_state.ped->HasDanceStyle() && m_state.specialAction != 25 && m_state.specialAction != 3 && m_state.specialAction != 4)
-        m_state.ped->SetSecondaryPoseState(0);
+    if (!m_state.ped->IsCuffed() && m_state.specialAction == 24)
+        m_state.ped->SetCuffed(1);
+    if (m_state.ped->IsCuffed() && m_state.specialAction != 24 && m_state.specialAction != 3 && m_state.specialAction != 4)
+        m_state.ped->SetCuffed(0);
+    if (!m_state.ped->IsCarrying() && m_state.specialAction == 25)
+        m_state.ped->SetCarrying(1);
+    if (m_state.ped->IsCarrying() && m_state.specialAction != 25 && m_state.specialAction != 3 && m_state.specialAction != 4)
+        m_state.ped->SetCarrying(0);
     m_state.ped->CheckParachuteWeapon();
 }
 
@@ -1029,10 +1029,10 @@ void CRemotePlayer::Process()
                     m_state.passengerDriveby = 0;
                 }
             }
-            if (m_state.passenger.cuffed && !m_state.ped->HasDanceState())
-                m_state.ped->SetDancePoseState(1);
-            else if (!m_state.passenger.cuffed && m_state.ped->HasDanceState())
-                m_state.ped->SetDancePoseState(0);
+            if (m_state.passenger.cuffed && !m_state.ped->IsCuffed())
+                m_state.ped->SetCuffed(1);
+            else if (!m_state.passenger.cuffed && m_state.ped->IsCuffed())
+                m_state.ped->SetCuffed(0);
             m_state.updateType = 0;
         }
         if (m_state.playerState == 17 && !m_state.ped->IsInVehicle())

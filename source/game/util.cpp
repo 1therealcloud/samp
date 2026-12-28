@@ -58,7 +58,7 @@ int g_rwImageHeight = 0;
 // 0x002a9a44
 int g_gameVehicleModel = 0;
 // 0x002a9a48
-DWORD g_gameLinkedVehicle = 0;
+GameVehicle* g_gameLinkedVehicle = 0;
 // 0x002a9a4c
 float g_gameVehicleDistanceSquared = 0;
 // 0x002a9a50
@@ -66,11 +66,11 @@ DWORD g_gamePlayerFlags[210] = {0};
 // 0x002a9d98
 DWORD g_gamePlayerTableUnknown2A9D98[2] = {0};
 // 0x002a9da0
-DWORD g_gameLocalPedMatrix = 0;
+CMatrix* g_gameLocalPedMatrix = 0;
 // 0x002a9da4
-DWORD g_gameVehicleMatrix = 0;
+CMatrix* g_gameVehicleMatrix = 0;
 // 0x002a9da8
-void* g_gamePlayerPeds[210] = {0};
+GamePed* g_gamePlayerPeds[210] = {0};
 // 0x002aa0f0
 BYTE g_gamePlayerControllerState[210][16] = {0};
 // 0x002aae10
@@ -337,7 +337,8 @@ bool GamePoolHasObjectModel(int model)
     BYTE* cursor = (BYTE*)address;
     for (int index = 0; index != 3100; ++index, cursor += 0x19c)
     {
-        if (cursor && *(DWORD*)cursor && *(DWORD*)cursor != 0x863c40 && *(short*)(cursor + 0x22) == model)
+        GameEntity* entity = (GameEntity*)cursor;
+        if (entity && entity->vtable && entity->vtable != 0x863c40 && entity->model == model)
             return true;
     }
     return false;
@@ -369,9 +370,9 @@ BOOL __stdcall GameIsPedModel(int model)
 {
     if (model >= 0 && model <= 30000)
     {
-        void* info = GameGetModelInfo(model);
+        GameModelInfo* info = GameGetModelInfo(model);
         // GTA SA virtual vtable address, not a samp.dll RVA.
-        if (info && *(DWORD*)info == 0x85bdc0)
+        if (info && info->vtable == 0x85bdc0)
             return TRUE;
     }
     return FALSE;
@@ -552,14 +553,14 @@ DWORD __cdecl GameReadPedModelTable28(int model)
     BOOL isPed = FALSE;
     if (model >= 0 && model <= 30000)
     {
-        void* info = GameGetModelInfo(model);
+        GameModelInfo* info = GameGetModelInfo(model);
         // GTA SA virtual address: ped model info vtable
-        if (info && *(DWORD*)info == 0x85bdc0)
+        if (info && info->vtable == 0x85bdc0)
             isPed = TRUE;
     }
     if (!isPed)
         return 0;
-    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x28);
+    return *(DWORD*)(GameGetModelInfo(model)->vtable + 0x28);
 }
 
 // 0x000b3d40
@@ -568,14 +569,14 @@ DWORD __cdecl GameReadPedModelTable2c(int model)
     BOOL isPed = FALSE;
     if (model >= 0 && model <= 30000)
     {
-        void* info = GameGetModelInfo(model);
+        GameModelInfo* info = GameGetModelInfo(model);
         // GTA SA virtual address: ped model info vtable
-        if (info && *(DWORD*)info == 0x85bdc0)
+        if (info && info->vtable == 0x85bdc0)
             isPed = TRUE;
     }
     if (!isPed)
         return 0;
-    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x2c);
+    return *(DWORD*)(GameGetModelInfo(model)->vtable + 0x2c);
 }
 
 // 0x000b3d80
@@ -584,14 +585,14 @@ DWORD __cdecl GameReadPedModelTable24(int model)
     BOOL isPed = FALSE;
     if (model >= 0 && model <= 30000)
     {
-        void* info = GameGetModelInfo(model);
+        GameModelInfo* info = GameGetModelInfo(model);
         // GTA SA virtual address: ped model info vtable
-        if (info && *(DWORD*)info == 0x85bdc0)
+        if (info && info->vtable == 0x85bdc0)
             isPed = TRUE;
     }
     if (!isPed)
         return 0;
-    return *(DWORD*)(*(BYTE**)GameGetModelInfo(model) + 0x24);
+    return *(DWORD*)(GameGetModelInfo(model)->vtable + 0x24);
 }
 
 // 0x000b3dc0
@@ -664,17 +665,17 @@ DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius)
 
 // Raw GTA driver interface, no complete ped/vtable allocation is inferred.
 // 0x000b3eb0
-void __stdcall GameRemoveDriverByState598(void* vehicle)
+void __stdcall GameRemoveDriverByState598(GameVehicle* vehicle)
 {
     if (!vehicle)
         return;
-    void* driver;
-    if (!*(void**)((BYTE*)vehicle + 0x460))
+    GamePed* driver;
+    if (!vehicle->driver)
         return;
-    DWORD state = *(DWORD*)(*(BYTE**)((BYTE*)vehicle + 0x460) + 0x598);
-    if (!state || state == 1)
+    DWORD type = vehicle->driver->type;
+    if (!type || type == 1)
         return;
-    driver = *(void**)((BYTE*)vehicle + 0x460);
+    driver = vehicle->driver;
     // clang-format off
     __asm {
         mov ecx,driver
@@ -683,7 +684,7 @@ void __stdcall GameRemoveDriverByState598(void* vehicle)
         call dword ptr [ebx]
     }
     // clang-format on
-    *(void**)((BYTE*)vehicle + 0x460) = 0;
+    vehicle->driver = 0;
 }
 
 // 0x000b3f00
@@ -694,7 +695,7 @@ void GameInitializePlayerPedTables()
 }
 
 // 0x000b3f20
-void __stdcall GameAssignPlayerPed(BYTE player, void* ped)
+void __stdcall GameAssignPlayerPed(BYTE player, GamePed* ped)
 {
     g_gamePlayerPeds[player] = ped;
     memset(g_gamePlayerControllerState[player], 0, 16);
@@ -702,13 +703,13 @@ void __stdcall GameAssignPlayerPed(BYTE player, void* ped)
 
 // Native byte index is unchecked;210..255 reaches the adjacent controller state.
 // 0x000b3f50
-void* __stdcall GameGetPlayerPedUnchecked(BYTE player)
+GamePed* __stdcall GameGetPlayerPedUnchecked(BYTE player)
 {
     return g_gamePlayerPeds[player];
 }
 
 // 0x000b3f60
-BYTE __stdcall GameFindPlayerPedIndex(void* ped)
+BYTE __stdcall GameFindPlayerPedIndex(GamePed* ped)
 {
     for (BYTE player = 0; player != 210; ++player)
         if (g_gamePlayerPeds[player] == ped)
@@ -740,10 +741,10 @@ BYTE __stdcall GameFindPlayerIndexByClump(void* clump)
     BYTE player = 0;
     do
     {
-        void* ped = g_gamePlayerPeds[player];
+        GamePed* ped = g_gamePlayerPeds[player];
         if (ped)
         {
-            void* object = *(void**)((BYTE*)ped + 0x18);
+            void* object = ped->rwObject;
             if (object && object == clump)
                 return player;
         }
@@ -813,12 +814,12 @@ void __stdcall GameSetPlayerFlag(BYTE player, DWORD value)
 }
 
 // 0x000b40e0
-BOOL __stdcall GameIsObjectModelInfo(void* info)
+BOOL __stdcall GameIsObjectModelInfo(GameModelInfo* info)
 {
     if (info)
     {
         // GTA SA vtable virtual addresses.
-        DWORD table = *(DWORD*)info;
+        DWORD table = info->vtable;
         if (table == 0x85bbf0 || table == 0x85bc30 || table == 0x85bc70 || table == 0x85bcb0 || table == 0x85bcf0)
             return TRUE;
     }
@@ -842,28 +843,28 @@ void __stdcall GameReplaceBackendVtable85BBF0(void* entity)
 
 // These helpers receive an existing backend model-info pointer, not a model ID.
 // 0x000b4150
-void __stdcall GameSetModelDrawDistance(void* info, float distance)
+void __stdcall GameSetModelDrawDistance(GameModelInfo* info, float distance)
 {
-    *(float*)((BYTE*)info + 0x18) = distance;
+    info->drawDistance = distance;
 }
 
 // 0x000b4160
-float __stdcall GameGetModelDrawDistance(const void* info)
+float __stdcall GameGetModelDrawDistance(const GameModelInfo* info)
 {
-    return *(const float*)((const BYTE*)info + 0x18);
+    return info->drawDistance;
 }
 
 // 0x000b4170
 BOOL __stdcall GameModelQueryB4170(int model)
 {
-    void* info = GameGetModelInfo(model);
-    return info && (*(DWORD*)info + 0x14u) != 0;
+    GameModelInfo* info = GameGetModelInfo(model);
+    return info && info->vtable + 0x14 != 0;
 }
 
 // 0x000b41a0
 DWORD __stdcall GameGetModelData1c(int model)
 {
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     DWORD result = 0;
     // clang-format off
     __asm {
@@ -878,7 +879,7 @@ DWORD __stdcall GameGetModelData1c(int model)
 // 0x000b41d0
 void __stdcall GamePublishPedClump(int model, void* clump)
 {
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     // clang-format off
     __asm {
         mov ecx, info
@@ -896,7 +897,7 @@ void __stdcall GamePublishPedClump(int model, void* clump)
 // 0x000b4200
 void __stdcall GameSetModelRenderObjectCall3c(int model, void* object)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     // clang-format off
     __asm {
         mov ecx,info
@@ -913,7 +914,7 @@ void __stdcall GameSetModelRenderObjectCall3c(int model, void* object)
 // 0x000b4230
 void __stdcall GameSetModelCollision(int model, void* collision)
 {
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     // clang-format off
     __asm {
         mov ecx,info
@@ -928,7 +929,7 @@ void __stdcall GameSetModelCollision(int model, void* collision)
 // 0x000b4260
 void __stdcall GameSetModelTxd(int model, int index)
 {
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     // clang-format off
     __asm {
         mov edx, info
@@ -943,7 +944,7 @@ void __stdcall GameSetModelTxd(int model, int index)
 DWORD __stdcall GameGetModelTxdIndex(int model)
 {
     DWORD result = 0xffffffff;
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     if (info)
     {
         // clang-format off
@@ -966,9 +967,9 @@ void GameWriteGlobal9689E0(DWORD value)
 
 // No null check is present in either of the following native entries.
 // 0x000b42d0
-void* __stdcall GameGetModelCollision(int model)
+GameCollision* __stdcall GameGetModelCollision(int model)
 {
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     DWORD result = 0;
     // clang-format off
     __asm {
@@ -977,13 +978,13 @@ void* __stdcall GameGetModelCollision(int model)
         mov result, edx
     }
     // clang-format on
-    return (void*)result;
+    return (GameCollision*)result;
 }
 
 // 0x000b4300
 WORD __stdcall GameGetModelReferenceCount(int model)
 {
-    const void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     DWORD result = 0;
     // Native reads the backend WORD without a null guard and returns raw AX.
     // clang-format off
@@ -999,7 +1000,7 @@ WORD __stdcall GameGetModelReferenceCount(int model)
 // 0x000b4330
 void __stdcall GameSetModelField8(int model, WORD value)
 {
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     if (info)
     {
         // clang-format off
@@ -1028,7 +1029,7 @@ void GameReplaceBuildingPoolModels(int model, int replacement)
     BYTE* entity = (BYTE*)cursor;
     for (int remaining = 0x36b0; remaining; --remaining, entity += 0x38)
     {
-        if (entity && model == *(short*)(entity + 0x22))
+        if (entity && model == ((GameEntity*)entity)->model)
         {
             temporary.m_pGameEntity = (GameEntity*)entity;
             temporary.Remove();
@@ -1058,11 +1059,11 @@ BYTE GameQueryBackend410ce0(const void* data)
 }
 
 // 0x000b4410
-BOOL __stdcall GameIsTrainVehicle(void* vehicle)
+BOOL __stdcall GameIsTrainVehicle(GameEntity* vehicle)
 {
     if (vehicle)
     {
-        g_gameVehicleModel = *(short*)((BYTE*)vehicle + 0x22);
+        g_gameVehicleModel = vehicle->model;
         if (g_gameVehicleModel == 0x21a || g_gameVehicleModel == 0x23a || g_gameVehicleModel == 0x219 || g_gameVehicleModel == 0x239 || g_gameVehicleModel == 0x1c1)
             return TRUE;
     }
@@ -1070,16 +1071,16 @@ BOOL __stdcall GameIsTrainVehicle(void* vehicle)
 }
 
 // 0x000b4460
-BOOL __stdcall GameHasOccupiedLinkedVehicle(void* vehicle)
+BOOL __stdcall GameHasOccupiedLinkedVehicle(GameVehicle* vehicle)
 {
     if (!vehicle)
         return FALSE;
-    BYTE* linked = *(BYTE**)((BYTE*)vehicle + 0x4c4);
+    GameVehicle* linked = vehicle->tractor;
     if (!linked)
         return FALSE;
-    g_gameLinkedVehicle = (DWORD)linked;
-    BYTE* driver = *(BYTE**)(linked + 0x460);
-    return driver && (*(DWORD*)(driver + 0x46c) & 0x100) ? TRUE : FALSE;
+    g_gameLinkedVehicle = linked;
+    GamePed* driver = linked->driver;
+    return driver && (driver->stateFlags & 0x100) ? TRUE : FALSE;
 }
 
 // Returns the unspilled extended difference.
@@ -2276,8 +2277,8 @@ float __cdecl GameGetModelCollisionRadius(int model)
 {
     if (!GameGetModelInfo(model))
         return 0.0f;
-    DWORD info = (DWORD)GameGetModelInfo(model);
-    DWORD collision = 0;
+    GameModelInfo* info = GameGetModelInfo(model);
+    GameCollision* collision = 0;
     // clang-format off
     __asm {
         mov eax, info
@@ -2287,7 +2288,7 @@ float __cdecl GameGetModelCollisionRadius(int model)
     // clang-format on
     if (!collision)
         return 0.0f;
-    return *(float*)(collision + 0x24);
+    return collision->radius;
 }
 
 // Preserve the second lookup: its result is deliberately not null-checked again.
@@ -2296,8 +2297,8 @@ float __cdecl GameSetModelCollisionRadius(int model, float radius)
 {
     if (!GameGetModelInfo(model))
         return 0.0f;
-    void* info = GameGetModelInfo(model);
-    BYTE* collision = 0;
+    GameModelInfo* info = GameGetModelInfo(model);
+    GameCollision* collision = 0;
     // clang-format off
     __asm {
         mov eax, info
@@ -2307,7 +2308,7 @@ float __cdecl GameSetModelCollisionRadius(int model, float radius)
     // clang-format on
     if (!collision)
         return 0.0f;
-    *(float*)(collision + 0x24) = radius;
+    collision->radius = radius;
     return radius;
 }
 
@@ -2317,8 +2318,8 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
 {
     if (!GameGetModelInfo(model))
         return FALSE;
-    void* info = GameGetModelInfo(model);
-    BYTE* collision = 0;
+    GameModelInfo* info = GameGetModelInfo(model);
+    GameCollision* collision = 0;
     // clang-format off
     __asm {
         mov eax, info
@@ -2328,9 +2329,9 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
     // clang-format on
     if (!collision)
         return FALSE;
-    *(DWORD*)&centre->x = *(DWORD*)(collision + 0x18);
-    *(DWORD*)&centre->y = *(DWORD*)(collision + 0x1c);
-    *(DWORD*)&centre->z = *(DWORD*)(collision + 0x20);
+    *(DWORD*)&centre->x = *(DWORD*)&collision->centre.x;
+    *(DWORD*)&centre->y = *(DWORD*)&collision->centre.y;
+    *(DWORD*)&centre->z = *(DWORD*)&collision->centre.z;
     return TRUE;
 }
 
@@ -2355,10 +2356,10 @@ WORD GameStub000b5fb0(void* entity)
 // 0x000b5fe0
 BYTE __stdcall GameGetModelFlagsByte(int model)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     BYTE flags = 0;
     if (info)
-        flags = info[0x12];
+        flags = (BYTE)info->flags;
     return flags;
 }
 
@@ -2366,10 +2367,10 @@ BYTE __stdcall GameGetModelFlagsByte(int model)
 // 0x000b6000
 WORD __stdcall GameGetModelFlagsWord(int model)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     WORD flags = 0;
     if (info)
-        flags = *(WORD*)(info + 0x12);
+        flags = info->flags;
     return flags;
 }
 
@@ -2464,14 +2465,14 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
         float radius;
         BYTE surface, piece, lighting, light;
     };
-    if (!backend || !*(void**)((BYTE*)backend + 0x14))
+    if (!backend || !((GameEntity*)backend)->matrix)
         return false;
     float line[8];
     float* pLine = line;
     memset(line, 0, sizeof(line));
-    int modelId = *(short*)((BYTE*)backend + 0x22);
-    void* modelInfo = GameGetModelInfo(modelId);
-    BYTE* collision = 0;
+    int modelId = ((GameEntity*)backend)->model;
+    GameModelInfo* modelInfo = GameGetModelInfo(modelId);
+    GameCollision* collision = 0;
     // clang-format off
     __asm
     {
@@ -2480,7 +2481,7 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
         mov collision, edx
     }
     // clang-format on
-    BYTE* bounds = collision;
+    GameCollision* bounds = collision;
     if (!bounds)
         return false;
     ColSphere sphere;
@@ -2490,7 +2491,7 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
         cameraSphere.centre.x = centre->x;
         cameraSphere.centre.y = centre->y;
         cameraSphere.centre.z = centre->z;
-        cameraSphere.radius = *(float*)(bounds + 0x24);
+        cameraSphere.radius = bounds->radius;
         if (!GameCameraSphereQuery(&cameraSphere))
             return false;
     }
@@ -2504,7 +2505,7 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
     line[4] = end->x - centre->x;
     line[5] = end->y - centre->y;
     line[6] = end->z - centre->z;
-    float radius = *(float*)(bounds + 0x24);
+    float radius = bounds->radius;
     if (radius < 0.5f)
         radius = 0.5f;
     if (radius < 1.0f)
@@ -2544,10 +2545,10 @@ void GameGetBackendPositionAndHeading(void* entity, CVector* position, float* he
     }
     else
     {
-        position->x = *(float*)((BYTE*)entity + 4);
-        position->y = *(float*)((BYTE*)entity + 8);
-        position->z = *(float*)((BYTE*)entity + 12);
-        *heading = *(float*)((BYTE*)entity + 16);
+        position->x = backend->position.x;
+        position->y = backend->position.y;
+        position->z = backend->position.z;
+        *heading = backend->heading;
     }
 }
 
@@ -2772,14 +2773,14 @@ CVector* __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up)
 }
 
 // 0x000b6490
-BOOL __stdcall GameIsVehicleInStreamingArea(void* vehicle)
+BOOL __stdcall GameIsVehicleInStreamingArea(GameEntity* vehicle)
 {
-    g_gameLocalPedMatrix = *(DWORD*)(*(DWORD*)0xb7cd98 + 0x14);
-    g_gameVehicleMatrix = *(DWORD*)((BYTE*)vehicle + 0x14);
+    g_gameLocalPedMatrix = (*(GamePed**)0xb7cd98)->matrix;
+    g_gameVehicleMatrix = vehicle->matrix;
     if (g_gameLocalPedMatrix && g_gameVehicleMatrix)
     {
-        float* local = (float*)(g_gameLocalPedMatrix + 0x30);
-        float* position = (float*)(g_gameVehicleMatrix + 0x30);
+        float* local = &g_gameLocalPedMatrix->position.x;
+        float* position = &g_gameVehicleMatrix->position.x;
         float y1 = position[1], x1 = position[0], y2 = local[1], x2 = local[0];
         g_gameVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
         if (g_gameVehicleDistanceSquared <= 40000.0f)

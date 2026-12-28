@@ -89,7 +89,7 @@ public:
     {
         CPlayerInfo* info = GetPlayerInfo(player);
         if (info)
-            return *(CRemotePlayer**)((BYTE*)info + 8);
+            return info->remote;
         return 0;
     }
     // 0x0000a1d0

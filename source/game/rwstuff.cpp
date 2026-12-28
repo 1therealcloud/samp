@@ -63,9 +63,9 @@ void* GameRwQueryAtomic7c(void* object)
 // 0x000b1070
 void GameClearModelCollision(int model)
 {
-    BYTE* info = (BYTE*)GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     if (info)
-        *(void**)(info + 0x14) = 0;
+        info->collision = 0;
 }
 
 // GTA SA virtual address: 0x00749B70 (fixed).

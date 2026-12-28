@@ -8,6 +8,8 @@
 
 #include "game/modelarray.h"
 
+struct GameModelInfo;
+
 #pragma pack(push, 1)
 struct CustomModelDownload
 {
@@ -243,9 +245,9 @@ BOOL GameRegisterCustomPed(int base, int model, const char* name, const char* df
 // 0x000a7820
 BOOL GameRegisterCustomObject(int base, int model, const char* name, const char* dff, const char* txd);
 // 0x000a7670
-void* GameClonePedModelInfo(int base, int model);
+GameModelInfo* GameClonePedModelInfo(int base, int model);
 // 0x000a76c0
-void* GameCloneObjectModelInfo(int base, int model);
+GameModelInfo* GameCloneObjectModelInfo(int base, int model);
 // 0x000a7750
 bool GameAttachModelTxd(int model, const char* name, const char* path);
 // 0x000b1b10
@@ -273,7 +275,7 @@ DWORD GameLoadAtomicStream(void* stream, int model);
 // 0x000b4330
 void __stdcall GameSetModelField8(int model, WORD value);
 // 0x000b40e0
-BOOL __stdcall GameIsObjectModelInfo(void* info);
+BOOL __stdcall GameIsObjectModelInfo(GameModelInfo* info);
 // 0x001e0448
 extern DWORD g_gameLoadingCustomModel;
 

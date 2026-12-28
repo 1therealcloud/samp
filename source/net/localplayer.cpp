@@ -194,10 +194,10 @@ void CLocalPlayer::SetSpecialAction(BYTE action)
                 GetPed()->DropStuff();
             if (GetPed()->HasJetpack())
                 GetPed()->DisableJetpack();
-            if (GetPed()->HasDanceState())
-                GetPed()->SetDancePoseState(0);
-            if (GetPed()->HasDanceStyle())
-                GetPed()->SetSecondaryPoseState(0);
+            if (GetPed()->IsCuffed())
+                GetPed()->SetCuffed(0);
+            if (GetPed()->IsCarrying())
+                GetPed()->SetCarrying(0);
             break;
         case 2:
             if (!GetPed()->HasJetpack())
@@ -247,12 +247,12 @@ void CLocalPlayer::SetSpecialAction(BYTE action)
                 GetPed()->GiveStuff(4);
             break;
         case 24:
-            if (!GetPed()->HasDanceState())
-                GetPed()->SetDancePoseState(1);
+            if (!GetPed()->IsCuffed())
+                GetPed()->SetCuffed(1);
             break;
         case 25:
-            if (!GetPed()->HasDanceStyle())
-                GetPed()->SetSecondaryPoseState(1);
+            if (!GetPed()->IsCarrying())
+                GetPed()->SetCarrying(1);
             break;
     }
 }
@@ -264,7 +264,7 @@ BYTE CLocalPlayer::GetSpecialAction()
         return 2;
     if (GetPed()->DoesDancing())
     {
-        switch (*(DWORD*)((BYTE*)GetPed() + 0x2d6))
+        switch (GetPed()->m_danceStyle)
         {
         case 0:
             return 5;
@@ -299,9 +299,9 @@ BYTE CLocalPlayer::GetSpecialAction()
         if (GetPed()->GetStuff() == 4)
             return 21;
     }
-    if (GetPed()->HasDanceState())
+    if (GetPed()->IsCuffed())
         return 24;
-    if (GetPed()->HasDanceStyle())
+    if (GetPed()->IsCarrying())
         return 25;
     return 0;
 }
@@ -556,8 +556,8 @@ BOOL CLocalPlayer::Spawn()
     else
         g_localSkipInitialState = 0;
     g_pGame->RefreshRenderer(m_state.spawnInfo.position.x, m_state.spawnInfo.position.y);
-    if (m_state.ped->HasDanceState())
-        m_state.ped->SetDancePoseState(0);
+    if (m_state.ped->IsCuffed())
+        m_state.ped->SetCuffed(0);
     m_state.ped->SetSpawnInfo(&m_state.spawnInfo.position, m_state.spawnInfo.rotation);
     if (g_customModels && m_state.spawnInfo.customModel > 20000)
     {
@@ -610,7 +610,7 @@ BOOL CLocalPlayer::Spawn()
 void CLocalPlayer::SetColor(DWORD color)
 {
     CPlayerPool* pool = g_pNetGame->GetPlayerPool();
-    PlayerColors::Set(*(WORD*)pool, color);
+    PlayerColors::Set(pool->localId, color);
 }
 
 // 0x00003e00
@@ -758,8 +758,8 @@ void CLocalPlayer::SpectatePlayer(WORD id)
     if (!pool || !pool->IsConnected(id))
         return;
     CRemotePlayer* remote = pool->GetPlayer(id);
-    BYTE state = *((BYTE*)remote + 0x1a);
-    if (state && *((BYTE*)pool->GetPlayer(id) + 0x1a) != 32)
+    BYTE state = remote->m_state.playerState;
+    if (state && pool->GetPlayer(id)->m_state.playerState != 32)
     {
         m_state.spectateType = 1;
         m_state.spectateId = id;
@@ -818,9 +818,9 @@ BYTE CLocalPlayer::GetAimTargetOffset(WORD* id, CVector* offset)
     }
     if (selected == 0)
         return 0;
-    offset->x = hit.x - (*(CMatrix**)((BYTE*)entity + 0x14))->position.x;
-    offset->y = hit.y - (*(CMatrix**)((BYTE*)entity + 0x14))->position.y;
-    offset->z = hit.z - (*(CMatrix**)((BYTE*)entity + 0x14))->position.z;
+    offset->x = hit.x - ((GameEntity*)entity)->matrix->position.x;
+    offset->y = hit.y - ((GameEntity*)entity)->matrix->position.y;
+    offset->z = hit.z - ((GameEntity*)entity)->matrix->position.z;
     *id = selected;
     return kind;
 }
@@ -1160,7 +1160,7 @@ void CLocalPlayer::SendPassengerData()
     data.health = (BYTE)m_state.ped->GetHealth();
     data.armour = (BYTE)m_state.ped->GetArmour();
     data.seat = m_state.ped->GetVehicleSeatIndex();
-    if (m_state.ped->HasDanceState())
+    if (m_state.ped->IsCuffed())
         data.cuffed = 1;
     else
         data.cuffed = 0;
@@ -1474,14 +1474,14 @@ void CLocalPlayer::ProcessSpectating()
     g_pGame->EnableHUD(FALSE);
     m_state.ped->SetHealth(100.0f);
     GetPed()->Teleport(data.position.x, data.position.y, data.position.z + 20.0f);
-    if (m_state.spectateType == 1 && !players->IsConnected(*(WORD*)&m_state.spectateId))
+    if (m_state.spectateType == 1 && !players->IsConnected((WORD)m_state.spectateId))
     {
         m_state.spectateType = 0;
         m_state.spectateProcessed = 0;
     }
     if (m_state.spectateType == 1)
     {
-        WORD id = *(WORD*)&m_state.spectateId;
+        WORD id = (WORD)m_state.spectateId;
         if (players->IsConnected(id) && (!players->GetPlayer(id)->IsActive() || players->GetPlayer(id)->GetState() == 32))
         {
             m_state.spectateType = 0;
@@ -1499,7 +1499,7 @@ void CLocalPlayer::ProcessSpectating()
         }
         else if (m_state.spectateType == 1)
         {
-            WORD id = *(WORD*)&m_state.spectateId;
+            WORD id = (WORD)m_state.spectateId;
             if (players->IsConnected(id))
             {
                 CPed* ped = players->GetPlayer(id)->GetPed();
@@ -1512,7 +1512,7 @@ void CLocalPlayer::ProcessSpectating()
         }
         else if (m_state.spectateType == 2)
         {
-            WORD id = *(WORD*)&m_state.spectateId;
+            WORD id = (WORD)m_state.spectateId;
             if (vehicles->DoesExist(id))
             {
                 CVehicle* vehicle = vehicles->Get(id);
@@ -1609,12 +1609,12 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
                     }
                     else
                     {
-                        BYTE* backend = (BYTE*)data->entity;
+                        GameEntity* backend = (GameEntity*)data->entity;
                         CVector world;
                         world.x = 0;
                         world.y = 0;
                         world.z = 0;
-                        CMatrix* matrix = *(CMatrix**)(backend + 0x14);
+                        CMatrix* matrix = backend->matrix;
                         if (matrix)
                         {
                             GameTransformPoint(&world, matrix, &data->offset);
@@ -1624,9 +1624,9 @@ void CLocalPlayer::SendBullet(PedBulletData* data)
                         }
                         else
                         {
-                            data->offset.x = *(float*)(backend + 4) + data->offset.x;
-                            data->offset.y = *(float*)(backend + 8) + data->offset.y;
-                            data->offset.z = *(float*)(backend + 0xc) + data->offset.z;
+                            data->offset.x = backend->position.x + data->offset.x;
+                            data->offset.y = backend->position.y + data->offset.y;
+                            data->offset.z = backend->position.z + data->offset.z;
                         }
                     }
                 }
@@ -1730,7 +1730,7 @@ void CLocalPlayer::ProcessPassengerEntry()
 {
     KeyPad* keys = KeyStuff::GetInternalKeys();
     CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
-    if (keys->keys1[8] && !keys->keys2[8])
+    if (keys->current.dpadUp && !keys->previous.dpadUp)
     {
         WORD id = vehicles->FindNearestToLocalPlayer();
         if (id < 2000 && vehicles->m_bNotEmpty[id])
@@ -1880,20 +1880,20 @@ BOOL CLocalPlayer::Process()
         {
             g_pGame->EnableHUD(FALSE);
             m_state.ped->ProcessDancing();
-            if (*(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e))
+            if (KeyStuff::GetInternalKeys()->current.triangle)
                 m_state.ped->StopDancing();
         }
-        if (m_state.ped->HasDanceState())
-            m_state.ped->ProcessDancePoseWeapon();
-        if (m_state.ped->HasDanceStyle())
-            m_state.ped->ProcessSecondaryPoseWeapon();
-        if (m_state.ped->DoesHandsUp() && *(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e))
+        if (m_state.ped->IsCuffed())
+            m_state.ped->ProcessCuffed();
+        if (m_state.ped->IsCarrying())
+            m_state.ped->ProcessCarrying();
+        if (m_state.ped->DoesHandsUp() && KeyStuff::GetInternalKeys()->current.triangle)
             m_state.ped->SetControllable(TRUE);
-        if ((m_state.ped->DoesUrinating() && *(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e)) || (m_state.ped->DoesUrinating() && m_state.ped->IsInVehicle()))
+        if ((m_state.ped->DoesUrinating() && KeyStuff::GetInternalKeys()->current.triangle) || (m_state.ped->DoesUrinating() && m_state.ped->IsInVehicle()))
             m_state.ped->StopUrinating();
         if (m_state.ped->GetStuff())
         {
-            if (!*(WORD*)((BYTE*)KeyStuff::GetInternalKeys() + 0x1e) && !m_state.ped->IsInVehicle())
+            if (!KeyStuff::GetInternalKeys()->current.triangle && !m_state.ped->IsInVehicle())
                 m_state.ped->ApplyStuff();
             else
                 m_state.ped->DropStuff();
@@ -2025,11 +2025,11 @@ BOOL CLocalPlayer::Process()
                 m_state.rcMode = 0;
                 m_state.ped->Add();
             }
-            BYTE* pad = (BYTE*)KeyStuff::GetInternalKeys();
+            KeyPad* pad = KeyStuff::GetInternalKeys();
             m_state.ped->GetCurrentWeapon();
             if (!m_state.passengerDriveby)
             {
-                if (*(WORD*)(pad + 0x24) && m_state.ped->EnablePassengerDrivebyMode())
+                if (pad->current.leftShock && m_state.ped->EnablePassengerDrivebyMode())
                     m_state.passengerDriveby = 1;
             }
             else if (m_state.ped->GetCurrentWeapon() == 0 || !m_state.ped->CurrentWeaponHasAmmo())
@@ -2074,8 +2074,8 @@ BOOL CLocalPlayer::Process()
     {
         if (m_state.ped->HasAccessory())
             m_state.ped->DeleteAllAccessories();
-        if (m_state.ped->HasDanceState())
-            m_state.ped->SetDancePoseState(0);
+        if (m_state.ped->IsCuffed())
+            m_state.ped->SetCuffed(0);
         if (m_state.spawnPermission && !m_state.wantsAnotherClass && g_pNetGame->GetState() == CNetGame::StateConnected)
         {
             if (m_state.ped->GetHealth() > 0.0f)

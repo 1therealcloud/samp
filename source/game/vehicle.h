@@ -232,7 +232,7 @@ extern DWORD g_vehicleDetachingTrailer;
 // 0x001181a4
 // 0x0011812c
 // 0x000b3eb0
-void __stdcall GameRemoveDriverByState598(void* vehicle);
+void __stdcall GameRemoveDriverByState598(GameVehicle* vehicle);
 // 0x002abe64
 extern GameVehicle* g_vehicleTrainCursor;
 // 0x002abe68

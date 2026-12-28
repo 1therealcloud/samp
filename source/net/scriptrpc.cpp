@@ -1568,7 +1568,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
     if (player == g_pNetGame->GetPlayerPool()->GetLocalId())
     {
         CPed* ped = g_pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed();
-        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, *(DWORD*)((BYTE*)object + 0x44), *(DWORD*)((BYTE*)ped + 0x44), (double)offsetX, (double)offsetY,
+        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, object->m_nHandle, ped->m_nHandle, (double)offsetX, (double)offsetY,
                               (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
     }
     else
@@ -1577,7 +1577,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
         if (!remote)
             return;
         CPed* ped = remote->GetPed();
-        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, *(DWORD*)((BYTE*)object + 0x44), *(DWORD*)((BYTE*)ped + 0x44), (double)offsetX, (double)offsetY,
+        Scripting::ProcessCommand(&g_rpcAttachObjectToPlayerCommand, object->m_nHandle, ped->m_nHandle, (double)offsetX, (double)offsetY,
                               (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
     }
 }

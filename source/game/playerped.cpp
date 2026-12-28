@@ -193,7 +193,7 @@ struct PedPoseBone
     GameQuaternion rotation;
 };
 // 0x00155130
-static PedPoseBone g_pedSecondaryPose[12] = {
+static PedPoseBone g_pedCarryPose[12] = {
     {7, {0.047865f, -0.062762f, 0.580002f, 0.810782f}},
     {9, {-0.643237f, -0.073994f, -0.748245f, -0.14457f}},
     {14, {0.0f, 0.0f, 0.116218f, 0.993224f}},
@@ -215,7 +215,7 @@ static PedPoseBone g_pedUnusedPose[6] = {
     {4, {-0.029791f, -0.01807f, 0.129976f, 0.990905f}},
 };
 // 0x00155298
-static PedPoseBone g_pedDancePose[9] = {
+static PedPoseBone g_pedCuffedPose[9] = {
     {9, {-0.668289f, 0.180472f, -0.721571f, -0.012454f}},
     {10, {0.041949f, 0.528402f, 0.076601f, 0.844491f}},
     {11, {-0.099772f, 0.556187f, 0.292146f, 0.771591f}},
@@ -248,24 +248,24 @@ CPed::CPed()
     m_arrow = 0;
     m_parachuteObject = 0;
     m_bUrinating = 0;
-    unknown2d2 = 0;
     m_bDancing = 0;
-    m_danceStyle = 0;
+    m_bCuffed = 0;
+    m_bCarrying = 0;
     m_bUsingCellphone = 0;
-    m_lastDanceMove = 0;
+    m_bGoggles = 0;
     m_stuffType = 0;
     m_stuffObject = 0;
     m_drunkLevel = 0;
-    unknown2f6 = 0;
-    unknown2f7 = 0;
-    unknown2f8 = 0;
+    m_bJumpDisabled = 0;
+    m_bCrouchDisabled = 0;
+    m_bSprintDisabled = 0;
     for (int i = 0; i < 10; i++)
     {
         m_accessoryOccupied[i] = FALSE;
         m_accessoryObjects[i] = 0;
         memset(&m_accessoryInfo[i], 0, 52);
     }
-    unknown2f9 = 0;
+    m_pAimMarker = 0;
 }
 
 // 0x000ab7d0
@@ -293,11 +293,11 @@ void CPed::SetInitialState()
 BYTE CPed::GetAim()
 {
     KeyPad* keys = KeyStuff::GetInternalKeys();
-    if (keys->keys1[11])
+    if (keys->current.dpadRight)
         return 1;
-    if (keys->keys1[10])
+    if (keys->current.dpadLeft)
         return 2;
-    BYTE mask = (keys->keys1[9] == 0) - 1;
+    BYTE mask = (keys->current.dpadDown == 0) - 1;
     return mask & 3;
 }
 
@@ -1087,7 +1087,7 @@ BOOL CPed::HasAimTarget()
     GamePed* ped = m_pGamePed;
     if (!ped)
         return FALSE;
-    if (ped->goggles || m_lastDanceMove)
+    if (ped->goggles || m_bGoggles)
         return TRUE;
     return FALSE;
 }
@@ -1100,33 +1100,33 @@ BOOL CPed::Stub000aca50()
 }
 
 // 0x000aca60
-BOOL CPed::HasDanceStyle()
+BOOL CPed::IsCarrying()
 {
-    return m_danceStyle != 0;
+    return m_bCarrying != 0;
 }
 
 // 0x000aca70
-void CPed::SetSecondaryPoseState(DWORD state)
+void CPed::SetCarrying(DWORD state)
 {
-    m_danceStyle = state;
+    m_bCarrying = state;
     if (state)
     {
-        unknown2f7 = 1;
-        unknown2f6 = 1;
-        unknown2f8 = 1;
+        m_bCrouchDisabled = 1;
+        m_bJumpDisabled = 1;
+        m_bSprintDisabled = 1;
     }
     else
     {
-        unknown2f7 = 0;
-        unknown2f6 = 0;
-        unknown2f8 = 0;
+        m_bCrouchDisabled = 0;
+        m_bJumpDisabled = 0;
+        m_bSprintDisabled = 0;
     }
 }
 
 // 0x000acab0
-void CPed::ProcessSecondaryPoseWeapon()
+void CPed::ProcessCarrying()
 {
-    if (!m_danceStyle || !m_pGamePed || !GamePoolPedGetAt(m_nHandle))
+    if (!m_bCarrying || !m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
     DWORD weapon;
     Scripting::ProcessCommand(&g_pedGetCurrentWeaponCommand, m_nHandle, &weapon);
@@ -1135,25 +1135,25 @@ void CPed::ProcessSecondaryPoseWeapon()
 }
 
 // 0x000acb10
-BOOL CPed::HasDanceState()
+BOOL CPed::IsCuffed()
 {
-    return m_bDancing != 0;
+    return m_bCuffed != 0;
 }
 
 // 0x000acb20
-void CPed::SetDancePoseState(DWORD state)
+void CPed::SetCuffed(DWORD state)
 {
-    m_bDancing = state;
-    unknown2f8 = state != 0;
+    m_bCuffed = state;
+    m_bSprintDisabled = state != 0;
 }
 
 // 0x000acb40
-void CPed::ProcessDancePoseWeapon()
+void CPed::ProcessCuffed()
 {
-    if (!m_bDancing)
+    if (!m_bCuffed)
         return;
     if (g_deviceObjectEdit && g_deviceObjectEdit->editing)
-        unknown2f8 = 0;
+        m_bSprintDisabled = 0;
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
     DWORD weapon;
@@ -1415,7 +1415,7 @@ void CPed::ProcessParachuteEvent(const char* name)
         GetMatrix(&matrix);
         if (!GameFindLocalPed())
             return;
-        CMatrix* local = *(CMatrix**)((BYTE*)GameFindLocalPed() + 0x14);
+        CMatrix* local = GameFindLocalPed()->matrix;
         CVector position;
         position.x = (matrix.position.x - local->position.x) * 0.1f + local->position.x;
         position.y = (matrix.position.y - local->position.y) * 0.1f + local->position.y;
@@ -1607,8 +1607,8 @@ void CPed::StartDancing(int style)
 {
     if (style < 0 || style > 3)
         return;
-    unknown2d2 = 1;
-    *(DWORD*)unknown2d6 = style;
+    m_bDancing = 1;
+    m_danceStyle = style;
     if (m_nPlayerNumber == 0)
         ApplyAnimation(g_pedDanceNames[style], g_pedDanceLibraries[style], 16.0f, 1, 0, 0, 0, -1);
 }
@@ -1617,7 +1617,7 @@ void CPed::StartDancing(int style)
 void CPed::StopDancing()
 {
     CMatrix matrix;
-    unknown2d2 = 0;
+    m_bDancing = 0;
     GetMatrix(&matrix);
     Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
 }
@@ -1625,15 +1625,15 @@ void CPed::StopDancing()
 // 0x000ad760
 BOOL CPed::DoesDancing()
 {
-    return unknown2d2 != 0;
+    return m_bDancing != 0;
 }
 
 // 0x000ad770
 const char* CPed::GetAnimationForDance(int move)
 {
-    if (unknown2d2)
+    if (m_bDancing)
     {
-        int style = *(int*)unknown2d6;
+        int style = m_danceStyle;
         if (style >= 0 && style <= 2)
         {
             if (GetModelTable28() == 5 || GetModelTable28() == 22)
@@ -1681,7 +1681,7 @@ BOOL CPed::ApplyStuff()
     else
         keys = KeyStuff::GetPlayerKeys(m_nPlayerNumber);
     SetArmedWeapon(0, 0);
-    if (!m_nPlayerNumber && !PerformingCustomAnimation() && keys->keys1[17])
+    if (!m_nPlayerNumber && !PerformingCustomAnimation() && keys->current.circle)
     {
         if (m_stuffType == 1 || m_stuffType == 2 || m_stuffType == 3)
         {
@@ -1861,8 +1861,8 @@ void CPed::StartUrinating()
     if (m_nPlayerNumber == 0)
         ApplyAnimation("PISS_LOOP", "PAULNMAC", 4.0f, 1, 0, 0, 0, -1);
     Scripting::ProcessCommand(&g_pedCreateUrinationEffectCommand, "PETROLCAN", m_nHandle, 0.0, 0.57999998331069946, (-0.079999998211860657),
-                              0.0, 0.0099999997764825821, 0.0, 1, (DWORD*)unknown2bd);
-    Scripting::ProcessCommand(&g_pedStartUrinationEffectCommand, *(DWORD*)unknown2bd);
+                              0.0, 0.0099999997764825821, 0.0, 1, &m_urinatingParticle);
+    Scripting::ProcessCommand(&g_pedStartUrinationEffectCommand, *&m_urinatingParticle);
     m_bUrinating = 1;
 }
 
@@ -1871,11 +1871,10 @@ void CPed::StopUrinating()
 {
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle) && m_bUrinating)
     {
-        DWORD* effect = (DWORD*)unknown2bd;
-        if (*effect)
+        if (m_urinatingParticle)
         {
-            Scripting::ProcessCommand(&g_pedStopUrinationEffectCommand, *effect);
-            *effect = 0;
+            Scripting::ProcessCommand(&g_pedStopUrinationEffectCommand, m_urinatingParticle);
+            m_urinatingParticle = 0;
         }
         CMatrix matrix;
         GetMatrix(&matrix);
@@ -1904,7 +1903,7 @@ void CPed::ProcessVehicleHorn()
     GamePed* ped = m_pGamePed;
     GameVehicle* vehicle = ped->vehicle;
     if (vehicle && (ped->stateFlags & 0x100) && vehicle->driver == ped)
-        vehicle->horn2 = *(WORD*)((BYTE*)keys + 0x24) != 0;
+        vehicle->horn2 = keys->current.leftShock != 0;
 }
 
 // 0x000adee0
@@ -2499,11 +2498,11 @@ __forceinline void CPed::UpdateBoneMatrices()
 }
 
 // 0x000ae8b0
-void CPed::ApplySecondaryPose()
+void CPed::ApplyCarryPose()
 {
     for (int i = 0; i < 12; i++)
     {
-        int bone = g_pedSecondaryPose[i].bone;
+        int bone = g_pedCarryPose[i].bone;
         // GTA SA virtual address: excluded vtable 0x00863c40.
         if (m_pGamePed && m_pGamePed->vtable != 0x863c40 && m_pGamePed->rwObject)
         {
@@ -2523,7 +2522,7 @@ void CPed::ApplySecondaryPose()
             BYTE* animation = *(BYTE**)(hierarchy + 0x20);
             GameQuaternion* rotation = (GameQuaternion*)(animation + 0x4c + *(DWORD*)(animation + 0x24) * bone);
             if (rotation)
-                *rotation = g_pedSecondaryPose[i].rotation;
+                *rotation = g_pedCarryPose[i].rotation;
         }
     }
     GamePed* backend = m_pGamePed;
@@ -2786,278 +2785,278 @@ void CPed::SetBulletData(PedBulletData* data)
 void CPed::SetKeys(WORD mask, WORD leftRight, WORD upDown)
 {
     KeyPad* keys = KeyStuff::GetPlayerKeys(m_nPlayerNumber);
-    if (keys->keys1[0] && leftRight)
+    if (keys->current.leftStickX && leftRight)
     {
-        keys->keys1[0] = leftRight;
-        keys->keys2[0] = leftRight;
+        keys->current.leftStickX = leftRight;
+        keys->previous.leftStickX = leftRight;
     }
-    else if (leftRight && !keys->keys1[0])
+    else if (leftRight && !keys->current.leftStickX)
     {
-        keys->keys1[0] = leftRight;
-        keys->keys2[0] = 0;
+        keys->current.leftStickX = leftRight;
+        keys->previous.leftStickX = 0;
     }
     else if (!leftRight)
     {
-        keys->keys1[0] = 0;
-        keys->keys2[0] = 0;
+        keys->current.leftStickX = 0;
+        keys->previous.leftStickX = 0;
     }
-    if (keys->keys1[1] && upDown)
+    if (keys->current.leftStickY && upDown)
     {
-        keys->keys1[1] = upDown;
-        keys->keys2[1] = upDown;
+        keys->current.leftStickY = upDown;
+        keys->previous.leftStickY = upDown;
     }
-    else if (upDown && !keys->keys1[1])
+    else if (upDown && !keys->current.leftStickY)
     {
-        keys->keys1[1] = upDown;
-        keys->keys2[1] = 0;
+        keys->current.leftStickY = upDown;
+        keys->previous.leftStickY = 0;
     }
     else if (!upDown)
     {
-        keys->keys1[1] = 0;
-        keys->keys2[1] = 0;
+        keys->current.leftStickY = 0;
+        keys->previous.leftStickY = 0;
     }
     if (mask & 1)
     {
-        if (keys->keys1[4])
+        if (keys->current.leftShoulder1)
         {
-            keys->keys1[4] = 0xff;
-            keys->keys2[4] = 0xff;
+            keys->current.leftShoulder1 = 0xff;
+            keys->previous.leftShoulder1 = 0xff;
         }
         else
         {
-            keys->keys1[4] = 0xff;
-            keys->keys2[4] = 0;
+            keys->current.leftShoulder1 = 0xff;
+            keys->previous.leftShoulder1 = 0;
         }
     }
     else
     {
-        keys->keys1[4] = 0;
-        keys->keys2[4] = 0;
+        keys->current.leftShoulder1 = 0;
+        keys->previous.leftShoulder1 = 0;
     }
     mask >>= 1;
     if (m_pGamePed && (m_pGamePed->stateFlags & 0x100) && (mask & 1))
     {
-        if (keys->keys1[18])
+        if (keys->current.leftShock)
         {
-            keys->keys1[18] = 0xff;
-            keys->keys2[18] = 0xff;
+            keys->current.leftShock = 0xff;
+            keys->previous.leftShock = 0xff;
         }
         else
         {
-            keys->keys1[18] = 0xff;
-            keys->keys2[18] = 0;
+            keys->current.leftShock = 0xff;
+            keys->previous.leftShock = 0;
         }
     }
     else
     {
-        keys->keys1[18] = 0;
-        keys->keys2[18] = 0;
+        keys->current.leftShock = 0;
+        keys->previous.leftShock = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[17])
+        if (keys->current.circle)
         {
-            keys->keys1[17] = 0xff;
-            keys->keys2[17] = 0xff;
+            keys->current.circle = 0xff;
+            keys->previous.circle = 0xff;
         }
         else
         {
-            keys->keys1[17] = 0xff;
-            keys->keys2[17] = 0;
+            keys->current.circle = 0xff;
+            keys->previous.circle = 0;
         }
     }
     else
     {
-        keys->keys1[17] = 0;
-        keys->keys2[17] = 0;
+        keys->current.circle = 0;
+        keys->previous.circle = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[16])
+        if (keys->current.cross)
         {
-            keys->keys1[16] = 0xff;
-            keys->keys2[16] = 0xff;
+            keys->current.cross = 0xff;
+            keys->previous.cross = 0xff;
         }
         else
         {
-            keys->keys1[16] = 0xff;
-            keys->keys2[16] = 0;
+            keys->current.cross = 0xff;
+            keys->previous.cross = 0;
         }
     }
     else
     {
-        keys->keys1[16] = 0;
-        keys->keys2[16] = 0;
+        keys->current.cross = 0;
+        keys->previous.cross = 0;
     }
     mask >>= 1;
     // GTA SA virtual address: jetpack task vtable 0x008705c4.
     if ((mask & 1) && !(m_pGamePed && !(m_pGamePed->stateFlags & 0x100) && m_pGamePed->tasks->jumpJetpack && *m_pGamePed->tasks->jumpJetpack == 0x8705c4))
     {
-        if (keys->keys1[15])
+        if (keys->current.triangle)
         {
-            keys->keys1[15] = 0xff;
-            keys->keys2[15] = 0xff;
+            keys->current.triangle = 0xff;
+            keys->previous.triangle = 0xff;
         }
         else
         {
-            keys->keys1[15] = 0xff;
-            keys->keys2[15] = 0;
+            keys->current.triangle = 0xff;
+            keys->previous.triangle = 0;
         }
     }
     else
     {
-        keys->keys1[15] = 0;
-        keys->keys2[15] = 0;
+        keys->current.triangle = 0;
+        keys->previous.triangle = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[14])
+        if (keys->current.square)
         {
-            keys->keys1[14] = 0xff;
-            keys->keys2[14] = 0xff;
+            keys->current.square = 0xff;
+            keys->previous.square = 0xff;
         }
         else
         {
-            keys->keys1[14] = 0xff;
-            keys->keys2[14] = 0;
+            keys->current.square = 0xff;
+            keys->previous.square = 0;
         }
     }
     else
     {
-        keys->keys1[14] = 0;
-        keys->keys2[14] = 0;
+        keys->current.square = 0;
+        keys->previous.square = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[7])
+        if (keys->current.rightShoulder2)
         {
-            keys->keys1[7] = 0xff;
-            keys->keys2[7] = 0xff;
+            keys->current.rightShoulder2 = 0xff;
+            keys->previous.rightShoulder2 = 0xff;
         }
         else
         {
-            keys->keys1[7] = 0xff;
-            keys->keys2[7] = 0;
+            keys->current.rightShoulder2 = 0xff;
+            keys->previous.rightShoulder2 = 0;
         }
     }
     else
     {
-        keys->keys1[7] = 0;
-        keys->keys2[7] = 0;
+        keys->current.rightShoulder2 = 0;
+        keys->previous.rightShoulder2 = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[6])
+        if (keys->current.rightShoulder1)
         {
-            keys->keys1[6] = 0xff;
-            keys->keys2[6] = 0xff;
+            keys->current.rightShoulder1 = 0xff;
+            keys->previous.rightShoulder1 = 0xff;
         }
         else
         {
-            keys->keys1[6] = 0xff;
-            keys->keys2[6] = 0;
+            keys->current.rightShoulder1 = 0xff;
+            keys->previous.rightShoulder1 = 0;
         }
     }
     else
     {
-        keys->keys1[6] = 0;
-        keys->keys2[6] = 0;
+        keys->current.rightShoulder1 = 0;
+        keys->previous.rightShoulder1 = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[5])
+        if (keys->current.leftShoulder2)
         {
-            keys->keys1[5] = 0xff;
-            keys->keys2[5] = 0xff;
+            keys->current.leftShoulder2 = 0xff;
+            keys->previous.leftShoulder2 = 0xff;
         }
         else
         {
-            keys->keys1[5] = 0xff;
-            keys->keys2[5] = 0;
+            keys->current.leftShoulder2 = 0xff;
+            keys->previous.leftShoulder2 = 0;
         }
     }
     else
     {
-        keys->keys1[5] = 0;
-        keys->keys2[5] = 0;
+        keys->current.leftShoulder2 = 0;
+        keys->previous.leftShoulder2 = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[19] == 0xff)
+        if (keys->current.rightShock == 0xff)
         {
-            keys->keys1[19] = 0xff;
-            keys->keys2[19] = 0xff;
+            keys->current.rightShock = 0xff;
+            keys->previous.rightShock = 0xff;
         }
         else
         {
-            keys->keys1[19] = 0xff;
-            keys->keys2[19] = 0;
+            keys->current.rightShock = 0xff;
+            keys->previous.rightShock = 0;
         }
     }
     else
     {
-        keys->keys1[19] = 0;
-        keys->keys2[19] = 0;
+        keys->current.rightShock = 0;
+        keys->previous.rightShock = 0;
     }
     mask >>= 1;
     if (mask & 1)
     {
-        if (keys->keys1[21] == 0xff)
+        if (keys->current.pedWalk == 0xff)
         {
-            keys->keys1[21] = 0xff;
-            keys->keys2[21] = 0xff;
+            keys->current.pedWalk = 0xff;
+            keys->previous.pedWalk = 0xff;
         }
         else
         {
-            keys->keys1[21] = 0xff;
-            keys->keys2[21] = 0;
+            keys->current.pedWalk = 0xff;
+            keys->previous.pedWalk = 0;
         }
     }
     else
     {
-        keys->keys1[21] = 0;
-        keys->keys2[21] = 0;
+        keys->current.pedWalk = 0;
+        keys->previous.pedWalk = 0;
     }
     mask >>= 1;
     BYTE value = mask & 3;
     if (value == 2)
     {
-        keys->keys1[3] = (WORD)128;
-        keys->keys2[3] = (WORD)128;
+        keys->current.rightStickY = (WORD)128;
+        keys->previous.rightStickY = (WORD)128;
     }
     else if (value == 1)
     {
-        keys->keys1[3] = (WORD)-128;
-        keys->keys2[3] = (WORD)-128;
+        keys->current.rightStickY = (WORD)-128;
+        keys->previous.rightStickY = (WORD)-128;
     }
     else
     {
-        keys->keys1[3] = 0;
-        keys->keys2[3] = 0;
+        keys->current.rightStickY = 0;
+        keys->previous.rightStickY = 0;
     }
     mask >>= 2;
     value = mask & 3;
     if (value == 2)
     {
-        keys->keys1[2] = (WORD)128;
-        keys->keys2[2] = (WORD)128;
+        keys->current.rightStickX = (WORD)128;
+        keys->previous.rightStickX = (WORD)128;
     }
     else if (value == 1)
     {
-        keys->keys1[2] = (WORD)-128;
-        keys->keys2[2] = (WORD)-128;
+        keys->current.rightStickX = (WORD)-128;
+        keys->previous.rightStickX = (WORD)-128;
     }
     else
     {
-        keys->keys1[2] = 0;
-        keys->keys2[2] = 0;
+        keys->current.rightStickX = 0;
+        keys->previous.rightStickX = 0;
     }
     KeyStuff::SetKeys(m_nPlayerNumber, keys);
 }
@@ -3067,37 +3066,37 @@ WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
 {
     WORD result = 0;
     KeyPad* keys = KeyStuff::GetInternalKeys();
-    *leftRight = keys->keys1[0];
-    *upDown = keys->keys1[1];
-    if ((short)keys->keys1[2] > 0)
+    *leftRight = keys->current.leftStickX;
+    *upDown = keys->current.leftStickY;
+    if ((short)keys->current.rightStickX > 0)
         result = 1;
     result <<= 1;
-    if ((short)keys->keys1[2] < 0)
+    if ((short)keys->current.rightStickX < 0)
         result |= 1;
     result <<= 1;
-    if ((short)keys->keys1[3] > 0)
+    if ((short)keys->current.rightStickY > 0)
         result |= 1;
     result <<= 1;
-    if ((short)keys->keys1[3] < 0)
+    if ((short)keys->current.rightStickY < 0)
         result |= 1;
     result <<= 1;
-    if (keys->keys1[21])
+    if (keys->current.pedWalk)
         result |= 1;
     result <<= 1;
-    if (keys->keys1[19])
+    if (keys->current.rightShock)
         result |= 1;
     result <<= 1;
     GamePed* ped = m_pGamePed;
-    if (ped && (ped->stateFlags & 0x100) && keys->keys1[5])
+    if (ped && (ped->stateFlags & 0x100) && keys->current.leftShoulder2)
         result |= 1;
     result <<= 1;
-    if (keys->keys1[6])
+    if (keys->current.rightShoulder1)
         result |= 1;
     result <<= 1;
-    if (ped && (ped->stateFlags & 0x100) && keys->keys1[7])
+    if (ped && (ped->stateFlags & 0x100) && keys->current.rightShoulder2)
         result |= 1;
     result <<= 1;
-    if (keys->keys1[14])
+    if (keys->current.square)
         result |= 1;
     result <<= 1;
     BOOL jetpack = FALSE;
@@ -3108,10 +3107,10 @@ WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
         if (task && *task == 0x8705c4)
             jetpack = TRUE;
     }
-    if (!jetpack && keys->keys1[15])
+    if (!jetpack && keys->current.triangle)
         result |= 1;
     result <<= 1;
-    if (keys->keys1[16])
+    if (keys->current.cross)
         result |= 1;
     result <<= 1;
     BOOL empty = FALSE;
@@ -3126,13 +3125,13 @@ WORD CPed::GetKeys(WORD* leftRight, WORD* upDown)
                 empty = TRUE;
         }
     }
-    if (!empty && keys->keys1[17])
+    if (!empty && keys->current.circle)
         result |= 1;
     result <<= 1;
-    if (keys->keys1[18])
+    if (keys->current.leftShock)
         result |= 1;
     result <<= 1;
-    if (keys->keys1[4])
+    if (keys->current.leftShoulder1)
         result |= 1;
     return result;
 }
@@ -3400,14 +3399,14 @@ void CPed::GetCameraAimRay(CVector* origin, CVector* target)
 // 0x000afa60
 void CPed::EnableGoggles()
 {
-    if (m_pGamePed && (m_pGamePed->goggles || m_lastDanceMove))
+    if (m_pGamePed && (m_pGamePed->goggles || m_bGoggles))
         return;
     if (!GetWeaponSlot(44) && !GetWeaponSlot(45))
         GiveWeapon(44, 1);
     CTaskUseGoggles* task = new CTaskUseGoggles;
     // The native allocation/constructor path does not handle a null result here.
     task->ApplyToPed(this);
-    m_lastDanceMove = 1;
+    m_bGoggles = 1;
 }
 
 // 0x000afb10
@@ -3415,9 +3414,9 @@ void CPed::ClearAimTarget()
 {
     if (!m_pGamePed)
         return;
-    if (!m_pGamePed->goggles && !m_lastDanceMove)
+    if (!m_pGamePed->goggles && !m_bGoggles)
         return;
-    m_lastDanceMove = 0;
+    m_bGoggles = 0;
     GamePed* ped = m_pGamePed;
     // clang-format off
     // GTA SA virtual address: native thiscall backend, no arguments.
@@ -3489,17 +3488,17 @@ void CPed::SetWeaponAmmo(BYTE weapon, WORD ammo)
 // 0x000afcb0
 void CPed::ProcessDancing()
 {
-    if (!unknown2d2 || !m_pGamePed || !CEntity::DoesExist() || m_nPlayerNumber)
+    if (!m_bDancing || !m_pGamePed || !CEntity::DoesExist() || m_nPlayerNumber)
         return;
     KeyPad* keys = KeyStuff::GetInternalKeys();
-    short vertical = (short)keys->keys2[1];
-    short horizontal = (short)keys->keys2[0];
+    short vertical = (short)keys->previous.leftStickY;
+    short horizontal = (short)keys->previous.leftStickX;
     if (!PerformingCustomAnimation())
     {
-        DWORD style = *(DWORD*)unknown2d6;
+        int style = m_danceStyle;
         ApplyAnimation(g_pedDanceNames[style], g_pedDanceLibraries[style], 4.0f, 1, 0, 0, 0, 0);
     }
-    int alternate = keys->keys1[16];
+    int alternate = keys->current.cross;
     int move;
     if (vertical > 0 && horizontal == 0 && !alternate)
         move = 0;
@@ -3535,13 +3534,13 @@ void CPed::ProcessDancing()
         move = 15;
     else
         return;
-    if (move == *(int*)(unknown2d6 + 4))
+    if (move == m_lastDanceMove)
         return;
-    *(int*)(unknown2d6 + 4) = move;
+    m_lastDanceMove = move;
     const char* animation = GetAnimationForDance(move);
     if (animation)
     {
-        DWORD style = *(DWORD*)unknown2d6;
+        int style = m_danceStyle;
         ApplyAnimation(animation, g_pedDanceLibraries[style], 4.0f, 0, 0, 0, 0, 0);
     }
 }
@@ -3677,13 +3676,13 @@ void CPed::ProcessAccessories()
 }
 
 // 0x000b0360
-void CPed::ApplyDancePose()
+void CPed::ApplyCuffedPose()
 {
     for (int i = 0; i < 9; i++)
     {
-        GameQuaternion* rotation = (GameQuaternion*)GetBoneQuaternion(g_pedDancePose[i].bone);
+        GameQuaternion* rotation = (GameQuaternion*)GetBoneQuaternion(g_pedCuffedPose[i].bone);
         if (rotation)
-            *rotation = g_pedDancePose[i].rotation;
+            *rotation = g_pedCuffedPose[i].rotation;
     }
     {
         float factor;
@@ -3833,11 +3832,11 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     m_arrow = 0;
     m_parachuteObject = 0;
     m_bUsingCellphone = 0;
-    m_lastDanceMove = 0;
-    unknown2d2 = 0;
-    m_bUrinating = 0;
+    m_bGoggles = 0;
     m_bDancing = 0;
-    m_danceStyle = 0;
+    m_bUrinating = 0;
+    m_bCuffed = 0;
+    m_bCarrying = 0;
     SetModelIndex(model);
     if (m_pGamePed && GamePoolPedGetAt(m_nHandle))
     {
@@ -3848,9 +3847,9 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     m_stuffType = 0;
     m_stuffObject = 0;
     m_drunkLevel = 0;
-    unknown2f6 = 0;
-    unknown2f7 = 0;
-    unknown2f8 = 0;
+    m_bJumpDisabled = 0;
+    m_bCrouchDisabled = 0;
+    m_bSprintDisabled = 0;
     m_bHasBulletData = FALSE;
     memset(&m_bulletData, 0, sizeof(m_bulletData));
     CMatrix matrix;
@@ -3865,7 +3864,7 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
         m_accessoryObjects[i] = 0;
         memset(&m_accessoryInfo[i], 0, 52);
     }
-    unknown2f9 = 0;
+    m_pAimMarker = 0;
     m_bHasBulletData = FALSE;
     memset(&m_bulletData, 0, sizeof(m_bulletData));
 }
@@ -3939,31 +3938,31 @@ void CPed::ProcessAimMarker()
     CVector position;
     if (GetAimHit(&position))
     {
-        if (!unknown2f9)
+        if (!m_pAimMarker)
         {
             CVector rotation = {0, 0, 0};
             srand((unsigned)time(0));
             CObject* object = g_pGame->NewObject(19282, 0, 0, 0, rotation, 200.0f, 0, 0);
-            unknown2f9 = (DWORD)object;
+            m_pAimMarker = object;
             object->SetCollisionFlag(0);
-            ((CEntity*)unknown2f9)->Add();
+            m_pAimMarker->Add();
         }
-        ((CEntity*)unknown2f9)->Teleport(position.x, position.y, position.z);
+        m_pAimMarker->Teleport(position.x, position.y, position.z);
     }
-    else if (unknown2f9)
+    else if (m_pAimMarker)
     {
-        delete (CObject*)unknown2f9;
-        unknown2f9 = 0;
+        delete m_pAimMarker;
+        m_pAimMarker = 0;
     }
 }
 
 // 0x000b0e70
 void CPed::ProcessAnimationPose()
 {
-    if (m_bDancing)
-        ApplyDancePose();
-    if (m_danceStyle)
-        ApplySecondaryPose();
+    if (m_bCuffed)
+        ApplyCuffedPose();
+    if (m_bCarrying)
+        ApplyCarryPose();
 }
 
 // 0x000b0ea0
@@ -3978,20 +3977,20 @@ void CPed::ProcessCameraAimMarker()
     CVector position;
     if (GetCameraAimHit(&position))
     {
-        if (!unknown2f9)
+        if (!m_pAimMarker)
         {
             CVector rotation = {0, 0, 0};
             srand((unsigned)time(0));
             CObject* object = g_pGame->NewObject(3065, 0, 0, 0, rotation, 200.0f, 0, 0);
-            unknown2f9 = (DWORD)object;
+            m_pAimMarker = object;
             object->SetCollisionFlag(0);
-            ((CEntity*)unknown2f9)->Add();
+            m_pAimMarker->Add();
         }
-        ((CEntity*)unknown2f9)->Teleport(position.x, position.y, position.z);
+        m_pAimMarker->Teleport(position.x, position.y, position.z);
     }
-    else if (unknown2f9)
+    else if (m_pAimMarker)
     {
-        delete (CObject*)unknown2f9;
-        unknown2f9 = 0;
+        delete m_pAimMarker;
+        m_pAimMarker = 0;
     }
 }
