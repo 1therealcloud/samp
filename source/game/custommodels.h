@@ -26,13 +26,30 @@ struct CustomModelWorker
     DWORD result;
     CustomModelDownload download;
 };
+struct CustomModelRecord
+{
+    BYTE dffCached, txdCached;
+    BYTE dffMarked, txdMarked;
+    BYTE dffRequested, txdRequested;
+    BYTE failed;
+    BYTE type; // 1 ped, 2 object
+    DWORD virtualWorld;
+    int baseModel, model;
+    BYTE unknown14[50]; // never filled by the client
+    DWORD dffHash, txdHash;
+    DWORD dffSize, txdSize;
+    BYTE firstHour, lastHour;
+    BYTE loaded, releasePending;
+    DWORD releaseDelay;
+};
 #pragma pack(pop)
+STATIC_ASSERT(sizeof(CustomModelRecord) == 0x5e);
+STATIC_ASSERT(offsetof(CustomModelRecord, dffHash) == 0x46);
 STATIC_ASSERT(sizeof(CustomModelDownload) == 0x11e);
 STATIC_ASSERT(sizeof(CustomModelWorker) == 0x230);
 STATIC_ASSERT(offsetof(CustomModelWorker, download) == 0x112);
 STATIC_ASSERT(offsetof(CustomModelWorker, failed) == 0x10d);
-struct CustomModelRecord;
-// Native allocation extent0x206D; fields remain opaque except observed accesses.
+#pragma pack(push, 1)
 class CCustomModels
 {
 public:
@@ -50,33 +67,44 @@ public:
     // 0x00008200
     DWORD GetActiveVirtualWorld()
     {
-        return *(DWORD*)(nativeState + 0x20f);
+        return virtualWorld;
     }
     // Unchanged worlds retain both completion/stop flags.
     // 0x00017820
     void SetActiveVirtualWorld(DWORD world)
     {
-        if (*(DWORD*)(nativeState + 0x20f) != world)
+        if (virtualWorld != world)
         {
-            *(DWORD*)(nativeState + 0x20f) = world;
-            nativeState[0x219] = 0;
-            nativeState[0x218] = 0;
+            virtualWorld = world;
+            stopRequested = 0;
+            requestsFinished = 0;
         }
     }
     // 0x00008210
     BYTE GetStopFlag()
     {
-        return nativeState[0x219];
+        return stopRequested;
     }
     // 0x0000e400
     void RequestStop()
     {
-        nativeState[0x219] = 1;
+        stopRequested = 1;
         StopWorkers();
     }
 
     CModelArray<CustomModelRecord*> records;
-    BYTE nativeState[0x2065];
+    BYTE initialized;
+    char cacheDirectory[261], localDirectory[261];
+    DWORD transferState; // 1 downloading, 2 idle
+    DWORD virtualWorld;
+    DWORD expectedRecordCount;
+    BYTE recordsComplete, requestsFinished, stopRequested;
+    CustomModelDownload directDownload;
+    BYTE compressed[4096];
+    DWORD compressedLength;
+    BYTE workersStarted;
+    CustomModelWorker workers[6];
+    DWORD unpackedBytes, compressedBytes;
     // 0x0000d070
     void ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, const void* data, DWORD length);
     // 0x0000da80
@@ -136,7 +164,7 @@ public:
     void ClearTransferStorage();
     // Allocates before validation; invalid base IDs deliberately leak that allocation.
     // 0x0000d550
-    DWORD AddRecord(DWORD index, const void* record);
+    DWORD AddRecord(DWORD index, const CustomModelRecord* record);
     // 0x0000d5a0
     DWORD DeleteRecord(DWORD index);
     // Signals six workers; does not join threads or free their storage.
@@ -196,6 +224,7 @@ public:
     // 0x0000c2e0
     BOOL LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash);
 };
+#pragma pack(pop)
 STATIC_ASSERT(sizeof(CCustomModels) == 0x206d);
 // 0x002aca28
 extern CCustomModels* g_customModels;

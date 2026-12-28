@@ -1311,8 +1311,8 @@ void ScrCustomModelRecord(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    BYTE record[94];
-    memset(record, 0, sizeof(record));
+    CustomModelRecord record;
+    memset(&record, 0, sizeof(record));
     DWORD index = 0, count = 0;
     if (!g_customModels)
     {
@@ -1324,17 +1324,17 @@ void ScrCustomModelRecord(RPCParameters* parameters)
     }
     stream.Read(index);
     stream.Read(count);
-    stream.ReadBits(record + 7, 8, true);
-    stream.ReadBits(record + 8, 32, true);
-    stream.ReadBits(record + 0xc, 32, true);
-    stream.ReadBits(record + 0x10, 32, true);
-    stream.ReadBits(record + 0x46, 32, true);
-    stream.ReadBits(record + 0x4a, 32, true);
-    stream.ReadBits(record + 0x4e, 32, true);
-    stream.ReadBits(record + 0x52, 32, true);
-    stream.ReadBits(record + 0x56, 8, true);
-    stream.ReadBits(record + 0x57, 8, true);
-    g_customModels->AddRecord(index, record);
+    stream.Read(record.type);
+    stream.Read(record.virtualWorld);
+    stream.Read(record.baseModel);
+    stream.Read(record.model);
+    stream.Read(record.dffHash);
+    stream.Read(record.txdHash);
+    stream.Read(record.dffSize);
+    stream.Read(record.txdSize);
+    stream.Read(record.firstHour);
+    stream.Read(record.lastHour);
+    g_customModels->AddRecord(index, &record);
     g_customModels->SetExpectedRecordCount(count);
 }
 
