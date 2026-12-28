@@ -296,7 +296,7 @@ private:
     bool m_bVisible;
     bool m_bCaption;
     bool m_bMinimized;
-    char m_wszCaption[256]; // Native ANSI caption at +0x16.
+    char m_wszCaption[256];
 
     int m_x;
     int m_y;
@@ -336,7 +336,7 @@ private:
 //--------------------------------------------------------------------------------------
 struct DXUTTextureNode
 {
-    char strFilename[MAX_PATH]; // Native texture node +0x104 pointer.
+    char strFilename[MAX_PATH];
     IDirect3DTexture9* pTexture;
     DWORD dwWidth;
     DWORD dwHeight;
@@ -344,7 +344,7 @@ struct DXUTTextureNode
 
 struct DXUTFontNode
 {
-    char strFace[MAX_PATH]; // Native font node is ANSI even with UTF-16 edit buffers.
+    char strFace[MAX_PATH];
     ID3DXFont* pFont;
     LONG  nHeight;
     LONG  nWeight;
@@ -882,7 +882,7 @@ protected:
     bool m_bPressed;
     RECT m_rcButton;
 
-    // SA-MP: fixed button colour (set by the render panel); the names are ours.
+    // SA-MP: fixed button colour (set by the render panel)
     bool m_bColorOverride;
     D3DXCOLOR m_ColorOverride;
 };
@@ -914,7 +914,7 @@ public:
     // 0x0009b470
     WCHAR& operator[]( int n );
     // 0x0006eea0
-    void SetMaskText( bool bMask ) { m_nativeMaskText = bMask; }
+    void SetMaskText( bool bMask ) { m_bMaskText = bMask; }
     DXUTFontNode* GetFontNode() { return m_pFontNode; }
     void SetFontNode( DXUTFontNode *pFontNode ) { m_pFontNode = pFontNode; }
     // 0x0009b480
@@ -923,10 +923,9 @@ public:
     // 0x0009b490
 
     bool InsertChar( int nIndex, WCHAR wChar ); // Inserts the char at specified index. If nIndex == -1, insert to the end.
-    // Native ANSI/DBCS path: only the first lead byte returns false.
+    // returns false only for the first byte of a dbcs pair
     // 0x0009b520
     bool InsertChar(int nIndex, char ch);
-    // Preserves native whole-object assignment in the single-byte path.
     // 0x0009bbf0
     bool OverwriteAnsiChar(int nIndex, char ch);
     // 0x0009b5d0
@@ -956,13 +955,12 @@ private:
     int    m_nBufferSize;   // Size of the buffer allocated, in characters
 
     // Uniscribe-specific
-    BYTE m_pendingLeadByte;    // Native +8 caches the first ANSI/DBCS byte, not a bool.
+    BYTE m_pendingLeadByte;    // first byte of a dbcs pair
     DXUTFontNode* m_pFontNode;          // Font node for the font that this buffer uses
     bool m_bAnalyseRequired;            // True if the string has changed since last analysis.
     SCRIPT_STRING_ANALYSIS m_Analysis;
-    bool m_nativeMaskText; // Native field +18; selects masked analysis text.
+    bool m_bMaskText;
     friend class CDXUTEditBox;
-    friend class NativeDxutLayoutProbe;  // Analysis for the current string
 
 private:
     // Empty implementation of the Uniscribe API
@@ -1036,9 +1034,8 @@ public:
     void SetText(const char* text, bool bSelected = false);
     // 0x000850d0
     const char* GetText();
-    // Updates both native mask flags, without invalidating cached analysis.
     // 0x0006eeb0
-    void SetPasswordMode(bool enabled) { m_nativeFlag126 = enabled; m_Buffer.SetMaskText(enabled); }
+    void SetPasswordMode(bool enabled) { m_bPasswordMode = enabled; m_Buffer.SetMaskText(enabled); }
     int GetTextLength() { return m_Buffer.GetTextSize(); }  // Returns text length in chars excluding NULL.
     // 0x00088950
     HRESULT GetTextCopy( LPWSTR strDest, UINT bufferCount );
@@ -1082,7 +1079,7 @@ protected:
     bool     m_bInsertMode;  // If true, control is in insert mode. Else, overwrite mode.
     int      m_nSelStart;    // Starting position of the selection. The caret marks the end.
     int      m_nFirstVisible;// First visible character in the edit control
-    bool m_nativeFlag126;    // Native constructor writes false before the colors.
+    bool m_bPasswordMode;
     D3DCOLOR m_TextColor;    // Text color
     D3DCOLOR m_SelTextColor; // Selected text color
     D3DCOLOR m_SelBkColor;   // Selected background color

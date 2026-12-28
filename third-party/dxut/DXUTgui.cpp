@@ -1048,7 +1048,6 @@ void CDXUTDialog::InitDefaultElements()
     m_CapElement.SetFont(1, 0xffd2d2d2, 4);
     m_CapElement.TextureColor.Blend(DXUT_STATE_NORMAL, 10.0f);
     m_CapElement.FontColor.Blend(DXUT_STATE_NORMAL, 10.0f);
-    // Native STATIC stores font state only; unused texture fields remain unspecified.
     element.SetFont(1, 0xffffffff, 5);
     element.SetFont(1, 0xffbebebe, 0x44);
     element.FontColor.States[DXUT_STATE_DISABLED] = 0xc8c8c8c8;
@@ -2962,7 +2961,7 @@ CDXUTEditBox::CDXUTEditBox( CDXUTDialog *pDialog )
     m_nSelStart = 0;
     m_nCaret = 0;
     m_bMouseDrag = false;
-    m_nativeFlag126 = false;
+    m_bPasswordMode = false;
     m_TextColor = D3DCOLOR_ARGB( 255, 16, 16, 16 );
     m_SelTextColor = D3DCOLOR_ARGB( 255, 255, 255, 255 );
     m_SelBkColor = D3DCOLOR_ARGB( 255, 40, 50, 92 );
@@ -3829,7 +3828,6 @@ HRESULT CDXUTListBox::AddItem(const char* value, void* data, DWORD color)
     item->bSelected = false;
     item->dwColor = color;
     item->bNoHighlight = false;
-    // Native initializes only64 bytes of each129-byte subitem buffer.
     for (int i = 0; i < 3; ++i)
         memset(item->strSubItems[i], 0, 64);
     HRESULT result = m_Items.Add(item);
@@ -4008,7 +4006,7 @@ bool CDXUTListBox::HandleMouse(UINT message, POINT point, WPARAM keys, LPARAM lp
                     clicked < (int)m_Items.GetSize() &&
                     clicked < m_ScrollBar.GetTrackPos() + m_ScrollBar.GetPageSize())
                 {
-                    // SA-MP: unlike the stock list box, a click does not start a m_bDrag.
+                    // SA-MP: unlike the stock list box, a click does not start a drag.
                     SetCapture(DXUTGetHWND());
 
                     if (message == WM_LBUTTONDBLCLK)
@@ -4381,7 +4379,7 @@ void CDXUTEditBox::PasteFromClipboard()
 // 0x000853a0
 const wchar_t* InputMaskWideText(const wchar_t* text)
 {
-    memset(g_inputMaskedText, 0, 511); // Native clears exactly 511 bytes.
+    memset(g_inputMaskedText, 0, 511);
     int length = (int)wcslen(text);
     int i = 0;
     if (length <= 255)
@@ -4770,7 +4768,7 @@ void CDXUTEditBox::Render( IDirect3DDevice9* pd3dDevice, float fElapsedTime )
         m_pDialog->DrawRect( &selection, m_SelBkColor );
     }
     // SA-MP: masked (password) boxes draw the same text through InputMaskWideText.
-    if( !m_nativeFlag126 )
+    if( !m_bPasswordMode )
     {
         m_Elements.GetAt( 0 )->FontColor.Current = D3DXCOLOR( m_TextColor );
         m_pDialog->DrawTextW( m_Buffer.GetBuffer() + m_nFirstVisible, m_Elements.GetAt( 0 ), &m_rcText, false, -1 );
@@ -6500,8 +6498,7 @@ void CDXUTIMEEditBox::RenderCandidateReadingWindow( IDirect3DDevice9* pd3dDevice
         nSingleLineHeight = nHeightRequired = rc.bottom - rc.top;
     }
 
-    // Native keeps the window below the composition line, even when it
-    // extends past the dialog bottom. Only the right edge is adjusted.
+    // stays below the composition line even past the dialog bottom, only the right edge is adjusted
     SetRect( &rc, s_ptCompString.x + nXComp, s_ptCompString.y + m_rcText.bottom - m_rcText.top,
                   s_ptCompString.x + nXComp + nWidthRequired, s_ptCompString.y + m_rcText.bottom - m_rcText.top + nHeightRequired );
     if( rc.right > m_pDialog->GetWidth() )
@@ -6844,7 +6841,6 @@ HRESULT CDXUTDialog::OnRender( float fElapsedTime )
     // Set up a state block here and restore it when finished drawing all the controls
     m_pManager->m_pStateBlock->Capture();
 
-    // Native begins the sprite before configuring and drawing the dialog background.
     m_pManager->m_pSprite->Begin(D3DXSPRITE_DONOTSAVESTATE);
 
     pd3dDevice->SetRenderState( D3DRS_ALPHABLENDENABLE, TRUE );
@@ -7024,7 +7020,7 @@ void CDXUTIMEEditBox::Initialize()
 {
     if( s_hDllImm32 ) // Only need to do once
         return;
-    g_inputImeActivityTick = GetTickCount(); // Native Initialize RVA 0x0008bcc0.
+    g_inputImeActivityTick = GetTickCount();
 
     FARPROC Temp;
 
@@ -7250,7 +7246,7 @@ void CDXUTElement::SetFont( UINT iFont, D3DCOLOR defaultFontColor, DWORD dwTextF
     FontColor.Init( defaultFontColor );
 }
 
-// Isolated native SA-MP dialog theme. Values reviewed from RVA 0x0008d200.
+// sa-mp dialog theme
 #include "config.h"
 #include "dxstdafx.h"
 #include "render/fontrender.h"
