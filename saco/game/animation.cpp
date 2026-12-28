@@ -9,8 +9,10 @@
 char szAnimationNames[1812][36] = {
 #include "game/animation_names.inc"
 };
+#ifndef SAMPSRV
 // 0x001871a8
 DWORD dwAnimationKeys[1812] = {0};
+#endif
 // 0x0009c870
 WORD GameFindAnimation(const char* library, const char* name)
 {
@@ -39,6 +41,7 @@ char* GameGetAnimationName(short index)
     return szAnimationNames[index - 1];
 }
 
+#ifndef SAMPSRV
 // 0x0009c980
 void GameInitializeAnimationKeys()
 {
@@ -65,3 +68,4 @@ WORD GameFindAnimationByKey(DWORD key)
             return (WORD)(i + 1);
     return 0xffff;
 }
+#endif

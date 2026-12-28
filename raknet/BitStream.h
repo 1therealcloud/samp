@@ -1214,7 +1214,7 @@ namespace RakNet
 	{
 		templateType magnitude = sqrt(x * x + y * y + z * z);
 		Write((float)magnitude);
-		if (magnitude > 0.0)
+		if (magnitude > 0.0f)
 		{
 			WriteCompressed((float)(x/magnitude));
 			WriteCompressed((float)(y/magnitude));
