@@ -1304,7 +1304,7 @@ void CPed::ApplyAnimation(const char* name, const char* library, float speed, DW
         return;
     if (!GamePoolPedGetAt(m_nHandle))
         return;
-    if (!_stricmp(library, "SEX"))
+    if (!stricmp(library, "SEX"))
         return;
     if (!g_pGame->IsAnimationLoaded(library))
     {
