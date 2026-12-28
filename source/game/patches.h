@@ -30,7 +30,6 @@ extern DWORD dwFarClipReturnAddr;
 void ApplyInGamePatches();
 // 0x00002130
 void InstallSCMEventsProcessor();
-// Native opcode callbacks; the driver path also constructs the local CPlayerPed lazily.
 // 0x000020c0
 void SetEventCustomOpcode();
 // 0x00001c60
@@ -90,14 +89,11 @@ extern BYTE g_gameDefaultModelFlags[1024];
 // 0x000a9d10
 void _patch(DWORD address, BYTE* data, int byteCount);
 
-// Legacy entry: patches the raw IPL allocation pointer at native GTA sites.
 // 0x000a9d60
 void SetIPLs(int iIPLs, int iGtaVersion);
-// Native36-byte records; allocation, initialization and pointer/count patches.
 // 0x000a9e70
 void SetTimedObjects(int iTimedObjects);
 
-// Mutable native operand address table; seven entries.
 // 0x001546d0
 extern DWORD g_gameCount44OperandSites[7];
 // 0x000aa0d0

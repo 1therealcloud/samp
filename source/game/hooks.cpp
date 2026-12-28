@@ -34,7 +34,7 @@ char g_gameEightByteName[9] = "SAMP03";
 // 0x0015195c
 BYTE* pbyteCameraMode = (BYTE*)0xb6f1a8;
 // 0x00151960
-BYTE* pbyteCurrentPlayer = (BYTE*)0xb7cd74; // GTA SA virtual address.
+BYTE* pbyteCurrentPlayer = (BYTE*)0xb7cd74;
 // 0x00151964
 WORD* wCameraMode2 = (WORD*)0xb6f858;
 // 0x00151968
@@ -656,9 +656,9 @@ bool g_gameCustomStreamRead = 0;
 // 0x0018f6b8
 void* g_gameStreamBuffer = 0;
 
-// GTA CWeather::Update adapter. No native caller has been established.
+// for CWeather::Update, not used
 
-// Yield before entering the original game update routine.
+// sleeps before the game update
 // 0x000a2200
 __declspec(naked) void CTimer_GetCurrentTimeInCycles_Hook()
 {
@@ -670,7 +670,7 @@ __declspec(naked) void CTimer_GetCurrentTimeInCycles_Hook()
     // clang-format on
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x000a2210
 __declspec(naked) void AddEsp190_Hook()
 {
@@ -680,8 +680,6 @@ __declspec(naked) void AddEsp190_Hook()
     // clang-format on
 }
 
-// The comparison and repeated division retain x87 precision until the final
-// float store. A rounded float ratio changes the native 16:10 boundary.
 // 0x000a2220
 void GamePrepareHudDraw()
 {
@@ -725,7 +723,6 @@ __declspec(naked) void CHud_DrawRadar_Hook()
     // clang-format on
 }
 
-// Raw GTA entry ABIs: preserve live registers and native CALL/JMP/RET behavior.
 // 0x000a22f0
 __declspec(naked) void CHud_DrawCrossHairs_Hook()
 {
@@ -896,7 +893,6 @@ void GameRestorePedRemoteCall()
     memcpy((void*)0x5e92f4, g_hookPedRemoteRestore, 5);
 }
 
-// Raw entry: ECX=GTA ped; original preserves all PUSHAD registers and returns.
 // 0x000a26d0
 __declspec(naked) void CPlayerPed_ProcessControl_Hook()
 {
@@ -1425,8 +1421,6 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
     // clang-format on
 }
 
-// Original thiscall consumes one stack argument and restores only the status
-// byte it saved, leaving the GTA callee's other results intact.
 // 0x000a33c0
 __declspec(naked) void VehicleHorn_Hook()
 {
@@ -1481,7 +1475,6 @@ BOOL NotifyEnterVehicle()
             if (players->GetSlotState(player) && players->GetPlayerInfoFlag(player))
                 return FALSE;
         }
-        // Native deliberately has no local-player null guard on this final path.
         if (g_hookEventLocalPlayer->GetPlayerPed() && g_hookEventLocalPlayer->GetPlayerPed()->GetCurrentWeapon() == 46)
             g_hookEventLocalPlayer->GetPlayerPed()->SetArmedWeapon(0, 0);
         g_hookEventLocalPlayer->SendEnterVehicleNotification(g_hookEventVehicleId, FALSE);
@@ -1489,7 +1482,6 @@ BOOL NotifyEnterVehicle()
     return TRUE;
 }
 
-// Raw GTA task ABI: continuation jumps and original constructor stack words.
 // 0x000a3580
 __declspec(naked) void TaskEnterVehicleDriver_Hook()
 {
@@ -1595,7 +1587,6 @@ __declspec(naked) void GetNewVehicleDependingOnCarModel_Hook()
     __asm mov eax, 0x421446
     __asm jmp eax
 }
-// The original argument remains on the caller's stack; Get consumes its copy.
 // 0x000a37a0
 __declspec(naked) void CRadar_GetRadarTraceColour_Hook()
 {
@@ -1634,7 +1625,7 @@ __declspec(naked) void RwCameraSetFarClipPlane_Hook()
     // clang-format on
 }
 
-// Native does not return. Preserve its unsigned deadline comparison/wrap behavior.
+// never returns
 // 0x000a3800
 __declspec(naked) void CGame_Shutdown_Hook()
 {
@@ -1771,7 +1762,6 @@ __declspec(naked) void PedDamage_Hook()
 }
 
 // clang-format off
-// Intentional native one-RET callback, not a replacement for an unknown body.
 // 0x000a3ac0
 __declspec(naked) void CCamera_CamShake_Sniper_Hook() { __asm ret }
 // clang-format on
@@ -1790,7 +1780,7 @@ __declspec(naked) void CWeapon_TakePhotograph_Hook()
     __asm mov ebx, 0x73c260
     __asm jmp ebx
 }
-// Preserve the sign bit while replacing the remaining float bits by 1.0f.
+// keeps the sign, the rest becomes 1.0
 // 0x000a3b00
 __declspec(naked) void CTrain_ProcessControl_Derailment_Hook()
 {
@@ -1803,7 +1793,6 @@ __declspec(naked) void CTrain_ProcessControl_Derailment_Hook()
     // clang-format on
 }
 
-// The non-null branch continues after GTA's original PUSH EDI prologue.
 // 0x000a3b20
 __declspec(naked) void CAnimManager_UncompressAnimation_Hook()
 {
@@ -1909,7 +1898,6 @@ __declspec(naked) void CPed_Say_Hook()
 
 // 0x0018f514
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a3c60
 __declspec(naked) void ZoneOverlay_Hook()
 {
@@ -1920,7 +1908,6 @@ __declspec(naked) void ZoneOverlay_Hook()
     __asm ret
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a3c80
 __declspec(naked) void PlayerWalk_Hook()
 {
@@ -1937,7 +1924,6 @@ __declspec(naked) void PlayerWalk_Hook()
     __asm ret
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a3ca0
 __declspec(naked) void PickUpPickup_Hook()
 {
@@ -1985,7 +1971,6 @@ __declspec(naked) void CProjectileInfo_Update_Hook()
 
 // 0x0018de44
 
-// EBP is an incoming GTA frame pointer, not a compiler-owned C++ frame.
 // 0x000a3d20
 __declspec(naked) void RemoveDetonatorProjectiles_Hook()
 {
@@ -2003,9 +1988,6 @@ __declspec(naked) void RemoveDetonatorProjectiles_Hook()
         jmp eax }
     // clang-format on
 }
-
-// Raw entry ABI: weapon ECX=ped; ped control ECX=this, [ESP+4]=ped;
-// vehicle ECX=vehicle. Vehicle control preserves PUSHAD registers.
 
 // 0x000a3d50
 __declspec(naked) void CPointRoute_From_Hook()
@@ -2043,7 +2025,6 @@ __declspec(naked) void ProcessCommands500To599_Hook()
     // clang-format on
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a3d90
 __declspec(naked) void CText_Get_Hook()
 {
@@ -2125,7 +2106,6 @@ __declspec(naked) void SetEnvironmentMapCB_Hook()
     }
 }
 
-// Raw installed callback: EAX returns the preview-ped backing storage.
 // 0x000a3ec0
 __declspec(naked) void AddPoliceAudioEvent_Hook()
 {
@@ -2324,7 +2304,6 @@ void* GameGetVehiclePlateTexture()
     return 0;
 }
 
-// Native leaves the cache published during the hooked raster-destroy call.
 // 0x000a4200
 void GameReleaseCachedRasterBuffer()
 {
@@ -2365,7 +2344,6 @@ void* GameAllocateHookBuffer()
     }
 }
 
-// Preserve the native sticky allocator selection and four POP EBX operations.
 // 0x000a4280
 __declspec(naked) void PlateRasterCreate_Hook()
 {
@@ -2400,7 +2378,6 @@ __declspec(naked) void CVehicle_Render_Hook()
     // clang-format on
 }
 
-// Raw installed GTA ABI; void() is an installation-address type only.
 // 0x000a42d0
 __declspec(naked) void CObject_Render_Hook()
 {
@@ -2573,7 +2550,6 @@ __declspec(naked) void CStreaming_ConvertBufferToObject_Hook()
     // clang-format on
 }
 
-// Raw installed GTA ABI; void() is an installation-address type only.
 // 0x000a46b0
 __declspec(naked) void CWorld_ProcessAttachedEntities_Hook()
 {
@@ -2603,7 +2579,6 @@ __declspec(naked) void CWorld_ProcessAttachedEntities_Hook()
     // clang-format on
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4770
 __declspec(naked) void FindPlayerSpeed_Hook()
 {
@@ -2733,7 +2708,6 @@ __declspec(naked) void CEscalator_Update_Hook()
     // clang-format on
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a49d0
 __declspec(naked) void CAutomobile_BreakTowLink_Hook()
 {
@@ -2857,7 +2831,6 @@ __declspec(naked) void CTimer_UpdateVariables_Hook()
     __asm ret
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4c30
 __declspec(naked) void CPhysical_PositionAttachedEntity_Hook()
 {
@@ -2942,7 +2915,6 @@ __declspec(naked) void CRenderer_SetupEntityVisibility_Hook()
     __asm ret
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4df0
 __declspec(naked) void CRenderer_RenderEverythingBarRoads_Hook()
 {
@@ -2959,7 +2931,6 @@ __declspec(naked) void CRenderer_RenderEverythingBarRoads_Hook()
     __asm ret
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4e30
 __declspec(naked) void CRenderer_RenderFadingInEntities_Hook()
 {
@@ -2976,7 +2947,6 @@ __declspec(naked) void CRenderer_RenderFadingInEntities_Hook()
     __asm ret
 }
 
-// Raw installed GTA ABI; void() is an address declaration only.
 // 0x000a4e70
 __declspec(naked) void CRenderer_AddEntityToRenderList_Hook()
 {
@@ -3130,7 +3100,7 @@ __declspec(naked) void RenderRoadsignAtomic_Hook()
     // clang-format on
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x000a5160
 int ReturnTwo_Hook()
 {
@@ -3214,7 +3184,7 @@ __declspec(naked) void CCamera_UpdateAimingCoors_Hook()
     }
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x000a5350
 int ReturnZero_Hook()
 {
@@ -3344,7 +3314,6 @@ __declspec(naked) void CBulletInfo_AddBullet_Hook(DWORD creator, DWORD weapon, f
     // clang-format on
 }
 
-// Raw installed GTA ABI; void() is an installation-address type only.
 // 0x000a56b0
 BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
@@ -3408,7 +3377,6 @@ __declspec(naked) void CameraToIgnoreThisObject_Hook()
     // clang-format on
 }
 
-// Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a5870
 __declspec(naked) void CAutomobile_ProcessEntityCollision_Hook()
 {
@@ -3433,7 +3401,6 @@ __declspec(naked) void CAutomobile_ProcessEntityCollision_Hook()
     __asm jmp edx
 }
 
-// Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a5910
 __declspec(naked) void CBike_ProcessEntityCollision_Hook()
 {
@@ -3458,7 +3425,6 @@ __declspec(naked) void CBike_ProcessEntityCollision_Hook()
     __asm jmp edx
 }
 
-// Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a59b0
 __declspec(naked) void CMonsterTruck_ProcessEntityCollision_Hook()
 {
@@ -3483,7 +3449,6 @@ __declspec(naked) void CMonsterTruck_ProcessEntityCollision_Hook()
     __asm jmp edx
 }
 
-// Raw GTA collision method ABI; suppression returns with RET8.
 // 0x000a5a50
 __declspec(naked) void CPhysical_ProcessEntityCollision_Hook()
 {
@@ -3508,7 +3473,6 @@ __declspec(naked) void CPhysical_ProcessEntityCollision_Hook()
     __asm jmp edx
 }
 
-// Raw siren query returns AL. The one-shot path deliberately leaves upper EAX.
 // 0x000a5af0
 __declspec(naked) void CVehicle_UsesSiren_Hook()
 {
@@ -3634,8 +3598,6 @@ DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD nameLength, void* arg2)
     return result;
 }
 
-// Additional native control/camera/patch callbacks and their shared aggregates.
-
 // 0x000a5c90
 DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* arg0, DWORD dataLength, void* arg2)
 {
@@ -3668,8 +3630,6 @@ DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* arg0, DWORD dataLength, vo
     return result;
 }
 
-// Continue into GTA after its 44-byte local-frame allocation, forwarding the
-// observed argument-byte override rather than translating this into a C++ call.
 // 0x000a5d20
 __declspec(naked) void CWorld_ProcessVerticalLine_Hook()
 {

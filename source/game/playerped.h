@@ -13,7 +13,6 @@ void __stdcall GameSetPlayerCameraMode(BYTE mode, BYTE player);
 class CObject;
 
 #pragma pack(push, 1)
-// Observed firing-data extent; the first DWORD is not copied by CPlayerPed::SetBulletData.
 struct PedBulletData
 {
     DWORD unknown0;
@@ -28,7 +27,7 @@ struct PedAccessoryState
     DWORD materialColor1, materialColor2;
 };
 STATIC_ASSERT(sizeof(PedAccessoryState) == 52);
-// samp.dll vtable RVA: 0x0011f24c
+// 0x0011f24c (vtable)
 class CPlayerPed : public CEntity
 {
 public:
@@ -48,7 +47,7 @@ public:
     void UpdateClumpAnimations(float timeStep, DWORD onScreen);
     // 0x000ae1d0
     BYTE* GetControlFlags();
-    // Descriptive distance between mapped bone slots5 and6; result remains in ST0.
+    // distance between bones 5 and 6
     // 0x000ae960
     float GetArmBoneDistance();
     // 0x000aee80
@@ -57,14 +56,13 @@ public:
     void GiveWeapon(int weapon, int ammo);
     // 0x000afa60
     void EnableGoggles();
-    // Returns the raw GTA hit entity; the output stays untouched on a miss.
     // 0x000af490
     void* GetAimHit(VECTOR* position);
     // 0x000af870
     void GetCameraAimRay(VECTOR* origin, VECTOR* target);
     // 0x000b0ce0
     void* GetCameraAimHit(VECTOR* position);
-    // Preserves native publication/clearing of shared firing context; always returns TRUE.
+    // always true
     // 0x000af670
     BOOL FireWeapon();
     // 0x000aeb90
@@ -79,7 +77,6 @@ public:
     void ProcessAimMarker();
     // 0x000afb10
     void ClearAimTarget();
-    // Opaque task fields, not an established complete GTA animation-task class.
     // 0x000ae1f0
     DWORD PackAnimationTask(const void* task);
     // 0x000ae2a0
@@ -92,22 +89,19 @@ public:
     void ApplyPackedAnimation(DWORD packed);
     // 0x000ae560
     int GetBoneId(int bone);
-    // Raw hierarchy field +0; higher-level flag meaning is not assumed.
     // 0x000ae590
     DWORD GetBoneHierarchyFlags();
     // 0x000ae890
     void UpdateBoneMatrices();
-    // Descriptive backend-name accessor, distinct from the global shopping subsection.
     // 0x000adf30
     const char* GetShoppingName();
     // 0x000adf80
     void SetShoppingName(const char* name);
     // 0x000aeae0
     void GetAimOffsetMatrix(MATRIX4X4* matrix);
-    // Native always returns TRUE; invalid output/backend paths are not repaired.
+    // always true
     // 0x000af5c0
     BOOL GetWeaponAimOffsets(BOOL alternate, VECTOR* position, VECTOR* weaponOffsetOut);
-    // Descriptive task-state name; original numeric return categories retained.
     // 0x000ac1f0
     int GetVehicleTransitionTaskState();
     // 0x000ac260
@@ -124,7 +118,6 @@ public:
     BOOL IsFighting();
     // 0x000ac8b0
     BOOL HasTaskType208();
-    // Raw backend +500 or wrapper +2e6 gate; existing field names retained.
     // 0x000aca20
     BOOL HasAimTarget();
     // 0x000aca50
@@ -135,7 +128,6 @@ public:
     void SetCarrying(DWORD state);
     // 0x000acab0
     void ProcessCarrying();
-    // Preserves the full state DWORD, not only a normalized BOOL.
     // 0x000acb20
     void SetCuffed(DWORD state);
     // 0x000acb40
@@ -210,7 +202,6 @@ public:
     BOOL m_bAccessorySlotState[10];
     PedAccessoryState m_AccessoryInfo[10];
     CObject* m_pAccessoryObjects[10];
-    // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
     PED_TYPE* GetGtaActor()
     {
@@ -337,7 +328,6 @@ public:
     BOOL IsPerformingCustomAnim();
     // 0x000ab810
     BYTE GetCurrentAim();
-    // Native forwarding entry to the existing internal camera-aim accessor.
     // 0x000ab840
     CAMERA_AIM* GetCameraAim();
     // 0x000afc80
@@ -376,10 +366,9 @@ public:
     }
     // 0x000ae680
     void GetBoneMatrixById(MATRIX4X4* out, int bone);
-    // Accesses the backend bone table without bounds/null checks before forwarding.
+    // no bounds or null checks
     // 0x000ae810
     void GetBoneMatrix(MATRIX4X4* out, int bone);
-    // Raw animation-frame quaternion; the bone index is unchecked.
     // 0x000ae7b0
     void* GetBoneQuaternion(int bone);
     // 0x000ae8b0
@@ -454,7 +443,6 @@ public:
     BOOL IsAPassenger();
     // 0x000adba0
     DWORD GetDrunkLevel();
-    // Observed task-type test; does not establish a complete GTA task interface.
     // 0x000ac8f0
     BOOL HasTaskType268();
     // 0x000acb10
@@ -493,8 +481,6 @@ extern DWORD g_pedDrunkVehicleTick;
 // 0x000b3dc0
 BOOL __stdcall GameIsEntityOnScreen(void* backend);
 
-// Opaque player flag table; factory-selected slots are2..209.
-// Byte indices210..255 reach the verified adjacent gap/cache/ped storage.
 // 0x002a9a50
 extern DWORD g_gamePlayerFlags[210];
 // 0x000b40c0
@@ -547,7 +533,7 @@ int __stdcall GameGetWeaponModelIDFromWeaponID(int weapon);
 
 // 0x000b3f00
 void InitPlayerPedPtrRecords();
-// Native has no bound check;210..255 reaches adjacent controller state.
+// no bounds check
 // 0x000b3f50
 PED_TYPE* __stdcall GameGetPlayerPedUnchecked(BYTE player);
 // 0x000b3f90
@@ -557,6 +543,5 @@ BYTE __stdcall GameFindPlayerIndexByClump(void* clump);
 // 0x000b40b0
 DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player);
 
-// Shared raw raster snapshot words (+14/+0C), retaining native table adjacency.
 // 0x002a9d98
 extern DWORD g_rwImageDepthAndWidth[2];

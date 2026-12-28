@@ -1,4 +1,3 @@
-// IDirect3DDevice9Hook
 #ifndef IDIRECT3DDEVICE9HOOK_H
 #define IDIRECT3DDEVICE9HOOK_H
 
@@ -6,7 +5,7 @@
 
 #include <static_assert.h>
 
-// Four-byte native proxy; the real device is a shared global.
+// the real device is a global
 class IDirect3DDevice9Hook : public IDirect3DDevice9
 {
 public:
@@ -44,7 +43,6 @@ public:
     UINT __stdcall GetNumberOfSwapChains();
     // 0x00074060
     HRESULT __stdcall Reset(D3DPRESENT_PARAMETERS* pPresentationParameters);
-    // Implemented in d3dhook/present.cpp; downstream rendering dependencies remain.
     // 0x000751b0
     HRESULT __stdcall Present(CONST RECT* pSourceRect, CONST RECT* pDestRect, HWND hDestWindowOverride, CONST RGNDATA* pDirtyRegion);
     // 0x00074090
@@ -263,13 +261,10 @@ extern D3DXMATRIX g_deviceViewMatrix;
 extern D3DXMATRIX g_deviceProjectionMatrix;
 // 0x0017ec80
 extern D3DXMATRIX g_deviceWorldMatrix;
-// Implemented in gui/gui.cpp; downstream UI/pool dependencies remain.
 // 0x000c5620
 void d3d9DestroyDeviceObjects();
-// Implemented in gui/gui.cpp; downstream UI dependencies remain.
 // 0x000c5880
 void d3d9RestoreDeviceObjects();
-// Implemented in anticheat.cpp.
 // 0x0009d6f0
 void GameDeviceIntegrityCycle();
 

@@ -435,7 +435,6 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
     RakNet::BitStream stream;
     int index = attachedSlot;
     CPlayerPed* ped = pGame->FindPlayerPed();
-    // Inline native occupancy/bounds lookup; the 52-byte record remains live.
     PedAccessoryState* info = index >= 0 && index < 10 && ped->m_bAccessorySlotState[index] ? &ped->m_AccessoryInfo[index] : 0;
     DWORD value = status;
     stream.WriteBits((const BYTE*)&value, 32, true);

@@ -32,7 +32,7 @@ CCmdWindow::CCmdWindow(IDirect3DDevice9* device)
     memset(m_szCurBuffer, 0, sizeof(m_szCurBuffer));
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x00068e70
 void InputStub00068e70()
 {
@@ -201,7 +201,7 @@ void CCmdWindow::ResetDialogControls(CDXUTDialog* dialog)
     }
 }
 
-// The input length excludes the trailing NUL.
+// length without the terminator
 // 0x00069340
 void CCmdWindow::SendToServer(const char* text)
 {

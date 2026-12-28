@@ -55,10 +55,10 @@ STATIC_ASSERT(offsetof(CustomModelWorker, failed) == 0x10d);
 class CCustomModels
 {
 public:
-    // Reloads the live record count after each entry; null entries are unchecked.
+    // null entries are not checked
     // 0x0000cd50
     void ProcessDelayedReleases();
-    // First matching type-2 record, skipping null records; raw DFF hash at +46.
+    // dff hash of the first type 2 record
     // 0x0000cdb0
     DWORD GetObjectDffHash(int model);
     // 0x0000beb0
@@ -71,7 +71,6 @@ public:
     {
         return virtualWorld;
     }
-    // Unchanged worlds retain both completion/stop flags.
     // 0x00017820
     void SetActiveVirtualWorld(DWORD world)
     {
@@ -125,14 +124,13 @@ public:
     int FindResourceIndex(BYTE type, DWORD hash);
     // 0x0000c830
     bool FillDownloadInfo(BYTE type, DWORD hash, CustomModelDownload* download);
-    // Null download selects the embedded descriptor at222.
     // 0x0000bc30
     void WriteDownload(CustomModelDownload* download, const void* data, DWORD length);
     // 0x0000c760
     void AbortDownload(CustomModelDownload* download, int error, const char* detail);
     // 0x0000d1c0
     BOOL BeginDirectDownload(BYTE type, DWORD hash);
-    // Includes null-file matches; does not check slot flags.
+    // counts entries without a file too
     // 0x0000bca0
     int FindWorkerByFile(void* file);
     // 0x0000c8e0
@@ -141,7 +139,7 @@ public:
     DWORD SanitizeCacheHost(char* output, DWORD capacity, const char* host);
     // 0x0000ba40
     void Initialize();
-    // Eight copied digits are deliberately not explicitly terminated.
+    // 8 digits, no terminator
     // 0x0000c0b0
     DWORD ParseCacheHash(const char* filename);
     // 0x0000c100
@@ -150,7 +148,7 @@ public:
     BOOL DeleteCachedTxd(DWORD hash);
     // 0x0000c180
     BOOL DeleteTemporaryFile(const char* filename);
-    // Disabled manifests deliberately report every hash as present.
+    // every hash counts as present when the manifest is disabled
     // 0x0000ca40
     bool HasResourceHash(DWORD hash);
     // 0x0000ca90
@@ -161,15 +159,15 @@ public:
     void SetExpectedRecordCount(DWORD count);
     // 0x0000d890
     CCustomModels();
-    // Clears transfer/worker storage only; neither frees nor clears the record array.
+    // the records are neither freed nor cleared
     // 0x0000b990
     void ClearTransferStorage();
-    // Allocates before validation; invalid base IDs deliberately leak that allocation.
+    // leaks the allocation when the base id is invalid
     // 0x0000d550
     DWORD AddRecord(DWORD index, const CustomModelRecord* record);
     // 0x0000d5a0
     DWORD DeleteRecord(DWORD index);
-    // Signals six workers; does not join threads or free their storage.
+    // signals the six workers, does not wait for them
     // 0x0000bd10
     void StopWorkers();
     // 0x0000bd90
@@ -186,41 +184,37 @@ public:
     bool IsDffRequested(DWORD hash);
     // 0x0000c720
     bool IsTxdRequested(DWORD hash);
-    // Index and size are deliberately unused by the native request body.
     // 0x0000d270
     BOOL RequestResource(DWORD index, BYTE type, DWORD hash, DWORD size);
     // 0x0000d390
     void Process();
-    // Descriptive request bookkeeping; neither method starts a transfer itself.
     // 0x0000c950
     bool HasEarlierResourceRequest(int endIndex, DWORD hash);
-    // Returns-1 while disabled; marks flags and counts resources not requested by earlier entries.
+    // -1 while disabled
     // 0x0000c9b0
     int MarkResourceRequests();
-    // Native is deliberately a bare RET4; no object unload is performed here.
+    // empty, the object is not unloaded
     // 0x0000cd40
     void ReleaseObjectEntry(int model);
     // 0x0000cc80
     bool IsPedEntry(int model);
     // 0x0000ccc0
     bool IsObjectEntry(int model);
-    // Returns the raw record byte, not a normalized boolean.
     // 0x0000cd00
     BYTE GetLoadedFlag(int model);
-    // Native DoesExist has loading side effects for type-1 entries.
+    // loads type 1 entries as a side effect
     // 0x0000ce30
     BOOL DoesExist(int model);
-    // Raw time bytes of first matching type-2 record; null records skipped.
+    // time of the first type 2 record
     // 0x0000cf00
     BYTE GetObjectFirstHour(int model);
     // 0x0000cf40
     BYTE GetObjectLastHour(int model);
-    // First matching type-2 record, skipping null records; raw TXD hash at +4A.
+    // txd hash of the first type 2 record
     // 0x0000cdf0
     DWORD GetObjectTextureHash(int model);
     // 0x0000ce90
     BOOL LoadObjectEntry(int model);
-    // ECX is this; four DWORD stack arguments, callee pops 16 bytes.
     // 0x0000c1c0
     BOOL LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash);
     // 0x0000c2e0

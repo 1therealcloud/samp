@@ -9,7 +9,6 @@
 
 #include "game/common.h"
 
-// Five DWORDs passed to the collision adapter.
 struct GameEntityCollisionShape
 {
     VECTOR position;
@@ -17,28 +16,23 @@ struct GameEntityCollisionShape
 };
 // 0x000b3990
 void GameReplaceBuildingModel(void* entity, DWORD model);
-// Raw helper; no full object type or vtable meaning established.
 // 0x000b4120
 DWORD __stdcall GameGetEntityVtable(const void* backend);
 #pragma pack(push, 1)
-// samp.dll vtable RVA: 0x0011e30c
+// 0x0011e30c (vtable)
 class CEntity
 {
 public:
-    // Five history vectors occupy existing bytes04..3F; in-place shift order retained.
     // 0x0009eb80
     void SetAveragedSpeed(VECTOR speed);
-    // Native x87 sine/cosine; writes nine coefficients, preserving matrix padding/position.
     // 0x0009f630
     void SetEulerRotation(float x, float y, float z);
 
-    // Descriptive raw flag names; invalid GTA backend vtable is excluded.
-    // Clearing bit40000 invokes virtual Add afterwards.
     // 0x0009f500
     void SetWaitingForCollision(BOOL enabled);
     // 0x0009f540
     void SetDontStream();
-    // Nonzero argument clears bit2000; zero sets it.
+    // 0 sets the flag, anything else clears it
     // 0x0009f580
     void SetPhysicalFlag2000(BOOL clear);
     // 0x0009f610
@@ -51,7 +45,6 @@ public:
     union
     {
         VECTOR m_vecSpeedHistory[5];
-        // Raw view retained for historical native fixtures.
         BYTE unknown04[60];
     };
     ENTITY_TYPE* m_pEntity;
@@ -62,14 +55,12 @@ public:
         memset(m_vecSpeedHistory, 0, sizeof(m_vecSpeedHistory));
     }
 
-    // Native only resets the vptr; backend/history storage is untouched.
     // 0x0009bd00
     virtual ~CEntity() {}
     // 0x0009f140
     virtual void Add();
     // 0x0009f240
     virtual void Remove();
-    // Clears mask 0x00000008 in the backend DWORD at offset 0x40.
     // 0x0009f5c0
     void ClearCollidable();
     // 0x0009e950
@@ -96,7 +87,6 @@ public:
     void GetBoundCentre(VECTOR* centre);
     // 0x0009ee70
     int GetModelIndex();
-    // Uses camera position for the two observed local-player mode flags.
     // 0x0009ef00
     float GetDistanceFromLocalPlayerPed();
     // 0x0009efd0
@@ -107,7 +97,6 @@ public:
     void SetTunnelTransition();
     // 0x0009fa20
     void ProcessControl();
-    // Additional native wrappers; original names/semantic argument types are unresolved.
     // 0x0009ed60
     void GetBoundRect(DWORD argument);
     // 0x0009f5d0
@@ -122,8 +111,7 @@ public:
     void ApplyMoveSpeed();
     // 0x0009fa40
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, BYTE mode);
-    // Returns TRUE only when this call requested/loaded the model, not merely
-    // when the entity's model was successfully changed.
+    // true only if the model had to be loaded, not whenever it was changed
     // 0x0009ed90
     BOOL SetModelIndex(int model);
     // 0x0009f210
@@ -132,7 +120,6 @@ public:
     BOOL EnforceWorldBoundries(float positiveX, float negativeX, float positiveY, float negativeY);
     // 0x0009f400
     BOOL HasExceededWorldBoundries(float positiveX, float negativeX, float positiveY, float negativeY);
-    // Native returns the complete masked EAX word (0 or 1).
     // 0x0009f4a0
     DWORD GetCollisionFlag();
     // 0x0009f470
@@ -171,8 +158,6 @@ void __stdcall WorldRemoveEntity(void* entity);
 #define SAMP_ENTITY_COLLISION_H
 #include "game/util.h"
 typedef bool(__cdecl* GameEntityCollisionBackend)(const GameEntityCollisionShape*, const GameEntityCollisionShape*, void*);
-// Opaque native scratch span ends at saved-context RVA 002ABE5C.
-// No typed collision-object layout or broader initialization completeness is claimed.
 // 0x0018de60
 extern GameEntityCollisionShape g_entityCollisionShapeA;
 // 0x0018de4c
@@ -193,7 +178,6 @@ float __cdecl GameGetModelCollisionRadius(int model);
 bool __stdcall GameEntityCollisionQueryDirect(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity);
 // 0x000b6090
 bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity);
-// Only the four-float sphere prefix is read by this GTA query.
 struct GameCollisionSphere
 {
     VECTOR centre;
@@ -201,10 +185,8 @@ struct GameCollisionSphere
 };
 // 0x000b60e0
 BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollisionSphere* second);
-// Semantics unresolved; this is the observed pointer/zero backend adapter.
 // 0x000b43f0
 BYTE GameHasCollisionLoaded(const void* data);
-// Raw native flag words are forwarded without bool normalization; result is AL.
 // 0x000b3710
 DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects, DWORD dummies,
                          DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
@@ -212,9 +194,7 @@ DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPo
 
 #ifndef SAMP_ENTITY_DETACH_H
 #define SAMP_ENTITY_DETACH_H
-// Shared original constants; definitions already maintained by chatbubble/object.
 // 0x0011bcc8
-// Original owner/name unknown; ECX unused, two cdecl stack arguments.
 // 0x0009f8b0
 void __cdecl GameRenderEntity(void* entity, void* object);
 

@@ -41,7 +41,7 @@ DWORD g_gameVehicleControlPatched = 0;
 // 0x002a927c
 DWORD g_gameManualVehicleControl = 0;
 
-// Legacy allocation patches; native retains these allocations indefinitely.
+// never freed
 #define patch(a, b) _patch(a, b, sizeof(b))
 #define memadd(num, arr)                                                                                                                                                           \
     dwAlloc += num;                                                                                                                                                                \
@@ -49,7 +49,6 @@ DWORD g_gameManualVehicleControl = 0;
     for (int i = 0; i < 4; i++)                                                                                                                                                    \
     arr[i] = cBytes[i]
 
-// Legacy helper name retained from the 0.2x source; API failures are ignored.
 // 0x000a9d10
 void _patch(DWORD address, BYTE* data, int byteCount)
 {
@@ -159,7 +158,6 @@ void GamePatchCount44(DWORD count)
 // 0x000aa130
 void GameSetFontPatchBytes3()
 {
-    // GTA SA virtual addresses; native does not call VirtualProtect here.
     *(BYTE*)0x71a223 = 3;
     *(BYTE*)0x71a5d5 = 3;
     *(BYTE*)0x71a247 = 3;
@@ -376,7 +374,7 @@ void GameApplyManualVehicleControlPatches()
     if (g_gameVehicleControlPatched)
         return;
     DWORD oldProtection;
-    // GTA SA virtual addresses. Native leaves these pages writable.
+    // the pages stay writable
     VirtualProtect((void*)0x6e1be3, 37, PAGE_EXECUTE_READWRITE, &oldProtection);
     memset((void*)0x6e1be3, 0x90, 37);
     VirtualProtect((void*)0x6e1c38, 8, PAGE_EXECUTE_READWRITE, &oldProtection);

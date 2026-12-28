@@ -9,7 +9,7 @@
 extern DWORD g_customCrcTable[256];
 // 0x000628a0
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length);
-// Native loops on FILE EOF flag, without an ferror escape.
+// loops on EOF only, a read error never ends it
 // 0x000628e0
 DWORD __cdecl CustomModelFileCrc(const char* filename);
 
@@ -18,13 +18,12 @@ char* GetSHA1Result(unsigned int* digest, char* buffer);
 
 #include "archivesha1.h"
 
-// Three independent native digest comparisons: handling.cfg, weapon.dat,
-// melee.dat. Publication increments CGame's observed DWORD at offset 0x55.
+// handling.cfg, weapon.dat and melee.dat
 // 0x0014033c
 extern DWORD g_archiveTrackedNameDigests[3][5];
 // 0x00062500
 void ArchivePublishNameDigest(const DWORD* digest);
-// Leaves output zero on allocation/open failure; failed open leaks the32K buffer.
+// the 32K buffer leaks when the file does not open
 // 0x00062950
 void ArchiveComputeFileDigest(const char* filename, DWORD* digest);
 // 0x00062a60

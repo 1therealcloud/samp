@@ -156,13 +156,12 @@ enum
 class CLocalPlayer
 {
 public:
-    // Raw DWORD flag used while the local ped is removed for RC driving.
+    // set while the local ped is removed for rc driving
     // 0x0009e940
     DWORD IsInRCMode()
     {
         return m_bInRCMode;
     }
-    // Returns the raw DWORD, without bool normalization.
     // 0x00008170
     DWORD IsActive()
     {
@@ -173,14 +172,13 @@ public:
     {
         return m_pSurfingEntity;
     }
-    // Clears only the entity and mode, retaining lock and offset state.
     // 0x00017760
     void ClearSurfingEntityAndMode()
     {
         m_pSurfingEntity = 0;
         m_bSurfingMode = 0;
     }
-    // Requests next class selection; does not spawn or change active state.
+    // asks for the next class, does not spawn
     // 0x00017770
     void ReturnToClassSelection()
     {
@@ -287,7 +285,6 @@ public:
     void CheckWeapons();
     // 0x00006360
     void ProcessSpectating();
-    // Native returns true in AL; this pointer is unused.
     // 0x00004300
     bool GetCameraTarget(WORD* targets);
     // 0x000045c0
@@ -316,7 +313,6 @@ public:
     void SendStatsUpdate();
     // 0x00004bd0
     void SendUnoccupiedSyncData(WORD vehicle, BYTE seat);
-    // Native bool result in AL; deliberately retains player0 selection behavior.
     // 0x00006c10
     bool ProcessUnoccupiedSync(WORD id, CVehicle* vehicle);
     // 0x0000e2b0
@@ -327,7 +323,6 @@ public:
     }
     // 0x00003fb0
     void HandleClassSelectionOutcome(BOOL outcome);
-    // Copies the raw50-byte spawn record forward and marks it available.
     // 0x00003af0
     void SetSpawnInfo(const void* info);
     // 0x00004af0
@@ -338,7 +333,6 @@ public:
     void ApplySpecialAction(BYTE action);
     // 0x00003b20
     BOOL Spawn();
-    // Returns the raw DWORD state.
     // 0x00004080
     void ToggleSpectating(BOOL enabled);
     // 0x000040f0
@@ -349,7 +343,7 @@ public:
     void SetPlayerColor(DWORD color);
     // 0x00003e00
     DWORD GetPlayerColorAsRGBA();
-    // Raw DWORD result: returns1 after500ms or when any byte differs.
+    // true after 500 ms or when a byte changed
     // 0x00003970
     DWORD HasDataChanged(const void* previous, const void* current, DWORD length);
     // 0x00003a70
@@ -370,10 +364,9 @@ public:
     void ApplySurfingPhysics();
     // 0x00003630
     void SetSurfingEntity(CEntity* entity, DWORD locked);
-    // May transform data->offset in place for an unclassified backend target.
+    // may change data->offset
     // 0x000069d0
     void SendBulletSyncData(PedBulletData* data);
-    // Damage amount is a native float; take/give apply scaling before serialization.
     // 0x00005920
     void SendEnterVehicleNotification(WORD vehicle, BOOL passenger);
     // 0x000066b0
@@ -384,7 +377,6 @@ public:
     void SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD bodyPart);
     // 0x00005a40
     void SendExitVehicleNotification(WORD vehicle);
-    // Network/pool dependency used only when Move finds a player pool.
     // 0x00003650
     void UpdateSurfing();
     // 0x00005860
@@ -459,7 +451,7 @@ extern const SCRIPT_COMMAND camera_on_actor;
 extern DWORD g_localAimSendRate;
 // 0x00117980
 extern const char g_localClassSelectionMessage[];
-// Skips one SetInitialState call when nonzero.
+// skips one SetInitialState when set
 // 0x0013c0a0
 extern DWORD g_localSkipInitialState;
 // 0x00117840

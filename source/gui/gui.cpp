@@ -90,7 +90,6 @@ int FontGetWeight()
     return weight == 1 ? 400 : 700;
 }
 
-// Constructor-only opaque storage is intentional: the full UI interfaces remain open.
 STATIC_ASSERT(sizeof(CDeathWindow) == 0x157);
 STATIC_ASSERT(sizeof(CScoreBoard) == 0x44);
 STATIC_ASSERT(sizeof(CDialog) == 0x29d);
@@ -101,7 +100,6 @@ STATIC_ASSERT(sizeof(CSvrNetStats) == 0x18);
 STATIC_ASSERT(sizeof(CHelpDialog) == 0x4);
 STATIC_ASSERT(sizeof(CChatBubble) == 0x44a20);
 
-// Allocation extent and packed manager layout observed in the original constructor.
 STATIC_ASSERT(sizeof(CDXUTDialogResourceManager) == 36);
 // 0x001554a0
 char g_guiDefaultFontFace[] = "Arial";
@@ -311,7 +309,6 @@ void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control
 // 0x000c6c60
 void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
-    // Native resolves these pointers even for events that do not dispatch a command.
     CNetGamePools* pools = pNetGame->m_pPools;
     CPlayerPool* players = pools->m_pPlayerPool;
     CLocalPlayer* local = players->m_pLocalPlayer;
@@ -332,7 +329,6 @@ void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, voi
     }
 }
 
-// Both empty callbacks are confirmed native RET 16 bodies.
 // 0x000c6cc0
 void CALLBACK ClientGuiPanelEvent(UINT event, int id, CDXUTControl* control, void* context) {}
 

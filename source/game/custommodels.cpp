@@ -248,7 +248,6 @@ DWORD CCustomModels::ParseCacheHash(const char* filename)
     return strtoul(digits, 0, 16);
 }
 
-// Cache mutation and manifest completion stay with the same manager class.
 // 0x0000c100
 BOOL CCustomModels::DeleteCachedDff(DWORD hash)
 {
@@ -735,7 +734,6 @@ BYTE CCustomModels::GetLoadedFlag(int model)
     return 0;
 }
 
-// The reference entry is exactly RET4; this empty behavior is native.
 // 0x0000cd40
 void CCustomModels::ReleaseObjectEntry(int model)
 {
@@ -822,7 +820,6 @@ BOOL CCustomModels::LoadObjectEntry(int model)
     for (DWORD i = 0; i != count; i++)
     {
         CustomModelRecord* entry = records.Get(i);
-        // This method alone has the observed null-record guard.
         if (entry && entry->model == model && entry->type == 2)
         {
             if (!entry->dffCached || !entry->txdCached)

@@ -581,7 +581,6 @@ BOOL CLocalPlayer::Spawn()
         m_pPlayerPed->GiveWeapon(weapon, m_SpawnInfo.iSpawnWeaponsAmmo[0]);
     pGame->DisableTrainTraffic();
     UnFuck((void*)0x50ac20, 3);
-    // GTA SA virtual addresses: native three-byte permanent RET8 patch.
     *(BYTE*)0x50ac20 = 0xc2;
     *(BYTE*)0x50ac21 = 8;
     *(BYTE*)0x50ac22 = 0;
@@ -687,7 +686,6 @@ void CLocalPlayer::HandleClassSelectionOutcome(BOOL outcome)
     }
 }
 
-// Does not use ECX or stack arguments.
 // 0x00003ff0
 DWORD GetCachedActivePlayerCount()
 {
@@ -890,7 +888,7 @@ void CLocalPlayer::UpdateCameraTarget()
     }
     m_dwCameraTargetTick = tick();
 }
-// The selected RakNet dependency uses SA-MP's shifted reliability enumeration.
+// sa-mp shifts the reliability numbers of raknet
 STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED == 10);
 
 // 0x00004710
@@ -1232,8 +1230,6 @@ void CLocalPlayer::SendEnterVehicleNotification(WORD vehicle, BOOL passenger)
     }
 }
 
-// Shared native surfing work buffers; matrix.position aliases are not new globals.
-
 // 0x00005a40
 void CLocalPlayer::SendExitVehicleNotification(WORD vehicle)
 {
@@ -1518,7 +1514,6 @@ void CLocalPlayer::ProcessSpectating()
 // 0x000066b0
 void CLocalPlayer::SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart)
 {
-    // Native scales and stores the float before constructing the stream.
     damage *= 0.33f;
     RakNet::BitStream stream;
     stream.Write(true);

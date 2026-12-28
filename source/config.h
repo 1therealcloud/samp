@@ -34,7 +34,7 @@ public:
     ConfigEntry entries[MAX_ENTRIES];
     BOOL occupied[MAX_ENTRIES];
     char filename[261];
-    int upperBound; // Native FindFirstFree computes highest occupied index + 1.
+    int upperBound; // highest used index + 1
     // 0x00065e60
     CConfig(const char*);
     // 0x00065680
@@ -107,15 +107,12 @@ void GetFromCommandLine(const char* line, char* output);
 void GetFromQuotes(const char* line, char* output);
 } // namespace Settings
 
-// Native start addresses; buffer backing windows are bounded by the next known native buffer.
-// Overflow adjacency is not established by these declarations.
 // 0x002ac498
 extern char g_clientConfigFilename[520];
 
 // 0x002ac6a0
 extern char g_clientChatFilename[264];
 
-// Observed native buffers include the 261st byte cleared by startup.
 // 0x002ac7a8
 extern char g_clientDataDirectory[261];
 
@@ -128,7 +125,7 @@ const char* ClientGetDataDirectory();
 // 0x000c51b0
 const char* ClientGetCacheDirectory();
 
-// Native _stat success test accepts any existing file type.
+// true for directories too
 // 0x000b5900
 BOOL GameFileExists(const char* path);
 

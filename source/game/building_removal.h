@@ -20,9 +20,7 @@ void GameRemoveLodBuildings(float x, float y, float z, float radius);
 void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radius);
 // 0x0009d210
 void GameRemoveBuilding(int model, float x, float y, float z, float radius);
-// Physical extent up to the native count at RVA 0x0018dc18 is 1000 records.
-// Native publication/search does not enforce a 1000-record bound. Adjacent
-// out-of-range accesses are not proven layout-equivalent in this recovery.
+// no bounds check on the 1000 records
 // 0x00188df8
 extern BuildingRemovalRecord g_buildingRemovalRecords[1000];
 // 0x0018dc18
@@ -31,6 +29,5 @@ extern int g_buildingRemovalCount;
 BOOL GameShouldSuppressMarker(int model, float x, float y, float z);
 #endif
 
-// Fixed native pool spans, without metadata/null/occupied-slot guards.
 // 0x0009cdd0
 void GameHideAllWorldEntities();

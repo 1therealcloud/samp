@@ -99,7 +99,7 @@ void CheckFileHash(DWORD hash, HANDLE file)
     BYTE digestIndex = record[6];
     if (digestIndex >= count)
         return;
-    // Retain the native comparison reads even though no action follows.
+    // the result of the comparison is not used
     BYTE* expected = data + 8 * ((DWORD)count + (DWORD)digestIndex * 2);
     MD5Context context;
     MD5Init(&context);

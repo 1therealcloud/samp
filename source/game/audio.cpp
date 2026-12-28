@@ -27,7 +27,6 @@ void CAudio::Process()
 // 0x000a2030
 int CAudio::GetRadioStation()
 {
-    // GTA SA radio manager VA: 0x008cb6f8; station byte is at +0xe9.
     int station = 0;
     // clang-format off
     __asm {

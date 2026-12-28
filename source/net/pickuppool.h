@@ -47,7 +47,7 @@ public:
         STATIC_ASSERT(offsetof(CPickupPool, m_iTimer) == 0x8004);
         STATIC_ASSERT(offsetof(CPickupPool, m_droppedWeapon) == 0xc004);
         STATIC_ASSERT(offsetof(CPickupPool, m_Pickups) == 0xf004);
-        // Native deliberately leaves the weapon-owner records untouched.
+        // the owners of the weapons are not cleared
         memset(m_Pickups, 0, sizeof(m_Pickups));
         m_iPickupCount = 0;
         for (int i = 0; i < Capacity; ++i)

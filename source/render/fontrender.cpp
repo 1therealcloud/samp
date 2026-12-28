@@ -1,4 +1,3 @@
-// SA-MP font orchestration; COM/D3DX implementations remain external.
 #include "main.h"
 #include "render/fontrender.h"
 
@@ -82,7 +81,7 @@ void CFontRender::CreateFonts()
     m_pD3DLittleFont = wrapper;
     D3DXCreateFontA(m_pD3DDevice, smallHeight, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &m_pLittleShadow);
     D3DXCreateSprite(m_pD3DDevice, &m_pDefaultSprite);
-    // The native Reset overwrites this pointer without freeing its old buffer.
+    // the old buffer leaks
     m_szTempBuffer = (char*)calloc(1, 100001);
     D3DXCreateFontA(m_pD3DDevice, 38, 10, 700, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, "Arial", &m_pLicensePlateFont);
     wrapper = new CFontWrapper;

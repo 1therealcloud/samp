@@ -6,10 +6,6 @@
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-// Observed GTA SA ped-backend prefix, not the complete GTA allocation/type.
-// Field names describe only the accesses used by this SA-MP wrapper.
-// Native SA-MP allocation is0x56; bytes4C..54 remain untouched/unresolved.
-// samp.dll vtable RVA: 0x0011e318
 class CActor : public CEntity
 {
     friend class CActorPool;
@@ -18,7 +14,6 @@ class CActor : public CEntity
     BYTE m_byteInvulnerable;
 
 public:
-    // Five native stack DWORDs; scalar coordinates preserve the 20-byte ABI.
     // 0x0009bd30
     CActor(int model, float x, float y, float z, float heading);
     // 0x0009bee0

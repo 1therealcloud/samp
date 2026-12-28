@@ -1,4 +1,3 @@
-// IDirect3DDevice9Hook.cpp
 
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "main.h"
@@ -44,7 +43,7 @@ extern CDownloadWindow* g_renderDownloadWindow;
 extern CRenderPanel* g_renderPanel;
 extern CDialog* g_renderDialog;
 // 0x00140bdc
-GroundHeightFunction FindGroundZForCoord = (GroundHeightFunction)0x569660; // GTA SA virtual address.
+GroundHeightFunction FindGroundZForCoord = (GroundHeightFunction)0x569660;
 // 0x0017e988
 MATRIX4X4 g_nametagVehicleMatrix = {0};
 // 0x0017e9c8
@@ -1062,7 +1061,7 @@ void ClientCaptureScreenshot()
     }
     else
         pChatWindow->AddDebugMessage("Unable to save screenshot.");
-    // Original does not release surface and does not check create/save HRESULTs.
+    // the surface is never released
 }
 
 // 0x000751b0

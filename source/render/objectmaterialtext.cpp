@@ -84,7 +84,7 @@ IDirect3DTexture9* CObjectMaterialText::Create(const char* text, const char* fac
         pChatWindow->AddDebugMessage("SignText: Can't create font %s", face);
         return 0;
     }
-    // Native leaks this eight-byte proxy; Release forwards to the underlying font.
+    // the proxy leaks, Release goes to the font itself
     CFontWrapper* wrapper = new CFontWrapper;
     wrapper->font = font;
     font = wrapper;
@@ -95,7 +95,7 @@ IDirect3DTexture9* CObjectMaterialText::Create(const char* text, const char* fac
         device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_BLENDFACTOR);
     RECT rect = {0, 0, width, height};
     font->DrawTextA(first, text, -1, &rect, flags | DT_NOCLIP, color);
-    // Capture the current sprite before End; subsequent calls use captured resources.
+    // the sprite and the device can change after End
     ID3DXSprite* sprite = first;
     sprite->End();
     renderer->EndScene(0);

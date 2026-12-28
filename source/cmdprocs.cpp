@@ -178,7 +178,6 @@ void cmdHudScaleFix(char*)
 // 0x000682f0
 void cmdMem(char*)
 {
-    // GTA SA virtual address: 0x008a5a80.
     pChatWindow->AddDebugMessage("Memory: %u", *(DWORD*)0x8a5a80);
 }
 
@@ -228,7 +227,6 @@ void cmdQuit(char*)
     QuitGame();
 }
 
-// Native empty callback, not a substitute for missing behavior.
 // 0x00068430
 void cmdCmpStat(char*) {}
 

@@ -65,9 +65,9 @@ const SCRIPT_COMMAND put_trailer_on_cab = {0x893, {0x69, 0x69, 0x0, 0x0, 0x0, 0x
 // 0x0011f7cc
 const SCRIPT_COMMAND detach_trailer_from_cab = {0x7ac, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x00155404
-GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBackend)0x419f00; // GTA SA virtual address.
+GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBackend)0x419f00;
 // 0x00155408
-void** g_entityCollisionContextSlot = (void**)0x9655cc; // GTA SA virtual address.
+void** g_entityCollisionContextSlot = (void**)0x9655cc;
 // 0x002abe58
 BYTE g_gameLineSphereResult = 0;
 // 0x002abe5c
@@ -323,7 +323,6 @@ void CVehicle::SetLandingGearState(int state)
             mov position,edx
         }
         // clang-format on
-        // Invalid state must not load/compare the float in x87.
         if (state == 1)
         {
             if (position == 0.0f)
@@ -370,7 +369,7 @@ BOOL CVehicle::GetLandingGearState()
     return TRUE;
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x000b71d0
 int GameVehicleStub000b71d0()
 {
@@ -390,7 +389,6 @@ DWORD CVehicle::GetHydraThrusters()
     return m_pVehicle ? m_pVehicle->dwHydraThrusters : 0;
 }
 
-// Raw wrapper views do not establish the full allocation extent.
 // 0x000b7220
 void CVehicle::ProcessMarkers()
 {
@@ -492,7 +490,6 @@ float CVehicle::GetTrainSpeed()
 // 0x000b7440
 void CVehicle::SetTrainSpeed(float speed)
 {
-    // The native bounds checks allow unordered inputs.
     if (!(speed > 100.0f) && !(speed < -100.0f) && m_pVehicle)
         m_pVehicle->fTrainSpeed = speed;
 }
@@ -1027,7 +1024,6 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         m_dwUnknown5c = 0;
         MATRIX4X4 matrix;
         GetMatrix(&matrix);
-        // Keep both paths on x87 through the final float store.
         matrix.pos.Z = (float)(GetVehicleSubtype() != 2 && GetVehicleSubtype() != 6 ? (double)(z + 0.25f) : (double)z);
         matrix.pos.X = x;
         matrix.pos.Y = y;
@@ -1153,7 +1149,6 @@ CVehicle::~CVehicle()
     }
 }
 
-// Preserve base qualification and virtual dispatch to an existing trailer.
 // 0x000b8540
 void CVehicle::Add()
 {
@@ -1166,7 +1161,7 @@ void CVehicle::Add()
     }
 }
 
-// Trailer is removed before the qualified base vehicle removal.
+// the trailer goes first
 // 0x000b8570
 void CVehicle::Remove()
 {
@@ -1179,8 +1174,6 @@ void CVehicle::Remove()
     }
 }
 
-// GTA SA backend: 0x004FCF40, ECX=original backend+138.
-// GTA SA shared word 0x00B6B990 is saved only around that backend call.
 // 0x000b85a0
 void CVehicle::EnableEngine(BOOL enabled)
 {

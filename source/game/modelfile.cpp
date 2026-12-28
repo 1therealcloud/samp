@@ -150,7 +150,7 @@ DWORD CDffFile::LoadFile(const char* filename)
             root = 0;
             root = ReadChunk(&stream);
         }
-        // Native does not recheck root after skipping the leading chunk.
+        // root is not checked again after the leading chunk
         if (root->type == 0x10)
         {
             if (!ReadChildren(root))
@@ -160,7 +160,7 @@ DWORD CDffFile::LoadFile(const char* filename)
                 CModelFileChunk* chunk = ReadChunk(&extension->stream);
                 if (chunk && chunk->type == 0x253f2ff)
                     hasCollision = 1;
-                // The collision probe chunk is deliberately not deleted by native.
+                // the probe chunk is not deleted
             }
         }
         else

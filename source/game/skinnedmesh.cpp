@@ -93,7 +93,7 @@ int CSkinnedMesh::Render(const MATRIX4X4* matrix)
         angle += 360.0f;
     else if (angle >= 360.0f)
         angle -= 360.0f;
-    // Degrees to radians, on a copy of the wrapped angle.
+    // to radians
     float radians = angle;
     radians *= 0.01745329238474369f;
     D3DXMATRIX rotation, translation, product, world, oldWorld;

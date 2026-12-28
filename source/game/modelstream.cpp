@@ -165,7 +165,7 @@ DWORD CModelFileStream::LoadFile(const char* filename)
     owned = 1;
     data = (BYTE*)malloc(1);
     length = 1;
-    // Native loops on the VC7 FILE EOF bit, without a separate ferror escape.
+    // loops on EOF only, a read error never ends it
     while (!(*(BYTE*)((BYTE*)file + 0xc) & 0x10))
     {
         DWORD count = (DWORD)fread(buffer, 1, 2048, file);

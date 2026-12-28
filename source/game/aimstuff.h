@@ -82,7 +82,7 @@ void __stdcall GameSetRemotePlayerAim(int player);
 CAMERA_AIM* __stdcall GameGetRemotePlayerAim(int player);
 // 0x0009c490
 void __stdcall GameSetRemotePlayerSkillLevel(int player, int skill, WORD value);
-// Native checks only skill<11, including negative indices.
+// negative skills pass the check
 // 0x0009c4c0
 void __stdcall GameSetLocalPlayerSkillLevel(int skill, WORD value);
 // 0x0009c5b0
@@ -95,6 +95,6 @@ void __stdcall GameResetLocalPlayerSkills();
 void __stdcall GameSetRemotePlayerSkills(int player);
 #endif
 
-// Native writes only front.x/front.z and up.x/up.z; other aim words are untouched.
+// writes only x and z of front and up
 // 0x0009c4f0
 void GameAimLookAtPartial(CAMERA_AIM* aim, float x, float y, float z);

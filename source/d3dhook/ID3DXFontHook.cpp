@@ -1,4 +1,3 @@
-// ID3DXFontHook.cpp
 
 #include "d3dhook/ID3DXFontHook.h"
 
@@ -92,7 +91,7 @@ void FontNextGlyphColor()
             ch = g_fontWideText[++g_fontGlyphCursor];
         color = FontParseWideColorTag(g_fontWideText + g_fontGlyphCursor);
     }
-    // Native code checks the ANSI buffer with the same index used for UTF-16.
+    // the ansi buffer is checked with the utf-16 index
     if (g_fontOriginalText[g_fontGlyphCursor])
         ++g_fontGlyphCursor;
 }

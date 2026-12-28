@@ -542,7 +542,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(const void* data)
     if (!vehicles)
         return;
     CVehicle* vehicle = vehicles->GetAt(id);
-    // Native publishes the owner even for an invalid/nonexistent vehicle index.
+    // the owner is set even for a wrong vehicle id
     vehicles->SetUnoccupiedSyncOwner(id, m_PlayerID);
     if (!vehicle || vehicle->HasADriver() || vehicle->GetTractor())
         return;

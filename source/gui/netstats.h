@@ -19,7 +19,6 @@ public:
 };
 STATIC_ASSERT(sizeof(CNetStats) == 24);
 STATIC_ASSERT(offsetof(CNetStats, m_dwLastUpdateTick) == 8);
-// Native buffers have unsafe writes/concatenations; overflow adjacency is unproven.
 // 0x00163a78
 extern char szDrawLine[1024];
 // 0x00163e78

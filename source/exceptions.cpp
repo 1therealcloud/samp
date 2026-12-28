@@ -6,7 +6,7 @@
 #include "gui/chatwindow.h"
 
 #include <tlhelp32.h>
-// Native crash reports use the ANSI 548-byte Toolhelp record.
+// the ansi record of toolhelp
 #undef MODULEENTRY32
 #undef Module32First
 #undef Module32Next
@@ -183,7 +183,6 @@ LONG WINAPI exc_handler(EXCEPTION_POINTERS* exception)
     DialogBoxParamA(hInstance, MAKEINTRESOURCEA(101), (*(HWND*)0x00c97c1c), GuiDlgProcMain, 0);
     return EXCEPTION_EXECUTE_HANDLER;
 }
-
 
 // 0x00060470
 int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, const char* warning)

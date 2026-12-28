@@ -176,7 +176,6 @@ void GameAimLookAtPartial(CAMERA_AIM* aim, float x, float y, float z)
     direction.Y = -matrix._23;
     direction.Z = -matrix._33;
     GameBuildAimUpVector(&direction, &up);
-    // Preserve the four observed DWORD publications, including shifted Y sources.
     memcpy(&aim->front.x, &direction.Y, 4);
     memcpy(&aim->front.z, &direction.Z, 4);
     memcpy(&aim->up.x, &up.Y, 4);

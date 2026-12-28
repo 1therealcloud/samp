@@ -243,7 +243,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
         completedCount++;
         _snprintf(text, 64, "{77AA77}%.0f%%", (double)percentage);
     }
-    // Other native statuses leave the previous or untouched local text in place.
+    // other states leave the text as it was
     list->SetSubItemText(record->row, 1, text);
     if (requestedCount > 0)
     {

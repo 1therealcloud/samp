@@ -74,7 +74,6 @@ DWORD bSelVehicleInit = 0;
 // 0x0018de34
 CVehicle* pVehicle = 0;
 
-// Native returns this constant even for a null task; no task dereference.
 #pragma bss_seg(".pstate$g")
 #pragma bss_seg()
 
@@ -107,15 +106,13 @@ void GameDebugMoveToHeightmapBlock()
 // 0x0009dc80
 float GameDebugGroundHeight(const VECTOR* position)
 {
-    // Cast a ray from the point straight down to z = -100. (x and y are
-    // copied as raw 32-bit words; the original does the same.)
+    // ray straight down to z = -100
     DWORD x = *(const DWORD*)&position->X, y = *(const DWORD*)&position->Y;
     VECTOR end;
     end.Z = -100.0f;
     *(DWORD*)&end.X = x;
     *(DWORD*)&end.Y = y;
     GameColPoint collision;
-    // Native reuses the parameter slot as the hit-entity output.
     ProcessLineOfSight(position, &end, &collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
     return collision.position.Z;
 }
@@ -157,7 +154,7 @@ void GameDebugOpenHeightmap()
     g_debugHeightmapStage = 1;
 }
 
-// Ignores GTA result and returns raw collision-position Z, even on failure.
+// returns the collision z even when nothing was hit
 // 0x0009ddd0
 void GameDebugProcessHeightmap()
 {
@@ -168,7 +165,6 @@ void GameDebugProcessHeightmap()
     }
     if (g_debugHeightmapFinished)
     {
-        // Native leaves stage, completion flag and the closed FILE pointer intact.
         pChatWindow->AddDebugMessage("Finished HM");
         fclose(g_debugHeightmapFile);
         CPlayerPed* ped = pGame->FindPlayerPed();
@@ -285,7 +281,6 @@ void GameDrawDebugEntities()
         {
             MATRIX4X4 matrix;
             ped->GetMatrix(&matrix);
-            // Native still formats this unused temporary model label.
             char type[9] = {0};
             sprintf(type, "TYPE_%d", iSelection);
             CVehicle* created = pGame->NewVehicle(iSelection, matrix.pos.X - 5.0f, matrix.pos.Y - 5.0f, matrix.pos.Z + 1.0f, 0, FALSE);

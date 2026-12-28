@@ -29,7 +29,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-// Linker orders these BSS subsections by suffix, preserving native adjacency.
 #pragma bss_seg(".pstate$a")
 // 0x00154db0
 char DanceStyleLibs[4][16] = {0x57, 0x4f, 0x50, 0x0, 0x0,  0x0,  0x0,  0x0,  0x0,  0x0, 0x0,  0x0,  0x0,  0x0,  0x0,  0x0,  0x47, 0x46, 0x55, 0x4e, 0x4b, 0x0,
@@ -75,7 +74,6 @@ void* g_pedCommandTaskSnapshot = 0;
 // 0x002a92a4
 DWORD g_pedDrunkVehicleTick = 0;
 #pragma bss_seg(".pstate$b")
-// Shared raw raster snapshots (+14 and +0C), between flags and matrix caches.
 #pragma bss_seg(".pstate$c")
 #pragma bss_seg(".pstate$d")
 #pragma bss_seg(".pstate$e")
@@ -278,7 +276,6 @@ void CPlayerPed::ResetPointers()
 // 0x000ab7f0
 void CPlayerPed::SetInitialState()
 {
-    // GTA SA virtual address: 0x0060cd20, backend ECX, one callee-popped argument.
     PED_TYPE* ped = m_pPed;
     // clang-format off
     __asm { push 0
@@ -494,7 +491,6 @@ void CPlayerPed::ClearAllWeapons()
     if (ped)
     {
         // clang-format off
-        // GTA SA virtual address: 0x005e6320, unchecked backend ECX, no stack arguments.
         __asm { mov ecx,ped
             mov eax,0x5e6320
             call eax
@@ -520,7 +516,6 @@ void CPlayerPed::SetArmedWeapon(DWORD weapon, BYTE direct)
             if (ped)
             {
                 // clang-format off
-                // GTA SA virtual address: thiscall set current weapon.
                 __asm {
                     mov ecx, ped
                     push weapon
@@ -542,7 +537,6 @@ void CPlayerPed::RemoveWeaponWhenEnteringVehicle()
     if (ped)
     {
         // clang-format off
-        // GTA SA virtual address: 0x005e6370, backend ECX, argument0.
         __asm { mov ecx,ped
             push 0
             mov edx,0x5e6370
@@ -630,7 +624,6 @@ void CPlayerPed::PutDirectlyInVehicle(int vehicle, int seat)
     VEHICLE_TYPE* backend = GamePool_Vehicle_GetAt(vehicle);
     if (backend->fHealth == 0.0f)
         return;
-    // GTA SA virtual address: excluded vehicle vtable 0x00863c40.
     if (backend->vtable == 0x863c40)
         return;
     if ((GameGetVehicleSubtype(backend) == 1 || GameGetVehicleSubtype(backend) == 2) && seat > (int)backend->byteMaxPassengers)
@@ -772,7 +765,6 @@ void CPlayerPed::ClearTasksIfOnFoot()
     if (tasks)
     {
         // clang-format off
-        // GTA SA virtual address: task-manager thiscall, argument 0.
         __asm {
             push 0
             mov ecx,tasks
@@ -953,7 +945,6 @@ BOOL CPlayerPed::HasHandsUp()
     {
         PED_TASKS_TYPE* manager = m_pPed->Tasks;
         DWORD* task = manager->pdwJumpJetPack;
-        // GTA SA virtual address: task vtable0x0085a29c.
         if (!task)
             return FALSE;
         return *task == 0x85a29c;
@@ -968,7 +959,6 @@ void CPlayerPed::HoldItem(DWORD object)
     {
         PED_TYPE* ped = m_pPed;
         // clang-format off
-        // GTA SA virtual address: 0x005e4390, ECX backend, arguments object/1.
         __asm { push 1
             push object
             mov ecx,ped
@@ -985,7 +975,6 @@ BOOL CPlayerPed::HasTaskType211()
     PED_TYPE* ped = m_pPed;
     if (!ped || (ped->dwStateFlags & 0x100))
         return FALSE;
-    // Native task-manager pointer is unchecked here.
     DWORD* task = ped->Tasks->pdwJumpJetPack;
     return task ? GetTaskTypeFromTask(task) == 211 : FALSE;
 }
@@ -996,7 +985,6 @@ BOOL CPlayerPed::IsFighting()
     PED_TYPE* ped = m_pPed;
     if (!ped || (ped->dwStateFlags & 0x100))
         return FALSE;
-    // Native task-manager pointer is unchecked here.
     void* task = ped->Tasks->pdwFighting;
     return task ? GetTaskTypeFromTask(task) == 1016 : FALSE;
 }
@@ -1007,7 +995,6 @@ BOOL CPlayerPed::HasTaskType208()
     PED_TYPE* ped = m_pPed;
     if (!ped || (ped->dwStateFlags & 0x100))
         return FALSE;
-    // Native task-manager pointer is unchecked here.
     void* task = ped->Tasks->pdwDamage;
     return task ? GetTaskTypeFromTask(task) == 208 : FALSE;
 }
@@ -1034,7 +1021,6 @@ void CPlayerPed::StartJetpack()
         MATRIX4X4* matrix = m_pPed->mat;
         TeleportTo(matrix->pos.X, matrix->pos.Y, matrix->pos.Z);
         // clang-format off
-        // GTA SA virtual address: 0x00439600, no stack arguments.
         __asm mov eax, 0x439600
         __asm call eax
         // clang-format on
@@ -1050,7 +1036,6 @@ void CPlayerPed::StopJetpack()
     {
         PED_TASKS_TYPE* manager = ped->Tasks;
         DWORD* task = manager->pdwJumpJetPack;
-        // GTA SA virtual addresses: vtable0x008705c4 and callee0x006801d0.
         if (task && *task == 0x8705c4)
         {
             void* backendTask = task;
@@ -1075,7 +1060,6 @@ BOOL CPlayerPed::IsInJetpackMode()
         return FALSE;
     PED_TASKS_TYPE* tasks = ped->Tasks;
     DWORD* task = tasks->pdwJumpJetPack;
-    // GTA SA virtual address: 0x008705c4, native task vtable comparison.
     if (!task)
         return FALSE;
     return *task == 0x8705c4;
@@ -1092,7 +1076,7 @@ BOOL CPlayerPed::HasAimTarget()
     return FALSE;
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x000aca50
 BOOL CPlayerPed::Stub000aca50()
 {
@@ -1199,7 +1183,6 @@ void CPlayerPed::StopDriveby()
     if (!task || GetTaskTypeFromTask(task) != 1022)
         return;
     // clang-format off
-    // GTA SA virtual address: original task teardown, thiscall/1.
     __asm {
         mov ecx,task
         mov edx,6275e0h
@@ -1207,7 +1190,6 @@ void CPlayerPed::StopDriveby()
         call edx
     }
     // clang-format on
-    // Native reloads the backend and task manager after teardown.
     m_pPed->Tasks->pdwJumpJetPack = 0;
 }
 
@@ -1220,7 +1202,6 @@ void CPlayerPed::ExtinguishFire()
         if (state)
         {
             // clang-format off
-            // GTA SA virtual address: 0x005393f0, ECX raw state/no arguments.
             __asm { mov ecx,state
                 mov eax,0x5393f0
                 call eax
@@ -1473,7 +1454,6 @@ void CPlayerPed::SetWeaponModelIndex(int weapon)
         PED_TYPE* ped = m_pPed;
         void* info = pGame->GetWeaponInfo(weapon, 1);
         // clang-format off
-        // GTA SA virtual address: 0x005e3990, ECX original backend, argument model.
         __asm { mov ebx,info
             mov eax,[ebx+0xc]
             push eax
@@ -1487,7 +1467,6 @@ void CPlayerPed::SetWeaponModelIndex(int weapon)
 
 extern "C"
 {
-    // MSVC CRT x87 conversion helper, provided by selected runtime.
     // 0x000f9324
     __int64 __cdecl _ftol2();
 }
@@ -1574,7 +1553,6 @@ BOOL CPlayerPed::IsPerformingCustomAnim()
 BOOL CPlayerPed::HasTaskType401()
 {
     PED_TYPE* ped = m_pPed;
-    // GTA SA virtual address: excluded backend vtable.
     if (!ped)
         return FALSE;
     if (ped->vtable == 0x863c40)
@@ -1591,7 +1569,6 @@ BOOL CPlayerPed::HasTaskType401()
         {
             if (GetTaskTypeFromTask(task) == 401)
             {
-                // Native checks the matching child again, retaining both calls.
                 return task && GetTaskTypeFromTask(task) == 401;
             }
             task = (DWORD*)GetNextTaskFromTask(task);
@@ -1763,7 +1740,7 @@ void CPlayerPed::SetDrunkLevel(DWORD level)
     m_dwDrunkLevel = level;
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x000adbc0
 void CPlayerPed::Stub000adbc0(int, int, int)
 {
@@ -1776,7 +1753,6 @@ void CPlayerPed::ApplyCommandTask(const char* name, int p1, int p2, int p3, cons
     if (ped)
     {
         // clang-format off
-        // GTA SA virtual addresses: receiver0x00c15448, callee0x00618970.
         __asm { push p9
             push p8
             push p7
@@ -1807,7 +1783,6 @@ void CPlayerPed::DestroyCommandTask()
         if (task)
         {
             // clang-format off
-            // GTA SA virtual address: 0x00639330, ECX published task, argument1.
             __asm { mov ecx,g_pedCommandTaskSnapshot
                 mov edx,0x639330
                 push 1
@@ -1910,11 +1885,8 @@ const char* CPlayerPed::GetLoadedShoppingDataSubsection()
 {
     if (!m_pPed)
         return 0;
-    // GTA SA virtual address: 0x00a9a7d8; returns the address, not a pointer loaded there.
     return GamePool_Ped_GetAt(m_dwGTAId) ? (const char*)0xa9a7d8 : 0;
 }
-
-// Raw quaternion DWORDs from the native animation-frame tables.
 
 // 0x000adf00
 void CPlayerPed::LoadShoppingDataSubsection(const char* name)
@@ -1922,7 +1894,6 @@ void CPlayerPed::LoadShoppingDataSubsection(const char* name)
     if (strlen(name) <= 8)
     {
         // clang-format off
-        // GTA SA virtual address: 0x0049bbe0, cdecl.
         __asm { push name
             mov edx,0x49bbe0
             call edx
@@ -1996,7 +1967,6 @@ void CPlayerPed::SetWeaponSkill(int skill, WORD value)
 // 0x000ae080
 DWORD CPlayerPed::GetBonePosition(int bone, VECTOR* position)
 {
-    // GTA SA virtual addresses: excluded vtable0x00863c40, callee0x005e4280.
     if (!m_pPed)
         return 0;
     if (m_pPed->vtable == 0x863c40)
@@ -2026,7 +1996,6 @@ DWORD CPlayerPed::GetTransformedBonePosition(DWORD first, DWORD second)
     PED_TYPE* ped = m_pPed;
     DWORD result;
     // clang-format off
-    // GTA SA virtual address: thiscall backend(second,first,0).
     __asm {
         push 0
         push first
@@ -2043,7 +2012,6 @@ DWORD CPlayerPed::GetTransformedBonePosition(DWORD first, DWORD second)
 // 0x000ae120
 void CPlayerPed::ResetLocalControlWord()
 {
-    // GTA SA virtual address: local control word.
     *(WORD*)0xb7cedc = 0;
 }
 
@@ -2063,7 +2031,6 @@ void CPlayerPed::ApplyClumpAnimation(int mode, DWORD first, DWORD second, DWORD 
     if (!m_pPed || m_pPed->vtable == 0x863c40 || !m_pPed->pdwRenderWare)
         return;
     void* clump = m_pPed->pdwRenderWare;
-    // GTA SA virtual addresses: native clump animation backends.
     if (mode == 1)
     {
         // clang-format off
@@ -2157,7 +2124,6 @@ void* CPlayerPed::FindAnimationTask()
     {
         if (GetTaskTypeFromTask(task) == 401 || GetTaskTypeFromTask(task) == 934)
         {
-            // Native repeats the matching-child type tests before returning it.
             if (task && (GetTaskTypeFromTask(task) == 401 || GetTaskTypeFromTask(task) == 934))
                 return task;
             return 0;
@@ -2215,7 +2181,6 @@ void CPlayerPed::ApplyPackedAnimation(DWORD packed)
         char* separator = strchr(combined, ':');
         if (separator)
         {
-            // Retain native unbounded split/copy behavior; do not add truncation.
             strncpy(library, combined, separator - combined);
             strcpy(name, separator + 1);
             ApplyAnimation(name, library, speed, loop, lockX, lockY, freeze, time);
@@ -2252,7 +2217,6 @@ DWORD CPlayerPed::GetBoneHierarchyFlags()
     if (!m_pPed->pdwRenderWare)
         return 0;
     void* clump = m_pPed->pdwRenderWare;
-    // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     DWORD result;
     // clang-format off
@@ -2278,7 +2242,6 @@ int CPlayerPed::GetBoneCount()
     if (!m_pPed->pdwRenderWare)
         return 0;
     void* clump = m_pPed->pdwRenderWare;
-    // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     int result;
     // clang-format off
@@ -2304,7 +2267,6 @@ MATRIX4X4* CPlayerPed::GetBoneMatrices()
     if (!m_pPed->pdwRenderWare)
         return 0;
     void* clump = m_pPed->pdwRenderWare;
-    // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     MATRIX4X4* result;
     // clang-format off
@@ -2323,13 +2285,11 @@ MATRIX4X4* CPlayerPed::GetBoneMatrices()
 // 0x000ae680
 void CPlayerPed::GetBoneMatrixById(MATRIX4X4* out, int bone)
 {
-    // GTA SA virtual address: excluded vtable 0x00863c40.
     if (!m_pPed || m_pPed->vtable == 0x863c40)
         return;
     if (!m_pPed->pdwRenderWare)
         return;
     DWORD clump = (DWORD)m_pPed->pdwRenderWare;
-    // GTA SA virtual addresses: hierarchy lookup and US/EU bone-index lookup.
     DWORD hierarchy = 0;
     DWORD getHierarchy, getIndex;
     if (iGtaVersion == 1)
@@ -2375,7 +2335,6 @@ void CPlayerPed::SetBoneMatrixById(const MATRIX4X4* matrix, int bone)
     if (!m_pPed->pdwRenderWare)
         return;
     DWORD clump = (DWORD)m_pPed->pdwRenderWare;
-    // GTA SA virtual addresses: hierarchy lookup and US/EU bone-index lookup.
     DWORD hierarchy = 0;
     DWORD getHierarchy, getIndex;
     if (iGtaVersion == 1)
@@ -2410,7 +2369,6 @@ void CPlayerPed::SetBoneMatrixById(const MATRIX4X4* matrix, int bone)
     }
     matrices = &matrices[index];
     memcpy(matrices, matrix, sizeof(MATRIX4X4));
-    // Clears the native RW matrix flags.
     __asm {
         mov eax, matrices
         and dword ptr [eax+0xc], 0xfffdfffc
@@ -2421,7 +2379,6 @@ void CPlayerPed::SetBoneMatrixById(const MATRIX4X4* matrix, int bone)
 // 0x000ae7b0
 inline void* CPlayerPed::GetBoneQuaternion(int bone)
 {
-    // GTA SA virtual address: excluded vtable 0x00863c40.
     if (!m_pPed)
         return 0;
     if (m_pPed->vtable == 0x863c40)
@@ -2430,7 +2387,6 @@ inline void* CPlayerPed::GetBoneQuaternion(int bone)
         return 0;
     void* clump = m_pPed->pdwRenderWare;
     GameAnimHierarchy* hierarchy = 0;
-    // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     // clang-format off
     __asm {
@@ -2486,7 +2442,6 @@ __forceinline void CPlayerPed::UpdateBoneMatrices()
     if (ped)
     {
         // clang-format off
-        // GTA SA virtual address: native thiscall backend.
         __asm {
             mov ecx,ped
             mov eax,532b20h
@@ -2502,12 +2457,10 @@ void CPlayerPed::ApplyCarryPose()
     for (int i = 0; i < 12; i++)
     {
         int bone = g_pedCarryPose[i].bone;
-        // GTA SA virtual address: excluded vtable 0x00863c40.
         if (m_pPed && m_pPed->vtable != 0x863c40 && m_pPed->pdwRenderWare)
         {
             void* clump = m_pPed->pdwRenderWare;
             GameAnimHierarchy* hierarchy = 0;
-            // GTA SA virtual address: clump animation hierarchy lookup.
             DWORD function = 0x734a40;
             // clang-format off
             __asm {
@@ -2528,7 +2481,6 @@ void CPlayerPed::ApplyCarryPose()
     if (backend)
     {
         // clang-format off
-        // GTA SA virtual address: update ped bone matrices, thiscall.
         __asm {
             mov ecx,backend
             mov eax,532b20h
@@ -2625,7 +2577,6 @@ void CPlayerPed::GetAimOffsetMatrix(MATRIX4X4* matrix)
     // clang-format on
     GetBoneMatrixById(matrix, id);
     CAMERA_AIM* aim = GameGetInternalAim();
-    // Native float constants at RVAs 0011b31c and 0011f384.
     matrix->pos.X = aim->front.x * 0.04f + matrix->pos.X;
     matrix->pos.Y = aim->front.y * 0.04f + matrix->pos.Y;
     matrix->pos.Z = matrix->pos.Z + 0.08f;
@@ -2635,7 +2586,6 @@ void CPlayerPed::GetAimOffsetMatrix(MATRIX4X4* matrix)
 void* CPlayerPed::GetAimedPed()
 {
     PED_TYPE* ped = m_pPed;
-    // GTA SA virtual address: excluded vtable0x00863c40.
     if (!ped)
         return 0;
     if (ped->vtable == 0x863c40)
@@ -2754,7 +2704,6 @@ float CPlayerPed::GetRootPoseFactor()
     VECTOR axis = {0, 0, 0};
     float angle = 0.0f;
     GameQueryRwQuaternionAngle(quaternion, &axis, &angle);
-    // Native returns the subtraction in extended ST0, without a float spill.
     return 1.0f - axis.Z;
 }
 
@@ -2890,7 +2839,6 @@ void CPlayerPed::SetKeys(WORD mask, WORD leftRight, WORD upDown)
         keys->previous.cross = 0;
     }
     mask >>= 1;
-    // GTA SA virtual address: jetpack task vtable 0x008705c4.
     if ((mask & 1) && !(m_pPed && !(m_pPed->dwStateFlags & 0x100) && m_pPed->Tasks->pdwJumpJetPack && *m_pPed->Tasks->pdwJumpJetPack == 0x8705c4))
     {
         if (keys->current.triangle)
@@ -3102,7 +3050,6 @@ WORD CPlayerPed::GetKeys(WORD* leftRight, WORD* upDown)
     if (ped && !(ped->dwStateFlags & 0x100))
     {
         DWORD* task = ped->Tasks->pdwJumpJetPack;
-        // GTA SA virtual address: native jetpack task vtable 0x008705c4.
         if (task && *task == 0x8705c4)
             jetpack = TRUE;
     }
@@ -3168,7 +3115,6 @@ void CPlayerPed::GiveWeapon(int weapon, int ammo)
     GameSetRemotePlayerSkills(m_bytePlayerNumber);
     PED_TYPE* ped = m_pPed;
     // clang-format off
-    // GTA SA virtual address: backend GiveWeapon(weapon,ammo,1), thiscall.
     __asm {
         mov ecx,ped
         push 1
@@ -3197,7 +3143,6 @@ void* CPlayerPed::GetAimHit(VECTOR* position)
     VECTOR bone;
     GetBonePosition(8, &bone);
     VECTOR origin, target;
-    // Native float constants at RVAs 0011bcc8 and 0011c664.
     origin.X = (float)(aim->front.x * 0.2f) + bone.X;
     origin.Y = (float)(aim->front.y * 0.2f) + bone.Y;
     origin.Z = (float)(aim->front.z * 0.2f) + bone.Z;
@@ -3206,7 +3151,6 @@ void* CPlayerPed::GetAimHit(VECTOR* position)
     target.Z = (float)(aim->front.z * 50.0f) + bone.Z;
     BYTE collision[52];
     ProcessLineOfSight(&origin, &target, collision, &entity, 1, 1, 1, 1, 0, 1, 0, 1);
-    // Native ignores AL and tests the returned entity pointer instead.
     if (entity)
     {
         position->X = ((VECTOR*)collision)->X;
@@ -3226,7 +3170,6 @@ BOOL CPlayerPed::GetWeaponAimOffsets(BOOL alternate, VECTOR* position, VECTOR* w
     weaponOffsetOut->X = weaponOffset->X;
     weaponOffsetOut->Y = weaponOffset->Y;
     weaponOffsetOut->Z = weaponOffset->Z;
-    // GTA SA virtual addresses: excluded vtable 0x00863c40, callee 0x005e4280.
     if (m_pPed && m_pPed->vtable != 0x863c40)
     {
         PED_TYPE* ped = m_pPed;
@@ -3249,7 +3192,6 @@ BOOL CPlayerPed::GetWeaponAimOffsets(BOOL alternate, VECTOR* position, VECTOR* w
         PED_TYPE* ped = m_pPed;
         DWORD result;
         // clang-format off
-        // GTA SA virtual address: thiscall backend(weaponOffsetOut,bone,0).
         __asm {
             push 0
             push bone
@@ -3403,7 +3345,6 @@ void CPlayerPed::EnableGoggles()
     if (!FindWeaponSlot(44) && !FindWeaponSlot(45))
         GiveWeapon(44, 1);
     CTaskUseGoggles* task = new CTaskUseGoggles;
-    // The native allocation/constructor path does not handle a null result here.
     task->ApplyToPed(this);
     m_bGoggles = 1;
 }
@@ -3418,7 +3359,6 @@ void CPlayerPed::ClearAimTarget()
     m_bGoggles = 0;
     PED_TYPE* ped = m_pPed;
     // clang-format off
-    // GTA SA virtual address: native thiscall backend, no arguments.
     __asm {
         mov ecx,ped
         mov eax,5e6010h
@@ -3437,13 +3377,11 @@ void CPlayerPed::SetModelIndex(int model)
             model = 0;
         if (ped)
         {
-            // GTA SA virtual address: persistent one-byte patch0x005a82c0.
             UnFuck((void*)0x5a82c0, 1);
             *(BYTE*)0x5a82c0 = 0xc3;
             DestroyCommandTask();
             CEntity::SetModelIndex(model);
             // clang-format off
-            // GTA SA virtual address: 0x004e68d0, ECX original backend+294, argument original backend.
             __asm { mov eax,ped
                 lea ecx,[eax+0x294]
                 push eax
@@ -3616,7 +3554,6 @@ void CPlayerPed::ProcessAccessories()
                 if (ped)
                 {
                     // clang-format off
-                    // GTA SA virtual address: update ped bone matrices, thiscall.
                     __asm {
                         mov ecx,ped
                         mov eax,532b20h
@@ -3727,8 +3664,6 @@ void CPlayerPed::ApplyCuffedPose()
         }
         else
         {
-            // Native float constants: RVAs 0011e33c/0011f3c8/0011f3c4/
-            // 0011c194/0011f3c0. Every product is spilled to a float argument.
             factor = factor + 0.25f;
             void* quaternion = GetBoneQuaternion(9);
             if (quaternion)
@@ -3747,7 +3682,6 @@ void CPlayerPed::ApplyCuffedPose()
         if (backend)
         {
             // clang-format off
-            // GTA SA virtual address: update ped bone matrices, thiscall.
             __asm {
                 mov ecx,backend
                 mov eax,532b20h
@@ -3781,7 +3715,6 @@ void CPlayerPed::DeleteAllAccessories()
 void CPlayerPed::AddAccessory(int index, const PedAccessoryState* info)
 {
     PED_TYPE* ped = m_pPed;
-    // GTA SA virtual address: excluded backend vtable0x00863c40.
     if (!ped || ped->vtable == 0x863c40 || !ped->pdwRenderWare)
         return;
     if (index < 0 || index >= 10 || info->bone <= 0 || info->bone > 18)

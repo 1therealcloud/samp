@@ -6,9 +6,6 @@
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-// Compiled-reference match: Paul E. Jones SHA-1 family; exact release unknown.
-// Distinct from RakNet's CSHA1. Native output consists of five host-order
-// DWORDs; this is not a 20-byte big-endian SHA-1 serialization.
 class ArchiveNameSha1
 {
 public:
@@ -30,7 +27,6 @@ public:
     void Input(BYTE value);
     // 0x00063dc0
     void Input(char value);
-    // String forms stop before NUL; single-byte forms also consume zero.
     // 0x00063dd0
     ArchiveNameSha1& operator<<(const char* text);
     // 0x00063e00

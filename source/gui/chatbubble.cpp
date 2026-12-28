@@ -29,7 +29,6 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
     if (strlen(text) > 144)
         return;
     DWORD converted = (color >> 8) | 0xff000000;
-    // Native copies only after clearing and validating the source length.
     strcpy(entries[player].text, text);
     entry->rows = FormatChatBubbleText(entry->text, 36, 12);
     entry->color = converted;
@@ -55,7 +54,6 @@ void CChatBubble::Draw()
         ChatBubbleEntry* entry = &entries[player];
         if (!entry->active)
             continue;
-        // Native compares unsigned absolute sums, including tick overflow.
         if (now > entry->created + entry->lifespan)
         {
             entry->active = 0;
@@ -64,7 +62,6 @@ void CChatBubble::Draw()
         if (!players->GetSlotState((WORD)player))
             continue;
         CRemotePlayer* remote = players->GetAt((WORD)player);
-        // Preserve inconsistent-record/null remote dereference before validation.
         CPlayerPed* ped = remote->GetPlayerPed();
         if (!ped || !remote->GetState())
             continue;

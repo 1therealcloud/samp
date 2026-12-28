@@ -8,19 +8,16 @@
 #include <static_assert.h>
 
 struct IDirect3DTexture9;
-// Native allocation extent B8 and CEntity prefix/three-slot virtual interface.
-// Opaque bytes retain unknown meaning; lifecycle follows the recovered DL bodies.
 #pragma pack(push, 1)
 class CVehicle : public CEntity
 {
 public:
-    // Raw trailer link, unlike GetTrailer it does not query the game.
+    // the stored link, does not ask the game
     // 0x0000e280
     CVehicle* GetTrailerLink()
     {
         return m_pTrailer;
     }
-    // Stores the raw byte; does not reset/create the objective blip.
     // 0x0000e290
     void SetObjective(BYTE objective)
     {
@@ -31,10 +28,8 @@ public:
 
     // 0x000b6db0
     void SetHandbrake(BOOL enabled);
-    // Native backend pointer is unchecked; result is returned in ST0.
     // 0x000b7400
     float GetTankRotX();
-    // Native backend pointer is unchecked; result is returned in ST0.
     // 0x000b7410
     float GetTankRotY();
     // 0x000b6d70
@@ -58,7 +53,6 @@ public:
     IDirect3DTexture9* m_pLicensePlateTexture;
     char m_szLicensePlateText[33];
     DWORD m_dwMarkerID;
-    // Native constructor with ordinary, train and carriage paths.
     // 0x000b7f00
     CVehicle(int model, float x, float y, float z, float rotation, DWORD keepLoaded, BOOL siren);
     // 0x000b8420
@@ -185,10 +179,8 @@ public:
     BOOL IsATrainPart();
     // 0x000b7940
     BOOL IsRCVehicle();
-    // Raw wrapper DWORD at +8B, normalized by the native query.
     // 0x000b7e60
     BOOL HasSiren();
-    // Additional stage 2 wrapper dependencies; no complete allocation claim.
     // 0x000b7e70
     BYTE GetPassengersMax();
     // 0x000b6de0
@@ -223,7 +215,6 @@ STATIC_ASSERT(offsetof(CVehicle, m_szLicensePlateText) == 0x93);
 STATIC_ASSERT(offsetof(CVehicle, m_dwMarkerID) == 0xb4);
 // 0x000b37d0
 VEHICLE_TYPE* __stdcall GamePool_Vehicle_GetAt(int handle);
-// GTA SA vtable classification helper; values are native 0..7 tags.
 // 0x000b5d20
 int GameGetVehicleSubtype(ENTITY_TYPE* vehicle);
 // 0x0018f5dc

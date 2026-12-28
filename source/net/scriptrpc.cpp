@@ -63,7 +63,7 @@ void ScrDisableVehicleCollisions(RPCParameters* parameters)
         pNetGame->m_byteDisableVehicleCollisions = (BYTE)disabled;
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x00017950
 void ScrStub00017950(RPCParameters*)
 {
@@ -140,7 +140,7 @@ void ScrResetPlayerWeapons(RPCParameters* parameters)
     local->GetPlayerPed()->ClearAllWeapons();
 }
 
-// The original returns immediately.
+// empty in the original
 // 0x00017bd0
 void ScrRpc125(RPCParameters* parameters)
 {
@@ -527,7 +527,6 @@ void ScrPlayCrimeReport(RPCParameters* parameters)
     stream.Read(position.X);
     stream.Read(position.Y);
     stream.Read(position.Z);
-    // Native passes a pointer to the three-word vector, not its first DWORD.
     pGame->ApplyPreviewAnimation(first, (DWORD)&position, useVehicle, model, color);
 }
 
@@ -671,7 +670,7 @@ void ScrSetPlayerColor(RPCParameters* parameters)
     stream.Read(color);
     if (player == pool->GetLocalPlayerID())
         pool->GetLocalPlayer()->SetPlayerColor(color);
-    // The original also accepts player ID 1004.
+    // also accepts player id 1004
     else if (player <= 1004)
     {
         CPlayerInfo* info = pool->m_pPlayers[player];
@@ -1360,7 +1359,7 @@ void ScrCreateExplosion(RPCParameters* parameters)
     stream.Read(z);
     stream.Read(type);
     stream.Read(radius);
-    // Preserve native descriptor "fffii" despite its double-promoted radius argument.
+    // the format is wrong, the radius is a float
     ScriptCommand(&create_explosion_with_radius, (double)x, (double)y, (double)z, type, (double)radius);
 }
 
@@ -1728,7 +1727,7 @@ void ScrEditTextDraw(RPCParameters* parameters)
         char text[800];
         stream.Read(id);
         stream.Read(length);
-        // Native accepts800 and writes its terminator one byte beyond this buffer.
+        // accepts 800, the terminator goes one byte past the buffer
         if (length <= 800)
         {
             stream.Read(text, length);

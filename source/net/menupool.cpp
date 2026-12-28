@@ -109,7 +109,6 @@ char* CMenuPool::GetTextPointer(const char* suffix)
     CMenu* menu = m_pMenus[m_byteCurrentMenu];
     if (!menu)
         return 0;
-    // Native string RVAs: HED 0x001179bc, RW1 0x001179b8, RW2 0x001179b4.
     if (!strcmp(suffix, "HED"))
         return menu->GetMenuTitle();
     if (!strcmp(suffix, "RW1"))

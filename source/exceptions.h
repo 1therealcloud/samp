@@ -18,7 +18,6 @@ INT_PTR CALLBACK GuiDlgProcMain(HWND dialog, UINT message, WPARAM wParam, LPARAM
 void DumpMain(BOOL includeModules);
 // 0x0005fd50
 void ClientDumpMemory(const BYTE* data, int count, char* text, BOOL asDwords);
-// Observed pool prefixes only; no complete pool/class layout claim.
 // 0x0005fc20
 void DumpNetworkStateInformation(char* text);
 // 0x0005fee0

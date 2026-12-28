@@ -71,7 +71,6 @@ BOOL CPlayerPool::Process()
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s002"))
     {
-        // Native local-player handler performs no cleanup and returns normally.
     }
     return TRUE;
 }
@@ -109,7 +108,6 @@ void CPlayerPool::ProcessPedAttachments()
         local = this->m_pLocalPlayer;
         local->GetPlayerPed()->ProcessAccessories();
     }
-    // Native captures the highest ID once; the WORD counter wraps naturally.
     int highest = m_iLargestID;
     for (WORD player = 0; (int)player <= highest; ++player)
     {
@@ -117,7 +115,6 @@ void CPlayerPool::ProcessPedAttachments()
             continue;
         CPlayerInfo* entry = m_pPlayers[player];
         CRemotePlayer* remote = entry ? entry->m_pPlayer : 0;
-        // Preserve the native unchecked remote+4 read for inconsistent records.
         if (remote->GetPlayerPed())
         {
             remote->GetPlayerPed()->ProcessAnimationPose();

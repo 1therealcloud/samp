@@ -17,8 +17,6 @@ void* g_textDrawTextures[200] = {0};
 // 0x002a9720
 DWORD g_textDrawTextureUsed[200] = {0};
 
-
-// Native clears usage flags first, then texture words, without releasing them.
 // 0x000b26f0
 BOOL GameInitializeTextDrawTextures()
 {
@@ -92,7 +90,6 @@ void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
     if (texture)
     {
         CallRwRenderStateSet(9, 2);
-        // GTA SA virtual address; raw handle remains the this argument.
         // clang-format off
         __asm {
             push color
@@ -167,7 +164,6 @@ CTextDraw::~CTextDraw()
 // 0x000b2b60
 void CTextDraw::SetText(const char* text)
 {
-    // Clear precedes input length lookup, including aliased input.
     memset(m_szText, 0, 800);
     if (strlen(text) >= 800)
         return;
@@ -218,7 +214,6 @@ void CTextDraw::SetText(const char* text)
 // 0x000b2c90
 void CTextDraw::DrawSprite()
 {
-    // GTA SA virtual address: 640x448 scale 0x00859520
     float scaleX = pGame->GetScreenWidth() * pGame->GetHudHorizScale();
     float scaleY = pGame->GetScreenHeight() * pGame->GetHudVertScale();
     TextDrawRect rect;
@@ -253,7 +248,6 @@ void CTextDraw::DrawString()
         return;
     strcpy(m_szString, m_szText);
     char* buffer = m_szString;
-    // GTA SA virtual address: 640x448 scale 0x00859520
     int screenW = pGame->GetScreenWidth();
     int screenH = pGame->GetScreenHeight();
     float hudY = pGame->GetHudVertScale();
@@ -372,7 +366,7 @@ void CTextDraw::PrepareModelPreview()
     {
         int slot = GameAllocateTextDrawTexture();
         m_TextDrawData.iTextureSlot = slot;
-        // The original publishes the slot even when it is -1.
+        // stored even when it is -1
         g_textDrawTextures[slot] = created;
     }
 }

@@ -8,10 +8,10 @@
 
 #include <static_assert.h>
 
-// Native green-underflow branch clears red and retains green; not generic saturation.
+// an underflow of green clears red and keeps green
 // 0x0006b210
 DWORD __stdcall FontDarkenColor(DWORD color, BYTE amount);
-// Saturates each RGB channel at255, retaining alpha.
+// the channels stop at 255, alpha stays
 // 0x0006b270
 DWORD __stdcall FontLightenColor(DWORD color, BYTE amount);
 class CFontRender

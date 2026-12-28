@@ -8,7 +8,6 @@
 
 #include <static_assert.h>
 
-// Observed coordinator fields; the unused prefix remains opaque.
 class CVehiclePool;
 class CPlayerPool;
 class CMenuPool;
@@ -25,8 +24,6 @@ extern const SCRIPT_COMMAND g_netRemoveMapIconCommand;
 struct Packet;
 struct VECTOR;
 #pragma pack(push, 1)
-// Native settings allocation is 0x3a bytes. Names describe established users;
-// fields without established semantics retain their native offsets explicitly.
 struct CNetGameSettings
 {
     BYTE m_bUseCJWalk;
@@ -76,7 +73,6 @@ struct CNetGamePools
 class CNetGame
 {
 public:
-    // Observed state values; the raw DWORD also retains unrecognized values.
     enum
     {
         StateWaitingToConnect = 1,
@@ -85,7 +81,6 @@ public:
         StateAwaitingInit = 6,
         StateRestarting = 11
     };
-    // Raw selected client pointer; no initialization or connection-state gate.
     // 0x00001a90
     RakClientInterface* GetRakClient()
     {
@@ -101,7 +96,6 @@ public:
     {
         return m_pPools->m_pGangZonePool;
     }
-    // Raw first settings byte, zero-extended; no settings pointer guard.
     // 0x000a21f0
     DWORD GetSettingsByte0()
     {
@@ -135,7 +129,6 @@ public:
     {
         return m_iGameState;
     }
-    // Returns the raw DWORD at239, without bool normalization.
     // 0x00002e70
     BOOL IsLanMode()
     {
@@ -171,7 +164,6 @@ public:
     void Packet_MarkersSync(Packet* packet);
     // 0x0000a230
     void ShutdownForGameModeRestart();
-    // Descriptive native pool/frame pass with three separate SEH regions.
     // 0x00008810
     void ProcessPools();
     // 0x00008750
@@ -189,14 +181,12 @@ public:
     void ResetMapIcons();
     // 0x00009ff0
     void SetMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type);
-    // Native excludes the player pool from this reset sequence.
     // 0x0000a1e0
     void ResetPools();
     // 0x00008630
     void Connect();
     // 0x000086a0
     void SpawnScreen();
-    // Packet arguments are deliberately ignored by these notification entries.
     // 0x00008a40
     void Packet_RSAPublicKeyMismatch(Packet* packet);
     // 0x00008a60
@@ -234,7 +224,6 @@ public:
     {
         return m_pPools->m_pPickupPool;
     }
-    // Native tail adapter exposes the complete EDX:EAX counter result.
     // 0x000085d0
     __int64 GetCounter();
     // 0x00008c00
@@ -249,8 +238,6 @@ public:
     {
         m_iGameState = state;
     }
-    // Native coordinator allocation extent. Both strings have an extra byte;
-    // construction clears only 256 bytes, while InitGame clears 257 hostname bytes.
     BYTE unknown00[0x2c];
     RakClientInterface* m_pRakClient;
     char m_szHostOrIp[257];
@@ -269,7 +256,6 @@ public:
     CNetGamePools* m_pPools;
     // 0x0000b610
     CNetGame(const char* host, int port, const char* nickname, const char* password);
-    // Address-only command dependency.
     // 0x00008b80
     void ToggleNameTagStatus();
     // 0x0000b290

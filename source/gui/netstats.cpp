@@ -118,7 +118,7 @@ void CNetStats::Draw()
         DWORD total = pGame->GetStreamingMemory();
         if (used && total)
             sprintf(szStatBuf, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", used >> 20, total >> 20, g_gamePhysicalMegabytes);
-        // Native appends the previous scratch contents when either value is0.
+        // appends the previous text when a value is 0
         strcat(szDispBuf, szStatBuf);
     }
     PROCESS_MEMORY_COUNTERS memory;
@@ -134,7 +134,6 @@ void CNetStats::Draw()
     SIZE probe = pDefaultFont->MeasureText("Y", 0);
     RECT rect;
     rect.top = 10;
-    // GTA SA virtual address: screen width 0x00C17044
     rect.right = pGame->GetScreenWidth() - 150;
     rect.left = 10;
     rect.bottom = rect.top + probe.cy;

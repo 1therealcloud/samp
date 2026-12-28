@@ -1,8 +1,6 @@
 #ifndef GAME_H
 #define GAME_H
 
-// 0.2x game.h order. Verified by COMDAT placement: playerped.h (CPlayerPed), then
-// aimstuff.h, then CGame itself. The rest keeps the 0.2x sequence.
 // clang-format off
 #include "game/debug.h"
 #include "game/vehicle.h"
@@ -30,7 +28,6 @@ class CEntity;
 class CObject;
 class MATRIX4X4;
 #pragma pack(push, 1)
-// Region at CGame+0C; no standalone allocation or native constructor.
 struct GameCheckpointState
 {
     VECTOR m_vecRaceCheckpointPos, m_vecRaceCheckpointNext;
@@ -40,29 +37,24 @@ struct GameCheckpointState
     VECTOR m_vecCheckpointPos, m_vecCheckpointExtent;
     DWORD m_bCheckpointsEnabled, m_dwCheckpointMarker;
 };
-// Exact allocated extent and observed fields. Opaque regions deliberately retain native bytes.
 class CGame
 {
 public:
-    // GTA SA VA: 0x00c17044; raw screen-width global, without a device query.
     // 0x000607b0
     int GetScreenWidth()
     {
         return *(int*)0xc17044;
     }
-    // GTA SA VA: 0x00c17048; same raw signed screen metric as the 0.2x wrapper.
     // 0x00065ee0
     int GetScreenHeight()
     {
         return *(int*)0xc17048;
     }
-    // GTA SA VA: 0x00859524; returns the raw HUD vertical scale in ST0.
     // 0x000b26d0
     float GetHudVertScale()
     {
         return *(const float*)0x859524;
     }
-    // GTA SA VA: 0x00859520; returns the raw HUD horizontal scale in ST0.
     // 0x000b26e0
     float GetHudHorizScale()
     {
@@ -73,14 +65,12 @@ public:
     {
         return m_iCursorMode;
     }
-    // Clears the delay only; no immediate cursor/input backend calls.
+    // clears the delay only
     // 0x0006d430
     void ResetInputEnableWait()
     {
         m_iInputEnableWaitFrames = 0;
     }
-    // Stores the raw BOOL DWORD without normalization.
-    // Raw DWORD setters; no marker creation/deletion or bool normalization.
     // 0x000080f0
     void ToggleCheckpoints(DWORD enabled)
     {
@@ -91,28 +81,24 @@ public:
     {
         m_checkpoints.m_bRaceCheckpointsEnabled = enabled;
     }
-    // Uses the native preview-ped buffer and a temporary vehicle when requested.
     // 0x000a15b0
     void ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color);
     // 0x0009fea0
     void SetTimeScale(float scale);
-    // Native free means occupied DWORD !=1, not only zero.
+    // a slot is free when the value is not 1
     // 0x0009ff00
     BYTE FindFreePlayerSlot();
     // 0x0009ff30
     BYTE CountUsedPlayerSlots();
     // 0x000a0120
     void SetEightByteName(const char* name);
-    // Virtual scalar deletion; no pool-slot bookkeeping is performed.
     // 0x000a0150
     BOOL DeleteEntity(CEntity* entity);
-    // Native forwarding entry to the recovered weapon-model switch.
     // 0x000a0210
     int GetWeaponModelIDFromWeapon(int weapon);
-    // Native key index is unchecked, including negative/out-of-range values.
+    // no bounds check
     // 0x000a0220
     BOOL IsKeyPressed(int key);
-    // Invalid IDs and already-loaded models return TRUE without streaming calls.
     // 0x000a0870
     BOOL LoadModelNow(int model);
     // 0x000a09a0
@@ -127,7 +113,7 @@ public:
     void SetTimer(DWORD value);
     // 0x000a15a0
     DWORD GetRwObjectCount();
-    // Native reserves slots2..209; sixth argument is ignored.
+    // slots 2..209, the last argument is not used
     // 0x0009ff50
     CPlayerPed* NewPlayer(int model, float x, float y, float z, float rotation, DWORD unused, BOOL playerFlag);
 
@@ -162,13 +148,12 @@ public:
     union
     {
         DWORD m_dwTrackedNameDigestMatches;
-        // Historical raw name retained for frozen archive fixtures.
         DWORD unknown55;
     };
     BOOL m_bHeadMove;
     int m_iFrameLimiter;
     int m_iCursorMode;
-    int m_iInputEnableWaitFrames; // Native JG is signed; -1 is the completed state.
+    int m_iInputEnableWaitFrames; // -1 when done
     BOOL m_bClockEnabled;
     BYTE unknown6d;
     bool m_bKeepLoadedVehicleModels[212];
@@ -248,7 +233,6 @@ public:
     DWORD GetUsedMemory();
     // 0x000a0db0
     int GetLocalMoney();
-    // Technical fixed-table scan; full backend record meaning remains unresolved.
     // 0x000a1410
     int CountLoadedVehicleModels();
     // 0x000a0a20
@@ -270,7 +254,6 @@ public:
     void InitGame();
     // 0x000a0720
     void StartGame();
-    // Native consumes two stack arguments but serializes only model.
     // 0x000a0780
     void RequestModel(int model, int loadingStream);
     // 0x000a07a0
@@ -360,9 +343,6 @@ extern BYTE g_gameMouseCallEU[5];
 // 0x00151928
 extern BYTE g_gameMouseCallUS[5];
 
-// Physical native bank ends at the following enable flag. The enabled lookup
-// does not check indices; adjacency outside this bank is not proven equivalent.
-// both banks share one 4-aligned object so the model bank lands at 0x1c0444
 struct GameModelBankStorage
 {
     DWORD prefix[32767];
@@ -376,7 +356,6 @@ extern GameModelBankStorage g_gameModelBankStorage;
 extern DWORD g_gameUseCustomModelInfo;
 // 0x00152ae0
 extern GameModelInfo** g_gameModelInfoTable;
-// Opaque native storage cleared immediately before the established model bank.
 #pragma pack(push, 1)
 struct GameModelReferencePatch
 {
@@ -385,7 +364,6 @@ struct GameModelReferencePatch
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(GameModelReferencePatch) == 5);
-// Addresses stored in these records are GTA SA virtual addresses.
 // 0x00152ae8
 extern GameModelReferencePatch g_gameModelReferencePatchesUS[707];
 // 0x001538b8
@@ -398,7 +376,6 @@ BOOL GameInitializeCustomModelInfo();
 void* __cdecl GameCreateCollisionModel();
 // 0x000b63c0
 BOOL __cdecl GameLoadCollisionData(const void* data, DWORD length, void* collision);
-// Raw plugin callback: only its first two stack words are consumed by native code.
 // 0x000a78b0
 DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length);
 // 0x000a7980
@@ -418,14 +395,12 @@ extern const SCRIPT_COMMAND is_model_available;
 // 0x0011e618
 // 0x000a7630
 GameModelInfo* __stdcall GameGetModelInfo(int model);
-// Observed raw DWORD at model-info +0x1c. No additional null guard is native.
 // 0x000b41a0
 DWORD __stdcall GameGetModelData1c(int model);
 // 0x000b39b0
 BOOL __stdcall GameHasModelInfo(int model);
 // 0x000b39d0
 BOOL __stdcall GameIsPedModel(int model);
-// Observed wrapped vtable-address-plus-14 test, not a slot-content query.
 // 0x000b4170
 BOOL __stdcall GameIsModelInfoValid(int model);
 struct VECTOR;
@@ -437,7 +412,6 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, VECTOR* centre);
 BYTE __stdcall GameGetModelFlagsByte(int model);
 // 0x000b6000
 WORD __stdcall GameGetModelFlagsWord(int model);
-// Raw EAX from model-info vtable +2C, gated by the existing game pointer.
 // 0x000b5d90
 DWORD __cdecl GameQueryModelVirtual2c(int model);
 // 0x000b4150
@@ -509,7 +483,6 @@ void GameSetVideoMode(DWORD mode);
 // 0x0011e844
 extern const SCRIPT_COMMAND create_pickup_with_ammo;
 
-// GTA backend collision adapters; pointers describe observed prefixes, not complete GTA types.
 // 0x000b3df0
 int __cdecl GameCameraSphereQuery(const void* sphere);
 // 0x000b6110
@@ -522,7 +495,6 @@ extern const SCRIPT_COMMAND release_animation;
 // 0x0015196c
 extern float fFarClip;
 
-// Shared native name storage; only the first8 bytes are reset/read by helpers.
 // 0x00151950
 extern char g_gameEightByteName[9];
 // 0x0018e53c
@@ -531,11 +503,10 @@ extern BYTE g_gameTimerOverridden;
 void GameSetEightByteName(const char* name);
 // 0x000a3f00
 bool GameCopyEightByteName(void* output);
-// Backing storage returned by the installed GTA preview hook.
 // 0x0018eb98
 extern DWORD g_gamePreviewPed[488];
 
-// Unchecked index; native reloads selected table after the real CRT free.
+// no bounds check
 // 0x000a7720
 void GameFreeModelInfo(int model);
 // 0x0000e4f0

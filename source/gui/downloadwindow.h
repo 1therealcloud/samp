@@ -11,7 +11,6 @@ struct IDirect3DDevice9;
 class CDXUTDialog;
 class CDXUTListBox;
 #pragma pack(push, 1)
-// Packed download record.
 struct DownloadRecord
 {
     DWORD row;
@@ -54,12 +53,11 @@ public:
     void Hide();
     // 0x0006aa10
     CDownloadWindow(IDirect3DDevice9* device);
-    // inline
     ~CDownloadWindow()
     {
         records.Clear();
     }
-    // Also lays out the dialog and list control.
+    // also lays out the dialog and the list
     // 0x0006a1a0
     void ResetFonts();
     // 0x0006a280

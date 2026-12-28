@@ -8,7 +8,7 @@ extern DWORD dwParams[4];
 void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD param2, DWORD param3);
 // 0x00001d10
 void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType);
-// Enters with ESI=GAME_SCRIPT_THREAD; resumes GTA at 0x47bf2b instead of returning.
+// esi is the script thread, jumps back into the game at 0x47bf2b
 // 0x000020c0
 void SetEventCustomOpcode();
 #endif

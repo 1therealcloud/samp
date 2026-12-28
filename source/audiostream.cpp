@@ -79,7 +79,6 @@ BOOL CAudioStream::Reset()
 }
 
 // 0x00065fe0
-// Out of line in samp.dll: Play calls it rather than expanding it.
 __declspec(noinline) BOOL CAudioStream::Stop(bool wait)
 {
     if (!initialized)
@@ -105,7 +104,7 @@ void CAudioStream::ReadMetadata()
         if (title)
         {
             char* copy = strdup(title + 13);
-            // Original assumes allocation and a trailing quote/semicolon are present.
+            // expects the closing quote and semicolon to be there
             char* separator = strchr(copy, ';');
             separator[-1] = 0;
             _snprintf(g_audioStreamTitle, 256, "%s", copy);

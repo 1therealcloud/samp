@@ -60,7 +60,7 @@ void DebugScript::CreateVehicle(const char* params)
     int model = atoi(strtok((char*)params, ","));
     float x = (float)atof(strtok(0, ",")), y = (float)atof(strtok(0, ",")), z = (float)atof(strtok(0, ","));
     float rotation = (float)atof(strtok(0, ","));
-    // Both colors are consumed by the native parser but never applied.
+    // both colors are parsed but never applied
     atoi(strtok(0, ","));
     atoi(strtok(0, ","));
     new CVehicle(model, x, y, z, rotation, 0, FALSE);
@@ -135,7 +135,7 @@ void DebugScript::Initialize(const char* filename)
         return;
     }
     char line[MAX_PATH];
-    // Native ignores fgets failure, including the first read of an empty file.
+    // fgets failure is not checked
     while (!feof(file))
     {
         fgets(line, 256, file);

@@ -1,4 +1,3 @@
-// ID3DXFontHook
 #ifndef ID3DXFONTHOOK_H
 #define ID3DXFONTHOOK_H
 
@@ -8,7 +7,6 @@
 
 #include <static_assert.h>
 
-// Native vtable RVA 0x0011c438. No added destructor or reference count.
 class CFontWrapper : public ID3DXFont
 {
 public:

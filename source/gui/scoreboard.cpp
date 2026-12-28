@@ -27,7 +27,7 @@ void SwapPlayerInfo(PLAYER_SCORE_INFO* first, PLAYER_SCORE_INFO* second)
     memcpy(second, &temporary, 45);
 }
 
-// Unreferenced in the original binary.
+// not used
 // 0x0006e350
 void ScoreboardStub0006e350()
 {
@@ -151,7 +151,7 @@ void CScoreBoard::UpdateList()
     int count = players->GetCount(FALSE) + 1;
     DWORD localId = players->m_wLocalPlayerID;
     PLAYER_SCORE_INFO* rows = (PLAYER_SCORE_INFO*)calloc(count, sizeof(PLAYER_SCORE_INFO));
-    // Native has no allocation failure branch and copies names without a bound.
+    // the name is copied without a length check
     strcpy(rows[0].szName, players->GetLocalPlayerName());
     rows[0].dwColor = players->GetLocalPlayer()->GetPlayerColorAsARGB();
     rows[0].iScore = players->GetLocalPlayerScore();
@@ -232,7 +232,6 @@ void CScoreBoard::Draw()
     }
     if (m_pGameUI)
     {
-        // GTA SA virtual addresses: screen width 0x00c17044, height 0x00c17048.
         int screenWidth = *(int*)0xc17044;
         if (screenWidth > 0)
         {
@@ -256,7 +255,6 @@ void CScoreBoard::Draw()
     rect.top = (LONG)(m_fScreenOffsetY + 5.0f);
     rect.right = (LONG)(m_fScreenOffsetX + m_fWidth);
     rect.bottom = (LONG)(m_fHeaderHeight + m_fScreenOffsetY);
-    // Native reaches this dereference even after the nullable earlier net gates.
     pDefaultFont->RenderLittleText(0, pNetGame->m_szHostName, rect, 0x120, 0xffbebebe, TRUE);
     SIZE size = pDefaultFont->MeasureLittleText("Players: 10000", 0);
     rect.left = (LONG)((m_fWidth - size.cx) + m_fScreenOffsetX);

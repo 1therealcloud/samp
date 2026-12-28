@@ -25,7 +25,6 @@ public:
     void BeginLabel();
     // 0x0006c7d0
     void EndLabel();
-    // Raw status byte and integer words are retained.
     // 0x0006c7e0
     void DrawLabel(const VECTOR* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status);
     // 0x0006c730
@@ -56,7 +55,6 @@ extern const SCRIPT_COMMAND g_nametagLineOfSightCommand;
 void ClientDrawLabels();
 // 0x00073cb0
 void RenderPlayerTags();
-// Border, background and fill: four vertices each, sharing native mutable storage.
 // 0x00140878
 extern HealthBarVertices1_s g_playerTagVertices[12];
 // 0x0011c674
@@ -71,7 +69,7 @@ extern HealthBarVertices1_s g_playerTagVertices[12];
 
 #ifndef SAMP_LEGACY_PLAYER_TAGS_H
 #define SAMP_LEGACY_PLAYER_TAGS_H
-// Separate original legacy renderer; descriptive name distinguishes current tags.
+// the old 0.2x nametags
 class CPlayerTags
 {
 private:
@@ -112,8 +110,6 @@ public:
     void RestoreDeviceObjects();
 };
 
-// Contiguous health vertices192 bytes followed by metrics256. Signed character
-// indexing reaches the preceding mutable vertices in the original binary.
 // 0x00140998
 extern BYTE g_legacyPlayerTagStorage[448];
 

@@ -73,7 +73,6 @@ void CEntity::UpdateRwFrame()
         ENTITY_TYPE* entity = m_pEntity;
         if (!entity || !object || !matrix)
             return;
-        // GTA SA virtual addresses: matrix copy and backend frame update.
         // clang-format off
         __asm {
             mov edx,object
@@ -107,8 +106,6 @@ void CEntity::SetMoveSpeedVector(VECTOR speed)
     m_pEntity->vecMoveSpeed.Z = speed.Z;
 }
 
-// Native x87 precision/spill boundaries and repeated backend loads are significant.
-// History moves from last toward first in place: overlapping copies deliberately cascade.
 // 0x0009eb80
 void CEntity::SetAveragedSpeed(VECTOR speed)
 {
@@ -159,7 +156,6 @@ void CEntity::ApplyTurnSpeed()
     ENTITY_TYPE* entity = m_pEntity;
     if (!entity)
         return;
-    // GTA SA virtual address: ECX thiscall backend.
     // clang-format off
     __asm {
         mov ecx,entity
@@ -169,7 +165,6 @@ void CEntity::ApplyTurnSpeed()
     // clang-format on
 }
 
-// GTA returns raw float bits in EAX, not an ST0 float result.
 // 0x0009ecf0
 float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 {
@@ -177,7 +172,6 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
     float distance = 0.0f;
     if (!entity)
         return 0.0f;
-    // GTA SA virtual address: result is raw float bits in EAX.
     // clang-format off
     __asm {
         mov ecx,entity
@@ -195,7 +189,6 @@ void CEntity::GetBoundCentre(VECTOR* centre)
     ENTITY_TYPE* entity = m_pEntity;
     if (!entity)
         return;
-    // GTA SA virtual address: ECX entity, one callee-popped pointer.
     // clang-format off
     __asm {
         push centre
@@ -206,7 +199,6 @@ void CEntity::GetBoundCentre(VECTOR* centre)
     // clang-format on
 }
 
-// GTA callees use their original ECX/stack ABI.
 // 0x0009ed60
 void CEntity::GetBoundRect(DWORD argument)
 {
@@ -214,7 +206,6 @@ void CEntity::GetBoundRect(DWORD argument)
     if (!entity)
         return;
     // clang-format off
-    // GTA SA virtual address: 0x00534120; ECX=entity, one callee-popped word.
     __asm {
         push argument
         mov ecx,entity
@@ -248,7 +239,6 @@ BOOL CEntity::SetModelIndex(int model)
         loaded = TRUE;
     }
     ENTITY_TYPE* entity = m_pEntity;
-    // GTA SA virtual slots8/5. Native retains the entity and model through both.
     // clang-format off
     __asm {
         mov esi,entity
@@ -299,7 +289,6 @@ void CEntity::TeleportTo(float x, float y, float z)
     }
 }
 
-// Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
 // 0x0009ef00
 float CEntity::GetDistanceFromLocalPlayerPed()
 {
@@ -324,7 +313,6 @@ float CEntity::GetDistanceFromLocalPlayerPed()
     return (float)sqrt(x * x + y * y + z * z);
 }
 
-// Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
 // 0x0009efd0
 float CEntity::GetDistanceToCamera()
 {
@@ -332,14 +320,12 @@ float CEntity::GetDistanceToCamera()
         return 100000.0f;
     MATRIX4X4 matrix;
     GetMatrix(&matrix);
-    // GTA SA camera position; native reads Z, Y, X.
     float z = matrix.pos.Z - *(const float*)0xb6f9d4;
     float y = matrix.pos.Y - *(const float*)0xb6f9d0;
     float x = matrix.pos.X - *(const float*)0xb6f9cc;
     return (float)sqrt(x * x + y * y + z * z);
 }
 
-// Native thiscall; preserve uninitialized GetMatrix outputs and extended ST0.
 // 0x0009f030
 float CEntity::GetDistanceToLocalPlayerNoHeight()
 {
@@ -546,7 +532,6 @@ void CEntity::SetPhysicalFlag2000(BOOL clear)
     if (!m_pEntity || m_pEntity->vtable == 0x863c40)
         return;
     DWORD entity = (DWORD)m_pEntity;
-    // Tests bit 13 of the physical flags.
     // clang-format off
     if (!clear)
     {
@@ -572,15 +557,12 @@ void CEntity::ClearCollidable()
         m_pEntity->dwPhysicalFlags &= 0xfffffff7;
 }
 
-// GTA callees use their original ECX/stack ABI.
 // 0x0009f5d0
 void CEntity::SetClumpAlpha(DWORD argument)
 {
     if (!m_pEntity || !m_pEntity->pdwRenderWare || m_pEntity->vtable == 0x863c40)
         return;
     ENTITY_TYPE* entity = m_pEntity;
-    // GTA SA virtual addresses: 0x00863C40 sentinel; 0x00732B00 cdecl backend.
-    // Native reloads the render pointer after its presence/sentinel checks.
     // clang-format off
     __asm {
         mov eax,entity
@@ -607,7 +589,6 @@ DWORD CEntity::GetRwObjectWord38()
     return object[0x38 / 4];
 }
 
-// Native x87 precision/spill boundaries and repeated backend loads are significant.
 // 0x0009f630
 void CEntity::SetEulerRotation(float x, float y, float z)
 {
@@ -643,7 +624,6 @@ void CEntity::GetEulerInverted(float* x, float* y, float* z)
         void* matrix = m_pEntity->mat;
         if (matrix)
         {
-            // GTA SA virtual address: ECX matrix and four callee-popped words.
             // clang-format off
             __asm {
                 push 0x15
@@ -679,7 +659,6 @@ void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
     *z = angle;
 }
 
-// GTA callees use their original ECX/stack ABI.
 // 0x0009f810
 void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6)
 {
@@ -687,7 +666,6 @@ void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, D
     if (!entity)
         return;
     // clang-format off
-    // GTA SA virtual address: 0x00542A50; six raw words, callee pops 24 bytes.
     __asm {
         push a6
         push a5
@@ -702,14 +680,12 @@ void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, D
     // clang-format on
 }
 
-// GTA callees use their original ECX/stack ABI.
 // 0x0009f840
 void CEntity::AddVehicleAudioEvent(DWORD argument)
 {
     ENTITY_TYPE* entity = m_pEntity;
     if (!entity)
         return;
-    // GTA SA virtual address: ECX subobject, two callee-popped words.
     // clang-format off
     __asm {
         push 0
@@ -743,8 +719,6 @@ DWORD* CEntity::GetRwObject()
 }
 // clang-format on
 
-// Does not use incoming ECX.
-// GTA SA virtual addresses: 0x00733160 and 0x00553260.
 // 0x0009f8b0
 void __cdecl GameRenderEntity(void* entity, void* object)
 {
@@ -786,7 +760,6 @@ void __cdecl GameRenderEntity(void* entity, void* object)
 
 // 0x0018de60
 
-// GTA callees use their original ECX/stack ABI.
 // clang-format off
 // 0x0009f960
 void CEntity::RenderNow()
@@ -845,7 +818,6 @@ void CEntity::DeleteRwObject()
     if (m_pEntity && m_pEntity->pdwRenderWare)
     {
         ENTITY_TYPE* entity = m_pEntity;
-        // GTA SA vtable slot8, ECX entity.
         // clang-format off
         __asm {
             mov ecx,entity
@@ -856,13 +828,11 @@ void CEntity::DeleteRwObject()
     }
 }
 
-// GTA vtable slot 10 (+28), ProcessControl. Native does not check backend.
 // 0x0009fa20
 void CEntity::ProcessControl()
 {
     DWORD vtable = m_pEntity->vtable;
     ENTITY_TYPE* entity = m_pEntity;
-    // GTA SA vtable slot10; no null check in native.
     // clang-format off
     __asm {
         mov eax,vtable
@@ -931,13 +901,11 @@ void CEntity::ApplyMatrix(MATRIX4X4 matrix)
     }
 }
 
-// GTA callees use their original ECX/stack ABI.
 // 0x0009fba0
 void CEntity::ApplyMoveSpeed()
 {
     if (m_pEntity)
     {
-        // GTA SA timestep VA. Capture before GetMatrix, as in native.
         float timeStep = *(const float*)0xb7cb5c;
         MATRIX4X4 matrix;
         GetMatrix(&matrix);
