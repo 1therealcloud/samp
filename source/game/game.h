@@ -106,9 +106,9 @@ public:
     // 0x000a09b0
     BYTE IsHudEnabled();
     // 0x000a09d0
-    BOOL IsFrontendFlagBA6794Set();
+    BOOL IsFrameLimiterOn();
     // 0x000a09e0
-    void SetFrontendFlagBA6794();
+    void TurnOnFrameLimiter();
     // 0x000a1570
     void SetTimer(DWORD value);
     // 0x000a15a0
@@ -145,11 +145,7 @@ public:
     CCamera* m_pGameCamera;
     CPlayerPed* m_pGamePlayer;
     GameCheckpointState m_checkpoints;
-    union
-    {
-        DWORD m_dwTrackedNameDigestMatches;
-        DWORD unknown55;
-    };
+    DWORD m_dwTrackedNameDigestMatches;
     BOOL m_bHeadMove;
     int m_iFrameLimiter;
     int m_iCursorMode;
@@ -350,7 +346,7 @@ struct GameModelBankStorage
 };
 // 0x001a0448
 extern GameModelBankStorage g_gameModelBankStorage;
-#define g_gameCustomModelPrefix g_gameModelBankStorage.prefix
+#define g_gameCustomModelReserved g_gameModelBankStorage.prefix
 #define g_gameCustomModelInfo g_gameModelBankStorage.info
 // 0x001e0444
 extern DWORD g_gameUseCustomModelInfo;

@@ -241,7 +241,7 @@ BOOL GamePatchModelInfoReferences()
 BOOL GameInitializeCustomModelInfo()
 {
     // one memset clears both arrays, they are adjacent
-    memset(g_gameCustomModelPrefix, 0, 0xffff * 4);
+    memset(g_gameCustomModelReserved, 0, 0xffff * 4);
     memcpy(g_gameModelInfoTable, (const void*)0xa9b0c8, 20000 * 4);
     GamePatchModelInfoReferences();
     GameInstallModelInfoHook();

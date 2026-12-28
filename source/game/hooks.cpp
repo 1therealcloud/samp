@@ -142,9 +142,9 @@ BYTE g_hookObjectRestore[5] = {0xe8, 0x3c, 0xff, 0xff, 0xff};
 // 0x00151ad4
 DWORD g_hookVisibilityCamera[3] = {0x0, 0x0, 0x41700000};
 // 0x00151ae0
-BYTE g_hookRestore5543C0[22] = {0x8b, 0xce, 0xe8, 0x79, 0x1, 0xfe, 0xff, 0x84, 0xc0, 0x74, 0xb5, 0x8b, 0xce, 0xe8, 0xe, 0xb7, 0x1c, 0x0, 0x84, 0xc0, 0x75, 0xaa};
+BYTE g_hookRenderListRestoreA[22] = {0x8b, 0xce, 0xe8, 0x79, 0x1, 0xfe, 0xff, 0x84, 0xc0, 0x74, 0xb5, 0x8b, 0xce, 0xe8, 0xe, 0xb7, 0x1c, 0x0, 0x84, 0xc0, 0x75, 0xaa};
 // 0x00151af8
-WORD g_hookRestore5543DC = 0x4774;
+WORD g_hookRenderListRestoreB = 0x4774;
 // 0x00151afc
 WORD g_hookDamagePlayerId = 0xffff;
 // 0x00151b00
@@ -1816,10 +1816,10 @@ __declspec(naked) void IsAlreadyRunning_Hook()
     __asm {
         mov eax, dword ptr ds:[0xc17054]
         test eax, eax
-        je hook_a3b50
+        je skip
         push 0x746929
         ret
-    hook_a3b50:
+    skip:
         xor eax, eax
         ret
     }
@@ -1996,12 +1996,12 @@ __declspec(naked) void CPointRoute_From_Hook()
     __asm {
         push esi
         test ecx, ecx
-        je hook_a3d64
+        je skip
         mov esi, dword ptr ss:[esp + 8]
         mov eax, dword ptr ds:[esi]
         mov edx, 0x63a047
         jmp edx
-    hook_a3d64:
+    skip:
         mov esi, 0x63a04d
         jmp esi
     }
@@ -2014,11 +2014,11 @@ __declspec(naked) void ProcessCommands500To599_Hook()
     // clang-format off
     __asm {
         test eax, eax
-        je hook_a3d82
+        je skip
         mov ecx, 0x47eab8
         mov cl, byte ptr ds:[0xa43c7c]
         jmp ecx
-    hook_a3d82:
+    skip:
         mov esi, 0x47eaca
         jmp esi
     }
@@ -2908,8 +2908,8 @@ __declspec(naked) void CRenderer_SetupEntityVisibility_Hook()
         pop edx
     }
     memcpy((void*)0xb76870, g_hookSavedRendererCamera, 12);
-    memcpy((void*)0x5543c0, g_hookRestore5543C0, 22);
-    memcpy((void*)0x5543dc, &g_hookRestore5543DC, 2);
+    memcpy((void*)0x5543c0, g_hookRenderListRestoreA, 22);
+    memcpy((void*)0x5543dc, &g_hookRenderListRestoreB, 2);
     __asm popad
     __asm mov eax, g_hookVisibilityResult
     __asm ret

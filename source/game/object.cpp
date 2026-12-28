@@ -27,70 +27,6 @@
 
 #include <static_assert.h>
 
-enum ObjectRwObservedFlags
-{
-    ObjectRwAtomicType = 1,
-    ObjectRwGeometryPrelit = 0x08,
-    ObjectRwGeometryModulateMaterialColor = 0x40
-};
-struct ObjectRwObjectPrefix
-{
-    BYTE type, subType, flags, privateFlags;
-    void* parent;
-};
-STATIC_ASSERT(sizeof(ObjectRwObjectPrefix) == 8);
-STATIC_ASSERT(offsetof(ObjectRwObjectPrefix, parent) == 4);
-struct ObjectRwTexturePrefix
-{
-    void* raster;
-    BYTE unknown04[0x4c];
-    DWORD filterAddressing;
-};
-STATIC_ASSERT(offsetof(ObjectRwTexturePrefix, raster) == 0);
-STATIC_ASSERT(offsetof(ObjectRwTexturePrefix, filterAddressing) == 0x50);
-struct ObjectRwColor
-{
-    BYTE red, green, blue, alpha;
-};
-struct ObjectRwSurface
-{
-    float ambient, specular, diffuse;
-};
-struct ObjectRwMaterialPrefix
-{
-    void* texture;
-    ObjectRwColor color;
-    void* pipeline;
-    ObjectRwSurface surface;
-};
-struct ObjectRwMaterialListPrefix
-{
-    ObjectRwMaterialPrefix** materials;
-    int count;
-};
-struct ObjectRwGeometryPrefix
-{
-    BYTE unknown00[8];
-    unsigned int flags;
-    BYTE unknown0c[20];
-    ObjectRwMaterialListPrefix materialList;
-};
-struct ObjectRwAtomicPrefix
-{
-    ObjectRwObjectPrefix object;
-    BYTE unknown08[0x10];
-    ObjectRwGeometryPrefix* geometry;
-};
-STATIC_ASSERT(sizeof(ObjectRwColor) == 4);
-STATIC_ASSERT(sizeof(ObjectRwSurface) == 12);
-STATIC_ASSERT(offsetof(ObjectRwMaterialPrefix, texture) == 0);
-STATIC_ASSERT(offsetof(ObjectRwMaterialPrefix, color) == 4);
-STATIC_ASSERT(offsetof(ObjectRwMaterialPrefix, surface.ambient) == 0xc && offsetof(ObjectRwMaterialPrefix, surface.specular) == 0x10 &&
-              offsetof(ObjectRwMaterialPrefix, surface.diffuse) == 0x14);
-STATIC_ASSERT(offsetof(ObjectRwGeometryPrefix, flags) == 8 && offsetof(ObjectRwGeometryPrefix, materialList.materials) == 0x20 &&
-              offsetof(ObjectRwGeometryPrefix, materialList.count) == 0x24);
-STATIC_ASSERT(offsetof(ObjectRwAtomicPrefix, geometry) == 0x18);
-
 // 0x0011ede8
 extern const SCRIPT_COMMAND g_objectCreateCommand = {0x107, "ifffv"};
 // 0x0011edfc
@@ -436,7 +372,7 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     *texture = GameRwCreateTexture(GameRwCreateRaster(2, 2, 0, 0));
     if (!*texture)
         return;
-    ++((ObjectRwTexturePrefix*)*texture)->filterAddressing;
+    ++((GameRwTexture*)*texture)->filterAddressing;
     *stored = (char*)calloc(1, strlen(text) + 1);
     strcpy(*stored, text);
     m_Materials.textInfo[index].index = (BYTE)index;
@@ -450,7 +386,7 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     void* materialTexture = *texture;
     m_Materials.colors[index] = 0;
     m_Materials.types[index] = 2;
-    void* raster = ((ObjectRwTexturePrefix*)materialTexture)->raster;
+    void* raster = ((GameRwTexture*)materialTexture)->raster;
     if (raster)
         m_Materials.dxTextures[index] = (IDirect3DTexture9*)GameRwGetRasterTexture(raster);
     m_bHasMaterials = 1;
@@ -459,31 +395,31 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
 // 0x000a8430
 void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* rwAtomic = (ObjectRwAtomicPrefix*)atomic;
+    GameRwAtomic* rwAtomic = (GameRwAtomic*)atomic;
     CObject* state = (CObject*)object;
-    if (rwAtomic->object.type != ObjectRwAtomicType)
+    if (rwAtomic->type != RW_ATOMIC)
         return atomic;
     if (rwAtomic->geometry && state)
     {
         int i = 0;
-        int count = rwAtomic->geometry->materialList.count;
+        int count = rwAtomic->geometry->materialCount;
         if (count > 16)
             count = 16;
         for (i = 0; i < count; ++i)
         {
-            ObjectRwMaterialPrefix* material = rwAtomic->geometry->materialList.materials[i];
+            GameRwMaterial* material = rwAtomic->geometry->materials[i];
             if (!material)
                 continue;
             void* texture = state->m_Materials.textures[i];
             if (texture)
             {
-                material->texture = texture;
+                material->texture = (GameRwTexture*)texture;
                 state->m_Materials.texturesChanged = 1;
             }
             if (state->m_Materials.colors[i])
             {
-                rwAtomic->geometry->flags |= ObjectRwGeometryModulateMaterialColor;
-                rwAtomic->geometry->flags &= ~ObjectRwGeometryPrelit;
+                rwAtomic->geometry->flags |= RW_GEOMETRY_MODULATE;
+                rwAtomic->geometry->flags &= ~RW_GEOMETRY_PRELIT;
                 material->surface.ambient = 1.0f;
                 material->surface.specular = 0.0f;
                 material->surface.diffuse = 1.0f;
@@ -498,19 +434,19 @@ void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
 // 0x000a86c0
 void* __cdecl ObjectSaveMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* a = (ObjectRwAtomicPrefix*)atomic;
-    if (a->object.type != ObjectRwAtomicType || !a->geometry)
+    GameRwAtomic* a = (GameRwAtomic*)atomic;
+    if (a->type != RW_ATOMIC || !a->geometry)
         return atomic;
     CObject* state = (CObject*)object;
     if (!state)
         return atomic;
-    int count = a->geometry->materialList.count;
+    int count = a->geometry->materialCount;
     if (count > 16)
         count = 16;
     state->m_Materials.savedGeometryFlags = a->geometry->flags;
     for (int i = 0; i < count; ++i)
     {
-        ObjectRwMaterialPrefix* material = a->geometry->materialList.materials[i];
+        GameRwMaterial* material = a->geometry->materials[i];
         if (!material)
             continue;
         state->m_Materials.savedTextures[i] = material->texture;
@@ -523,22 +459,22 @@ void* __cdecl ObjectSaveMaterials(void* atomic, void* object)
 // 0x000a8740
 void* __cdecl ObjectRestoreMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* a = (ObjectRwAtomicPrefix*)atomic;
-    if (a->object.type != ObjectRwAtomicType || !a->geometry)
+    GameRwAtomic* a = (GameRwAtomic*)atomic;
+    if (a->type != RW_ATOMIC || !a->geometry)
         return atomic;
     CObject* state = (CObject*)object;
     if (!state)
         return atomic;
-    int count = a->geometry->materialList.count;
+    int count = a->geometry->materialCount;
     if (count > 16)
         count = 16;
     for (int i = 0; i < count; ++i)
     {
-        ObjectRwMaterialPrefix* material = a->geometry->materialList.materials[i];
+        GameRwMaterial* material = a->geometry->materials[i];
         if (!material)
             continue;
         if (state->m_Materials.textures[i] && material->texture != state->m_Materials.savedTextures[i])
-            material->texture = state->m_Materials.savedTextures[i];
+            material->texture = (GameRwTexture*)state->m_Materials.savedTextures[i];
         if (state->m_Materials.colorsChanged && state->m_Materials.colors[i])
             memcpy(&material->color, &state->m_Materials.savedColors[i], sizeof(material->color));
     }
@@ -559,7 +495,7 @@ void CObject::ProcessMaterials()
     if (m_Materials.rwObject != rw)
     {
         m_Materials.snapshotValid = 0;
-        void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+        void* frame = ((GameRwObject*)rw)->frame;
         if (!frame)
             return;
         GameRwForAllFrameObjects(frame, ObjectSaveMaterials, this);
@@ -569,7 +505,7 @@ void CObject::ProcessMaterials()
     }
     g_deviceMaterialOverrideEnabled = 1;
     g_deviceMaterialOverrides = this;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((GameRwObject*)rw)->frame;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectApplyMaterials, this);
 }
@@ -667,7 +603,7 @@ void CObject::ProcessFrameObjectsOnce()
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw || m_Materials.frameObjectsProcessed)
         return;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((GameRwObject*)rw)->frame;
     if (!frame)
         return;
     GameRwForAllFrameObjects(frame, ObjectFrameIdentity, this);
@@ -774,11 +710,11 @@ bool CObject::HasRwFrameFlag8()
     if (!rw)
         return false;
     // expects an atomic as the parent, not a frame
-    ObjectRwAtomicPrefix* parent = (ObjectRwAtomicPrefix*)((ObjectRwObjectPrefix*)rw)->parent;
-    if (!parent || parent->object.type != ObjectRwAtomicType)
+    GameRwAtomic* parent = (GameRwAtomic*)((GameRwObject*)rw)->frame;
+    if (!parent || parent->type != RW_ATOMIC)
         return false;
-    ObjectRwGeometryPrefix* geometry = parent->geometry;
-    if (geometry && (geometry->flags & ObjectRwGeometryPrelit))
+    GameRwGeometry* geometry = parent->geometry;
+    if (geometry && (geometry->flags & RW_GEOMETRY_PRELIT))
         return true;
     return false;
 }
@@ -1188,7 +1124,7 @@ void CObject::AfterMaterialRender()
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw || m_Materials.rwObject != rw)
         return;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((GameRwObject*)rw)->frame;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectRestoreMaterials, this);
 }

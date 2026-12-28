@@ -5,6 +5,8 @@
 
 #include <static_assert.h>
 
+class CGame;
+
 #pragma pack(push, 1)
 struct ARCH_FILE_RECORD
 {
@@ -82,6 +84,6 @@ BOOL WINAPI Arch_CloseHandle(HANDLE file);
 DWORD WINAPI Arch_GetFileType(HANDLE file);
 
 // 0x00061ff0
-void __fastcall NativeIncrementDword0055(void* object);
+void __fastcall CountTrackedNameDigestMatch(CGame* game);
 
 #endif // FILEHOOKS_H

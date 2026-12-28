@@ -69,7 +69,7 @@ public:
     // 0x000b9190
     void DrawFrame(SkinFrame* frame);
     // 0x000b9250
-    void NativeNoOp3Words(DWORD first, DWORD second, DWORD third);
+    void Nop(DWORD first, DWORD second, DWORD third);
     // 0x000b9260
     void DumpBones();
     // 0x000b92e0

@@ -527,13 +527,13 @@ void CEntity::SetTunnelTransition()
         backend[7] |= 0x80000000;
 }
 // 0x0009f580
-void CEntity::SetPhysicalFlag2000(BOOL clear)
+void CEntity::SetApplySpeed(BOOL apply)
 {
     if (!m_pEntity || m_pEntity->vtable == 0x863c40)
         return;
     DWORD entity = (DWORD)m_pEntity;
     // clang-format off
-    if (!clear)
+    if (!apply)
     {
         __asm mov edx,entity
         __asm mov eax,[edx+0x40]

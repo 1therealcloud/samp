@@ -700,13 +700,13 @@ void __stdcall GameNop(int)
 }
 
 // 0x000a09d0
-BOOL CGame::IsFrontendFlagBA6794Set()
+BOOL CGame::IsFrameLimiterOn()
 {
     return *(BYTE*)0xba6794 != 0;
 }
 
 // 0x000a09e0
-void CGame::SetFrontendFlagBA6794()
+void CGame::TurnOnFrameLimiter()
 {
     *(BYTE*)0xba6794 = 1;
 }

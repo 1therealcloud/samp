@@ -138,9 +138,9 @@ DWORD GetFileNameHash(const char* name)
 }
 
 // 0x00061ff0
-void __fastcall NativeIncrementDword0055(void* object)
+void __fastcall CountTrackedNameDigestMatch(CGame* game)
 {
-    ++*(DWORD*)((BYTE*)object + 0x55);
+    ++game->m_dwTrackedNameDigestMatches;
 }
 
 // 0x00062000

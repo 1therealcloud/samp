@@ -160,7 +160,7 @@ void CSkinnedMesh::DrawFrame(SkinFrame* frame)
 }
 
 // 0x000b9250
-void CSkinnedMesh::NativeNoOp3Words(DWORD, DWORD, DWORD) {}
+void CSkinnedMesh::Nop(DWORD, DWORD, DWORD) {}
 
 // 0x000b9260
 void CSkinnedMesh::DumpBones()

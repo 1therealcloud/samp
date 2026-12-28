@@ -180,8 +180,7 @@ void RenderPlayerTags()
         CAMERA_AIM* aim = GameGetInternalAim();
         DWORD visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y,
-                                    aim->source.z, 1, 0, 0, 1, 0);
+            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
             continue;
         if (remote->m_bIsNPC)
@@ -1024,15 +1023,13 @@ void ClientDrawLabels()
         CAMERA_AIM* aim = GameGetInternalAim();
         int visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y,
-                                    aim->source.z, 1, 0, 0, 1, 0);
+            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
             continue;
         sprintf(szBuffer, "%s (%d)", players->GetPlayerName(id), i);
         if (remote->m_bIsNPC)
             continue;
-        pNewPlayerTags->DrawLabel(&PlayerPos, szBuffer, remote->GetPlayerColorAsARGB(), ped->GetDistanceToCamera(), pNetGame->m_byteShowNameTagStatus,
-                                  remote->GetStatus());
+        pNewPlayerTags->DrawLabel(&PlayerPos, szBuffer, remote->GetPlayerColorAsARGB(), ped->GetDistanceToCamera(), pNetGame->m_byteShowNameTagStatus, remote->GetStatus());
     }
     pNewPlayerTags->EndLabel();
 }

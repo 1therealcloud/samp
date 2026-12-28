@@ -137,8 +137,8 @@ BOOL CActorPool::New(const ActorCreateInfo* info)
             m_pActors[info->id]->SetInvulnerable(1);
         else
             m_pActors[info->id]->SetInvulnerable(0);
-        m_bState2ee4[info->id] = 1;
-        m_bState3e84[info->id] = 0;
+        m_bState1[info->id] = 1;
+        m_bState2[info->id] = 0;
         UpdateLargestId();
         if (g_customModels && info->customModel > 20000)
         {

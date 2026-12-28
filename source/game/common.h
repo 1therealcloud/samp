@@ -113,6 +113,13 @@ struct GamePedBone
 };
 
 // the few RenderWare fields that are read directly
+enum
+{
+    RW_ATOMIC = 1,
+    RW_GEOMETRY_PRELIT = 8,
+    RW_GEOMETRY_MODULATE = 0x40
+};
+
 struct GameRwObject
 {
     BYTE type;
@@ -127,16 +134,33 @@ struct GameRwTexture
     void* raster;
     BYTE unknown04[12];
     char name[32];
+    BYTE unknown30[32];
+    DWORD filterAddressing;
+};
+
+struct GameRwColor
+{
+    BYTE red, green, blue, alpha;
+};
+
+struct GameRwSurface
+{
+    float ambient, specular, diffuse;
 };
 
 struct GameRwMaterial
 {
     GameRwTexture* texture;
+    GameRwColor color;
+    void* pipeline;
+    GameRwSurface surface;
 };
 
 struct GameRwGeometry
 {
-    BYTE unknown00[0x20];
+    BYTE unknown00[8];
+    DWORD flags;
+    BYTE unknown0c[20];
     GameRwMaterial** materials;
     int materialCount;
     BYTE unknown28[0x50];
@@ -362,6 +386,8 @@ STATIC_ASSERT(sizeof(PED_TASKS_TYPE) == 0x30);
 STATIC_ASSERT(offsetof(GameObjectInstance, model) == 0x1c);
 STATIC_ASSERT(offsetof(GameCam, source) == 0x19c);
 STATIC_ASSERT(offsetof(GameRwTexture, name) == 0x10);
+STATIC_ASSERT(offsetof(GameRwTexture, filterAddressing) == 0x50);
+STATIC_ASSERT(sizeof(GameRwMaterial) == 0x18);
 STATIC_ASSERT(offsetof(GameRwGeometry, materialCount) == 0x24);
 STATIC_ASSERT(offsetof(GameRwGeometry, effects) == 0x78);
 STATIC_ASSERT(offsetof(GameRwAtomic, geometry) == 0x18);

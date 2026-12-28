@@ -32,9 +32,8 @@ public:
     void SetWaitingForCollision(BOOL enabled);
     // 0x0009f540
     void SetDontStream();
-    // 0 sets the flag, anything else clears it
     // 0x0009f580
-    void SetPhysicalFlag2000(BOOL clear);
+    void SetApplySpeed(BOOL apply);
     // 0x0009f610
     DWORD GetRwObjectWord38();
     // 0x0009f7a0
@@ -42,11 +41,7 @@ public:
     // 0x0009f870
     int GetModelAtomicCount();
 
-    union
-    {
-        VECTOR m_vecSpeedHistory[5];
-        BYTE unknown04[60];
-    };
+    VECTOR m_vecSpeedHistory[5];
     ENTITY_TYPE* m_pEntity;
     DWORD m_dwGTAId;
     // 0x0009bce0

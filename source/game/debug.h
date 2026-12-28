@@ -53,7 +53,7 @@ DWORD __stdcall GameCountUnusedModelSlots();
 #endif
 
 // 0x0018dc20
-extern BYTE g_nativeDebugFlag18DC20;
+extern BYTE g_unusedDebugFlag;
 // 0x0018dd50
 extern float g_debugHeightmapStartX;
 // 0x0018dde4
@@ -72,7 +72,7 @@ void GameDebugWriteHeightmap();
 // 0x0009dda0
 void GameDebugOpenHeightmap();
 // 0x0009d3a0
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value);
+void __stdcall GameSetUnusedDebugFlag(BYTE value);
 
 #ifndef SAMP_GAME_DEBUG_PLACEMENT_H
 #define SAMP_GAME_DEBUG_PLACEMENT_H

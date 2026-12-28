@@ -417,9 +417,9 @@ extern MATRIX4X4 g_hookMountedMatrix;
 // 0x00151ad4
 extern DWORD g_hookVisibilityCamera[3];
 // 0x00151ae0
-extern BYTE g_hookRestore5543C0[22];
+extern BYTE g_hookRenderListRestoreA[22];
 // 0x00151af8
-extern WORD g_hookRestore5543DC;
+extern WORD g_hookRenderListRestoreB;
 // 0x0018e548
 extern DWORD g_hookOnFootAbortPriority;
 // 0x0018e54c

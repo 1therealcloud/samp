@@ -395,7 +395,7 @@ CModelGeometry::CModelGeometry()
     meshIndexCount = 0;
     modified = 0;
     modifiedOther = 0;
-    memset(opaque75, 0, 44);
+    memset(&skin, 0, sizeof(skin));
     material = 0;
     extension = 0;
 }

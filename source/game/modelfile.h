@@ -355,11 +355,7 @@ struct CModelGeometry
     BYTE hasMeshes;
     DWORD meshFlags, meshCount, meshIndexCount;
     CModelMeshArray meshes;
-    union
-    {
-        BYTE opaque75[44];
-        CModelSkin skin;
-    };
+    CModelSkin skin;
     // 0x000bbe80
     CModelGeometry();
     // 0x0000d620

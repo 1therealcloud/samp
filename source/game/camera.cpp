@@ -68,9 +68,9 @@ void CCamera::SetMatrix(MATRIX4X4 matrix)
 }
 
 // 0x0009d3a0
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
+void __stdcall GameSetUnusedDebugFlag(BYTE value)
 {
-    g_nativeDebugFlag18DC20 = value;
+    g_unusedDebugFlag = value;
 }
 
 // 0x0009d3b0

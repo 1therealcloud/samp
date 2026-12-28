@@ -8,22 +8,15 @@
 #pragma pack(push, 1)
 struct VEHICLE_SPAWN_INFO
 {
-    union
-    {
-        DWORD dwWords[10];
-        struct
-        {
-            WORD VehicleID;
-            int iVehicleType;
-            VECTOR vecPos;
-            float fRotation;
-            signed char cColor1, cColor2;
-            float fHealth;
-            BYTE byteInterior;
-            DWORD dwDoors, dwPanels;
-            BYTE byteLights, byteTires, byteSiren;
-        };
-    };
+    WORD VehicleID;
+    int iVehicleType;
+    VECTOR vecPos;
+    float fRotation;
+    signed char cColor1, cColor2;
+    float fHealth;
+    BYTE byteInterior;
+    DWORD dwDoors, dwPanels;
+    BYTE byteLights, byteTires, byteSiren;
 };
 class CVehiclePool
 {
