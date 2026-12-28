@@ -65,25 +65,25 @@ const SCRIPT_COMMAND put_trailer_on_cab = {0x893, {0x69, 0x69, 0x0, 0x0, 0x0, 0x
 // 0x0011f7cc
 const SCRIPT_COMMAND detach_trailer_from_cab = {0x7ac, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x00155404
-GameEntityCollisionBackend g_entityCollisionBackend = (GameEntityCollisionBackend)0x419f00;
+GameEntityCollisionBackend EntityCollisionBackend = (GameEntityCollisionBackend)0x419f00;
 // 0x00155408
-void** g_entityCollisionContextSlot = (void**)0x9655cc;
+void** ppEntityCollisionContextSlot = (void**)0x9655cc;
 // 0x002abe58
-BYTE g_gameLineSphereResult = 0;
+BYTE byteLineSphereResult = 0;
 // 0x002abe5c
-void* g_entityCollisionSavedContext = 0;
+void* pEntityCollisionSavedContext = 0;
 // 0x002abe60
-BYTE g_entityCollisionResult = 0;
+BYTE byteEntityCollisionResult = 0;
 // 0x002abe64
-VEHICLE_TYPE* g_vehicleTrainCursor = 0;
+VEHICLE_TYPE* pLastVehicle = 0;
 // 0x002abe68
 DWORD dwLastCreatedVehicleID = 0;
 // 0x002abe6c
 DWORD dwNumVehicles = 0;
-WORD g_vehicleLastComponent = 0;
+WORD wVehicleLastComponent = 0;
 extern const SCRIPT_COMMAND is_car_wrecked;
 extern const SCRIPT_COMMAND lock_car;
-extern DWORD g_vehicleDetachingTrailer;
+extern DWORD dwVehicleDetachingTrailer;
 
 // 0x000b6bd0
 void CVehicle::LinkToInterior(int interior)
@@ -632,12 +632,12 @@ void CVehicle::AttachTrailer()
 // 0x000b7770
 void CVehicle::DetachTrailer()
 {
-    g_vehicleDetachingTrailer = 1;
+    dwVehicleDetachingTrailer = 1;
     if (m_pTrailer && m_pTrailer->m_dwGTAId && GamePool_Vehicle_GetAt(m_pTrailer->m_dwGTAId) && m_pTrailer->m_pVehicle)
     {
         ScriptCommand(&detach_trailer_from_cab, m_pTrailer->m_dwGTAId, m_dwGTAId);
     }
-    g_vehicleDetachingTrailer = 0;
+    dwVehicleDetachingTrailer = 0;
 }
 
 // 0x000b77c0
@@ -785,7 +785,7 @@ BOOL CVehicle::AddComponent(WORD component)
     if ((m_pVehicle ? GameGetVehicleSubtype(m_pVehicle) : 0) != 1)
         return FALSE;
     unsigned int model = component;
-    g_vehicleLastComponent = component;
+    wVehicleLastComponent = component;
     if (!ScriptCommand(&is_component_available, model))
     {
         pGame->RequestModel(model, 2);
@@ -855,7 +855,7 @@ void CVehicle::ConstructLicensePlate()
     {
         const char* text = m_szLicensePlateText;
         if (strlen(text))
-            m_pLicensePlateTexture = g_devicePlateManager->Create(text);
+            m_pLicensePlateTexture = pLicensePlate->Create(text);
     }
 }
 
@@ -1002,7 +1002,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         }
         if (siren)
         {
-            g_hookSirenOnce = 1;
+            dwSirenOnce = 1;
             m_dwSiren = 1;
         }
         else
@@ -1064,32 +1064,32 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         m_pEntity = m_pVehicle;
         m_dwGTAId = handle;
         dwLastCreatedVehicleID = handle;
-        g_vehicleTrainCursor = m_pVehicle;
+        pLastVehicle = m_pVehicle;
         GameRemoveNpcDriver(m_pVehicle);
     }
     else if (model == 0x23a || model == 0x239)
     {
-        if (!g_vehicleTrainCursor)
+        if (!pLastVehicle)
         {
             m_pEntity = 0;
             m_pVehicle = 0;
-            g_vehicleTrainCursor = 0;
+            pLastVehicle = 0;
             return;
         }
-        m_pVehicle = g_vehicleTrainCursor->pNextCarriage;
+        m_pVehicle = pLastVehicle->pNextCarriage;
         if (!m_pVehicle)
         {
             pChatWindow->AddDebugMessage("Warning: bad train carriages");
             m_pEntity = 0;
             m_pVehicle = 0;
-            g_vehicleTrainCursor = 0;
+            pLastVehicle = 0;
             return;
         }
         handle = GamePool_Vehicle_GetIndex(m_pVehicle);
         m_dwGTAId = handle;
         m_pEntity = m_pVehicle;
         dwLastCreatedVehicleID = handle;
-        g_vehicleTrainCursor = m_pVehicle;
+        pLastVehicle = m_pVehicle;
     }
     m_bIsInvulnerable = 0;
     m_byteObjectiveVehicle = 0;

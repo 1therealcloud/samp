@@ -25,9 +25,9 @@
 #include <string.h>
 #include <sys/stat.h>
 
-extern CCustomModels* g_customModels;
+extern CCustomModels* pCustomModels;
 // 0x00156b44
-CCustomModels* g_customDownloadManager = 0;
+CCustomModels* pCustomDownloadManager = 0;
 
 // 0x0000b990
 void CCustomModels::ClearTransferStorage()
@@ -108,8 +108,8 @@ void CCustomModels::WriteDownload(CustomModelDownload* download, const void* dat
     download->crc = CustomModelCrc(download->crc, data, length);
     fwrite(data, 1, length, (FILE*)download->file);
     download->downloaded += length;
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 1, download->downloaded, 0, -1, 0);
+    if (pDownloadWindow)
+        pDownloadWindow->UpdateRecord(download->type, download->hash, 1, download->downloaded, 0, -1, 0);
 }
 
 // 0x0000bca0
@@ -250,9 +250,9 @@ DWORD CCustomModels::CountEnabledPausedWorkers()
 // 0x0000e0a0
 void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
 {
-    if (pChatWindow && g_pConfig && g_pConfig->GetIntValue("logurls"))
+    if (pChatWindow && pConfig && pConfig->GetIntValue("logurls"))
         pChatWindow->AddInfoMessage("[url 0x%X]: %s", download->hash, url);
-    g_customDownloadManager = this;
+    pCustomDownloadManager = this;
     if (!workersStarted)
         StartWorkers();
     for (int i = 0; i < 6; ++i)
@@ -432,8 +432,8 @@ void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
         return;
     }
     QueueUrl(&download, url);
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(download.type, download.hash, 0, 0, download.total, -1, 0);
+    if (pDownloadWindow)
+        pDownloadWindow->UpdateRecord(download.type, download.hash, 0, 0, download.total, -1, 0);
     transferState = 1;
     if (CountReadyWorkers() > 0)
         transferState = 2;
@@ -452,8 +452,8 @@ BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
     directDownload.file = fopen(directDownload.temporaryPath, "wb");
     if (!directDownload.file)
         return FALSE;
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(directDownload.type, directDownload.hash, 0, 0, directDownload.total, -1, 0);
+    if (pDownloadWindow)
+        pDownloadWindow->UpdateRecord(directDownload.type, directDownload.hash, 0, 0, directDownload.total, -1, 0);
     transferState = 1;
     return TRUE;
 }
@@ -465,8 +465,8 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     (void)size;
     if (!pNetGame)
         return FALSE;
-    if (!g_renderDownloadWindow->IsShown())
-        g_renderDownloadWindow->Show(MarkResourceRequests());
+    if (!pDownloadWindow->IsShown())
+        pDownloadWindow->Show(MarkResourceRequests());
     RakNet::BitStream stream;
     stream.Write(hash);
     if (type == 1)
@@ -568,8 +568,8 @@ void CCustomModels::AbortDownload(CustomModelDownload* download, int error, cons
     CustomModelRecord* record = records.Get(download->index);
     if (record)
         record->failed = 1;
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, error, detail);
+    if (pDownloadWindow)
+        pDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, error, detail);
     transferState = 2;
 }
 
@@ -1016,8 +1016,8 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
             pChatWindow->AddDebugMessage("[error] file 0x%X bad length got:%u expected:%u. Deleting..", download->hash, download->downloaded, download->total);
         DeleteFileA(download->temporaryPath);
         record->failed = 1;
-        if (g_renderDownloadWindow)
-            g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 100, 0);
+        if (pDownloadWindow)
+            pDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 100, 0);
         transferState = 2;
         return;
     }
@@ -1027,8 +1027,8 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
             pChatWindow->AddDebugMessage("[error] file 0x%X bad checksum (0x%X). Deleting..", download->hash, download->crc);
         DeleteFileA(download->temporaryPath);
         record->failed = 1;
-        if (g_renderDownloadWindow)
-            g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 101, 0);
+        if (pDownloadWindow)
+            pDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 101, 0);
         transferState = 2;
         return;
     }
@@ -1039,8 +1039,8 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
         {
             DeleteFileA(download->temporaryPath);
             record->failed = 1;
-            if (g_renderDownloadWindow)
-                g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 102, 0);
+            if (pDownloadWindow)
+                pDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 102, 0);
             transferState = 2;
             return;
         }
@@ -1051,8 +1051,8 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
         {
             DeleteFileA(download->temporaryPath);
             record->failed = 1;
-            if (g_renderDownloadWindow)
-                g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 103, 0);
+            if (pDownloadWindow)
+                pDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 103, 0);
             transferState = 2;
             return;
         }
@@ -1061,8 +1061,8 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
     {
         DeleteFileA(download->temporaryPath);
         record->failed = 1;
-        if (g_renderDownloadWindow)
-            g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 104, 0);
+        if (pDownloadWindow)
+            pDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 104, 0);
         transferState = 2;
         return;
     }
@@ -1075,7 +1075,7 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
         record->dffCached = 1;
     else if (download->type == 2)
         record->txdCached = 1;
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 4, download->downloaded, 0, -1, 0);
+    if (pDownloadWindow)
+        pDownloadWindow->UpdateRecord(download->type, download->hash, 4, download->downloaded, 0, -1, 0);
     transferState = 2;
 }

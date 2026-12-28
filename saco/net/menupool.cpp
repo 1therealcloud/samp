@@ -11,14 +11,14 @@
 #include <string.h>
 
 // 0x0013c0c8
-char g_szMenuItems[24][33] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
+char szMenuItems[24][33] = {"SAMP000", "SAMP100", "SAMP001", "SAMP101", "SAMP002", "SAMP102", "SAMP003", "SAMP103", "SAMP004", "SAMP104", "SAMP005", "SAMP105",
                                             "SAMP006", "SAMP106", "SAMP007", "SAMP107", "SAMP008", "SAMP108", "SAMP009", "SAMP109", "SAMP010", "SAMP110", "SAMP011", "SAMP111"};
 // 0x00156ac0
 DWORD iNumPlayersInRange = 0;
 // 0x00156ac4
 DWORD iCyclesUntilNextCount = 0;
 // 0x00156ac8
-BYTE g_commandCameraTargetLabels = 0;
+BYTE byteCameraTargetLabels = 0;
 // 0x00156ad0
 char szMenuText[92] = {0};
 
@@ -113,9 +113,9 @@ char* CMenuPool::GetTextPointer(const char* suffix)
         return menu->GetMenuHeader(1);
     for (BYTE row = 0; row < 12; ++row)
     {
-        if (!strcmp(suffix, ((const char*)g_szMenuItems) + row * 66 + 4))
+        if (!strcmp(suffix, ((const char*)szMenuItems) + row * 66 + 4))
             return menu->GetMenuItem(0, row);
-        if (!strcmp(suffix, ((const char*)g_szMenuItems) + row * 66 + 37))
+        if (!strcmp(suffix, ((const char*)szMenuItems) + row * 66 + 37))
             return menu->GetMenuItem(1, row);
     }
     return 0;

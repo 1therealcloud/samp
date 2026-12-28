@@ -11,7 +11,7 @@
 #include "main.h"
 
 #include <string.h>
-extern CModelPreview* g_modelPreview;
+extern CModelPreview* pModelPreview;
 
 // 0x0006c700
 CModelPreview::CModelPreview()

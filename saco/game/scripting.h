@@ -101,7 +101,11 @@ extern char DanceStyleLibs[4][16];
 // 0x00154df0
 extern char DanceIdleLoops[4][16];
 // 0x00154e30
-extern char g_pedDanceMoveTables[3][16][16];
+extern char szDanceAnimNamesFemale[16][16];
+// 0x00154f30
+extern char szDanceAnimNamesMale[16][16];
+// 0x00155030
+extern char szStripAnims[16][16];
 // 0x00117a39
 // 0x0011eec8
 extern const SCRIPT_COMMAND select_interior;

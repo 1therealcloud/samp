@@ -10,7 +10,7 @@
 
 #include <string.h>
 // 0x0011c75c
-const char g_renderPanelTitle[10] = "Transform";
+const char szPanelTitle[10] = "Transform";
 // 0x000710d0
 void CDXUTSlider::SetColorOverride(D3DXCOLOR color)
 {
@@ -78,7 +78,7 @@ void CRenderPanel::GetRect(RECT* out)
 void CRenderPanel::Show()
 {
     SIZE measured = pDefaultFont->MeasureText("Y", 0);
-    dialog->SetCaptionText(g_renderPanelTitle);
+    dialog->SetCaptionText(szPanelTitle);
     dialog->EnableCaption(true);
     dialog->SetCaptionHeight(measured.cy + 4);
     dialog->SetVisible(true);
@@ -101,19 +101,19 @@ void CRenderPanel::ProcessControls()
     int value;
     value = dialog->GetSlider(30)->GetValue();
     if (value)
-        g_deviceObjectEdit->ApplyChanges(0, value * 0.001f);
+        pObjectEdit->ApplyChanges(0, value * 0.001f);
     value = dialog->GetSlider(32)->GetValue();
     if (value)
-        g_deviceObjectEdit->ApplyChanges(1, value * 0.001f);
+        pObjectEdit->ApplyChanges(1, value * 0.001f);
     value = dialog->GetSlider(34)->GetValue();
     if (value)
-        g_deviceObjectEdit->ApplyChanges(2, value * 0.001f);
+        pObjectEdit->ApplyChanges(2, value * 0.001f);
 }
 
 // 0x00071480
 void CRenderPanel::DrawLabels()
 {
-    CObjectEdit* editor = g_deviceObjectEdit;
+    CObjectEdit* editor = pObjectEdit;
     ID3DXFont* font = editor->smallFont;
     if (!font)
         return;
@@ -125,10 +125,10 @@ void CRenderPanel::DrawLabels()
     font->DrawTextA(0, editor->GetRenderChar(0), 1, &rect, 0x105, 0xff9999cc);
     rect.top = rect.top + rowHeight;
     rect.bottom = rect.top + 1;
-    font->DrawTextA(0, g_deviceObjectEdit->GetRenderChar(1), 1, &rect, 0x105, 0xffcc9999);
+    font->DrawTextA(0, pObjectEdit->GetRenderChar(1), 1, &rect, 0x105, 0xffcc9999);
     rect.top = rect.top + rowHeight;
     rect.bottom = rect.top + 1;
-    font->DrawTextA(0, g_deviceObjectEdit->GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
+    font->DrawTextA(0, pObjectEdit->GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
 }
 
 // 0x00071560

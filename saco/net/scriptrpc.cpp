@@ -160,8 +160,8 @@ void ScrForceSpawnSelection(RPCParameters* parameters)
 void ScrStopAudioStream(RPCParameters* parameters)
 {
     (void)parameters;
-    if (g_renderAudioStream)
-        g_renderAudioStream->Stop(false);
+    if (pAudioStream)
+        pAudioStream->Stop(false);
 }
 
 // 0x00017c20
@@ -1394,7 +1394,7 @@ void ScrMoveObject(RPCParameters* parameters)
     stream.Read(rotationX);
     stream.Read(rotationY);
     stream.Read(rotationZ);
-    CObjectEdit* edit = g_deviceObjectEdit;
+    CObjectEdit* edit = pObjectEdit;
     if (edit && edit->editing && edit->GetObjectId() == id)
         return;
     CObject* object = pNetGame->GetObjectPool()->GetAt(id);
@@ -1568,7 +1568,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
 }
 
 // 0x0001c390
-char g_menuText[257] = "";
+char szMenuTextBuffer[257] = "";
 
 void ScrInitMenu(RPCParameters* parameters)
 {
@@ -1587,8 +1587,8 @@ void ScrInitMenu(RPCParameters* parameters)
     MENU_INT interaction;
     stream.Read(id);
     stream.Read(twoColumns);
-    memset(g_menuText, 0, sizeof(g_menuText));
-    stream.Read(g_menuText, 32);
+    memset(szMenuTextBuffer, 0, sizeof(szMenuTextBuffer));
+    stream.Read(szMenuTextBuffer, 32);
     stream.Read(x);
     stream.Read(y);
     stream.Read(width1);
@@ -1604,32 +1604,32 @@ void ScrInitMenu(RPCParameters* parameters)
     if (!menu)
         return;
     BYTE count;
-    menu->SetTitle(g_menuText);
-    memset(g_menuText, 0, sizeof(g_menuText));
-    stream.Read(g_menuText, 32);
-    menu->SetColumnTitle(0, g_menuText);
+    menu->SetTitle(szMenuTextBuffer);
+    memset(szMenuTextBuffer, 0, sizeof(szMenuTextBuffer));
+    stream.Read(szMenuTextBuffer, 32);
+    menu->SetColumnTitle(0, szMenuTextBuffer);
     stream.Read(count);
     if (count > 12)
         return;
     for (BYTE row = 0; row < count; row++)
     {
-        memset(g_menuText, 0, sizeof(g_menuText));
-        stream.Read(g_menuText, 32);
-        menu->AddMenuItem(0, row, g_menuText);
+        memset(szMenuTextBuffer, 0, sizeof(szMenuTextBuffer));
+        stream.Read(szMenuTextBuffer, 32);
+        menu->AddMenuItem(0, row, szMenuTextBuffer);
     }
     if (twoColumns)
     {
-        memset(g_menuText, 0, sizeof(g_menuText));
-        stream.Read(g_menuText, 32);
-        menu->SetColumnTitle(1, g_menuText);
+        memset(szMenuTextBuffer, 0, sizeof(szMenuTextBuffer));
+        stream.Read(szMenuTextBuffer, 32);
+        menu->SetColumnTitle(1, szMenuTextBuffer);
         stream.Read(count);
         if (count > 12)
             return;
         for (BYTE row = 0; row < count; row++)
         {
-            memset(g_menuText, 0, sizeof(g_menuText));
-            stream.Read(g_menuText, 32);
-            menu->AddMenuItem(1, row, g_menuText);
+            memset(szMenuTextBuffer, 0, sizeof(szMenuTextBuffer));
+            stream.Read(szMenuTextBuffer, 32);
+            menu->AddMenuItem(1, row, szMenuTextBuffer);
         }
     }
 }
@@ -1834,8 +1834,8 @@ void ScrPlayAudioStream(RPCParameters* parameters)
     stream.Read(position.Z);
     stream.Read(radius);
     stream.ReadBits((BYTE*)&spatial, 8, true);
-    if (g_renderAudioStream)
-        g_renderAudioStream->Play(url, position.X, position.Y, position.Z, radius, spatial);
+    if (pAudioStream)
+        pAudioStream->Play(url, position.X, position.Y, position.Z, radius, spatial);
 }
 
 // 0x0001cff0
@@ -1864,18 +1864,18 @@ void ClickTextDraw(RPCParameters* parameters)
     DWORD color = 0;
     stream.Read(enabled);
     stream.Read(color);
-    if (g_renderObjectSelection && g_renderObjectSelection->enabled)
-        g_renderObjectSelection->Enable(FALSE);
-    CObjectEdit* edit = g_deviceObjectEdit;
+    if (pObjectSelection && pObjectSelection->enabled)
+        pObjectSelection->Enable(FALSE);
+    CObjectEdit* edit = pObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (enabled)
     {
-        if (g_renderTextDrawSelection)
-            g_renderTextDrawSelection->Enable(color);
+        if (pTextDrawSelection)
+            pTextDrawSelection->Enable(color);
     }
-    else if (g_renderTextDrawSelection)
-        g_renderTextDrawSelection->Disable();
+    else if (pTextDrawSelection)
+        pTextDrawSelection->Disable();
 }
 
 // 0x0001d210
@@ -2000,8 +2000,8 @@ void ScrSetPlayerVirtualWorld(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     DWORD value = 0;
     stream.Read(value);
-    if (g_customModels)
-        g_customModels->SetActiveVirtualWorld(value);
+    if (pCustomModels)
+        pCustomModels->SetActiveVirtualWorld(value);
 }
 
 // 0x0001d830

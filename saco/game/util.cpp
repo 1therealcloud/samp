@@ -21,75 +21,70 @@
 extern CGame* pGame;
 extern CChatWindow* pChatWindow;
 
-extern "C" void __cdecl _CIasin();
-
-#define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
-#define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
-#define g_debugRasterAlternate (*(void**)(g_entityCollisionScratch + 0x1030))
-#define SCENE_SOURCE_RASTER (*(void**)(g_entityCollisionScratch + 0x1028))
-#define SCENE_COLOR_RASTER (*(void**)(g_entityCollisionScratch + 0x1030))
-#define SCENE_DEPTH_RASTER (*(void**)(g_entityCollisionScratch + 0x1034))
 
 // 0x000fd048
 extern "C" double __cdecl _copysign(double magnitude, double sign);
 
-// 0x002abe40
-// 0x002abe44
-// 0x002abe48
-
 // 0x001553d4
-GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
+GameRwPointTransformBackend PointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
 // 0x001553d8
-VECTOR g_rwRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
+VECTOR vecRotationAxes[3] = {{1.0f, 0.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}};
 // 0x001553fc
-GameRwAxisRotateBackend g_rwAxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
+GameRwAxisRotateBackend AxisRotateBackend = (GameRwAxisRotateBackend)0x7f1fd0;
 // 0x00155400
-void** g_rwSceneCameraSlot = (void**)0xc1703c;
+void** ppSceneCameraSlot = (void**)0xc1703c;
 // 0x002a9a40
-int g_rwImageHeight = 0;
+int Height = 0;
 // 0x002a9a44
-int g_gameVehicleModel = 0;
+int iVehicleModel = 0;
 // 0x002a9a48
-VEHICLE_TYPE* g_gameLinkedVehicle = 0;
+VEHICLE_TYPE* pLinkedVehicle = 0;
 // 0x002a9a4c
-float g_gameVehicleDistanceSquared = 0;
+float fVehicleDistanceSquared = 0;
 // 0x002a9a50
-DWORD g_gamePlayerFlags[210] = {0};
+DWORD dwPlayerFlags[210] = {0};
 // 0x002a9d98
-DWORD g_rwImageDepthAndWidth[2] = {0};
+int Depth = 0;
+// 0x002a9d9c
+int Width = 0;
 // 0x002a9da0
-MATRIX4X4* g_gameLocalPedMatrix = 0;
+MATRIX4X4* pLocalPedMatrix = 0;
 // 0x002a9da4
-MATRIX4X4* g_gameVehicleMatrix = 0;
+MATRIX4X4* pVehicleMatrix = 0;
 // 0x002a9da8
-PED_TYPE* g_gamePlayerPeds[210] = {0};
+PED_TYPE* pPlayerPeds[210] = {0};
 // 0x002aa0f0
-BYTE g_gamePlayerControllerState[210][16] = {0};
+BYTE bytePlayerControllerState[210][16] = {0};
 // 0x002aae10
-void* g_rwImageScratch = 0;
+void* dwRwImage = 0;
 // 0x002aae14
-float g_rwQueryAngle = 0;
+float fQueryAngle = 0;
 // 0x002aae18
-BYTE g_entityCollisionScratch[0x1040] = {0};
-
-#pragma bss_seg(".pstate$h")
-#pragma bss_seg()
-
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-
-// version 2 sets the pointer for good
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
+BYTE byteCollisionBoundingBox[0x1000] = {0};
+// 0x002abe18
+const MATRIX4X4* pInvertMatrixIn = 0;
+// 0x002abe1c
+MATRIX4X4* pInvertMatrixOut = 0;
+// 0x002abe20
+DWORD dwInvertMatrixFunc = 0;
+// 0x002abe24
+DWORD dwUtilUnused = 0;
+// 0x002abe28
+VECTOR vecQueryCentre = {0};
+// 0x002abe34
+VECTOR vecQueryAxis = {0};
+// 0x002abe40
+void* CamFrameBuffer = 0;
+// 0x002abe44
+void* volatile FrameBufferTexture = 0;
+// 0x002abe48
+void* pSceneColorRaster = 0;
+// 0x002abe4c
+void* pSceneDepthRaster = 0;
+// 0x002abe50
+void* pSavedColorRaster = 0;
+// 0x002abe54
+void* pSavedDepthRaster = 0;
 
 // 0x000b3710
 __declspec(naked) DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
@@ -649,29 +644,29 @@ void __stdcall GameRemoveNpcDriver(VEHICLE_TYPE* vehicle)
 // 0x000b3f00
 void InitPlayerPedPtrRecords()
 {
-    memset(g_gamePlayerPeds, 0, sizeof(g_gamePlayerPeds));
-    memset(g_gamePlayerControllerState, 0, sizeof(g_gamePlayerControllerState));
+    memset(pPlayerPeds, 0, sizeof(pPlayerPeds));
+    memset(bytePlayerControllerState, 0, sizeof(bytePlayerControllerState));
 }
 
 // 0x000b3f20
 void __stdcall SetPlayerPedPtrRecord(BYTE player, PED_TYPE* ped)
 {
-    g_gamePlayerPeds[player] = ped;
-    memset(g_gamePlayerControllerState[player], 0, 16);
+    pPlayerPeds[player] = ped;
+    memset(bytePlayerControllerState[player], 0, 16);
 }
 
 // no bounds check
 // 0x000b3f50
 PED_TYPE* __stdcall GameGetPlayerPedUnchecked(BYTE player)
 {
-    return g_gamePlayerPeds[player];
+    return pPlayerPeds[player];
 }
 
 // 0x000b3f60
 BYTE __stdcall FindPlayerNumFromPedPtr(PED_TYPE* ped)
 {
     for (BYTE player = 0; player != 210; ++player)
-        if (g_gamePlayerPeds[player] == ped)
+        if (pPlayerPeds[player] == ped)
             return player;
     return 0;
 }
@@ -681,17 +676,17 @@ void __stdcall GameSetPlayerControllerWords(BYTE player, DWORD first, DWORD seco
 {
     if (player < 210)
     {
-        *(DWORD*)&g_gamePlayerControllerState[player][0] = first;
-        *(DWORD*)&g_gamePlayerControllerState[player][4] = second;
-        *(DWORD*)&g_gamePlayerControllerState[player][8] = third;
-        *(DWORD*)&g_gamePlayerControllerState[player][12] = fourth;
+        *(DWORD*)&bytePlayerControllerState[player][0] = first;
+        *(DWORD*)&bytePlayerControllerState[player][4] = second;
+        *(DWORD*)&bytePlayerControllerState[player][8] = third;
+        *(DWORD*)&bytePlayerControllerState[player][12] = fourth;
     }
 }
 
 // 0x000b3fd0
 BYTE* __stdcall GameGetPlayerControlFlags(BYTE player)
 {
-    return player < 210 ? g_gamePlayerControllerState[player] : 0;
+    return player < 210 ? bytePlayerControllerState[player] : 0;
 }
 
 // 0x000b3ff0
@@ -700,7 +695,7 @@ BYTE __stdcall GameFindPlayerIndexByClump(void* clump)
     BYTE player = 0;
     do
     {
-        PED_TYPE* ped = g_gamePlayerPeds[player];
+        PED_TYPE* ped = pPlayerPeds[player];
         if (ped)
         {
             void* object = ped->pdwRenderWare;
@@ -762,13 +757,13 @@ DWORD __stdcall GameAnimationKey(const char* name)
 // 0x000b40b0
 DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player)
 {
-    return g_gamePlayerFlags[player];
+    return dwPlayerFlags[player];
 }
 
 // 0x000b40c0
 void __stdcall GameSetPlayerFlag(BYTE player, DWORD value)
 {
-    g_gamePlayerFlags[player] = value;
+    dwPlayerFlags[player] = value;
 }
 
 // 0x000b40e0
@@ -1011,8 +1006,8 @@ BOOL __stdcall GameIsTrainVehicle(ENTITY_TYPE* vehicle)
 {
     if (vehicle)
     {
-        g_gameVehicleModel = vehicle->nModelIndex;
-        if (g_gameVehicleModel == 0x21a || g_gameVehicleModel == 0x23a || g_gameVehicleModel == 0x219 || g_gameVehicleModel == 0x239 || g_gameVehicleModel == 0x1c1)
+        iVehicleModel = vehicle->nModelIndex;
+        if (iVehicleModel == 0x21a || iVehicleModel == 0x23a || iVehicleModel == 0x219 || iVehicleModel == 0x239 || iVehicleModel == 0x1c1)
             return TRUE;
     }
     return FALSE;
@@ -1026,7 +1021,7 @@ BOOL __stdcall GameHasOccupiedLinkedVehicle(VEHICLE_TYPE* vehicle)
     VEHICLE_TYPE* linked = vehicle->pTractor;
     if (!linked)
         return FALSE;
-    g_gameLinkedVehicle = linked;
+    pLinkedVehicle = linked;
     PED_TYPE* driver = linked->pDriver;
     return driver && (driver->dwStateFlags & 0x100) ? TRUE : FALSE;
 }
@@ -1384,7 +1379,6 @@ void GameQuaternionFromMatrixComponents(const MATRIX4X4* matrix, GameQuaternion*
                                      &out->x, &out->y, &out->z);
 }
 
-// asm, because the compiler rounds the products differently
 // 0x000b4e40
 void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, MATRIX4X4* matrix)
 {
@@ -1425,11 +1419,9 @@ void GameQuaternionToCMatrix(const GameQuaternion* quaternion, MATRIX4X4* matrix
 }
 
 // 0x000b4fb0
-__declspec(naked) void GameQuaternionToMatrix(const GameQuaternion* quaternion, MATRIX4X4* matrix)
+void GameQuaternionToMatrix(const GameQuaternion* quaternion, MATRIX4X4* matrix)
 {
-    // clang-format off
-    __asm { jmp GameQuaternionToMatrixBody }
-    // clang-format on
+    GameQuaternionToMatrixBody(quaternion, matrix);
 }
 
 // 0x000b4fc0
@@ -1512,14 +1504,14 @@ VECTOR* GameTransformRwVector(VECTOR* out, const VECTOR* vector, const MATRIX4X4
 VECTOR* GameTransformRwPoint(VECTOR* out, const VECTOR* point, const MATRIX4X4* matrix)
 {
     if (iGtaVersion == 2)
-        g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7eddd0;
+        PointTransformBackend = (GameRwPointTransformBackend)0x7eddd0;
     // clang-format off
     __asm {
         push matrix
         push 1
         push point
         push out
-        mov edx, g_rwPointTransformBackend
+        mov edx, PointTransformBackend
         call edx
         pop edx
         pop edx
@@ -1535,9 +1527,9 @@ void GameRepeatRwMatrixInvert()
     // clang-format off
     __asm {
         pushad
-        push dword ptr [g_entityCollisionScratch+0x1000]
-        push dword ptr [g_entityCollisionScratch+0x1004]
-        mov edx, dword ptr [g_entityCollisionScratch+0x1008]
+        push pInvertMatrixIn
+        push pInvertMatrixOut
+        mov edx, dwInvertMatrixFunc
         call edx
         pop edx
         pop edx
@@ -1549,15 +1541,15 @@ void GameRepeatRwMatrixInvert()
 // 0x000b5280
 void GameInvertRwMatrix(MATRIX4X4* out, const MATRIX4X4* matrix)
 {
-    *(DWORD*)(g_entityCollisionScratch + 0x1008) = iGtaVersion == 1 ? 0x7f2070 : 0x7f20b0;
-    *(DWORD*)(g_entityCollisionScratch + 0x1000) = (DWORD)matrix;
-    *(DWORD*)(g_entityCollisionScratch + 0x1004) = (DWORD)out;
+    dwInvertMatrixFunc = iGtaVersion == 1 ? 0x7f2070 : 0x7f20b0;
+    pInvertMatrixIn = matrix;
+    pInvertMatrixOut = out;
     // clang-format off
     __asm {
         pushad
-        push dword ptr [g_entityCollisionScratch+0x1000]
-        push dword ptr [g_entityCollisionScratch+0x1004]
-        mov edx, dword ptr [g_entityCollisionScratch+0x1008]
+        push pInvertMatrixIn
+        push pInvertMatrixOut
+        mov edx, dwInvertMatrixFunc
         call edx
         pop edx
         pop edx
@@ -1569,15 +1561,15 @@ void GameInvertRwMatrix(MATRIX4X4* out, const MATRIX4X4* matrix)
 // 0x000b52d0
 void GameRotateRwMatrixOnAxis(MATRIX4X4* matrix, int axis, float angle)
 {
-    const VECTOR* direction = &g_rwRotationAxes[axis];
-    g_rwAxisRotateBackend = (GameRwAxisRotateBackend)(iGtaVersion == 1 ? 0x7f1fd0 : 0x7f2010);
+    const VECTOR* direction = &vecRotationAxes[axis];
+    AxisRotateBackend = (GameRwAxisRotateBackend)(iGtaVersion == 1 ? 0x7f1fd0 : 0x7f2010);
     // clang-format off
     __asm {
         push 1
         push angle
         push direction
         push matrix
-        mov ebx,g_rwAxisRotateBackend
+        mov ebx,AxisRotateBackend
         call ebx
         pop ebx
         pop ebx
@@ -1590,7 +1582,7 @@ void GameRotateRwMatrixOnAxis(MATRIX4X4* matrix, int axis, float angle)
 // 0x000b5320
 void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int combine)
 {
-    const VECTOR* direction = &g_rwRotationAxes[axis];
+    const VECTOR* direction = &vecRotationAxes[axis];
     DWORD target = iGtaVersion == 1 ? 0x7eb7c0 : 0x7eb800;
     // clang-format off
     __asm {
@@ -1611,16 +1603,15 @@ void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int
 // 0x000b5370
 void __cdecl GameQueryRwMatrixAngle(const MATRIX4X4* matrix, int axis, float* angle)
 {
-    VECTOR* queryAxis = (VECTOR*)(g_entityCollisionScratch + 0x101c);
-    *queryAxis = g_rwRotationAxes[axis];
+    vecQueryAxis = vecRotationAxes[axis];
     DWORD target = iGtaVersion == 1 ? 0x7f2720 : 0x7f2760;
     // clang-format off
     __asm {
-        lea eax,[g_entityCollisionScratch + 0x1010]
+        lea eax,vecQueryCentre
         push eax
-        lea eax,g_rwQueryAngle
+        lea eax,fQueryAngle
         push eax
-        lea eax,[g_entityCollisionScratch + 0x101c]
+        lea eax,vecQueryAxis
         push eax
         push matrix
         mov edx,target
@@ -1629,7 +1620,7 @@ void __cdecl GameQueryRwMatrixAngle(const MATRIX4X4* matrix, int axis, float* an
         pop edx
         pop edx
         pop edx
-        fld g_rwQueryAngle
+        fld fQueryAngle
         mov eax,angle
         fstp dword ptr [eax]
     }
@@ -1734,7 +1725,6 @@ float GameHeadingToRadiansBounded(float heading)
     return radians * -1.0f;
 }
 
-// asm, because the compiler rounds the products differently
 // 0x000b55a0
 float GameApproximateSqrt(float value)
 {
@@ -1761,25 +1751,24 @@ bool IsNumeric(const char* text)
 // 0x000b5610
 void GameDebugBindRasterResult()
 {
-    void* volatile& result = g_debugRasterResult;
     // clang-format off
     __asm {
         mov eax, 0xc402d8
         mov ebx, [eax]
-        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
-        push dword ptr [g_entityCollisionScratch + 0x1028]
+        mov CamFrameBuffer, ebx
+        push CamFrameBuffer
         mov edx, 0x7f37c0
         call edx
         pop edx
-        mov dword ptr [g_entityCollisionScratch + 0x102c], eax
+        mov FrameBufferTexture, eax
     }
     // clang-format on
-    if (!result)
+    if (!FrameBufferTexture)
         pChatWindow->AddDebugMessage("No texture!");
-    *(void**)0xb4e690 = result;
-    *(void**)0xb4e68c = result;
-    *(void**)0xb4e47c = result;
-    *(void**)0xb4e3ec = result;
+    *(void**)0xb4e690 = FrameBufferTexture;
+    *(void**)0xb4e68c = FrameBufferTexture;
+    *(void**)0xb4e47c = FrameBufferTexture;
+    *(void**)0xb4e3ec = FrameBufferTexture;
     *(DWORD*)0x8a7780 = 0x40000000;
 }
 
@@ -1788,32 +1777,32 @@ void GameDebugWriteRasterImage(void* raster, const char* filename)
 {
     // clang-format off
     __asm {
-        push dword ptr [g_rwImageDepthAndWidth]
-        push g_rwImageHeight
-        push dword ptr [g_rwImageDepthAndWidth + 4]
+        push Depth
+        push Height
+        push Width
         mov edx, 0x8026e0
         call edx
-        mov g_rwImageScratch, eax
+        mov dwRwImage, eax
         pop edx
         pop edx
         pop edx
-        push g_rwImageScratch
+        push dwRwImage
         mov edx, 0x8027a0
         call edx
         pop edx
         push raster
-        push g_rwImageScratch
+        push dwRwImage
         mov edx, 0x804250
         call edx
         pop edx
         pop edx
         push filename
-        push g_rwImageScratch
+        push dwRwImage
         mov edx, 0x7ce990
         call edx
         pop edx
         pop edx
-        push g_rwImageScratch
+        push dwRwImage
         mov edx, 0x802740
         call edx
         pop edx
@@ -1828,38 +1817,38 @@ void GameDebugDumpRasterImages()
     __asm {
         mov eax, 0xc402d8
         mov ebx, [eax]
-        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
-        mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
+        mov CamFrameBuffer, ebx
+        mov esi, CamFrameBuffer
         mov eax, [esi + 0x14]
-        mov dword ptr [g_rwImageDepthAndWidth], eax
+        mov Depth, eax
         mov eax, [esi + 0x10]
-        mov g_rwImageHeight, eax
+        mov Height, eax
         mov eax, [esi + 0xc]
-        mov dword ptr [g_rwImageDepthAndWidth + 4], eax
+        mov Width, eax
     }
     // clang-format on
-    if (g_debugRasterSource)
+    if (CamFrameBuffer)
     {
-        GameDebugWriteRasterImage(g_debugRasterSource, "Raster1.bmp");
-        pChatWindow->AddDebugMessage("Width %u Height: %u Depth: %u", g_rwImageDepthAndWidth[1], g_rwImageHeight, g_rwImageDepthAndWidth[0]);
+        GameDebugWriteRasterImage(CamFrameBuffer, "Raster1.bmp");
+        pChatWindow->AddDebugMessage("Width %u Height: %u Depth: %u", Width, Height, Depth);
     }
-    if (g_debugRasterAlternate)
+    if (pSceneColorRaster)
     {
         // clang-format off
         __asm {
-            mov esi, dword ptr [g_entityCollisionScratch + 0x1030]
+            mov esi, pSceneColorRaster
             mov eax, [esi + 0x14]
-            mov dword ptr [g_rwImageDepthAndWidth], eax
+            mov Depth, eax
             mov eax, [esi + 0x10]
-            mov g_rwImageHeight, eax
+            mov Height, eax
             mov eax, [esi + 0xc]
-            mov dword ptr [g_rwImageDepthAndWidth + 4], eax
+            mov Width, eax
         }
         // clang-format on
-        if (g_debugRasterAlternate)
+        if (pSceneColorRaster)
         {
-            GameDebugWriteRasterImage(g_debugRasterAlternate, "Raster2.bmp");
-            pChatWindow->AddDebugMessage("Width %u Height: %u Depth: %u", g_rwImageDepthAndWidth[1], g_rwImageHeight, g_rwImageDepthAndWidth[0]);
+            GameDebugWriteRasterImage(pSceneColorRaster, "Raster2.bmp");
+            pChatWindow->AddDebugMessage("Width %u Height: %u Depth: %u", Width, Height, Depth);
         }
     }
 }
@@ -1868,35 +1857,35 @@ void GameDebugDumpRasterImages()
 // 0x000b57d0
 void GameCreateSceneRasters()
 {
-    if (SCENE_COLOR_RASTER || SCENE_DEPTH_RASTER)
+    if (pSceneColorRaster || pSceneDepthRaster)
         return;
     // clang-format off
     __asm {
         mov eax, 0xc402d8
         mov ebx, [eax]
-        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
-        mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
+        mov CamFrameBuffer, ebx
+        mov esi, CamFrameBuffer
         mov eax, [esi + 0x14]
-        mov dword ptr [g_rwImageDepthAndWidth], eax
+        mov Depth, eax
         mov eax, [esi + 0x10]
-        mov g_rwImageHeight, eax
+        mov Height, eax
         mov eax, [esi + 0xc]
-        mov dword ptr [g_rwImageDepthAndWidth + 4], eax
+        mov Width, eax
         push 5
-        push dword ptr [g_rwImageDepthAndWidth]
+        push Depth
         push 0x400
         push 0x800
         mov edx, 0x7fb230
         call edx
-        mov dword ptr [g_entityCollisionScratch + 0x1030], eax
+        mov pSceneColorRaster, eax
         add esp, 0x10
         push 1
-        push dword ptr [g_rwImageDepthAndWidth]
+        push Depth
         push 0x400
         push 0x800
         mov edx, 0x7fb230
         call edx
-        mov dword ptr [g_entityCollisionScratch + 0x1034], eax
+        mov pSceneDepthRaster, eax
         add esp, 0x10
     }
     // clang-format on
@@ -1909,18 +1898,18 @@ void GameRenderWithSceneRasters()
     __asm pushad
     // clang-format on
     GameCreateSceneRasters();
-    BYTE* camera = *(BYTE**)g_rwSceneCameraSlot;
+    BYTE* camera = *(BYTE**)ppSceneCameraSlot;
     *(BYTE**)0xc9bcc0 = camera;
     // clang-format off
     __asm {
         mov ebx,camera
         mov edx,dword ptr [ebx + 0x60]
-        mov dword ptr [g_entityCollisionScratch+0x1038],edx
+        mov pSavedColorRaster,edx
         mov edx,dword ptr [ebx + 0x64]
-        mov dword ptr [g_entityCollisionScratch+0x103c],edx
-        mov edx,dword ptr [g_entityCollisionScratch+0x1030]
+        mov pSavedDepthRaster,edx
+        mov edx,pSceneColorRaster
         mov dword ptr [ebx + 0x60],edx
-        mov edx,dword ptr [g_entityCollisionScratch+0x1034]
+        mov edx,pSceneDepthRaster
         mov dword ptr [ebx + 0x64],edx
         mov edx,0x734650
         call edx
@@ -1929,9 +1918,9 @@ void GameRenderWithSceneRasters()
         mov edx,0x732f30
         call edx
         mov ebx,camera
-        mov edx,dword ptr [g_entityCollisionScratch+0x1038]
+        mov edx,pSavedColorRaster
         mov dword ptr [ebx + 0x60],edx
-        mov edx,dword ptr [g_entityCollisionScratch+0x103c]
+        mov edx,pSavedDepthRaster
         mov dword ptr [ebx + 0x64],edx
         popad
     }
@@ -2301,17 +2290,17 @@ bool __stdcall GameWeaponFireSniper(void* weapon, void* shooter)
 // 0x000b6070
 bool __stdcall GameEntityCollisionQueryDirect(const GameColSphere* first, const GameColSphere* second, void* entity)
 {
-    return ((bool(__cdecl*)(const void*, const void*, void*))g_entityCollisionBackend)(first, second, entity);
+    return ((bool(__cdecl*)(const void*, const void*, void*))EntityCollisionBackend)(first, second, entity);
 }
 
 // 0x000b6090
 bool __stdcall GameEntityCollisionQueryScoped(const GameColSphere* first, const GameColSphere* second, void* entity)
 {
-    *(DWORD*)&g_entityCollisionSavedContext = *(DWORD*)g_entityCollisionContextSlot;
-    *(DWORD*)g_entityCollisionContextSlot = (DWORD)g_entityCollisionScratch;
-    *(BYTE*)&g_entityCollisionResult = ((bool(__cdecl*)(const void*, const void*, void*))g_entityCollisionBackend)(first, second, entity);
-    *(DWORD*)g_entityCollisionContextSlot = *(DWORD*)&g_entityCollisionSavedContext;
-    return *(bool*)&g_entityCollisionResult;
+    *(DWORD*)&pEntityCollisionSavedContext = *(DWORD*)ppEntityCollisionContextSlot;
+    *(DWORD*)ppEntityCollisionContextSlot = (DWORD)byteCollisionBoundingBox;
+    *(BYTE*)&byteEntityCollisionResult = ((bool(__cdecl*)(const void*, const void*, void*))EntityCollisionBackend)(first, second, entity);
+    *(DWORD*)ppEntityCollisionContextSlot = *(DWORD*)&pEntityCollisionSavedContext;
+    return *(bool*)&byteEntityCollisionResult;
 }
 
 // 0x000b60e0
@@ -2401,10 +2390,10 @@ BYTE __stdcall GameTestEntityLineSphere(const VECTOR* origin, const VECTOR* end,
         call edx
         pop edx
         pop edx
-        mov g_gameLineSphereResult, al
+        mov byteLineSphereResult, al
     }
     // clang-format on
-    return g_gameLineSphereResult;
+    return byteLineSphereResult;
 }
 
 // 0x000b6260
@@ -2651,15 +2640,15 @@ VECTOR* __stdcall GameBuildAimUpVector(const VECTOR* direction, VECTOR* up)
 // 0x000b6490
 BOOL __stdcall GameIsVehicleInStreamingArea(ENTITY_TYPE* vehicle)
 {
-    g_gameLocalPedMatrix = (*(PED_TYPE**)0xb7cd98)->mat;
-    g_gameVehicleMatrix = vehicle->mat;
-    if (g_gameLocalPedMatrix && g_gameVehicleMatrix)
+    pLocalPedMatrix = (*(PED_TYPE**)0xb7cd98)->mat;
+    pVehicleMatrix = vehicle->mat;
+    if (pLocalPedMatrix && pVehicleMatrix)
     {
-        float* local = &g_gameLocalPedMatrix->pos.X;
-        float* position = &g_gameVehicleMatrix->pos.X;
+        float* local = &pLocalPedMatrix->pos.X;
+        float* position = &pVehicleMatrix->pos.X;
         float y1 = position[1], x1 = position[0], y2 = local[1], x2 = local[0];
-        g_gameVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
-        if (g_gameVehicleDistanceSquared <= 40000.0f)
+        fVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+        if (fVehicleDistanceSquared <= 40000.0f)
         {
             float* target = position;
             BYTE visible = 0;

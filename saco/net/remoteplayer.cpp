@@ -21,7 +21,7 @@ float fOnFootCorrectionMultiplier = 0.1f;
 // 0x0013c49c
 float fInCarCorrectionMultiplier = 0.06f;
 // 0x0013c4a0
-DWORD g_remoteClampTurnSpeed = 1;
+DWORD dwRemoteClampTurnSpeed = 1;
 
 // 0x00014220
 BYTE CRemotePlayer::GetSpecialAction()
@@ -428,7 +428,7 @@ void CRemotePlayer::UpdateIncarRotation()
     CVehicle* vehicle = m_pCurrentVehicle;
     if (!vehicle)
         return;
-    if (g_remoteClampTurnSpeed)
+    if (dwRemoteClampTurnSpeed)
     {
         vehicle->GetTurnSpeedVector(&turnSpeed);
         float* values = (float*)&turnSpeed;

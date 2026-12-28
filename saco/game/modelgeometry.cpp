@@ -11,7 +11,6 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
-extern "C" __int64 __cdecl _ftol2();
 
 struct ModelGeometryTriangle
 {

@@ -9,7 +9,7 @@ extern char szErrorString[16384];
 // 0x00151960
 extern BYTE* pbyteCurrentPlayer;
 // 0x0018f584
-extern WORD g_clientCrashLastRenderedObject;
+extern WORD wCrashLastRenderedObject;
 // 0x00060430
 LONG WINAPI exc_handler(EXCEPTION_POINTERS* exception);
 // 0x00060330

@@ -15,15 +15,15 @@
 // 0x0011e604
 const SCRIPT_COMMAND put_train_at = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0018de4c
-GameColSphere g_entityCollisionShapeB = {0};
+GameColSphere sphEntityCollisionShapeB = {0};
 // 0x0018de60
-GameColSphere g_entityCollisionShapeA = {0};
+GameColSphere sphEntityCollisionShapeA = {0};
 // 0x0018de74
 DWORD dwEntityUnused1 = 0;
 // 0x0018de78
 DWORD dwEntityUnused2 = 0;
 // 0x0018de7c
-void* g_entityCollisionEntity = 0;
+void* pEntityCollisionEntity = 0;
 
 // 0x0009e950
 void CEntity::GetMatrix(MATRIX4X4* matrix)
@@ -850,15 +850,15 @@ bool CEntity::TestCollisionShapes(const GameColSphere* first, const GameColSpher
     float radius = GameGetModelCollisionRadius(m_pEntity->nModelIndex);
     if (radius <= 0.0f)
         return false;
-    g_entityCollisionShapeA = *first;
-    g_entityCollisionShapeB = *second;
-    g_entityCollisionEntity = m_pEntity;
+    sphEntityCollisionShapeA = *first;
+    sphEntityCollisionShapeB = *second;
+    pEntityCollisionEntity = m_pEntity;
     if (mode)
     {
-        if (GameEntityCollisionQueryDirect(&g_entityCollisionShapeA, &g_entityCollisionShapeB, g_entityCollisionEntity))
+        if (GameEntityCollisionQueryDirect(&sphEntityCollisionShapeA, &sphEntityCollisionShapeB, pEntityCollisionEntity))
             return true;
     }
-    else if (GameEntityCollisionQueryScoped(&g_entityCollisionShapeA, &g_entityCollisionShapeB, g_entityCollisionEntity))
+    else if (GameEntityCollisionQueryScoped(&sphEntityCollisionShapeA, &sphEntityCollisionShapeB, pEntityCollisionEntity))
         return true;
     return false;
 }

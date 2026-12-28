@@ -98,7 +98,7 @@ void CNetStats::Draw()
         }
         char text[256];
         sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n",
-                vehicleCount, uniqueModels, loadedModels, pGame->GetRwObjectCount(), pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode,
+                vehicleCount, uniqueModels, loadedModels, pGame->GetRwObjectCount(), pGame->CountUsedPlayerSlots(), objectCount, dwNetStatsShotCompMode,
                 GameCountUnusedModelSlots());
         strcat(szDispBuf, text);
     }
@@ -115,7 +115,7 @@ void CNetStats::Draw()
         DWORD used = pGame->GetUsedMemory();
         DWORD total = pGame->GetStreamingMemory();
         if (used && total)
-            sprintf(szStatBuf, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", used >> 20, total >> 20, g_gamePhysicalMegabytes);
+            sprintf(szStatBuf, "Streaming Mem: %uMB Total: %uMB System: %uMB\n", used >> 20, total >> 20, dwPhysicalMegabytes);
         // appends the previous text when a value is 0
         strcat(szDispBuf, szStatBuf);
     }

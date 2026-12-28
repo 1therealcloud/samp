@@ -6,13 +6,13 @@
 #include <process.h>
 #include <string.h>
 
-BYTE g_hookHudAspectFix = 1;
+BYTE byteHudAspectFix = 1;
 // 0x00155488
 DWORD dwDllUnused = 0xff00ff;
 // 0x0015548c
-DWORD g_clientIntegrityFrameMarker = 69;
+DWORD dwIntegrityFrameMarker = 69;
 
 extern CArchiveFS* pFileSystem;
 extern HMODULE hInstance;
 
-extern DWORD g_clientStartupMarker;
+extern DWORD dwStartupMarker;

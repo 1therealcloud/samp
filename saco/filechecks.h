@@ -4,7 +4,7 @@
 #include <windows.h>
 
 // 0x00140378
-extern DWORD g_customCrcTable[256];
+extern DWORD dwCustomCrcTable[256];
 // 0x000628a0
 DWORD __cdecl CustomModelCrc(DWORD seed, const void* data, DWORD length);
 // loops on EOF only, a read error never ends it
@@ -18,7 +18,7 @@ char* GetSHA1Result(unsigned int* digest, char* buffer);
 
 // handling.cfg, weapon.dat and melee.dat
 // 0x0014033c
-extern DWORD g_archiveTrackedNameDigests[3][5];
+extern DWORD dwArchiveTrackedNameDigests[3][5];
 // 0x00062500
 void ArchivePublishNameDigest(const DWORD* digest);
 // the 32K buffer leaks when the file does not open

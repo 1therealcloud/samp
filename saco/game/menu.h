@@ -51,6 +51,6 @@ public:
 };
 #pragma pack(pop)
 // 0x0013c0c8
-extern char g_szMenuItems[24][33];
+extern char szMenuItems[24][33];
 
 #endif // MENU_H

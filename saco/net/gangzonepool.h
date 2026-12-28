@@ -32,8 +32,8 @@ public:
 };
 #pragma pack(pop)
 // 0x001569a0
-extern BYTE g_gangZoneFlashPhase;
+extern BYTE byteGangZoneFlashPhase;
 // 0x001569a4
-extern DWORD g_gangZoneFlashTick;
+extern DWORD dwGangZoneFlashTick;
 
 #endif // GANGZONEPOOL_H

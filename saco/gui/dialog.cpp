@@ -142,7 +142,7 @@ void CDialog::ResetDialogControls(CDXUTDialog* parent)
     dialog->AddButton(20, "BUTTON1", 10, 5, buttonWidth, buttonHeight, 0, false, 0);
     dialog->AddButton(21, "BUTTON2", 110, 5, buttonWidth, buttonHeight, 0, false, 0);
     dialog->AddIMEEditBox(19, "", 10, 175, 570, 40, true, &input);
-    if (g_pConfig->GetIntValue("ime"))
+    if (pConfig->GetIntValue("ime"))
     {
         CDXUTIMEEditBox::EnableImeSystem(true);
         CDXUTIMEEditBox::StaticOnCreateDevice();
@@ -156,8 +156,8 @@ void CDialog::ResetDialogControls(CDXUTDialog* parent)
     input->SetVisible(false);
 }
 
-char g_dialogLine[257] = {0};
-char g_dialogCell[129] = {0};
+char szDialogLine[257] = {0};
+char szDialogCell[129] = {0};
 
 // 0x0006f630
 BOOL CDialog::PopulateList(const char* text, SIZE* size)
@@ -170,15 +170,15 @@ BOOL CDialog::PopulateList(const char* text, SIZE* size)
     int totalHeight = 0;
     while (value && *value)
     {
-        memset(g_dialogLine, 0, sizeof(g_dialogLine));
-        value = CopyLine(value, g_dialogLine, 256);
-        if (strlen(g_dialogLine))
+        memset(szDialogLine, 0, sizeof(szDialogLine));
+        value = CopyLine(value, szDialogLine, 256);
+        if (strlen(szDialogLine))
         {
-            int measured = GetTextWidth(g_dialogLine);
+            int measured = GetTextWidth(szDialogLine);
             if (measured > widest)
                 widest = measured;
             totalHeight += GetFontHeight();
-            list->AddItem(g_dialogLine, (void*)row, -1);
+            list->AddItem(szDialogLine, (void*)row, -1);
             ++row;
         }
         if (!value)
@@ -204,25 +204,25 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
     int totalHeight = 0;
     int widths[4];
     memset(widths, 0, sizeof(widths));
-    memset(g_dialogLine, 0, sizeof(g_dialogLine));
+    memset(szDialogLine, 0, sizeof(szDialogLine));
     if ((BYTE)header)
-        cursor = CopyLine(value, g_dialogLine, 256);
+        cursor = CopyLine(value, szDialogLine, 256);
     else
-        CopyLine(value, g_dialogLine, 256);
-    if (strlen(g_dialogLine))
+        CopyLine(value, szDialogLine, 256);
+    if (strlen(szDialogLine))
     {
-        const char* column = g_dialogLine;
+        const char* column = szDialogLine;
         do
         {
             if (columns >= 4)
                 break;
-            memset(g_dialogCell, 0, sizeof(g_dialogCell));
-            column = CopyColumn(column, g_dialogCell, 128);
+            memset(szDialogCell, 0, sizeof(szDialogCell));
+            column = CopyColumn(column, szDialogCell, 128);
             memset(columnTitles[columns], 0, 129);
             if ((BYTE)header)
             {
-                strncpy(columnTitles[columns], g_dialogCell, 128);
-                int measured = GetTextWidth(g_dialogCell);
+                strncpy(columnTitles[columns], szDialogCell, 128);
+                int measured = GetTextWidth(szDialogCell);
                 if (measured > widths[columns])
                     widths[columns] = measured;
             }
@@ -234,30 +234,30 @@ int CDialog::PopulateTable(const char* value, SIZE* size, BOOL header)
         int row = 0;
         while (cursor && *cursor)
         {
-            memset(g_dialogLine, 0, 256);
-            cursor = CopyLine(cursor, g_dialogLine, 256);
+            memset(szDialogLine, 0, 256);
+            cursor = CopyLine(cursor, szDialogLine, 256);
             bool added = false;
-            if (strlen(g_dialogLine))
+            if (strlen(szDialogLine))
             {
                 int col = 0;
-                column = g_dialogLine;
+                column = szDialogLine;
                 do
                 {
                     if (col > columnCount)
                         break;
-                    memset(g_dialogCell, 0, sizeof(g_dialogCell));
-                    column = CopyColumn(column, g_dialogCell, 128);
-                    int measured = GetTextWidth(g_dialogCell);
+                    memset(szDialogCell, 0, sizeof(szDialogCell));
+                    column = CopyColumn(column, szDialogCell, 128);
+                    int measured = GetTextWidth(szDialogCell);
                     if (measured > widths[col])
                         widths[col] = measured;
                     if (col == 0)
                     {
-                        list->AddItem(g_dialogCell, (void*)row, -1);
+                        list->AddItem(szDialogCell, (void*)row, -1);
                         added = true;
                         totalHeight += GetFontHeight();
                     }
                     else
-                        list->SetSubItemText(row, col - 1, g_dialogCell);
+                        list->SetSubItemText(row, col - 1, szDialogCell);
                     ++col;
                 }
                 while (column);

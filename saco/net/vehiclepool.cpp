@@ -174,10 +174,10 @@ void CVehiclePool::ConstructLicensePlates()
 {
     if (!m_bLicensePlatesReady)
         return;
-    if (g_devicePlateManager && !g_devicePlateManager->defaultTexture)
+    if (pLicensePlate && !pLicensePlate->defaultTexture)
     {
-        IDirect3DTexture9* created = g_devicePlateManager->Create("XYZSR998");
-        g_devicePlateManager->defaultTexture = created;
+        IDirect3DTexture9* created = pLicensePlate->Create("XYZSR998");
+        pLicensePlate->defaultTexture = created;
     }
     DWORD counter = 0;
     if ((int)(WORD)counter <= m_iLargestID)

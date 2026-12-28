@@ -16,9 +16,9 @@
 #define GAME_OBJECT_SIZE 0x19c
 
 // 0x00188df8
-BuildingRemovalRecord g_buildingRemovalRecords[1000] = {0};
+BuildingRemovalRecord BuildingRemovalRecords[1000] = {0};
 // 0x0018dc18
-int g_buildingRemovalCount = 0;
+int iBuildingRemovalCount = 0;
 
 // 0x0009ca80
 void GameHideObjectEntity(ENTITY_TYPE* entity)
@@ -45,11 +45,11 @@ void GameHideBuildingEntity(ENTITY_TYPE* entity)
 // 0x0009cae0
 BOOL GameShouldSuppressMarker(int model, float x, float y, float z)
 {
-    for (int i = 0; i != g_buildingRemovalCount; i++)
+    for (int i = 0; i != iBuildingRemovalCount; i++)
     {
-        if (g_buildingRemovalRecords[i].model == -1 || model == g_buildingRemovalRecords[i].model)
+        if (BuildingRemovalRecords[i].model == -1 || model == BuildingRemovalRecords[i].model)
         {
-            if (DistanceBetweenPoints(x, y, z, g_buildingRemovalRecords[i].x, g_buildingRemovalRecords[i].y, g_buildingRemovalRecords[i].z) <= g_buildingRemovalRecords[i].radius)
+            if (DistanceBetweenPoints(x, y, z, BuildingRemovalRecords[i].x, BuildingRemovalRecords[i].y, BuildingRemovalRecords[i].z) <= BuildingRemovalRecords[i].radius)
                 return TRUE;
         }
     }
@@ -149,7 +149,7 @@ void GameHideAllWorldEntities()
     for (int count = 3000; count; --count, cursor += GAME_OBJECT_SIZE)
         if (((ENTITY_TYPE*)cursor)->vtable && ((ENTITY_TYPE*)cursor)->vtable != 0x863c40)
             GameHideObjectEntity((ENTITY_TYPE*)cursor);
-    g_hookSuppressAllMarkers = 1;
+    dwSuppressAllMarkers = 1;
 }
 
 // 0x000fce60
@@ -159,10 +159,10 @@ extern "C" void __cdecl _CIasin();
 void GameRemoveBuilding(int model, float x, float y, float z, float radius)
 {
     GameRemoveBuildingsInRange(model, x, y, z, radius);
-    g_buildingRemovalRecords[g_buildingRemovalCount].model = model;
-    g_buildingRemovalRecords[g_buildingRemovalCount].x = x;
-    g_buildingRemovalRecords[g_buildingRemovalCount].y = y;
-    g_buildingRemovalRecords[g_buildingRemovalCount].z = z;
-    g_buildingRemovalRecords[g_buildingRemovalCount].radius = radius;
-    g_buildingRemovalCount++;
+    BuildingRemovalRecords[iBuildingRemovalCount].model = model;
+    BuildingRemovalRecords[iBuildingRemovalCount].x = x;
+    BuildingRemovalRecords[iBuildingRemovalCount].y = y;
+    BuildingRemovalRecords[iBuildingRemovalCount].z = z;
+    BuildingRemovalRecords[iBuildingRemovalCount].radius = radius;
+    iBuildingRemovalCount++;
 }

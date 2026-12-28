@@ -189,7 +189,7 @@ public:
 };
 #pragma pack(pop)
 // 0x00156b84
-extern DWORD g_playerPoolProcessCount;
+extern DWORD dwPlayerPoolProcessCount;
 #endif
 
 #ifndef SAMP_CACHED_ACTIVE_PLAYER_COUNT_H

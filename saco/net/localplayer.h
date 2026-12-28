@@ -356,7 +356,7 @@ extern const SCRIPT_COMMAND camera_on_actor;
 // 0x0013c0b0
 extern DWORD iNetModeFiringSendRate;
 // 0x00117980
-extern const char g_localClassSelectionMessage[];
+extern const char szClassSelectionMessage[];
 // skips one SetInitialState when set
 // 0x0013c0a0
 extern DWORD bFirstSpawn;
@@ -366,19 +366,19 @@ extern DWORD dwEnterVehTimeElasped;
 struct VECTOR;
 class MATRIX4X4;
 // 0x001569a8
-extern VECTOR g_localSurfPedTurnSpeed;
+extern VECTOR vecSurfPedTurnSpeed;
 // 0x001569b8
-extern MATRIX4X4 g_localSurfPedMatrix;
+extern MATRIX4X4 matSurfPed;
 // 0x001569f8
-extern VECTOR g_localSurfEntitySpeed;
+extern VECTOR vecSurfEntitySpeed;
 // 0x00156a08
-extern MATRIX4X4 g_localSurfInverseMatrix;
+extern MATRIX4X4 matSurfInverse;
 // 0x00156a48
-extern VECTOR g_localSurfPedSpeed;
+extern VECTOR vecSurfPedSpeed;
 // 0x00156a58
-extern MATRIX4X4 g_localSurfEntityMatrix;
+extern MATRIX4X4 matSurfEntity;
 // 0x00156aa4
-extern VECTOR g_localSurfEntityTurnSpeed;
+extern VECTOR vecSurfEntityTurnSpeed;
 
 // 0x0013c0a8
 extern DWORD iNetModeNormalOnfootSendRate;

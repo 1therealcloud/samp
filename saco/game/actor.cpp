@@ -22,7 +22,7 @@ const SCRIPT_COMMAND apply_animation = {0x812, "issfiiiii"};
 // 0x0011e2f8
 const SCRIPT_COMMAND set_actor_dicision = {0x60b, "ii"};
 // 0x00181e5c
-void* g_actorTaskBackend = 0;
+void* pActorTaskBackend = 0;
 
 // 0x0009bd30
 CActor::CActor(int model, float x, float y, float z, float heading)
@@ -103,7 +103,7 @@ DWORD GameClearActorTasks()
 {
     // clang-format off
     __asm {
-        mov edx,g_actorTaskBackend
+        mov edx,pActorTaskBackend
         mov ecx,[edx+0x47c]
         push 1
         mov eax,0x601640
@@ -116,8 +116,8 @@ DWORD GameClearActorTasks()
 // 0x0009bfd0
 void CActor::ClearTasks()
 {
-    g_actorTaskBackend = m_pPed;
-    if (g_actorTaskBackend)
+    pActorTaskBackend = m_pPed;
+    if (pActorTaskBackend)
         GameClearActorTasks();
 }
 

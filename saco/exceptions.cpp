@@ -22,7 +22,7 @@ CONTEXT* pContextRecord = 0;
 char szErrorString[16384] = {0};
 // 0x00163a70
 int iExceptMessageDisplayed = 0;
-extern WORD g_clientCrashLastRenderedObject;
+extern WORD wCrashLastRenderedObject;
 
 // 0x0005fc20
 void DumpNetworkStateInformation(char* text)
@@ -112,7 +112,7 @@ void DumpMain(BOOL includeModules)
             pContextRecord->Edi, pContextRecord->Ebp, pContextRecord->Esp, pContextRecord->EFlags);
 
     ClientDumpMemory((const BYTE*)pContextRecord->Esp, 640, szErrorString, TRUE);
-    sprintf(text, "\r\nSCM Op: 0x%X, lDbg: %d LastRendObj: %u\r\n", dwScmOpcodeDebug, bScmLocalDebug, (unsigned)g_clientCrashLastRenderedObject);
+    sprintf(text, "\r\nSCM Op: 0x%X, lDbg: %d LastRendObj: %u\r\n", dwScmOpcodeDebug, bScmLocalDebug, (unsigned)wCrashLastRenderedObject);
     strcat(szErrorString, text);
     const char* version = iGtaVersion == 1 ? "US 1.0" : iGtaVersion == 2 ? "EU 1.0" : "UNKNOWN";
     sprintf(text, "\r\nGame Version: %s\r\n", version);
@@ -194,7 +194,7 @@ int __stdcall GameExceptionFilter(DWORD code, EXCEPTION_POINTERS* pointers, cons
         {
             if (dwScmOpcodeDebug == 0x6e7)
             {
-                pChatWindow->AddDebugMessage("Warning(add_car_component %u): Exception 0x%X at 0x%X", g_vehicleLastComponent, code, pointers->ContextRecord->Eip);
+                pChatWindow->AddDebugMessage("Warning(add_car_component %u): Exception 0x%X at 0x%X", wVehicleLastComponent, code, pointers->ContextRecord->Eip);
                 return EXCEPTION_EXECUTE_HANDLER;
             }
             pChatWindow->AddDebugMessage("Warning(opcode 0x%X): Exception 0x%X at 0x%X", dwScmOpcodeDebug, code, pointers->ContextRecord->Eip);

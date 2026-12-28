@@ -45,7 +45,7 @@ extern char szBuffer[128];
 // 0x0017eb88
 extern MATRIX4X4 matLocal;
 // 0x0017ebcc
-extern VECTOR g_nametagBone;
+extern VECTOR vecNametagBone;
 // 0x0017ebf4
 extern VECTOR PlayerPos;
 // 0x0011c7b8
@@ -54,7 +54,11 @@ void ClientDrawLabels();
 // 0x00073cb0
 void RenderPlayerTags();
 // 0x00140878
-extern HealthBarVertices1_s g_playerTagVertices[12];
+extern HealthBarVertices1_s HealthBarBDRVertices1[4];
+// 0x001408c8
+extern HealthBarVertices1_s HealthBarBGVertices1[4];
+// 0x00140918
+extern HealthBarVertices1_s HealthBarVertices1[4];
 // 0x0011c674
 // 0x0011c678
 // 0x0011c67c
@@ -107,8 +111,5 @@ public:
     // 0x0006dad0
     void RestoreDeviceObjects();
 };
-
-// 0x00140998
-extern BYTE g_legacyPlayerTagStorage[448];
 
 #endif // PLAYERTAGS_H

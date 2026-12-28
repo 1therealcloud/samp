@@ -6,11 +6,11 @@
 #include <string.h>
 #include <sys/stat.h>
 
-extern CConfig* g_pConfig;
-extern char g_clientCacheDirectory[261];
-extern char g_clientDataDirectory[261];
-extern char g_clientChatFilename[264];
-extern char g_clientConfigFilename[520];
+extern CConfig* pConfig;
+extern char szCacheDirectory[261];
+extern char szDataDirectory[261];
+extern char szChatFilename[264];
+extern char szConfigFilename[520];
 extern GAME_SETTINGS tSettings;
 
 // 0x00065680

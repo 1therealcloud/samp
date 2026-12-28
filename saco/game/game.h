@@ -301,7 +301,7 @@ public:
 };
 #pragma pack(pop)
 // 0x0018e1d8
-extern BOOL g_gameUsedPlayerSlots[210];
+extern BOOL bUsedPlayerSlots[210];
 
 // 0x000aa0b0
 void UnFuck(void* address, SIZE_T size);
@@ -320,13 +320,13 @@ extern IDirect3DDevice9* pD3DDevice;
 // 0x002ac9b8
 extern int iGtaVersion;
 // 0x0018e1c8
-extern DWORD g_gameMouseDummy;
+extern DWORD dwMouseDummy;
 // 0x00151918
-extern BYTE g_gameKeyCall[5];
+extern BYTE byteGetKeyStateFunc[5];
 // 0x00151920
-extern BYTE g_gameMouseCallEU[5];
+extern BYTE byteGetMouseStateFuncEU[5];
 // 0x00151928
-extern BYTE g_gameMouseCallUS[5];
+extern BYTE byteGetMouseStateFuncUS[5];
 
 struct GameModelBankStorage
 {
@@ -334,13 +334,11 @@ struct GameModelBankStorage
     void* info[32768];
 };
 // 0x001a0448
-extern GameModelBankStorage g_gameModelBankStorage;
-#define g_gameCustomModelReserved g_gameModelBankStorage.prefix
-#define g_gameCustomModelInfo g_gameModelBankStorage.info
+extern GameModelBankStorage ModelBankStorage;
 // 0x001e0444
-extern DWORD g_gameUseCustomModelInfo;
+extern DWORD dwUseCustomModelInfo;
 // 0x00152ae0
-extern GameModelInfo** g_gameModelInfoTable;
+extern GameModelInfo** ppModelInfoTable;
 #pragma pack(push, 1)
 struct GameModelReferencePatch
 {
@@ -349,9 +347,9 @@ struct GameModelReferencePatch
 };
 #pragma pack(pop)
 // 0x00152ae8
-extern GameModelReferencePatch g_gameModelReferencePatchesUS[707];
+extern GameModelReferencePatch ModelReferencePatchesUS[707];
 // 0x001538b8
-extern GameModelReferencePatch g_gameModelReferencePatchesEU[707];
+extern GameModelReferencePatch ModelReferencePatchesEU[707];
 // 0x000a7560
 BOOL GamePatchModelInfoReferences();
 // 0x000a75f0
@@ -436,28 +434,28 @@ DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* stream, DWORD length, void
 DWORD GameReadStream(void* stream, void* buffer, DWORD length);
 
 // 0x002a9270
-extern DWORD g_gamePhysicalMegabytes;
+extern DWORD dwPhysicalMegabytes;
 // 0x002a9274
-extern DWORD g_gameStreamingBytes;
+extern DWORD dwStreamingBytes;
 // 0x0011ee84
 // 0x0018f388
-extern char g_gameFrameNodeError[256];
+extern char szFrameNodeError[256];
 // 0x0018f6b4
-extern bool g_gameCustomStreamRead;
+extern bool bCustomStreamRead;
 // 0x0018f6b8
-extern void* g_gameStreamBuffer;
+extern void* pStreamBuffer;
 // 0x0018e520
-extern BYTE g_frameKeyCycle;
+extern BYTE byteFrameKeyCycle;
 // 0x0018e524
-extern DWORD g_frameKeyCycleTick;
+extern DWORD dwFrameKeyCycleTick;
 // 0x0018e528
-extern DWORD g_frameSampleCount;
+extern DWORD dwFrameSampleCount;
 // 0x0018e52c
-extern DWORD g_frameSampleTick;
+extern DWORD dwFrameSampleTick;
 // 0x0018e530
-extern DWORD g_frameSleepTick;
+extern DWORD dwFrameSleepTick;
 // 0x0018e534
-extern float g_frameScale;
+extern float fFrameScale;
 // 0x0011c664
 // 0x000b5d10
 void GameSetVideoMode(DWORD mode);
@@ -470,7 +468,7 @@ int __cdecl GameCameraSphereQuery(const void* sphere);
 // 0x000b6110
 BYTE __stdcall GameTestEntityLineSphere(const VECTOR* origin, const VECTOR* end, void* backend, const VECTOR* centre, float scale, BYTE cameraCheck);
 // 0x002abe58
-extern BYTE g_gameLineSphereResult;
+extern BYTE byteLineSphereResult;
 
 // 0x0011e808
 extern const SCRIPT_COMMAND release_animation;
@@ -478,15 +476,15 @@ extern const SCRIPT_COMMAND release_animation;
 extern float fFarClip;
 
 // 0x00151950
-extern char g_gameEightByteName[9];
+extern char szEightByteName[9];
 // 0x0018e53c
-extern BYTE g_gameTimerOverridden;
+extern BYTE byteTimerOverridden;
 // 0x000a3ed0
 void GameSetEightByteName(const char* name);
 // 0x000a3f00
 bool GameCopyEightByteName(void* output);
 // 0x0018eb98
-extern DWORD g_gamePreviewPed[488];
+extern DWORD dwPreviewPed[488];
 
 // no bounds check
 // 0x000a7720

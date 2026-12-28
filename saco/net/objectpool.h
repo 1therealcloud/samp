@@ -76,15 +76,15 @@ public:
 #pragma pack(pop)
 // the fifth word is not initialized
 // 0x00156b5c
-extern GameColSphere g_objectPoolRayOrigin;
+extern GameColSphere sphObjectPoolRayOrigin;
 // 0x00156b48
-extern GameColSphere g_objectPoolRayEnd;
+extern GameColSphere sphObjectPoolRayEnd;
 // 0x00156b70
-extern CObject* g_objectPoolRayDebugObject;
+extern CObject* pObjectPoolRayDebugObject;
 // 0x00012f50
 void DrawObjectPoolCollisionDebug();
 // 0x00156b74
-extern DWORD g_objectPoolLastTick;
+extern DWORD dwObjectPoolLastTick;
 // 0x00118130
 
 #endif // OBJECTPOOL_H
