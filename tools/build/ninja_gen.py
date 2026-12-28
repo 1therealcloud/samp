@@ -1,6 +1,6 @@
 """Generate build/ninja/build.ninja for the saco project (samp.dll) from source/saco.vcproj.
 
-    python tools/build/ninja_gen.py [--config "Release DL"] [--pch]
+    python tools/build/ninja_gen.py [--config "Release"] [--pch]
 
 Then build with tools/build/build.cmd (sets up the VS.NET 2003 environment and runs ninja).
 Every source is its own compile edge with the same flags devenv uses, so ninja runs them
@@ -82,7 +82,7 @@ def cl_flags(t):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--config', default='Release DL')
+    ap.add_argument('--config', default='Release')
     ap.add_argument('--pch', action='store_true', help='use a precompiled dxstdafx.h for sources that force-include it')
     ap.add_argument('--z7', action='store_true', help='debug info in the objects (/Z7) instead of per-object pdbs')
     args = ap.parse_args()

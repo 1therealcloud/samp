@@ -18,10 +18,8 @@
 #include <LzmaDec.h>
 #include <LzmaLib.h>
 #include <RakClientInterface.h>
-#if defined(DL_BUILD)
 #define CURL_STATICLIB
 #include <curl/curl.h>
-#endif // DL_BUILD
 
 #include <process.h>
 #include <stdio.h>
@@ -1047,7 +1045,6 @@ BOOL __cdecl CustomModelFetchUrl(CustomModelWorker* worker, const char* proxy)
 // 0x0000df90
 void __cdecl CustomModelDownloadThread(void* argument)
 {
-#if defined(DL_BUILD)
     const char* proxy = CustomModelGetProxy();
     curl_global_init(3);
     CustomModelWorker* worker = (CustomModelWorker*)argument;
@@ -1062,9 +1059,6 @@ void __cdecl CustomModelDownloadThread(void* argument)
     }
     curl_global_cleanup();
     worker->enabled = 0;
-#else  // DL_BUILD
-    (void)argument;
-#endif // DL_BUILD
 }
 
 // 0x0000dff0

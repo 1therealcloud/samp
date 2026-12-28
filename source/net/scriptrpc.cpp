@@ -536,29 +536,19 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
 {
     int model = 0;
     unsigned char* input = parameters->input;
-#if defined(DL_BUILD)
     int customModel = 0;
-#endif // DL_BUILD
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* pool = g_pNetGame->GetPlayerPool();
     if (!pool)
         return;
-#if defined(DL_BUILD)
     WORD id;
-#else  // DL_BUILD
-    DWORD id;
-#endif // DL_BUILD
     stream.Read(id);
     stream.Read(model);
-#if defined(DL_BUILD)
     stream.Read(customModel);
     int skin = model;
     if (customModel > 20000 && (GameIsPedModel(customModel) || (g_customModels && g_customModels->DoesExist(customModel))))
         skin = customModel;
-#else  // DL_BUILD
-    int skin = model;
-#endif // DL_BUILD
     if (!GameIsPedModel(skin))
     {
         if (g_pChat)

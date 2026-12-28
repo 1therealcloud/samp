@@ -4,7 +4,7 @@ Uses the objects of a normal devenv build. Derives the original object order
 from the address catalog (work/methods/all.tsv), links the saco objects plus
 the RakNet and LZMA objects in that order, then compares with the reference.
 
-    python tools/pe-match/link_order.py --config "Release DL"
+    python tools/pe-match/link_order.py --config "Release"
 """
 from pathlib import Path
 import argparse
@@ -205,7 +205,7 @@ def compare(ref, new, catalog, mappath, verbose=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--config', default='Release DL')
+    ap.add_argument('--config', default='Release')
     ap.add_argument('--catalog', default=str(ROOT.parents[1] / 'methods' / 'all.tsv'))
     ap.add_argument('--reference', default=str(ROOT.parents[1] / 'references' / 'samp.dll'))
     ap.add_argument('--keep-libs', action='store_true', help='keep RakNet/lzma as libraries (order saco objects only)')

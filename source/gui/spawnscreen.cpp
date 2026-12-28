@@ -10,11 +10,6 @@
 
 #include <new>
 #include <string.h>
-#if defined(DL_BUILD)
-#else  // DL_BUILD
-// 0x000EA724
-const char "SA-MP 0.3.DL-R1"[] = "SA-MP 0.3.7-R5";
-#endif // DL_BUILD
 
 struct SpawnScreenVertex
 {

@@ -45,11 +45,6 @@
 // 0x001179c8
 const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x00117a39
-#if defined(DL_BUILD)
-#else
-// 0x000E5B8C (0.3.7-r5 samp.dll)
-const char "0.3.DL-R1"[] = "0.3.7-R5";
-#endif
 
 // 0x00156b2c
 DWORD g_netVehicleProcessCounter = 0;
@@ -59,11 +54,6 @@ DWORD g_netPickupProcessCounter = 0;
 DWORD g_unused156B34 = 0;
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
-#if defined(DL_BUILD)
-#else  // DL_BUILD
-// 0x000E596C (0.3.7-r5 samp.dll)
-const char "{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started"[] = "{FFFFFF}SA-MP {B9C9BF}0.3.7-R5 {FFFFFF}Started";
-#endif // DL_BUILD
 
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
@@ -1056,19 +1046,11 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     input.Read(port);
     input.Read(player);
     input.Read(challenge);
-#if defined(DL_BUILD)
     challenge ^= 4062; // 0xfde
-#else                  // DL_BUILD
-    challenge ^= 4057; // 0xfd9
-#endif                 // DL_BUILD
     if (g_pChat)
         g_pChat->AddDebugMessage("Connected. Joining the game...");
     SetGameState(StateAwaitingInit);
-#if defined(DL_BUILD)
     int version = 4062; // 0xfde
-#else                   // DL_BUILD
-    int version = 4057; // 0xfd9
-#endif                  // DL_BUILD
     BYTE mod = 1;
     BYTE nameLength = (BYTE)strlen(GetPlayerPool()->GetLocalPlayerName());
     RakNet::BitStream output;
@@ -1082,13 +1064,8 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     BYTE serialLength = (BYTE)strlen(serial);
     output.Write(serialLength);
     output.Write(serial, serialLength);
-#if defined(DL_BUILD)
     output.Write((BYTE)9);
     output.Write("0.3.DL-R1", 9);
-#else  // DL_BUILD
-    output.Write((BYTE)8);
-    output.Write("0.3.DL-R1", 8);
-#endif // DL_BUILD
     output.Write(challenge);
     rakClient->RPC(RPC_ClientJoin, &output, HIGH_PRIORITY, RELIABLE, 0, false);
 }

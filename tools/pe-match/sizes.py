@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import funcdiff as fd  # noqa: E402
 import link_order as lo  # noqa: E402
 
-out_dir = lo.ROOT / 'build' / 'binaries' / 'Release DL ordered'
+out_dir = lo.ROOT / 'build' / 'binaries' / 'Release ordered'
 dll = Path(sys.argv[1]) if len(sys.argv) > 1 else out_dir / 'samp.dll'
 mp = Path(sys.argv[2]) if len(sys.argv) > 2 else dll.with_suffix('.map')
 funcs = fd.our_functions(mp)

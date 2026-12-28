@@ -44,7 +44,6 @@ void ScrDisableRaceCheckpoint(RPCParameters* parameters)
     g_pGame->m_checkpoints.raceEnabled = 0;
 }
 
-#if defined(DL_BUILD)
 // 0x0000e450
 void SrvNetStats(RPCParameters* parameters)
 {
@@ -67,7 +66,6 @@ void GameLoadRequestedModelsAndEndThread()
     g_pGame->LoadRequestedModels();
     _endthread();
 }
-#endif // DL_BUILD
 
 // 0x0000e500
 void ScrWorldVehicleAdd(RPCParameters* parameters)
@@ -192,18 +190,7 @@ void ScrCreateActor(RPCParameters* parameters)
         return;
     ActorCreateInfo info;
     memset(&info, 0, sizeof(info));
-#if defined(DL_BUILD)
     stream.Read((char*)&info, sizeof(info));
-#else  // DL_BUILD
-    ActorCreateInfoR5 packet = {0};
-    stream.Read((char*)&packet, sizeof(packet));
-    info.id = packet.id;
-    info.model = packet.model;
-    info.position = packet.position;
-    info.heading = packet.heading;
-    info.health = packet.health;
-    info.invulnerable = packet.invulnerable;
-#endif // DL_BUILD
     if (GameIsPedModel(info.model))
     {
         pool->Create(&info);
@@ -286,12 +273,10 @@ void UnRegisterRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ClientCheck);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrCreateActor);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrDestroyActor);
-#if defined(DL_BUILD)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrModelInfo);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrCustomModelsReset);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrModelFile);
     client->UnregisterAsRemoteProcedureCall(RPC_ScrFinishedDownloading);
-#endif // DL_BUILD
 }
 
 // The original handlers use signed bits/8+1, including an extra byte for aligned data.
@@ -561,19 +546,6 @@ void ScrShowDialog(RPCParameters* parameters)
         g_renderDialog->Show(id, type, title, text, button1, button2, TRUE);
 }
 
-#ifndef DL_BUILD
-#pragma pack(push, 1)
-struct ActorCreateInfoR5
-{
-    WORD id;
-    int model;
-    CVector position;
-    float heading, health;
-    BYTE invulnerable;
-};
-#pragma pack(pop)
-STATIC_ASSERT(sizeof(ActorCreateInfoR5) == 27);
-#endif // DL_BUILD
 
 // 0x0000fbb0
 void ScrServerJoin(RPCParameters* parameters)
@@ -855,9 +827,7 @@ void ScrWorldPlayerAdd(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(team);
     stream.Read(model);
-#if defined(DL_BUILD)
     stream.Read(customModel);
-#endif // DL_BUILD
     stream.Read(position.x);
     stream.Read(position.y);
     stream.Read(position.z);
@@ -1467,10 +1437,8 @@ void RegisterRPCs(RakClientInterface* client)
     client->RegisterAsRemoteProcedureCall(RPC_ClientCheck, ClientCheck);
     client->RegisterAsRemoteProcedureCall(RPC_ScrCreateActor, ScrCreateActor);
     client->RegisterAsRemoteProcedureCall(RPC_ScrDestroyActor, ScrDestroyActor);
-#if defined(DL_BUILD)
     client->RegisterAsRemoteProcedureCall(RPC_ScrModelInfo, ScrCustomModelRecord);
     client->RegisterAsRemoteProcedureCall(RPC_ScrCustomModelsReset, ScrCustomModelsReset);
     client->RegisterAsRemoteProcedureCall(RPC_ScrModelFile, ScrCustomModelDownload);
     client->RegisterAsRemoteProcedureCall(RPC_ScrFinishedDownloading, ScrCustomModelsComplete);
-#endif // DL_BUILD
 }

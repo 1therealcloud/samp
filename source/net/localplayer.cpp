@@ -520,17 +520,7 @@ void CLocalPlayer::SendSpawnRequest()
 // 0x00003af0
 void CLocalPlayer::SetSpawnInfo(const void* info)
 {
-#if defined(DL_BUILD)
     memcpy(&m_state.spawnInfo, info, sizeof(LocalSpawnInfo));
-#else  // DL_BUILD
-    const BYTE* data = (const BYTE*)info;
-    BYTE* spawn = (BYTE*)&m_state.spawnInfo;
-    const size_t customModelOffset = offsetof(LocalSpawnInfo, customModel);
-    const size_t tailOffset = offsetof(LocalSpawnInfo, unknown09);
-    memcpy(spawn, data, customModelOffset);
-    m_state.spawnInfo.customModel = 0;
-    memcpy(spawn + tailOffset, data + customModelOffset, LocalSpawnInfoWireSize - customModelOffset);
-#endif // DL_BUILD
     m_state.hasSpawnInfo = 1;
 }
 

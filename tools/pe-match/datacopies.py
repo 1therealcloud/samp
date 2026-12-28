@@ -18,7 +18,7 @@ import pefile
 
 ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT.parents[1] / 'references' / 'samp.dll'
-OURS = ROOT / 'build' / 'binaries' / 'Release DL ordered'
+OURS = ROOT / 'build' / 'binaries' / 'Release ordered'
 PATTERN = re.compile(re.escape(b'\xff\xff\xff\xff\xff\xff\x00\x00\xff\xff\xff\xff\xff\xff\xff\xff'))
 
 

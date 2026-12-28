@@ -5,14 +5,12 @@ class RakClientInterface;
 struct RPCParameters;
 // 0x00012310
 void RegisterRPCs(RakClientInterface* client);
-#if defined(DL_BUILD)
 // 0x00011d80
 void ScrCustomModelRecord(RPCParameters* parameters);
 // 0x0000ea40
 void ScrCustomModelsReset(RPCParameters* parameters);
 // 0x0000ead0
 void ScrCustomModelsComplete(RPCParameters* parameters);
-#endif // DL_BUILD
 // 0x00010530
 void ScrInitGame(RPCParameters* parameters);
 // 0x0013c0b4

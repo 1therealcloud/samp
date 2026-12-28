@@ -144,7 +144,7 @@ def cmd_diff(args):
 
 
 def cmd_stray(args):
-    mappath = args.map or lo.ROOT / 'build' / 'binaries' / 'Release DL' / 'samp.map'
+    mappath = args.map or lo.ROOT / 'build' / 'binaries' / 'Release' / 'samp.map'
     ours = lo.read_map(mappath)
     anchors, _ = lo.derive_order(CATALOG, ours)
     funcs = our_functions(mappath)
