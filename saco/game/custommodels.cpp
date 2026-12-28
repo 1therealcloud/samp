@@ -34,9 +34,9 @@ CCustomModels* g_customDownloadManager = 0;
 // 0x0000b990
 void CCustomModels::ClearTransferStorage()
 {
-    memset(nativeState + 0x21a, 0, 0x11e);
-    for (int i = 0; i < 0xd20; ++i)
-        nativeState[0x133d + i] = 0;
+    memset(&directDownload, 0, sizeof(directDownload));
+    for (int i = 0; i < sizeof(workers); ++i)
+        ((BYTE*)workers)[i] = 0;
 }
 
 // 0x0000b9c0
@@ -63,29 +63,29 @@ DWORD CCustomModels::SanitizeCacheHost(char* output, DWORD capacity, const char*
 // 0x0000ba40
 void CCustomModels::Initialize()
 {
-    if (nativeState[0])
+    if (initialized)
         return;
     GameInitializeCustomModelInfo();
     GameRegisterCustomCollisionPlugin();
-    _snprintf((char*)nativeState + 0x106, 260, "%s\\local", ClientGetCacheDirectory());
+    _snprintf(localDirectory, 260, "%s\\local", ClientGetCacheDirectory());
     char host[26];
     memset(host, 0, sizeof(host));
-    SanitizeCacheHost(host, 25, (const char*)g_pNetGame->nativeState + 0x30);
-    _snprintf((char*)nativeState + 1, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, *(int*)(g_pNetGame->nativeState + 0x235));
-    if (!GameFileExists((char*)nativeState + 1))
-        CreateDirectoryA((char*)nativeState + 1, 0);
-    nativeState[0] = 1;
-    *(DWORD*)(nativeState + 0x20b) = 2;
+    SanitizeCacheHost(host, 25, g_pNetGame->hostOrIp);
+    _snprintf(cacheDirectory, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, g_pNetGame->serverPort);
+    if (!GameFileExists(cacheDirectory))
+        CreateDirectoryA(cacheDirectory, 0);
+    initialized = 1;
+    transferState = 2;
 }
 
 // 0x0000bb10
 bool CCustomModels::IsDffCached(DWORD hash)
 {
     char path[264];
-    _snprintf(path, 260, "%s/0x%X.dff", (char*)this + 9, hash);
+    _snprintf(path, 260, "%s/0x%X.dff", cacheDirectory, hash);
     if (GameFileExists(path))
         return true;
-    _snprintf(path, 260, "%s/0x%X.dff", (char*)this + 0x10e, hash);
+    _snprintf(path, 260, "%s/0x%X.dff", localDirectory, hash);
     return GameFileExists(path) ? true : false;
 }
 
@@ -93,10 +93,10 @@ bool CCustomModels::IsDffCached(DWORD hash)
 bool CCustomModels::IsTxdCached(DWORD hash)
 {
     char path[264];
-    _snprintf(path, 260, "%s/0x%X.txd", (char*)this + 9, hash);
+    _snprintf(path, 260, "%s/0x%X.txd", cacheDirectory, hash);
     if (GameFileExists(path))
         return true;
-    _snprintf(path, 260, "%s/0x%X.txd", (char*)this + 0x10e, hash);
+    _snprintf(path, 260, "%s/0x%X.txd", localDirectory, hash);
     return GameFileExists(path) ? true : false;
 }
 
@@ -104,7 +104,7 @@ bool CCustomModels::IsTxdCached(DWORD hash)
 void CCustomModels::WriteDownload(CustomModelDownload* download, const void* data, DWORD length)
 {
     if (!download)
-        download = (CustomModelDownload*)(nativeState + 0x21a);
+        download = &directDownload;
     if (!download->file)
         return;
     download->crc = CustomModelCrc(download->crc, data, length);
@@ -118,7 +118,7 @@ void CCustomModels::WriteDownload(CustomModelDownload* download, const void* dat
 int CCustomModels::FindWorkerByFile(void* file)
 {
     for (int i = 0; i != 6; ++i)
-        if (*(void**)(nativeState + 0x144f + i * 0x230) == file)
+        if (workers[i].download.file == file)
             return i;
     return -1;
 }
@@ -136,27 +136,26 @@ DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void
 void CCustomModels::StopWorkers()
 {
     for (int i = 0; i < 6; ++i)
-        nativeState[0x1344 + i * 0x230] = 1;
-    nativeState[0x133c] = 0;
+        workers[i].stop = 1;
+    workersStarted = 0;
 }
 
 // 0x0000bd40
 bool CCustomModels::PauseReadyWorker()
 {
-    BYTE* state = (BYTE*)this;
-    if (!state[0x1344])
+    if (!workersStarted)
         return false;
     int i = 0;
-    BYTE* worker = nativeState + 0x1341;
-    for (; i < 6; ++i, worker += 0x230)
+    CustomModelWorker* worker = workers;
+    for (; i < 6; ++i, ++worker)
     {
-        BYTE active = worker[2];
-        if (active && !worker[0])
+        BYTE active = worker->enabled;
+        if (active && !worker->active)
         {
-            BYTE paused = worker[1];
+            BYTE paused = worker->paused;
             if (!paused)
             {
-                nativeState[0x1342 + i * 0x230] = 1;
+                workers[i].paused = 1;
                 return true;
             }
         }
@@ -167,19 +166,19 @@ bool CCustomModels::PauseReadyWorker()
 // 0x0000bd90
 void CCustomModels::ResumeReadyWorker()
 {
-    if (!nativeState[0x133c])
+    if (!workersStarted)
         return;
     int i = 0;
-    BYTE* worker = nativeState + 0x1341;
-    for (; i < 6; ++i, worker += 0x230)
+    CustomModelWorker* worker = workers;
+    for (; i < 6; ++i, ++worker)
     {
-        BYTE active = worker[2];
-        if (active && !worker[0])
+        BYTE active = worker->enabled;
+        if (active && !worker->active)
         {
-            BYTE paused = worker[1];
+            BYTE paused = worker->paused;
             if (paused)
             {
-                nativeState[0x1342 + i * 0x230] = 0;
+                workers[i].paused = 0;
                 return;
             }
         }
@@ -189,12 +188,11 @@ void CCustomModels::ResumeReadyWorker()
 // 0x0000bde0
 int CCustomModels::CountReadyWorkers()
 {
-    BYTE* state = (BYTE*)this;
     int count = 0;
     for (int i = 0; i < 6; ++i)
     {
-        BYTE* worker = state + 0x1349 + i * 0x230;
-        if (worker[2] && !worker[0] && !worker[1])
+        CustomModelWorker* worker = &workers[i];
+        if (worker->enabled && !worker->active && !worker->paused)
             ++count;
     }
     return count;
@@ -203,7 +201,6 @@ int CCustomModels::CountReadyWorkers()
 // 0x0000beb0
 DWORD CCustomModels::CountEnabledActiveWorkers()
 {
-    CustomModelWorker* workers = (CustomModelWorker*)(nativeState + 0x133d);
     DWORD count = 0;
     for (int i = 0; i < 6; ++i)
         if (workers[i].enabled && workers[i].active)
@@ -214,7 +211,6 @@ DWORD CCustomModels::CountEnabledActiveWorkers()
 // 0x0000bf40
 DWORD CCustomModels::CountEnabledPausedWorkers()
 {
-    CustomModelWorker* workers = (CustomModelWorker*)(nativeState + 0x133d);
     DWORD count = 0;
     for (int i = 0; i < 6; ++i)
         if (workers[i].enabled && workers[i].paused)
@@ -255,7 +251,7 @@ DWORD CCustomModels::ParseCacheHash(const char* filename)
 BOOL CCustomModels::DeleteCachedDff(DWORD hash)
 {
     char path[264];
-    _snprintf(path, 260, "%s\\0x%X.dff", (char*)this + 9, hash);
+    _snprintf(path, 260, "%s\\0x%X.dff", cacheDirectory, hash);
     return DeleteFileA(path);
 }
 
@@ -263,7 +259,7 @@ BOOL CCustomModels::DeleteCachedDff(DWORD hash)
 BOOL CCustomModels::DeleteCachedTxd(DWORD hash)
 {
     char path[264];
-    _snprintf(path, 260, "%s\\0x%X.txd", (char*)this + 9, hash);
+    _snprintf(path, 260, "%s\\0x%X.txd", cacheDirectory, hash);
     return DeleteFileA(path);
 }
 
@@ -271,7 +267,7 @@ BOOL CCustomModels::DeleteCachedTxd(DWORD hash)
 BOOL CCustomModels::DeleteTemporaryFile(const char* filename)
 {
     char path[264];
-    _snprintf(path, 260, "%s\\%s", (char*)this + 9, filename);
+    _snprintf(path, 260, "%s\\%s", cacheDirectory, filename);
     return DeleteFileA(path);
 }
 
@@ -280,17 +276,17 @@ BOOL CCustomModels::LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD t
 {
     char name[28], txd[264], dff[264];
     sprintf(name, "%X", txdHash);
-    sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 1, dffHash);
+    sprintf(dff, "%s\\0x%X.dff", cacheDirectory, dffHash);
     if (!GameFileExists(dff))
     {
-        sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 0x106, dffHash);
+        sprintf(dff, "%s\\0x%X.dff", localDirectory, dffHash);
         if (!GameFileExists(dff))
             return FALSE;
     }
-    sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 1, txdHash);
+    sprintf(txd, "%s\\0x%X.txd", cacheDirectory, txdHash);
     if (!GameFileExists(txd))
     {
-        sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 0x106, txdHash);
+        sprintf(txd, "%s\\0x%X.txd", localDirectory, txdHash);
         if (!GameFileExists(txd))
             return FALSE;
     }
@@ -304,17 +300,17 @@ BOOL CCustomModels::LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWOR
 {
     char name[28], txd[264], dff[264];
     sprintf(name, "%X", txdHash);
-    sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 1, dffHash);
+    sprintf(dff, "%s\\0x%X.dff", cacheDirectory, dffHash);
     if (!GameFileExists(dff))
     {
-        sprintf(dff, "%s\\0x%X.dff", (char*)nativeState + 0x106, dffHash);
+        sprintf(dff, "%s\\0x%X.dff", localDirectory, dffHash);
         if (!GameFileExists(dff))
             return FALSE;
     }
-    sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 1, txdHash);
+    sprintf(txd, "%s\\0x%X.txd", cacheDirectory, txdHash);
     if (!GameFileExists(txd))
     {
-        sprintf(txd, "%s\\0x%X.txd", (char*)nativeState + 0x106, txdHash);
+        sprintf(txd, "%s\\0x%X.txd", localDirectory, txdHash);
         if (!GameFileExists(txd))
             return FALSE;
     }
@@ -326,13 +322,13 @@ BOOL CCustomModels::LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWOR
 // 0x0000d030
 void CCustomModels::SetExpectedRecordCount(DWORD count)
 {
-    *(DWORD*)(nativeState + 0x213) = count;
+    expectedRecordCount = count;
     if (records.GetCount() == count)
     {
-        nativeState[0x217] = 1;
+        recordsComplete = 1;
         RefreshCachedResources();
-        if (!*(DWORD*)(nativeState + 0x20b))
-            *(DWORD*)(nativeState + 0x20b) = 2;
+        if (!transferState)
+            transferState = 2;
     }
 }
 
@@ -343,24 +339,24 @@ void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, con
     DWORD outputLength = 4096;
     if (unpackedLength > 4096)
         return;
-    DWORD& compressed = *(DWORD*)(nativeState + 0x1338);
-    if (compressed + length > 4096)
+    DWORD& received = compressedLength;
+    if (received + length > 4096)
         return;
-    memcpy(nativeState + 0x338 + compressed, data, length);
-    compressed += length;
+    memcpy(compressed + received, data, length);
+    received += length;
     if (stage == 2)
     {
-        int result = LzmaUncompress(output, (size_t*)&outputLength, nativeState + 0x338, (size_t*)&compressed, properties, 5);
+        int result = LzmaUncompress(output, (size_t*)&outputLength, compressed, (size_t*)&received, properties, 5);
         if (result != 0 && result != 6)
         {
             AbortDownload(0, 5001, 0);
-            compressed = 0;
+            received = 0;
             return;
         }
         WriteDownload(0, output, unpackedLength);
-        *(DWORD*)(nativeState + 0x205d) += unpackedLength;
-        *(DWORD*)(nativeState + 0x2061) += *(DWORD*)(nativeState + 0x1338);
-        *(DWORD*)(nativeState + 0x1338) = 0;
+        unpackedBytes += unpackedLength;
+        compressedBytes += compressedLength;
+        compressedLength = 0;
     }
     else if (stage != 1)
         AbortDownload(0, 5002, 0);
@@ -369,19 +365,19 @@ void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, con
 // 0x0000d1c0
 BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
 {
-    if (!FillDownloadInfo(type, hash, (CustomModelDownload*)(nativeState + 0x21a)))
+    if (!FillDownloadInfo(type, hash, &directDownload))
     {
         if (g_pChat)
             g_pChat->AddDebugMessage("Can't fill download info for CRC: 0x%X", hash);
         return FALSE;
     }
-    *(DWORD*)(nativeState + 0x1338) = 0;
-    ((CustomModelDownload*)(nativeState + 0x21a))->file = fopen(((CustomModelDownload*)(nativeState + 0x21a))->temporaryPath, "wb");
-    if (!((CustomModelDownload*)(nativeState + 0x21a))->file)
+    compressedLength = 0;
+    directDownload.file = fopen(directDownload.temporaryPath, "wb");
+    if (!directDownload.file)
         return FALSE;
     if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(((CustomModelDownload*)(nativeState + 0x21a))->type, ((CustomModelDownload*)(nativeState + 0x21a))->hash, 0, 0, ((CustomModelDownload*)(nativeState + 0x21a))->total, -1, 0);
-    *(DWORD*)(nativeState + 0x20b) = 1;
+        g_renderDownloadWindow->UpdateRecord(directDownload.type, directDownload.hash, 0, 0, directDownload.total, -1, 0);
+    transferState = 1;
     return TRUE;
 }
 
@@ -392,7 +388,7 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
     (void)size;
     if (!g_pNetGame)
         return FALSE;
-    if (!*(DWORD*)((BYTE*)g_renderDownloadWindow + 0x30))
+    if (!g_renderDownloadWindow->IsShown())
         g_renderDownloadWindow->Show(MarkResourceRequests());
     RakNet::BitStream stream;
     stream.Write(hash);
@@ -400,7 +396,7 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
         g_pNetGame->GetRakClient()->RPC(RPC_RequestDFF, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     else if (type == 2)
         g_pNetGame->GetRakClient()->RPC(RPC_RequestTXD, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
-    *(DWORD*)((BYTE*)this + 0x213) = 1;
+    transferState = 1;
     PauseReadyWorker();
     return TRUE;
 }
@@ -408,63 +404,61 @@ BOOL CCustomModels::RequestResource(DWORD index, BYTE type, DWORD hash, DWORD si
 // 0x0000d390
 void CCustomModels::Process()
 {
-    BYTE* state = (BYTE*)this;
-    if (*(DWORD*)(state + 0x213) != 2 || state[0x220] || !state[0x21f])
+    if (transferState != 2 || requestsFinished || !recordsComplete)
         return;
-    if (state[0x1344] && !CountReadyWorkers())
+    if (workersStarted && !CountReadyWorkers())
         return;
-    DWORD count = *(DWORD*)(state + 4), index = 0;
+    DWORD count = records.GetCount(), index = 0;
     if (count)
         do
         {
-            BYTE* entry = index < count ? (*(BYTE***)state)[index] : 0;
-            if (entry && entry[6] != 1 && (entry[7] == 1 || (entry[7] == 2 && (*(DWORD*)(entry + 8) == *(DWORD*)(state + 0x217) || *(DWORD*)(entry + 8) == 0xffffffff))))
+            CustomModelRecord* entry = index < count ? records.items[index] : 0;
+            if (entry && entry->failed != 1 && (entry->type == 1 || (entry->type == 2 && (entry->virtualWorld == virtualWorld || entry->virtualWorld == 0xffffffff))))
             {
-                if (!entry[0])
+                if (!entry->dffCached)
                 {
-                    if (IsDffCached(*(DWORD*)(entry + 0x46)))
-                        entry[0] = 1;
-                    else if (!IsDffRequested(*(DWORD*)(entry + 0x46)))
+                    if (IsDffCached(entry->dffHash))
+                        entry->dffCached = 1;
+                    else if (!IsDffRequested(entry->dffHash))
                     {
-                        RequestResource(index, 1, *(DWORD*)(entry + 0x46), *(DWORD*)(entry + 0x4e));
-                        entry[4] = 1;
+                        RequestResource(index, 1, entry->dffHash, entry->dffSize);
+                        entry->dffRequested = 1;
                         return;
                     }
                 }
-                if (!entry[1])
+                if (!entry->txdCached)
                 {
-                    if (IsTxdCached(*(DWORD*)(entry + 0x4a)))
-                        entry[1] = 1;
-                    else if (!IsTxdRequested(*(DWORD*)(entry + 0x4a)))
+                    if (IsTxdCached(entry->txdHash))
+                        entry->txdCached = 1;
+                    else if (!IsTxdRequested(entry->txdHash))
                     {
-                        RequestResource(index, 2, *(DWORD*)(entry + 0x4a), *(DWORD*)(entry + 0x52));
-                        entry[5] = 1;
+                        RequestResource(index, 2, entry->txdHash, entry->txdSize);
+                        entry->txdRequested = 1;
                         return;
                     }
                 }
             }
-            count = *(DWORD*)(state + 4);
+            count = records.GetCount();
         }
         while (++index != count);
-    if (state[0x21f] && MarkResourceRequests() <= 0)
+    if (recordsComplete && MarkResourceRequests() <= 0)
     {
-        state[0x220] = 1;
+        requestsFinished = 1;
         RakNet::BitStream stream;
         stream.Write(true);
         if (g_pNetGame)
-            (*(RakClientInterface**)(g_pNetGame->nativeState + 0x2c))->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
+            g_pNetGame->GetRakClient()->RPC(RPC_FinishedRequests, &stream, (PacketPriority)1, (PacketReliability)9, 0, false);
     }
 }
 
 // 0x0000c6e0
 bool CCustomModels::IsDffRequested(DWORD hash)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; ++i)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (entry && *(DWORD*)(entry + 0x46) == hash && entry[4])
+        CustomModelRecord* entry = records.Get(i);
+        if (entry && entry->dffHash == hash && entry->dffRequested)
             return true;
     }
     return false;
@@ -473,12 +467,11 @@ bool CCustomModels::IsDffRequested(DWORD hash)
 // 0x0000c720
 bool CCustomModels::IsTxdRequested(DWORD hash)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; ++i)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (entry && *(DWORD*)(entry + 0x4a) == hash && entry[5])
+        CustomModelRecord* entry = records.Get(i);
+        if (entry && entry->txdHash == hash && entry->txdRequested)
             return true;
     }
     return false;
@@ -488,19 +481,19 @@ bool CCustomModels::IsTxdRequested(DWORD hash)
 void CCustomModels::AbortDownload(CustomModelDownload* download, int error, const char* detail)
 {
     if (!download)
-        download = (CustomModelDownload*)(nativeState + 0x21a);
+        download = &directDownload;
     if (download->file)
     {
         fclose((FILE*)download->file);
         download->file = 0;
         DeleteFileA(download->temporaryPath);
     }
-    BYTE* record = (BYTE*)records.Get(download->index);
+    CustomModelRecord* record = records.Get(download->index);
     if (record)
-        record[6] = 1;
+        record->failed = 1;
     if (g_renderDownloadWindow)
         g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, error, detail);
-    *(DWORD*)(nativeState + 0x20b) = 2;
+    transferState = 2;
 }
 
 // 0x0000c7e0
@@ -509,10 +502,10 @@ int CCustomModels::FindResourceIndex(BYTE type, DWORD hash)
     DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; ++i)
     {
-        BYTE* record = (BYTE*)records.Get(i);
+        CustomModelRecord* record = records.Get(i);
         if (!record)
             continue;
-        if ((type == 1 && *(DWORD*)(record + 0x46) == hash) || (type == 2 && *(DWORD*)(record + 0x4a) == hash))
+        if ((type == 1 && record->dffHash == hash) || (type == 2 && record->txdHash == hash))
             return (int)i;
     }
     return -1;
@@ -524,39 +517,39 @@ bool CCustomModels::FillDownloadInfo(BYTE type, DWORD hash, CustomModelDownload*
     int index = FindResourceIndex(type, hash);
     if (index < 0)
         return false;
-    BYTE* record = (BYTE*)records.Get(index);
-    memset(download, 0, 0x11e);
+    CustomModelRecord* record = records.Get(index);
+    memset(download, 0, sizeof(CustomModelDownload));
     download->index = index;
     download->type = type;
     download->downloaded = 0;
     download->crc = 0;
     if (type == 1)
     {
-        download->hash = *(DWORD*)(record + 0x46);
-        download->total = *(DWORD*)(record + 0x4e);
+        download->hash = record->dffHash;
+        download->total = record->dffSize;
     }
     else if (type == 2)
     {
-        download->hash = *(DWORD*)(record + 0x4a);
-        download->total = *(DWORD*)(record + 0x52);
+        download->hash = record->txdHash;
+        download->total = record->txdSize;
     }
-    _snprintf(download->temporaryPath, 260, "%s/%05d_%X.temp", (char*)this + 9, index, download->hash);
+    _snprintf(download->temporaryPath, 260, "%s/%05d_%X.temp", cacheDirectory, index, download->hash);
     return true;
 }
 // 0x0000c8e0
 int CCustomModels::CountMissingResources()
 {
-    if (!nativeState[0x217])
+    if (!recordsComplete)
         return -1;
     DWORD count = records.GetCount();
     DWORD i = 0, missing = 0;
     for (; i != count; ++i)
     {
-        BYTE* record = (BYTE*)records.Get(i);
-        if (!record || record[6])
+        CustomModelRecord* record = records.Get(i);
+        if (!record || record->failed)
             continue;
-        if (record[7] == 1 || (record[7] == 2 && (*(DWORD*)(record + 8) == *(DWORD*)(nativeState + 0x20f) || *(DWORD*)(record + 8) == 0xffffffff)))
-            if (!record[0] || !record[1])
+        if (record->type == 1 || (record->type == 2 && (record->virtualWorld == virtualWorld || record->virtualWorld == 0xffffffff)))
+            if (!record->dffCached || !record->txdCached)
                 ++missing;
     }
     return (int)missing;
@@ -565,14 +558,14 @@ int CCustomModels::CountMissingResources()
 // 0x0000c950
 bool CCustomModels::HasEarlierResourceRequest(int endIndex, DWORD hash)
 {
-    if (!nativeState[0x217])
+    if (!recordsComplete)
         return false;
     for (int i = 0; i < endIndex; ++i)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
+        CustomModelRecord* entry = records.Get(i);
         if (!entry)
             continue;
-        if ((*(DWORD*)(entry + 0x46) == hash && entry[2]) || (*(DWORD*)(entry + 0x4a) == hash && entry[3]))
+        if ((entry->dffHash == hash && entry->dffMarked) || (entry->txdHash == hash && entry->txdMarked))
             return true;
     }
     return false;
@@ -581,31 +574,30 @@ bool CCustomModels::HasEarlierResourceRequest(int endIndex, DWORD hash)
 // 0x0000c9b0
 int CCustomModels::MarkResourceRequests()
 {
-    BYTE* state = (BYTE*)this;
-    if (!state[0x21f])
+    if (!recordsComplete)
         return -1;
-    DWORD index = 0, pending = 0, count = *(DWORD*)(state + 4);
+    DWORD index = 0, pending = 0, count = records.GetCount();
     if (count)
     {
         do
         {
-            BYTE* entry = (BYTE*)records.Get(index);
-            if ((entry[7] == 1 || (entry[7] == 2 && (*(DWORD*)(entry + 8) == *(DWORD*)(state + 0x217) || *(DWORD*)(entry + 8) == 0xffffffff))) && !entry[6])
+            CustomModelRecord* entry = records.Get(index);
+            if ((entry->type == 1 || (entry->type == 2 && (entry->virtualWorld == virtualWorld || entry->virtualWorld == 0xffffffff))) && !entry->failed)
             {
-                if (!entry[0])
+                if (!entry->dffCached)
                 {
-                    entry[2] = 1;
-                    if (!HasEarlierResourceRequest((int)index, *(DWORD*)(entry + 0x46)))
+                    entry->dffMarked = 1;
+                    if (!HasEarlierResourceRequest((int)index, entry->dffHash))
                         ++pending;
                 }
-                if (!entry[1])
+                if (!entry->txdCached)
                 {
-                    entry[3] = 1;
-                    if (!HasEarlierResourceRequest((int)index, *(DWORD*)(entry + 0x4a)))
+                    entry->txdMarked = 1;
+                    if (!HasEarlierResourceRequest((int)index, entry->txdHash))
                         ++pending;
                 }
             }
-            count = *(DWORD*)(state + 4);
+            count = records.GetCount();
         }
         while (++index != count);
     }
@@ -615,13 +607,13 @@ int CCustomModels::MarkResourceRequests()
 // 0x0000ca40
 bool CCustomModels::HasResourceHash(DWORD hash)
 {
-    if (!nativeState[0x217])
+    if (!recordsComplete)
         return true;
     int count = (int)records.GetCount();
     for (int i = 0; i < count; ++i)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (entry && (*(DWORD*)(entry + 0x46) == hash || *(DWORD*)(entry + 0x4a) == hash))
+        CustomModelRecord* entry = records.Get(i);
+        if (entry && (entry->dffHash == hash || entry->txdHash == hash))
             return true;
     }
     return false;
@@ -631,7 +623,7 @@ bool CCustomModels::HasResourceHash(DWORD hash)
 void CCustomModels::PurgeUnusedCache()
 {
     char temp[264], dff[264], txd[264];
-    const char* directory = (char*)this + 9;
+    const char* directory = cacheDirectory;
     _snprintf(temp, 260, "%s/*.temp", directory);
     _snprintf(dff, 260, "%s/*.dff", directory);
     _snprintf(txd, 260, "%s/*.txd", directory);
@@ -682,19 +674,19 @@ void CCustomModels::PurgeUnusedCache()
 // 0x0000cbf0
 void CCustomModels::RefreshCachedResources()
 {
-    if (!nativeState[0x217])
+    if (!recordsComplete)
         return;
     DWORD count = records.GetCount(), index = 0;
     if (count)
         do
         {
-            BYTE* entry = (BYTE*)records.Get(index);
-            if (entry[7] == 1 || (entry[7] == 2 && (*(DWORD*)(entry + 8) == *(DWORD*)(nativeState + 0x20f) || *(DWORD*)(entry + 8) == 0xffffffff)))
+            CustomModelRecord* entry = records.Get(index);
+            if (entry->type == 1 || (entry->type == 2 && (entry->virtualWorld == virtualWorld || entry->virtualWorld == 0xffffffff)))
             {
-                if (!entry[0] && IsDffCached(*(DWORD*)(entry + 0x46)))
-                    entry[0] = 1;
-                if (!entry[1] && IsTxdCached(*(DWORD*)(entry + 0x4a)))
-                    entry[1] = 1;
+                if (!entry->dffCached && IsDffCached(entry->dffHash))
+                    entry->dffCached = 1;
+                if (!entry->txdCached && IsTxdCached(entry->txdHash))
+                    entry->txdCached = 1;
             }
             count = records.GetCount();
         }
@@ -705,12 +697,11 @@ void CCustomModels::RefreshCachedResources()
 // 0x0000cc80
 bool CCustomModels::IsPedEntry(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; i++)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (*(int*)(entry + 0x10) == model && entry[7] == 1)
+        CustomModelRecord* entry = records.Get(i);
+        if (entry->model == model && entry->type == 1)
             return true;
     }
     return false;
@@ -719,12 +710,11 @@ bool CCustomModels::IsPedEntry(int model)
 // 0x0000ccc0
 bool CCustomModels::IsObjectEntry(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; i++)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (*(int*)(entry + 0x10) == model && entry[7] == 2)
+        CustomModelRecord* entry = records.Get(i);
+        if (entry->model == model && entry->type == 2)
             return true;
     }
     return false;
@@ -732,13 +722,12 @@ bool CCustomModels::IsObjectEntry(int model)
 // 0x0000cd00
 BYTE CCustomModels::GetLoadedFlag(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; i++)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (*(int*)(entry + 0x10) == model)
-            return entry[0x58];
+        CustomModelRecord* entry = records.Get(i);
+        if (entry->model == model)
+            return entry->loaded;
     }
     return 0;
 }
@@ -758,18 +747,18 @@ void CCustomModels::ProcessDelayedReleases()
     if (count)
         do
         {
-            BYTE* entry = (BYTE*)records.Get(index);
-            if (entry[0x58] && entry[0x59])
+            CustomModelRecord* entry = records.Get(index);
+            if (entry->loaded && entry->releasePending)
             {
-                DWORD delay = *(DWORD*)(entry + 0x5a);
+                DWORD delay = entry->releaseDelay;
                 if (!delay)
                 {
-                    GameCleanupModelAndTxd(*(int*)(entry + 0x10));
-                    entry[0x59] = 0;
-                    entry[0x58] = 0;
+                    GameCleanupModelAndTxd(entry->model);
+                    entry->releasePending = 0;
+                    entry->loaded = 0;
                 }
                 else
-                    *(DWORD*)(entry + 0x5a) = delay - 1;
+                    entry->releaseDelay = delay - 1;
             }
             count = records.GetCount();
         }
@@ -783,9 +772,9 @@ DWORD CCustomModels::GetObjectDffHash(int model)
     if (count)
         do
         {
-            BYTE* entry = (BYTE*)records.Get(index);
-            if (entry && *(int*)(entry + 0x10) == model && entry[7] == 2)
-                return *(DWORD*)(entry + 0x46);
+            CustomModelRecord* entry = records.Get(index);
+            if (entry && entry->model == model && entry->type == 2)
+                return entry->dffHash;
         }
         while (++index != count);
     return 0;
@@ -794,13 +783,12 @@ DWORD CCustomModels::GetObjectDffHash(int model)
 // 0x0000cdf0
 DWORD CCustomModels::GetObjectTextureHash(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; ++i)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (entry && *(int*)(entry + 0x10) == model && entry[7] == 2)
-            return *(DWORD*)(entry + 0x4a);
+        CustomModelRecord* entry = records.Get(i);
+        if (entry && entry->model == model && entry->type == 2)
+            return entry->txdHash;
     }
     return 0;
 }
@@ -808,17 +796,16 @@ DWORD CCustomModels::GetObjectTextureHash(int model)
 // 0x0000ce30
 BOOL CCustomModels::DoesExist(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; i++)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (*(int*)(entry + 0x10) == model && entry[7] == 1)
+        CustomModelRecord* entry = records.Get(i);
+        if (entry->model == model && entry->type == 1)
         {
-            if (!LoadPedModel(*(DWORD*)(entry + 0xc), *(DWORD*)(entry + 0x10), *(DWORD*)(entry + 0x46), *(DWORD*)(entry + 0x4a)))
+            if (!LoadPedModel(entry->baseModel, entry->model, entry->dffHash, entry->txdHash))
                 return FALSE;
-            entry[0x59] = 0;
-            entry[0x58] = 1;
+            entry->releasePending = 0;
+            entry->loaded = 1;
             return TRUE;
         }
     }
@@ -828,20 +815,19 @@ BOOL CCustomModels::DoesExist(int model)
 // 0x0000ce90
 BOOL CCustomModels::LoadObjectEntry(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; i++)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
+        CustomModelRecord* entry = records.Get(i);
         // This method alone has the observed null-record guard.
-        if (entry && *(int*)(entry + 0x10) == model && entry[7] == 2)
+        if (entry && entry->model == model && entry->type == 2)
         {
-            if (!entry[0] || !entry[1])
+            if (!entry->dffCached || !entry->txdCached)
                 return FALSE;
-            if (!LoadObjectModel(*(DWORD*)(entry + 0xc), *(DWORD*)(entry + 0x10), *(DWORD*)(entry + 0x46), *(DWORD*)(entry + 0x4a)))
+            if (!LoadObjectModel(entry->baseModel, entry->model, entry->dffHash, entry->txdHash))
                 return FALSE;
-            entry[0x59] = 0;
-            entry[0x58] = 1;
+            entry->releasePending = 0;
+            entry->loaded = 1;
             return TRUE;
         }
     }
@@ -851,13 +837,12 @@ BOOL CCustomModels::LoadObjectEntry(int model)
 // 0x0000cf00
 BYTE CCustomModels::GetObjectFirstHour(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; ++i)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (entry && *(int*)(entry + 0x10) == model && entry[7] == 2)
-            return entry[0x56];
+        CustomModelRecord* entry = records.Get(i);
+        if (entry && entry->model == model && entry->type == 2)
+            return entry->firstHour;
     }
     return 0;
 }
@@ -865,33 +850,32 @@ BYTE CCustomModels::GetObjectFirstHour(int model)
 // 0x0000cf40
 BYTE CCustomModels::GetObjectLastHour(int model)
 {
-    BYTE* state = (BYTE*)this;
-    DWORD count = *(DWORD*)(state + 4);
+    DWORD count = records.GetCount();
     for (DWORD i = 0; i != count; ++i)
     {
-        BYTE* entry = (BYTE*)records.Get(i);
-        if (entry && *(int*)(entry + 0x10) == model && entry[7] == 2)
-            return entry[0x57];
+        CustomModelRecord* entry = records.Get(i);
+        if (entry && entry->model == model && entry->type == 2)
+            return entry->lastHour;
     }
     return 0;
 }
 
 // 0x0000d550
-DWORD CCustomModels::AddRecord(DWORD index, const void* record)
+DWORD CCustomModels::AddRecord(DWORD index, const CustomModelRecord* record)
 {
-    void* copy = calloc(1, 94);
-    int base = *(const int*)((const BYTE*)record + 0xc);
+    CustomModelRecord* copy = (CustomModelRecord*)calloc(1, sizeof(CustomModelRecord));
+    int base = record->baseModel;
     if (base < 0 || base > 20000)
         return 0xffffffff;
-    memcpy(copy, record, 94);
-    records.Set(index, (CustomModelRecord*)copy);
+    memcpy(copy, record, sizeof(CustomModelRecord));
+    records.Set(index, copy);
     return index;
 }
 
 // 0x0000d5a0
 DWORD CCustomModels::DeleteRecord(DWORD index)
 {
-    void* record = records.Get(index);
+    CustomModelRecord* record = records.Get(index);
     if (record)
     {
         free(record);
@@ -904,18 +888,18 @@ DWORD CCustomModels::DeleteRecord(DWORD index)
 // 0x0000d890
 CCustomModels::CCustomModels()
 {
-    nativeState[0] = 0;
-    memset(nativeState + 1, 0, 261);
-    *(DWORD*)(nativeState + 0x20b) = 0;
-    nativeState[0x217] = 0;
-    nativeState[0x219] = 0;
-    nativeState[0x218] = 0;
-    *(DWORD*)(nativeState + 0x213) = 0;
-    *(DWORD*)(nativeState + 0x20f) = 0;
+    initialized = 0;
+    memset(cacheDirectory, 0, sizeof(cacheDirectory));
+    transferState = 0;
+    recordsComplete = 0;
+    stopRequested = 0;
+    requestsFinished = 0;
+    expectedRecordCount = 0;
+    virtualWorld = 0;
     ClearTransferStorage();
-    *(DWORD*)(nativeState + 0x205d) = 0;
-    *(DWORD*)(nativeState + 0x2061) = 0;
-    nativeState[0x133c] = 0;
+    unpackedBytes = 0;
+    compressedBytes = 0;
+    workersStarted = 0;
 }
 
 // 0x0000da80
@@ -944,8 +928,8 @@ bool CCustomModels::VerifyDff(const char* filename, DWORD hash)
 void CCustomModels::FinishDownload(CustomModelDownload* download)
 {
     if (!download)
-        download = (CustomModelDownload*)(nativeState + 0x21a);
-    BYTE* record = (BYTE*)records.Get(download->index);
+        download = &directDownload;
+    CustomModelRecord* record = records.Get(download->index);
     if (download->file)
     {
         fclose((FILE*)download->file);
@@ -956,10 +940,10 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
         if (g_pChat)
             g_pChat->AddDebugMessage("[error] file 0x%X bad length got:%u expected:%u. Deleting..", download->hash, download->downloaded, download->total);
         DeleteFileA(download->temporaryPath);
-        record[6] = 1;
+        record->failed = 1;
         if (g_renderDownloadWindow)
             g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 100, 0);
-        *(DWORD*)(nativeState + 0x20b) = 2;
+        transferState = 2;
         return;
     }
     if (download->crc != download->hash)
@@ -967,10 +951,10 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
         if (g_pChat)
             g_pChat->AddDebugMessage("[error] file 0x%X bad checksum (0x%X). Deleting..", download->hash, download->crc);
         DeleteFileA(download->temporaryPath);
-        record[6] = 1;
+        record->failed = 1;
         if (g_renderDownloadWindow)
             g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 101, 0);
-        *(DWORD*)(nativeState + 0x20b) = 2;
+        transferState = 2;
         return;
     }
     char destination[264];
@@ -979,10 +963,10 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
         if (!VerifyDff(download->temporaryPath, download->hash))
         {
             DeleteFileA(download->temporaryPath);
-            record[6] = 1;
+            record->failed = 1;
             if (g_renderDownloadWindow)
                 g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 102, 0);
-            *(DWORD*)(nativeState + 0x20b) = 2;
+            transferState = 2;
             return;
         }
     }
@@ -991,34 +975,34 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
         if (!VerifyTxd(download->temporaryPath, download->hash))
         {
             DeleteFileA(download->temporaryPath);
-            record[6] = 1;
+            record->failed = 1;
             if (g_renderDownloadWindow)
                 g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 103, 0);
-            *(DWORD*)(nativeState + 0x20b) = 2;
+            transferState = 2;
             return;
         }
     }
     else
     {
         DeleteFileA(download->temporaryPath);
-        record[6] = 1;
+        record->failed = 1;
         if (g_renderDownloadWindow)
             g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 3, download->downloaded, 0, 104, 0);
-        *(DWORD*)(nativeState + 0x20b) = 2;
+        transferState = 2;
         return;
     }
     if (download->type == 1)
-        _snprintf(destination, 260, "%s/0x%X.dff", (char*)this + 9, download->hash);
+        _snprintf(destination, 260, "%s/0x%X.dff", cacheDirectory, download->hash);
     else if (download->type == 2)
-        _snprintf(destination, 260, "%s/0x%X.txd", (char*)this + 9, download->hash);
+        _snprintf(destination, 260, "%s/0x%X.txd", cacheDirectory, download->hash);
     MoveFileA(download->temporaryPath, destination);
     if (download->type == 1)
-        record[0] = 1;
+        record->dffCached = 1;
     else if (download->type == 2)
-        record[1] = 1;
+        record->txdCached = 1;
     if (g_renderDownloadWindow)
         g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 4, download->downloaded, 0, -1, 0);
-    *(DWORD*)(nativeState + 0x20b) = 2;
+    transferState = 2;
 }
 
 // 0x0000de60
@@ -1079,26 +1063,26 @@ bool CCustomModels::StartWorkers()
 {
     for (int i = 0; i < 6; ++i)
     {
-        if (((CustomModelWorker*)(nativeState + 0x133d))[i].enabled)
+        if (workers[i].enabled)
             continue;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].thread = (DWORD)_beginthread(CustomModelDownloadThread, 0, &((CustomModelWorker*)(nativeState + 0x133d))[i]);
-        if (((CustomModelWorker*)(nativeState + 0x133d))[i].thread == 0xffffffff)
+        workers[i].thread = (DWORD)_beginthread(CustomModelDownloadThread, 0, &workers[i]);
+        if (workers[i].thread == 0xffffffff)
         {
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].enabled = 0;
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].failed = 1;
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].result = 0xffffffff;
+            workers[i].enabled = 0;
+            workers[i].failed = 1;
+            workers[i].result = 0xffffffff;
             return false;
         }
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].id = i + 1;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].enabled = 1;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].stop = 0;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].active = 0;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].failed = 0;
-        ((CustomModelWorker*)(nativeState + 0x133d))[i].result = 0xffffffff;
-        memset(((CustomModelWorker*)(nativeState + 0x133d))[i].url, 0, 257);
-        memset(&((CustomModelWorker*)(nativeState + 0x133d))[i].download, 0, 0x11e);
+        workers[i].id = i + 1;
+        workers[i].enabled = 1;
+        workers[i].stop = 0;
+        workers[i].active = 0;
+        workers[i].failed = 0;
+        workers[i].result = 0xffffffff;
+        memset(workers[i].url, 0, 257);
+        memset(&workers[i].download, 0, sizeof(CustomModelDownload));
     }
-    nativeState[0x133c] = 1;
+    workersStarted = 1;
     return true;
 }
 
@@ -1108,16 +1092,16 @@ void CCustomModels::QueueUrl(CustomModelDownload* download, const char* url)
     if (g_pChat && g_pConfig && g_pConfig->GetIntValue("logurls"))
         g_pChat->AddInfoMessage("[url 0x%X]: %s", download->hash, url);
     g_customDownloadManager = this;
-    if (!nativeState[0x133c])
+    if (!workersStarted)
         StartWorkers();
     for (int i = 0; i < 6; ++i)
     {
-        if (((CustomModelWorker*)(nativeState + 0x133d))[i].enabled && !((CustomModelWorker*)(nativeState + 0x133d))[i].active)
+        if (workers[i].enabled && !workers[i].active)
         {
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].download = *download;
-            strncpy(((CustomModelWorker*)(nativeState + 0x133d))[i].url, url, 256);
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].active = 1;
-            ((CustomModelWorker*)(nativeState + 0x133d))[i].paused = 0;
+            workers[i].download = *download;
+            strncpy(workers[i].url, url, 256);
+            workers[i].active = 1;
+            workers[i].paused = 0;
             return;
         }
     }
@@ -1135,7 +1119,7 @@ void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
             g_pChat->AddDebugMessage("DownloadRedirect: Can't fill download info!");
         return;
     }
-    *(DWORD*)(nativeState + 0x1338) = 0;
+    compressedLength = 0;
     download.file = fopen(download.temporaryPath, "wb");
     if (!download.file)
     {
@@ -1146,7 +1130,7 @@ void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
     QueueUrl(&download, url);
     if (g_renderDownloadWindow)
         g_renderDownloadWindow->UpdateRecord(download.type, download.hash, 0, 0, download.total, -1, 0);
-    *(DWORD*)(nativeState + 0x20b) = 1;
+    transferState = 1;
     if (CountReadyWorkers() > 0)
-        *(DWORD*)(nativeState + 0x20b) = 2;
+        transferState = 2;
 }

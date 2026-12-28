@@ -40,10 +40,10 @@ void CNetStats::Draw()
 {
     if (!g_pNetGame)
         return;
-    RakClientInterface* client = *(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c);
+    RakClientInterface* client = g_pNetGame->GetRakClient();
     if (!client || !client->IsConnected())
         return;
-    RakNetStatisticsStruct* stats = (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->GetStatistics();
+    RakNetStatisticsStruct* stats = g_pNetGame->GetRakClient()->GetStatistics();
     if (GetTickCount() - lastUpdateTick > 1000)
     {
         lastUpdateTick = GetTickCount();
@@ -61,21 +61,21 @@ void CNetStats::Draw()
         up = (float)uploadRate / 1024;
     else
         up = 0.0f;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CLocalPlayer* local = *(CLocalPlayer**)(*(BYTE**)(pools + 8) + 0x1e);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CLocalPlayer* local = pools->players->local;
     CPed* ped = *(CPed**)local;
     sprintf(g_netStatsDisplay, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", down, up);
     BYTE modelCounts[212];
     memset(modelCounts, 0, sizeof(modelCounts));
-    pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+    pools = g_pNetGame->pools;
+    CVehiclePool* vehicles = pools->vehicles;
+    CObjectPool* objects = pools->objects;
     DWORD vehicleCount = 0, uniqueModels = 0, objectCount = 0;
     if (objects)
         objectCount = objects->GetCount();
     if (vehicles)
     {
-        int loadedModels = g_pGame->CountBackendVehicleModelRecords();
+        int loadedModels = g_pGame->CountLoadedVehicleModels();
         for (int id = 0; id != 2000; id++)
         {
             if (vehicles->DoesExist(id))
@@ -86,7 +86,7 @@ void CNetStats::Draw()
                     // the original inlines this second Get too, ours runs out of inline budget
                     WORD vehicleId = (WORD)id;
                     CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId] ? vehicles->m_pObjects[vehicleId] : 0;
-                    int model = *(short*)((BYTE*)vehicle->m_pGameVehicle + 0x22);
+                    int model = vehicle->m_pGameVehicle->model;
                     modelCounts[model - 400]++;
                 }
             }
@@ -97,7 +97,7 @@ void CNetStats::Draw()
                 uniqueModels++;
         }
         char text[256];
-        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetBackendWordB71804(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
+        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, g_pGame->GetRwObjectCount(), g_pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
         strcat(g_netStatsDisplay, text);
     }
     if (ped)

@@ -129,7 +129,7 @@ BOOL CActorPool::Create(const ActorCreateInfo* info)
     if (actors[info->id])
     {
         // Actor backend is distinct from the base CEntity pointer.
-        peds[info->id] = actors[info->id]->actorBackend;
+        peds[info->id] = actors[info->id]->m_pGamePed;
         active[info->id] = 1;
         actors[info->id]->SetHealth(info->health);
         if (info->invulnerable)

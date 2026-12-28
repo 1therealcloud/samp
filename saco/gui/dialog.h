@@ -19,27 +19,20 @@ public:
     {
         return active;
     }
-    union
-    {
-        BYTE nativeState[0x29d];
-        struct
-        {
-            IDirect3DDevice9* device;
-            int x, y, width, height, buttonWidth, buttonHeight;
-            CDXUTDialog* dialog;
-            CDXUTListBox* list;
-            CDXUTIMEEditBox* input;
-            BOOL active;
-            int type, id;
-            char* text;
-            SIZE textSize;
-            char title[65];
-            BOOL serverSide;
-            int columnCount;
-            char columnTitles[4][129];
-            int columnWidths[4];
-        };
-    };
+    IDirect3DDevice9* device;
+    int x, y, width, height, buttonWidth, buttonHeight;
+    CDXUTDialog* dialog;
+    CDXUTListBox* list;
+    CDXUTIMEEditBox* input;
+    BOOL active;
+    int type, id;
+    char* text;
+    SIZE textSize;
+    char title[65];
+    BOOL serverSide;
+    int columnCount;
+    char columnTitles[4][129];
+    int columnWidths[4];
     // 0x0006eec0
     CDialog(IDirect3DDevice9* device);
     // 0x0006f460

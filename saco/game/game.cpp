@@ -698,7 +698,7 @@ DWORD CGame::GetWeather()
 }
 
 // 0x000a09b0
-BYTE CGame::GetFrontendByteBA6769()
+BYTE CGame::IsHudEnabled()
 {
     return *(BYTE*)0xba6769;
 }
@@ -865,7 +865,7 @@ BYTE CGame::GetCurrentInterior()
 // 0x000a0d20
 void CGame::UpdateFarClippingPlane()
 {
-    EntityBackendPrefix* ped = (EntityBackendPrefix*)GameFindLocalPed();
+    GameEntity* ped = (GameEntity*)GameFindLocalPed();
     if (ped)
     {
         DWORD interior;
@@ -1011,7 +1011,7 @@ const char* CGame::GetWeaponName(int weapon)
 DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD* index)
 {
     DWORD handle;
-    if (!GameModelQueryB4170(model))
+    if (!GameIsModelInfoValid(model))
         model = 18631;
     if (!GameIsModelLoaded(model))
     {
@@ -1238,7 +1238,7 @@ DWORD CGame::GetStreamingMemory()
 // GTA SA virtual addresses: fixed range8E6C10..8E7C8C, stride20 (211 records).
 // Tests the entire DWORD, never substitute a live vehicle-pool count.
 // 0x000a1410
-int CGame::CountBackendVehicleModelRecords()
+int CGame::CountLoadedVehicleModels()
 {
     int count = 0;
     for (DWORD address = 0x8e6c10; address != 0x8e7c8c; address += 20)
@@ -1318,7 +1318,7 @@ int CGame::GetTimer()
 }
 
 // 0x000a15a0
-DWORD CGame::GetBackendWordB71804()
+DWORD CGame::GetRwObjectCount()
 {
     return *(DWORD*)0xb71804;
 }
@@ -1331,7 +1331,7 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
     // GTA SA virtual address: native permanent39-byte NOP patch, no restoration.
     UnFuck((void*)0x4e7529, 39);
     memset((void*)0x4e7529, 0x90, 39);
-    BYTE* local = (BYTE*)GameFindLocalPed();
+    GamePed* local = GameFindLocalPed();
     if (useVehicle && model >= 400 && model < 612)
     {
         vehicle = new CVehicle(model, 0, 0, 0, 0, 0, 0);
@@ -1345,11 +1345,11 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
     }
     if (local)
     {
-        BYTE* intelligence = *(BYTE**)(local + 0x480);
+        void* playerData = local->playerData;
         // clang-format off
         // GTA SA virtual address: thiscall backend(receiver,A4,first,second).
         __asm {
-            mov ecx,intelligence
+            mov ecx,playerData
             mov eax,[ecx]
             lea ecx,[eax + 0x21c]
             push second

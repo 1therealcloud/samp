@@ -25,7 +25,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters);
 void ScrSetPlayerAttachedObject(RPCParameters* parameters);
 // Native updates custom-model state; higher-level name remains unestablished.
 // 0x0001d780
-void ScrRpc48(RPCParameters* parameters);
+void ScrSetPlayerVirtualWorld(RPCParameters* parameters);
 // 0x00118288
 extern const Scripting::OpcodeInfo g_rpcAttachObjectToPlayerCommand;
 // 0x0001da90
@@ -47,9 +47,9 @@ void ScrRemoveBuildingForPlayer(RPCParameters* parameters);
 // 0x00018b40
 void ScrPlayCrimeReport(RPCParameters* parameters);
 // 0x00018750
-void ScrPlayerOpcode052C(RPCParameters* parameters);
+void ScrSetPlayerDrunkVisuals(RPCParameters* parameters);
 // 0x00018800
-void ScrPlayerOpcode03FD(RPCParameters* parameters);
+void ScrSetPlayerDrunkHandling(RPCParameters* parameters);
 // The original returns immediately.
 // 0x00017bd0
 void ScrRpc125(RPCParameters* parameters);
@@ -57,9 +57,9 @@ void ScrRpc125(RPCParameters* parameters);
 // 0x0001a230
 void ScrRpc64(RPCParameters* parameters);
 // 0x001182b0
-extern const Scripting::OpcodeInfo g_rpcPlayerOpcode052cCommand;
+extern const Scripting::OpcodeInfo g_rpcDrunkVisualsCommand;
 // 0x001182c4
-extern const Scripting::OpcodeInfo g_rpcPlayerOpcode03fdCommand;
+extern const Scripting::OpcodeInfo g_rpcDrunkHandlingCommand;
 // 0x00017a60
 void ScrSetSpawnInfo(RPCParameters* parameters);
 // 0x00018250

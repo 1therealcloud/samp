@@ -21,141 +21,130 @@ int __stdcall DownloadWindowStub0006a190(int, int, int)
 // 0x0006aa10
 CDownloadWindow::CDownloadWindow(IDirect3DDevice9* device)
 {
-    DWORD* state = (DWORD*)this;
-    state[2] = (DWORD)device;
-    state[10] = 0;
-    state[12] = 0;
-    state[5] = 640;
-    state[6] = 300;
-    state[7] = 210;
-    state[8] = 30;
-    state[13] = 3;
-    memcpy((BYTE*)this + 0x38, "Type", 5);
-    memcpy((BYTE*)this + 0xb9, "ID", 3);
-    memcpy((BYTE*)this + 0x13a, "Progress", 9);
-    state[0x8f] = 180;
-    state[0x90] = 220;
-    state[0x93] = 0;
-    state[0x94] = 0xffffffff;
+    this->device = device;
+    dialog = 0;
+    shown = 0;
+    width = 640;
+    height = 300;
+    buttonWidth = 210;
+    buttonHeight = 30;
+    columnCount = 3;
+    strcpy(columnTitles[0], "Type");
+    strcpy(columnTitles[1], "ID");
+    strcpy(columnTitles[2], "Progress");
+    columnWidths[0] = 180;
+    columnWidths[1] = 220;
+    completedCount = 0;
+    requestedCount = -1;
     DWORD started = RakNet::GetTime();
-    state[0x97] = 0;
-    state[0x96] = 0;
-    state[0x95] = started;
+    speed = 0.0f;
+    speedBytes = 0;
+    speedTick = started;
 }
 
 // 0x0006ab10
 void CDownloadWindow::Hide()
 {
-    DWORD* state = (DWORD*)this;
-    ((BYTE*)state[10])[0x13] = 0;
-    state[12] = 0;
+    dialog->SetVisible(false);
+    shown = 0;
     ClearRecords();
-    state[0x93] = 0;
-    state[0x94] = 0xffffffff;
+    completedCount = 0;
+    requestedCount = -1;
 }
 
 // 0x0006a1a0
 void CDownloadWindow::ResetFonts()
 {
-    DWORD* state = (DWORD*)this;
-    ((CDXUTDialog*)state[10])->SetSize((int)state[5], (int)state[6]);
+    dialog->SetSize(width, height);
     RECT client;
     GetClientRect((*(HWND*)0x00c97c1c), &client);
-    DWORD left = (DWORD)(client.right / 2) - (DWORD)((LONG)state[5] / 2);
-    DWORD top = (DWORD)(*(const volatile LONG*)&client.bottom / 2) - (DWORD)((LONG)state[6] / 2);
-    state[3] = left;
-    state[4] = top;
-    ((CDXUTDialog*)state[10])->SetLocation((int)left, (int)top);
-    state[9] = state[6] - ((CDXUTDialog*)state[10])->GetCaptionHeight();
+    int left = client.right / 2 - width / 2;
+    int top = client.bottom / 2 - height / 2;
+    x = left;
+    y = top;
+    dialog->SetLocation(left, top);
+    contentHeight = height - dialog->GetCaptionHeight();
     SIZE measured = g_deviceFonts->GetLittleTextScreenSize("Y", 0);
-    CDXUTControl* list = (CDXUTControl*)state[11];
-    list->SetLocation(2, (LONG)((DWORD)measured.cy + 2));
-    DWORD listHeight = state[9] - (DWORD)measured.cy - 4;
-    DWORD listWidth = state[5] - 4;
-    list = (CDXUTControl*)state[11];
-    list->SetSize((LONG)listWidth, (LONG)listHeight);
+    list->SetLocation(2, measured.cy + 2);
+    int listHeight = contentHeight - measured.cy - 4;
+    int listWidth = width - 4;
+    list->SetSize(listWidth, listHeight);
 }
 
 // 0x0006a280
 void CDownloadWindow::GetRect(RECT* out)
 {
-    DWORD* state = (DWORD*)this;
-    out->left = state[3];
-    out->right = (LONG)(state[5] + (DWORD)out->left);
-    out->top = state[4];
-    out->bottom = (LONG)(state[6] + (DWORD)out->top);
+    out->left = x;
+    out->right = out->left + width;
+    out->top = y;
+    out->bottom = out->top + height;
 }
 
 // 0x0006a2b0
-void CDownloadWindow::Show(DWORD mode)
+void CDownloadWindow::Show(int count)
 {
-    DWORD* state = (DWORD*)this;
-    state[0x94] = mode;
+    requestedCount = count;
     SIZE measured = g_deviceFonts->GetTextScreenSize("Y", 0);
-    ((CDXUTDialog*)state[10])->SetCaptionText("Updating models..");
-    ((CDXUTDialog*)state[10])->EnableCaption(true);
-    ((CDXUTDialog*)state[10])->SetCaptionHeight(measured.cy + 4);
-    ((CDXUTDialog*)state[10])->EnableKeyboardInput(false);
-    ((CDXUTDialog*)state[10])->EnableMouseInput(false);
-    ((CDXUTDialog*)state[10])->SetVisible(true);
-    if (state[11])
+    dialog->SetCaptionText("Updating models..");
+    dialog->EnableCaption(true);
+    dialog->SetCaptionHeight(measured.cy + 4);
+    dialog->EnableKeyboardInput(false);
+    dialog->EnableMouseInput(false);
+    dialog->SetVisible(true);
+    if (list)
     {
-        ((CDXUTControl*)state[11])->SetVisible(true);
-        ((CDXUTControl*)state[11])->SetEnabled(true);
+        list->SetVisible(true);
+        list->SetEnabled(true);
     }
     ResetFonts();
-    state[12] = 1;
+    shown = 1;
 }
 
 // 0x0006a350
 void CDownloadWindow::Draw()
 {
-    DWORD* state = (DWORD*)this;
-    if (!state[12])
+    if (!shown)
         return;
-    CDXUTDialog* dialog = (CDXUTDialog*)state[10];
     if (dialog)
         dialog->OnRender(10.0f);
     RECT rect;
     GetRect(&rect);
-    rect.top = (LONG)((DWORD)rect.top + ((CDXUTDialog*)state[10])->GetCaptionHeight() + 3);
-    rect.left = (LONG)((DWORD)rect.left + 16);
+    rect.top = rect.top + dialog->GetCaptionHeight() + 3;
+    rect.left = rect.left + 16;
     int column = 0;
-    if ((LONG)state[13] > 0)
+    if (columnCount > 0)
     {
-        const DWORD* width = (const DWORD*)((BYTE*)this + 0x23c);
-        const char* title = (const char*)this + 0x38;
+        const int* columnWidth = columnWidths;
+        const char* title = columnTitles[0];
         do
         {
             g_deviceFonts->DrawLittleText(0, title, rect, 0x120, 0xffa9c4e4, TRUE);
-            rect.left = (LONG)((DWORD)rect.left + *width);
+            rect.left = rect.left + *columnWidth;
             ++column;
-            ++width;
+            ++columnWidth;
             title += 129;
         }
-        while (column < (LONG)state[13]);
+        while (column < columnCount);
     }
 }
 
 // 0x0006a500
-void CDownloadWindow::ResetDialogControls(CDXUTDialog* dialog)
+void CDownloadWindow::ResetDialogControls(CDXUTDialog* parent)
 {
-    DWORD* state = (DWORD*)this;
-    state[10] = (DWORD)dialog;
-    if (!dialog)
+    dialog = parent;
+    if (!parent)
         return;
-    CDXUTListBox* created = new CDXUTListBox((CDXUTDialog*)state[10]);
-    state[11] = (DWORD)created;
-    ((CDXUTDialog*)state[10])->AddControl(created);
-    ((CDXUTControl*)state[11])->SetLocation(2, 2);
-    ((CDXUTControl*)state[11])->SetSize((LONG)(state[5] - 4), (LONG)(state[6] - 35));
-    ((CDXUTControl*)state[11])->OnInit();
-    ((CDXUTListBox*)state[11])->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
-    ((CDXUTControl*)state[11])->SetEnabled(false);
-    ((CDXUTControl*)state[11])->SetVisible(false);
-    ((CDXUTListBox*)state[11])->SetColumnCount(2);
-    ((CDXUTListBox*)state[11])->SetColumnWidth(0, (int)state[0x8f]);
-    ((CDXUTListBox*)state[11])->SetColumnWidth(1, (int)state[0x90]);
+    list = new CDXUTListBox(dialog);
+    dialog->AddControl(list);
+    list->SetLocation(2, 2);
+    list->SetSize(width - 4, height - 35);
+    list->OnInit();
+    list->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
+    list->SetEnabled(false);
+    list->SetVisible(false);
+    list->SetColumnCount(2);
+    list->SetColumnWidth(0, columnWidths[0]);
+    list->SetColumnWidth(1, columnWidths[1]);
 }
 
 // 0x0006a610
@@ -181,13 +170,12 @@ void CDownloadWindow::ClearRecords()
             records.Remove(i);
         }
     }
-    ((CDXUTListBox*)((DWORD*)this)[11])->RemoveAllItems();
+    list->RemoveAllItems();
 }
 
 // 0x0006a720
 void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downloaded, DWORD total, int error, const char* detail)
 {
-    DWORD* state = (DWORD*)this;
     int index = FindRecord(id);
     DownloadRecord* record;
     DWORD delta;
@@ -195,7 +183,7 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     char text[68];
     if (index == -1)
     {
-        record = (DownloadRecord*)calloc(1, 18);
+        record = (DownloadRecord*)calloc(1, sizeof(DownloadRecord));
         record->type = type;
         record->id = id;
         record->status = status;
@@ -206,14 +194,14 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
             _snprintf(text, 64, "Model");
         else
             _snprintf(text, 64, "Texture");
-        ((CDXUTListBox*)state[11])->AddItem(text, (void*)0xffffffff, -1);
+        list->AddItem(text, (void*)0xffffffff, -1);
         record->row = records.GetCount();
         records.Insert(record);
         _snprintf(text, 64, "0x%X", id);
-        ((CDXUTListBox*)state[11])->SetSubItemText(record->row, 0, text);
-        ((CDXUTListBox*)state[11])->SelectItem(record->row);
+        list->SetSubItemText(record->row, 0, text);
+        list->SelectItem(record->row);
         currentStatus = status;
-        ((CDXUTListBox*)state[11])->GetItem(record->row)->bNoHighlight = true;
+        list->GetItem(record->row)->bNoHighlight = true;
     }
     else
     {
@@ -227,18 +215,17 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     float percentage = 0.0f;
     if (downloaded > 0 && record->total > 0)
         percentage = (float)downloaded * 100.0f / (float)record->total;
-    state[0x96] += delta;
-    if ((LONG)(RakNet::GetTime() - state[0x95]) > 1000)
+    speedBytes += delta;
+    if ((LONG)(RakNet::GetTime() - speedTick) > 1000)
     {
-        state[0x95] = RakNet::GetTime();
-        DWORD bytes = state[0x96];
-        state[0x97] = 0;
+        speedTick = RakNet::GetTime();
+        DWORD bytes = speedBytes;
+        speed = 0.0f;
         if (bytes > 0)
         {
-            float speed = (float)bytes * 0.0009765625f;
-            memcpy(&state[0x97], &speed, 4);
+            speed = (float)bytes * 0.0009765625f;
         }
-        state[0x96] = 0;
+        speedBytes = 0;
     }
     if (currentStatus == 0)
         _snprintf(text, 64, "0%%");
@@ -253,15 +240,15 @@ void CDownloadWindow::UpdateRecord(BYTE type, DWORD id, BYTE status, DWORD downl
     }
     else if (currentStatus == 4)
     {
-        state[0x93]++;
+        completedCount++;
         _snprintf(text, 64, "{77AA77}%.0f%%", (double)percentage);
     }
     // Other native statuses leave the previous or untouched local text in place.
-    ((CDXUTListBox*)state[11])->SetSubItemText(record->row, 1, text);
-    if ((LONG)state[0x94] > 0)
+    list->SetSubItemText(record->row, 1, text);
+    if (requestedCount > 0)
     {
         char title[68];
-        _snprintf(title, 64, "Updating models.. [%d/%d] (%.2f KB/s)", state[0x93], state[0x94], (double)*(const float*)&state[0x97]);
-        strcpy((char*)state[10] + 0x16, title);
+        _snprintf(title, 64, "Updating models.. [%d/%d] (%.2f KB/s)", completedCount, requestedCount, (double)speed);
+        dialog->SetCaptionText(title);
     }
 }

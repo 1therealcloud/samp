@@ -22,25 +22,25 @@ DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* sec
         free(colors);
         colors = 0;
     }
-    if (unknown20)
+    if (nightColors)
     {
-        free(unknown20);
-        unknown20 = 0;
+        free(nightColors);
+        nightColors = 0;
     }
     hasColors = 1;
-    unknown1b = 1;
+    hasNightColors = 1;
     colors = calloc(vertexCount, 4);
-    unknown20 = calloc(vertexCount, 4);
+    nightColors = calloc(vertexCount, 4);
     for (DWORD i = 0; i != (DWORD)vertexCount; ++i)
     {
         ((BYTE*)colors)[i * 4] = first[0];
         ((BYTE*)colors)[i * 4 + 1] = first[1];
         ((BYTE*)colors)[i * 4 + 2] = first[2];
         ((BYTE*)colors)[i * 4 + 3] = first[3];
-        ((BYTE*)unknown20)[i * 4] = second[0];
-        ((BYTE*)unknown20)[i * 4 + 1] = second[1];
-        ((BYTE*)unknown20)[i * 4 + 2] = second[2];
-        ((BYTE*)unknown20)[i * 4 + 3] = second[3];
+        ((BYTE*)nightColors)[i * 4] = second[0];
+        ((BYTE*)nightColors)[i * 4 + 1] = second[1];
+        ((BYTE*)nightColors)[i * 4 + 2] = second[2];
+        ((BYTE*)nightColors)[i * 4 + 3] = second[3];
     }
     return 1;
 }
@@ -92,10 +92,10 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
     input->Read(skin.weights, (DWORD)vertexCount * 16);
     skin.matrices = calloc(skin.boneCount, 64);
     input->Read(skin.matrices, (DWORD)skin.boneCount * 64);
-    skin.unknown14 = input->ReadDword();
-    skin.unknown18 = input->ReadDword();
-    skin.unknown1c = input->ReadDword();
-    if (skin.unknown14 > 0 || skin.unknown18 > 0 || skin.unknown1c > 0)
+    skin.boneLimit = input->ReadDword();
+    skin.splitMeshCount = input->ReadDword();
+    skin.splitRunCount = input->ReadDword();
+    if (skin.boneLimit > 0 || skin.splitMeshCount > 0 || skin.splitRunCount > 0)
         return false;
     return true;
 }
@@ -166,18 +166,18 @@ bool CModelGeometry::CopySecondaryColors(const CModelGeometry* other)
 {
     if (!other->HasVertexColors())
         return false;
-    if (unknown20)
+    if (nightColors)
     {
-        free(unknown20);
-        unknown20 = 0;
+        free(nightColors);
+        nightColors = 0;
     }
-    unknown20 = calloc(vertexCount, 4);
-    memcpy(unknown20, colors, (DWORD)vertexCount * 4);
+    nightColors = calloc(vertexCount, 4);
+    memcpy(nightColors, colors, (DWORD)vertexCount * 4);
     int count = other->GetVertexCount();
     if (count > vertexCount)
         count = vertexCount;
-    memcpy(unknown20, other->GetVertexColors(), (DWORD)count * 4);
-    unknown1b = 1;
+    memcpy(nightColors, other->GetVertexColors(), (DWORD)count * 4);
+    hasNightColors = 1;
     modified = 1;
     return true;
 }
@@ -192,12 +192,12 @@ CModelFileChunk* CModelGeometry::BuildChunk()
     if (structure)
         delete structure;
     AppendChunk(chunk, material);
-    if (unknown20)
+    if (nightColors)
     {
         CModelFileChunk* secondary = new CModelFileChunk;
         secondary->type = 0x253f2f9;
         secondary->stream.WriteDword(0x37505050);
-        secondary->stream.Write(unknown20, (DWORD)vertexCount * 4);
+        secondary->stream.Write(nightColors, (DWORD)vertexCount * 4);
         secondary->length = secondary->stream.length;
         RemoveExtension(0x253f2f9);
         AppendChunk(extension, secondary);
@@ -219,33 +219,33 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
             extension->stream.Read(header, 12);
             if (header[0] == 0x50e)
             {
-                unknown60 = 1;
+                hasMeshes = 1;
                 DWORD value = 0;
                 extension->stream.Read(&value, 4);
-                unknown61 = value;
+                meshFlags = value;
                 value = 0;
                 extension->stream.Read(&value, 4);
-                unknown65 = value;
+                meshCount = value;
                 value = 0;
                 extension->stream.Read(&value, 4);
-                unknown69 = value;
-                if (unknown65 >= 100000)
+                meshIndexCount = value;
+                if (meshCount >= 100000)
                 {
                     SetError(0xabe5);
                     return false;
                 }
-                for (DWORD i = 0; i < unknown65; ++i)
+                for (DWORD i = 0; i < meshCount; ++i)
                 {
-                    BYTE* mesh = (BYTE*)calloc(1, 12);
+                    CModelMesh* mesh = (CModelMesh*)calloc(1, sizeof(CModelMesh));
                     value = 0;
                     extension->stream.Read(&value, 4);
-                    *(DWORD*)mesh = value;
+                    mesh->indexCount = value;
                     value = 0;
                     extension->stream.Read(&value, 4);
-                    *(DWORD*)(mesh + 4) = value;
-                    void* indices = calloc(*(DWORD*)mesh, 4);
-                    *(void**)(mesh + 8) = indices;
-                    extension->stream.Read(indices, *(DWORD*)mesh * 4);
+                    mesh->material = value;
+                    void* indices = calloc(mesh->indexCount, 4);
+                    mesh->indices = indices;
+                    extension->stream.Read(indices, mesh->indexCount * 4);
                     meshes.Insert(mesh);
                 }
             }
@@ -257,16 +257,16 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
             {
                 if (((header[1] - 4) >> 2) == (DWORD)vertexCount)
                 {
-                    unknown1b = 1;
+                    hasNightColors = 1;
                     extension->stream.Skip(4);
-                    unknown20 = calloc(vertexCount, 4);
-                    if (!unknown20 || extension->stream.Remaining() < (DWORD)vertexCount * 4)
+                    nightColors = calloc(vertexCount, 4);
+                    if (!nightColors || extension->stream.Remaining() < (DWORD)vertexCount * 4)
                     {
                         SetError(0xabe1);
                         SetDetail(0x253f2f9);
                         return false;
                     }
-                    extension->stream.Read(unknown20, (DWORD)vertexCount * 4);
+                    extension->stream.Read(nightColors, (DWORD)vertexCount * 4);
                 }
             }
             else if (header[0] == 0x116)

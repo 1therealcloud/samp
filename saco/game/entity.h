@@ -5,51 +5,19 @@
 #include <string.h>
 #include <windows.h>
 
+#include "game/common.h"
+
 // Five DWORDs passed to the collision adapter.
-struct CVector
-{
-    float x, y, z;
-};
 struct GameEntityCollisionShape
 {
     CVector position;
     DWORD unknown0C, unknown10;
 };
-class CMatrix
-{
-public:
-    CVector right;
-    DWORD flags;
-    CVector up;
-    DWORD pad1;
-    CVector at;
-    DWORD pad2;
-    CVector position;
-    DWORD pad3;
-};
-// Observed GTA backend prefix only; unknown ranges are not reconstructed fields.
-#pragma pack(push, 1)
-struct EntityBackendPrefix
-{
-    // Raw address and RW word view follow the supplied 0.2x backend representation.
-    DWORD vtable;
-    BYTE unknown04[16];
-    CMatrix* matrix;
-    DWORD* rwObject;
-    DWORD flags;
-    BYTE unknown20[2];
-    short model;
-    BYTE unknown24[28];
-    DWORD rawFlags40;
-    CVector speed;
-    CVector turnSpeed;
-};
-#pragma pack(pop)
 // 0x000b3990
-void GameChangeBackendEntityModel(void* entity, DWORD model);
+void GameReplaceBuildingModel(void* entity, DWORD model);
 // Raw helper; no full object type or vtable meaning established.
 // 0x000b4120
-DWORD __stdcall GameReadBackendDword(const void* backend);
+DWORD __stdcall GameGetEntityVtable(const void* backend);
 #pragma pack(push, 1)
 // samp.dll vtable RVA: 0x0011e30c
 class CEntity
@@ -65,12 +33,12 @@ public:
     // Descriptive raw flag names; invalid GTA backend vtable is excluded.
     // Clearing bit40000 invokes virtual Add afterwards.
     // 0x0009f500
-    void SetBackendFlag40000(BOOL enabled);
+    void SetWaitingForCollision(BOOL enabled);
     // 0x0009f540
-    void SetBackendFlags80400();
+    void SetDontStream();
     // Nonzero argument clears bit2000; zero sets it.
     // 0x0009f580
-    void SetBackendFlag2000(BOOL clear);
+    void SetPhysicalFlag2000(BOOL clear);
     // 0x0009f610
     DWORD GetRwObjectWord38();
     // 0x0009f7a0
@@ -84,11 +52,7 @@ public:
         // Raw view retained for historical native fixtures.
         BYTE unknown04[60];
     };
-    union
-    {
-        void* m_pGameEntity;
-        EntityBackendPrefix* m_pEntity;
-    };
+    GameEntity* m_pGameEntity;
     DWORD m_nHandle;
     // 0x0009bce0
     CEntity()
@@ -105,7 +69,7 @@ public:
     virtual void Remove();
     // Clears mask 0x00000008 in the backend DWORD at offset 0x40.
     // 0x0009f5c0
-    void ClearBackendFlag8();
+    void ClearCollidable();
     // 0x0009e950
     void GetMatrix(CMatrix* matrix);
     // 0x0009fb40
@@ -138,20 +102,20 @@ public:
     // 0x0009f030
     float GetDistanceToLocalPlayerNoHeight();
     // 0x0009f560
-    void SetBackendHighFlag();
+    void SetTunnelTransition();
     // 0x0009fa20
     void ProcessControl();
     // Additional native wrappers; original names/semantic argument types are unresolved.
     // 0x0009ed60
-    void Native009ed60(DWORD argument);
+    void GetBoundRect(DWORD argument);
     // 0x0009f5d0
-    void Native009f5d0(DWORD argument);
+    void SetClumpAlpha(DWORD argument);
     // 0x0009f810
-    void Native009f810(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
+    void ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6);
     // 0x0009f840
-    void Native009f840(DWORD argument);
+    void AddVehicleAudioEvent(DWORD argument);
     // 0x0009f960
-    void Native009f960();
+    void RenderNow();
     // 0x0009fba0
     void ApplyLinearSpeed();
     // 0x0009fa40
@@ -234,7 +198,7 @@ struct GameCollisionSphere
 BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollisionSphere* second);
 // Semantics unresolved; this is the observed pointer/zero backend adapter.
 // 0x000b43f0
-BYTE GameQueryBackend410ce0(const void* data);
+BYTE GameHasCollisionLoaded(const void* data);
 // Raw native flag words are forwarded without bool normalization; result is AL.
 // 0x000b3710
 DWORD GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
@@ -247,6 +211,6 @@ DWORD GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, vo
 // 0x0011bcc8
 // Original owner/name unknown; ECX unused, two cdecl stack arguments.
 // 0x0009f8b0
-void __cdecl GameDetachBackendRwObject(void* entity, void* object);
+void __cdecl GameRenderEntity(void* entity, void* object);
 
 #endif // ENTITY_H

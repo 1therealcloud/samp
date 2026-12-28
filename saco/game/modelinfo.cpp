@@ -10,7 +10,7 @@
 #include <string.h>
 
 // 0x00152ae0
-void** g_gameModelInfoTable = g_gameCustomModelInfo;
+GameModelInfo** g_gameModelInfoTable = (GameModelInfo**)g_gameCustomModelInfo;
 // 0x001a0448
 GameModelBankStorage g_gameModelBankStorage = {0};
 // 0x001e0444
@@ -225,12 +225,12 @@ BOOL GamePatchModelInfoReferences()
             if (opcode == 0x8b || opcode == 0x89 || opcode == 0x39)
             {
                 UnFuck(address + 3, 4);
-                *(void***)(address + 3) = g_gameModelInfoTable;
+                *(GameModelInfo***)(address + 3) = g_gameModelInfoTable;
             }
             else if (opcode == 0xbe || opcode == 0xbf)
             {
                 UnFuck(address + 1, 4);
-                *(void***)(address + 1) = g_gameModelInfoTable;
+                *(GameModelInfo***)(address + 1) = g_gameModelInfoTable;
             }
         }
     }
@@ -251,23 +251,23 @@ BOOL GameInitializeCustomModelInfo()
 }
 
 // 0x000a7630
-void* __stdcall GameGetModelInfo(int model)
+GameModelInfo* __stdcall GameGetModelInfo(int model)
 {
     if (g_gameUseCustomModelInfo)
         return g_gameModelInfoTable[model];
     if (model >= 0 && model <= 20000)
-        return ((void**)0xa9b0c8)[model];
+        return ((GameModelInfo**)0xa9b0c8)[model];
     return 0;
 }
 
 // 0x000a7670
-void* GameClonePedModelInfo(int base, int model)
+GameModelInfo* GameClonePedModelInfo(int base, int model)
 {
-    void* copy = calloc(0x44, 1);
-    void* source = GameGetModelInfo(base);
+    GameModelInfo* copy = (GameModelInfo*)calloc(sizeof(GamePedModelInfo), 1);
+    GameModelInfo* source = GameGetModelInfo(base);
     if (source && GameIsPedModel(base))
     {
-        memcpy(copy, source, 0x44);
+        memcpy(copy, source, sizeof(GamePedModelInfo));
         g_gameModelInfoTable[model] = copy;
         return copy;
     }
@@ -276,16 +276,16 @@ void* GameClonePedModelInfo(int base, int model)
 }
 
 // 0x000a76c0
-void* GameCloneObjectModelInfo(int base, int model)
+GameModelInfo* GameCloneObjectModelInfo(int base, int model)
 {
-    void* existing = g_gameModelInfoTable[model];
+    GameModelInfo* existing = g_gameModelInfoTable[model];
     if (existing)
         return existing;
-    void* copy = calloc(0x20, 1);
-    void* source = GameGetModelInfo(base);
+    GameModelInfo* copy = (GameModelInfo*)calloc(sizeof(GameModelInfo), 1);
+    GameModelInfo* source = GameGetModelInfo(base);
     if (source && GameIsObjectModelInfo(source))
     {
-        memcpy(copy, source, 0x20);
+        memcpy(copy, source, sizeof(GameModelInfo));
         g_gameModelInfoTable[model] = copy;
         return copy;
     }
@@ -295,7 +295,7 @@ void* GameCloneObjectModelInfo(int base, int model)
 // 0x000a7720
 void GameFreeModelInfo(int model)
 {
-    void* info = g_gameModelInfoTable[model];
+    GameModelInfo* info = g_gameModelInfoTable[model];
     if (info)
     {
         free(info);

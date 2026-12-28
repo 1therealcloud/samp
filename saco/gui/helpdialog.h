@@ -6,7 +6,7 @@ struct IDirect3DDevice9;
 class CHelpDialog
 {
 public:
-    BYTE nativeState[0x4];
+    IDirect3DDevice9* device;
     // 0x0006b560
     CHelpDialog(IDirect3DDevice9* device);
     // 0x0006b570

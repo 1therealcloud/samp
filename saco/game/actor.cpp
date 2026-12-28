@@ -27,7 +27,7 @@ void* g_actorTaskBackend = 0;
 // 0x0009bd30
 CActor::CActor(int model, float x, float y, float z, float heading)
 {
-    actorBackend = 0;
+    m_pGamePed = 0;
     m_nHandle = 0;
     invulnerable = 0;
     DWORD handle = 0;
@@ -47,8 +47,8 @@ CActor::CActor(int model, float x, float y, float z, float heading)
     Scripting::ProcessCommand(&g_actorCreateCommand, 5, model, (double)x, (double)y, (double)(z - 1.0f), &handle);
     Scripting::ProcessCommand(&g_actorHeadingCommand, handle, (double)heading);
     m_nHandle = handle;
-    actorBackend = (ActorBackendPrefix*)GamePoolPedGetAt(handle);
-    m_pGameEntity = actorBackend;
+    m_pGamePed = GamePoolPedGetAt(handle);
+    m_pGameEntity = m_pGamePed;
     Scripting::ProcessCommand(&g_actorConfigurationCommand, m_nHandle, 0);
     Scripting::ProcessCommand(&g_actorTaskFlagsCommand, m_nHandle, 0x10006);
 }
@@ -56,21 +56,21 @@ CActor::CActor(int model, float x, float y, float z, float heading)
 // 0x0009be80
 void CActor::Destroy()
 {
-    void* saved = actorBackend;
+    void* saved = m_pGamePed;
     // GTA SA virtual address: excluded backend vtable.
-    if (saved && GamePoolPedGetAt(m_nHandle) && *(DWORD*)actorBackend != 0x863c40)
+    if (saved && GamePoolPedGetAt(m_nHandle) && m_pGamePed->vtable != 0x863c40)
     {
         // clang-format off
         __asm {mov ecx,saved}
         __asm {mov ebx,[ecx]}
         __asm {push 1}
         __asm {call dword ptr [ebx]} // clang-format on
-        actorBackend = 0;
+        m_pGamePed = 0;
         m_pGameEntity = 0;
         return;
     }
     m_nHandle = 0;
-    actorBackend = 0;
+    m_pGamePed = 0;
     m_pGameEntity = 0;
 }
 
@@ -78,7 +78,7 @@ void CActor::Destroy()
 void CActor::PerformAnimation(const char* name, const char* library, float speed, DWORD loop, DWORD lockX, DWORD lockY, DWORD freeze, int time)
 {
     int attempts = 0;
-    if (!actorBackend || !GamePoolPedGetAt(m_nHandle))
+    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
     if (_stricmp(library, "SEX") == 0)
         return;
@@ -118,7 +118,7 @@ DWORD GameClearActorTasks()
 // 0x0009bfd0
 void CActor::ClearTasks()
 {
-    g_actorTaskBackend = actorBackend;
+    g_actorTaskBackend = m_pGamePed;
     if (g_actorTaskBackend)
         GameClearActorTasks();
 }
@@ -126,90 +126,90 @@ void CActor::ClearTasks()
 // 0x0009bff0
 void CActor::SetRotation(float heading)
 {
-    if (!actorBackend || !GamePoolPedGetAt(m_nHandle))
+    if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
     float radians = GameHeadingToRadians(heading);
-    actorBackend->heading = radians;
+    m_pGamePed->targetRotation = radians;
 }
 
 // 0x0009c030
 float CActor::GetHealth()
 {
-    if (!actorBackend)
+    if (!m_pGamePed)
         return 0.0f;
-    return actorBackend->health;
+    return m_pGamePed->health;
 }
 
 // 0x0009c050
 void CActor::SetHealth(float health)
 {
-    if (!actorBackend)
+    if (!m_pGamePed)
         return;
-    memcpy(&actorBackend->health, &health, 4);
-    if (actorBackend->health <= 0.0f)
+    m_pGamePed->health = health;
+    if (m_pGamePed->health <= 0.0f)
         Scripting::ProcessCommand(&g_actorKillCommand, m_nHandle);
 }
 
 // 0x0009c090
 float CActor::GetArmour()
 {
-    if (!actorBackend)
+    if (!m_pGamePed)
         return 0.0f;
-    return actorBackend->armour;
+    return m_pGamePed->armour;
 }
 
 // 0x0009c0b0
 void CActor::SetArmour(float armour)
 {
-    if (actorBackend)
-        memcpy(&actorBackend->armour, &armour, 4);
+    if (m_pGamePed)
+        m_pGamePed->armour = armour;
 }
 
 // 0x0009c0d0
-DWORD CActor::GetBackendFlags()
+DWORD CActor::GetStateFlags()
 {
-    if (!actorBackend)
+    if (!m_pGamePed)
         return 0;
-    return actorBackend->flags;
+    return m_pGamePed->stateFlags;
 }
 
 // 0x0009c0e0
-void CActor::SetBackendFlags(DWORD flags)
+void CActor::SetStateFlags(DWORD flags)
 {
-    if (actorBackend)
-        actorBackend->flags = flags;
+    if (m_pGamePed)
+        m_pGamePed->stateFlags = flags;
 }
 
 // 0x0009c100
 BOOL CActor::IsDead()
 {
-    return !actorBackend || !(actorBackend->health > 0.0f);
+    return !m_pGamePed || !(m_pGamePed->health > 0.0f);
 }
 
 // 0x0009c130
-BYTE CActor::GetBackendByte530()
+BYTE CActor::GetPedState()
 {
-    return *(BYTE*)&actorBackend->state530;
+    return *(BYTE*)&m_pGamePed->state;
 }
 
 // 0x0009c140
-void CActor::SetBackendByte530(BYTE value)
+void CActor::SetPedState(BYTE value)
 {
-    if (actorBackend)
-        actorBackend->state530 = value;
+    if (m_pGamePed)
+        m_pGamePed->state = value;
 }
 // 0x0009c160
-DWORD CActor::HasBackendFlag100()
+DWORD CActor::HasVehicleFlag()
 {
-    if (!actorBackend)
+    if (!m_pGamePed)
         return 0;
-    return (actorBackend->flags >> 8) & 1;
+    return (m_pGamePed->stateFlags >> 8) & 1;
 }
 
 // 0x0009c180
 void CActor::SetInvulnerable(BYTE enabled)
 {
-    if (!actorBackend)
+    if (!m_pGamePed)
         return;
     invulnerable = enabled;
     if (enabled)

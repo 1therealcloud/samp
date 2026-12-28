@@ -321,19 +321,19 @@ void CAudioStream::Update3D()
         memset(&velocity, 0, sizeof(velocity));
         if (ped->IsInVehicle())
         {
-            CVehicle* vehicle = (CVehicle*)ped->GetVehicle();
+            GameVehicle* vehicle = ped->GetVehicle();
             if (!vehicle)
                 return;
-            velocity.x = *(float*)((BYTE*)vehicle + 0x44);
-            velocity.y = *(float*)((BYTE*)vehicle + 0x48);
-            velocity.z = *(float*)((BYTE*)vehicle + 0x4c);
+            velocity.x = vehicle->speed.x;
+            velocity.y = vehicle->speed.y;
+            velocity.z = vehicle->speed.z;
         }
         else
         {
-            BYTE* native = (BYTE*)ped->m_pGamePed;
-            velocity.x = *(float*)(native + 0x44);
-            velocity.y = *(float*)(native + 0x48);
-            velocity.z = *(float*)(native + 0x4c);
+            GamePed* native = ped->m_pGamePed;
+            velocity.x = native->speed.x;
+            velocity.y = native->speed.y;
+            velocity.z = native->speed.z;
         }
         BASS_Set3DFactors(1.0f, 1.0f, 2.0f);
         BASS_Set3DPosition(0, (const BASS_3DVECTOR*)&velocity, (const BASS_3DVECTOR*)&aim[2], 0);

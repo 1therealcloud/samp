@@ -22,7 +22,7 @@ public:
     {
         if (id > 128)
             return 0;
-        return *(DWORD*)((BYTE*)this + 0x200 + id * 4);
+        return active[id];
     }
     // 0x00007ef0
     void Process();

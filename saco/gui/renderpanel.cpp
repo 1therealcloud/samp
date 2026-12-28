@@ -21,32 +21,30 @@ void CDXUTSlider::SetColorOverride(D3DXCOLOR color)
 // 0x00071100
 CRenderPanel::CRenderPanel(IDirect3DDevice9* device)
 {
-    DWORD* state = (DWORD*)nativeState;
-    state[0] = (DWORD)device;
-    state[8] = 0;
-    state[9] = 0;
-    state[3] = 280;
-    state[4] = 150;
-    state[5] = 210;
-    state[6] = 30;
-    state[7] = 38;
+    this->device = device;
+    dialog = 0;
+    shown = 0;
+    width = 280;
+    height = 150;
+    sliderWidth = 210;
+    sliderHeight = 30;
+    rowHeight = 38;
 }
 
 // 0x00071140
-void CRenderPanel::ResetDialogControls(CDXUTDialog* dialog)
+void CRenderPanel::ResetDialogControls(CDXUTDialog* parent)
 {
-    DWORD* state = (DWORD*)nativeState;
-    state[8] = (DWORD)dialog;
-    if (!dialog)
+    dialog = parent;
+    if (!parent)
         return;
-    dialog->AddSlider(30, 50, 10, state[5], state[6], -100, 100, 0, false, 0);
-    ((CDXUTDialog*)state[8])->GetSlider(30)->SetColorOverride(D3DXCOLOR(0xff9999cc));
-    int secondY = (LONG)(state[7] + 10);
-    ((CDXUTDialog*)state[8])->AddSlider(32, 50, secondY, state[5], state[6], -100, 100, 0, false, 0);
-    ((CDXUTDialog*)state[8])->GetSlider(32)->SetColorOverride(D3DXCOLOR(0xffcc9999));
-    int thirdY = (LONG)(state[7] + (DWORD)secondY);
-    ((CDXUTDialog*)state[8])->AddSlider(34, 50, thirdY, state[5], state[6], -100, 100, 0, false, 0);
-    ((CDXUTDialog*)state[8])->GetSlider(34)->SetColorOverride(D3DXCOLOR(0xff99cc99));
+    dialog->AddSlider(30, 50, 10, sliderWidth, sliderHeight, -100, 100, 0, false, 0);
+    dialog->GetSlider(30)->SetColorOverride(D3DXCOLOR(0xff9999cc));
+    int secondY = rowHeight + 10;
+    dialog->AddSlider(32, 50, secondY, sliderWidth, sliderHeight, -100, 100, 0, false, 0);
+    dialog->GetSlider(32)->SetColorOverride(D3DXCOLOR(0xffcc9999));
+    int thirdY = rowHeight + secondY;
+    dialog->AddSlider(34, 50, thirdY, sliderWidth, sliderHeight, -100, 100, 0, false, 0);
+    dialog->GetSlider(34)->SetColorOverride(D3DXCOLOR(0xff99cc99));
 }
 
 // Unreferenced in the original binary.
@@ -59,95 +57,86 @@ int __stdcall RenderPanelStub000712b0(int, int, int)
 // 0x000712c0
 void CRenderPanel::UpdateLayout()
 {
-    DWORD* state = (DWORD*)nativeState;
-    ((CDXUTDialog*)state[8])->SetSize(state[3], state[4]);
+    dialog->SetSize(width, height);
     RECT rect;
     GetClientRect((*(HWND*)0x00c97c1c), &rect);
-    LONG x = state[1] = rect.right - (LONG)state[3] - 5;
-    LONG y = state[2] = rect.bottom - (LONG)state[4] - 10;
-    ((CDXUTDialog*)state[8])->SetLocation(x, y);
+    x = rect.right - width - 5;
+    y = rect.bottom - height - 10;
+    dialog->SetLocation(x, y);
 }
 
 // 0x00071320
 void CRenderPanel::GetRect(RECT* out)
 {
-    DWORD* state = (DWORD*)nativeState;
-    out->left = state[1];
-    out->right = (LONG)(state[3] + (DWORD)out->left);
-    out->top = state[2];
-    out->bottom = (LONG)(state[4] + (DWORD)out->top);
+    out->left = x;
+    out->right = width + out->left;
+    out->top = y;
+    out->bottom = height + out->top;
 }
 
 // 0x00071350
 void CRenderPanel::Show()
 {
     SIZE measured = g_deviceFonts->GetTextScreenSize("Y", 0);
-    DWORD* state = (DWORD*)nativeState;
-    BYTE* dialog = (BYTE*)state[8];
-    strcpy((char*)dialog + 0x16, g_renderPanelTitle);
-    ((BYTE*)state[8])[0x14] = 1;
-    *(DWORD*)((BYTE*)state[8] + 0x126) = (DWORD)measured.cy + 4;
-    ((BYTE*)state[8])[0x13] = 1;
+    dialog->SetCaptionText(g_renderPanelTitle);
+    dialog->EnableCaption(true);
+    dialog->SetCaptionHeight(measured.cy + 4);
+    dialog->SetVisible(true);
     UpdateLayout();
-    state[9] = 1;
+    shown = 1;
 }
 
 // 0x000713c0
 void CRenderPanel::Hide()
 {
-    DWORD* state = (DWORD*)nativeState;
-    ((CDXUTDialog*)state[8])->SetVisible(false);
-    state[9] = 0;
+    dialog->SetVisible(false);
+    shown = 0;
 }
 
 // 0x000713d0
 void CRenderPanel::ProcessControls()
 {
-    DWORD* state = (DWORD*)nativeState;
-    if (!state[8])
+    if (!dialog)
         return;
     int value;
-    value = ((CDXUTDialog*)state[8])->GetSlider(30)->GetValue();
+    value = dialog->GetSlider(30)->GetValue();
     if (value)
-        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(0, value * 0.001f);
-    value = ((CDXUTDialog*)state[8])->GetSlider(32)->GetValue();
+        g_deviceObjectEdit->ApplyChanges(0, value * 0.001f);
+    value = dialog->GetSlider(32)->GetValue();
     if (value)
-        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(1, value * 0.001f);
-    value = ((CDXUTDialog*)state[8])->GetSlider(34)->GetValue();
+        g_deviceObjectEdit->ApplyChanges(1, value * 0.001f);
+    value = dialog->GetSlider(34)->GetValue();
     if (value)
-        ((CObjectEdit*)g_deviceObjectEdit)->ApplyChanges(2, value * 0.001f);
+        g_deviceObjectEdit->ApplyChanges(2, value * 0.001f);
 }
 
 // 0x00071480
 void CRenderPanel::DrawLabels()
 {
-    CObjectEdit* editor = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* editor = g_deviceObjectEdit;
     ID3DXFont* font = editor->smallFont;
     if (!font)
         return;
-    DWORD* state = (DWORD*)nativeState;
     RECT rect;
-    rect.left = (LONG)(state[1] + 25);
-    rect.top = (LONG)(state[2] + *(DWORD*)((BYTE*)state[8] + 0x126) + 30);
-    rect.right = (LONG)((DWORD)rect.left + 1);
-    rect.bottom = (LONG)((DWORD)rect.top + 1);
+    rect.left = x + 25;
+    rect.top = y + dialog->GetCaptionHeight() + 30;
+    rect.right = rect.left + 1;
+    rect.bottom = rect.top + 1;
     font->DrawTextA(0, editor->GetRenderChar(0), 1, &rect, 0x105, 0xff9999cc);
-    rect.top = (LONG)((DWORD)rect.top + state[7]);
-    rect.bottom = (LONG)((DWORD)rect.top + 1);
-    font->DrawTextA(0, ((CObjectEdit*)g_deviceObjectEdit)->GetRenderChar(1), 1, &rect, 0x105, 0xffcc9999);
-    rect.top = (LONG)((DWORD)rect.top + state[7]);
-    rect.bottom = (LONG)((DWORD)rect.top + 1);
-    font->DrawTextA(0, ((CObjectEdit*)g_deviceObjectEdit)->GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
+    rect.top = rect.top + rowHeight;
+    rect.bottom = rect.top + 1;
+    font->DrawTextA(0, g_deviceObjectEdit->GetRenderChar(1), 1, &rect, 0x105, 0xffcc9999);
+    rect.top = rect.top + rowHeight;
+    rect.bottom = rect.top + 1;
+    font->DrawTextA(0, g_deviceObjectEdit->GetRenderChar(2), 1, &rect, 0x105, 0xff99cc99);
 }
 
 // 0x00071560
 void CRenderPanel::Draw()
 {
-    DWORD* state = (DWORD*)nativeState;
-    if (!state[9])
+    if (!shown)
         return;
     ProcessControls();
-    CDXUTDialog* dialog = (CDXUTDialog*)state[8];
     if (dialog)
         dialog->OnRender(10.0f);
     DrawLabels();

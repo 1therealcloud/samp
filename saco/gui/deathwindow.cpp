@@ -36,11 +36,9 @@ CDeathWindow::~CDeathWindow()
 // 0x000695f0
 void CDeathWindow::CreateAuxiliaryFonts()
 {
-    IDirect3DDevice9* device = *(IDirect3DDevice9**)(nativeState + 0x147);
-    D3DXCreateFontA(device, 20, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", (ID3DXFont**)(nativeState + 0x14f));
-    device = *(IDirect3DDevice9**)(nativeState + 0x147);
-    D3DXCreateFontA(device, 22, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", (ID3DXFont**)(nativeState + 0x153));
-    *(DWORD*)(nativeState + 0x14b) = 1;
+    D3DXCreateFontA(device, 20, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", &auxiliaryFont);
+    D3DXCreateFontA(device, 22, 0, 400, 1, FALSE, 2, 0, 0, 0, "SAMPAUX3", &auxiliaryBackgroundFont);
+    auxiliaryFontsInitialized = 1;
 }
 
 // 0x00069660
@@ -347,17 +345,17 @@ void CDeathWindow::AddEntry(const char* killer, const char* victim, DWORD killer
 // 0x0006a090
 CDeathWindow::CDeathWindow(IDirect3DDevice9* device)
 {
-    *(DWORD*)(nativeState + 0x137) = 0;
-    *(DWORD*)(nativeState + 0x13b) = 0;
-    *(DWORD*)(nativeState + 0x13f) = 0;
-    *(DWORD*)(nativeState + 0x143) = 0;
-    *(DWORD*)(nativeState + 0x14b) = 0;
-    *(DWORD*)(nativeState + 0x14f) = 0;
-    *(DWORD*)(nativeState + 0x153) = 0;
-    *(DWORD*)nativeState = 1;
-    *(IDirect3DDevice9**)(nativeState + 0x147) = device;
+    font = 0;
+    weaponFont = 0;
+    weaponBackgroundFont = 0;
+    sprite = 0;
+    auxiliaryFontsInitialized = 0;
+    auxiliaryFont = 0;
+    auxiliaryBackgroundFont = 0;
+    enabled = 1;
+    this->device = device;
     ResetFonts();
-    memset(nativeState + 4, 0, 0x127);
+    memset(entries, 0, sizeof(entries));
 }
 
 // 0x0006a0f0

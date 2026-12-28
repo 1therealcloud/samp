@@ -37,9 +37,9 @@ void Commands::Default(char* params)
 {
     if (g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        BYTE* players = *(BYTE**)(pools + 8);
-        (*(CLocalPlayer**)(players + 0x1e))->Chat(params);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CPlayerPool* players = pools->players;
+        players->local->Chat(params);
     }
 }
 
@@ -48,14 +48,14 @@ void Commands::TestDeathWindow(char*)
 {
     if (!g_deviceDeathWindow)
         return;
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper333", 0xffffffff, 0xffffffff, 1);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 5);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 15);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 14);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 2);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(0, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(0, "Pooper", 0xffffffff, 0xffffffff, 255);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper333", 0xffffffff, 0xffffffff, 1);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 5);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 15);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 14);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 2);
+    g_deviceDeathWindow->AddMessage(0, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
+    g_deviceDeathWindow->AddMessage(0, "Pooper", 0xffffffff, 0xffffffff, 255);
+    g_deviceDeathWindow->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
 }
 
 // 0x00068050
@@ -98,7 +98,7 @@ void Commands::SetChatFontSize(char* params)
                 g_pChat->UpdateScrollbar();
             }
             if (g_deviceDeathWindow)
-                ((CDeathWindow*)g_deviceDeathWindow)->ResetFonts();
+                g_deviceDeathWindow->ResetFonts();
             ClientRefreshGuiFonts();
             return;
         }
@@ -251,14 +251,14 @@ void Commands::SavePosition(char* params)
 
     if (ped->IsInVehicle())
     {
-        BYTE* vehicle = (BYTE*)ped->GetVehicle();
+        GameVehicle* vehicle = ped->GetVehicle();
 
         vehicleId = GamePoolVehicleGetIndex(vehicle);
         Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleId, &angle);
 
-        BYTE* matrix = *(BYTE**)(vehicle + 0x14);
-        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34),
-                *(float*)(matrix + 0x38), angle, vehicle[0x434], vehicle[0x435], params);
+        CMatrix* matrix = vehicle->matrix;
+        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)vehicle->model, matrix->position.x, matrix->position.y,
+                matrix->position.z, angle, vehicle->color1, vehicle->color2, params);
 
         fclose(file);
 
@@ -267,11 +267,11 @@ void Commands::SavePosition(char* params)
         return;
     }
 
-    BYTE* actor = (BYTE*)ped->m_pGamePed;
+    GamePed* actor = ped->m_pGamePed;
     Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
 
-    BYTE* matrix = *(BYTE**)(actor + 0x14);
-    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38),
+    CMatrix* matrix = actor->matrix;
+    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->position.x, matrix->position.y, matrix->position.z,
             angle, params);
 
     fclose(file);
@@ -292,18 +292,18 @@ void Commands::SavePositionOnly(char* params)
             g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
             return;
         }
-        BYTE* vehicle = (BYTE*)ped->GetVehicle();
+        GameVehicle* vehicle = ped->GetVehicle();
         DWORD vehicleIndex = GamePoolVehicleGetIndex(vehicle);
         Scripting::ProcessCommand(&g_commandGetVehicleAngle, vehicleIndex, &angle);
-        BYTE* matrix = *(BYTE**)(vehicle + 0x14);
-        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)*(short*)(vehicle + 0x22), *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle,
-                (unsigned)vehicle[0x434], (unsigned)vehicle[0x435], params);
+        CMatrix* matrix = vehicle->matrix;
+        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)vehicle->model, matrix->position.x, matrix->position.y, matrix->position.z, angle,
+                (unsigned)vehicle->color1, (unsigned)vehicle->color2, params);
         fclose(file);
         g_pChat->AddDebugMessage("-> InCar pos saved");
     }
     else
     {
-        BYTE* backend = (BYTE*)ped->m_pGamePed;
+        GamePed* backend = ped->m_pGamePed;
         Scripting::ProcessCommand(&g_commandGetActorAngle, ped->m_nHandle, &angle);
         char path[260];
         sprintf(path, "%s\\rawpositions.txt", ClientGetDataDirectory());
@@ -313,8 +313,8 @@ void Commands::SavePositionOnly(char* params)
             g_pChat->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
             return;
         }
-        BYTE* matrix = *(BYTE**)(backend + 0x14);
-        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", *(float*)(matrix + 0x30), *(float*)(matrix + 0x34), *(float*)(matrix + 0x38), angle, params);
+        CMatrix* matrix = backend->matrix;
+        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", matrix->position.x, matrix->position.y, matrix->position.z, angle, params);
         fclose(file);
         g_pChat->AddDebugMessage("-> OnFoot pos saved");
     }
@@ -447,7 +447,7 @@ void Commands::SendRconCommand(char* params)
     DWORD length = (DWORD)strlen(params);
     stream.Write(length);
     stream.Write(params, (int)length);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
+    g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
 }
 
 // 0x00068b50

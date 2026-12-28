@@ -97,7 +97,7 @@ CMatrix g_objectAttachmentMatrix = {0};
 // 0x001e0490
 BOOL g_deviceMaterialOverrideEnabled = 0;
 // 0x001e0494
-BYTE* g_deviceMaterialOverrides = 0;
+CObject* g_deviceMaterialOverrides = 0;
 // 0x001e0498
 void* g_objectSharedMaterialTexture = 0;
 // 0x001e049c
@@ -109,7 +109,7 @@ BYTE g_objectRenderFlag = 0;
 void CObject::Add()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
         GameWorldAdd(m_pGameEntity);
 }
 
@@ -117,14 +117,14 @@ void CObject::Add()
 BOOL CObject::IsAdded()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    return m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40 && *(DWORD*)((BYTE*)m_pGameEntity + 0x18) && backendCreationMarker ? TRUE : FALSE;
+    return m_pGameEntity && m_pGameEntity->vtable != 0x863c40 && m_pGameEntity->rwObject && backendCreationMarker ? TRUE : FALSE;
 }
 
 // 0x000a79f0
 void CObject::Remove()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
         GameWorldRemove(m_pGameEntity);
 }
 // 0x000a7a10
@@ -249,7 +249,7 @@ void CObject::AttachToVehicle(CVehicle* vehicle)
 {
     if (!Scripting::ProcessCommand(&g_objectIsAttachedCommand, m_nHandle))
     {
-        Scripting::ProcessCommand(&g_objectAttachVehicleCommand, m_nHandle, ((CEntity*)vehicle)->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y,
+        Scripting::ProcessCommand(&g_objectAttachVehicleCommand, m_nHandle, vehicle->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y,
                                   (double)attachmentOffset.z, (double)attachmentRotation.x, (double)attachmentRotation.y, (double)attachmentRotation.z);
     }
 }
@@ -265,7 +265,7 @@ void CObject::AttachToObject(CObject* object)
 }
 
 // 0x000a7f30
-void CObject::AttachToBackend(void* target, const CVector* offset, const CVector* rotation)
+void CObject::AttachToGameEntity(void* target, const CVector* offset, const CVector* rotation)
 {
     DWORD entity = (DWORD)m_pGameEntity;
     DWORD other = (DWORD)target;
@@ -327,11 +327,11 @@ BOOL CObject::IsMoving()
         if (g_pNetGame)
         {
             CNetGamePools* pools = g_pNetGame->pools;
-            BYTE* pool = (BYTE*)pools->objects;
+            CObjectPool* pool = pools->objects;
             // The original also accepts object ID 2100.
-            if (pool && object <= 2100 && *(DWORD*)(pool + 4 + object * 4))
+            if (pool && object <= 2100 && pool->active[object])
             {
-                CObject* attached = *(CObject**)(pool + 0x20d4 + object * 4);
+                CObject* attached = pool->objects[object];
                 if (attached && (attached->motionFlags & 1))
                     return TRUE;
             }
@@ -350,15 +350,15 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
 {
     if (index > 16)
         return;
-    if (model > 0 && !GameModelQueryB4170(model))
+    if (model > 0 && !GameIsModelInfoValid(model))
         return;
     if (materials.textures[index])
     {
         GameDestroyTextDrawTexture(materials.textures[index]);
-        IDirect3DTexture9* raster = materials.rasterField34[index];
+        IDirect3DTexture9* raster = materials.dxTextures[index];
         materials.textures[index] = 0;
         if (raster)
-            materials.rasterField34[index] = 0;
+            materials.dxTextures[index] = 0;
     }
     if (model > 0)
     {
@@ -409,10 +409,10 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     if (*texture)
     {
         GameDestroyTextDrawTexture(*texture);
-        IDirect3DTexture9* raster = materials.rasterField34[index];
+        IDirect3DTexture9* raster = materials.dxTextures[index];
         *texture = 0;
         if (raster)
-            materials.rasterField34[index] = 0;
+            materials.dxTextures[index] = 0;
     }
     IDirect3DTexture9** rendered = &materials.renderedText[index];
     if (*rendered)
@@ -446,7 +446,7 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     materials.types[index] = 2;
     void* raster = ((ObjectRwTexturePrefix*)materialTexture)->raster;
     if (raster)
-        materials.rasterField34[index] = (IDirect3DTexture9*)GameRwReadField34(raster);
+        materials.dxTextures[index] = (IDirect3DTexture9*)GameRwGetRasterTexture(raster);
     hasMaterials = 1;
 }
 
@@ -545,7 +545,6 @@ void* __cdecl ObjectRestoreMaterials(void* atomic, void* object)
 // 0x000a87f0
 void CObject::ProcessMaterials()
 {
-    BYTE* state = (BYTE*)this;
     if (!hasMaterials)
         return;
     BYTE* rw = (BYTE*)GetRwObject();
@@ -563,7 +562,7 @@ void CObject::ProcessMaterials()
         return;
     }
     g_deviceMaterialOverrideEnabled = 1;
-    g_deviceMaterialOverrides = state;
+    g_deviceMaterialOverrides = this;
     void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectApplyMaterials, this);
@@ -673,13 +672,13 @@ void CObject::ProcessFrameObjectsOnce()
 // 0x000a8b50
 void CObject::Render()
 {
-    if (!m_pEntity)
+    if (!m_pGameEntity)
         return;
-    DWORD vtable = m_pEntity->vtable;
+    DWORD vtable = m_pGameEntity->vtable;
     if (vtable == 0x863c40)
         return;
     DWORD table = vtable;
-    void* backend = m_pGameEntity;
+    GameEntity* backend = m_pGameEntity;
     // GTA PreRender(slot17), then CRenderer::RenderOneNonRoad on the captured backend.
     // clang-format off
     __asm {
@@ -697,11 +696,11 @@ void CObject::Render()
 // 0x000a8b90
 void CObject::ClearModelFlag0()
 {
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
-        BYTE* info = (BYTE*)GameGetModelInfo(modelIndex);
+        GameModelInfo* info = GameGetModelInfo(modelIndex);
         if (info)
-            *(DWORD*)(info + 0x12) &= 0xfffffffe;
+            *(DWORD*)&info->flags &= ~1;
     }
 }
 
@@ -709,7 +708,7 @@ void CObject::ClearModelFlag0()
 void CObject::UpdateCachedCentre()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
-    if (m_pGameEntity && *(DWORD*)m_pGameEntity != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
         CMatrix matrix;
         GetMatrix(&matrix);
@@ -728,11 +727,11 @@ void CObject::UpdateCachedCentre()
 // 0x000a8c30
 void CObject::SetupLighting()
 {
-    if (m_pEntity && m_pEntity->vtable != 0x863c40)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
-        *(DWORD*)((BYTE*)m_pGameEntity + 0x1c) |= 0x10000000;
-        DWORD table = m_pEntity->vtable;
-        void* backend = m_pGameEntity;
+        m_pGameEntity->flags |= 0x10000000;
+        DWORD table = m_pGameEntity->vtable;
+        GameEntity* backend = m_pGameEntity;
         // GTA SetupLighting(slot19); reload backend after publishing bLightObject.
         // clang-format off
         __asm {
@@ -749,10 +748,10 @@ void CObject::SetupLighting()
 // 0x000a8c70
 void CObject::RemoveLighting()
 {
-    if (m_pEntity && m_pEntity->vtable != 0x863c40 && lightingPassEntered)
+    if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40 && lightingPassEntered)
     {
-        DWORD table = m_pEntity->vtable;
-        void* backend = m_pGameEntity;
+        DWORD table = m_pGameEntity->vtable;
+        GameEntity* backend = m_pGameEntity;
         // GTA RemoveLighting(slot20), with native callee-popped reset word1.
         // clang-format off
         __asm {
@@ -769,7 +768,7 @@ void CObject::RemoveLighting()
 // 0x000a8cc0
 bool CObject::HasRwFrameFlag8()
 {
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40)
+    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40)
         return false;
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw)
@@ -815,9 +814,9 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         visibilityStartHour = firstHour;
         visibilityEndHour = lastHour;
     }
-    if (!GameModelQueryB4170(model))
+    if (!GameIsModelInfoValid(model))
         model = 18631;
-    void* info = GameGetModelInfo(model);
+    GameModelInfo* info = GameGetModelInfo(model);
     drawLast = (GameGetModelFlagsByte(model) >> 1) & 1;
     if (drawDistance != 0.0f && info && GameIsObjectModelInfo(info))
         GameSetModelDrawDistance(info, drawDistance);
@@ -856,7 +855,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         baseMatrix.position.z = z;
         SetMatrix(baseMatrix);
         SetRotation(&rotation);
-        SetBackendHighFlag();
+        SetTunnelTransition();
         renderReady = 0;
         streamingHideCount = 0;
         collisionRadius = GameGetModelCollisionRadius(model);
@@ -881,7 +880,7 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         materials.textProcessed[i] = 0;
         memset(&materials.textInfo[i], 0, sizeof(materials.textInfo[i]));
         materials.text[i] = 0;
-        materials.rasterField34[i] = 0;
+        materials.dxTextures[i] = 0;
         materials.renderedText[i] = 0;
     }
 }
@@ -889,10 +888,9 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
 // 0x000a9020
 CObject::~CObject()
 {
-    BYTE* state = (BYTE*)this;
     m_pGameEntity = GamePoolObjectGetAt(m_nHandle);
     // Native deliberately skips resource cleanup with no valid backend or on quit.
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40 || g_clientQuitRequested)
+    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || g_clientQuitRequested)
         return;
     if (GetRwObject())
         DeleteRwObject();
@@ -909,10 +907,10 @@ CObject::~CObject()
             if (*texture && *texture != g_objectSharedMaterialTexture)
             {
                 GameDestroyTextDrawTexture(*texture);
-                IDirect3DTexture9* raster = materials.rasterField34[i];
+                IDirect3DTexture9* raster = materials.dxTextures[i];
                 *texture = 0;
                 if (raster)
-                    materials.rasterField34[i] = 0;
+                    materials.dxTextures[i] = 0;
             }
             char** text = &materials.text[i];
             if (*text)
@@ -921,7 +919,7 @@ CObject::~CObject()
                 *text = 0;
             }
         }
-        if (g_deviceMaterialOverrides == state)
+        if (g_deviceMaterialOverrides == this)
         {
             g_deviceMaterialOverrides = 0;
             g_deviceMaterialOverrideEnabled = 0;
@@ -992,7 +990,7 @@ void CObject::Process(float elapsedSeconds)
         if (!pool || vehicle >= 2000 || !pool->m_bNotEmpty[vehicle])
             return;
         CVehicle* attached = pool->m_pObjects[vehicle];
-        if (attached && ((CEntity*)attached)->DoesExist())
+        if (attached && attached->CEntity::DoesExist())
             AttachToVehicle(attached);
         return;
     }
@@ -1005,7 +1003,7 @@ void CObject::Process(float elapsedSeconds)
         CObjectPool* pool = pools->objects;
         if (!pool)
             return;
-        CObject* attached = (CObject*)pool->Get(object);
+        CObject* attached = pool->Get(object);
         if (attached)
             AttachToObject(attached);
         return;
@@ -1163,7 +1161,7 @@ void CObject::Move(float x, float y, float z, float speed, float rotationX, floa
         if (players)
             players->GetLocalPlayer()->ProcessSurfing();
     }
-    ClearBackendFlag8();
+    ClearCollidable();
 }
 
 // 0x000a9a20
@@ -1222,7 +1220,7 @@ void CObject::ConstructMaterialText()
 void CObject::Draw()
 {
     // GTA SA virtual address: excluded backend vtable.
-    if (!m_pGameEntity || *(DWORD*)m_pGameEntity == 0x863c40 || !GetRwObject())
+    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || !GetRwObject())
         return;
     UpdateCachedCentre();
     CCamera* camera = *(CCamera**)((BYTE*)g_pGame + 4);

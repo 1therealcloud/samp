@@ -87,7 +87,7 @@ public:
     {
         CPlayerInfo* info = GetPlayerInfo(player);
         if (info)
-            return *(CRemotePlayer**)((BYTE*)info + 8);
+            return info->remote;
         return 0;
     }
     // 0x0000a1d0
@@ -187,7 +187,7 @@ public:
     CObject* FindAccessory(void* backend);
     // Local pose/accessories first, then remote slots whose connected DWORD equals1.
     // 0x00013840
-    void Native013840();
+    void ProcessPedAttachments();
     // Matches the GTA ped backend and retains live pool reloads after backend calls.
     // 0x000137c0
     WORD Find(void* ped);

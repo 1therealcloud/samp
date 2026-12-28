@@ -91,7 +91,7 @@ extern const char g_debugPlacementFormat[];
 // 0x0011e368
 // Raw GTA backend entity; not a SA-MP CEntity wrapper pointer.
 // 0x0009ce60
-void GameDebugWriteEntityPlacement(void* entity, FILE* file);
+void GameDebugWriteEntityPlacement(struct GameEntity* entity, FILE* file);
 // 0x0009d100
 int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record);
 

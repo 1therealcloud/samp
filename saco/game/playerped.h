@@ -11,13 +11,15 @@ BYTE __stdcall GetPlayerCameraMode(BYTE player);
 void __stdcall SetPlayerCamera(BYTE player, float zoom, float aspect);
 void __stdcall SetPlayerCameraMode(BYTE mode, BYTE player);
 }
+class CObject;
+
 #pragma pack(push, 1)
 // Observed firing-data extent; the first DWORD is not copied by CPed::SetBulletData.
 struct PedBulletData
 {
     DWORD unknown0;
     CVector origin, target, offset;
-    void* entity;
+    GameEntity* entity;
 };
 struct PedAccessoryState
 {
@@ -96,9 +98,9 @@ public:
     void UpdateBoneMatrices();
     // Descriptive backend-name accessor, distinct from the global shopping subsection.
     // 0x000adf30
-    const char* GetBackendShoppingName();
+    const char* GetShoppingName();
     // 0x000adf80
-    void SetBackendShoppingName(const char* name);
+    void SetShoppingName(const char* name);
     // 0x000aeae0
     void GetAimOffsetMatrix(CMatrix* matrix);
     // Native always returns TRUE; invalid output/backend paths are not repaired.
@@ -118,7 +120,7 @@ public:
     // 0x000ac830
     BOOL HasTaskType211();
     // 0x000ac870
-    BOOL HasTaskType1016();
+    BOOL IsFighting();
     // 0x000ac8b0
     BOOL HasTaskType208();
     // Raw backend +500 or wrapper +2e6 gate; existing field names retained.
@@ -129,18 +131,18 @@ public:
     // 0x000adbc0
     void Stub000adbc0(int, int, int);
     // 0x000aca70
-    void SetSecondaryPoseState(DWORD state);
+    void SetCarrying(DWORD state);
     // 0x000acab0
-    void ProcessSecondaryPoseWeapon();
+    void ProcessCarrying();
     // Preserves the full state DWORD, not only a normalized BOOL.
     // 0x000acb20
-    void SetDancePoseState(DWORD state);
+    void SetCuffed(DWORD state);
     // 0x000acb40
-    void ProcessDancePoseWeapon();
+    void ProcessCuffed();
     // 0x000acc50
-    BOOL HasTaskType1022();
+    BOOL IsDoingDriveby();
     // 0x000acca0
-    void StopTaskType1022();
+    void StopDriveby();
     // 0x000ace20
     void SetMoney(int amount);
     // 0x000ad060
@@ -148,9 +150,9 @@ public:
     // 0x000ad640
     BOOL HasTaskType401();
     // 0x000adcb0
-    DWORD GetBackendByte72D();
+    DWORD GetFightingStyle();
     // 0x000ae0d0
-    DWORD CallBackend5E01C0(DWORD first, DWORD second);
+    DWORD GetTransformedBonePosition(DWORD first, DWORD second);
     // 0x000ae120
     void ResetLocalControlWord();
     // 0x000ae160
@@ -206,30 +208,30 @@ public:
     BOOL m_bUsingCellphone;
     BOOL m_accessoryOccupied[10];
     PedAccessoryState m_accessoryInfo[10];
-    void* m_accessoryObjects[10];
+    CObject* m_accessoryObjects[10];
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
-    void* GetGtaActor()
+    GamePed* GetGtaActor()
     {
         return m_pGamePed;
     }
     void* GetGtaActorOutOfLine();
-    void* m_pGamePed;
+    GamePed* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
     BYTE m_nPlayerNumber;
     BYTE unknown2b1[8];
     DWORD m_parachuteObject;
-    BYTE unknown2bd[4];
+    DWORD m_urinatingParticle;
     DWORD m_stuffType, m_stuffObject, m_drunkLevel, m_arrow;
     BYTE unknown2d1;
-    DWORD unknown2d2;
-    BYTE unknown2d6[8];
     BOOL m_bDancing;
-    DWORD m_danceStyle, m_lastDanceMove;
+    int m_danceStyle, m_lastDanceMove;
+    BOOL m_bCuffed;
+    BOOL m_bCarrying, m_bGoggles;
     BYTE unknown2ea[8];
     BOOL m_bUrinating;
-    BYTE unknown2f6, unknown2f7, unknown2f8;
-    DWORD unknown2f9;
+    BYTE m_bJumpDisabled, m_bCrouchDisabled, m_bSprintDisabled;
+    CObject* m_pAimMarker;
     PedBulletData m_bulletData;
     BOOL m_bHasBulletData;
     // 0x000ab690
@@ -255,7 +257,7 @@ public:
     // 0x000afbd0
     void Kill();
     // 0x000acd10
-    void CallBackend730AndVehicle490();
+    void ExtinguishFire();
     // 0x000ac3b0
     void SetControllable(BOOL enabled);
     // 0x000acf60
@@ -340,7 +342,7 @@ public:
     // 0x000afc80
     void SetWeaponAmmo(BYTE weapon, WORD ammo);
     // 0x000acdb0
-    void* GetWeaponSlot(DWORD weapon);
+    GameWeaponSlot* GetWeaponSlot(DWORD weapon);
     // 0x000aba30
     BOOL IsDead();
     // 0x000ac370
@@ -358,7 +360,7 @@ public:
     // 0x000ad4a0
     void ResetDamageEntity();
     // 0x00013580
-    void* GetAccessory(int index)
+    CObject* GetAccessory(int index)
     {
         if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
             return 0;
@@ -380,9 +382,9 @@ public:
     // 0x000ae7b0
     void* GetBoneQuaternion(int bone);
     // 0x000ae8b0
-    void ApplySecondaryPose();
+    void ApplyCarryPose();
     // 0x000b0360
-    void ApplyDancePose();
+    void ApplyCuffedPose();
     // 0x000b0e70
     void ProcessAnimationPose();
     // 0x000b0180
@@ -398,7 +400,7 @@ public:
     // 0x000ab850
     void SetAim(const CameraAim* aim);
     // 0x000abd60
-    void* GetCurrentWeaponSlot();
+    GameWeaponSlot* GetCurrentWeaponSlot();
     // 0x000ad480
     BOOL IsOnGround();
     // 0x000aba70
@@ -424,7 +426,7 @@ public:
     // 0x000adbb0
     void SetDrunkLevel(DWORD level);
     // 0x000abc20
-    void* GetVehicle();
+    GameVehicle* GetVehicle();
     // 0x000aba60
     BYTE GetState();
     // 0x000ade60
@@ -455,9 +457,9 @@ public:
     // 0x000ac8f0
     BOOL HasTaskType268();
     // 0x000acb10
-    BOOL HasDanceState();
+    BOOL IsCuffed();
     // 0x000aca60
-    BOOL HasDanceStyle();
+    BOOL IsCarrying();
     // 0x000ab870
     BYTE GetCurrentWeapon();
     // 0x000abc80
@@ -465,15 +467,15 @@ public:
 };
 #pragma pack(pop)
 // 0x002a9da8
-extern void* g_gamePlayerPeds[210];
+extern GamePed* g_gamePlayerPeds[210];
 // 0x002aa0f0
 extern BYTE g_gamePlayerControllerState[210][16];
 // 0x000b3860
-void* __stdcall GameFindLocalPed();
+GamePed* __stdcall GameFindLocalPed();
 // 0x000b3f20
-void __stdcall GameAssignPlayerPed(BYTE player, void* ped);
+void __stdcall GameAssignPlayerPed(BYTE player, GamePed* ped);
 // 0x000b3770
-void* __stdcall GamePoolPedGetAt(int handle);
+GamePed* __stdcall GamePoolPedGetAt(int handle);
 // 0x002a92a0
 extern void* g_pedCommandTaskSnapshot;
 // 0x0011f258
@@ -485,7 +487,7 @@ extern DWORD g_pedDrunkVehicleTick;
 #endif
 
 // 0x000b3dc0
-BOOL __stdcall GameIsBackendOnScreen(void* backend);
+BOOL __stdcall GameIsEntityOnScreen(void* backend);
 
 // Opaque player flag table; factory-selected slots are2..209.
 // Byte indices210..255 reach the verified adjacent gap/cache/ped storage.
@@ -543,7 +545,7 @@ int __stdcall GameGetWeaponModel(int weapon);
 void GameInitializePlayerPedTables();
 // Native has no bound check;210..255 reaches adjacent controller state.
 // 0x000b3f50
-void* __stdcall GameGetPlayerPedUnchecked(BYTE player);
+GamePed* __stdcall GameGetPlayerPedUnchecked(BYTE player);
 // 0x000b3f90
 void __stdcall GameSetPlayerControllerWords(BYTE player, DWORD first, DWORD second, DWORD third, DWORD fourth);
 // 0x000b3ff0
@@ -553,4 +555,4 @@ DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player);
 
 // Shared raw raster snapshot words (+14/+0C), retaining native table adjacency.
 // 0x002a9d98
-extern DWORD g_gamePlayerTableUnknown2A9D98[2];
+extern DWORD g_rwImageDepthAndWidth[2];

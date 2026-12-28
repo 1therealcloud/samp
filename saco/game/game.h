@@ -116,7 +116,7 @@ public:
     // 0x000a09a0
     DWORD GetWeather();
     // 0x000a09b0
-    BYTE GetFrontendByteBA6769();
+    BYTE IsHudEnabled();
     // 0x000a09d0
     BOOL IsFrontendFlagBA6794Set();
     // 0x000a09e0
@@ -124,7 +124,7 @@ public:
     // 0x000a1570
     void SetTimer(DWORD value);
     // 0x000a15a0
-    DWORD GetBackendWordB71804();
+    DWORD GetRwObjectCount();
     // Native reserves slots2..209; sixth argument is ignored.
     // 0x0009ff50
     CPed* CreatePed(int model, float x, float y, float z, float rotation, DWORD unused, BOOL playerFlag);
@@ -248,7 +248,7 @@ public:
     int GetPlayerMoney();
     // Technical fixed-table scan; full backend record meaning remains unresolved.
     // 0x000a1410
-    int CountBackendVehicleModelRecords();
+    int CountLoadedVehicleModels();
     // 0x000a0a20
     void SetMaxStats();
     // 0x000a0940
@@ -364,7 +364,7 @@ extern GameModelBankStorage g_gameModelBankStorage;
 // 0x001e0444
 extern DWORD g_gameUseCustomModelInfo;
 // 0x00152ae0
-extern void** g_gameModelInfoTable;
+extern GameModelInfo** g_gameModelInfoTable;
 // Opaque native storage cleared immediately before the established model bank.
 #pragma pack(push, 1)
 struct GameModelReferencePatch
@@ -405,7 +405,7 @@ extern const Scripting::OpcodeInfo g_gameLoadModelsCommand;
 extern const Scripting::OpcodeInfo g_gameModelAvailableCommand;
 // 0x0011e618
 // 0x000a7630
-void* __stdcall GameGetModelInfo(int model);
+GameModelInfo* __stdcall GameGetModelInfo(int model);
 // Observed raw DWORD at model-info +0x1c. No additional null guard is native.
 // 0x000b41a0
 DWORD __stdcall GameGetModelData1c(int model);
@@ -415,7 +415,7 @@ BOOL __stdcall GameHasModelInfo(int model);
 BOOL __stdcall GameIsPedModel(int model);
 // Observed wrapped vtable-address-plus-14 test, not a slot-content query.
 // 0x000b4170
-BOOL __stdcall GameModelQueryB4170(int model);
+BOOL __stdcall GameIsModelInfoValid(int model);
 struct CVector;
 // 0x000b5ef0
 float __cdecl GameSetModelCollisionRadius(int model, float radius);
@@ -429,9 +429,9 @@ WORD __stdcall GameGetModelFlagsWord(int model);
 // 0x000b5d90
 DWORD __cdecl GameQueryModelVirtual2c(int model);
 // 0x000b4150
-void __stdcall GameSetModelDrawDistance(void* info, float distance);
+void __stdcall GameSetModelDrawDistance(GameModelInfo* info, float distance);
 // 0x000b4160
-float __stdcall GameGetModelDrawDistance(const void* info);
+float __stdcall GameGetModelDrawDistance(const GameModelInfo* info);
 // 0x000b4200
 void __stdcall GameSetModelRenderObjectCall3c(int model, void* object);
 // 0x000b4230
@@ -439,7 +439,7 @@ void __stdcall GameSetModelCollision(int model, void* collision);
 // 0x000b4280
 DWORD __stdcall GameGetModelTxdIndex(int model);
 // 0x000b42d0
-void* __stdcall GameGetModelCollision(int model);
+GameCollision* __stdcall GameGetModelCollision(int model);
 // 0x000b4300
 WORD __stdcall GameGetModelReferenceCount(int model);
 // 0x000b1c40
@@ -461,9 +461,9 @@ void GameWaitUnprotect(BYTE* address, SIZE_T size, BYTE expected);
 // 0x000aa300
 BOOL GameInitializeVersionPatches();
 // 0x000a5c10
-DWORD __cdecl GameFrameNodeNameHook(void* arg0, DWORD length, void* arg2);
+DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD length, void* arg2);
 // 0x000a5c90
-DWORD __cdecl GameDataReadHook(void* arg0, DWORD length, void* arg2);
+DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* arg0, DWORD length, void* arg2);
 // 0x000b1a40
 DWORD GameReadStream(void* stream, void* buffer, DWORD length);
 

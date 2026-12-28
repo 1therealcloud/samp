@@ -41,7 +41,7 @@ void CObjectSelection::DrawLabels()
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     if (!pool->IsActive(objectId))
         return;
-    CObject* object = (CObject*)pool->Get(objectId);
+    CObject* object = pool->Get(objectId);
     if (!object)
         return;
     if (!(object->GetDistanceToCamera() <= 150.0f))
@@ -50,7 +50,7 @@ void CObjectSelection::DrawLabels()
     object->GetMatrix(&matrix);
     CVector position;
     memcpy(&position, &matrix.position, 12);
-    ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+    g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
     char text[260];
     sprintf(text, "[id: %d, type: %d]\nDistance: %.2fm\n", (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
     g_deviceLabel->Begin();
@@ -108,7 +108,7 @@ void CObjectSelection::Draw()
     if (id == 0xffff)
         return;
     CObjectPool* pool = g_pNetGame->GetObjectPool();
-    if (id > 2100 || !*(DWORD*)((BYTE*)pool + 4 + id * 4))
+    if (id > 2100 || !pool->active[id])
         return;
     CEntity* object = pool->Get(id);
     if (!object)
@@ -124,7 +124,7 @@ void CObjectSelection::Draw()
 void CObjectSelection::SendNotification()
 {
     CObjectPool* pool = g_pNetGame->GetObjectPool();
-    CObject* object = (CObject*)pool->Get(objectId);
+    CObject* object = pool->Get(objectId);
     if (!object)
         return;
     CMatrix matrix;

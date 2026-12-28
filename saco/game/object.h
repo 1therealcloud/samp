@@ -32,19 +32,12 @@ struct ObjectMaterialState
     ObjectMaterialTextInfo textInfo[16];
     char* text[16];
     // Non-owning pointer view copied from the RenderWare raster's +0x34 slot.
-    IDirect3DTexture9* rasterField34[16];
+    IDirect3DTexture9* dxTextures[16];
     IDirect3DTexture9* renderedText[16];
 };
 class CObject : public CEntity
 {
-    friend class CObjectPool;
-    friend void GameHook_000a4e70();
-    // 0x000a8430
-    friend void* __cdecl ObjectApplyMaterials(void* atomic, void* object);
-    // 0x000a86c0
-    friend void* __cdecl ObjectSaveMaterials(void* atomic, void* object);
-    // 0x000a8740
-    friend void* __cdecl ObjectRestoreMaterials(void* atomic, void* object);
+public:
     // Set after successful backend lookup; IsAdded tests this raw byte.
     BYTE backendCreationMarker;
     BYTE renderReady;
@@ -82,7 +75,6 @@ class CObject : public CEntity
     DWORD unknown1195;
     BYTE timeVisibilityEnabled, visibilityStartHour, visibilityEndHour;
 
-public:
     // Direct pointer to the internal Euler vector; no copy or backend query.
     // 0x000715c0
     CVector* GetRotation()
@@ -104,7 +96,7 @@ public:
     // 0x000a79f0
     virtual void Remove();
     // 0x000a7f30
-    void AttachToBackend(void* target, const CVector* offset, const CVector* rotation);
+    void AttachToGameEntity(void* target, const CVector* offset, const CVector* rotation);
     // 0x000a8b10
     void ProcessFrameObjectsOnce();
     // Render/Draw names follow the DL API map; original SA-MP spelling unconfirmed.
@@ -187,7 +179,7 @@ extern CVector g_objectAttachmentZeroSpeed;
 // 0x001e0498
 extern void* g_objectSharedMaterialTexture;
 // 0x000b3830
-void* __stdcall GamePoolObjectGetAt(int handle);
+GameEntity* __stdcall GamePoolObjectGetAt(int handle);
 // 0x000a8b00
 void* __cdecl ObjectFrameIdentity(void* object, void* data);
 // Raw render traversal callbacks return the input atomic pointer.
