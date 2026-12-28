@@ -128,8 +128,8 @@ BOOL CActorPool::New(const ActorCreateInfo* info)
             m_pActors[info->id]->SetInvulnerable(1);
         else
             m_pActors[info->id]->SetInvulnerable(0);
-        m_bState1[info->id] = 1;
-        m_bState2[info->id] = 0;
+        m_bIsActive[info->id] = 1;
+        m_bIsWasted[info->id] = 0;
         UpdateLargestId();
         return TRUE;
     }

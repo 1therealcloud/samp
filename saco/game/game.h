@@ -149,8 +149,8 @@ public:
     int m_iCursorMode;
     int m_iInputEnableWaitFrames; // -1 when done
     BOOL m_bClockEnabled;
-    BYTE unknown6d;
-    bool m_bKeepLoadedVehicleModels[212];
+    BYTE m_byteClockFrozen; // a guess
+    bool m_byteKeepLoadedVehicles[212];
     // 0x0009fdc0
     CGame();
     // 0x000a16c0
@@ -367,8 +367,6 @@ void GameRegisterCustomCollisionPlugin();
 // 0x0011edc8
 // 0x0011ed9c
 // 0x0011ed68
-// 0x0011e7b8
-extern const SCRIPT_COMMAND g_gameCurrentInteriorCommand;
 
 // 0x0011e664
 extern const SCRIPT_COMMAND request_model;
@@ -431,9 +429,9 @@ void GameWaitUnprotect(BYTE* address, SIZE_T size, BYTE expected);
 // 0x000aa300
 BOOL ApplyPreGamePatches();
 // 0x000a5c10
-DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD length, void* arg2);
+DWORD __cdecl NodeNameStreamRead_Hook(void* stream, DWORD length, void* object);
 // 0x000a5c90
-DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* arg0, DWORD length, void* arg2);
+DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* stream, DWORD length, void* object);
 // 0x000b1a40
 DWORD GameReadStream(void* stream, void* buffer, DWORD length);
 

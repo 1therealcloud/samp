@@ -94,11 +94,11 @@ const SCRIPT_COMMAND create_actor_from_player = {0x1f5, "vv"};
 // 0x0011eec8
 const SCRIPT_COMMAND select_interior = {0x4bb, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011eedc
-const SCRIPT_COMMAND g_pedTrainCameraCommand = {0x158, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND camera_on_vehicle = {0x158, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011eef0
-const SCRIPT_COMMAND g_pedDeleteArrowCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND disable_marker = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011ef04
-const SCRIPT_COMMAND g_pedArrowColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_marker_color = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011ef2c
 const SCRIPT_COMMAND freeze_player = {0x1b4, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011ef40
@@ -108,15 +108,15 @@ const SCRIPT_COMMAND get_actor_armed_weapon = {0x470, "iv"};
 // 0x0011ef68
 const SCRIPT_COMMAND put_actor_in_car = {0x36a, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011ef7c
-const SCRIPT_COMMAND g_pedImmunitiesCommand = {0x2ab, {0x69, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_actor_immunities = {0x2ab, {0x69, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011ef90
-const SCRIPT_COMMAND g_pedCriticalHitsCommand = {0x446, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_actor_can_be_decapitated = {0x446, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011efa4
-const SCRIPT_COMMAND g_pedBehaviorCreateObjectCommand = {0x107, "ifffv"};
+const SCRIPT_COMMAND create_object = {0x107, "ifffv"};
 // 0x0011efb8
-const SCRIPT_COMMAND g_pedBehaviorEffectCommand = {0x18c, "fffi"};
+const SCRIPT_COMMAND play_sound = {0x18c, "fffi"};
 // 0x0011efcc
-const SCRIPT_COMMAND g_pedWarpFromVehicle = {0x362, "ifff"};
+const SCRIPT_COMMAND remove_actor_from_car_and_put_at = {0x362, "ifff"};
 // 0x0011efe0
 const SCRIPT_COMMAND send_actor_to_car_driverseat = {0x5cb, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011eff4
@@ -124,21 +124,21 @@ const SCRIPT_COMMAND send_actor_to_car_passenger = {0x5ca, {0x69, 0x69, 0x69, 0x
 // 0x0011f008
 const SCRIPT_COMMAND make_actor_leave_car = {0x5cd, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f01c
-const SCRIPT_COMMAND g_pedRotationCommand = {0x173, {0x69, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_actor_z_angle = {0x173, {0x69, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f030
 const SCRIPT_COMMAND enter_passenger_driveby = {0x713, "iiiffffiii"};
 // 0x0011f044
 const SCRIPT_COMMAND lock_actor = {0x4d7, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f058
-const SCRIPT_COMMAND g_pedRefreshInteriorCommand = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND refresh_streaming_at = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f06c
 const SCRIPT_COMMAND put_actor_in_car2 = {0x430, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f080
-const SCRIPT_COMMAND g_pedKillCommand = {0x321, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND kill_actor = {0x321, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f094
 const SCRIPT_COMMAND set_actor_animation_set = {0x245, "is"};
 // 0x0011f0a8
-const SCRIPT_COMMAND g_pedApplyAnimationCommand = {0x812, {0x69, 0x73, 0x73, 0x66, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND apply_animation = {0x812, {0x69, 0x73, 0x73, 0x66, 0x69, 0x69, 0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f0bc
 const SCRIPT_COMMAND is_actor_performing_anim = {0x611, {0x69, 0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f0d0
@@ -150,7 +150,7 @@ const SCRIPT_COMMAND link_actor_to_interior = {0x860, {0x69, 0x69, 0x0, 0x0, 0x0
 // 0x0011f10c
 const SCRIPT_COMMAND apply_object_animation = {0x75a, "issfii"};
 // 0x0011f120
-const SCRIPT_COMMAND g_pedBehaviorAttachCommand = {0x69b, "iiffffff"};
+const SCRIPT_COMMAND attach_object_to_actor = {0x69b, "iiffffff"};
 // 0x0011f134
 const SCRIPT_COMMAND set_object_visible = {0x750, "ii"};
 // 0x0011f148
@@ -168,7 +168,7 @@ const SCRIPT_COMMAND actor_task_handsup = {0x5c4, {0x69, 0x69, 0x0, 0x0, 0x0, 0x
 // 0x0011f1c0
 const SCRIPT_COMMAND set_fighting_style = {0x7fe, {0x69, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f1d4
-const SCRIPT_COMMAND g_pedParachuteCleanupCommand = {0x108, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND destroy_object = {0x108, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f1e8
 const SCRIPT_COMMAND destroy_particle = {0x650, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f1fc
@@ -176,9 +176,9 @@ const SCRIPT_COMMAND attach_particle_to_actor2 = {0x66a, {0x73, 0x69, 0x66, 0x66
 // 0x0011f210
 const SCRIPT_COMMAND make_particle_visible = {0x64c, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f224
-const SCRIPT_COMMAND g_pedDrunkShakeCommand = {0x52c, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_player_drunk_visuals = {0x52c, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011f238
-const SCRIPT_COMMAND g_pedDropStuff = {0x70a, "iifffiissi"};
+const SCRIPT_COMMAND task_pick_up_object = {0x70a, "iifffiissi"};
 // 0x0011f328
 // 0x0011f338
 // 0x0011f348
@@ -239,9 +239,9 @@ CPlayerPed::CPlayerPed()
     m_bytePlayerNumber = 0;
     SetPlayerPedPtrRecord(0, m_pPed);
     ScriptCommand(&set_actor_weapon_droppable, m_dwGTAId, 1);
-    ScriptCommand(&g_pedCriticalHitsCommand, m_dwGTAId, 0);
-    unknown2a8 = 1;
-    unknown2ac = 1;
+    ScriptCommand(&set_actor_can_be_decapitated, m_dwGTAId, 0);
+    m_bVisible = 1;
+    m_bInitialised = 1;
     m_dwArrow = 0;
     m_dwParachuteObject = 0;
     m_iPissingState = 0;
@@ -334,7 +334,7 @@ void CPlayerPed::HideMarker()
 {
     if (m_dwArrow)
     {
-        ScriptCommand(&g_pedDeleteArrowCommand, m_dwArrow);
+        ScriptCommand(&disable_marker, m_dwArrow);
     }
     m_dwArrow = 0;
 }
@@ -349,7 +349,7 @@ BOOL CPlayerPed::IsOnScreen()
 void CPlayerPed::SetImmunities(DWORD bullet, DWORD fire, DWORD explosion, DWORD collision, DWORD melee)
 {
     if (m_pPed && GamePool_Ped_GetAt(m_dwGTAId))
-        ScriptCommand(&g_pedImmunitiesCommand, m_dwGTAId, bullet, fire, explosion, collision, melee);
+        ScriptCommand(&set_actor_immunities, m_dwGTAId, bullet, fire, explosion, collision, melee);
 }
 
 // 0x000ab970
@@ -462,7 +462,7 @@ void CPlayerPed::SetTargetRotation(float rotation)
     {
         m_pPed->fRotation2 = DegToRad(rotation);
         m_pPed->fRotation1 = DegToRad(rotation);
-        ScriptCommand(&g_pedRotationCommand, m_dwGTAId, (double)rotation);
+        ScriptCommand(&set_actor_z_angle, m_dwGTAId, (double)rotation);
     }
 }
 
@@ -649,7 +649,7 @@ void CPlayerPed::PutDirectlyInVehicle(int vehicle, int seat)
             return;
         CVehicle* train = pool->GetAt(id);
         if (train && train->IsATrainPart() && m_pPed == GamePool_FindPlayerPed())
-            ScriptCommand(&g_pedTrainCameraCommand, train->m_dwGTAId, 3, 2);
+            ScriptCommand(&camera_on_vehicle, train->m_dwGTAId, 3, 2);
     }
 }
 
@@ -707,7 +707,7 @@ void CPlayerPed::ExitCurrentVehicle()
 void CPlayerPed::RemoveFromVehicleAndPutAt(float x, float y, float z)
 {
     if (GamePool_Ped_GetAt(m_dwGTAId) && m_pPed && (m_pPed->dwStateFlags & 0x100))
-        ScriptCommand(&g_pedWarpFromVehicle, m_dwGTAId, (double)x, (double)y, (double)z);
+        ScriptCommand(&remove_actor_from_car_and_put_at, m_dwGTAId, (double)x, (double)y, (double)z);
 }
 
 // 0x000ac1f0
@@ -1304,7 +1304,7 @@ void CPlayerPed::ApplyAnimation(const char* name, const char* library, float spe
         }
         loaded = TRUE;
     }
-    ScriptCommand(&g_pedApplyAnimationCommand, m_dwGTAId, name, library, (double)speed, loop, lockX, lockY, freeze, time);
+    ScriptCommand(&apply_animation, m_dwGTAId, name, library, (double)speed, loop, lockX, lockY, freeze, time);
 }
 
 // 0x000acf20
@@ -1331,7 +1331,7 @@ void CPlayerPed::SetInterior(BYTE interior, BOOL refresh)
         {
             MATRIX4X4 matrix;
             GetMatrix(&matrix);
-            ScriptCommand(&g_pedRefreshInteriorCommand, (double)matrix.pos.X, (double)matrix.pos.Y);
+            ScriptCommand(&refresh_streaming_at, (double)matrix.pos.X, (double)matrix.pos.Y);
         }
     }
     else
@@ -1344,7 +1344,7 @@ void CPlayerPed::DestroyParachute()
     if (m_dwParachuteObject)
     {
         ScriptCommand(&disassociate_object, m_dwParachuteObject, 0.0, 0.0, 0.0, 0);
-        ScriptCommand(&g_pedParachuteCleanupCommand, m_dwParachuteObject);
+        ScriptCommand(&destroy_object, m_dwParachuteObject);
         m_dwParachuteObject = 0;
     }
 }
@@ -1368,13 +1368,13 @@ BOOL CPlayerPed::OpenParachute()
         return TRUE;
     MATRIX4X4 matrix;
     GetMatrix(&matrix);
-    ScriptCommand(&g_pedBehaviorCreateObjectCommand, 3131, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwParachuteObject);
+    ScriptCommand(&create_object, 3131, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwParachuteObject);
     if (!GamePool_Object_GetAt(m_dwParachuteObject))
     {
         m_dwParachuteObject = 0;
         return FALSE;
     }
-    ScriptCommand(&g_pedBehaviorAttachCommand, m_dwParachuteObject, m_dwGTAId, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    ScriptCommand(&attach_object_to_actor, m_dwParachuteObject, m_dwGTAId, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     ScriptCommand(&set_object_visible, m_dwParachuteObject, 0);
     ScriptCommand(&set_object_scaling, m_dwParachuteObject, 0.0);
     ScriptCommand(&apply_object_animation, m_dwParachuteObject, "PARA_OPEN_O", "PARACHUTE", 1000.0, 0, 1);
@@ -1405,7 +1405,7 @@ void CPlayerPed::ProcessParachuteEvent(const char* name)
         position.X = (matrix.pos.X - local->pos.X) * 0.1f + local->pos.X;
         position.Y = (matrix.pos.Y - local->pos.Y) * 0.1f + local->pos.Y;
         position.Z = (matrix.pos.Z - local->pos.Z) * 0.1f + local->pos.Z;
-        ScriptCommand(&g_pedBehaviorEffectCommand, position.X, position.Y, position.Z, 1039);
+        ScriptCommand(&play_sound, position.X, position.Y, position.Z, 1039);
         return;
     }
     if (!strcmp(name, "PARA_DECEL"))
@@ -1634,7 +1634,7 @@ void CPlayerPed::DropStuff()
 {
     if (m_dwStuffObject)
     {
-        ScriptCommand(&g_pedDropStuff, m_dwGTAId, m_dwStuffObject, 0.0, 0.0, 0.0, 6, 16, "NULL", "NULL", 0);
+        ScriptCommand(&task_pick_up_object, m_dwGTAId, m_dwStuffObject, 0.0, 0.0, 0.0, 6, 16, "NULL", "NULL", 0);
         m_dwStuffObject = 0;
     }
     MATRIX4X4 matrix;
@@ -1701,7 +1701,7 @@ void CPlayerPed::ProcessDrunk()
             shake = 250;
         else if (shake < 5)
             shake = 0;
-        ScriptCommand(&g_pedDrunkShakeCommand, 0, shake);
+        ScriptCommand(&set_player_drunk_visuals, 0, shake);
         if ((int)m_dwDrunkLevel > 2000)
         {
             PED_TYPE* ped = m_pPed;
@@ -1731,7 +1731,7 @@ void CPlayerPed::ProcessDrunk()
     {
         if (level > 0)
             m_dwDrunkLevel = (DWORD)(level - 1);
-        ScriptCommand(&g_pedDrunkShakeCommand, 0, 0);
+        ScriptCommand(&set_player_drunk_visuals, 0, 0);
     }
 }
 
@@ -3094,11 +3094,11 @@ void CPlayerPed::ShowMarker(DWORD color)
 {
     if (m_dwArrow)
     {
-        ScriptCommand(&g_pedDeleteArrowCommand, m_dwArrow);
+        ScriptCommand(&disable_marker, m_dwArrow);
         m_dwArrow = 0;
     }
     ScriptCommand(&create_arrow_above_actor, m_dwGTAId, &m_dwArrow);
-    ScriptCommand(&g_pedArrowColorCommand, m_dwArrow, color);
+    ScriptCommand(&set_marker_color, m_dwArrow, color);
     ScriptCommand(&show_on_radar2, m_dwArrow, 2);
 }
 
@@ -3414,7 +3414,7 @@ void CPlayerPed::SetDead()
     TeleportTo(matrix.pos.X, matrix.pos.Y, matrix.pos.Z);
     m_pPed->fHealth = 0.0f;
     *pbyteCurrentPlayer = m_bytePlayerNumber;
-    ScriptCommand(&g_pedKillCommand, m_dwGTAId);
+    ScriptCommand(&kill_actor, m_dwGTAId);
     *pbyteCurrentPlayer = 0;
 }
 
@@ -3498,46 +3498,46 @@ void CPlayerPed::GiveStuff(int type)
     GetMatrix(&matrix);
     if (type == 4)
     {
-        ScriptCommand(&g_pedBehaviorCreateObjectCommand, 1485, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
+        ScriptCommand(&create_object, 1485, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
         if (!GamePool_Object_GetAt(m_dwStuffObject))
         {
             m_dwStuffObject = 0;
             return;
         }
-        ScriptCommand(&g_pedDropStuff, m_dwGTAId, m_dwStuffObject, 0.0, 0.0, 0.0, 6, 16, "NULL", "NULL", -1);
+        ScriptCommand(&task_pick_up_object, m_dwGTAId, m_dwStuffObject, 0.0, 0.0, 0.0, 6, 16, "NULL", "NULL", -1);
         m_dwStuffType = 4;
     }
     else if (type == 1)
     {
-        ScriptCommand(&g_pedBehaviorCreateObjectCommand, 1543, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
+        ScriptCommand(&create_object, 1543, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
         if (!GamePool_Object_GetAt(m_dwStuffObject))
         {
             m_dwStuffObject = 0;
             return;
         }
-        ScriptCommand(&g_pedDropStuff, m_dwGTAId, m_dwStuffObject, 0.05000000074505806, 0.029999999329447746, (-0.30000001192092896), 6, 16, "NULL", "NULL", -1);
+        ScriptCommand(&task_pick_up_object, m_dwGTAId, m_dwStuffObject, 0.05000000074505806, 0.029999999329447746, (-0.30000001192092896), 6, 16, "NULL", "NULL", -1);
         m_dwStuffType = 1;
     }
     else if (type == 2)
     {
-        ScriptCommand(&g_pedBehaviorCreateObjectCommand, 1486, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
+        ScriptCommand(&create_object, 1486, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
         if (!GamePool_Object_GetAt(m_dwStuffObject))
         {
             m_dwStuffObject = 0;
             return;
         }
-        ScriptCommand(&g_pedDropStuff, m_dwGTAId, m_dwStuffObject, 0.05000000074505806, 0.029999999329447746, (-0.05000000074505806), 6, 16, "NULL", "NULL", -1);
+        ScriptCommand(&task_pick_up_object, m_dwGTAId, m_dwStuffObject, 0.05000000074505806, 0.029999999329447746, (-0.05000000074505806), 6, 16, "NULL", "NULL", -1);
         m_dwStuffType = 2;
     }
     else if (type == 3)
     {
-        ScriptCommand(&g_pedBehaviorCreateObjectCommand, 1546, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
+        ScriptCommand(&create_object, 1546, (double)matrix.pos.X, (double)matrix.pos.Y, (double)matrix.pos.Z, &m_dwStuffObject);
         if (!GamePool_Object_GetAt(m_dwStuffObject))
         {
             m_dwStuffObject = 0;
             return;
         }
-        ScriptCommand(&g_pedDropStuff, m_dwGTAId, m_dwStuffObject, 0.03999999910593033, 0.10000000149011612, (-0.019999999552965164), 6, 16, "NULL", "NULL", -1);
+        ScriptCommand(&task_pick_up_object, m_dwGTAId, m_dwStuffObject, 0.03999999910593033, 0.10000000149011612, (-0.019999999552965164), 6, 16, "NULL", "NULL", -1);
         m_dwStuffType = 3;
     }
 }
@@ -3758,16 +3758,16 @@ CPlayerPed::CPlayerPed(BYTE player, int model, float x, float y, float z, float 
     m_bytePlayerNumber = (BYTE)player;
     SetPlayerPedPtrRecord((BYTE)player, m_pPed);
     ScriptCommand(&set_actor_weapon_droppable, m_dwGTAId, 1);
-    ScriptCommand(&g_pedImmunitiesCommand, m_dwGTAId, 0, 0, 1, 0, 0);
-    ScriptCommand(&g_pedCriticalHitsCommand, m_dwGTAId, 0);
+    ScriptCommand(&set_actor_immunities, m_dwGTAId, 0, 0, 1, 0, 0);
+    ScriptCommand(&set_actor_can_be_decapitated, m_dwGTAId, 0);
     if (pNetGame)
     {
         DWORD setting = pNetGame->m_pSettings->m_iDeathDropMoney;
         ScriptCommand(&set_actor_money, m_dwGTAId, 0);
         ScriptCommand(&set_actor_money, m_dwGTAId, setting);
     }
-    unknown2a8 = 1;
-    unknown2ac = 1;
+    m_bVisible = 1;
+    m_bInitialised = 1;
     m_dwArrow = 0;
     m_dwParachuteObject = 0;
     m_iCellPhoneEnabled = 0;

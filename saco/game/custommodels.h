@@ -35,7 +35,7 @@ struct CustomModelRecord
     BYTE type; // 1 ped, 2 object
     DWORD virtualWorld;
     int baseModel, model;
-    BYTE unknown14[50]; // never filled by the client
+    BYTE _pad14[50]; // never filled by the client
     DWORD dffHash, txdHash;
     DWORD dffSize, txdSize;
     BYTE firstHour, lastHour;

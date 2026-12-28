@@ -25,7 +25,7 @@
 // 0x0011bdd0
 const SCRIPT_COMMAND get_car_z_angle = {0x174, "iv"};
 // 0x0011bde4
-const SCRIPT_COMMAND g_commandGetInterior = {0x77e, "v"};
+const SCRIPT_COMMAND get_active_interior = {0x77e, "v"};
 // 0x0011bdf8
 const SCRIPT_COMMAND get_actor_z_angle = {0x172, "iv"};
 
@@ -425,7 +425,7 @@ void cmdSetTime(char* params)
 void cmdShowInterior(char*)
 {
     int interior;
-    ScriptCommand(&g_commandGetInterior, &interior);
+    ScriptCommand(&get_active_interior, &interior);
     pChatWindow->AddDebugMessage("Current Interior: %u", interior);
 }
 

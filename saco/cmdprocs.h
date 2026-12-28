@@ -62,8 +62,6 @@ void QuitGame();
 extern BYTE g_commandCameraTargetLabels;
 // 0x00154698
 extern DWORD g_commandObjectLighting;
-// 0x0011bde4
-extern const SCRIPT_COMMAND g_commandGetInterior;
 // 0x0011bdd0
 extern const SCRIPT_COMMAND get_car_z_angle;
 // 0x0011bdf8

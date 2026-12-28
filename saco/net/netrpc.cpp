@@ -76,7 +76,7 @@ void WorldVehicleAdd(RPCParameters* parameters)
     CVehiclePool* pool = pNetGame->GetVehiclePool();
     if (!pool)
         return;
-    VEHICLE_SPAWN_INFO entry;
+    NEW_VEHICLE entry;
     memset(&entry, 0, sizeof(entry));
 #pragma pack(push, 1)
     struct
@@ -750,8 +750,8 @@ void InitGame(RPCParameters* parameters)
     stream.Read(*(bool*)&stunt);
     stream.Read(pNetGame->m_pSettings->m_fNameTagDrawDistance);
     stream.Read(*(bool*)&pNetGame->m_pSettings->m_bDisableEnterExits);
-    stream.Read(*(bool*)&pNetGame->m_pSettings->m_bNameTagLineOfSight);
-    pNetGame->m_pSettings->m_bNameTagLineOfSight = 1;
+    stream.Read(*(bool*)&pNetGame->m_pSettings->m_bNameTagLOS);
+    pNetGame->m_pSettings->m_bNameTagLOS = 1;
     stream.Read(*(bool*)&pNetGame->m_pSettings->m_bManualVehicleControl);
     stream.Read(pNetGame->m_pSettings->m_iSpawnsAvailable);
     stream.Read(player);
@@ -763,10 +763,10 @@ void InitGame(RPCParameters* parameters)
     stream.Read(*(bool*)&holdTime);
     stream.Read(pNetGame->m_pSettings->m_iDeathDropMoney);
     stream.Read(*(bool*)&pNetGame->m_pSettings->m_bInstagib);
-    stream.Read(g_localOnFootSendRate);
-    stream.Read(g_localInCarSendRate);
-    stream.Read(g_localAimSendRate);
-    stream.Read(g_localSendMultiplier);
+    stream.Read(iNetModeNormalOnfootSendRate);
+    stream.Read(iNetModeNormalIncarSendRate);
+    stream.Read(iNetModeFiringSendRate);
+    stream.Read(iNetModeSendMultiplier);
     stream.Read(mode);
     if (mode == 1)
         g_netStatsShotCompMode = 0;

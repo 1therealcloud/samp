@@ -38,11 +38,11 @@ BYTE* pbyteCurrentPlayer = (BYTE*)0xb7cd74;
 // 0x00151964
 WORD* wCameraMode2 = (WORD*)0xb6f858;
 // 0x00151968
-DWORD* g_hookUnusedAddress = (DWORD*)0xb6b990;
+DWORD* pdwVehicleEnginePed = (DWORD*)0xb6b990;
 // 0x0015196c
 float fFarClip = 1400.0f;
 // 0x00151970
-WORD g_hookFaultPlayerId = 0xffff;
+WORD wTempPlayerID = 0xffff;
 // 0x00151974
 BYTE GameProcess_HookJmpCode[6] = {0xff, 0x25, 0xd1, 0xbe, 0x53, 0x00};
 // 0x0015197c
@@ -70,15 +70,15 @@ BYTE GetText_HookJmpCode[9] = {0xff, 0x25, 0x43, 0x00, 0x6a, 0x00, 0x90, 0x90, 0
 // 0x001519e0
 BYTE PedSay_HookJmpCode[7] = {0xff, 0x25, 0xd8, 0xff, 0x5e, 0x00, 0x90};
 // 0x001519e8
-BYTE g_projectileUpdateHookJump[6] = {0xff, 0x25, 0x1b, 0x8b, 0x73, 0x00};
+BYTE CProjectileInfo_Update_HookJmpCode[6] = {0xff, 0x25, 0x1b, 0x8b, 0x73, 0x00};
 // 0x001519f0
-BYTE g_detonatorHookJump[6] = {0xff, 0x25, 0x5b, 0x88, 0x73, 0x00};
+BYTE CWeapon__Satchel__Activate_HookJmpCode[6] = {0xff, 0x25, 0x5b, 0x88, 0x73, 0x00};
 // 0x001519f8
-BYTE g_pointRouteHookJump[7] = {0xff, 0x25, 0x36, 0xa0, 0x63, 0x00, 0x90};
+BYTE SetColor_HookJmpCode[7] = {0xff, 0x25, 0x36, 0xa0, 0x63, 0x00, 0x90};
 // 0x00151a00
-BYTE g_unusedHookJump1[7] = {0xff, 0x25, 0x77, 0xab, 0x5e, 0x00, 0x90};
+BYTE Rand_HookJmpCode[7] = {0xff, 0x25, 0x77, 0xab, 0x5e, 0x00, 0x90};
 // 0x00151a08
-BYTE g_environmentMapHookJump[8] = {0xff, 0x25, 0x39, 0x88, 0x4c, 0x00, 0x90, 0x90};
+BYTE VehicleModel_SetEnvironmentMap_JmpCode[8] = {0xff, 0x25, 0x39, 0x88, 0x4c, 0x00, 0x90, 0x90};
 // 0x00151a10
 BYTE g_addAnimationHookJump[10] = {0xff, 0x25, 0x34, 0x39, 0x4d, 0x00, 0x90, 0x90, 0x90, 0x90};
 // 0x00151a1c
@@ -96,7 +96,7 @@ BYTE g_renderListHookJump[9] = {0xff, 0x25, 0xa6, 0x34, 0x55, 0x00, 0x90, 0x90, 
 // 0x00151a50
 BYTE g_damageAffectsPedHookJump[6] = {0xff, 0x25, 0x33, 0x34, 0x4b, 0x00};
 // 0x00151a58
-BYTE g_unusedHookJump2[8] = {0xff, 0x25, 0xc6, 0x84, 0x6d, 0x00, 0x90, 0x90};
+BYTE CVehicle_UsesSiren_HookJmpCode[8] = {0xff, 0x25, 0xc6, 0x84, 0x6d, 0x00, 0x90, 0x90};
 // 0x00151a60
 BYTE g_requestModelHookJump[6] = {0xff, 0x25, 0xd7, 0x87, 0x40, 0x00};
 // 0x00151a68
@@ -173,7 +173,7 @@ DWORD dwHookUnused3 = 0;
 // 0x0018e55c
 DWORD dwHookUnused4 = 0;
 // 0x0018e560
-PED_TYPE* g_hookCollisionPed = 0;
+PED_TYPE* _pPlayer = 0;
 // 0x0018e564
 DWORD g_hookFirePosition = 0;
 // 0x0018e568
@@ -207,7 +207,7 @@ CVehiclePool* pVehiclePool = 0;
 // 0x0018e5d8
 DWORD g_hookOpenDoorRatio = 0;
 // 0x0018e5e0
-char szHookUnused[512] = {0};
+BYTE pbyteStorePlayerVehicleParams[512] = {0};
 // 0x0018e7e0
 DWORD dwHookUnused1 = 0;
 // 0x0018e7e4
@@ -235,7 +235,7 @@ CVehicle* pVehicleClass = 0;
 // 0x0018e820
 DWORD dwHookUnused5 = 0;
 // 0x0018e824
-CRemotePlayer* g_hookFaultRemotePlayer = 0;
+CRemotePlayer* pTempRemotePlayer = 0;
 // 0x0018e828
 MATRIX4X4 g_hookBulletInverseMatrix = {0};
 // 0x0018e868
@@ -243,7 +243,7 @@ CVehicle* g_hookExitVehicle = 0;
 // 0x0018e86c
 DWORD g_hookFireOrigin = 0;
 // 0x0018e870
-DWORD dwHookUnused6 = 0;
+DWORD dwMatEffects = 0;
 // 0x0018e874
 DWORD g_hookTargetVectorOriginY = 0;
 // 0x0018e878
@@ -283,7 +283,7 @@ DWORD fBakUnk = 0;
 // 0x0018e934
 GTA_CONTROLSET* pGcsKeys = 0;
 // 0x0018e938
-BYTE g_hookVehicleStatus = 0;
+BYTE byteSaveControlFlags = 0;
 // 0x0018e940
 char s[256] = {0};
 // 0x0018ea40
@@ -307,7 +307,7 @@ DWORD g_hookOpenDoorReturn = 0;
 // 0x0018eaac
 DWORD g_hookConvertBuffer = 0;
 // 0x0018eab0
-DWORD g_hookEnvMapMaterial = 0;
+DWORD dwMat = 0;
 // 0x0018eab4
 VECTOR g_hookSavedSpeed = {0};
 // 0x0018eac0
@@ -357,7 +357,7 @@ DWORD g_hookVisibilityDistance = 0;
 // 0x0018f34c
 DWORD g_hookFireTarget = 0;
 // 0x0018f350
-DWORD g_hookEnvMapTexture = 0;
+DWORD dwDataParam = 0;
 // 0x0018f354
 DWORD g_hookOpenDoorPlaySound = 0;
 // 0x0018f358
@@ -377,7 +377,7 @@ DWORD dwHookUnused12 = 0;
 // 0x0018f374
 DWORD dwHookUnused13 = 0;
 // 0x0018f378
-CPlayerPool* g_hookFaultPlayerPool = 0;
+CPlayerPool* pTempPlayerPool = 0;
 // 0x0018f37c
 DWORD g_hookUseGunResult = 0;
 // 0x0018f380
@@ -405,7 +405,7 @@ DWORD bIgnoreNextExit = 0;
 // 0x0018f4ac
 BYTE byteInternalPlayer = 0;
 // 0x0018f4b0
-PED_TYPE* _pPlayer = 0;
+PED_TYPE* dwCurPlayerActor = 0;
 // 0x0018f4b4
 BYTE byteCurPlayer = 0;
 // 0x0018f4b8
@@ -478,9 +478,9 @@ GameDamageResponse* g_hookDamageResponse = 0;
 // 0x0018f53c
 PED_TYPE* g_hookDamagePed = 0;
 // 0x0018f540
-DWORD g_hookProjectileObject = 0;
+DWORD dwProjectile = 0;
 // 0x0018f544
-GameProjectileInfo* g_hookProjectileInfo = 0;
+GameProjectileInfo* dwProjectile_Pool_Entry = 0;
 // 0x0018f548
 DWORD g_hookAnimationGroup = 0;
 // 0x0018f54c
@@ -858,7 +858,7 @@ void GameRunPedControlBackend()
     {
         // clang-format off
         __asm {
-            mov ecx, _pPlayer
+            mov ecx, dwCurPlayerActor
             mov edx, 0x60ea90
             call edx
         }
@@ -868,19 +868,19 @@ void GameRunPedControlBackend()
     {
         if (*pbyteCurrentPlayer && pNetGame)
         {
-            g_hookFaultPlayerPool = pNetGame->m_pPools->m_pPlayerPool;
-            if (g_hookFaultPlayerPool)
+            pTempPlayerPool = pNetGame->m_pPools->m_pPlayerPool;
+            if (pTempPlayerPool)
             {
-                g_hookFaultPlayerId = g_hookFaultPlayerPool->FindRemotePlayerIDFromGtaPtr(_pPlayer);
-                if (g_hookFaultPlayerId != 0xffff)
+                wTempPlayerID = pTempPlayerPool->FindRemotePlayerIDFromGtaPtr(dwCurPlayerActor);
+                if (wTempPlayerID != 0xffff)
                 {
-                    g_hookFaultRemotePlayer = g_hookFaultPlayerPool->GetAt(g_hookFaultPlayerId);
-                    if (g_hookFaultRemotePlayer)
+                    pTempRemotePlayer = pTempPlayerPool->GetAt(wTempPlayerID);
+                    if (pTempRemotePlayer)
                     {
-                        g_hookFaultRemotePlayer->Remove();
+                        pTempRemotePlayer->Remove();
                     }
                     if (pChatWindow)
-                        pChatWindow->AddDebugMessage("Removed player %u due to error.", (unsigned)g_hookFaultPlayerId);
+                        pChatWindow->AddDebugMessage("Removed player %u due to error.", (unsigned)wTempPlayerID);
                 }
             }
         }
@@ -919,14 +919,14 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
 {
     // clang-format off
     __asm {
-        mov _pPlayer,ecx
+        mov dwCurPlayerActor,ecx
         pushad
     }
     // clang-format on
-    g_hookCollisionPed = _pPlayer;
+    _pPlayer = dwCurPlayerActor;
     byteInternalPlayer = *pbyteCurrentPlayer;
-    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
-    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
+    byteCurPlayer = FindPlayerNumFromPedPtr(dwCurPlayerActor);
+    if (dwCurPlayerActor && byteCurPlayer && !byteInternalPlayer)
     {
         GameStoreLocalPlayerKeys();
         GameSetRemotePlayerKeys(byteCurPlayer);
@@ -943,7 +943,7 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
         GameStoreLocalPlayerSkills();
         GameSetRemotePlayerSkills(byteCurPlayer);
         *pbyteCurrentPlayer = byteCurPlayer;
-        fHealth = g_hookCollisionPed->fHealth;
+        fHealth = _pPlayer->fHealth;
         UnFuck((void*)0x5e92f4, 5);
         memset((void*)0x5e92f4, 0x90, 5);
         GameRunPedControlBackend();
@@ -962,7 +962,7 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
         {
             CNetGameSettings* settings = pNetGame->m_pSettings;
             if (pGame->FindPlayerPed()->HasExceededWorldBoundries(settings->m_WorldBounds[0], settings->m_WorldBounds[1], settings->m_WorldBounds[2], settings->m_WorldBounds[3]) &&
-                !pGame->GetActiveInterior() && !(g_hookCollisionPed->dwStateFlags & 0x100) && (g_hookCollisionPed->dwStateFlags & 3))
+                !pGame->GetActiveInterior() && !(_pPlayer->dwStateFlags & 0x100) && (_pPlayer->dwStateFlags & 3))
             {
                 pGcsKeys = GameGetInternalKeys();
                 pGcsKeys->current.square = 0xff;
@@ -994,7 +994,7 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
         memcpy((void*)0x688200, g_hookPedRestoreB, 6);
         // clang-format off
         __asm {
-            mov ecx, _pPlayer
+            mov ecx, dwCurPlayerActor
             mov edx, 0x60ea90
             call edx
         }
@@ -1013,34 +1013,34 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
 // 0x000a29d0
 __declspec(naked) void CCivilianPed_ProcessControl_Hook()
 {
-    __asm mov _pPlayer, ecx
+    __asm mov dwCurPlayerActor, ecx
     __asm pushad
-    g_hookCollisionPed = _pPlayer;
-    if (g_hookCollisionPed->dwPhysicalFlags & 0x40000 && g_hookCollisionPed->dwPhysicalFlags & 0x800000 && g_hookCollisionPed->dwPhysicalFlags & 0x200000)
+    _pPlayer = dwCurPlayerActor;
+    if (_pPlayer->dwPhysicalFlags & 0x40000 && _pPlayer->dwPhysicalFlags & 0x800000 && _pPlayer->dwPhysicalFlags & 0x200000)
     {
-        g_hookCollisionPed->vecMoveSpeed.X = 0;
-        g_hookCollisionPed->vecMoveSpeed.Y = 0;
+        _pPlayer->vecMoveSpeed.X = 0;
+        _pPlayer->vecMoveSpeed.Y = 0;
     }
-    if (g_hookCollisionPed->mat)
+    if (_pPlayer->mat)
     {
-        memcpy(&g_hookSavedMatrix, g_hookCollisionPed->mat, sizeof(g_hookSavedMatrix));
-        g_hookSavedSpeed.X = g_hookCollisionPed->vecMoveSpeed.X;
-        g_hookSavedSpeed.Y = g_hookCollisionPed->vecMoveSpeed.Y;
-        g_hookSavedSpeed.Z = g_hookCollisionPed->vecMoveSpeed.Z;
+        memcpy(&g_hookSavedMatrix, _pPlayer->mat, sizeof(g_hookSavedMatrix));
+        g_hookSavedSpeed.X = _pPlayer->vecMoveSpeed.X;
+        g_hookSavedSpeed.Y = _pPlayer->vecMoveSpeed.Y;
+        g_hookSavedSpeed.Z = _pPlayer->vecMoveSpeed.Z;
     }
-    __asm mov ecx, _pPlayer
+    __asm mov ecx, dwCurPlayerActor
     __asm mov edx, 0x5ddbf0
     __asm call edx
-    if (g_hookCollisionPed->dwPhysicalFlags & 0x40000 && g_hookCollisionPed->dwPhysicalFlags & 0x800000 && g_hookCollisionPed->dwPhysicalFlags & 0x200000)
+    if (_pPlayer->dwPhysicalFlags & 0x40000 && _pPlayer->dwPhysicalFlags & 0x800000 && _pPlayer->dwPhysicalFlags & 0x200000)
     {
-        if (g_hookCollisionPed->mat)
+        if (_pPlayer->mat)
         {
-            g_hookCollisionPed->mat->pos.X = g_hookSavedMatrix.pos.X;
-            g_hookCollisionPed->mat->pos.Y = g_hookSavedMatrix.pos.Y;
-            g_hookCollisionPed->mat->pos.Z = g_hookSavedMatrix.pos.Z;
+            _pPlayer->mat->pos.X = g_hookSavedMatrix.pos.X;
+            _pPlayer->mat->pos.Y = g_hookSavedMatrix.pos.Y;
+            _pPlayer->mat->pos.Z = g_hookSavedMatrix.pos.Z;
         }
-        g_hookCollisionPed->vecMoveSpeed.X = 0;
-        g_hookCollisionPed->vecMoveSpeed.Y = 0;
+        _pPlayer->vecMoveSpeed.X = 0;
+        _pPlayer->vecMoveSpeed.Y = 0;
     }
     __asm popad
     __asm ret
@@ -1049,18 +1049,18 @@ __declspec(naked) void CCivilianPed_ProcessControl_Hook()
 // 0x000a2ab0
 __declspec(naked) void CPed_GetWeaponSkill_Hook()
 {
-    __asm mov _pPlayer, ecx
-    g_hookCollisionPed = _pPlayer;
+    __asm mov dwCurPlayerActor, ecx
+    _pPlayer = dwCurPlayerActor;
     byteInternalPlayer = *pbyteCurrentPlayer;
-    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
-    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
+    byteCurPlayer = FindPlayerNumFromPedPtr(dwCurPlayerActor);
+    if (dwCurPlayerActor && byteCurPlayer && !byteInternalPlayer)
     {
         GameStoreLocalPlayerSkills();
         GameSetRemotePlayerSkills(byteCurPlayer);
         g_hookRestoreSkills = 1;
     }
     __asm {
-        mov ecx, _pPlayer
+        mov ecx, dwCurPlayerActor
         movsx eax, byte ptr [ecx+0x718]
         imul eax, eax, 0x1c
         mov eax, [eax+ecx+0x5a0]
@@ -1083,11 +1083,11 @@ __declspec(naked) void TaskUseGun_SetPedPosition_Hook()
     __asm {
         mov dwSavedEcx, ecx
         mov eax, [esp+4]
-        mov _pPlayer, eax
+        mov dwCurPlayerActor, eax
     }
     byteInternalPlayer = *pbyteCurrentPlayer;
-    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
-    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
+    byteCurPlayer = FindPlayerNumFromPedPtr(dwCurPlayerActor);
+    if (dwCurPlayerActor && byteCurPlayer && !byteInternalPlayer)
     {
         GameStoreLocalPlayerKeys();
         GameSetRemotePlayerKeys(byteCurPlayer);
@@ -1106,7 +1106,7 @@ __declspec(naked) void TaskUseGun_SetPedPosition_Hook()
         *pbyteCurrentPlayer = byteCurPlayer;
         __asm {
             mov ecx, dwSavedEcx
-            push _pPlayer
+            push dwCurPlayerActor
             mov eax, 0x624ed0
             call eax
         }
@@ -1123,7 +1123,7 @@ __declspec(naked) void TaskUseGun_SetPedPosition_Hook()
         g_hookLocalPedControl = 1;
         __asm {
             mov ecx, dwSavedEcx
-            push _pPlayer
+            push dwCurPlayerActor
             mov eax, 0x624ed0
             call eax
         }
@@ -1139,7 +1139,7 @@ __declspec(naked) void TaskUseGun_ProcessPed_Hook()
     __asm {
         mov dword ptr [dwSavedEcx], ecx
         mov eax, dword ptr [esp + 4]
-        mov dword ptr [_pPlayer], eax
+        mov dword ptr [dwCurPlayerActor], eax
     }
     // clang-format on
     UnFuck((void*)0x858ef0, 4);
@@ -1148,7 +1148,7 @@ __declspec(naked) void TaskUseGun_ProcessPed_Hook()
     // clang-format off
     __asm {
         mov ecx, dword ptr [dwSavedEcx]
-        push dword ptr [_pPlayer]
+        push dword ptr [dwCurPlayerActor]
         mov eax, 0x62a380
         call eax
         mov dword ptr [g_hookUseGunResult], eax
@@ -1168,22 +1168,22 @@ __declspec(naked) void TaskPlayerOnFoot_MakeAbortable_Hook()
     __asm {
         mov g_hookOnFootTask, ecx
         mov eax, [esp+4]
-        mov _pPlayer, eax
+        mov dwCurPlayerActor, eax
         mov eax, [esp+8]
         mov g_hookOnFootAbortPriority, eax
         mov eax, [esp+0xc]
         mov g_hookOnFootAbortEvent, eax
     }
     byteInternalPlayer = *pbyteCurrentPlayer;
-    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
-    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
+    byteCurPlayer = FindPlayerNumFromPedPtr(dwCurPlayerActor);
+    if (dwCurPlayerActor && byteCurPlayer && !byteInternalPlayer)
     {
         GameStoreLocalPlayerSkills();
         GameSetRemotePlayerSkills(byteCurPlayer);
         __asm {
             push g_hookOnFootAbortEvent
             push g_hookOnFootAbortPriority
-            push _pPlayer
+            push dwCurPlayerActor
             mov ecx, g_hookOnFootTask
             mov edx, 0x6857e0
             call edx
@@ -1195,7 +1195,7 @@ __declspec(naked) void TaskPlayerOnFoot_MakeAbortable_Hook()
         __asm {
             push g_hookOnFootAbortEvent
             push g_hookOnFootAbortPriority
-            push _pPlayer
+            push dwCurPlayerActor
             mov ecx, g_hookOnFootTask
             mov edx, 0x6857e0
             call edx
@@ -1208,17 +1208,17 @@ __declspec(naked) void TaskPlayerOnFoot_ProcessPed_Hook()
 {
     __asm {
         mov eax, [esp+4]
-        mov _pPlayer, eax
+        mov dwCurPlayerActor, eax
         mov g_hookOnFootTask, ecx
     }
     byteInternalPlayer = *pbyteCurrentPlayer;
-    byteCurPlayer = FindPlayerNumFromPedPtr(_pPlayer);
-    if (_pPlayer && byteCurPlayer && !byteInternalPlayer)
+    byteCurPlayer = FindPlayerNumFromPedPtr(dwCurPlayerActor);
+    if (dwCurPlayerActor && byteCurPlayer && !byteInternalPlayer)
     {
         GameStoreLocalPlayerSkills();
         GameSetRemotePlayerSkills(byteCurPlayer);
         __asm {
-            push _pPlayer
+            push dwCurPlayerActor
             mov ecx, g_hookOnFootTask
             mov edx, 0x688810
             call edx
@@ -1228,7 +1228,7 @@ __declspec(naked) void TaskPlayerOnFoot_ProcessPed_Hook()
     else
     {
         __asm {
-            push _pPlayer
+            push dwCurPlayerActor
             mov ecx, g_hookOnFootTask
             mov edx, 0x688810
             call edx
@@ -1302,7 +1302,7 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         g_hookVehicleLeanTarget = _pVehicle->fBikeLeanTarget;
         *pbyteCurrentPlayer = 0;
         _pVehicle->pDriver->dwPedType = 4;
-        g_hookVehicleStatus = _pVehicle->nControlFlags;
+        byteSaveControlFlags = _pVehicle->nControlFlags;
         _pVehicle->nControlFlags = 0x1a;
         // clang-format off
         __asm {
@@ -1312,7 +1312,7 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
             call edx
         }
         // clang-format on
-        _pVehicle->nControlFlags = g_hookVehicleStatus;
+        _pVehicle->nControlFlags = byteSaveControlFlags;
         _pVehicle->pDriver->dwPedType = 0;
         *pbyteCurrentPlayer = byteCurPlayer;
         if (_pVehicle->mat)
@@ -1790,9 +1790,9 @@ __declspec(naked) void CCamera_CamShake_Sniper_Hook() { __asm ret }
 __declspec(naked) void CWeapon_TakePhotograph_Hook()
 {
     __asm mov ebx, [esp+8]
-    __asm mov _pPlayer, ebx
+    __asm mov dwCurPlayerActor, ebx
     __asm pushad
-    if (_pPlayer == GamePool_FindPlayerPed())
+    if (dwCurPlayerActor == GamePool_FindPlayerPed())
     {
         *(BYTE*)0xc8a7c0 = 1;
         *(BYTE*)0xc8a7c1 = 1;
@@ -1964,13 +1964,13 @@ __declspec(naked) void PickUpPickup_Hook()
 // 0x000a3ce0
 __declspec(naked) void CProjectileInfo_Update_Hook()
 {
-    __asm mov g_hookProjectileObject, esi
-    __asm mov g_hookProjectileInfo, ebx
+    __asm mov dwProjectile, esi
+    __asm mov dwProjectile_Pool_Entry, ebx
     __asm pushad
-    if (!g_hookProjectileInfo->creator)
+    if (!dwProjectile_Pool_Entry->creator)
     {
         __asm {
-            push g_hookProjectileObject
+            push dwProjectile
             mov eax, 0x739a40
             call eax
             add esp, 4
@@ -2108,15 +2108,15 @@ __declspec(naked) void SetEnvironmentMapCB_Hook()
 {
     __asm {
         mov eax, [esp+4]
-        mov g_hookEnvMapMaterial, eax
+        mov dwMat, eax
         mov eax, [esp+8]
-        mov g_hookEnvMapTexture, eax
+        mov dwDataParam, eax
     }
     UnFuck((void*)0x6d64f0, 1);
     *(BYTE*)0x6d64f0 = 0xc3;
     __asm {
         push 0
-        push g_hookEnvMapMaterial
+        push dwMat
         mov edx, 0x811c80
         call edx
         pop edx
@@ -3587,7 +3587,7 @@ __declspec(naked) void CStreaming_RequestModel_Hook()
 }
 
 // 0x000a5c10
-DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD nameLength, void* arg2)
+DWORD __cdecl NodeNameStreamRead_Hook(void* stream, DWORD nameLength, void* object)
 {
     DWORD result = 0;
     if (nameLength >= 24)
@@ -3605,9 +3605,9 @@ DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD nameLength, void* arg2)
     }
     // clang-format off
     __asm {
-        push arg2
+        push object
         push nameLength
-        push arg0
+        push stream
         mov edx, 0x72fa50
         call edx
         mov result, eax
@@ -3620,26 +3620,26 @@ DWORD __cdecl NodeNameStreamRead_Hook(void* arg0, DWORD nameLength, void* arg2)
 }
 
 // 0x000a5c90
-DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* arg0, DWORD dataLength, void* arg2)
+DWORD __cdecl RpGeometry2dEffectStreamRead_Hook(void* stream, DWORD dataLength, void* object)
 {
     DWORD result = 0;
     if (g_gameCustomStreamRead)
     {
         g_gameStreamBuffer = calloc(1, dataLength);
-        GameReadStream(arg0, g_gameStreamBuffer, dataLength);
-        GameParseStreamData(g_gameStreamBuffer, dataLength, arg2);
+        GameReadStream(stream, g_gameStreamBuffer, dataLength);
+        GameParseStreamData(g_gameStreamBuffer, dataLength, object);
         if (g_gameStreamBuffer)
         {
             free(g_gameStreamBuffer);
             g_gameStreamBuffer = 0;
         }
-        return (DWORD)arg0;
+        return (DWORD)stream;
     }
     // clang-format off
     __asm {
-        push arg2
+        push object
         push dataLength
-        push arg0
+        push stream
         mov eax, 0x6f9fd0
         call eax
         mov result, eax
@@ -3775,8 +3775,8 @@ void GameInstallHooks()
     InstallHook(0x4b5ac0, (DWORD)PedDamage_Hook, 0x4b5abc, PedDamage_HookJmpCode, 6);
     InstallCallHook(0x4d41c0, (DWORD)CAnimManager_UncompressAnimation_Hook, 0xe9);
     InstallCallHook(0x4e7427, (DWORD)AddPoliceAudioEvent_Hook);
-    InstallHook(0x738f3a, (DWORD)CProjectileInfo_Update_Hook, 0x738b1b, g_projectileUpdateHookJump, 6);
-    InstallHook(0x738877, (DWORD)RemoveDetonatorProjectiles_Hook, 0x73885b, g_detonatorHookJump, 6);
+    InstallHook(0x738f3a, (DWORD)CProjectileInfo_Update_Hook, 0x738b1b, CProjectileInfo_Update_HookJmpCode, 6);
+    InstallHook(0x738877, (DWORD)RemoveDetonatorProjectiles_Hook, 0x73885b, CWeapon__Satchel__Activate_HookJmpCode, 6);
     InstallHook(0x6a0050, (DWORD)CText_Get_Hook, 0x6a0043, GetText_HookJmpCode, 9);
     InstallCallHook(0x6fded6, (DWORD)PlateRasterCreate_Hook);
     if (iGtaVersion == 1)

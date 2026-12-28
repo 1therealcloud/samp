@@ -30,21 +30,21 @@
 #include <string.h>
 
 // 0x00117840
-const SCRIPT_COMMAND g_localTrainCameraCommand = {0x158, "iii"};
+const SCRIPT_COMMAND camera_on_vehicle = {0x158, "iii"};
 // 0x00117854
 const SCRIPT_COMMAND camera_on_actor = {0x159, "iii"};
 // 0x0013c0a0
-DWORD g_localSkipInitialState = 1;
+DWORD bFirstSpawn = 1;
 // 0x0013c0a4
-DWORD g_localTrainCameraTick = 0xffffffff;
+DWORD dwEnterVehTimeElasped = 0xffffffff;
 // 0x0013c0a8
-DWORD g_localOnFootSendRate = 30;
+DWORD iNetModeNormalOnfootSendRate = 30;
 // 0x0013c0ac
-DWORD g_localInCarSendRate = 30;
+DWORD iNetModeNormalIncarSendRate = 30;
 // 0x0013c0b0
-DWORD g_localAimSendRate = 30;
+DWORD iNetModeFiringSendRate = 30;
 // 0x0013c0b4
-DWORD g_localSendMultiplier = 2;
+DWORD iNetModeSendMultiplier = 2;
 // 0x001569a8
 VECTOR g_localSurfPedTurnSpeed = {0};
 // 0x001569b8
@@ -114,7 +114,7 @@ void CLocalPlayer::ResetAllSyncAttributes()
     m_byteCurInterior = 0;
     m_LastVehicle = 0xffff;
     m_bInRCMode = 0;
-    m_DamageVehicle = 0xffff;
+    m_DamageVehicleUpdating = 0xffff;
     m_wCameraTargets[0] = 0xffff;
     m_wCameraTargets[1] = 0xffff;
     m_wCameraTargets[2] = 0xffff;
@@ -479,7 +479,7 @@ DWORD CLocalPlayer::GetOptimumInCarSendRate()
     {
         if (pNetGame->IsLanMode())
             return 15;
-        return pGame->CountUsedPlayerSlots() + g_localInCarSendRate;
+        return pGame->CountUsedPlayerSlots() + iNetModeNormalIncarSendRate;
     }
     return 1000;
 }
@@ -491,7 +491,7 @@ DWORD CLocalPlayer::GetOptimumOnFootSendRate()
     {
         if (pNetGame->IsLanMode())
             return 15;
-        return pGame->CountUsedPlayerSlots() + g_localOnFootSendRate;
+        return pGame->CountUsedPlayerSlots() + iNetModeNormalOnfootSendRate;
     }
     return 1000;
 }
@@ -542,10 +542,10 @@ BOOL CLocalPlayer::Spawn()
     camera->Restore();
     pGame->DisplayHud(TRUE);
     m_pPlayerPed->TogglePlayerControllable(TRUE);
-    if (!g_localSkipInitialState)
+    if (!bFirstSpawn)
         m_pPlayerPed->SetInitialState();
     else
-        g_localSkipInitialState = 0;
+        bFirstSpawn = 0;
     pGame->RefreshStreamingAt(m_SpawnInfo.vecPos.X, m_SpawnInfo.vecPos.Y);
     if (m_pPlayerPed->IsCuffed())
         m_pPlayerPed->SetCuffed(0);
@@ -1003,7 +1003,7 @@ void CLocalPlayer::SendUnoccupiedSyncData(WORD id, BYTE seat)
     stream.Write((char*)&data, 67);
     pNetGame->m_pRakClient->Send(&stream, HIGH_PRIORITY, UNRELIABLE_SEQUENCED, 1);
     vehicles->SetUnoccupiedSyncOwner(id, players->GetLocalPlayerID());
-    vehicle->m_dwLocalUnoccupiedSync = 1;
+    vehicle->m_bUnoccupiedSync = 1;
 }
 
 // 0x00004db0
@@ -1214,8 +1214,8 @@ void CLocalPlayer::SendEnterVehicleNotification(WORD vehicle, BOOL passenger)
     if (object && object->IsATrainPart())
     {
         DWORD handle = object->m_dwGTAId;
-        ScriptCommand(&g_localTrainCameraCommand, handle, 3, 2);
-        g_localTrainCameraTick = GetTickCount();
+        ScriptCommand(&camera_on_vehicle, handle, 3, 2);
+        dwEnterVehTimeElasped = GetTickCount();
     }
 }
 
@@ -1260,32 +1260,32 @@ void CLocalPlayer::ProcessVehicleDamage(WORD id)
     CVehicle* vehicle = vehicles->m_pVehicles[id];
     if (!vehicle)
         return;
-    if (id != m_DamageVehicle)
+    if (id != m_DamageVehicleUpdating)
     {
-        m_dwPanelsDamage = vehicle->GetPanelsDamage();
-        m_dwDoorsDamage = vehicle->GetDoorsDamage();
-        m_byteLightsDamage = vehicle->GetLightsDamage();
-        m_byteTiresDamage = vehicle->GetWheelPopped();
-        m_DamageVehicle = id;
+        m_dwLastPanelDamageStatus = vehicle->GetPanelsDamage();
+        m_dwLastDoorDamageStatus = vehicle->GetDoorsDamage();
+        m_byteLastLightsDamageStatus = vehicle->GetLightsDamage();
+        m_byteLastTiresDamageStatus = vehicle->GetWheelPopped();
+        m_DamageVehicleUpdating = id;
         return;
     }
-    if (m_dwPanelsDamage == vehicle->GetPanelsDamage() && m_dwDoorsDamage == vehicle->GetDoorsDamage() && m_byteLightsDamage == vehicle->GetLightsDamage() &&
-        m_byteTiresDamage == vehicle->GetWheelPopped())
+    if (m_dwLastPanelDamageStatus == vehicle->GetPanelsDamage() && m_dwLastDoorDamageStatus == vehicle->GetDoorsDamage() && m_byteLastLightsDamageStatus == vehicle->GetLightsDamage() &&
+        m_byteLastTiresDamageStatus == vehicle->GetWheelPopped())
         return;
-    m_dwPanelsDamage = vehicle->GetPanelsDamage();
-    m_dwDoorsDamage = vehicle->GetDoorsDamage();
-    m_byteLightsDamage = vehicle->GetLightsDamage();
-    m_byteTiresDamage = vehicle->GetWheelPopped();
+    m_dwLastPanelDamageStatus = vehicle->GetPanelsDamage();
+    m_dwLastDoorDamageStatus = vehicle->GetDoorsDamage();
+    m_byteLastLightsDamageStatus = vehicle->GetLightsDamage();
+    m_byteLastTiresDamageStatus = vehicle->GetWheelPopped();
     RakNet::BitStream stream;
-    WORD sentId = m_DamageVehicle;
+    WORD sentId = m_DamageVehicleUpdating;
     stream.Write(sentId);
-    DWORD panels = m_dwPanelsDamage;
+    DWORD panels = m_dwLastPanelDamageStatus;
     stream.Write(panels);
-    DWORD doors = m_dwDoorsDamage;
+    DWORD doors = m_dwLastDoorDamageStatus;
     stream.Write(doors);
-    BYTE lights = m_byteLightsDamage;
+    BYTE lights = m_byteLastLightsDamageStatus;
     stream.Write(lights);
-    BYTE tires = m_byteTiresDamage;
+    BYTE tires = m_byteLastTiresDamageStatus;
     stream.Write(tires);
     pNetGame->m_pRakClient->RPC(RPC_DamageVehicle, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
 }
@@ -1491,7 +1491,7 @@ void CLocalPlayer::ProcessSpectating()
                 if (vehicle)
                 {
                     DWORD local2 = vehicle->m_dwGTAId;
-                    ScriptCommand(&g_localTrainCameraCommand, local2, (DWORD)m_byteSpectateMode, 2);
+                    ScriptCommand(&camera_on_vehicle, local2, (DWORD)m_byteSpectateMode, 2);
                     m_bSpectateProcessed = 1;
                 }
             }
@@ -1634,15 +1634,15 @@ bool CLocalPlayer::ProcessUnoccupiedSync(WORD id, CVehicle* vehicle)
     // driven by someone else or out of range
     if ((driver && (driver->dwStateFlags & 0x100)) || vehicle->GetDistanceFromLocalPlayerPed() > 90.0f)
     {
-        vehicle->m_dwLocalUnoccupiedSync = 0;
-        vehicle->m_dwRemoteUnoccupiedSync = 0;
+        vehicle->m_bUnoccupiedSync = 0;
+        vehicle->m_bRemoteUnocSync = 0;
         return false;
     }
     // parked or being towed
     if (vehicle->IsStationary() || vehicle->GetTractor())
     {
-        vehicle->m_dwLocalUnoccupiedSync = 0;
-        vehicle->m_dwRemoteUnoccupiedSync = 0;
+        vehicle->m_bUnoccupiedSync = 0;
+        vehicle->m_bRemoteUnocSync = 0;
         return false;
     }
     for (int seat = 0; seat <= 7; ++seat)
@@ -1883,10 +1883,10 @@ BOOL CLocalPlayer::Process()
             m_dwAnimationSent = 0;
         }
         DWORD now = GetTickCount();
-        if (g_localTrainCameraTick != 0xffffffff && now - g_localTrainCameraTick > 5000 && !m_pPlayerPed->IsInVehicle())
+        if (dwEnterVehTimeElasped != 0xffffffff && now - dwEnterVehTimeElasped > 5000 && !m_pPlayerPed->IsInVehicle())
         {
             pGame->m_pGameCamera->Restore();
-            g_localTrainCameraTick = 0xffffffff;
+            dwEnterVehTimeElasped = 0xffffffff;
         }
         if ((int)now >= *(int*)&m_iDisplayZoneTick)
             pGame->EnableZoneNames(pNetGame->m_pSettings->m_bZoneNames);
@@ -1976,7 +1976,7 @@ BOOL CLocalPlayer::Process()
             }
             else if (g_netStatsShotCompMode == 2)
             {
-                if (now - m_dwLastAimSendTick <= g_localAimSendRate)
+                if (now - m_dwLastAimSendTick <= iNetModeFiringSendRate)
                     goto aimDone;
             }
             else if (now - m_dwLastAimSendTick <= 100)

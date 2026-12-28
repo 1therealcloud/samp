@@ -88,7 +88,7 @@ CScoreBoard::CScoreBoard(IDirect3DDevice9* device)
         m_fHeight = 600.0f;
     }
     m_fHeaderHeight = 60.0f;
-    unknown20 = 0;
+    m_bSorted = 0;
     m_fIdWidthRatio = 0.085f;
     m_fScoreWidthRatio = 0.265625f;
     m_fNameWidthRatio = 0.4375f;

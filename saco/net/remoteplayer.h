@@ -79,7 +79,7 @@ public:
 
     DWORD m_dwStreamUpdate, m_bShowNameTag, m_dwJetpackState;
     BYTE m_byteSpecialAction;
-    BYTE unknown0d[12];
+    VECTOR m_vecReferencePosition;
     INCAR_SYNC_DATA m_icSync;
     TRAILER_SYNC_DATA m_trSync;
     AIM_SYNC_DATA m_aimSync;
@@ -87,7 +87,8 @@ public:
     ONFOOT_SYNC_DATA m_ofSync;
     BYTE m_byteTeam, m_byteState, m_byteSeatID;
     DWORD m_bIsNPC, m_bPassengerDriveByMode;
-    BYTE unknown114[76];
+    BYTE _pad114[12];
+    MATRIX4X4 m_matIncarTarget;
     VECTOR m_vecPositionInaccuracy;
     GameQuaternion m_quatIncarTargetRotation;
     VECTOR m_vecOnfootTargetPos, m_vecOnfootTargetSpeed;

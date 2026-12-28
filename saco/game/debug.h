@@ -40,9 +40,9 @@ extern DWORD bSelVehicleInit;
 // 0x0018de34
 extern CVehicle* pVehicle;
 // 0x0018ddec
-extern DWORD g_debugSelectionFlagA;
+extern DWORD dwDebugEntity1;
 // 0x0018ddf0
-extern DWORD g_debugSelectionFlagB;
+extern DWORD dwDebugEntity2;
 // 0x0011c198
 // 0x0009df10
 void GameBuildRecreateVehicle();

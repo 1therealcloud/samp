@@ -52,7 +52,7 @@ public:
         m_dwPlayerPing = value;
     }
 
-    DWORD unknown00;
+    DWORD _pad00;
     int m_iPlayerScore;
     DWORD m_bNPC;
     DWORD m_dwPlayerPing;

@@ -75,7 +75,7 @@ D3DXMATRIX g_deviceProjectionMatrix;
 // 0x0017ec80
 D3DXMATRIX g_deviceWorldMatrix;
 // 0x0011c7a4
-const SCRIPT_COMMAND g_nametagLineOfSightCommand = {0x6bd, "ffffffiiiii"};
+const SCRIPT_COMMAND get_line_of_sight = {0x6bd, "ffffffiiiii"};
 extern void* g_devicePlateTexture;
 extern CAudioStream* g_renderAudioStream;
 extern CDXUTDialog* pGameUI;
@@ -179,9 +179,9 @@ void RenderPlayerTags()
         memcpy(&PlayerPos, &g_nametagBone, 12);
         CAMERA_AIM* aim = GameGetInternalAim();
         DWORD visible = 0;
-        if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
-        if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
+        if (pNetGame->m_pSettings->m_bNameTagLOS)
+            visible = ScriptCommand(&get_line_of_sight, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
+        if (pNetGame->m_pSettings->m_bNameTagLOS && !visible)
             continue;
         if (remote->m_bIsNPC)
             continue;
@@ -1022,9 +1022,9 @@ void ClientDrawLabels()
         PlayerPos.Z = g_nametagBone.Z;
         CAMERA_AIM* aim = GameGetInternalAim();
         int visible = 0;
-        if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
-        if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
+        if (pNetGame->m_pSettings->m_bNameTagLOS)
+            visible = ScriptCommand(&get_line_of_sight, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
+        if (pNetGame->m_pSettings->m_bNameTagLOS && !visible)
             continue;
         sprintf(szBuffer, "%s (%d)", players->GetPlayerName(id), i);
         if (remote->m_bIsNPC)
@@ -1094,9 +1094,9 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
                         VECTOR position = matrix.pos;
                         char text[260];
                         sprintf(text, "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f",
-                                i, entity->GetModelIndex(), vehicle->GetVehicleSubtype(), vehicle->GetHealth(), pGame->m_bKeepLoadedVehicleModels[entity->GetModelIndex() - 400],
-                                entity->GetDistanceFromLocalPlayerPed(), vehicle->GetPassengersMax(), matrix.pos.X, matrix.pos.Y, matrix.pos.Z, vehicles->m_vecSpawnPosition[i].X,
-                                vehicles->m_vecSpawnPosition[i].Y, vehicles->m_vecSpawnPosition[i].Z);
+                                i, entity->GetModelIndex(), vehicle->GetVehicleSubtype(), vehicle->GetHealth(), pGame->m_byteKeepLoadedVehicles[entity->GetModelIndex() - 400],
+                                entity->GetDistanceFromLocalPlayerPed(), vehicle->GetPassengersMax(), matrix.pos.X, matrix.pos.Y, matrix.pos.Z, vehicles->m_vecSpawnPos[i].X,
+                                vehicles->m_vecSpawnPos[i].Y, vehicles->m_vecSpawnPos[i].Z);
                         pLabel->Draw(&position, text, 0xff358bd4, TRUE, FALSE);
                     }
                 }

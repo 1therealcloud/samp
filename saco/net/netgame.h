@@ -17,8 +17,6 @@ class CLabelPool;
 class CTextDrawPool;
 class RakClientInterface;
 
-// 0x001179c8
-extern const SCRIPT_COMMAND g_netRemoveMapIconCommand;
 struct Packet;
 struct VECTOR;
 #pragma pack(push, 1)
@@ -39,7 +37,7 @@ struct CNetGameSettings
     float m_fNameTagDrawDistance;
     BYTE m_bManualVehicleControl;
     BYTE m_byteWorldTime, m_byteWorldMinute, m_byteWeather;
-    BYTE m_bNameTagLineOfSight;
+    BYTE m_bNameTagLOS;
     DWORD m_iPlayerMarkersMode;
     float m_fGlobalChatRadius;
     BYTE m_bShowPlayerTags;

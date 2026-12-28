@@ -8,7 +8,7 @@ void RegisterRPCs(RakClientInterface* client);
 // 0x00010530
 void InitGame(RPCParameters* parameters);
 // 0x0013c0b4
-extern unsigned long g_localSendMultiplier;
+extern unsigned long iNetModeSendMultiplier;
 // 0x0000e4e0
 void GameModeRestart(RPCParameters* parameters);
 // 0x000109d0

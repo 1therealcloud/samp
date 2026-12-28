@@ -10,17 +10,17 @@
 // 0x0011e280
 const SCRIPT_COMMAND create_actor = {0x9a, "iifffv"};
 // 0x0011e294
-const SCRIPT_COMMAND g_actorImmunityCommand = {0x2ab, "iiiiii"};
+const SCRIPT_COMMAND set_actor_immunities = {0x2ab, "iiiiii"};
 // 0x0011e2a8
-const SCRIPT_COMMAND g_actorConfigurationCommand = {0x446, "ii"};
+const SCRIPT_COMMAND set_actor_can_be_decapitated = {0x446, "ii"};
 // 0x0011e2bc
-const SCRIPT_COMMAND g_actorHeadingCommand = {0x173, "if"};
+const SCRIPT_COMMAND set_actor_z_angle = {0x173, "if"};
 // 0x0011e2d0
-const SCRIPT_COMMAND g_actorKillCommand = {0x321, "i"};
+const SCRIPT_COMMAND kill_actor = {0x321, "i"};
 // 0x0011e2e4
-const SCRIPT_COMMAND g_actorAnimationCommand = {0x812, "issfiiiii"};
+const SCRIPT_COMMAND apply_animation = {0x812, "issfiiiii"};
 // 0x0011e2f8
-const SCRIPT_COMMAND g_actorTaskFlagsCommand = {0x60b, "ii"};
+const SCRIPT_COMMAND set_actor_dicision = {0x60b, "ii"};
 // 0x00181e5c
 void* g_actorTaskBackend = 0;
 
@@ -45,12 +45,12 @@ CActor::CActor(int model, float x, float y, float z, float heading)
         }
     }
     ScriptCommand(&create_actor, 5, model, (double)x, (double)y, (double)(z - 1.0f), &handle);
-    ScriptCommand(&g_actorHeadingCommand, handle, (double)heading);
+    ScriptCommand(&set_actor_z_angle, handle, (double)heading);
     m_dwGTAId = handle;
     m_pPed = GamePool_Ped_GetAt(handle);
     m_pEntity = m_pPed;
-    ScriptCommand(&g_actorConfigurationCommand, m_dwGTAId, 0);
-    ScriptCommand(&g_actorTaskFlagsCommand, m_dwGTAId, 0x10006);
+    ScriptCommand(&set_actor_can_be_decapitated, m_dwGTAId, 0);
+    ScriptCommand(&set_actor_dicision, m_dwGTAId, 0x10006);
 }
 
 // 0x0009be80
@@ -95,7 +95,7 @@ void CActor::PerformAnimation(const char* name, const char* library, float speed
             while (!pGame->IsAnimationLoaded(library));
         }
     }
-    ScriptCommand(&g_actorAnimationCommand, m_dwGTAId, name, library, (double)speed, loop, lockX, lockY, freeze, time);
+    ScriptCommand(&apply_animation, m_dwGTAId, name, library, (double)speed, loop, lockX, lockY, freeze, time);
 }
 
 // 0x0009bfb0
@@ -145,7 +145,7 @@ void CActor::SetHealth(float health)
         return;
     m_pPed->fHealth = health;
     if (m_pPed->fHealth <= 0.0f)
-        ScriptCommand(&g_actorKillCommand, m_dwGTAId);
+        ScriptCommand(&kill_actor, m_dwGTAId);
 }
 
 // 0x0009c090
@@ -211,9 +211,9 @@ void CActor::SetInvulnerable(BYTE enabled)
         return;
     m_byteInvulnerable = enabled;
     if (enabled)
-        ScriptCommand(&g_actorImmunityCommand, m_dwGTAId, 1, 1, 1, 1, 1);
+        ScriptCommand(&set_actor_immunities, m_dwGTAId, 1, 1, 1, 1, 1);
     else
-        ScriptCommand(&g_actorImmunityCommand, m_dwGTAId, 0, 0, 0, 1, 0);
+        ScriptCommand(&set_actor_immunities, m_dwGTAId, 0, 0, 0, 1, 0);
 }
 
 // 0x0009c1d0

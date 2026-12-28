@@ -8,7 +8,7 @@
 #include "gui/gui.h"
 
 // 0x0011c640
-const SCRIPT_COMMAND g_labelLineOfSightCommand = {0x6bd, "ffffffiiiii"};
+const SCRIPT_COMMAND get_line_of_sight = {0x6bd, "ffffffiiiii"};
 
 // 0x0006b5f0
 CLabel::CLabel(IDirect3DDevice9* value)
@@ -45,7 +45,7 @@ void CLabel::RestoreDeviceObjects()
 BOOL CLabel::HasLineOfSight(float x, float y, float z)
 {
     CAMERA_AIM* aim = GameGetInternalAim();
-    if (aim && ScriptCommand(&g_labelLineOfSightCommand, x, y, z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0))
+    if (aim && ScriptCommand(&get_line_of_sight, x, y, z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0))
         return TRUE;
     return FALSE;
 }

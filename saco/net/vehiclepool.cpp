@@ -37,7 +37,7 @@ CVehiclePool::CVehiclePool()
         m_pGTAVehicles[i] = 0;
         m_dwLastTick[i] = tick();
     }
-    memset(m_bSpawnInfoActive, 0, sizeof(m_bSpawnInfoActive));
+    memset(m_bWaitingSlotState, 0, sizeof(m_bWaitingSlotState));
     m_iLargestID = 0;
     m_bLicensePlatesReady = 1;
 }
@@ -74,7 +74,7 @@ void CVehiclePool::AssignSpecialParamsToVehicle(WORD id, BYTE objective, BYTE lo
     if (objective)
     {
         vehicle->m_byteObjectiveVehicle = 1;
-        vehicle->m_dwObjectiveMarkerID = 0;
+        vehicle->m_bSpecialMarkerEnabled = 0;
     }
     vehicle->SetDoorState(locked);
 }
@@ -151,12 +151,12 @@ int CVehiclePool::FindNearestToPoint(float x, float y, float z)
 }
 
 // 0x0001e7d0
-void CVehiclePool::Queue(const VEHICLE_SPAWN_INFO* entry)
+void CVehiclePool::Queue(const NEW_VEHICLE* entry)
 {
     int slot = 0;
     do
     {
-        if (!m_bSpawnInfoActive[slot])
+        if (!m_bWaitingSlotState[slot])
             break;
     }
     while (++slot != 100);
@@ -165,8 +165,8 @@ void CVehiclePool::Queue(const VEHICLE_SPAWN_INFO* entry)
         pChatWindow->AddDebugMessage("All vehicle waiting slots are consumed!");
         return;
     }
-    m_bSpawnInfoActive[slot] = 1;
-    m_SpawnInfo[slot] = *entry;
+    m_bWaitingSlotState[slot] = 1;
+    m_NewVehicleWaiting[slot] = *entry;
 }
 
 // 0x0001e830
@@ -287,7 +287,7 @@ CVehiclePool::~CVehiclePool()
 }
 
 // 0x0001eb40
-BOOL CVehiclePool::New(const VEHICLE_SPAWN_INFO* entry)
+BOOL CVehiclePool::New(const NEW_VEHICLE* entry)
 {
     if (m_pVehicles[entry->VehicleID])
     {
@@ -302,9 +302,9 @@ BOOL CVehiclePool::New(const VEHICLE_SPAWN_INFO* entry)
         m_pVehicles[entry->VehicleID]->SetHealth(entry->fHealth);
         m_pGTAVehicles[entry->VehicleID] = m_pVehicles[entry->VehicleID]->m_pVehicle;
         m_bVehicleSlotState[entry->VehicleID] = TRUE;
-        m_vecSpawnPosition[entry->VehicleID].X = entry->vecPos.X;
-        m_vecSpawnPosition[entry->VehicleID].Y = entry->vecPos.Y;
-        m_vecSpawnPosition[entry->VehicleID].Z = entry->vecPos.Z;
+        m_vecSpawnPos[entry->VehicleID].X = entry->vecPos.X;
+        m_vecSpawnPos[entry->VehicleID].Y = entry->vecPos.Y;
+        m_vecSpawnPos[entry->VehicleID].Z = entry->vecPos.Z;
         if (entry->byteInterior > 0 && m_bVehicleSlotState[entry->VehicleID])
             m_pVehicles[entry->VehicleID]->LinkToInterior(entry->byteInterior);
         if (entry->dwPanels || entry->dwDoors || entry->byteLights)
@@ -338,9 +338,9 @@ void CVehiclePool::NotifyVehicleDeath(WORD id)
 void CVehiclePool::ProcessWaitingList()
 {
     for (int i = 0; i < 100; ++i)
-        if (m_bSpawnInfoActive[i] && pGame->IsModelLoaded(m_SpawnInfo[i].iVehicleType))
+        if (m_bWaitingSlotState[i] && pGame->IsModelLoaded(m_NewVehicleWaiting[i].iVehicleType))
         {
-            VEHICLE_SPAWN_INFO* entry = m_SpawnInfo + i;
+            NEW_VEHICLE* entry = m_NewVehicleWaiting + i;
             New(entry);
             if (entry->iVehicleType == 537)
             {
@@ -362,7 +362,7 @@ void CVehiclePool::ProcessWaitingList()
                 ++entry->VehicleID;
                 New(entry);
             }
-            m_bSpawnInfoActive[i] = 0;
+            m_bWaitingSlotState[i] = 0;
         }
 }
 
