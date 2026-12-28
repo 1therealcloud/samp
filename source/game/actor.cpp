@@ -80,7 +80,7 @@ void CActor::PerformAnimation(const char* name, const char* library, float speed
     int attempts = 0;
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;
-    if (_stricmp(library, "SEX") == 0)
+    if (stricmp(library, "SEX") == 0)
         return;
     if (!g_pGame->IsAnimationLoaded(library))
     {

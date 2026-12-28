@@ -141,7 +141,7 @@ void CInput::EnableCursor()
 InputCommand CInput::GetCommandHandler(const char* name)
 {
     for (int i = 0; i != m_nCommandCount; ++i)
-        if (!_stricmp(name, m_szCommandName[i]))
+        if (!stricmp(name, m_szCommandName[i]))
             return m_pCommandProc[i];
     return 0;
 }

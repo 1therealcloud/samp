@@ -119,9 +119,9 @@ void CAudioStream::ReadMetadata()
     const char *artist = 0, *title = 0;
     for (const char* tag = list; *tag; tag += strlen(tag) + 1)
     {
-        if (!_strnicmp(tag, "artist=", 7))
+        if (!strnicmp(tag, "artist=", 7))
             artist = tag + 7;
-        if (!_strnicmp(tag, "title=", 6))
+        if (!strnicmp(tag, "title=", 6))
             title = tag + 6;
     }
     if (artist)
@@ -155,9 +155,9 @@ void __cdecl CAudioStream::Worker(void*)
     if (tags)
         while (*tags)
         {
-            if (!_strnicmp(tags, "icy-name:", 9))
+            if (!strnicmp(tags, "icy-name:", 9))
                 _snprintf(g_audioStreamStation, 256, "%s", tags + 9);
-            if (!_strnicmp(tags, "icy-url:", 8))
+            if (!strnicmp(tags, "icy-url:", 8))
                 _snprintf(g_audioStreamStationUrl, 256, "%s", tags + 8);
             tags += strlen(tags) + 1;
         }
