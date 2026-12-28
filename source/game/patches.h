@@ -39,7 +39,7 @@ void PlayerDriverCustomOpcode();
 #pragma pack(push, 1)
 struct PED_MODEL
 {
-    DWORD vtable;
+    DWORD func_tbl;
     BYTE data[64];
 };
 struct GameModelRecord32

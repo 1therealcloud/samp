@@ -131,20 +131,20 @@ extern float fFarClip;
 CGame::CGame()
 {
     m_pAudio = new CAudio;
-    m_pCamera = new CCamera;
-    m_pPlayerPed = 0;
-    m_checkpoints.enabled = 0;
-    m_checkpoints.raceEnabled = 0;
-    m_checkpoints.raceCheckpoint = 0;
-    m_nCursorMode = 0;
-    m_nInputEnableWaitFrames = 0;
+    m_pGameCamera = new CCamera;
+    m_pGamePlayer = 0;
+    m_checkpoints.m_bCheckpointsEnabled = 0;
+    m_checkpoints.m_bRaceCheckpointsEnabled = 0;
+    m_checkpoints.m_dwRaceCheckpointHandle = 0;
+    m_iCursorMode = 0;
+    m_iInputEnableWaitFrames = 0;
     m_bClockEnabled = FALSE;
     unknown6d = 0;
     memset(g_gameUsedPlayerSlots, 0, sizeof(g_gameUsedPlayerSlots));
-    memset(m_aKeepLoadedVehicleModels, 0, sizeof(m_aKeepLoadedVehicleModels));
-    m_nTrackedNameDigestMatches = 0;
+    memset(m_bKeepLoadedVehicleModels, 0, sizeof(m_bKeepLoadedVehicleModels));
+    m_dwTrackedNameDigestMatches = 0;
     m_bHeadMove = TRUE;
-    m_nFrameLimiter = 90;
+    m_iFrameLimiter = 90;
 }
 
 // 0x0009fe50
@@ -213,13 +213,13 @@ BYTE CGame::CountUsedPlayerSlots()
 }
 
 // 0x0009ff50
-CPlayerPed* CGame::CreatePed(int model, float x, float y, float z, float rotation, DWORD, BOOL playerFlag)
+CPlayerPed* CGame::NewPlayer(int model, float x, float y, float z, float rotation, DWORD, BOOL playerFlag)
 {
     BYTE slot = FindFreePlayerSlot();
     if (!slot)
         return 0;
     CPlayerPed* ped = new CPlayerPed(slot, model, x, y, z, rotation);
-    if (ped && ped->m_pGamePed)
+    if (ped && ped->m_pPed)
     {
         g_gameUsedPlayerSlots[slot] = 1;
         if (playerFlag)
@@ -236,7 +236,7 @@ BOOL CGame::RemovePed(CPlayerPed* ped)
 {
     if (ped)
     {
-        BYTE player = ped->m_nPlayerNumber;
+        BYTE player = ped->m_bytePlayerNumber;
         delete ped;
         g_gameUsedPlayerSlots[player] = FALSE;
         return TRUE;
@@ -245,15 +245,15 @@ BOOL CGame::RemovePed(CPlayerPed* ped)
 }
 
 // 0x000a0090
-CVehicle* CGame::CreateVehicle(int model, float x, float y, float z, float rotation, BOOL siren)
+CVehicle* CGame::NewVehicle(int model, float x, float y, float z, float rotation, BOOL siren)
 {
     // Native indexes this+model-0x122 without a model-range check.
     DWORD keepLoaded = 0;
-    if (m_aKeepLoadedVehicleModels[model - 400])
+    if (m_bKeepLoadedVehicleModels[model - 400])
         keepLoaded = 1;
     CVehicle* vehicle = new CVehicle(model, x, y, z, rotation, keepLoaded, siren);
     // Native dereferences even a null allocation; failed backend creation leaks this wrapper.
-    return vehicle->m_pGameVehicle ? vehicle : 0;
+    return vehicle->m_pVehicle ? vehicle : 0;
 }
 
 // 0x000a0120
@@ -281,7 +281,7 @@ CObject* CGame::NewObject(int model, float x, float y, float z, VECTOR rotation,
 }
 
 // 0x000a0210
-int CGame::GetWeaponModel(int weapon)
+int CGame::GetWeaponModelIDFromWeapon(int weapon)
 {
     return GameGetWeaponModelIDFromWeaponID(weapon);
 }
@@ -294,7 +294,7 @@ BOOL CGame::IsKeyPressed(int key)
 }
 
 // 0x000a0240
-float CGame::FindGroundZ(float x, float y, float z)
+float CGame::FindGroundZForCoord(float x, float y, float z)
 {
     ScriptCommand(&get_ground_z, (double)x, (double)y, (double)z, &z);
     return z;
@@ -384,12 +384,12 @@ void GameDisableMouseCalls()
 }
 
 // 0x000a0410
-void CGame::ProcessInputEnabling()
+void CGame::ProcessInputDisabling()
 {
     CGame* state = this;
-    if (state->m_nCursorMode == 0)
+    if (state->m_iCursorMode == 0)
     {
-        if (state->m_nInputEnableWaitFrames == 0)
+        if (state->m_iInputEnableWaitFrames == 0)
         {
             UnFuck((void*)0x541df5, 5);
             memcpy((void*)0x541df5, g_gameKeyCall, 5);
@@ -424,10 +424,10 @@ void CGame::ProcessInputEnabling()
             UnFuck((void*)0x6194a0, 1);
             *(BYTE*)0x6194a0 = 0xe9;
             pD3DDevice->ShowCursor(FALSE);
-            --state->m_nInputEnableWaitFrames;
+            --state->m_iInputEnableWaitFrames;
         }
-        else if (state->m_nInputEnableWaitFrames > 0)
-            --state->m_nInputEnableWaitFrames;
+        else if (state->m_iInputEnableWaitFrames > 0)
+            --state->m_iInputEnableWaitFrames;
     }
 }
 
@@ -449,20 +449,20 @@ void CGame::SetCursorMode(int mode, BOOL immediately)
         UnFuck((void*)0x6194a0, 1);
         *(BYTE*)0x6194a0 = 0xc3;
         pD3DDevice->ShowCursor(TRUE);
-        state->m_nCursorMode = 2;
+        state->m_iCursorMode = 2;
     }
     else if (mode == 1)
     {
-        if (state->m_nCursorMode != 1)
+        if (state->m_iCursorMode != 1)
         {
             UnFuck((void*)0x541df5, 5);
             memset((void*)0x541df5, 0x90, 5);
-            state->m_nCursorMode = 1;
+            state->m_iCursorMode = 1;
         }
     }
     else if (mode == 3)
     {
-        if (state->m_nCursorMode != 3)
+        if (state->m_iCursorMode != 3)
         {
             GameDisableMouseCalls();
             *(DWORD*)0xb73424 = 0;
@@ -474,12 +474,12 @@ void CGame::SetCursorMode(int mode, BOOL immediately)
             UnFuck((void*)0x6194a0, 1);
             *(BYTE*)0x6194a0 = 0xc3;
             pD3DDevice->ShowCursor(TRUE);
-            state->m_nCursorMode = 3;
+            state->m_iCursorMode = 3;
         }
     }
     else if (mode == 4)
     {
-        if (state->m_nCursorMode != 4)
+        if (state->m_iCursorMode != 4)
         {
             GameDisableMousePointers();
             *(DWORD*)0xb73424 = 0;
@@ -490,14 +490,14 @@ void CGame::SetCursorMode(int mode, BOOL immediately)
             // clang-format on
             UnFuck((void*)0x6194a0, 1);
             *(BYTE*)0x6194a0 = 0xc3;
-            state->m_nCursorMode = 4;
+            state->m_iCursorMode = 4;
         }
     }
-    else if (mode == 0 && state->m_nCursorMode != 0)
+    else if (mode == 0 && state->m_iCursorMode != 0)
     {
-        state->m_nInputEnableWaitFrames = immediately ? 0 : 10;
+        state->m_iInputEnableWaitFrames = immediately ? 0 : 10;
         pD3DDevice->ShowCursor(FALSE);
-        state->m_nCursorMode = 0;
+        state->m_iCursorMode = 0;
     }
 }
 
@@ -529,13 +529,13 @@ void CGame::StartGame()
 }
 
 // 0x000a0760
-BOOL CGame::IsMenuVisible()
+BOOL CGame::IsMenuActive()
 {
     return *(DWORD*)0xba67a4 != 0;
 }
 
 // 0x000a0770
-BOOL CGame::IsStarted()
+BOOL CGame::IsGameLoaded()
 {
     return *(BYTE*)0xba6831 == 0;
 }
@@ -555,7 +555,7 @@ void CGame::LoadRequestedModels()
 
 // Invalid IDs report TRUE. Preserve the inclusive upper bound and raw result.
 // 0x000a07b0
-BOOL CGame::IsModelAvailable(int model)
+BOOL CGame::IsModelLoaded(int model)
 {
     if (model <= 20000 && model >= 0)
         return ScriptCommand(&is_model_available, model);
@@ -563,7 +563,7 @@ BOOL CGame::IsModelAvailable(int model)
 }
 
 // 0x000a07e0
-void CGame::ReleaseModel(int model, BYTE force)
+void CGame::RemoveModel(int model, BYTE force)
 {
     if (model >= 0)
     {
@@ -661,7 +661,7 @@ void CGame::GetWorldTime(BYTE* hour, BYTE* minute)
 }
 
 // 0x000a0940
-void CGame::LetTimeGo(char enabled)
+void CGame::ToggleThePassingOfTime(char enabled)
 {
     UnFuck((void*)0x52cf10, 1);
     if (enabled)
@@ -725,7 +725,7 @@ void CGame::SetFrontendFlagBA6794()
 // 0x000a09f0
 void CGame::SetFrameLimiter(int value)
 {
-    m_nFrameLimiter = value;
+    m_iFrameLimiter = value;
     UnFuck((void*)0xc1704c, 4);
     *(DWORD*)0xc1704c = 200;
 }
@@ -753,7 +753,7 @@ void CGame::DisableTrainTraffic()
 }
 
 // 0x000a0a60
-void CGame::RefreshRenderer(float x, float y)
+void CGame::RefreshStreamingAt(float x, float y)
 {
     ScriptCommand(&g_gameRefreshRendererCommand, (double)x, (double)y);
 }
@@ -778,7 +778,7 @@ void CGame::ReleaseAnimation(const char* name)
 }
 
 // 0x000a0b00
-void CGame::EnableRadar(BOOL enabled)
+void CGame::ToggleRadar(BOOL enabled)
 {
     // GTA SA virtual address: radar-disable byte.
     *(BYTE*)0xbaa3fb = enabled == 0;
@@ -808,18 +808,18 @@ void CGame::DisplayGameText(const char* text, int time, int style)
 }
 
 // 0x000a0b80
-void CGame::DeleteRacingCheckpoint()
+void CGame::DisableRaceCheckpoint()
 {
-    if (m_checkpoints.raceCheckpoint)
+    if (m_checkpoints.m_dwRaceCheckpointHandle)
     {
-        ScriptCommand(&destroy_racing_checkpoint, m_checkpoints.raceCheckpoint);
-        m_checkpoints.raceCheckpoint = 0;
+        ScriptCommand(&destroy_racing_checkpoint, m_checkpoints.m_dwRaceCheckpointHandle);
+        m_checkpoints.m_dwRaceCheckpointHandle = 0;
     }
-    m_checkpoints.raceEnabled = 0;
+    m_checkpoints.m_bRaceCheckpointsEnabled = 0;
 }
 
 // 0x000a0bb0
-DWORD CGame::CreateMarker(int icon, float x, float y, float z, DWORD color, int type)
+DWORD CGame::CreateRadarMarkerIcon(int icon, float x, float y, float z, DWORD color, int type)
 {
     DWORD marker = 0;
     if (type == 0)
@@ -849,13 +849,13 @@ DWORD CGame::CreateMarker(int icon, float x, float y, float z, DWORD color, int 
 }
 
 // 0x000a0ce0
-void CGame::DeleteMarker(DWORD marker)
+void CGame::DisableMarker(DWORD marker)
 {
     ScriptCommand(&g_gameDeleteMarkerCommand, marker);
 }
 
 // 0x000a0d00
-BYTE CGame::GetCurrentInterior()
+BYTE CGame::GetActiveInterior()
 {
     DWORD interior;
     ScriptCommand(&g_gameCurrentInteriorCommand, &interior);
@@ -872,7 +872,7 @@ void CGame::UpdateFarClippingPlane()
         ScriptCommand(&g_gameCurrentInteriorCommand, &interior);
         if ((BYTE)interior == 0)
         {
-            fFarClip = 1250.0f - ped->matrix->position.z * 2.0f;
+            fFarClip = 1250.0f - ped->mat->pos.Z * 2.0f;
             if (fFarClip < 700.0f)
                 fFarClip = 700.0f;
         }
@@ -884,14 +884,14 @@ void CGame::UpdateFarClippingPlane()
 }
 
 // 0x000a0d90
-void CGame::IncreasePlayerMoney(int amount)
+void CGame::AddToLocalMoney(int amount)
 {
     ScriptCommand(&add_to_player_money, 0, amount);
 }
 
 // GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
 // 0x000a0db0
-int CGame::GetPlayerMoney()
+int CGame::GetLocalMoney()
 {
     return *(int*)0xb7ce50;
 }
@@ -1003,7 +1003,7 @@ const char* CGame::GetWeaponName(int weapon)
     }
 }
 
-// inlined counterpart of CGame::IsModelAvailable
+// inlined counterpart of CGame::IsModelLoaded
 #define GameIsModelLoaded(model) \
     ((model) <= 20000 && (model) >= 0 ? ScriptCommand(&is_model_available, (model)) : TRUE)
 
@@ -1045,7 +1045,7 @@ DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
 }
 
 // 0x000a1190
-IDirect3DDevice9* CGame::GetDevice()
+IDirect3DDevice9* CGame::GetD3DDevice()
 {
     // Legacy 0.2x source matches this native body; both RenderWare calls take no stack arguments.
     IDirect3DDevice9* device = 0;
@@ -1073,7 +1073,7 @@ IDirect3DDevice9* CGame::GetDevice()
 // clang-format on
 
 // 0x000a11d0
-void CGame::Restart()
+void CGame::RestartEverything()
 {
     // GTA SA virtual addresses: restart flags and three no-argument backend calls.
     *(BYTE*)0xba67a5 = 1;
@@ -1113,7 +1113,7 @@ void* CGame::GetWeaponInfo(int weapon, int skill)
 }
 
 // 0x000a1220
-void CGame::SetWorldGravity(float gravity)
+void CGame::SetGravity(float gravity)
 {
     // GTA SA virtual address: 0x00863984; store raw float bits without x87 conversion.
     UnFuck((void*)0x863984, 4);
@@ -1128,7 +1128,7 @@ void CGame::SetWantedLevel(BYTE level)
 }
 
 // 0x000a1250
-void CGame::SetNumberOfIntroTextLinesThisFrame(WORD value)
+void CGame::SetGameTextCount(WORD value)
 {
     *(WORD*)0xa44b68 = value;
 }
@@ -1162,7 +1162,7 @@ void CGame::EnableClock(bool enable)
 }
 
 // 0x000a1340
-void CGame::EnableZoneDisplaying(BYTE enabled)
+void CGame::EnableZoneNames(BYTE enabled)
 {
     ScriptCommand(&enable_zone_names, (DWORD)enabled);
 }
@@ -1252,7 +1252,7 @@ int CGame::CountLoadedVehicleModels()
 // 0x000a1430
 void CGame::SetRequiredVehicleModels(BYTE* priorities)
 {
-    memset(m_aKeepLoadedVehicleModels, 0, sizeof(m_aKeepLoadedVehicleModels));
+    memset(m_bKeepLoadedVehicleModels, 0, sizeof(m_bKeepLoadedVehicleModels));
     int model = 400;
     do
     {
@@ -1295,7 +1295,7 @@ void CGame::SetRequiredVehicleModels(BYTE* priorities)
             int model = models[i];
             ScriptCommand(&request_model, model);
             ScriptCommand(&load_requested_models);
-            m_aKeepLoadedVehicleModels[model - 400] = true;
+            m_bKeepLoadedVehicleModels[model - 400] = true;
         }
     }
     while (++i != 80);
@@ -1340,12 +1340,12 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
         vehicle->Remove();
         // Native aliases within the same preview-ped storage, not new globals.
         // samp.dll RVAs: vehicle pointer0018f124, flags0018f004.
-        g_gamePreviewPed[0x58c / 4] = (DWORD)vehicle->m_pGameVehicle;
+        g_gamePreviewPed[0x58c / 4] = (DWORD)vehicle->m_pVehicle;
         g_gamePreviewPed[0x46c / 4] |= 0x100;
     }
     if (local)
     {
-        void* playerData = local->playerData;
+        void* playerData = local->pPlayerInfo;
         // clang-format off
         // GTA SA virtual address: thiscall backend(receiver,A4,first,second).
         __asm {
@@ -1481,13 +1481,13 @@ void CGame::ProcessFrameLimiter()
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }
-    CPlayerPed* ped = GetPlayerPed();
+    CPlayerPed* ped = FindPlayerPed();
     DWORD elapsed;
-    if (ped && GetPlayerPed()->HasTaskType268())
+    if (ped && FindPlayerPed()->HasTaskType268())
     {
-        if (*(BYTE*)0xba6794 && (DWORD)m_nFrameLimiter <= 45)
+        if (*(BYTE*)0xba6794 && (DWORD)m_iFrameLimiter <= 45)
         {
-            Sleep((int)(now - g_frameSleepTick), m_nFrameLimiter);
+            Sleep((int)(now - g_frameSleepTick), m_iFrameLimiter);
         }
         else
         {
@@ -1501,7 +1501,7 @@ void CGame::ProcessFrameLimiter()
         if (*(BYTE*)0xba6794)
         {
             elapsed = now - g_frameSleepTick;
-            int limit = m_nFrameLimiter;
+            int limit = m_iFrameLimiter;
             if (elapsed && limit)
             {
                 int period = 1000 / limit;
@@ -1524,7 +1524,7 @@ void CGame::ProcessFrameLimiter()
 }
 
 // 0x000a1bd0
-void CGame::EnableHUD(BOOL enabled)
+void CGame::DisplayHud(BOOL enabled)
 {
     if (enabled)
     {
@@ -1539,90 +1539,90 @@ void CGame::EnableHUD(BOOL enabled)
 }
 
 // 0x000a1c00
-void CGame::SetCheckpoint(const VECTOR* position, const VECTOR* size)
+void CGame::SetCheckpointInformation(const VECTOR* position, const VECTOR* size)
 {
     GameCheckpointState* s = &m_checkpoints;
-    s->position = *position;
-    s->size = *size;
-    if (s->marker)
+    s->m_vecCheckpointPos = *position;
+    s->m_vecCheckpointExtent = *size;
+    if (s->m_dwCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, s->marker);
-        s->marker = 0;
+        ScriptCommand(&g_gameDeleteMarkerCommand, s->m_dwCheckpointMarker);
+        s->m_dwCheckpointMarker = 0;
         DWORD marker = 0;
-        ScriptCommand(&create_radar_marker_without_sphere, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
+        ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecCheckpointPos.X, (double)s->m_vecCheckpointPos.Y, (double)s->m_vecCheckpointPos.Z, 0, &marker);
         ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
         ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
-        s->marker = marker;
+        s->m_dwCheckpointMarker = marker;
     }
 }
 
 // 0x000a1cc0
-void CGame::CreateRacingCheckpoint()
+void CGame::MakeRaceCheckpoint()
 {
     GameCheckpointState* s = &m_checkpoints;
-    if (s->raceCheckpoint)
+    if (s->m_dwRaceCheckpointHandle)
     {
-        ScriptCommand(&destroy_racing_checkpoint, s->raceCheckpoint);
-        s->raceCheckpoint = 0;
+        ScriptCommand(&destroy_racing_checkpoint, s->m_dwRaceCheckpointHandle);
+        s->m_dwRaceCheckpointHandle = 0;
     }
-    s->raceEnabled = 0;
-    ScriptCommand(&create_racing_checkpoint, (DWORD)s->raceType, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z,
-                              (double)s->raceNext.x, (double)s->raceNext.y, (double)s->raceNext.z, (double)s->raceSize, &s->raceCheckpoint);
-    s->raceEnabled = 1;
+    s->m_bRaceCheckpointsEnabled = 0;
+    ScriptCommand(&create_racing_checkpoint, (DWORD)s->m_byteRaceType, (double)s->m_vecRaceCheckpointPos.X, (double)s->m_vecRaceCheckpointPos.Y, (double)s->m_vecRaceCheckpointPos.Z,
+                              (double)s->m_vecRaceCheckpointNext.X, (double)s->m_vecRaceCheckpointNext.Y, (double)s->m_vecRaceCheckpointNext.Z, (double)s->m_fRaceCheckpointSize, &s->m_dwRaceCheckpointHandle);
+    s->m_bRaceCheckpointsEnabled = 1;
 }
 
 // 0x000a1d40
-void CGame::ProcessCheckpoints()
+void CGame::UpdateCheckpoints()
 {
     GameCheckpointState* s = &m_checkpoints;
-    if (s->enabled)
+    if (s->m_bCheckpointsEnabled)
     {
-        CPlayerPed* ped = GetPlayerPed();
+        CPlayerPed* ped = FindPlayerPed();
         if (ped)
         {
-            ScriptCommand(&is_actor_near_point_3d, ped->m_nHandle, (double)s->position.x, (double)s->position.y, (double)s->position.z, (double)s->size.x,
-                                      (double)s->size.y, (double)s->size.z, 1);
-            if (!s->marker)
+            ScriptCommand(&is_actor_near_point_3d, ped->m_dwGTAId, (double)s->m_vecCheckpointPos.X, (double)s->m_vecCheckpointPos.Y, (double)s->m_vecCheckpointPos.Z, (double)s->m_vecCheckpointExtent.X,
+                                      (double)s->m_vecCheckpointExtent.Y, (double)s->m_vecCheckpointExtent.Z, 1);
+            if (!s->m_dwCheckpointMarker)
             {
                 DWORD marker = 0;
-                ScriptCommand(&create_radar_marker_without_sphere, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
+                ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecCheckpointPos.X, (double)s->m_vecCheckpointPos.Y, (double)s->m_vecCheckpointPos.Z, 0, &marker);
                 ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
                 ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
-                s->marker = marker;
+                s->m_dwCheckpointMarker = marker;
             }
         }
     }
-    else if (s->marker)
+    else if (s->m_dwCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, s->marker);
-        s->marker = 0;
+        ScriptCommand(&g_gameDeleteMarkerCommand, s->m_dwCheckpointMarker);
+        s->m_dwCheckpointMarker = 0;
     }
-    if (s->raceEnabled)
+    if (s->m_bRaceCheckpointsEnabled)
     {
-        if (GetPlayerPed() && !s->raceMarker)
+        if (FindPlayerPed() && !s->m_dwRaceCheckpointMarker)
         {
             DWORD marker = 0;
-            ScriptCommand(&create_radar_marker_without_sphere, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z, 0, &marker);
+            ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecRaceCheckpointPos.X, (double)s->m_vecRaceCheckpointPos.Y, (double)s->m_vecRaceCheckpointPos.Z, 0, &marker);
             ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
             ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
-            s->raceMarker = marker;
+            s->m_dwRaceCheckpointMarker = marker;
         }
     }
-    else if (s->raceMarker)
+    else if (s->m_dwRaceCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, s->raceMarker);
-        if (s->raceCheckpoint)
+        ScriptCommand(&g_gameDeleteMarkerCommand, s->m_dwRaceCheckpointMarker);
+        if (s->m_dwRaceCheckpointHandle)
         {
-            ScriptCommand(&destroy_racing_checkpoint, s->raceCheckpoint);
-            s->raceCheckpoint = 0;
+            ScriptCommand(&destroy_racing_checkpoint, s->m_dwRaceCheckpointHandle);
+            s->m_dwRaceCheckpointHandle = 0;
         }
-        s->raceEnabled = 0;
-        s->raceMarker = 0;
+        s->m_bRaceCheckpointsEnabled = 0;
+        s->m_dwRaceCheckpointMarker = 0;
     }
 }
 
 // 0x000a1ee0
-void CGame::ResetMoney()
+void CGame::ResetLocalMoney()
 {
     // GTA SA virtual address: 0x00b7ce50; native abs/negation also preserves INT_MIN on x86.
     int money = *(int*)0xb7ce50;
@@ -1636,24 +1636,24 @@ void CGame::ResetMoney()
 }
 
 // 0x000a1f20
-void CGame::SetRacingCheckpoint(BYTE type, const VECTOR* position, const VECTOR* next, float size)
+void CGame::SetRaceCheckpointInformation(BYTE type, const VECTOR* position, const VECTOR* next, float size)
 {
-    m_checkpoints.racePosition = *position;
-    m_checkpoints.raceNext = *next;
-    m_checkpoints.raceSize = size;
-    m_checkpoints.raceType = type;
-    if (m_checkpoints.raceMarker)
+    m_checkpoints.m_vecRaceCheckpointPos = *position;
+    m_checkpoints.m_vecRaceCheckpointNext = *next;
+    m_checkpoints.m_fRaceCheckpointSize = size;
+    m_checkpoints.m_byteRaceType = type;
+    if (m_checkpoints.m_dwRaceCheckpointMarker)
     {
-        ScriptCommand(&g_gameDeleteMarkerCommand, m_checkpoints.raceMarker);
-        m_checkpoints.raceMarker = 0;
+        ScriptCommand(&g_gameDeleteMarkerCommand, m_checkpoints.m_dwRaceCheckpointMarker);
+        m_checkpoints.m_dwRaceCheckpointMarker = 0;
         DWORD marker = 0;
-        ScriptCommand(&create_radar_marker_without_sphere, (double)m_checkpoints.racePosition.x, (double)m_checkpoints.racePosition.y, (double)m_checkpoints.racePosition.z, 0,
+        ScriptCommand(&create_radar_marker_without_sphere, (double)m_checkpoints.m_vecRaceCheckpointPos.X, (double)m_checkpoints.m_vecRaceCheckpointPos.Y, (double)m_checkpoints.m_vecRaceCheckpointPos.Z, 0,
                                   &marker);
         ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
         ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
-        m_checkpoints.raceMarker = marker;
+        m_checkpoints.m_dwRaceCheckpointMarker = marker;
     }
-    CreateRacingCheckpoint();
+    MakeRaceCheckpoint();
 }
 
 // Eight bytes are read by the native getter; the wrapper also permits8 chars

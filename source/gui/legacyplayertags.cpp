@@ -42,7 +42,7 @@ __declspec(align(4)) BYTE g_legacyPlayerTagStorage[448] = {
 struct HealthBarVertices_s
 {
     float x, y, z;
-    DWORD color;
+    DWORD c;
 };
 #define HealthBarBDRVertices ((HealthBarVertices_s*)(g_legacyPlayerTagStorage))
 #define HealthBarBGVertices ((HealthBarVertices_s*)(g_legacyPlayerTagStorage + 64))

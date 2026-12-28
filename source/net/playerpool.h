@@ -24,83 +24,83 @@ public:
     {
         if (player > 1004)
             return 0;
-        if (!players[player])
+        if (!m_pPlayers[player])
             return 0;
-        return players[player]->GetNpcFlag();
+        return m_pPlayers[player]->GetNpcFlag();
     }
     // 0x0000e330
-    void SetLocalId(WORD id)
+    void SetLocalPlayerID(WORD id)
     {
-        localId = id;
+        m_wLocalPlayerID = id;
     }
     // 0x0000e340
-    void SetScore(WORD id, int value)
+    void UpdateScore(WORD id, int value)
     {
-        if (id == localId)
+        if (id == m_wLocalPlayerID)
         {
-            localScore = value;
+            m_iLocalPlayerScore = value;
             return;
         }
-        if (id <= 1004 && players[id])
-            players[id]->SetScore(value);
+        if (id <= 1004 && m_pPlayers[id])
+            m_pPlayers[id]->SetScore(value);
     }
     // 0x0000e380
-    void SetPing(WORD id, DWORD value)
+    void UpdatePing(WORD id, DWORD value)
     {
-        if (id == localId)
+        if (id == m_wLocalPlayerID)
         {
-            localPing = value;
+            m_dwLocalPlayerPing = value;
             return;
         }
-        if (id <= 1004 && players[id])
-            players[id]->SetPing(value);
+        if (id <= 1004 && m_pPlayers[id])
+            m_pPlayers[id]->SetPing(value);
     }
 
     // 0x00002dd0
     int GetLargestId()
     {
-        return largestId;
+        return m_iLargestID;
     }
     // 0x00002de0
-    WORD GetLocalId()
+    WORD GetLocalPlayerID()
     {
-        return localId;
+        return m_wLocalPlayerID;
     }
 
     // Returns the raw slot DWORD, not a normalized bool.
     // 0x000010b0
-    DWORD IsConnected(WORD player)
+    DWORD GetSlotState(WORD player)
     {
         if (player >= 1004)
             return 0;
-        return connected[player];
+        return m_bPlayerSlotState[player];
     }
     // Native accepts adjacent ID1004 without checking connected state.
     // 0x000010d0
     CPlayerInfo* GetPlayerInfo(WORD player)
     {
-        if (player <= 1004 && players[player])
-            return players[player];
+        if (player <= 1004 && m_pPlayers[player])
+            return m_pPlayers[player];
         return 0;
     }
     // The original also accepts player ID 1004.
     // 0x000010f0
-    CRemotePlayer* GetPlayer(WORD player)
+    CRemotePlayer* GetAt(WORD player)
     {
         CPlayerInfo* info = GetPlayerInfo(player);
         if (info)
-            return info->remote;
+            return info->m_pPlayer;
         return 0;
     }
     // 0x0000a1d0
     const char* GetLocalPlayerName()
     {
-        return localName.c_str();
+        return m_strLocalPlayerName.c_str();
     }
     // 0x0000b5e0
     void SetLocalPlayerName(const char* text)
     {
-        localName = text;
+        m_strLocalPlayerName = text;
     }
     // Raw slot write, including adjacent ID1004; no ownership/connected-state change.
     // 0x00013630
@@ -110,24 +110,24 @@ public:
     // Fourth raw word is copied into both native ray records.
     // 0x00013c50
     WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius);
-    WORD localId;
-    std::string localName;
-    CLocalPlayer* local;
-    int largestId;
-    CPlayerInfo* players[1004];
-    DWORD connected[1004];
-    DWORD savedCollision[1004];
-    DWORD localPing;
-    int localScore;
+    WORD m_wLocalPlayerID;
+    std::string m_strLocalPlayerName;
+    CLocalPlayer* m_pLocalPlayer;
+    int m_iLargestID;
+    CPlayerInfo* m_pPlayers[1004];
+    DWORD m_bPlayerSlotState[1004];
+    DWORD m_dwSavedCollision[1004];
+    DWORD m_dwLocalPlayerPing;
+    int m_iLocalPlayerScore;
     // Connected slots must equal1, not merely be nonzero.
     // 0x000139f0
-    void Deactivate();
+    void DeactivateAll();
     // Native admits adjacent ID1004, without a connected-state requirement.
     // 0x0001da50
-    void SetName(WORD player, const char* text)
+    void SetPlayerName(WORD player, const char* text)
     {
-        if (player <= 1004 && players[player])
-            players[player]->SetName(text);
+        if (player <= 1004 && m_pPlayers[player])
+            m_pPlayers[player]->SetName(text);
     }
     // 0x00013e80
     CPlayerPool();
@@ -135,7 +135,7 @@ public:
     ~CPlayerPool();
     // Native constructs the info before validating the inclusive ID1004.
     // 0x00014100
-    BOOL Create(WORD id, const char* name, DWORD npc);
+    BOOL New(WORD id, const char* name, DWORD npc);
     // Native reason word is ignored; this entry pops eight bytes.
     // 0x00013f40
     BOOL Delete(WORD id, BYTE reason);
@@ -148,7 +148,7 @@ public:
     // 0x000138c0
     int GetCount(BOOL includeFlagged);
     // 0x0006e290
-    int GetScore(WORD player)
+    int GetPlayerScore(WORD player)
     {
         CPlayerInfo* info = GetPlayerInfo(player);
         if (!info)
@@ -156,7 +156,7 @@ public:
         return info->GetScore();
     }
     // 0x0006e2b0
-    DWORD GetPing(WORD player)
+    DWORD GetPlayerPing(WORD player)
     {
         CPlayerInfo* info = GetPlayerInfo(player);
         if (!info)
@@ -164,21 +164,21 @@ public:
         return info->GetPing();
     }
     // 0x0006e2e0
-    int GetLocalScore()
+    int GetLocalPlayerScore()
     {
-        return localScore;
+        return m_iLocalPlayerScore;
     }
     // 0x0006e2f0
-    DWORD GetLocalPing()
+    DWORD GetLocalPlayerPing()
     {
-        return localPing;
+        return m_dwLocalPlayerPing;
     }
     // MSVC small-string storage; native accepts the adjacent ID1004 as well.
     // 0x000170d0
-    const char* GetName(WORD player)
+    const char* GetPlayerName(WORD player)
     {
-        if (player == localId)
-            return localName.c_str();
+        if (player == m_wLocalPlayerID)
+            return m_strLocalPlayerName.c_str();
         CPlayerInfo* info = GetPlayerInfo(player);
         if (!info)
             return 0;
@@ -192,16 +192,16 @@ public:
     void ProcessPedAttachments();
     // Matches the GTA ped backend and retains live pool reloads after backend calls.
     // 0x000137c0
-    WORD Find(void* ped);
+    WORD FindRemotePlayerIDFromGtaPtr(void* ped);
     // 0x00001a80 (out-of-line copy, called from the naked hooks)
-    CLocalPlayer* GetLocalPlayer() { return local; }
+    CLocalPlayer* GetLocalPlayer() { return m_pLocalPlayer; }
 };
 #pragma pack(pop)
-STATIC_ASSERT(offsetof(CPlayerPool, localName) == 2);
-STATIC_ASSERT(offsetof(CPlayerPool, local) == 0x1e);
-STATIC_ASSERT(offsetof(CPlayerPool, players) == 0x26);
-STATIC_ASSERT(offsetof(CPlayerPool, connected) == 0xfd6);
-STATIC_ASSERT(offsetof(CPlayerPool, savedCollision) == 0x1f86);
+STATIC_ASSERT(offsetof(CPlayerPool, m_strLocalPlayerName) == 2);
+STATIC_ASSERT(offsetof(CPlayerPool, m_pLocalPlayer) == 0x1e);
+STATIC_ASSERT(offsetof(CPlayerPool, m_pPlayers) == 0x26);
+STATIC_ASSERT(offsetof(CPlayerPool, m_bPlayerSlotState) == 0xfd6);
+STATIC_ASSERT(offsetof(CPlayerPool, m_dwSavedCollision) == 0x1f86);
 STATIC_ASSERT(sizeof(CPlayerPool) == 0x2f3e);
 // 0x00156b84
 extern DWORD g_playerPoolProcessCount;

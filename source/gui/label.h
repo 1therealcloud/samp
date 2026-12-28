@@ -13,12 +13,12 @@ public:
     CLabel(IDirect3DDevice9* device);
     // 0x0006b610
     ~CLabel();
-    IDirect3DDevice9* device;
-    ID3DXSprite* sprite;
+    IDirect3DDevice9* m_pDevice;
+    ID3DXSprite* m_pSprite;
     // 0x0006b630
-    void OnLostDevice();
+    void DeleteDeviceObjects();
     // 0x0006b640
-    void OnResetDevice();
+    void RestoreDeviceObjects();
     // 0x0006b650
     BOOL HasLineOfSight(float x, float y, float z);
     // 0x0006b6b0

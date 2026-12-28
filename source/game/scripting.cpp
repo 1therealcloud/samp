@@ -48,7 +48,7 @@ DWORD __cdecl ScriptCommand(const SCRIPT_COMMAND* command, ...)
     WORD variables = 0;
 
     for (int i = 0; i < 18; i++)
-        gst->localVars[i] = 0;
+        gst->dwLocalVar[i] = 0;
 
     dwScmOpcodeDebug = command->OpCode;
 
@@ -80,7 +80,7 @@ DWORD __cdecl ScriptCommand(const SCRIPT_COMMAND* command, ...)
                 ScriptBuf[position] = 3;
                 position++;
                 pdwParamVars[variables] = v;
-                gst->localVars[variables] = *v;
+                gst->dwLocalVar[variables] = *v;
                 memcpy(&ScriptBuf[position], &variables, 2);
                 position += 2;
                 variables++;
@@ -121,7 +121,7 @@ DWORD __cdecl ScriptCommand(const SCRIPT_COMMAND* command, ...)
         if (variables)
         {
             for (int i = 0; i < variables; i++)
-                *pdwParamVars[i] = gst->localVars[i];
+                *pdwParamVars[i] = gst->dwLocalVar[i];
         }
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "opcode")) {}

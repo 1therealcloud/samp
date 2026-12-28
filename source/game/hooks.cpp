@@ -731,9 +731,9 @@ __declspec(naked) void CHud_DrawCrossHairs_Hook()
 {
     __asm pushad
     g_hookCameraHudPrepared = 0;
-    if (pGame && pGame->GetPlayerPed())
+    if (pGame && pGame->FindPlayerPed())
     {
-        if (pGame->GetPlayerPed()->GetCameraMode() == 0x35)
+        if (pGame->FindPlayerPed()->GetCameraMode() == 0x35)
         {
             GamePrepareHudDraw();
             g_hookCameraHudPrepared = 1;
@@ -771,7 +771,7 @@ __declspec(naked) void CCamera_Process_Hook()
 {
     __asm pushad
     if (pGame)
-        pGame->GetCamera()->SetToOwner();
+        pGame->GetCamera()->SetBehindPlayer();
     __asm popad
     __asm mov eax, 0x52b730
     __asm jmp eax
@@ -850,13 +850,13 @@ void GameRunPedControlBackend()
     {
         if (*pbyteCurrentPlayer && pNetGame)
         {
-            g_hookFaultPlayerPool = pNetGame->pools->players;
+            g_hookFaultPlayerPool = pNetGame->m_pPools->m_pPlayerPool;
             if (g_hookFaultPlayerPool)
             {
-                g_hookFaultPlayerId = g_hookFaultPlayerPool->Find(_pPlayer);
+                g_hookFaultPlayerId = g_hookFaultPlayerPool->FindRemotePlayerIDFromGtaPtr(_pPlayer);
                 if (g_hookFaultPlayerId != 0xffff)
                 {
-                    g_hookFaultRemotePlayer = g_hookFaultPlayerPool->GetPlayer(g_hookFaultPlayerId);
+                    g_hookFaultRemotePlayer = g_hookFaultPlayerPool->GetAt(g_hookFaultPlayerId);
                     if (g_hookFaultRemotePlayer)
                     {
                         g_hookFaultRemotePlayer->Remove();
@@ -926,7 +926,7 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
         GameStoreLocalPlayerSkills();
         GameSetRemotePlayerSkills(byteCurPlayer);
         *pbyteCurrentPlayer = byteCurPlayer;
-        g_hookPedHealth = g_hookCollisionPed->health;
+        g_hookPedHealth = g_hookCollisionPed->fHealth;
         UnFuck((void*)0x5e92f4, 5);
         memset((void*)0x5e92f4, 0x90, 5);
         GameRunPedControlBackend();
@@ -941,33 +941,33 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
     }
     else
     {
-        if (pNetGame && pNetGame->GetPlayerPool()->GetLocalPlayer()->GetActiveState())
+        if (pNetGame && pNetGame->GetPlayerPool()->GetLocalPlayer()->IsActive())
         {
-            CNetGameSettings* settings = pNetGame->settings;
-            if (pGame->GetPlayerPed()->HasExceededWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2],
-                                                                   settings->worldBounds[3]) && !pGame->GetCurrentInterior() &&
-                !(g_hookCollisionPed->stateFlags & 0x100) && (g_hookCollisionPed->stateFlags & 3))
+            CNetGameSettings* settings = pNetGame->m_pSettings;
+            if (pGame->FindPlayerPed()->HasExceededWorldBoundries(settings->m_WorldBounds[0], settings->m_WorldBounds[1], settings->m_WorldBounds[2],
+                                                                   settings->m_WorldBounds[3]) && !pGame->GetActiveInterior() &&
+                !(g_hookCollisionPed->dwStateFlags & 0x100) && (g_hookCollisionPed->dwStateFlags & 3))
             {
                 g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.square = 0xff;
                 g_hookVehicleKeys->previous.square = 0;
             }
         }
-        if (pGame->GetPlayerPed())
+        if (pGame->FindPlayerPed())
         {
-            if (pGame->GetPlayerPed()->m_bCrouchDisabled)
+            if (pGame->FindPlayerPed()->m_bCrouchDisabled)
             {
                 g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.leftShock = 0;
                 g_hookVehicleKeys->previous.leftShock = 0;
             }
-            if (pGame->GetPlayerPed()->m_bJumpDisabled)
+            if (pGame->FindPlayerPed()->m_bJumpDisabled)
             {
                 g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.square = 0;
                 g_hookVehicleKeys->previous.square = 0;
             }
-            if (pGame->GetPlayerPed()->m_bSprintDisabled)
+            if (pGame->FindPlayerPed()->m_bSprintDisabled)
             {
                 g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.cross = 0;
@@ -1000,31 +1000,31 @@ __declspec(naked) void CCivilianPed_ProcessControl_Hook()
     __asm mov _pPlayer, ecx
     __asm pushad
     g_hookCollisionPed = _pPlayer;
-    if (g_hookCollisionPed->physicalFlags & 0x40000 && g_hookCollisionPed->physicalFlags & 0x800000 && g_hookCollisionPed->physicalFlags & 0x200000)
+    if (g_hookCollisionPed->dwPhysicalFlags & 0x40000 && g_hookCollisionPed->dwPhysicalFlags & 0x800000 && g_hookCollisionPed->dwPhysicalFlags & 0x200000)
     {
-        g_hookCollisionPed->speed.x = 0;
-        g_hookCollisionPed->speed.y = 0;
+        g_hookCollisionPed->vecMoveSpeed.X = 0;
+        g_hookCollisionPed->vecMoveSpeed.Y = 0;
     }
-    if (g_hookCollisionPed->matrix)
+    if (g_hookCollisionPed->mat)
     {
-        memcpy(&g_hookSavedMatrix, g_hookCollisionPed->matrix, sizeof(g_hookSavedMatrix));
-        g_hookSavedSpeed.x = g_hookCollisionPed->speed.x;
-        g_hookSavedSpeed.y = g_hookCollisionPed->speed.y;
-        g_hookSavedSpeed.z = g_hookCollisionPed->speed.z;
+        memcpy(&g_hookSavedMatrix, g_hookCollisionPed->mat, sizeof(g_hookSavedMatrix));
+        g_hookSavedSpeed.X = g_hookCollisionPed->vecMoveSpeed.X;
+        g_hookSavedSpeed.Y = g_hookCollisionPed->vecMoveSpeed.Y;
+        g_hookSavedSpeed.Z = g_hookCollisionPed->vecMoveSpeed.Z;
     }
     __asm mov ecx, _pPlayer
     __asm mov edx, 0x5ddbf0
     __asm call edx
-    if (g_hookCollisionPed->physicalFlags & 0x40000 && g_hookCollisionPed->physicalFlags & 0x800000 && g_hookCollisionPed->physicalFlags & 0x200000)
+    if (g_hookCollisionPed->dwPhysicalFlags & 0x40000 && g_hookCollisionPed->dwPhysicalFlags & 0x800000 && g_hookCollisionPed->dwPhysicalFlags & 0x200000)
     {
-        if (g_hookCollisionPed->matrix)
+        if (g_hookCollisionPed->mat)
         {
-            g_hookCollisionPed->matrix->position.x = g_hookSavedMatrix.position.x;
-            g_hookCollisionPed->matrix->position.y = g_hookSavedMatrix.position.y;
-            g_hookCollisionPed->matrix->position.z = g_hookSavedMatrix.position.z;
+            g_hookCollisionPed->mat->pos.X = g_hookSavedMatrix.pos.X;
+            g_hookCollisionPed->mat->pos.Y = g_hookSavedMatrix.pos.Y;
+            g_hookCollisionPed->mat->pos.Z = g_hookSavedMatrix.pos.Z;
         }
-        g_hookCollisionPed->speed.x = 0;
-        g_hookCollisionPed->speed.y = 0;
+        g_hookCollisionPed->vecMoveSpeed.X = 0;
+        g_hookCollisionPed->vecMoveSpeed.Y = 0;
     }
     __asm popad
     __asm ret
@@ -1254,11 +1254,11 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
 
     byteInternalPlayer = *(BYTE*)0xb7cd74;
 
-    if (_pVehicle->driver && !_pVehicle->driver->type &&
-        _pVehicle->driver != GamePool_FindPlayerPed() && !byteInternalPlayer)
+    if (_pVehicle->pDriver && !_pVehicle->pDriver->dwPedType &&
+        _pVehicle->pDriver != GamePool_FindPlayerPed() && !byteInternalPlayer)
     {
         // remote driver: run the vehicle with the driver's keys, camera and aim
-        byteCurPlayer = FindPlayerNumFromPedPtr(_pVehicle->driver);
+        byteCurPlayer = FindPlayerNumFromPedPtr(_pVehicle->pDriver);
         GameStoreLocalPlayerKeys();
         GameSetRemotePlayerKeys(byteCurPlayer);
         byteSavedCameraMode = *pbyteCameraMode;
@@ -1269,10 +1269,10 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
             *wCameraMode2 = 0;
         GameStoreLocalPlayerAim();
         GameSetRemotePlayerAim(byteCurPlayer);
-        if (!(_pVehicle->vehicleFlags[0] & 0x10))
+        if (!(_pVehicle->byteVehicleFlags[0] & 0x10))
         {
             if (vtbl == 0x871680)
-                _pVehicle->entityType |= 0x20;
+                _pVehicle->nControlFlags |= 0x20;
             g_hookVehicleKeys = GameGetInternalKeys();
             g_hookVehicleKeys->current.square = 0;
             g_hookVehicleKeys->previous.square = 0;
@@ -1281,14 +1281,14 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         }
         else
         {
-            _pVehicle->entityType &= 0xdf;
+            _pVehicle->nControlFlags &= 0xdf;
         }
-        g_hookVehicleLean = _pVehicle->bikeLean;
-        g_hookVehicleLeanTarget = _pVehicle->bikeLeanTarget;
+        g_hookVehicleLean = _pVehicle->fBikeLean;
+        g_hookVehicleLeanTarget = _pVehicle->fBikeLeanTarget;
         *pbyteCurrentPlayer = 0;
-        _pVehicle->driver->type = 4;
-        g_hookVehicleStatus = _pVehicle->entityType;
-        _pVehicle->entityType = 0x1a;
+        _pVehicle->pDriver->dwPedType = 4;
+        g_hookVehicleStatus = _pVehicle->nControlFlags;
+        _pVehicle->nControlFlags = 0x1a;
         // clang-format off
         __asm {
             mov edx,_pVehicle
@@ -1297,15 +1297,15 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
             call edx
         }
         // clang-format on
-        _pVehicle->entityType = g_hookVehicleStatus;
-        _pVehicle->driver->type = 0;
+        _pVehicle->nControlFlags = g_hookVehicleStatus;
+        _pVehicle->pDriver->dwPedType = 0;
         *pbyteCurrentPlayer = byteCurPlayer;
-        if (_pVehicle->matrix)
+        if (_pVehicle->mat)
         {
-            memcpy(&g_hookSavedMatrix, _pVehicle->matrix, sizeof(g_hookSavedMatrix));
-            g_hookSavedSpeed.x = _pVehicle->speed.x;
-            g_hookSavedSpeed.y = _pVehicle->speed.y;
-            g_hookSavedSpeed.z = _pVehicle->speed.z;
+            memcpy(&g_hookSavedMatrix, _pVehicle->mat, sizeof(g_hookSavedMatrix));
+            g_hookSavedSpeed.X = _pVehicle->vecMoveSpeed.X;
+            g_hookSavedSpeed.Y = _pVehicle->vecMoveSpeed.Y;
+            g_hookSavedSpeed.Z = _pVehicle->vecMoveSpeed.Z;
         }
         // clang-format off
         __asm {
@@ -1314,22 +1314,22 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
             call eax
         }
         // clang-format on
-        if (_pVehicle->matrix && !GameIsVehicleInStreamingArea(_pVehicle) && !GameIsTrainVehicle(_pVehicle))
+        if (_pVehicle->mat && !GameIsVehicleInStreamingArea(_pVehicle) && !GameIsTrainVehicle(_pVehicle))
         {
-            _pVehicle->matrix->position.z = g_hookSavedMatrix.position.z;
-            _pVehicle->speed.z = g_hookSavedSpeed.z;
+            _pVehicle->mat->pos.Z = g_hookSavedMatrix.pos.Z;
+            _pVehicle->vecMoveSpeed.Z = g_hookSavedSpeed.Z;
         }
-        else if (_pVehicle->matrix &&
+        else if (_pVehicle->mat &&
                  (g_hookVehicleProcess == 0x6f1770 || g_hookVehicleProcess == 0x6c9260 || g_hookVehicleProcess == 0x6c7050))
         {
-            _pVehicle->matrix->position.z = g_hookSavedMatrix.position.z;
-            _pVehicle->speed.z = g_hookSavedSpeed.z;
+            _pVehicle->mat->pos.Z = g_hookSavedMatrix.pos.Z;
+            _pVehicle->vecMoveSpeed.Z = g_hookSavedSpeed.Z;
         }
         if (g_hookVehicleProcess == 0x6bfa30 || g_hookVehicleProcess == 0x6b9250)
         {
-            _pVehicle->bikeLean = g_hookVehicleLean;
-            _pVehicle->bikeLeanTarget = g_hookVehicleLeanTarget;
-            float* lean = &_pVehicle->bikeLean;
+            _pVehicle->fBikeLean = g_hookVehicleLean;
+            _pVehicle->fBikeLeanTarget = g_hookVehicleLeanTarget;
+            float* lean = &_pVehicle->fBikeLean;
             if (lean[1] > lean[0])
                 lean[0] = (lean[1] - lean[0]) * 0.5f + lean[0];
             else if (lean[1] < lean[0])
@@ -1347,14 +1347,14 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         }
         // clang-format on
     }
-    else if (_pVehicle->driver && !_pVehicle->driver->type &&
-             _pVehicle->driver == GamePool_FindPlayerPed())
+    else if (_pVehicle->pDriver && !_pVehicle->pDriver->dwPedType &&
+             _pVehicle->pDriver == GamePool_FindPlayerPed())
     {
         // local driver
-        if (!(_pVehicle->vehicleFlags[0] & 0x10))
+        if (!(_pVehicle->byteVehicleFlags[0] & 0x10))
         {
             if (vtbl == 0x871680)
-                _pVehicle->entityType |= 0x20;
+                _pVehicle->nControlFlags |= 0x20;
             g_hookRestoreKeys = 1;
             GameStoreLocalPlayerKeys();
             g_hookVehicleKeys = GameGetInternalKeys();
@@ -1365,7 +1365,7 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         }
         else
         {
-            _pVehicle->entityType &= 0xdf;
+            _pVehicle->nControlFlags &= 0xdf;
         }
         // clang-format off
         __asm {
@@ -1395,12 +1395,12 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
         if (GameHasOccupiedLinkedVehicle(_pVehicle) || GameIsTrainVehicle(_pVehicle) ||
             GameIsVehicleInStreamingArea(_pVehicle))
         {
-            if (_pVehicle->matrix)
+            if (_pVehicle->mat)
             {
-                memcpy(&g_hookSavedMatrix, _pVehicle->matrix, sizeof(g_hookSavedMatrix));
-                g_hookSavedSpeed.x = _pVehicle->speed.x;
-                g_hookSavedSpeed.y = _pVehicle->speed.y;
-                g_hookSavedSpeed.z = _pVehicle->speed.z;
+                memcpy(&g_hookSavedMatrix, _pVehicle->mat, sizeof(g_hookSavedMatrix));
+                g_hookSavedSpeed.X = _pVehicle->vecMoveSpeed.X;
+                g_hookSavedSpeed.Y = _pVehicle->vecMoveSpeed.Y;
+                g_hookSavedSpeed.Z = _pVehicle->vecMoveSpeed.Z;
             }
             // clang-format off
             __asm {
@@ -1441,18 +1441,18 @@ __declspec(naked) void VehicleHorn_Hook()
         mov eax, [edx+0x10]
         mov _pHornVehicle, eax
     }
-    _byteSavedControlFlags = _pHornVehicle->entityType;
-    if (_pHornVehicle->driver && _pHornVehicle->driver->stateFlags & 0x100)
-        _pHornVehicle->entityType = 2;
+    _byteSavedControlFlags = _pHornVehicle->nControlFlags;
+    if (_pHornVehicle->pDriver && _pHornVehicle->pDriver->dwStateFlags & 0x100)
+        _pHornVehicle->nControlFlags = 2;
     else
-        _pHornVehicle->entityType = 0x22;
+        _pHornVehicle->nControlFlags = 0x22;
     __asm {
         push _dwVehicleParams
         mov ecx, _dwAudioClass
         mov edx, 0x5002c0
         call edx
     }
-    _pHornVehicle->entityType = _byteSavedControlFlags;
+    _pHornVehicle->nControlFlags = _byteSavedControlFlags;
     __asm ret 4
 }
 // 0x000a3430
@@ -1463,32 +1463,32 @@ BOOL NotifyEnterVehicle()
         g_hookEventVehiclePool = pNetGame->GetVehiclePool();
         CPlayerPool* players = pNetGame->GetPlayerPool();
         g_hookEventLocalPlayer = players->GetLocalPlayer();
-        g_hookEventVehicleId = g_hookEventVehiclePool->Find(_pVehicle);
+        g_hookEventVehicleId = g_hookEventVehiclePool->FindIDFromGtaPtr(_pVehicle);
         if (g_hookEventVehicleId == 0xffff)
             return FALSE;
-        if (!g_hookEventVehiclePool->DoesExist(g_hookEventVehicleId))
+        if (!g_hookEventVehiclePool->GetSlotState(g_hookEventVehicleId))
             return FALSE;
-        CVehicle* vehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
+        CVehicle* vehicle = g_hookEventVehiclePool->GetAt(g_hookEventVehicleId);
         g_hookEnterVehicle = vehicle;
-        if (vehicle->m_dwLocked || vehicle->m_pGameVehicle->model == 0x23a)
+        if (vehicle->m_bIsLocked || vehicle->m_pVehicle->nModelIndex == 0x23a)
             return FALSE;
-        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->IsCuffed())
+        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPlayerPed() && g_hookEventLocalPlayer->GetPlayerPed()->IsCuffed())
             return FALSE;
-        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->IsCarrying())
+        if (g_hookEventLocalPlayer && g_hookEventLocalPlayer->GetPlayerPed() && g_hookEventLocalPlayer->GetPlayerPed()->IsCarrying())
             return FALSE;
-        PED_TYPE* driver = g_hookEnterVehicle->m_pGameVehicle->driver;
+        PED_TYPE* driver = g_hookEnterVehicle->m_pVehicle->pDriver;
         if (driver)
         {
-            if (driver->type)
+            if (driver->dwPedType)
                 return FALSE;
-            WORD player = players->Find(driver);
-            if (players->IsConnected(player) && players->GetPlayerInfoFlag(player))
+            WORD player = players->FindRemotePlayerIDFromGtaPtr(driver);
+            if (players->GetSlotState(player) && players->GetPlayerInfoFlag(player))
                 return FALSE;
         }
         // Native deliberately has no local-player null guard on this final path.
-        if (g_hookEventLocalPlayer->GetPed() && g_hookEventLocalPlayer->GetPed()->GetCurrentWeapon() == 46)
-            g_hookEventLocalPlayer->GetPed()->SetArmedWeapon(0, 0);
-        g_hookEventLocalPlayer->EnterVehicle(g_hookEventVehicleId, FALSE);
+        if (g_hookEventLocalPlayer->GetPlayerPed() && g_hookEventLocalPlayer->GetPlayerPed()->GetCurrentWeapon() == 46)
+            g_hookEventLocalPlayer->GetPlayerPed()->SetArmedWeapon(0, 0);
+        g_hookEventLocalPlayer->SendEnterVehicleNotification(g_hookEventVehicleId, FALSE);
     }
     return TRUE;
 }
@@ -1546,25 +1546,25 @@ __declspec(naked) void TaskExitVehicle_Hook()
     g_hookExitTaskArgument = 0xffffffff;
     if (!bIgnoreNextExit && (g_hookAnimationReturn == 0x5704a1 || g_hookAnimationReturn == 0x5703fc))
     {
-        if (pNetGame && GamePool_FindPlayerPed()->vehicle == _pVehicle)
+        if (pNetGame && GamePool_FindPlayerPed()->pVehicle == _pVehicle)
         {
             g_hookEventVehiclePool = pNetGame->GetVehiclePool();
-            g_hookEventVehicleId = g_hookEventVehiclePool->Find(GamePool_FindPlayerPed()->vehicle);
+            g_hookEventVehicleId = g_hookEventVehiclePool->FindIDFromGtaPtr(GamePool_FindPlayerPed()->pVehicle);
             if (g_hookEventVehicleId != 0xffff)
             {
-                g_hookExitVehicle = g_hookEventVehiclePool->Get(g_hookEventVehicleId);
+                g_hookExitVehicle = g_hookEventVehiclePool->GetAt(g_hookEventVehicleId);
                 g_hookEventLocalPlayer = pNetGame->GetPlayerPool()->GetLocalPlayer();
                 if (g_hookExitVehicle && g_hookEventLocalPlayer)
                 {
-                    if (g_hookExitVehicle->IsTrainPart())
+                    if (g_hookExitVehicle->IsATrainPart())
                     {
                         g_hookExitTaskArgument = 1;
                         g_hookExitVehicle->GetMatrix(&g_hookExitMatrix);
-                        g_hookEventLocalPlayer->GetPed()->WarpFromVehicle(g_hookExitMatrix.position.x + 2.5f, g_hookExitMatrix.position.y + 2.5f, g_hookExitMatrix.position.z);
+                        g_hookEventLocalPlayer->GetPlayerPed()->RemoveFromVehicleAndPutAt(g_hookExitMatrix.pos.X + 2.5f, g_hookExitMatrix.pos.Y + 2.5f, g_hookExitMatrix.pos.Z);
                     }
                     else
                     {
-                        g_hookEventLocalPlayer->ExitVehicle(g_hookEventVehicleId);
+                        g_hookEventLocalPlayer->SendExitVehicleNotification(g_hookEventVehicleId);
                     }
                 }
             }
@@ -1654,20 +1654,20 @@ WORD GameResolveDamagePlayer(void* entity)
     if (!entity)
         return 0xffff;
     CPlayerPool* players = pNetGame->GetPlayerPool();
-    WORD result = players->Find(entity);
+    WORD result = players->FindRemotePlayerIDFromGtaPtr(entity);
     if (result == 0xffff)
     {
         CVehiclePool* vehicles = pNetGame->GetVehiclePool();
-        WORD vehicle = vehicles->Find(entity);
+        WORD vehicle = vehicles->FindIDFromGtaPtr(entity);
         if (vehicle != 0xffff)
         {
             int last = players->GetLargestId();
             for (int player = 0; player <= last; player++)
             {
-                if (players->IsConnected((WORD)player))
+                if (players->GetSlotState((WORD)player))
                 {
-                    CRemotePlayer* remote = players->GetPlayer((WORD)player);
-                    if (remote->m_state.vehicleId == vehicle)
+                    CRemotePlayer* remote = players->GetAt((WORD)player);
+                    if (remote->m_state.m_VehicleID == vehicle)
                     {
                         result = (WORD)player;
                         break;
@@ -1685,7 +1685,7 @@ WORD GameResolveDamageActor(void* entity)
     if (!entity)
         return 0xffff;
     CActorPool* actors = pNetGame->GetActorPool();
-    return actors->Find(entity);
+    return actors->FindIDFromGtaPtr(entity);
 }
 
 // 0x000a3910
@@ -1702,26 +1702,26 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, PED_TYPE* ped)
         return FALSE;
     if (ped == local)
         taken = 1;
-    CPlayerPool* players = pNetGame->pools->players;
+    CPlayerPool* players = pNetGame->m_pPools->m_pPlayerPool;
     WORD player;
     if (taken)
     {
-        CEntity* surfing = players->local->m_state.surfingEntity;
+        CEntity* surfing = players->m_pLocalPlayer->m_state.m_pSurfingEntity;
         if (surfing)
         {
-            if (surfing->m_pGameEntity == damage->entity || damage->weapon == 54)
+            if (surfing->m_pEntity == damage->entity || damage->weapon == 54)
                 return TRUE;
         }
         player = GameResolveDamagePlayer(damage->entity);
-        players->local->SendTakeDamage(player, damage->damage, damage->weapon, damage->bodyPart);
+        players->m_pLocalPlayer->SendTakeDamage(player, damage->damage, damage->weapon, damage->bodyPart);
     }
     else
     {
         player = GameResolveDamagePlayer(ped);
         if (player != 0xffff)
         {
-            players->local->SendGiveDamage(player, damage->damage, damage->weapon, damage->bodyPart);
-            if (players->GetPlayer(player)->m_state.isNpc)
+            players->m_pLocalPlayer->SendGiveDamage(player, damage->damage, damage->weapon, damage->bodyPart);
+            if (players->GetAt(player)->m_state.m_bIsNPC)
                 return TRUE;
         }
         else
@@ -1729,17 +1729,17 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, PED_TYPE* ped)
             WORD actor = GameResolveDamageActor(ped);
             if (actor != 0xffff)
             {
-                players->local->SendActorDamage(actor, damage->damage, damage->weapon, damage->bodyPart);
+                players->m_pLocalPlayer->SendActorDamage(actor, damage->damage, damage->weapon, damage->bodyPart);
                 return TRUE;
             }
         }
     }
-    if (pNetGame->settings->unknown22)
+    if (pNetGame->m_pSettings->unknown22)
     {
-        BYTE team = players->local->m_state.team;
+        BYTE team = players->m_pLocalPlayer->m_state.m_byteTeam;
         if (team != 0xff && player != 0xffff)
         {
-            if (pNetGame->pools->players->GetPlayer(player)->m_state.team == team)
+            if (pNetGame->m_pPools->m_pPlayerPool->GetAt(player)->m_state.m_byteTeam == team)
                 return TRUE;
         }
     }
@@ -1929,7 +1929,7 @@ __declspec(naked) void ZoneOverlay_Hook()
 __declspec(naked) void PlayerWalk_Hook()
 {
     __asm pushad
-    if (pNetGame && pNetGame->settings->useCJWalk)
+    if (pNetGame && pNetGame->m_pSettings->m_bUseCJWalk)
     {
         __asm popad
         __asm mov [esi+0x4d4], eax
@@ -1948,7 +1948,7 @@ __declspec(naked) void PickUpPickup_Hook()
     __asm mov g_hookPickupBackend, esi
     __asm pushad
     if (pNetGame && pNetGame->GetPickupPool())
-        pNetGame->GetPickupPool()->SendNotification((g_hookPickupBackend - 0x9788c0) / 32);
+        pNetGame->GetPickupPool()->PickedUp((g_hookPickupBackend - 0x9788c0) / 32);
     __asm {
         popad
         mov al, [esi+0x1c]
@@ -2171,7 +2171,7 @@ __declspec(naked) void CAnimManager_AddAnimation_Hook()
     }
     g_hookAnimationPed = GamePool_FindPlayerPed();
     if (g_hookAnimationPed)
-        g_hookAnimationLocalClump = g_hookAnimationPed->rwObject;
+        g_hookAnimationLocalClump = g_hookAnimationPed->pdwRenderWare;
     else
         g_hookAnimationLocalClump = 0;
     if (g_hookAnimationClump == g_hookAnimationLocalClump && (g_hookAnimationGroup || g_hookAnimationId != 0xa0))
@@ -2206,7 +2206,7 @@ __declspec(naked) void CAnimManager_BlendAnimation_Hook()
     }
     g_hookAnimationPed = GamePool_FindPlayerPed();
     if (g_hookAnimationPed)
-        g_hookAnimationLocalClump = g_hookAnimationPed->rwObject;
+        g_hookAnimationLocalClump = g_hookAnimationPed->pdwRenderWare;
     else
         g_hookAnimationLocalClump = 0;
     if (g_hookAnimationClump == g_hookAnimationLocalClump && (g_hookAnimationGroup || g_hookAnimationId != 0xa0))
@@ -2242,7 +2242,7 @@ __declspec(naked) void CAnimManager_BlendAnimationHierarchy_Hook()
     }
     g_hookAnimationPed = GamePool_FindPlayerPed();
     if (g_hookAnimationPed)
-        g_hookAnimationLocalClump = g_hookAnimationPed->rwObject;
+        g_hookAnimationLocalClump = g_hookAnimationPed->pdwRenderWare;
     else
         g_hookAnimationLocalClump = 0;
     __asm {
@@ -2415,11 +2415,11 @@ __declspec(naked) void CObject_Render_Hook()
         pushad
     }
     if (g_hookMaterialBackend)
-        g_clientCrashLastRenderedObject = g_hookMaterialBackend->model;
+        g_clientCrashLastRenderedObject = g_hookMaterialBackend->nModelIndex;
     g_hookObjectDrawWrapper = 0;
-    if (pNetGame && g_hookMaterialBackend && g_hookMaterialBackend->flags & 0x80000000)
+    if (pNetGame && g_hookMaterialBackend && g_hookMaterialBackend->dwProcessingFlags & 0x80000000)
     {
-        g_hookObjectDrawWrapper = pNetGame->GetObjectPool()->Find(g_hookMaterialBackend);
+        g_hookObjectDrawWrapper = pNetGame->GetObjectPool()->GetFromGtaPtr(g_hookMaterialBackend);
         if (g_hookObjectDrawWrapper)
         {
             g_hookObjectDrawWrapper->BeforeMaterialRender();
@@ -2435,9 +2435,9 @@ __declspec(naked) void CObject_Render_Hook()
             }
         }
     }
-    if (g_debugScriptObjects && g_hookMaterialBackend && g_hookMaterialBackend->flags & 0x80000000)
+    if (g_debugScriptObjects && g_hookMaterialBackend && g_hookMaterialBackend->dwProcessingFlags & 0x80000000)
     {
-        g_hookObjectDrawWrapper = g_debugScriptObjects->Find(g_hookMaterialBackend);
+        g_hookObjectDrawWrapper = g_debugScriptObjects->GetFromGtaPtr(g_hookMaterialBackend);
         if (g_hookObjectDrawWrapper)
             g_hookObjectDrawWrapper->BeforeMaterialRender();
     }
@@ -2473,7 +2473,7 @@ __declspec(naked) void CAutomobile_OpenDoor_Hook()
         mov g_hookOpenDoorPlaySound, eax
         pushad
     }
-    if (g_hookOpenDoorPed == GamePool_FindPlayerPed() && pNetGame && pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed()->IsCuffed())
+    if (g_hookOpenDoorPed == GamePool_FindPlayerPed() && pNetGame && pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed()->IsCuffed())
     {
         __asm popad
         __asm ret 0x14
@@ -2491,16 +2491,16 @@ __declspec(naked) void CVehicle_GetVehicleLightsStatus_Hook()
     if (pNetGame)
     {
         g_hookLightsVehiclePool = pNetGame->GetVehiclePool();
-        g_hookLightsVehicleId = g_hookLightsVehiclePool->Find(g_hookLightsBackend);
+        g_hookLightsVehicleId = g_hookLightsVehiclePool->FindIDFromGtaPtr(g_hookLightsBackend);
         if (g_hookLightsVehicleId != 0xffff)
         {
-            g_hookLightsVehicle = g_hookLightsVehiclePool->Get(g_hookLightsVehicleId);
+            g_hookLightsVehicle = g_hookLightsVehiclePool->GetAt(g_hookLightsVehicleId);
             if (g_hookLightsVehicle)
             {
                 if (g_hookLightsVehicle->GetLightsState())
-                    g_hookLightsBackend->vehicleFlags[0] |= 0x40;
+                    g_hookLightsBackend->byteVehicleFlags[0] |= 0x40;
                 else
-                    g_hookLightsBackend->vehicleFlags[0] &= 0xbf;
+                    g_hookLightsBackend->byteVehicleFlags[0] &= 0xbf;
             }
         }
     }
@@ -2533,27 +2533,27 @@ __declspec(naked) void CCam_ProcessAimWeapon_Hook()
         mov edx, 0x521500
         call edx
     }
-    pGame->GetPlayerPed()->GetAimOffsetMatrix(&g_hookAimOffsetMatrix);
-    if (pGame->GetPlayerPed()->IsInVehicle())
+    pGame->FindPlayerPed()->GetAimOffsetMatrix(&g_hookAimOffsetMatrix);
+    if (pGame->FindPlayerPed()->IsInVehicle())
     {
-        g_hookAimVehicle = pGame->GetPlayerPed()->GetVehicle();
+        g_hookAimVehicle = pGame->FindPlayerPed()->GetGtaVehicle();
         if (g_hookAimVehicle)
         {
-            memcpy(&g_hookMountedMatrix, g_hookAimVehicle->matrix, sizeof(MATRIX4X4));
+            memcpy(&g_hookMountedMatrix, g_hookAimVehicle->mat, sizeof(MATRIX4X4));
             GameRotateRwMatrixOnAxis(&g_hookMountedMatrix, 2, 90.0f);
             GameRotateRwMatrixOnAxis(&g_hookMountedMatrix, 0, 90.0f);
             g_hookAimCameraAim = GameGetInternalAim();
-            g_hookAimCameraAim->front.x = g_hookMountedMatrix.right.x;
-            g_hookAimCameraAim->front.y = g_hookMountedMatrix.right.y;
-            g_hookAimCameraAim->front.z = g_hookMountedMatrix.right.z;
-            g_hookAimCameraAim->up.x = g_hookMountedMatrix.up.x;
-            g_hookAimCameraAim->up.y = g_hookMountedMatrix.up.y;
-            g_hookAimCameraAim->up.z = g_hookMountedMatrix.up.z;
+            g_hookAimCameraAim->front.x = g_hookMountedMatrix.right.X;
+            g_hookAimCameraAim->front.y = g_hookMountedMatrix.right.Y;
+            g_hookAimCameraAim->front.z = g_hookMountedMatrix.right.Z;
+            g_hookAimCameraAim->up.x = g_hookMountedMatrix.up.X;
+            g_hookAimCameraAim->up.y = g_hookMountedMatrix.up.Y;
+            g_hookAimCameraAim->up.z = g_hookMountedMatrix.up.Z;
         }
     }
-    g_hookAimCam->source.x = g_hookAimOffsetMatrix.position.x;
-    g_hookAimCam->source.y = g_hookAimOffsetMatrix.position.y;
-    g_hookAimCam->source.z = g_hookAimOffsetMatrix.position.z;
+    g_hookAimCam->source.X = g_hookAimOffsetMatrix.pos.X;
+    g_hookAimCam->source.Y = g_hookAimOffsetMatrix.pos.Y;
+    g_hookAimCam->source.Z = g_hookAimOffsetMatrix.pos.Z;
     __asm popad
     __asm ret 0x10
 }
@@ -2592,9 +2592,9 @@ __declspec(naked) void CWorld_ProcessAttachedEntities_Hook()
         pNetGame->GetPlayerPool()->GetLocalPlayer()->ApplySurfingPhysics();
     if (pNetGame && pNetGame->GetPlayerPool()) {
         for (g_hookSurfingIndex = 0; g_hookSurfingIndex != 1004; g_hookSurfingIndex++) {
-            if (pNetGame->GetPlayerPool()->IsConnected((WORD)g_hookSurfingIndex)) {
-                g_hookSurfingRemote = pNetGame->GetPlayerPool()->GetPlayer((WORD)g_hookSurfingIndex);
-                if (g_hookSurfingRemote && g_hookSurfingRemote->m_state.ped && g_hookSurfingRemote->m_state.playerState)
+            if (pNetGame->GetPlayerPool()->GetSlotState((WORD)g_hookSurfingIndex)) {
+                g_hookSurfingRemote = pNetGame->GetPlayerPool()->GetAt((WORD)g_hookSurfingIndex);
+                if (g_hookSurfingRemote && g_hookSurfingRemote->m_state.m_pPlayerPed && g_hookSurfingRemote->m_state.m_byteState)
                     g_hookSurfingRemote->ApplySurfingMatrix();
             }
         }
@@ -2611,7 +2611,7 @@ __declspec(naked) void CWorld_ProcessAttachedEntities_Hook()
 // 0x000a4770
 __declspec(naked) void FindPlayerSpeed_Hook()
 {
-    if (pGame && pGame->GetPlayerPed() && pGame->GetPlayerPed()->IsInVehicle() && pGame->GetPlayerPed()->IsPassenger())
+    if (pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->IsInVehicle() && pGame->FindPlayerPed()->IsAPassenger())
     {
         __asm lea eax, g_hookPassengerCameraPosition
         __asm ret
@@ -2630,7 +2630,7 @@ __declspec(naked) void CFileLoader_LoadObjectInstance_Hook()
         mov g_hookMarkerArgument, eax
         pushad
     }
-    if (g_hookMarker && GameShouldSuppressMarker(g_hookMarker->model, g_hookMarker->position.x, g_hookMarker->position.y, g_hookMarker->position.z))
+    if (g_hookMarker && GameShouldSuppressMarker(g_hookMarker->model, g_hookMarker->position.X, g_hookMarker->position.Y, g_hookMarker->position.Z))
         g_hookMarker->model = 19300;
     if (g_hookSuppressAllMarkers)
         g_hookMarker->model = 19300;
@@ -2687,8 +2687,8 @@ __declspec(naked) void CEntity_DeleteRwObject_Hook()
         mov g_hookRenderObject, ecx
         pushad
     }
-    if (g_hookRenderObject->model == 3586 || g_hookRenderObject->model == 3743 || g_hookRenderObject->model == 8980 ||
-        g_hookRenderObject->model == 8979)
+    if (g_hookRenderObject->nModelIndex == 3586 || g_hookRenderObject->nModelIndex == 3743 || g_hookRenderObject->nModelIndex == 8980 ||
+        g_hookRenderObject->nModelIndex == 8979)
     {
         UnFuck((void*)0x71791f, 5);
         memset((void*)0x71791f, 0x90, 5);
@@ -2743,14 +2743,14 @@ __declspec(naked) void CAutomobile_BreakTowLink_Hook()
 {
     __asm mov g_hookTrailerBackend, ecx
     __asm pushad
-    if (pNetGame && !g_vehicleDetachingTrailer && g_hookTrailerBackend && g_hookTrailerBackend->health > 0.0f)
+    if (pNetGame && !g_vehicleDetachingTrailer && g_hookTrailerBackend && g_hookTrailerBackend->fHealth > 0.0f)
     {
         g_hookTrailerPool = pNetGame->GetVehiclePool();
-        g_hookTrailerId = g_hookTrailerPool->Find(g_hookTrailerBackend->tractor);
+        g_hookTrailerId = g_hookTrailerPool->FindIDFromGtaPtr(g_hookTrailerBackend->pTractor);
         if (g_hookTrailerId != 0xffff)
         {
-            g_hookTrailerVehicle = g_hookTrailerPool->Get(g_hookTrailerId);
-            if (g_hookTrailerVehicle && !g_hookTrailerVehicle->DriverIsPlayerPed() && g_hookTrailerVehicle->m_pTrailer)
+            g_hookTrailerVehicle = g_hookTrailerPool->GetAt(g_hookTrailerId);
+            if (g_hookTrailerVehicle && !g_hookTrailerVehicle->IsDriverLocalPlayer() && g_hookTrailerVehicle->m_pTrailer)
             {
                 __asm popad
                 __asm ret
@@ -2810,8 +2810,8 @@ __declspec(naked) void CWeapon_Fire_Hook()
         mov g_hookFireMuzzle, ebx
         pushad
     }
-    if (pGame && pGame->GetPlayerPed())
-        pGame->GetPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
     __asm popad
     __asm mov ebx, 0x742300
     __asm jmp ebx
@@ -2837,8 +2837,8 @@ __declspec(naked) void CWeapon_FireInstantHit_Hook()
         mov g_hookFireFlag, ebx
         pushad
     }
-    if (pGame && pGame->GetPlayerPed())
-        pGame->GetPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->GetCameraAimRay(&g_hookAimRayOrigin, &g_hookAimRayTarget);
     __asm popad
     __asm mov ebx, 0x73fb10
     __asm jmp ebx
@@ -2876,7 +2876,7 @@ __declspec(naked) void CPhysical_PositionAttachedEntity_Hook()
     }
     if (pNetGame && pNetGame->GetObjectPool())
     {
-        g_hookObjectRotationWrapper = pNetGame->GetObjectPool()->Find(g_hookObjectBackend);
+        g_hookObjectRotationWrapper = pNetGame->GetObjectPool()->GetFromGtaPtr(g_hookObjectBackend);
         if (g_hookObjectRotationWrapper)
             g_hookObjectRotationWrapper->UpdateAttachedObjectRotation();
     }
@@ -2888,7 +2888,7 @@ __declspec(naked) void CPhysical_PositionAttachedEntity_Hook()
 // 0x000a4c90
 __declspec(naked) void CMessages_Display_Hook()
 {
-    if (pGame->IsMenuVisible())
+    if (pGame->IsMenuActive())
         __asm ret
     __asm mov edx, 0x69efc0
     __asm jmp edx
@@ -2988,20 +2988,20 @@ __declspec(naked) void CRenderer_AddEntityToRenderList_Hook()
     __asm mov esi, [esp + 8]
     __asm mov g_hookObjectDrawBackend, esi
     __asm pushad
-    if (pNetGame && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->flags & 0x80000000))
+    if (pNetGame && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->dwProcessingFlags & 0x80000000))
     {
-        g_hookObjectDrawWrapper = pNetGame->GetObjectPool()->Find(g_hookObjectDrawBackend);
-        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f || g_hookObjectDrawWrapper->timeVisibilityEnabled))
+        g_hookObjectDrawWrapper = pNetGame->GetObjectPool()->GetFromGtaPtr(g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->m_bHasMaterials || g_hookObjectDrawWrapper->m_fStreamingDistance > 300.0f || g_hookObjectDrawWrapper->m_byteTimeVisibilityEnabled))
         {
             __asm popad
             __asm pop esi
             __asm ret
         }
     }
-    if (g_debugScriptObjects && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->flags & 0x80000000))
+    if (g_debugScriptObjects && g_hookObjectDrawBackend && g_hookObjectDrawBackend->vtable == 0x866f60 && (g_hookObjectDrawBackend->dwProcessingFlags & 0x80000000))
     {
-        g_hookObjectDrawWrapper = g_debugScriptObjects->Find(g_hookObjectDrawBackend);
-        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->hasMaterials || g_hookObjectDrawWrapper->streamingDistance > 300.0f))
+        g_hookObjectDrawWrapper = g_debugScriptObjects->GetFromGtaPtr(g_hookObjectDrawBackend);
+        if (g_hookObjectDrawWrapper && (g_hookObjectDrawWrapper->m_bHasMaterials || g_hookObjectDrawWrapper->m_fStreamingDistance > 300.0f))
         {
             __asm popad
             __asm pop esi
@@ -3022,8 +3022,8 @@ __declspec(naked) void CRenderer_AddEntityToRenderList_Hook()
 // 0x000a4fa0
 BOOL GameShouldBlockVehicleDamage(VEHICLE_TYPE* vehicle, ENTITY_TYPE* attacker, DWORD unused)
 {
-    if (pNetGame && pGame && pGame->GetPlayerPed() && pGame->GetPlayerPed()->IsInVehicle() && !pGame->GetPlayerPed()->IsPassenger() &&
-        pGame->GetPlayerPed()->GetVehicle() == vehicle)
+    if (pNetGame && pGame && pGame->FindPlayerPed() && pGame->FindPlayerPed()->IsInVehicle() && !pGame->FindPlayerPed()->IsAPassenger() &&
+        pGame->FindPlayerPed()->GetGtaVehicle() == vehicle)
     {
         g_hookDamagePlayerId = GameResolveDamagePlayer(attacker);
         if (g_hookDamagePlayerId != 0xffff)
@@ -3031,12 +3031,12 @@ BOOL GameShouldBlockVehicleDamage(VEHICLE_TYPE* vehicle, ENTITY_TYPE* attacker, 
             g_hookDamagePlayerPool = pNetGame->GetPlayerPool();
             if (g_hookDamagePlayerPool)
             {
-                if (pNetGame->settings->unknown22)
+                if (pNetGame->m_pSettings->unknown22)
                 {
-                    BYTE team = g_hookDamagePlayerPool->local->m_state.team;
+                    BYTE team = g_hookDamagePlayerPool->m_pLocalPlayer->m_state.m_byteTeam;
                     if (team == 0xff)
                         return FALSE;
-                    if (pNetGame->GetPlayerPool()->GetPlayer(g_hookDamagePlayerId)->m_state.team == team)
+                    if (pNetGame->GetPlayerPool()->GetAt(g_hookDamagePlayerId)->m_state.m_byteTeam == team)
                         return TRUE;
                 }
                 return FALSE;
@@ -3147,32 +3147,32 @@ void __stdcall GameRecordBulletHit(const VECTOR* origin, const VECTOR* target, c
     (void)target;
     memset(&g_hookBulletHitData, 0, sizeof(g_hookBulletHitData));
     memcpy(&g_hookBulletHitData.origin, origin, 12);
-    g_hookBulletHitData.target.x = collision->x;
-    g_hookBulletHitData.target.y = collision->y;
-    g_hookBulletHitData.target.z = collision->z;
+    g_hookBulletHitData.target.X = collision->X;
+    g_hookBulletHitData.target.Y = collision->Y;
+    g_hookBulletHitData.target.Z = collision->Z;
     if (entity)
     {
         g_hookBulletHitEntity = (ENTITY_TYPE*)*entity;
-        if (g_hookBulletHitEntity && g_hookBulletHitEntity->matrix)
+        if (g_hookBulletHitEntity && g_hookBulletHitEntity->mat)
         {
             if (!g_netStatsShotCompMode)
             {
                 memset(&g_hookBulletInverseMatrix, 0, sizeof(g_hookBulletInverseMatrix));
                 memset(&g_hookBulletOrthoMatrix, 0, sizeof(g_hookBulletOrthoMatrix));
-                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, g_hookBulletHitEntity->matrix);
+                GameOrthoNormalizeRwMatrix(&g_hookBulletOrthoMatrix, g_hookBulletHitEntity->mat);
                 GameInvertRwMatrix(&g_hookBulletInverseMatrix, &g_hookBulletOrthoMatrix);
                 GameTransformPoint(&g_hookBulletHitData.offset, &g_hookBulletInverseMatrix, collision);
             }
             else
             {
-                g_hookBulletHitData.offset.x = collision->x - g_hookBulletHitEntity->matrix->position.x;
-                g_hookBulletHitData.offset.y = collision->y - g_hookBulletHitEntity->matrix->position.y;
-                g_hookBulletHitData.offset.z = collision->z - g_hookBulletHitEntity->matrix->position.z;
+                g_hookBulletHitData.offset.X = collision->X - g_hookBulletHitEntity->mat->pos.X;
+                g_hookBulletHitData.offset.Y = collision->Y - g_hookBulletHitEntity->mat->pos.Y;
+                g_hookBulletHitData.offset.Z = collision->Z - g_hookBulletHitEntity->mat->pos.Z;
             }
             g_hookBulletHitData.entity = g_hookBulletHitEntity;
         }
     }
-    pGame->GetPlayerPed()->SetBulletData(&g_hookBulletHitData);
+    pGame->FindPlayerPed()->SetBulletData(&g_hookBulletHitData);
 }
 
 // 0x000a5290
@@ -3206,8 +3206,8 @@ __declspec(naked) void CCamera_UpdateAimingCoors_Hook()
         pushad
     }
     if (pNetGame && pChatWindow)
-        pChatWindow->AddDebugMessage("Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f", pGame->UsingGamepad(), g_hookLocalPedControl, g_hookAimingTarget->x,
-                                 g_hookAimingTarget->y, g_hookAimingTarget->z);
+        pChatWindow->AddDebugMessage("Joypad: %d LocalContext: %u UpdateCameraAim: %f %f %f", pGame->UsingGamepad(), g_hookLocalPedControl, g_hookAimingTarget->X,
+                                 g_hookAimingTarget->Y, g_hookAimingTarget->Z);
     __asm {
         mov ecx, g_hookAimingCamera
         push g_hookAimingTarget
@@ -3229,39 +3229,39 @@ int ReturnZero_Hook()
 DWORD GameProcessShotLineOfSight(const VECTOR* origin, VECTOR* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
                                  DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
 {
-    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->GetPlayerPed())
+    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->FindPlayerPed())
     {
-        if (g_pedFiringData && g_pedFiringData->entity && g_pedFiringData->entity->vtable != 0x863c40 && g_pedFiringData->entity->matrix)
+        if (g_pedFiringData && g_pedFiringData->entity && g_pedFiringData->entity->vtable != 0x863c40 && g_pedFiringData->entity->mat)
         {
             if (!g_netStatsShotCompMode)
             {
-                GameTransformPoint(&g_hookAdjustedShotPoint, g_pedFiringData->entity->matrix, &g_pedFiringData->offset);
+                GameTransformPoint(&g_hookAdjustedShotPoint, g_pedFiringData->entity->mat, &g_pedFiringData->offset);
             }
             else
             {
-                g_hookAdjustedShotPoint.x = g_pedFiringData->entity->matrix->position.x + g_pedFiringData->offset.x;
-                g_hookAdjustedShotPoint.y = g_pedFiringData->entity->matrix->position.y + g_pedFiringData->offset.y;
-                g_hookAdjustedShotPoint.z = g_pedFiringData->entity->matrix->position.z + g_pedFiringData->offset.z;
+                g_hookAdjustedShotPoint.X = g_pedFiringData->entity->mat->pos.X + g_pedFiringData->offset.X;
+                g_hookAdjustedShotPoint.Y = g_pedFiringData->entity->mat->pos.Y + g_pedFiringData->offset.Y;
+                g_hookAdjustedShotPoint.Z = g_pedFiringData->entity->mat->pos.Z + g_pedFiringData->offset.Z;
             }
-            target->x = g_hookAdjustedShotPoint.x - origin->x + g_hookAdjustedShotPoint.x;
-            target->y = g_hookAdjustedShotPoint.y - origin->y + g_hookAdjustedShotPoint.y;
-            target->z = g_hookAdjustedShotPoint.z - origin->z + g_hookAdjustedShotPoint.z;
+            target->X = g_hookAdjustedShotPoint.X - origin->X + g_hookAdjustedShotPoint.X;
+            target->Y = g_hookAdjustedShotPoint.Y - origin->Y + g_hookAdjustedShotPoint.Y;
+            target->Z = g_hookAdjustedShotPoint.Z - origin->Z + g_hookAdjustedShotPoint.Z;
         }
     }
     g_hookShotLineResult = ProcessLineOfSight(origin, target, collision, entity, buildings, vehicles, peds, objects, dummies, seeThrough, cameraIgnore, shootThrough);
-    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->GetPlayerPed() && g_pedFiringData && !g_pedFiringData->entity)
+    if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->FindPlayerPed() && g_pedFiringData && !g_pedFiringData->entity)
     {
         if (*entity == GamePool_FindPlayerPed() ||
-            (GamePool_FindPlayerPed()->stateFlags & 0x100 && *entity == GamePool_FindPlayerPed()->vehicle))
+            (GamePool_FindPlayerPed()->dwStateFlags & 0x100 && *entity == GamePool_FindPlayerPed()->pVehicle))
         {
             *entity = 0;
-            ((VECTOR*)collision)->x = 0.0f;
-            ((VECTOR*)collision)->y = 0.0f;
-            ((VECTOR*)collision)->z = 0.0f;
+            ((VECTOR*)collision)->X = 0.0f;
+            ((VECTOR*)collision)->Y = 0.0f;
+            ((VECTOR*)collision)->Z = 0.0f;
             return 0;
         }
     }
-    if (g_pedFiringContext && g_pedFiringContext == pGame->GetPlayerPed())
+    if (g_pedFiringContext && g_pedFiringContext == pGame->FindPlayerPed())
         GameRecordBulletHit(origin, target, (VECTOR*)collision, entity);
     return g_hookShotLineResult;
 }
@@ -3295,8 +3295,8 @@ __declspec(naked) void CWeapon_FireInstantHitCall_Hook()
     }
     if (pNetGame && pNetGame->GetPlayerPool())
         pNetGame->GetPlayerPool()->ForceCollision();
-    if (pGame && pGame->GetPlayerPed())
-        pGame->GetPlayerPed()->FireWeapon();
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->FireWeapon();
     if (pNetGame && pNetGame->GetPlayerPool())
         pNetGame->GetPlayerPool()->RestoreCollision();
     __asm popad
@@ -3314,8 +3314,8 @@ __declspec(naked) void CWeapon_FireSniperCall_Hook()
         __asm popad
         __asm ret 0xc
     }
-    if (pGame && pGame->GetPlayerPed())
-        pGame->GetPlayerPed()->FireWeapon();
+    if (pGame && pGame->FindPlayerPed())
+        pGame->FindPlayerPed()->FireWeapon();
     __asm popad
     __asm ret 0xc
 }
@@ -3367,13 +3367,13 @@ BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, con
         pop edx
     }
     // clang-format on
-    if (second->position.x > 3000.0f || second->position.x < -3000.0f || second->position.y > 3000.0f || second->position.y < -3000.0f)
+    if (second->position.X > 3000.0f || second->position.X < -3000.0f || second->position.Y > 3000.0f || second->position.Y < -3000.0f)
     {
         if (pNetGame && !g_hookCollisionResult && pNetGame->GetObjectPool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
         if (g_debugScriptObjects && !g_hookCollisionResult && g_debugScriptObjects->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
-        if (pNetGame && !pNetGame->disableVehicleCollisions && !g_hookCollisionResult && pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+        if (pNetGame && !pNetGame->m_byteDisableVehicleCollisions && !g_hookCollisionResult && pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
     }
     return g_hookCollisionResult;
@@ -3383,7 +3383,7 @@ BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, con
 __declspec(naked) void CheckCameraCollisionVehicles_Hook()
 {
     __asm pushad
-    if (pNetGame && pNetGame->disableVehicleCollisions)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions)
     {
         __asm popad
         __asm xor eax, eax
@@ -3424,9 +3424,9 @@ __declspec(naked) void CAutomobile_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (pNetGame && pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3449,9 +3449,9 @@ __declspec(naked) void CBike_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (pNetGame && pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3474,9 +3474,9 @@ __declspec(naked) void CMonsterTruck_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (pNetGame && pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3499,9 +3499,9 @@ __declspec(naked) void CPhysical_ProcessEntityCollision_Hook()
         mov g_hookContactOther, edx
         pushad
     }
-    if (pNetGame && pNetGame->disableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
-        g_hookContactOther->model >= 400 && g_hookContactOther->model <= 611 && g_hookContactThis->driver &&
-        g_hookContactOther->driver)
+    if (pNetGame && pNetGame->m_byteDisableVehicleCollisions && g_hookContactThis && g_hookContactOther &&
+        g_hookContactOther->nModelIndex >= 400 && g_hookContactOther->nModelIndex <= 611 && g_hookContactThis->pDriver &&
+        g_hookContactOther->pDriver)
     {
         __asm popad
         __asm mov eax, 0
@@ -3533,8 +3533,8 @@ __declspec(naked) void CVehicle_UsesSiren_Hook()
         __asm pushad
         if (pNetGame && pNetGame->GetVehiclePool())
         {
-            g_hookSirenVehicleId = pNetGame->GetVehiclePool()->Find(g_hookSirenVehicle);
-            if (g_hookSirenVehicleId != 0xffff && pNetGame->GetVehiclePool()->Get(g_hookSirenVehicleId)->HasSiren())
+            g_hookSirenVehicleId = pNetGame->GetVehiclePool()->FindIDFromGtaPtr(g_hookSirenVehicle);
+            if (g_hookSirenVehicleId != 0xffff && pNetGame->GetVehiclePool()->GetAt(g_hookSirenVehicleId)->HasSiren())
                 g_hookSirenResult = 1;
         }
         __asm popad

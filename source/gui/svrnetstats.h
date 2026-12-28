@@ -6,9 +6,9 @@ struct IDirect3DDevice9;
 class CSvrNetStats
 {
 public:
-    DWORD lastTotalSent, lastTotalReceived, lastUpdateTick;
-    DWORD uploadRate, downloadRate;
-    IDirect3DDevice9* device;
+    DWORD m_dwLastTotalBytesSent, m_dwLastTotalBytesRecv, m_dwLastUpdateTick;
+    DWORD m_dwBPSUpload, m_dwBPSDownload;
+    IDirect3DDevice9* m_pD3DDevice;
     // 0x00070cc0
     CSvrNetStats(IDirect3DDevice9* device);
     // 0x00070d00

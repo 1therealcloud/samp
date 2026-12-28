@@ -24,40 +24,40 @@ public:
     // 0x0000e290
     void SetObjective(BYTE objective)
     {
-        m_byteObjective = objective;
+        m_byteObjectiveVehicle = objective;
     }
     // 0x000b73e0
-    void SetTurretRotation(float first, float second);
+    void SetTankRot(float first, float second);
 
     // 0x000b6db0
     void SetHandbrake(BOOL enabled);
     // Native backend pointer is unchecked; result is returned in ST0.
     // 0x000b7400
-    float GetTurretRotationX();
+    float GetTankRotX();
     // Native backend pointer is unchecked; result is returned in ST0.
     // 0x000b7410
-    float GetTurretRotationY();
+    float GetTankRotY();
     // 0x000b6d70
-    void SetLocked(BOOL locked);
+    void SetLockedState(BOOL locked);
     // 0x000b6f10
     BOOL IsWrecked();
 
     CVehicle* m_pTrailer;
-    VEHICLE_TYPE* m_pGameVehicle;
+    VEHICLE_TYPE* m_pVehicle;
     DWORD m_dwEngineState, m_dwLightsState;
-    DWORD m_dwInvulnerable, m_dwUnknown5c, m_dwLocked;
-    BYTE m_byteObjective;
-    DWORD m_dwObjectiveMarker, m_dwLastDrivenTime, m_dwHasBeenDriven;
+    DWORD m_bIsInvulnerable, m_dwUnknown5c, m_bIsLocked;
+    BYTE m_byteObjectiveVehicle;
+    DWORD m_dwObjectiveMarkerID, m_dwTimeSinceLastDriven, m_bHasBeenDriven;
     BOOL m_bInModShop;
     DWORD m_dwEngineOverride75;
-    BYTE m_nPrimaryColor;
-    BYTE m_nSecondaryColor;
+    BYTE m_byteColor1;
+    BYTE m_byteColor2;
     BOOL m_bColorChanged;
     DWORD m_dwLocalUnoccupiedSync, m_dwRemoteUnoccupiedSync;
     DWORD m_dwKeepLoaded, m_dwSiren;
     IDirect3DTexture9* m_pLicensePlateTexture;
     char m_szLicensePlateText[33];
-    DWORD m_dwMarker;
+    DWORD m_dwMarkerID;
     // Native constructor with ordinary, train and carriage paths.
     // 0x000b7f00
     CVehicle(int model, float x, float y, float z, float rotation, DWORD keepLoaded, BOOL siren);
@@ -76,7 +76,7 @@ public:
     // 0x000b7830
     CVehicle* GetTractor();
     // 0x000b7a20
-    void RemovePassengers();
+    void RemoveEveryoneFromVehicle();
     // 0x000b7b00
     BOOL AddComponent(WORD component);
     // 0x000b6cd0
@@ -86,9 +86,9 @@ public:
     // 0x000b7170
     BOOL GetLandingGearState();
     // 0x000b7480
-    void SetTires(BYTE tires);
+    void SetWheelPopped(BYTE tires);
     // 0x000b7570
-    BYTE GetTires();
+    BYTE GetWheelPopped();
     // 0x000b7600
     void UpdateDamage(DWORD panels, DWORD doors, BYTE lights);
     // 0x000b78b0
@@ -100,17 +100,17 @@ public:
     // 0x000b7e10
     void SetBikeLeanTarget(float speed);
     // 0x000b6bd0
-    void ChangeInterior(int interior);
+    void LinkToInterior(int interior);
     // 0x000b6e70
     void UpdateColor();
     // 0x000b6ef0
-    DWORD IsSunk();
+    DWORD HasSunk();
     // 0x000b6fe0
     BOOL HasTurret();
     // 0x000b7010
-    void SetHorn(BYTE value);
+    void SetHornState(BYTE value);
     // 0x000b7380
-    void Lock(BOOL locked);
+    void SetDoorState(BOOL locked);
     // 0x000b73b0
     BOOL UpdateLastDrivenTime();
     // 0x000b7750
@@ -138,19 +138,19 @@ public:
     // 0x000b6c00
     void ResetPointers();
     // 0x000b6c20
-    BOOL HasDriver();
+    BOOL HasADriver();
     // 0x000b6c70
     BOOL IsOccupied();
     // 0x000b6e00
     void SetHealth(float health);
     // 0x000b6f30
-    BOOL DriverIsPlayerPed();
+    BOOL IsDriverLocalPlayer();
     // 0x000b6f60
     BOOL HasPlayerPed();
     // 0x000b7080
-    void EnableSiren(int enabled);
+    void SetSirenOn(int enabled);
     // 0x000b70a0
-    BOOL SirenEnabled();
+    BOOL IsSirenOn();
     // 0x000b70c0
     void SetAlarmState(WORD value);
     // 0x000b71e0
@@ -182,19 +182,19 @@ public:
     // 0x000b6e20
     void SetColor(int primary, int secondary);
     // 0x000b6fa0
-    BOOL IsTrainPart();
+    BOOL IsATrainPart();
     // 0x000b7940
-    BOOL IsRC();
+    BOOL IsRCVehicle();
     // Raw wrapper DWORD at +8B, normalized by the native query.
     // 0x000b7e60
     BOOL HasSiren();
     // Additional stage 2 wrapper dependencies; no complete allocation claim.
     // 0x000b7e70
-    BYTE GetMaxPassengers();
+    BYTE GetPassengersMax();
     // 0x000b6de0
     float GetHealth();
     // 0x000b6ed0
-    int GetSubtype();
+    int GetVehicleSubtype();
     // 0x000b7cd0
     void ConstructLicensePlate();
     // 0x000b7d20
@@ -202,16 +202,16 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CVehicle) == 0xb8);
-STATIC_ASSERT(offsetof(CVehicle, m_nHandle) == 0x44);
+STATIC_ASSERT(offsetof(CVehicle, m_dwGTAId) == 0x44);
 STATIC_ASSERT(offsetof(CVehicle, m_pTrailer) == 0x48);
-STATIC_ASSERT(offsetof(CVehicle, m_pGameVehicle) == 0x4c);
+STATIC_ASSERT(offsetof(CVehicle, m_pVehicle) == 0x4c);
 STATIC_ASSERT(offsetof(CVehicle, m_bColorChanged) == 0x7b);
 STATIC_ASSERT(offsetof(CVehicle, m_dwEngineState) == 0x50);
-STATIC_ASSERT(offsetof(CVehicle, m_dwInvulnerable) == 0x58);
-STATIC_ASSERT(offsetof(CVehicle, m_dwLocked) == 0x60);
-STATIC_ASSERT(offsetof(CVehicle, m_byteObjective) == 0x64);
-STATIC_ASSERT(offsetof(CVehicle, m_dwObjectiveMarker) == 0x65);
-STATIC_ASSERT(offsetof(CVehicle, m_dwLastDrivenTime) == 0x69);
+STATIC_ASSERT(offsetof(CVehicle, m_bIsInvulnerable) == 0x58);
+STATIC_ASSERT(offsetof(CVehicle, m_bIsLocked) == 0x60);
+STATIC_ASSERT(offsetof(CVehicle, m_byteObjectiveVehicle) == 0x64);
+STATIC_ASSERT(offsetof(CVehicle, m_dwObjectiveMarkerID) == 0x65);
+STATIC_ASSERT(offsetof(CVehicle, m_dwTimeSinceLastDriven) == 0x69);
 STATIC_ASSERT(offsetof(CVehicle, m_bInModShop) == 0x71);
 STATIC_ASSERT(offsetof(CVehicle, m_dwEngineOverride75) == 0x75);
 STATIC_ASSERT(offsetof(CVehicle, m_dwLocalUnoccupiedSync) == 0x7f);
@@ -220,7 +220,7 @@ STATIC_ASSERT(offsetof(CVehicle, m_dwKeepLoaded) == 0x87);
 STATIC_ASSERT(offsetof(CVehicle, m_dwSiren) == 0x8b);
 STATIC_ASSERT(offsetof(CVehicle, m_pLicensePlateTexture) == 0x8f);
 STATIC_ASSERT(offsetof(CVehicle, m_szLicensePlateText) == 0x93);
-STATIC_ASSERT(offsetof(CVehicle, m_dwMarker) == 0xb4);
+STATIC_ASSERT(offsetof(CVehicle, m_dwMarkerID) == 0xb4);
 // 0x000b37d0
 VEHICLE_TYPE* __stdcall GamePool_Vehicle_GetAt(int handle);
 // GTA SA vtable classification helper; values are native 0..7 tags.

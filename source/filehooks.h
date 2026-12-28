@@ -8,9 +8,9 @@
 #pragma pack(push, 1)
 struct ARCH_FILE_RECORD
 {
-    HANDLE handle;
-    DWORD position, size;
-    BYTE *start, *current;
+    HANDLE hHandle;
+    DWORD dwReadPosition, dwFileSize;
+    BYTE *pbyteDataStart, *pbyteDataCurrent;
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(ARCH_FILE_RECORD) == 20);

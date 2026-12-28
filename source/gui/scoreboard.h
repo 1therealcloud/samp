@@ -11,25 +11,25 @@
 #pragma pack(push, 1)
 struct PLAYER_SCORE_INFO
 {
-    DWORD color;
-    char name[29];
-    DWORD id;
-    int score;
-    DWORD ping;
+    DWORD dwColor;
+    char szName[29];
+    DWORD dwId;
+    int iScore;
+    DWORD dwPing;
 };
 class CScoreBoard
 {
 public:
-    BOOL enabled;
-    int playerCount;
-    float x, y, scale, width, height, headerHeight;
+    BOOL m_bEnabled;
+    int m_iPlayerCount;
+    float m_fScreenOffsetX, m_fScreenOffsetY, m_fScalar, m_fWidth, m_fHeight, m_fHeaderHeight;
     DWORD unknown20;
-    float idWidthRatio, scoreWidthRatio, nameWidthRatio;
-    IDirect3DDevice9* device;
-    CDXUTDialog* dialog;
-    CDXUTListBox* list;
+    float m_fIdWidthRatio, m_fScoreWidthRatio, m_fNameWidthRatio;
+    IDirect3DDevice9* m_pDevice;
+    CDXUTDialog* m_pGameUI;
+    CDXUTListBox* m_pListBox;
     DWORD unknown3c;
-    int sortMode;
+    int m_iSortMode;
     // 0x0006e460
     CScoreBoard(IDirect3DDevice9* device);
     // 0x0006e360
@@ -37,7 +37,7 @@ public:
     // 0x0006e3c0
     void GetRect(RECT* rect);
     // 0x0006e410
-    void Close(bool restoreCursor);
+    void Disable(bool restoreCursor);
     // 0x0006ee10
     void Enable();
     // 0x0006e4e0

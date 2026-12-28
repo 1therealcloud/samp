@@ -32,11 +32,11 @@ void DumpNetworkStateInformation(char* text)
     sprintf(text, "\r\nState Information: Ped Context: %u\r\n", (unsigned)*pbyteCurrentPlayer);
     for (WORD index = 0; index != 1004; ++index)
     {
-        if (pool->IsConnected(index))
+        if (pool->GetSlotState(index))
         {
-            CPlayerInfo* info = pool->players[index];
-            CRemotePlayer* player = info ? info->remote : 0;
-            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->GetState(), (unsigned)player->m_state.vehicleId);
+            CPlayerInfo* info = pool->m_pPlayers[index];
+            CRemotePlayer* player = info ? info->m_pPlayer : 0;
+            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->GetState(), (unsigned)player->m_state.m_VehicleID);
             strcat(text, line);
             if (index > 0 && ((index + 1) % 4) == 0)
                 strcat(text, "\r\n");

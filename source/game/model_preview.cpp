@@ -59,7 +59,7 @@ bool CModelPreview::Reset()
 void CModelPreview::RenderTestScene(int model)
 {
     VECTOR initialRotation = {0, 0, 0};
-    if (!pGame->IsStarted() || !camera)
+    if (!pGame->IsGameLoaded() || !camera)
         return;
     DWORD background = 0xff330033;
     GameRwSetVisibilityCamera(camera);
@@ -70,9 +70,9 @@ void CModelPreview::RenderTestScene(int model)
     CallRwRenderStateSet(8, 1);
     CallRwRenderStateSet(7, 2);
     VECTOR position = {0, 0, 70.0f};
-    CObject* object = new CObject(model, position.x, position.y, position.z, initialRotation, 200.0f, 0, 0, 0);
+    CObject* object = new CObject(model, position.X, position.Y, position.Z, initialRotation, 200.0f, 0, 0, 0);
     object->Add();
-    object->Teleport(0.0f, 0.0f, 40.0f);
+    object->TeleportTo(0.0f, 0.0f, 40.0f);
     // GetMatrix deliberately leaves the four padding/flag words untouched.
     MATRIX4X4 matrix;
     object->GetMatrix(&matrix);
@@ -95,19 +95,19 @@ void* CModelPreview::RenderPed(int model, DWORD background, const VECTOR* rotati
     if (!raster || !result || !ped)
         return 0;
     // Native special height is DWORD 0x42489999 (the lower neighbour of 50.15f).
-    ped->Teleport(0, zoom * (-2.25f), model != 162 ? 50.05f : 50.149997711181640625f);
+    ped->TeleportTo(0, zoom * (-2.25f), model != 162 ? 50.05f : 50.149997711181640625f);
     ped->SetModelIndex(model);
     ped->SetCollisionProcessed(FALSE);
     ped->SetCollisionFlag(FALSE);
     MATRIX4X4 matrix;
     memset(&matrix, 0, sizeof(matrix));
     ped->GetMatrix(&matrix);
-    if (rotation->x != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->x);
-    if (rotation->y != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->y);
-    if (rotation->z != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->z);
+    if (rotation->X != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->X);
+    if (rotation->Y != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->Y);
+    if (rotation->Z != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->Z);
     ped->ApplyMatrix(matrix);
     GameRwSetCameraRasters(camera, raster, depthRaster);
     GameRwSetVisibilityCamera(camera);
@@ -126,7 +126,7 @@ void* CModelPreview::RenderPed(int model, DWORD background, const VECTOR* rotati
     ped->Remove();
     delete ped;
     if (!GameGetModelReferenceCount(model))
-        pGame->ReleaseModel(model, 0);
+        pGame->RemoveModel(model, 0);
     return result;
 }
 
@@ -145,22 +145,22 @@ void* CModelPreview::RenderVehicle(int model, DWORD background, const VECTOR* ro
     vehicle->SetCollisionProcessed(FALSE);
     vehicle->SetCollisionFlag(FALSE);
     float distance = ((-1.0f) - 2.0f * GameGetModelCollisionRadius(model)) * zoom;
-    if (vehicle->GetSubtype() == 4)
+    if (vehicle->GetVehicleSubtype() == 4)
     {
         distance = (-5.5f) - 2.5f * GameGetModelCollisionRadius(model);
     }
-    vehicle->Teleport(0, distance, 50.0f);
+    vehicle->TeleportTo(0, distance, 50.0f);
     if (primary != -1 && secondary != -1)
         vehicle->SetColor(primary, secondary);
     MATRIX4X4 matrix;
     memset(&matrix, 0, sizeof(matrix));
     vehicle->GetMatrix(&matrix);
-    if (rotation->x != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->x);
-    if (rotation->y != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->y);
-    if (rotation->z != 0.0f)
-        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->z);
+    if (rotation->X != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 0, rotation->X);
+    if (rotation->Y != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 1, rotation->Y);
+    if (rotation->Z != 0.0f)
+        GameRotateRwMatrixOnAxis(&matrix, 2, rotation->Z);
     vehicle->ApplyMatrix(matrix);
     GameRwSetCameraRasters(camera, raster, depthRaster);
     GameRwSetVisibilityCamera(camera);
@@ -192,8 +192,8 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const VECTO
     if (model == 1373 || model == 3118 || model == 3552 || model == 3553)
         model = 18631;
     VECTOR initialPosition = {0, 0, 50.0f};
-    CObject* object = new CObject(model, initialPosition.x, initialPosition.y, initialPosition.z, initialRotation, 0, 0, 0, 0);
-    if (!object || !object->m_pGameEntity)
+    CObject* object = new CObject(model, initialPosition.X, initialPosition.Y, initialPosition.Z, initialRotation, 0, 0, 0, 0);
+    if (!object || !object->m_pEntity)
         return result;
     float distance = (-0.1f - 2.25f * GameGetModelCollisionRadius(model)) * zoom;
     MATRIX4X4 matrix;
@@ -203,18 +203,18 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const VECTO
         GameRotateRwMatrixOnAxis(&matrix, 2, 180.0f);
     else
     {
-        if (rotation->x != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 0, rotation->x);
-        if (rotation->y != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 1, rotation->y);
-        if (rotation->z != 0.0f)
-            GameRotateRwMatrixOnAxis(&matrix, 2, rotation->z);
+        if (rotation->X != 0.0f)
+            GameRotateRwMatrixOnAxis(&matrix, 0, rotation->X);
+        if (rotation->Y != 0.0f)
+            GameRotateRwMatrixOnAxis(&matrix, 1, rotation->Y);
+        if (rotation->Z != 0.0f)
+            GameRotateRwMatrixOnAxis(&matrix, 2, rotation->Z);
     }
     object->ApplyMatrix(matrix);
     VECTOR centre;
     object->GetBoundCentre(&centre);
-    float height = 50.0f - (centre.z - 50.0f);
-    object->Teleport(-centre.x, distance, height);
+    float height = 50.0f - (centre.Z - 50.0f);
+    object->TeleportTo(-centre.X, distance, height);
     BOOL changed = FALSE;
     if (!object->GetRwObject())
         changed = object->SetModelIndex(model);
@@ -234,7 +234,7 @@ void* CModelPreview::RenderObjectEntity(int model, DWORD background, const VECTO
     GameRwWorldRemoveLight(light);
     delete object;
     if (changed && !GameGetModelReferenceCount(model))
-        pGame->ReleaseModel(model, 0);
+        pGame->RemoveModel(model, 0);
     return result;
 }
 
@@ -254,12 +254,12 @@ void* CModelPreview::RenderObject(int model, DWORD background, const VECTOR* rot
     else if (model == 3553)
         model = 18631;
     BOOL requested = 0;
-    if (!pGame->IsModelAvailable(model))
+    if (!pGame->IsModelLoaded(model))
     {
         requested = 1;
         pGame->RequestModel(model, 2);
         pGame->LoadRequestedModels();
-        while (!pGame->IsModelAvailable(model))
+        while (!pGame->IsModelLoaded(model))
             Sleep(1);
     }
     void* object = (void*)GameQueryModelVirtual2c(model);
@@ -272,18 +272,18 @@ void* CModelPreview::RenderObject(int model, DWORD background, const VECTOR* rot
     void* objectFrame = ((GameRwObject*)object)->frame;
     if (objectFrame)
     {
-        VECTOR position = {-centre.x, distance, 50.0f - centre.z};
+        VECTOR position = {-centre.X, distance, 50.0f - centre.Z};
         GameRwTranslateFrame(objectFrame, &position, 1);
         if (model == 18631)
             GameRwRotateFrame(objectFrame, 2, 180.0f);
         else
         {
-            if (rotation->x != 0.0f)
-                GameRwRotateFrame(objectFrame, 0, rotation->x);
-            if (rotation->y != 0.0f)
-                GameRwRotateFrame(objectFrame, 1, rotation->y);
-            if (rotation->z != 0.0f)
-                GameRwRotateFrame(objectFrame, 2, rotation->z);
+            if (rotation->X != 0.0f)
+                GameRwRotateFrame(objectFrame, 0, rotation->X);
+            if (rotation->Y != 0.0f)
+                GameRwRotateFrame(objectFrame, 1, rotation->Y);
+            if (rotation->Z != 0.0f)
+                GameRwRotateFrame(objectFrame, 2, rotation->Z);
         }
     }
     GameRwSetCameraRasters(camera, raster, depthRaster);
@@ -303,7 +303,7 @@ void* CModelPreview::RenderObject(int model, DWORD background, const VECTOR* rot
     GameRwWorldRemoveLight(light);
     GameRwDestroyObject(object);
     if (requested)
-        pGame->ReleaseModel(model, 0);
+        pGame->RemoveModel(model, 0);
     return result;
 }
 

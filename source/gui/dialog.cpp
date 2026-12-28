@@ -330,7 +330,7 @@ void CDialog::Hide()
 // 0x0006f2d0
 void CDialog::Draw()
 {
-    if (!active || pCmdWindow->m_bEnabled || pScoreBoard->enabled)
+    if (!active || pCmdWindow->m_bEnabled || pScoreBoard->m_bEnabled)
         return;
     pGame->SetCursorMode(2, FALSE);
     if (!dialog)
@@ -342,7 +342,7 @@ void CDialog::Draw()
     {
         rect.left += 20;
         rect.top += dialog->GetCaptionHeight() + 5;
-        pDefaultFont->DrawLittleText(0, text, rect, 0x140, 0xffa9c4e4, TRUE);
+        pDefaultFont->RenderLittleText(0, text, rect, 0x140, 0xffa9c4e4, TRUE);
         return;
     }
     if (type == 5)
@@ -352,7 +352,7 @@ void CDialog::Draw()
         for (int i = 0; i < columnCount; ++i)
         {
             rect.left = left;
-            pDefaultFont->DrawLittleText(0, columnTitles[i], rect, 0x120, 0xffa9c4e4, TRUE);
+            pDefaultFont->RenderLittleText(0, columnTitles[i], rect, 0x120, 0xffa9c4e4, TRUE);
             left += columnWidths[i];
         }
     }
@@ -368,7 +368,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         return;
     }
     if (pCmdWindow && pCmdWindow->m_bEnabled)
-        pCmdWindow->Close();
+        pCmdWindow->Disable();
     id = requestId;
     type = style;
     serverSide = remote;
@@ -378,10 +378,10 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         free(text);
     text = (char*)calloc(1, strlen(value) + 64);
     strcpy(text, value);
-    textSize = pDefaultFont->GetLittleTextScreenSize(text, 0x40);
+    textSize = pDefaultFont->MeasureLittleText(text, 0x40);
     if (strlen(caption))
     {
-        SIZE titleSize = pDefaultFont->GetTextScreenSize("Y", 0);
+        SIZE titleSize = pDefaultFont->MeasureText("Y", 0);
         dialog->SetCaptionText(caption);
         dialog->EnableCaption(true);
         dialog->SetCaptionHeight(titleSize.cy + 4);
@@ -519,7 +519,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 listHeight = 200;
             else if (listHeight > 400)
                 listHeight = 400;
-            SIZE headerSize = pDefaultFont->GetLittleTextScreenSize("Y", 0);
+            SIZE headerSize = pDefaultFont->MeasureLittleText("Y", 0);
             height = dialog->GetCaptionHeight() + buttonHeight + headerSize.cy + listHeight + 15;
             list->SetLocation(5, headerSize.cy + 5);
             list->SetSize(width - 10, listHeight);

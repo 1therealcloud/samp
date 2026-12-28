@@ -79,7 +79,7 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
     sha.Result(digest);
     BYTE result[20];
     memcpy(result, digest, 20);
-    pGame->GetPlayerPed()->GetDistanceToCamera();
+    pGame->FindPlayerPed()->GetDistanceToCamera();
     DWORD index = pFileSystem->GetFileIndex((DWORD)0xbaddea6b);
     if (index != 0xffffffff)
     {

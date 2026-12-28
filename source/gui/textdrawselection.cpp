@@ -17,7 +17,7 @@ void CTextDrawSelection::ResetTextDraws()
         return;
     for (int i = 0; i != 2304; ++i)
     {
-        CTextDraw* draw = pool->Get(i);
+        CTextDraw* draw = pool->GetAt(i);
         if (draw)
             draw->SetHover(0, 0);
     }
@@ -39,15 +39,15 @@ void CTextDrawSelection::UpdateHovered()
     unknown08 = 0xffff;
     for (; i != 2304; ++i)
     {
-        CTextDraw* draw = pool->Get(i);
+        CTextDraw* draw = pool->GetAt(i);
         if (draw)
         {
             draw->SetHover(0, 0);
-            RECT* rect = pool->Get(i)->GetSelectableRect();
+            RECT* rect = pool->GetAt(i)->GetSelectableRect();
             if (rect && PtInRect(rect, point))
             {
                 unknown08 = i;
-                pool->Get(i)->SetHover(1, unknown04);
+                pool->GetAt(i)->SetHover(1, unknown04);
             }
         }
     }
@@ -59,7 +59,7 @@ void CTextDrawSelection::Process()
     if (!enabled)
         return;
     pGame->SetCursorMode(2, FALSE);
-    pGame->EnableHUD(FALSE);
+    pGame->DisplayHud(FALSE);
     UpdateHovered();
 }
 
@@ -86,8 +86,8 @@ void CTextDrawSelection::Disable()
     pGame->SetCursorMode(0, FALSE);
     if (pCmdWindow->m_bEnabled)
     {
-        pCmdWindow->Close();
-        pCmdWindow->Open();
+        pCmdWindow->Disable();
+        pCmdWindow->Enable();
     }
     unknown08 = 0xffff;
     SendNotification();

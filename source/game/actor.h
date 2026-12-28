@@ -13,9 +13,9 @@
 class CActor : public CEntity
 {
     friend class CActorPool;
-    PED_TYPE* m_pGamePed;
+    PED_TYPE* m_pPed;
     BYTE unknown4c[9];
-    BYTE invulnerable;
+    BYTE m_byteInvulnerable;
 
 public:
     // Five native stack DWORDs; scalar coordinates preserve the 20-byte ABI.

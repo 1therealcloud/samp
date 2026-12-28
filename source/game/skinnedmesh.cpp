@@ -88,7 +88,7 @@ int CSkinnedMesh::Render(const MATRIX4X4* matrix)
     CallRwRenderStateSet(8, 1);
     CallRwRenderStateSet(7, 2);
     CallRwRenderStateSet(20, 0);
-    float angle = (float)atan2(-matrix->up.x, matrix->up.y) * 57.295776f;
+    float angle = (float)atan2(-matrix->up.X, matrix->up.Y) * 57.295776f;
     if (angle < 0.0f)
         angle += 360.0f;
     else if (angle >= 360.0f)
@@ -100,7 +100,7 @@ int CSkinnedMesh::Render(const MATRIX4X4* matrix)
     D3DXMatrixIdentity(&rotation);
     D3DXMatrixRotationZ(&rotation, radians);
     D3DXMatrixIdentity(&translation);
-    D3DXMatrixTranslation(&translation, matrix->position.x, matrix->position.y, matrix->position.z);
+    D3DXMatrixTranslation(&translation, matrix->pos.X, matrix->pos.Y, matrix->pos.Z);
     D3DXMatrixIdentity(&world);
     D3DXMatrixMultiply(&product, &rotation, &translation);
     memcpy(&world, &product, 64);

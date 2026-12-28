@@ -13,12 +13,12 @@ char szSvrDrawLine[1024] = {0};
 // 0x00070cc0
 CSvrNetStats::CSvrNetStats(IDirect3DDevice9* device)
 {
-    lastUpdateTick = GetTickCount();
-    lastTotalReceived = 0;
-    lastTotalSent = 0;
-    downloadRate = 0;
-    uploadRate = 0;
-    this->device = device;
+    m_dwLastUpdateTick = GetTickCount();
+    m_dwLastTotalBytesRecv = 0;
+    m_dwLastTotalBytesSent = 0;
+    m_dwBPSDownload = 0;
+    m_dwBPSUpload = 0;
+    this->m_pD3DDevice = device;
     memset(RakServerStats, 0, sizeof(RakServerStats));
 }
 

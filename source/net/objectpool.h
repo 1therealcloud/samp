@@ -11,60 +11,60 @@ struct RPCParameters;
 #pragma pack(push, 1)
 class CObjectPool
 {
-    STATIC_ASSERT(offsetof(CObject, renderReady) == 0x49);
-    STATIC_ASSERT(offsetof(CObject, cameraCollisionDisabled) == 0x53);
-    STATIC_ASSERT(offsetof(CObject, drawLast) == 0x6c);
-    STATIC_ASSERT(offsetof(CObject, eulerRotation) == 0xad);
-    STATIC_ASSERT(offsetof(CObject, attachedVehicle) == 0xbe);
-    STATIC_ASSERT(offsetof(CObject, attachedObject) == 0xc0);
-    STATIC_ASSERT(offsetof(CObject, attachmentOffset) == 0xc2);
-    STATIC_ASSERT(offsetof(CObject, attachmentRotation) == 0xce);
-    STATIC_ASSERT(offsetof(CObject, attachmentRotationSync) == 0xda);
-    STATIC_ASSERT(offsetof(CObject, targetMatrix) == 0xdb);
-    STATIC_ASSERT(offsetof(CObject, baseMatrix) == 0x11b);
-    STATIC_ASSERT(offsetof(CObject, moveDistance) == 0x15b);
-    STATIC_ASSERT(offsetof(CObject, moveStartTick) == 0x15f);
-    STATIC_ASSERT(offsetof(CObject, lastMoveTick) == 0x163);
-    STATIC_ASSERT(offsetof(CObject, targetQuaternion) == 0x167);
-    STATIC_ASSERT(offsetof(CObject, interpolatedQuaternion) == 0x177);
-    STATIC_ASSERT(offsetof(CObject, startQuaternion) == 0x187);
-    STATIC_ASSERT(offsetof(CObject, targetEuler) == 0x197);
-    STATIC_ASSERT(offsetof(CObject, angleDelta) == 0x1a3);
-    STATIC_ASSERT(offsetof(CObject, motionFlags) == 0x1af);
-    STATIC_ASSERT(offsetof(CObject, moveSpeed) == 0x1b0);
-    STATIC_ASSERT(offsetof(CObject, rotationEnabled) == 0x1b5);
-    STATIC_ASSERT(offsetof(CObject, streamingHideCount) == 0x4a);
-    STATIC_ASSERT(offsetof(CObject, modelIndex) == 0x4e);
-    STATIC_ASSERT(offsetof(CObject, usesModelDrawDistance) == 0x52);
-    STATIC_ASSERT(offsetof(CObject, streamingDistance) == 0x54);
-    STATIC_ASSERT(offsetof(CObject, collisionRadius) == 0x58);
-    STATIC_ASSERT(offsetof(CObject, worldCentre) == 0x5c);
-    STATIC_ASSERT(offsetof(CObject, cameraDistance) == 0x68);
-    STATIC_ASSERT(offsetof(CObject, timeVisibilityEnabled) == 0x1199);
-    STATIC_ASSERT(offsetof(CObject, visibilityStartHour) == 0x119a);
-    STATIC_ASSERT(offsetof(CObject, visibilityEndHour) == 0x119b);
-    STATIC_ASSERT(offsetof(CObject, materials) == 0x1c3);
-    STATIC_ASSERT(offsetof(CObject, materialPassState) == 0x118f);
-    STATIC_ASSERT(offsetof(CObject, hasMaterials) == 0x118b);
+    STATIC_ASSERT(offsetof(CObject, m_byteRenderReady) == 0x49);
+    STATIC_ASSERT(offsetof(CObject, m_byteCameraCollisionDisabled) == 0x53);
+    STATIC_ASSERT(offsetof(CObject, m_byteDrawLast) == 0x6c);
+    STATIC_ASSERT(offsetof(CObject, m_vecEulerRotation) == 0xad);
+    STATIC_ASSERT(offsetof(CObject, m_wAttachedVehicle) == 0xbe);
+    STATIC_ASSERT(offsetof(CObject, m_wAttachedObject) == 0xc0);
+    STATIC_ASSERT(offsetof(CObject, m_vecAttachmentOffset) == 0xc2);
+    STATIC_ASSERT(offsetof(CObject, m_vecAttachmentRotation) == 0xce);
+    STATIC_ASSERT(offsetof(CObject, m_byteAttachmentRotationSync) == 0xda);
+    STATIC_ASSERT(offsetof(CObject, m_matTarget) == 0xdb);
+    STATIC_ASSERT(offsetof(CObject, m_matBase) == 0x11b);
+    STATIC_ASSERT(offsetof(CObject, m_fMoveDistance) == 0x15b);
+    STATIC_ASSERT(offsetof(CObject, m_dwMoveStartTick) == 0x15f);
+    STATIC_ASSERT(offsetof(CObject, m_dwLastMoveTick) == 0x163);
+    STATIC_ASSERT(offsetof(CObject, m_quatTargetQuaternion) == 0x167);
+    STATIC_ASSERT(offsetof(CObject, m_quatInterpolatedQuaternion) == 0x177);
+    STATIC_ASSERT(offsetof(CObject, m_quatStartQuaternion) == 0x187);
+    STATIC_ASSERT(offsetof(CObject, m_vecTargetEuler) == 0x197);
+    STATIC_ASSERT(offsetof(CObject, m_vecAngleDelta) == 0x1a3);
+    STATIC_ASSERT(offsetof(CObject, m_byteMoving) == 0x1af);
+    STATIC_ASSERT(offsetof(CObject, m_fMoveSpeed) == 0x1b0);
+    STATIC_ASSERT(offsetof(CObject, m_byteRotationEnabled) == 0x1b5);
+    STATIC_ASSERT(offsetof(CObject, m_dwStreamingHideCount) == 0x4a);
+    STATIC_ASSERT(offsetof(CObject, m_iModelIndex) == 0x4e);
+    STATIC_ASSERT(offsetof(CObject, m_byteUsesModelDrawDistance) == 0x52);
+    STATIC_ASSERT(offsetof(CObject, m_fStreamingDistance) == 0x54);
+    STATIC_ASSERT(offsetof(CObject, m_fCollisionRadius) == 0x58);
+    STATIC_ASSERT(offsetof(CObject, m_vecWorldCentre) == 0x5c);
+    STATIC_ASSERT(offsetof(CObject, m_fCameraDistance) == 0x68);
+    STATIC_ASSERT(offsetof(CObject, m_byteTimeVisibilityEnabled) == 0x1199);
+    STATIC_ASSERT(offsetof(CObject, m_byteVisibilityStartHour) == 0x119a);
+    STATIC_ASSERT(offsetof(CObject, m_byteVisibilityEndHour) == 0x119b);
+    STATIC_ASSERT(offsetof(CObject, m_Materials) == 0x1c3);
+    STATIC_ASSERT(offsetof(CObject, m_dwMaterialPassState) == 0x118f);
+    STATIC_ASSERT(offsetof(CObject, m_bHasMaterials) == 0x118b);
     // 0x00019b20
     friend void ScrAttachCameraToObject(RPCParameters* parameters);
     friend class CRemotePlayer;
 
 public:
-    int largestId;
-    DWORD active[2100];
-    CObject* objects[2100];
+    int m_iLargestID;
+    DWORD m_bObjectSlotState[2100];
+    CObject* m_pObjects[2100];
     // 0x00012670
     int GetLargestId()
     {
-        return largestId;
+        return m_iLargestID;
     }
     // 0x00012680
-    DWORD IsActive(WORD id)
+    DWORD GetSlotState(WORD id)
     {
         if (id > 2100)
             return 0;
-        return active[id];
+        return m_bObjectSlotState[id];
     }
     // 0x000129d0
     void UpdateAttachedObjectRotations();
@@ -79,7 +79,7 @@ public:
     void DrawLast();
     // Native Create has no ID bounds guard.
     // 0x000127d0
-    BOOL Create(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance);
+    BOOL New(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance);
     // 0x00012700
     CObjectPool();
     // 0x00013060
@@ -93,14 +93,14 @@ public:
     BOOL Delete(WORD id);
     // Starts at slot1, snapshots largest ID and ignores active flags.
     // 0x000128d0
-    CObject* Find(void* backend);
+    CObject* GetFromGtaPtr(void* backend);
     // 0x00012910
-    int GetId(void* backend);
+    int FindIDFromGtaPtr(void* backend);
     // 0x00002e10 (out-of-line copy where it is not inlined)
-    CObject* Get(WORD id)
+    CObject* GetAt(WORD id)
     {
-        if (id <= 2100 && active[id])
-            return objects[id];
+        if (id <= 2100 && m_bObjectSlotState[id])
+            return m_pObjects[id];
         return 0;
     }
     // 0x00012950

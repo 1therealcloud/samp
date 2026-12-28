@@ -41,9 +41,9 @@ extern "C" double __cdecl _copysign(double magnitude, double sign);
 // 0x002abe48
 
 STATIC_ASSERT(sizeof(VECTOR) == sizeof(D3DXVECTOR3));
-STATIC_ASSERT(offsetof(VECTOR, x) == offsetof(D3DXVECTOR3, x));
-STATIC_ASSERT(offsetof(VECTOR, y) == offsetof(D3DXVECTOR3, y));
-STATIC_ASSERT(offsetof(VECTOR, z) == offsetof(D3DXVECTOR3, z));
+STATIC_ASSERT(offsetof(VECTOR, X) == offsetof(D3DXVECTOR3, x));
+STATIC_ASSERT(offsetof(VECTOR, Y) == offsetof(D3DXVECTOR3, y));
+STATIC_ASSERT(offsetof(VECTOR, Z) == offsetof(D3DXVECTOR3, z));
 
 // 0x001553d4
 GameRwPointTransformBackend g_rwPointTransformBackend = (GameRwPointTransformBackend)0x7edd90;
@@ -338,7 +338,7 @@ bool GamePoolHasObjectModel(int model)
     for (int index = 0; index != 3100; ++index, cursor += 0x19c)
     {
         ENTITY_TYPE* entity = (ENTITY_TYPE*)cursor;
-        if (entity && entity->vtable && entity->vtable != 0x863c40 && entity->model == model)
+        if (entity && entity->vtable && entity->vtable != 0x863c40 && entity->nModelIndex == model)
             return true;
     }
     return false;
@@ -670,12 +670,12 @@ void __stdcall GameRemoveDriverByState598(VEHICLE_TYPE* vehicle)
     if (!vehicle)
         return;
     PED_TYPE* driver;
-    if (!vehicle->driver)
+    if (!vehicle->pDriver)
         return;
-    DWORD type = vehicle->driver->type;
+    DWORD type = vehicle->pDriver->dwPedType;
     if (!type || type == 1)
         return;
-    driver = vehicle->driver;
+    driver = vehicle->pDriver;
     // clang-format off
     __asm {
         mov ecx,driver
@@ -684,7 +684,7 @@ void __stdcall GameRemoveDriverByState598(VEHICLE_TYPE* vehicle)
         call dword ptr [ebx]
     }
     // clang-format on
-    vehicle->driver = 0;
+    vehicle->pDriver = 0;
 }
 
 // 0x000b3f00
@@ -744,7 +744,7 @@ BYTE __stdcall GameFindPlayerIndexByClump(void* clump)
         PED_TYPE* ped = g_gamePlayerPeds[player];
         if (ped)
         {
-            void* object = ped->rwObject;
+            void* object = ped->pdwRenderWare;
             if (object && object == clump)
                 return player;
         }
@@ -1029,9 +1029,9 @@ void GameReplaceBuildingPoolModels(int model, int replacement)
     BYTE* entity = (BYTE*)cursor;
     for (int remaining = 0x36b0; remaining; --remaining, entity += 0x38)
     {
-        if (entity && model == ((ENTITY_TYPE*)entity)->model)
+        if (entity && model == ((ENTITY_TYPE*)entity)->nModelIndex)
         {
-            temporary.m_pGameEntity = (ENTITY_TYPE*)entity;
+            temporary.m_pEntity = (ENTITY_TYPE*)entity;
             temporary.Remove();
             temporary.SetModelIndex(replacement);
         }
@@ -1063,7 +1063,7 @@ BOOL __stdcall GameIsTrainVehicle(ENTITY_TYPE* vehicle)
 {
     if (vehicle)
     {
-        g_gameVehicleModel = vehicle->model;
+        g_gameVehicleModel = vehicle->nModelIndex;
         if (g_gameVehicleModel == 0x21a || g_gameVehicleModel == 0x23a || g_gameVehicleModel == 0x219 || g_gameVehicleModel == 0x239 || g_gameVehicleModel == 0x1c1)
             return TRUE;
     }
@@ -1075,12 +1075,12 @@ BOOL __stdcall GameHasOccupiedLinkedVehicle(VEHICLE_TYPE* vehicle)
 {
     if (!vehicle)
         return FALSE;
-    VEHICLE_TYPE* linked = vehicle->tractor;
+    VEHICLE_TYPE* linked = vehicle->pTractor;
     if (!linked)
         return FALSE;
     g_gameLinkedVehicle = linked;
-    PED_TYPE* driver = linked->driver;
-    return driver && (driver->stateFlags & 0x100) ? TRUE : FALSE;
+    PED_TYPE* driver = linked->pDriver;
+    return driver && (driver->dwStateFlags & 0x100) ? TRUE : FALSE;
 }
 
 // Returns the unspilled extended difference.
@@ -1145,9 +1145,9 @@ float __stdcall GameSquaredDistance3D(float x, float y, float z, float otherX, f
 // 0x000b45f0
 float __stdcall GameSquaredDistanceVectors(const VECTOR* first, const VECTOR* second)
 {
-    float dz = first->z - second->z;
-    float dy = first->y - second->y;
-    float dx = first->x - second->x;
+    float dz = first->Z - second->Z;
+    float dy = first->Y - second->Y;
+    float dx = first->X - second->X;
     return dx * dx + dy * dy + dz * dz;
 }
 
@@ -1175,7 +1175,7 @@ float GameVectorLengthSquared(const VECTOR* vector)
 // 0x000b4670
 bool GameIsVectorWithinUnitBounds(const VECTOR* vector)
 {
-    if (vector->x <= 1.0f && vector->x >= -1.0f && vector->y <= 1.0f && vector->y >= -1.0f && vector->z <= 1.0f && vector->z >= -1.0f)
+    if (vector->X <= 1.0f && vector->X >= -1.0f && vector->Y <= 1.0f && vector->Y >= -1.0f && vector->Z <= 1.0f && vector->Z >= -1.0f)
         return true;
     return false;
 }
@@ -1184,7 +1184,7 @@ bool GameIsVectorWithinUnitBounds(const VECTOR* vector)
 // 0x000b46e0
 BYTE __cdecl GameIsCameraPointValid(const VECTOR* point)
 {
-    return point->x < 20000.0f && point->x > -20000.0f && point->y < 20000.0f && point->y > -20000.0f && point->z < 100000.0f && point->z > -10000.0f;
+    return point->X < 20000.0f && point->X > -20000.0f && point->Y < 20000.0f && point->Y > -20000.0f && point->Z < 100000.0f && point->Z > -10000.0f;
 }
 
 // 0x000b4750
@@ -1245,9 +1245,9 @@ VECTOR* GameTransformVectorByTranspose(VECTOR* out, const VECTOR* vector, const 
 // 0x000b47b0
 void GameVectorCrossProductLocal(VECTOR* out, const VECTOR* left, const VECTOR* right)
 {
-    out->x = (float)(right->z * left->y) - (float)(right->y * left->z);
-    out->y = (float)(right->x * left->z) - (float)(right->z * left->x);
-    out->z = (float)(right->y * left->x) - (float)(right->x * left->y);
+    out->X = (float)(right->Z * left->Y) - (float)(right->Y * left->Z);
+    out->Y = (float)(right->X * left->Z) - (float)(right->Z * left->X);
+    out->Z = (float)(right->Y * left->X) - (float)(right->X * left->Y);
 }
 // Square root of x squared plus y squared then z squared.
 // 0x000b47f0
@@ -1266,9 +1266,9 @@ float GameVectorLengthSquaredD3dx(const VECTOR* vector)
 // 0x000b4850
 void GameTransformPoint(VECTOR* out, const MATRIX4X4* matrix, const VECTOR* delta)
 {
-    out->x = ((matrix->at.x * delta->z + matrix->up.x * delta->y) + matrix->right.x * delta->x) + matrix->position.x;
-    out->y = ((matrix->at.y * delta->z + matrix->up.y * delta->y) + matrix->right.y * delta->x) + matrix->position.y;
-    out->z = ((matrix->at.z * delta->z + matrix->up.z * delta->y) + matrix->right.z * delta->x) + matrix->position.z;
+    out->X = ((matrix->at.X * delta->Z + matrix->up.X * delta->Y) + matrix->right.X * delta->X) + matrix->pos.X;
+    out->Y = ((matrix->at.Y * delta->Z + matrix->up.Y * delta->Y) + matrix->right.Y * delta->X) + matrix->pos.Y;
+    out->Z = ((matrix->at.Z * delta->Z + matrix->up.Z * delta->Y) + matrix->right.Z * delta->X) + matrix->pos.Z;
 }
 
 // Native register/spill boundaries and unordered comparisons are observable.
@@ -1355,8 +1355,8 @@ float GameVectorDotProduct(const VECTOR* first, const VECTOR* second)
 // 0x000b4b60
 void GameQuaternionFromVectors(GameQuaternion* out, const VECTOR* from, const VECTOR* to)
 {
-    float fx = from->x, fy = from->y, fz = from->z;
-    float tx = to->x, ty = to->y, tz = to->z;
+    float fx = from->X, fy = from->Y, fz = from->Z;
+    float tx = to->X, ty = to->Y, tz = to->Z;
     float x = tz * fy - ty * fz;
     float y = tx * fz - tz * fx;
     float z = ty * fx - tx * fy;
@@ -1389,9 +1389,9 @@ float GameQuaternionLengthSquared(const GameQuaternion* quaternion)
 // 0x000b4cf0
 void GameScaleVector(VECTOR* out, const VECTOR* vector, float scale)
 {
-    out->x = scale * vector->x;
-    out->y = scale * vector->y;
-    out->z = scale * vector->z;
+    out->X = scale * vector->X;
+    out->Y = scale * vector->Y;
+    out->Z = scale * vector->Z;
 }
 
 // Backend quaternion layout is deliberately opaque, as in the other RW adapters.
@@ -1439,7 +1439,7 @@ void GameQuaternionFromMatrix(const MATRIX4X4* matrix, GameQuaternion* out)
 // 0x000b4da0
 void GameQuaternionFromCMatrix(const MATRIX4X4* matrix, GameQuaternion* out)
 {
-    GameMatrixComponentsToQuaternion(matrix->right.x, matrix->right.y, matrix->right.z, matrix->up.x, matrix->up.y, matrix->up.z, matrix->at.x, matrix->at.y, matrix->at.z, &out->w,
+    GameMatrixComponentsToQuaternion(matrix->right.X, matrix->right.Y, matrix->right.Z, matrix->up.X, matrix->up.Y, matrix->up.Z, matrix->at.X, matrix->at.Y, matrix->at.Z, &out->w,
                                      &out->x, &out->y, &out->z);
 }
 
@@ -1447,7 +1447,7 @@ void GameQuaternionFromCMatrix(const MATRIX4X4* matrix, GameQuaternion* out)
 // 0x000b4df0
 void GameQuaternionFromMatrixComponents(const MATRIX4X4* matrix, GameQuaternion* out)
 {
-    GameMatrixComponentsToQuaternion(matrix->right.x, matrix->right.y, matrix->right.z, matrix->up.x, matrix->up.y, matrix->up.z, matrix->at.x, matrix->at.y, matrix->at.z, &out->w,
+    GameMatrixComponentsToQuaternion(matrix->right.X, matrix->right.Y, matrix->right.Z, matrix->up.X, matrix->up.Y, matrix->up.Z, matrix->at.X, matrix->at.Y, matrix->at.Z, &out->w,
                                      &out->x, &out->y, &out->z);
 }
 
@@ -1462,37 +1462,37 @@ void GameQuaternionToMatrixBody(const GameQuaternion* quaternion, MATRIX4X4* mat
     float qz = quaternion->z, qy = quaternion->y, qx = quaternion->x, qw = quaternion->w;
     float scale = 2.0f / (qw * qw + (qx * qx + qy * qy + qz * qz));
     VECTOR s, w, q, c;
-    s.x = scale * x;
-    s.y = scale * y;
-    s.z = scale * z;
+    s.X = scale * x;
+    s.Y = scale * y;
+    s.Z = scale * z;
     float r = quaternion->w;
-    w.x = r * s.x;
-    w.y = r * s.y;
-    w.z = r * s.z;
-    q.x = x * s.x;
-    q.y = y * s.y;
-    q.z = z * s.z;
-    c.x = y * s.z;
-    c.y = z * s.x;
-    c.z = x * s.y;
-    matrix->right.x = 1.0f - (q.z + q.y);
-    matrix->right.y = w.z + c.z;
-    matrix->right.z = c.y - w.y;
-    matrix->up.x = c.z - w.z;
-    matrix->up.y = 1.0f - (q.z + q.x);
+    w.X = r * s.X;
+    w.Y = r * s.Y;
+    w.Z = r * s.Z;
+    q.X = x * s.X;
+    q.Y = y * s.Y;
+    q.Z = z * s.Z;
+    c.X = y * s.Z;
+    c.Y = z * s.X;
+    c.Z = x * s.Y;
+    matrix->right.X = 1.0f - (q.Z + q.Y);
+    matrix->right.Y = w.Z + c.Z;
+    matrix->right.Z = c.Y - w.Y;
+    matrix->up.X = c.Z - w.Z;
+    matrix->up.Y = 1.0f - (q.Z + q.X);
     // volatile keeps the operand order of the two sums
-    matrix->up.z = *(volatile float*)&w.x + c.x;
-    matrix->at.x = *(volatile float*)&w.y + c.y;
-    matrix->at.y = c.x - w.x;
-    matrix->at.z = 1.0f - (q.y + q.x);
+    matrix->up.Z = *(volatile float*)&w.X + c.X;
+    matrix->at.X = *(volatile float*)&w.Y + c.Y;
+    matrix->at.Y = c.X - w.X;
+    matrix->at.Z = 1.0f - (q.Y + q.X);
 }
 
 // Separate identical native adapter, no implicit normalization.
 // 0x000b4f60
 void GameQuaternionToCMatrix(const GameQuaternion* quaternion, MATRIX4X4* matrix)
 {
-    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
-                                     &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
+    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.X, &matrix->right.Y, &matrix->right.Z, &matrix->up.X, &matrix->up.Y,
+                                     &matrix->up.Z, &matrix->at.X, &matrix->at.Y, &matrix->at.Z);
 }
 
 // Native forwarding entry shares the cdecl argument frame with the body.
@@ -1547,8 +1547,8 @@ void GameQuaternionNormalize(GameQuaternion* quaternion)
 // 0x000b50a0
 void GameQuaternionFromEuler(const VECTOR* angles, GameQuaternion* quaternion)
 {
-    float cz = (float)cos(angles->z * 0.5f), cy = (float)cos(angles->y * 0.5f), cx = (float)cos(angles->x * 0.5f);
-    float sz = (float)sin(angles->z * 0.5f), sy = (float)sin(angles->y * 0.5f), sx = (float)sin(angles->x * 0.5f);
+    float cz = (float)cos(angles->Z * 0.5f), cy = (float)cos(angles->Y * 0.5f), cx = (float)cos(angles->X * 0.5f);
+    float sz = (float)sin(angles->Z * 0.5f), sy = (float)sin(angles->Y * 0.5f), sx = (float)sin(angles->X * 0.5f);
     quaternion->w = cx * cy * cz + sy * sx * sz;
     quaternion->x = sx * cy * cz - cx * sy * sz;
     quaternion->y = cx * sy * cz + sx * cy * sz;
@@ -1564,9 +1564,9 @@ void GameQuaternionToEuler(const GameQuaternion* quaternion, VECTOR* angles)
     float xx = quaternion->x * quaternion->x;
     float yy = quaternion->y * quaternion->y;
     float zz = quaternion->z * quaternion->z;
-    angles->x = (float)atan2(2.0f * (quaternion->y * quaternion->x + quaternion->z * quaternion->w), xx - yy - zz + ww);
-    angles->y = asinf(-2.0f * (quaternion->z * quaternion->x - quaternion->y * quaternion->w));
-    angles->z = (float)atan2(2.0f * (quaternion->z * quaternion->y + quaternion->x * quaternion->w), zz - (yy + xx) + ww);
+    angles->X = (float)atan2(2.0f * (quaternion->y * quaternion->x + quaternion->z * quaternion->w), xx - yy - zz + ww);
+    angles->Y = asinf(-2.0f * (quaternion->z * quaternion->x - quaternion->y * quaternion->w));
+    angles->Z = (float)atan2(2.0f * (quaternion->z * quaternion->y + quaternion->x * quaternion->w), zz - (yy + xx) + ww);
 }
 
 // 0x000b5210
@@ -2329,9 +2329,9 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, VECTOR* centre)
     // clang-format on
     if (!collision)
         return FALSE;
-    centre->x = collision->centre.x;
-    centre->y = collision->centre.y;
-    centre->z = collision->centre.z;
+    centre->X = collision->centre.X;
+    centre->Y = collision->centre.Y;
+    centre->Z = collision->centre.Z;
     return TRUE;
 }
 
@@ -2465,12 +2465,12 @@ BYTE __stdcall GameTestEntityLineSphere(const VECTOR* origin, const VECTOR* end,
         float radius;
         BYTE surface, piece, lighting, light;
     };
-    if (!backend || !((ENTITY_TYPE*)backend)->matrix)
+    if (!backend || !((ENTITY_TYPE*)backend)->mat)
         return false;
     float line[8];
     float* pLine = line;
     memset(line, 0, sizeof(line));
-    int modelId = ((ENTITY_TYPE*)backend)->model;
+    int modelId = ((ENTITY_TYPE*)backend)->nModelIndex;
     GameModelInfo* modelInfo = GameGetModelInfo(modelId);
     GameCollision* collision = 0;
     // clang-format off
@@ -2488,23 +2488,23 @@ BYTE __stdcall GameTestEntityLineSphere(const VECTOR* origin, const VECTOR* end,
     if (cameraCheck)
     {
         Sphere cameraSphere;
-        cameraSphere.centre.x = centre->x;
-        cameraSphere.centre.y = centre->y;
-        cameraSphere.centre.z = centre->z;
+        cameraSphere.centre.X = centre->X;
+        cameraSphere.centre.Y = centre->Y;
+        cameraSphere.centre.Z = centre->Z;
         cameraSphere.radius = bounds->radius;
         if (!GameCameraSphereQuery(&cameraSphere))
             return false;
     }
-    line[0] = origin->x - centre->x;
-    sphere.centre.x = 0;
-    sphere.centre.y = 0;
-    sphere.centre.z = 0;
+    line[0] = origin->X - centre->X;
+    sphere.centre.X = 0;
+    sphere.centre.Y = 0;
+    sphere.centre.Z = 0;
     ColSphere* pSphere = &sphere;
-    line[1] = origin->y - centre->y;
-    line[2] = origin->z - centre->z;
-    line[4] = end->x - centre->x;
-    line[5] = end->y - centre->y;
-    line[6] = end->z - centre->z;
+    line[1] = origin->Y - centre->Y;
+    line[2] = origin->Z - centre->Z;
+    line[4] = end->X - centre->X;
+    line[5] = end->Y - centre->Y;
+    line[6] = end->Z - centre->Z;
     float radius = bounds->radius;
     if (radius < 0.5f)
         radius = 0.5f;
@@ -2530,12 +2530,12 @@ BYTE __stdcall GameTestEntityLineSphere(const VECTOR* origin, const VECTOR* end,
 // 0x000b6260
 void GameGetEntityPositionAndHeading(ENTITY_TYPE* entity, VECTOR* position, float* heading)
 {
-    if (entity->matrix)
+    if (entity->mat)
     {
-        position->x = entity->matrix->position.x;
-        position->y = entity->matrix->position.y;
-        position->z = entity->matrix->position.z;
-        float angle = (float)(atan2(-entity->matrix->up.x, entity->matrix->up.y) * 57.2957763671875f);
+        position->X = entity->mat->pos.X;
+        position->Y = entity->mat->pos.Y;
+        position->Z = entity->mat->pos.Z;
+        float angle = (float)(atan2(-entity->mat->up.X, entity->mat->up.Y) * 57.2957763671875f);
         if (angle < 0.0f)
             angle += 360.0f;
         else if (angle >= 360.0f)
@@ -2544,10 +2544,10 @@ void GameGetEntityPositionAndHeading(ENTITY_TYPE* entity, VECTOR* position, floa
     }
     else
     {
-        position->x = entity->position.x;
-        position->y = entity->position.y;
-        position->z = entity->position.z;
-        *heading = entity->heading;
+        position->X = entity->vecPosition.X;
+        position->Y = entity->vecPosition.Y;
+        position->Z = entity->vecPosition.Z;
+        *heading = entity->fRotZBeforeMat;
     }
 }
 
@@ -2558,9 +2558,9 @@ BOOL GameCopyBoneMatrix(ENTITY_TYPE* entity, MATRIX4X4* out, int bone)
         return FALSE;
     if (entity->vtable == 0x863c40)
         return FALSE;
-    if (!entity->rwObject)
+    if (!entity->pdwRenderWare)
         return FALSE;
-    void* clump = entity->rwObject;
+    void* clump = entity->pdwRenderWare;
     DWORD hierarchy = 0;
     MATRIX4X4* matrices;
     int index;
@@ -2763,23 +2763,23 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
 // 0x000b6440
 VECTOR* __stdcall GameBuildAimUpVector(const VECTOR* direction, VECTOR* up)
 {
-    float angle = (float)(atan2(direction->x, direction->y) - 1.5707963705062866);
+    float angle = (float)(atan2(direction->X, direction->Y) - 1.5707963705062866);
     float s = (float)sin(angle), c = (float)cos(angle);
-    up->x = direction->y * 0.0f - c * direction->z;
-    up->y = s * direction->z - direction->x * 0.0f;
-    up->z = c * direction->x - s * direction->y;
+    up->X = direction->Y * 0.0f - c * direction->Z;
+    up->Y = s * direction->Z - direction->X * 0.0f;
+    up->Z = c * direction->X - s * direction->Y;
     return up;
 }
 
 // 0x000b6490
 BOOL __stdcall GameIsVehicleInStreamingArea(ENTITY_TYPE* vehicle)
 {
-    g_gameLocalPedMatrix = (*(PED_TYPE**)0xb7cd98)->matrix;
-    g_gameVehicleMatrix = vehicle->matrix;
+    g_gameLocalPedMatrix = (*(PED_TYPE**)0xb7cd98)->mat;
+    g_gameVehicleMatrix = vehicle->mat;
     if (g_gameLocalPedMatrix && g_gameVehicleMatrix)
     {
-        float* local = &g_gameLocalPedMatrix->position.x;
-        float* position = &g_gameVehicleMatrix->position.x;
+        float* local = &g_gameLocalPedMatrix->pos.X;
+        float* position = &g_gameVehicleMatrix->pos.X;
         float y1 = position[1], x1 = position[0], y2 = local[1], x2 = local[0];
         g_gameVehicleDistanceSquared = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
         if (g_gameVehicleDistanceSquared <= 40000.0f)
@@ -2809,13 +2809,13 @@ BOOL __stdcall GameIsVehicleInStreamingArea(ENTITY_TYPE* vehicle)
 void GameQuaternionFromVectorsHalf(GameQuaternion* out, const VECTOR* from, const VECTOR* to)
 {
     VECTOR cross;
-    cross.x = (float)(to->z * from->y) - (float)(to->y * from->z);
-    cross.y = (float)(to->x * from->z) - (float)(to->z * from->x);
-    cross.z = (float)(to->y * from->x) - (float)(to->x * from->y);
-    float dot = (float)(from->x * to->x) + (float)(to->z * from->z) + (float)(to->y * from->y);
-    out->x = cross.x * 0.5f;
-    out->y = cross.y * 0.5f;
-    out->z = cross.z * 0.5f;
+    cross.X = (float)(to->Z * from->Y) - (float)(to->Y * from->Z);
+    cross.Y = (float)(to->X * from->Z) - (float)(to->Z * from->X);
+    cross.Z = (float)(to->Y * from->X) - (float)(to->X * from->Y);
+    float dot = (float)(from->X * to->X) + (float)(to->Z * from->Z) + (float)(to->Y * from->Y);
+    out->x = cross.X * 0.5f;
+    out->y = cross.Y * 0.5f;
+    out->z = cross.Z * 0.5f;
     out->w = (dot + 1.0f) * 0.5f;
     GameQuaternionNormalize(out);
 }
@@ -2823,7 +2823,7 @@ void GameQuaternionFromVectorsHalf(GameQuaternion* out, const VECTOR* from, cons
 // 0x000b65c0
 void GameQuaternionToMatrixComponents(const GameQuaternion* quaternion, MATRIX4X4* matrix)
 {
-    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.x, &matrix->right.y, &matrix->right.z, &matrix->up.x, &matrix->up.y,
-                                     &matrix->up.z, &matrix->at.x, &matrix->at.y, &matrix->at.z);
+    GameQuaternionComponentsToMatrix(quaternion->w, quaternion->x, quaternion->y, quaternion->z, &matrix->right.X, &matrix->right.Y, &matrix->right.Z, &matrix->up.X, &matrix->up.Y,
+                                     &matrix->up.Z, &matrix->at.X, &matrix->at.Y, &matrix->at.Z);
 }
 

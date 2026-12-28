@@ -10,11 +10,11 @@ class CCamera
 {
 public:
     CEntity* m_pAttachedTo;
-    MATRIX4X4* m_pMatrix;
+    MATRIX4X4* m_matPos;
     // 0x0009fda0
     CCamera()
     {
-        m_pMatrix = (MATRIX4X4*)0xb6f99c;
+        m_matPos = (MATRIX4X4*)0xb6f99c;
         m_pAttachedTo = 0;
     }
     // 0x0009d280
@@ -33,7 +33,7 @@ public:
     // 0x0009d4a0
     void Attach(CEntity* owner);
     // 0x0009d4f0
-    void SetToOwner();
+    void SetBehindPlayer();
     // 0x0009d540
     float GetDistanceToPoint(VECTOR* point);
     // 0x0009d580

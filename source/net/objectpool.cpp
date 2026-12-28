@@ -28,9 +28,9 @@ void CObjectPool::UpdateLargestId()
 {
     int largest = 0;
     for (int i = 0; i < 2100; ++i)
-        if (active[i])
+        if (m_bObjectSlotState[i])
             largest = i;
-    largestId = largest;
+    m_iLargestID = largest;
 }
 
 // 0x00012700
@@ -38,17 +38,17 @@ CObjectPool::CObjectPool()
 {
     for (int i = 0; i < 2100; ++i)
     {
-        active[i] = 0;
-        objects[i] = 0;
+        m_bObjectSlotState[i] = 0;
+        m_pObjects[i] = 0;
     }
-    largestId = 0;
+    m_iLargestID = 0;
 }
 
 // 0x00012730
 int CObjectPool::GetCount()
 {
     int count = 0;
-    const DWORD* slot = active;
+    const DWORD* slot = m_bObjectSlotState;
     int remaining = 2100;
     do
     {
@@ -63,24 +63,24 @@ int CObjectPool::GetCount()
 // 0x00012750
 BOOL CObjectPool::Delete(WORD id)
 {
-    if (!IsActive(id) || !objects[id])
+    if (!GetSlotState(id) || !m_pObjects[id])
         return FALSE;
-    CObject* object = objects[id];
-    CCamera* camera = pGame->m_pCamera;
+    CObject* object = m_pObjects[id];
+    CCamera* camera = pGame->m_pGameCamera;
     if (camera->m_pAttachedTo == object)
         camera->Attach(0);
-    object = objects[id];
-    active[id] = 0;
+    object = m_pObjects[id];
+    m_bObjectSlotState[id] = 0;
     delete object;
-    objects[id] = 0;
+    m_pObjects[id] = 0;
     UpdateLargestId();
     return TRUE;
 }
 
 // 0x000127d0
-BOOL CObjectPool::Create(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance)
+BOOL CObjectPool::New(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance)
 {
-    if (objects[id])
+    if (m_pObjects[id])
         Delete(id);
     BYTE firstHour = 0, lastHour = 0;
     if (model < 0 && g_customModels && g_customModels->IsObjectEntry(model))
@@ -90,11 +90,11 @@ BOOL CObjectPool::Create(WORD id, int model, VECTOR position, VECTOR rotation, f
         if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
             model = 18631;
     }
-    CObject* object = pGame->NewObject(model, position.x, position.y, position.z, rotation, drawDistance, firstHour, lastHour);
-    objects[id] = object;
+    CObject* object = pGame->NewObject(model, position.X, position.Y, position.Z, rotation, drawDistance, firstHour, lastHour);
+    m_pObjects[id] = object;
     if (object)
     {
-        active[id] = 1;
+        m_bObjectSlotState[id] = 1;
         UpdateLargestId();
         return TRUE;
     }
@@ -102,21 +102,21 @@ BOOL CObjectPool::Create(WORD id, int model, VECTOR position, VECTOR rotation, f
 }
 
 // 0x000128d0
-CObject* CObjectPool::Find(void* backend)
+CObject* CObjectPool::GetFromGtaPtr(void* backend)
 {
-    int largest = largestId;
+    int largest = m_iLargestID;
     for (int i = 1; i <= largest; ++i)
-        if (objects[i] && backend == objects[i]->m_pGameEntity)
-            return objects[i];
+        if (m_pObjects[i] && backend == m_pObjects[i]->m_pEntity)
+            return m_pObjects[i];
     return 0;
 }
 
 // 0x00012910
-int CObjectPool::GetId(void* backend)
+int CObjectPool::FindIDFromGtaPtr(void* backend)
 {
-    int largest = largestId;
+    int largest = m_iLargestID;
     for (int i = 1; i <= largest; ++i)
-        if (objects[i] && backend == objects[i]->m_pGameEntity)
+        if (m_pObjects[i] && backend == m_pObjects[i]->m_pEntity)
             return i;
     return 0xffff;
 }
@@ -130,14 +130,14 @@ void CObjectPool::Process()
     LONG delta = (LONG)(now - g_objectPoolLastTick);
     float seconds = (float)delta * 0.001f;
     DWORD i = 0;
-    if ((LONG)i <= largestId)
+    if ((LONG)i <= m_iLargestID)
     {
         do
         {
-            if (active[i])
-                (objects[i])->Process(seconds);
+            if (m_bObjectSlotState[i])
+                (m_pObjects[i])->Process(seconds);
         }
-        while ((LONG)++i <= largestId);
+        while ((LONG)++i <= m_iLargestID);
     }
     g_objectPoolLastTick = now;
 }
@@ -146,32 +146,32 @@ void CObjectPool::Process()
 void CObjectPool::UpdateAttachedObjectRotations()
 {
     DWORD i = 0;
-    if ((LONG)i > largestId)
+    if ((LONG)i > m_iLargestID)
         return;
     do
     {
-        if (active[i])
-            (objects[i])->UpdateAttachedObjectRotation();
+        if (m_bObjectSlotState[i])
+            (m_pObjects[i])->UpdateAttachedObjectRotation();
     }
-    while ((LONG)++i <= largestId);
+    while ((LONG)++i <= m_iLargestID);
 }
 
 // 0x00012a10
 void CObjectPool::ConstructMaterials()
 {
     DWORD i = 0;
-    if ((LONG)i <= largestId)
+    if ((LONG)i <= m_iLargestID)
     {
         do
         {
-            if (active[i])
+            if (m_bObjectSlotState[i])
             {
-                CObject* object = objects[i];
-                if (object->hasMaterials)
+                CObject* object = m_pObjects[i];
+                if (object->m_bHasMaterials)
                     object->ConstructMaterialText();
             }
         }
-        while ((LONG)++i <= largestId);
+        while ((LONG)++i <= m_iLargestID);
     }
 }
 
@@ -179,29 +179,29 @@ void CObjectPool::ConstructMaterials()
 void CObjectPool::ShutdownMaterials()
 {
     DWORD i = 0;
-    if ((LONG)i <= largestId)
+    if ((LONG)i <= m_iLargestID)
     {
         do
         {
-            if (active[i])
+            if (m_bObjectSlotState[i])
             {
-                CObject* object = objects[i];
-                if (object->hasMaterials)
+                CObject* object = m_pObjects[i];
+                if (object->m_bHasMaterials)
                     object->ShutdownMaterialText();
             }
         }
-        while ((LONG)++i <= largestId);
+        while ((LONG)++i <= m_iLargestID);
     }
 }
 
 // 0x00012a90
 void CObjectPool::Draw()
 {
-    for (int i = 0; i <= largestId; ++i)
-        if (active[i])
+    for (int i = 0; i <= m_iLargestID; ++i)
+        if (m_bObjectSlotState[i])
         {
-            CObject* object = objects[i];
-            if (object->renderReady && !object->drawLast)
+            CObject* object = m_pObjects[i];
+            if (object->m_byteRenderReady && !object->m_byteDrawLast)
                 object->Draw();
         }
 }
@@ -214,11 +214,11 @@ void CObjectPool::DrawLast()
     memset(distances, 0, sizeof(distances));
     memset(ordered, 0, sizeof(ordered));
     int count = 0;
-    for (int i = 0; i <= largestId; ++i)
-        if (active[i] && count < 1000)
+    for (int i = 0; i <= m_iLargestID; ++i)
+        if (m_bObjectSlotState[i] && count < 1000)
         {
-            CObject* object = objects[i];
-            if (object->renderReady && object->drawLast)
+            CObject* object = m_pObjects[i];
+            if (object->m_byteRenderReady && object->m_byteDrawLast)
             {
                 ordered[count] = object;
                 distances[count] = object->GetDistanceToCamera();
@@ -244,12 +244,12 @@ void CObjectPool::DrawLast()
 // 0x00012ce0
 bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
 {
-    for (int i = 0; i <= largestId; i++)
+    for (int i = 0; i <= m_iLargestID; i++)
     {
-        if (active[i])
+        if (m_bObjectSlotState[i])
         {
-            CObject* object = objects[i];
-            if (object && object->IsAdded() && !object->cameraCollisionDisabled && object->GetDistanceToCamera() < 200.0f && !object->IsIgnored())
+            CObject* object = m_pObjects[i];
+            if (object && object->IsAdded() && !object->m_byteCameraCollisionDisabled && object->GetDistanceToCamera() < 200.0f && !object->IsIgnored())
             {
                 if (object->CEntity::TestCollisionShapes(first, second, 1))
                     return true;
@@ -269,13 +269,13 @@ WORD CObjectPool::FindInRay(float maxDistance, const VECTOR* origin, const VECTO
         DWORD surface; // never set, copied as it is
     };
     RaySphere from, to;
-    from.centre.x = origin->x;
-    from.centre.y = origin->y;
-    from.centre.z = origin->z;
+    from.centre.X = origin->X;
+    from.centre.Y = origin->Y;
+    from.centre.Z = origin->Z;
     from.radius = 0.25f;
-    to.centre.x = end->x;
-    to.centre.y = end->y;
-    to.centre.z = end->z;
+    to.centre.X = end->X;
+    to.centre.Y = end->Y;
+    to.centre.Z = end->Z;
     to.radius = 0.25f;
     *(RaySphere*)&g_objectPoolRayOrigin = from;
     *(RaySphere*)&g_objectPoolRayEnd = to;
@@ -283,11 +283,11 @@ WORD CObjectPool::FindInRay(float maxDistance, const VECTOR* origin, const VECTO
     float closest = maxDistance;
     for (int i = 0; i <= GetLargestId(); i++)
     {
-        if (!active[i])
+        if (!m_bObjectSlotState[i])
             continue;
-        CObject* object = objects[i];
+        CObject* object = m_pObjects[i];
         // the distance is taken before the null check
-        float distance = object->GetDistanceToPoint(origin->x, origin->y, origin->z);
+        float distance = object->GetDistanceFromPoint(origin->X, origin->Y, origin->Z);
         if (!object || !object->IsAdded() || object->GetModelIndex() == 19300 || !(distance < closest))
             continue;
         GameCollision* collision = GameGetModelCollision(object->GetModelIndex());
@@ -302,7 +302,7 @@ WORD CObjectPool::FindInRay(float maxDistance, const VECTOR* origin, const VECTO
         {
             VECTOR centre;
             object->GetBoundCentre(&centre);
-            if (!GameTestEntityLineSphere((const VECTOR*)&from, (const VECTOR*)&to, object->m_pGameEntity, &centre, 1.0f, 1))
+            if (!GameTestEntityLineSphere((const VECTOR*)&from, (const VECTOR*)&to, object->m_pEntity, &centre, 1.0f, 1))
                 continue;
         }
         closest = distance;
@@ -329,7 +329,7 @@ void DrawObjectPoolCollisionDebug()
         g_objectPoolRayDebugObject->Add();
     }
     VECTOR* position = (VECTOR*)&g_objectPoolRayEnd;
-    g_objectPoolRayDebugObject->Teleport(position->x, position->y, position->z);
+    g_objectPoolRayDebugObject->TeleportTo(position->X, position->Y, position->Z);
 }
 
 // 0x00013060

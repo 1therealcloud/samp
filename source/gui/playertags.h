@@ -8,7 +8,7 @@
 struct HealthBarVertices1_s
 {
     float x, y, z, rhw;
-    DWORD color;
+    DWORD c;
 };
 class CNewPlayerTags
 {
@@ -30,13 +30,13 @@ public:
     void DrawLabel(const VECTOR* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status);
     // 0x0006c730
     CNewPlayerTags(IDirect3DDevice9* device);
-    IDirect3DDevice9* device;
-    IDirect3DStateBlock9* state;
-    ID3DXSprite* sprite;
+    IDirect3DDevice9* m_pDevice;
+    IDirect3DStateBlock9* m_pStates;
+    ID3DXSprite* m_pSprite;
     // 0x0006d090
-    void OnLostDevice();
+    void DeleteDeviceObjects();
     // 0x0006d0c0
-    void OnResetDevice();
+    void RestoreDeviceObjects();
 };
 // 0x0011c670
 // 0x0017e988

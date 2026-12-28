@@ -29,41 +29,41 @@ CMenuPool::CMenuPool()
 {
     for (BYTE i = 0; i < 128; ++i)
     {
-        active[i] = 0;
-        menus[i] = 0;
+        m_bMenuSlotState[i] = 0;
+        m_pMenus[i] = 0;
     }
-    currentMenu = 128;
+    m_byteCurrentMenu = 128;
 }
 
 // 0x00007eb0
 CMenuPool::~CMenuPool()
 {
-    if (currentMenu != 128)
-        menus[currentMenu]->Hide();
+    if (m_byteCurrentMenu != 128)
+        m_pMenus[m_byteCurrentMenu]->Hide();
     for (BYTE i = 0; i < 128; ++i)
-        if (menus[i])
+        if (m_pMenus[i])
         {
-            delete menus[i];
-            menus[i] = 0;
+            delete m_pMenus[i];
+            m_pMenus[i] = 0;
         }
 }
 
 STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE == 8);
 
 // 0x00007b90
-CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
+CMenu* CMenuPool::New(BYTE id, const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
 {
-    if (menus[id])
+    if (m_pMenus[id])
     {
-        delete menus[id];
-        menus[id] = 0;
+        delete m_pMenus[id];
+        m_pMenus[id] = 0;
     }
-    active[id] = 0;
+    m_bMenuSlotState[id] = 0;
     CMenu* menu = new CMenu(title, x, y, columns, width1, width2, interaction);
     if (menu)
     {
-        active[id] = 1;
-        menus[id] = menu;
+        m_bMenuSlotState[id] = 1;
+        m_pMenus[id] = menu;
         return menu;
     }
     return 0;
@@ -72,56 +72,56 @@ CMenu* CMenuPool::Create(BYTE id, const char* title, float x, float y, BYTE colu
 // 0x00007c60
 BOOL CMenuPool::Delete(BYTE id)
 {
-    if (!active[id] || !menus[id])
+    if (!m_bMenuSlotState[id] || !m_pMenus[id])
         return FALSE;
-    active[id] = 0;
-    delete menus[id];
-    menus[id] = 0;
+    m_bMenuSlotState[id] = 0;
+    delete m_pMenus[id];
+    m_pMenus[id] = 0;
     return TRUE;
 }
 
 // 0x00007cb0
-void CMenuPool::Show(BYTE id)
+void CMenuPool::ShowMenu(BYTE id)
 {
-    if (id >= 128 || !active[id] || !menus[id])
+    if (id >= 128 || !m_bMenuSlotState[id] || !m_pMenus[id])
         return;
-    if (currentMenu != 128)
-        menus[currentMenu]->Hide();
-    menus[id]->Show();
-    currentMenu = id;
-    pendingClose = 0;
+    if (m_byteCurrentMenu != 128)
+        m_pMenus[m_byteCurrentMenu]->Hide();
+    m_pMenus[id]->Show();
+    m_byteCurrentMenu = id;
+    m_byteExited = 0;
 }
 
 // 0x00007d10
-void CMenuPool::Hide(BYTE id)
+void CMenuPool::HideMenu(BYTE id)
 {
-    if (id >= 128 || currentMenu == 128 || !active[id] || !menus[id])
+    if (id >= 128 || m_byteCurrentMenu == 128 || !m_bMenuSlotState[id] || !m_pMenus[id])
         return;
-    menus[id]->Hide();
-    currentMenu = 128;
+    m_pMenus[id]->Hide();
+    m_byteCurrentMenu = 128;
 }
 
 // 0x00007d50
 char* CMenuPool::GetTextPointer(const char* suffix)
 {
-    if (currentMenu == 128)
+    if (m_byteCurrentMenu == 128)
         return 0;
-    CMenu* menu = menus[currentMenu];
+    CMenu* menu = m_pMenus[m_byteCurrentMenu];
     if (!menu)
         return 0;
     // Native string RVAs: HED 0x001179bc, RW1 0x001179b8, RW2 0x001179b4.
     if (!strcmp(suffix, "HED"))
-        return menu->GetTitle();
+        return menu->GetMenuTitle();
     if (!strcmp(suffix, "RW1"))
-        return menu->GetColumnTitle(0);
+        return menu->GetMenuHeader(0);
     if (!strcmp(suffix, "RW2"))
-        return menu->GetColumnTitle(1);
+        return menu->GetMenuHeader(1);
     for (BYTE row = 0; row < 12; ++row)
     {
         if (!strcmp(suffix, ((const char*)g_szMenuItems) + row * 64 + 4))
-            return menu->GetItem(0, row);
+            return menu->GetMenuItem(0, row);
         if (!strcmp(suffix, ((const char*)g_szMenuItems) + row * 64 + 36))
-            return menu->GetItem(1, row);
+            return menu->GetMenuItem(1, row);
     }
     return 0;
 }
@@ -129,16 +129,16 @@ char* CMenuPool::GetTextPointer(const char* suffix)
 // 0x00007ef0
 void CMenuPool::Process()
 {
-    if (currentMenu == 128)
+    if (m_byteCurrentMenu == 128)
         return;
     GTA_CONTROLSET* keys = GameGetInternalKeys();
-    RakClientInterface* client = pNetGame->rakClient;
+    RakClientInterface* client = pNetGame->m_pRakClient;
     if (keys->current.cross && !keys->previous.cross)
     {
-        BYTE row = menus[currentMenu]->GetActiveRow();
+        BYTE row = m_pMenus[m_byteCurrentMenu]->GetSelectedRow();
         if (row != 0xff)
         {
-            pendingClose = 1;
+            m_byteExited = 1;
             RakNet::BitStream stream;
             stream.Write(row);
             client->RPC(RPC_MenuSelected, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
@@ -146,12 +146,12 @@ void CMenuPool::Process()
     }
     else if (keys->current.triangle && !keys->previous.triangle)
     {
-        pendingClose = 1;
+        m_byteExited = 1;
         client->RPC(RPC_MenuExited, (RakNet::BitStream*)0, HIGH_PRIORITY, RELIABLE, 0, false);
     }
-    else if (pendingClose)
+    else if (m_byteExited)
     {
-        Hide(currentMenu);
-        pendingClose = 0;
+        HideMenu(m_byteCurrentMenu);
+        m_byteExited = 0;
     }
 }

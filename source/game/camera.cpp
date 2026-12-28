@@ -36,35 +36,35 @@ void CCamera::Fade(BOOL in)
 // 0x0009d2a0
 void CCamera::GetMatrix(MATRIX4X4* matrix)
 {
-    matrix->right.x = m_pMatrix->right.x;
-    matrix->right.y = m_pMatrix->right.y;
-    matrix->right.z = m_pMatrix->right.z;
-    matrix->up.x = m_pMatrix->up.x;
-    matrix->up.y = m_pMatrix->up.y;
-    matrix->up.z = m_pMatrix->up.z;
-    matrix->at.x = m_pMatrix->at.x;
-    matrix->at.y = m_pMatrix->at.y;
-    matrix->at.z = m_pMatrix->at.z;
-    matrix->position.x = m_pMatrix->position.x;
-    matrix->position.y = m_pMatrix->position.y;
-    matrix->position.z = m_pMatrix->position.z;
+    matrix->right.X = m_matPos->right.X;
+    matrix->right.Y = m_matPos->right.Y;
+    matrix->right.Z = m_matPos->right.Z;
+    matrix->up.X = m_matPos->up.X;
+    matrix->up.Y = m_matPos->up.Y;
+    matrix->up.Z = m_matPos->up.Z;
+    matrix->at.X = m_matPos->at.X;
+    matrix->at.Y = m_matPos->at.Y;
+    matrix->at.Z = m_matPos->at.Z;
+    matrix->pos.X = m_matPos->pos.X;
+    matrix->pos.Y = m_matPos->pos.Y;
+    matrix->pos.Z = m_matPos->pos.Z;
 }
 
 // 0x0009d320
 void CCamera::SetMatrix(MATRIX4X4 matrix)
 {
-    m_pMatrix->right.x = matrix.right.x;
-    m_pMatrix->right.y = matrix.right.y;
-    m_pMatrix->right.z = matrix.right.z;
-    m_pMatrix->up.x = matrix.up.x;
-    m_pMatrix->up.y = matrix.up.y;
-    m_pMatrix->up.z = matrix.up.z;
-    m_pMatrix->at.x = matrix.at.x;
-    m_pMatrix->at.y = matrix.at.y;
-    m_pMatrix->at.z = matrix.at.z;
-    m_pMatrix->position.x = matrix.position.x;
-    m_pMatrix->position.y = matrix.position.y;
-    m_pMatrix->position.z = matrix.position.z;
+    m_matPos->right.X = matrix.right.X;
+    m_matPos->right.Y = matrix.right.Y;
+    m_matPos->right.Z = matrix.right.Z;
+    m_matPos->up.X = matrix.up.X;
+    m_matPos->up.Y = matrix.up.Y;
+    m_matPos->up.Z = matrix.up.Z;
+    m_matPos->at.X = matrix.at.X;
+    m_matPos->at.Y = matrix.at.Y;
+    m_matPos->at.Z = matrix.at.Z;
+    m_matPos->pos.X = matrix.pos.X;
+    m_matPos->pos.Y = matrix.pos.Y;
+    m_matPos->pos.Z = matrix.pos.Z;
 }
 
 // 0x0009d3a0
@@ -95,14 +95,14 @@ void CCamera::SetMoveVector(VECTOR* from, VECTOR* to, int time, BYTE mode)
 {
     ScriptCommand(&g_cameraStop);
     ScriptCommand(&g_cameraPersistPosition, 1);
-    ScriptCommand(&g_cameraMove, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
+    ScriptCommand(&g_cameraMove, (double)from->X, (double)from->Y, (double)from->Z, (double)to->X, (double)to->Y, (double)to->Z, time, (int)mode);
 }
 
 // 0x0009d440
 void CCamera::SetTrackVector(VECTOR* from, VECTOR* to, int time, BYTE mode)
 {
     ScriptCommand(&g_cameraPersistTrack, 1);
-    ScriptCommand(&g_cameraTrack, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
+    ScriptCommand(&g_cameraTrack, (double)from->X, (double)from->Y, (double)from->Z, (double)to->X, (double)to->Y, (double)to->Z, time, (int)mode);
 }
 
 // 0x0009d4a0
@@ -113,20 +113,20 @@ void CCamera::Attach(CEntity* owner)
     {
         MATRIX4X4 matrix;
         owner->GetMatrix(&matrix);
-        if (GameIsCameraPointValid(&matrix.position))
-            SetMoveVector(&matrix.position, &matrix.position, 100, true);
+        if (GameIsCameraPointValid(&matrix.pos))
+            SetMoveVector(&matrix.pos, &matrix.pos, 100, true);
     }
 }
 
 // 0x0009d4f0
-void CCamera::SetToOwner()
+void CCamera::SetBehindPlayer()
 {
-    if (m_pAttachedTo && m_pAttachedTo->m_pGameEntity)
+    if (m_pAttachedTo && m_pAttachedTo->m_pEntity)
     {
         MATRIX4X4 matrix;
         m_pAttachedTo->GetMatrix(&matrix);
-        if (GameIsCameraPointValid(&matrix.position))
-            SetMoveVector(&matrix.position, &matrix.position, 100, true);
+        if (GameIsCameraPointValid(&matrix.pos))
+            SetMoveVector(&matrix.pos, &matrix.pos, 100, true);
     }
 }
 
@@ -135,9 +135,9 @@ void CCamera::SetToOwner()
 float CCamera::GetDistanceToPoint(VECTOR* point)
 {
     // GTA SA camera position VA: 0x00b6f9cc; native read order is Z, Y, X.
-    float z = point->z - *(const float*)0xb6f9d4;
-    float y = point->y - *(const float*)0xb6f9d0;
-    float x = point->x - *(const float*)0xb6f9cc;
+    float z = point->Z - *(const float*)0xb6f9d4;
+    float y = point->Y - *(const float*)0xb6f9d0;
+    float x = point->X - *(const float*)0xb6f9cc;
     return (float)sqrt(x * x + y * y + z * z);
 }
 

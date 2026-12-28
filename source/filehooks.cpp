@@ -162,7 +162,7 @@ int FindUnusedArchRecordIndex()
 int FindArchRecordIndexFromHandle(HANDLE handle)
 {
     for (int i = 0; i != 50; i++)
-        if (bArchRecordSlotState[i] == TRUE && OpenArchRecords[i].handle == handle)
+        if (bArchRecordSlotState[i] == TRUE && OpenArchRecords[i].hHandle == handle)
             return i;
     return -1;
 }
@@ -174,13 +174,13 @@ HANDLE CreateArchRecord(DWORD index)
     if (slot == -1)
         return 0;
     bArchRecordSlotState[slot] = TRUE;
-    OpenArchRecords[slot].handle = (HANDLE)iCustomHandle;
+    OpenArchRecords[slot].hHandle = (HANDLE)iCustomHandle;
     iCustomHandle += 2;
-    OpenArchRecords[slot].position = 0;
-    OpenArchRecords[slot].size = pFileSystem->GetFileSize(index);
-    OpenArchRecords[slot].start = pFileSystem->GetFileData(index);
-    OpenArchRecords[slot].current = OpenArchRecords[slot].start;
-    return OpenArchRecords[slot].handle;
+    OpenArchRecords[slot].dwReadPosition = 0;
+    OpenArchRecords[slot].dwFileSize = pFileSystem->GetFileSize(index);
+    OpenArchRecords[slot].pbyteDataStart = pFileSystem->GetFileData(index);
+    OpenArchRecords[slot].pbyteDataCurrent = OpenArchRecords[slot].pbyteDataStart;
+    return OpenArchRecords[slot].hHandle;
 }
 
 // 0x000620f0
@@ -190,14 +190,14 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
     int slot;
     if (IsCustomFileHandle((DWORD)file) && (slot = FindArchRecordIndexFromHandle(file)) != -1)
     {
-        DWORD size = OpenArchRecords[slot].size;
+        DWORD size = OpenArchRecords[slot].dwFileSize;
         if (overlapped)
         {
-            OpenArchRecords[slot].position = overlapped->Offset;
-            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].start + overlapped->Offset);
+            OpenArchRecords[slot].dwReadPosition = overlapped->Offset;
+            OpenArchRecords[slot].pbyteDataCurrent = (BYTE*)((DWORD)OpenArchRecords[slot].pbyteDataStart + overlapped->Offset);
             event = overlapped->hEvent;
         }
-        if (OpenArchRecords[slot].position >= size)
+        if (OpenArchRecords[slot].dwReadPosition >= size)
         {
             if (read)
                 *read = 0;
@@ -206,13 +206,13 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
             SetLastError(ERROR_HANDLE_EOF);
             return TRUE;
         }
-        DWORD end = OpenArchRecords[slot].position + requested;
+        DWORD end = OpenArchRecords[slot].dwReadPosition + requested;
         if (end >= size)
         {
             DWORD count = requested - (end - size);
-            memcpy(buffer, OpenArchRecords[slot].current, count);
-            OpenArchRecords[slot].current += count;
-            OpenArchRecords[slot].position += count;
+            memcpy(buffer, OpenArchRecords[slot].pbyteDataCurrent, count);
+            OpenArchRecords[slot].pbyteDataCurrent += count;
+            OpenArchRecords[slot].dwReadPosition += count;
             if (read)
                 *read = count;
             if (event)
@@ -220,9 +220,9 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
             SetLastError(ERROR_HANDLE_EOF);
             return TRUE;
         }
-        memcpy(buffer, OpenArchRecords[slot].current, requested);
-        OpenArchRecords[slot].current += requested;
-        OpenArchRecords[slot].position += requested;
+        memcpy(buffer, OpenArchRecords[slot].pbyteDataCurrent, requested);
+        OpenArchRecords[slot].pbyteDataCurrent += requested;
+        OpenArchRecords[slot].dwReadPosition += requested;
         if (read)
             *read = requested;
         if (event)
@@ -241,7 +241,7 @@ DWORD WINAPI Arch_GetFileSize(HANDLE file, PDWORD high)
     {
         if (high)
             *high = 0;
-        return OpenArchRecords[slot].size;
+        return OpenArchRecords[slot].dwFileSize;
     }
     typedef DWORD(WINAPI * Original)(HANDLE, PDWORD);
     return ((Original)Real_GetFileSize)(file, high);
@@ -255,20 +255,20 @@ DWORD WINAPI Arch_SetFilePointer(HANDLE file, LONG distance, PLONG high, DWORD m
     {
         if (method == FILE_BEGIN)
         {
-            OpenArchRecords[slot].position = distance;
-            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].start + (DWORD)distance);
+            OpenArchRecords[slot].dwReadPosition = distance;
+            OpenArchRecords[slot].pbyteDataCurrent = (BYTE*)((DWORD)OpenArchRecords[slot].pbyteDataStart + (DWORD)distance);
         }
         else if (method == FILE_CURRENT)
         {
-            OpenArchRecords[slot].position += distance;
-            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].current + (DWORD)distance);
+            OpenArchRecords[slot].dwReadPosition += distance;
+            OpenArchRecords[slot].pbyteDataCurrent = (BYTE*)((DWORD)OpenArchRecords[slot].pbyteDataCurrent + (DWORD)distance);
         }
         else if (method == FILE_END)
         {
-            OpenArchRecords[slot].position = OpenArchRecords[slot].size;
-            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].start + OpenArchRecords[slot].size);
+            OpenArchRecords[slot].dwReadPosition = OpenArchRecords[slot].dwFileSize;
+            OpenArchRecords[slot].pbyteDataCurrent = (BYTE*)((DWORD)OpenArchRecords[slot].pbyteDataStart + OpenArchRecords[slot].dwFileSize);
         }
-        return OpenArchRecords[slot].position;
+        return OpenArchRecords[slot].dwReadPosition;
     }
     typedef DWORD(WINAPI * Original)(HANDLE, LONG, PLONG, DWORD);
     return ((Original)Real_SetFilePointer)(file, distance, high, method);
@@ -355,11 +355,11 @@ char* strtolower(char* name)
 void ArchivePublishNameDigest(const DWORD* digest)
 {
     if (digest[0] == g_archiveTrackedNameDigests[0][0] && digest[1] == g_archiveTrackedNameDigests[0][1] && digest[2] == g_archiveTrackedNameDigests[0][2] && digest[3] == g_archiveTrackedNameDigests[0][3] && digest[4] == g_archiveTrackedNameDigests[0][4] && pGame)
-        ++pGame->m_nTrackedNameDigestMatches;
+        ++pGame->m_dwTrackedNameDigestMatches;
     if (digest[0] == g_archiveTrackedNameDigests[1][0] && digest[1] == g_archiveTrackedNameDigests[1][1] && digest[2] == g_archiveTrackedNameDigests[1][2] && digest[3] == g_archiveTrackedNameDigests[1][3] && digest[4] == g_archiveTrackedNameDigests[1][4] && pGame)
-        ++pGame->m_nTrackedNameDigestMatches;
+        ++pGame->m_dwTrackedNameDigestMatches;
     if (digest[0] == g_archiveTrackedNameDigests[2][0] && digest[1] == g_archiveTrackedNameDigests[2][1] && digest[2] == g_archiveTrackedNameDigests[2][2] && digest[3] == g_archiveTrackedNameDigests[2][3] && digest[4] == g_archiveTrackedNameDigests[2][4] && pGame)
-        ++pGame->m_nTrackedNameDigestMatches;
+        ++pGame->m_dwTrackedNameDigestMatches;
 }
 
 // 0x000625d0

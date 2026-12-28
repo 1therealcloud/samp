@@ -72,8 +72,8 @@ void CCustomModels::Initialize()
     _snprintf(localDirectory, 260, "%s\\local", ClientGetCacheDirectory());
     char host[26];
     memset(host, 0, sizeof(host));
-    SanitizeCacheHost(host, 25, pNetGame->hostOrIp);
-    _snprintf(cacheDirectory, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, pNetGame->serverPort);
+    SanitizeCacheHost(host, 25, pNetGame->m_szHostOrIp);
+    _snprintf(cacheDirectory, 260, "%s\\%s.%d", ClientGetCacheDirectory(), host, pNetGame->m_iPort);
     if (!GameFileExists(cacheDirectory))
         CreateDirectoryA(cacheDirectory, 0);
     initialized = 1;

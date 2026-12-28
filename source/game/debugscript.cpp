@@ -39,15 +39,15 @@ void DebugScript::CreateObject(const char* params)
         return;
     int model = atoi(strtok((char*)params, ","));
     VECTOR position, rotation;
-    position.x = (float)atof(strtok(0, ","));
-    position.y = (float)atof(strtok(0, ","));
-    position.z = (float)atof(strtok(0, ","));
-    rotation.x = (float)atof(strtok(0, ","));
-    rotation.y = (float)atof(strtok(0, ","));
-    rotation.z = (float)atof(strtok(0, ","));
+    position.X = (float)atof(strtok(0, ","));
+    position.Y = (float)atof(strtok(0, ","));
+    position.Z = (float)atof(strtok(0, ","));
+    rotation.X = (float)atof(strtok(0, ","));
+    rotation.Y = (float)atof(strtok(0, ","));
+    rotation.Z = (float)atof(strtok(0, ","));
     if (g_debugScriptObjects)
     {
-        g_debugScriptObjects->Create(g_debugScriptObjectCount, model, position, rotation, 599.0f);
+        g_debugScriptObjects->New(g_debugScriptObjectCount, model, position, rotation, 599.0f);
         g_debugScriptObjectCount++;
     }
 }
@@ -73,9 +73,9 @@ void DebugScript::SetPlayerCameraPos(const char* params)
         return;
     strtok((char*)params, ",");
     float x = (float)atof(strtok(0, ",")), y = (float)atof(strtok(0, ","));
-    g_debugScriptCameraPosition.z = (float)atof(strtok(0, ","));
-    g_debugScriptCameraPosition.x = x;
-    g_debugScriptCameraPosition.y = y;
+    g_debugScriptCameraPosition.Z = (float)atof(strtok(0, ","));
+    g_debugScriptCameraPosition.X = x;
+    g_debugScriptCameraPosition.Y = y;
 }
 
 // 0x0009e5d0
@@ -100,9 +100,9 @@ void DebugScript::SetPlayerInterior(const char* params)
         return;
     strtok((char*)params, ",");
     int interior = atoi(strtok(0, ","));
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
-        ped->LinkToInterior((BYTE)interior, TRUE);
+        ped->SetInterior((BYTE)interior, TRUE);
 }
 
 // 0x0009e6e0
@@ -142,7 +142,7 @@ void DebugScript::Initialize(const char* filename)
         ProcessLine(line);
     }
     fclose(file);
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
-        ped->Teleport(g_debugScriptCameraPosition.x, g_debugScriptCameraPosition.y, g_debugScriptCameraPosition.z);
+        ped->TeleportTo(g_debugScriptCameraPosition.X, g_debugScriptCameraPosition.Y, g_debugScriptCameraPosition.Z);
 }

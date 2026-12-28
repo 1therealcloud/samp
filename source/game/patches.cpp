@@ -287,7 +287,7 @@ void GameRelocatePedModels()
     int i = 0;
     while (i != 319)
     {
-        g_gamePedModels[i].vtable = 0x85bdc0;
+        g_gamePedModels[i].func_tbl = 0x85bdc0;
         memset(g_gamePedModels[i].data, 0, 64);
         i++;
     }

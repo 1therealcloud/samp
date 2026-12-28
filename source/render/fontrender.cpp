@@ -22,8 +22,8 @@ extern CFontRender* pDefaultFont;
 // 0x0006ab40
 CFontRender::~CFontRender()
 {
-    RELEASE_FONT(m_pFont)
-    RELEASE_FONT(m_pLittleFont)
+    RELEASE_FONT(m_pD3DFont)
+    RELEASE_FONT(m_pD3DLittleFont)
     RELEASE_FONT(m_pShadow)
     RELEASE_FONT(m_pLittleShadow)
     RELEASE_FONT(m_pDefaultSprite)
@@ -31,19 +31,19 @@ CFontRender::~CFontRender()
 }
 
 // 0x0006b320
-void CFontRender::Reset()
+void CFontRender::CreateFonts()
 {
-    if (!m_pDevice)
+    if (!m_pD3DDevice)
         return;
-    if (m_pFont)
+    if (m_pD3DFont)
     {
-        m_pFont->Release();
-        m_pFont = 0;
+        m_pD3DFont->Release();
+        m_pD3DFont = 0;
     }
-    if (m_pLittleFont)
+    if (m_pD3DLittleFont)
     {
-        m_pLittleFont->Release();
-        m_pLittleFont = 0;
+        m_pD3DLittleFont->Release();
+        m_pD3DLittleFont = 0;
     }
     if (m_pShadow)
     {
@@ -71,32 +71,32 @@ void CFontRender::Reset()
     int weight = FontGetWeight();
     const char* face = FontGetFace();
     ID3DXFont* font;
-    D3DXCreateFontA(m_pDevice, height, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &font);
+    D3DXCreateFontA(m_pD3DDevice, height, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &font);
     CFontWrapper* wrapper = new CFontWrapper;
     wrapper->font = font;
-    m_pFont = wrapper;
-    D3DXCreateFontA(m_pDevice, height, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &m_pShadow);
-    D3DXCreateFontA(m_pDevice, smallHeight, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &font);
+    m_pD3DFont = wrapper;
+    D3DXCreateFontA(m_pD3DDevice, height, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &m_pShadow);
+    D3DXCreateFontA(m_pD3DDevice, smallHeight, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &font);
     wrapper = new CFontWrapper;
     wrapper->font = font;
-    m_pLittleFont = wrapper;
-    D3DXCreateFontA(m_pDevice, smallHeight, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &m_pLittleShadow);
-    D3DXCreateSprite(m_pDevice, &m_pDefaultSprite);
+    m_pD3DLittleFont = wrapper;
+    D3DXCreateFontA(m_pD3DDevice, smallHeight, 0, weight, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, face, &m_pLittleShadow);
+    D3DXCreateSprite(m_pD3DDevice, &m_pDefaultSprite);
     // The native Reset overwrites this pointer without freeing its old buffer.
     m_szTempBuffer = (char*)calloc(1, 100001);
-    D3DXCreateFontA(m_pDevice, 38, 10, 700, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, "Arial", &m_pLicensePlateFont);
+    D3DXCreateFontA(m_pD3DDevice, 38, 10, 700, 1, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, "Arial", &m_pLicensePlateFont);
     wrapper = new CFontWrapper;
     wrapper->font = m_pLicensePlateFont;
     m_pLicensePlateFont = wrapper;
-    m_nFontHeight = GetTextScreenSize("Y", 0).cy;
-    m_nLittleFontHeight = GetLittleTextScreenSize("Y", 0).cy;
+    m_iFontHeight = MeasureText("Y", 0).cy;
+    m_iLittleFontHeight = MeasureLittleText("Y", 0).cy;
 }
 
 // 0x0006abc0
-void CFontRender::OnLostDevice()
+void CFontRender::DeleteDeviceObjects()
 {
-    m_pFont->OnLostDevice();
-    m_pLittleFont->OnLostDevice();
+    m_pD3DFont->OnLostDevice();
+    m_pD3DLittleFont->OnLostDevice();
     m_pShadow->OnLostDevice();
     m_pLittleShadow->OnLostDevice();
     m_pDefaultSprite->OnLostDevice();
@@ -104,10 +104,10 @@ void CFontRender::OnLostDevice()
 }
 
 // 0x0006ac00
-void CFontRender::OnResetDevice()
+void CFontRender::RestoreDeviceObjects()
 {
-    m_pFont->OnResetDevice();
-    m_pLittleFont->OnResetDevice();
+    m_pD3DFont->OnResetDevice();
+    m_pD3DLittleFont->OnResetDevice();
     m_pShadow->OnResetDevice();
     m_pLittleShadow->OnResetDevice();
     m_pDefaultSprite->OnResetDevice();
@@ -115,7 +115,7 @@ void CFontRender::OnResetDevice()
 }
 
 // 0x0006ac40
-SIZE CFontRender::GetTextScreenSize(const char* text, int format)
+SIZE CFontRender::MeasureText(const char* text, int format)
 {
     SIZE size = {0, 0};
     if (strlen(text) > 100000)
@@ -123,14 +123,14 @@ SIZE CFontRender::GetTextScreenSize(const char* text, int format)
     strcpy(m_szTempBuffer, text);
     ChatStripColorTags(m_szTempBuffer);
     RECT rect;
-    m_pFont->DrawTextA(0, m_szTempBuffer, -1, &rect, format | DT_CALCRECT, 0xff000000);
+    m_pD3DFont->DrawTextA(0, m_szTempBuffer, -1, &rect, format | DT_CALCRECT, 0xff000000);
     size.cx = rect.right - rect.left;
     size.cy = rect.bottom - rect.top;
     return size;
 }
 
 // 0x0006acf0
-SIZE CFontRender::GetLittleTextScreenSize(const char* text, int format)
+SIZE CFontRender::MeasureLittleText(const char* text, int format)
 {
     SIZE size = {0, 0};
     if (strlen(text) > 100000)
@@ -138,14 +138,14 @@ SIZE CFontRender::GetLittleTextScreenSize(const char* text, int format)
     strcpy(m_szTempBuffer, text);
     ChatStripColorTags(m_szTempBuffer);
     RECT rect;
-    m_pLittleFont->DrawTextA(0, m_szTempBuffer, -1, &rect, format | DT_CALCRECT, 0xff000000);
+    m_pD3DLittleFont->DrawTextA(0, m_szTempBuffer, -1, &rect, format | DT_CALCRECT, 0xff000000);
     size.cx = rect.right - rect.left;
     size.cy = rect.bottom - rect.top;
     return size;
 }
 
 // 0x0006ada0
-void CFontRender::DrawText(ID3DXSprite* sprite, const char* text, RECT rect, D3DCOLOR color, BOOL shadow)
+void CFontRender::RenderText(ID3DXSprite* sprite, const char* text, RECT rect, D3DCOLOR color, BOOL shadow)
 {
     if (!text || !*text)
         return;
@@ -174,13 +174,13 @@ void CFontRender::DrawText(ID3DXSprite* sprite, const char* text, RECT rect, D3D
         m_pShadow->DrawTextA(sprite, m_szTempBuffer, length, &rect, DT_NOCLIP, 0xff000000);
         --rect.left;
     }
-    m_pFont->DrawTextA(sprite, text, -1, &rect, DT_NOCLIP, color);
+    m_pD3DFont->DrawTextA(sprite, text, -1, &rect, DT_NOCLIP, color);
     if (ownSprite)
         sprite->End();
 }
 
 // 0x0006af20
-void CFontRender::DrawLittleText(ID3DXSprite* sprite, const char* text, RECT rect, int format, D3DCOLOR color, BOOL shadow)
+void CFontRender::RenderLittleText(ID3DXSprite* sprite, const char* text, RECT rect, int format, D3DCOLOR color, BOOL shadow)
 {
     if (!text || !*text)
         return;
@@ -209,13 +209,13 @@ void CFontRender::DrawLittleText(ID3DXSprite* sprite, const char* text, RECT rec
         m_pLittleShadow->DrawTextA(sprite, m_szTempBuffer, length, &rect, format, 0xff000000);
         --rect.left;
     }
-    m_pLittleFont->DrawTextA(sprite, text, -1, &rect, format, color);
+    m_pD3DLittleFont->DrawTextA(sprite, text, -1, &rect, format, color);
     if (ownSprite)
         sprite->End();
 }
 
 // 0x0006b090
-void CFontRender::DrawLicensePlateText(const char* text, RECT rect, D3DCOLOR color)
+void CFontRender::RenderLicensePlateText(const char* text, RECT rect, D3DCOLOR color)
 {
     if (!text || !*text)
         return;
@@ -289,12 +289,12 @@ DWORD __stdcall FontLightenColor(DWORD color, BYTE amount)
 // 0x0006b530
 CFontRender::CFontRender(IDirect3DDevice9* device)
 {
-    m_pDevice = device;
-    m_pFont = 0;
-    m_pLittleFont = 0;
+    m_pD3DDevice = device;
+    m_pD3DFont = 0;
+    m_pD3DLittleFont = 0;
     m_pShadow = 0;
     m_pLittleShadow = 0;
     m_pDefaultSprite = 0;
     m_pLicensePlateFont = 0;
-    Reset();
+    CreateFonts();
 }

@@ -66,39 +66,39 @@ int CObjectEdit::RenderAxes(const MATRIX4X4* matrix, float axisSize)
     line->SetAntialias(TRUE);
     VECTOR delta, point;
     float vertices[2][2];
-    delta.x = axisSize;
-    delta.y = 0;
-    delta.z = 0;
+    delta.X = axisSize;
+    delta.Y = 0;
+    delta.Z = 0;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return 0;
-    delta.x = -axisSize;
+    delta.X = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return 0;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
     line->End();
-    delta.x = 0;
-    delta.y = axisSize;
-    delta.z = 0;
+    delta.X = 0;
+    delta.Y = axisSize;
+    delta.Z = 0;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return 0;
-    delta.y = -axisSize;
+    delta.Y = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return 0;
     line->Begin();
     line->Draw((D3DXVECTOR2*)vertices, 2, 0xffcc9999);
     line->End();
-    delta.x = 0;
-    delta.y = 0;
-    delta.z = axisSize;
+    delta.X = 0;
+    delta.Y = 0;
+    delta.Z = axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return 0;
-    delta.z = -axisSize;
+    delta.Z = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return 0;
@@ -179,7 +179,7 @@ void CObjectEdit::TryChangeProcessType()
         hoveredButton = -1;
         return;
     }
-    if (!pGame->m_nCursorMode)
+    if (!pGame->m_iCursorMode)
     {
         hoveredButton = -1;
         return;
@@ -214,49 +214,49 @@ void CObjectEdit::SetEditMode(int mode)
 void CObjectEdit::ApplyAttachedChanges(int axis, float difference)
 {
     int slot = attachedSlot;
-    CPlayerPed* ped = pGame->GetPlayerPed();
-    if (slot < 0 || slot >= 10 || !ped->m_accessoryOccupied[slot])
+    CPlayerPed* ped = pGame->FindPlayerPed();
+    if (slot < 0 || slot >= 10 || !ped->m_bAccessorySlotState[slot])
         return;
-    PedAccessoryState* info = &ped->m_accessoryInfo[slot];
+    PedAccessoryState* info = &ped->m_AccessoryInfo[slot];
     if (!info)
         return;
     if (axis == 0)
     {
         if (editMode == 0)
-            info->offset.x = difference * 0.1f + info->offset.x;
+            info->offset.X = difference * 0.1f + info->offset.X;
         else if (editMode == 1)
-            info->rotation.x = GameNormalizeAngle(difference * 10.0f + info->rotation.x);
+            info->rotation.X = GameNormalizeAngle(difference * 10.0f + info->rotation.X);
         else if (editMode == 2)
         {
-            info->scale.x = difference * 0.1f + info->scale.x;
-            if (info->scale.x < 0.0f)
-                info->scale.x = 0.0f;
+            info->scale.X = difference * 0.1f + info->scale.X;
+            if (info->scale.X < 0.0f)
+                info->scale.X = 0.0f;
         }
     }
     else if (axis == 1)
     {
         if (editMode == 0)
-            info->offset.y = difference * 0.1f + info->offset.y;
+            info->offset.Y = difference * 0.1f + info->offset.Y;
         else if (editMode == 1)
-            info->rotation.y = GameNormalizeAngle(difference * 10.0f + info->rotation.y);
+            info->rotation.Y = GameNormalizeAngle(difference * 10.0f + info->rotation.Y);
         else if (editMode == 2)
         {
-            info->scale.y = difference * 0.1f + info->scale.y;
-            if (info->scale.y < 0.0f)
-                info->scale.y = 0.0f;
+            info->scale.Y = difference * 0.1f + info->scale.Y;
+            if (info->scale.Y < 0.0f)
+                info->scale.Y = 0.0f;
         }
     }
     else if (axis == 2)
     {
         if (editMode == 0)
-            info->offset.z = difference * 0.1f + info->offset.z;
+            info->offset.Z = difference * 0.1f + info->offset.Z;
         else if (editMode == 1)
-            info->rotation.z = GameNormalizeAngle(difference * 10.0f + info->rotation.z);
+            info->rotation.Z = GameNormalizeAngle(difference * 10.0f + info->rotation.Z);
         else if (editMode == 2)
         {
-            info->scale.z = difference * 0.1f + info->scale.z;
-            if (info->scale.z < 0.0f)
-                info->scale.z = 0.0f;
+            info->scale.Z = difference * 0.1f + info->scale.Z;
+            if (info->scale.Z < 0.0f)
+                info->scale.Z = 0.0f;
         }
     }
 }
@@ -282,16 +282,16 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     this->playerObject = playerObject;
     canScale = 0;
     pGame->SetCursorMode(0, TRUE);
-    pGame->m_nInputEnableWaitFrames = 0;
-    pGame->ProcessInputEnabling();
+    pGame->m_iInputEnableWaitFrames = 0;
+    pGame->ProcessInputDisabling();
     if (!pNetGame)
         return;
-    CObject* object = pNetGame->GetObjectPool()->Get(id);
+    CObject* object = pNetGame->GetObjectPool()->GetAt(id);
     if (!object)
         return;
-    rotation.x = object->GetRotation()->x;
-    rotation.y = object->GetRotation()->y;
-    rotation.z = object->GetRotation()->z;
+    rotation.X = object->GetRotation()->X;
+    rotation.Y = object->GetRotation()->Y;
+    rotation.Z = object->GetRotation()->Z;
 }
 
 // 0x00071f80
@@ -304,8 +304,8 @@ void CObjectEdit::EnterEditAttachedObject(int index)
     objectId = 0xffff;
     canScale = 1;
     pGame->SetCursorMode(0, TRUE);
-    pGame->m_nInputEnableWaitFrames = 0;
-    pGame->ProcessInputEnabling();
+    pGame->m_iInputEnableWaitFrames = 0;
+    pGame->ProcessInputDisabling();
 }
 
 // 0x00071fe0
@@ -380,13 +380,13 @@ void CObjectEdit::DrawButton(int processType, RECT rect)
 void CObjectEdit::SendEditEndNotification(int status)
 {
     CObjectPool* pool = pNetGame->GetObjectPool();
-    CEntity* object = pool->Get(objectId);
+    CEntity* object = pool->GetAt(objectId);
     if (!object)
         return;
     if (status == 2 && (LONG)(GetTickCount() - lastTick) < 250)
         return;
     lastTick = GetTickCount();
-    float rx = rotation.x, ry = rotation.y, rz = rotation.z;
+    float rx = rotation.X, ry = rotation.Y, rz = rotation.Z;
     MATRIX4X4 matrix;
     object->GetMatrix(&matrix);
     RakNet::BitStream stream;
@@ -403,15 +403,15 @@ void CObjectEdit::SendEditEndNotification(int status)
         stream.WriteBits((const BYTE*)&value, 32, true);
     }
     {
-        float value = matrix.position.x;
+        float value = matrix.pos.X;
         stream.WriteBits((const BYTE*)&value, 32, true);
     }
     {
-        float value = matrix.position.y;
+        float value = matrix.pos.Y;
         stream.WriteBits((const BYTE*)&value, 32, true);
     }
     {
-        float value = matrix.position.z;
+        float value = matrix.pos.Z;
         stream.WriteBits((const BYTE*)&value, 32, true);
     }
     {
@@ -434,9 +434,9 @@ void CObjectEdit::SendAttachedEditEndNotification(int status)
 {
     RakNet::BitStream stream;
     int index = attachedSlot;
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     // Inline native occupancy/bounds lookup; the 52-byte record remains live.
-    PedAccessoryState* info = index >= 0 && index < 10 && ped->m_accessoryOccupied[index] ? &ped->m_accessoryInfo[index] : 0;
+    PedAccessoryState* info = index >= 0 && index < 10 && ped->m_bAccessorySlotState[index] ? &ped->m_AccessoryInfo[index] : 0;
     DWORD value = status;
     stream.WriteBits((const BYTE*)&value, 32, true);
     value = attachedSlot;
@@ -455,8 +455,8 @@ void CObjectEdit::Disable(BOOL send)
     pGame->SetCursorMode(0, TRUE);
     if (pCmdWindow->m_bEnabled)
     {
-        pCmdWindow->Close();
-        pCmdWindow->Open();
+        pCmdWindow->Disable();
+        pCmdWindow->Enable();
     }
     if (entityType == 2)
         SendAttachedEditEndNotification(notify);
@@ -477,13 +477,13 @@ BOOL CObjectEdit::RenderControlsForObject(const MATRIX4X4* matrix, float axisSiz
     line->SetAntialias(TRUE);
     float vertices[2][2];
     VECTOR delta, point;
-    delta.x = axisSize;
-    delta.y = 0;
-    delta.z = 0;
+    delta.X = axisSize;
+    delta.Y = 0;
+    delta.Z = 0;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return FALSE;
-    delta.x = -axisSize;
+    delta.X = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return FALSE;
@@ -518,13 +518,13 @@ BOOL CObjectEdit::RenderControlsForObject(const MATRIX4X4* matrix, float axisSiz
         rect.bottom = rect.top + 1;
         DrawButton(0, rect);
     }
-    delta.x = 0;
-    delta.y = axisSize;
-    delta.z = 0;
+    delta.X = 0;
+    delta.Y = axisSize;
+    delta.Z = 0;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return FALSE;
-    delta.y = -axisSize;
+    delta.Y = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return FALSE;
@@ -559,13 +559,13 @@ BOOL CObjectEdit::RenderControlsForObject(const MATRIX4X4* matrix, float axisSiz
         rect.bottom = rect.top + 1;
         DrawButton(1, rect);
     }
-    delta.x = 0;
-    delta.y = 0;
-    delta.z = axisSize;
+    delta.X = 0;
+    delta.Y = 0;
+    delta.Z = axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[0]) > 1.0f)
         return FALSE;
-    delta.z = -axisSize;
+    delta.Z = -axisSize;
     GameTransformPoint(&point, matrix, &delta);
     if (WorldToScreen(&point, (float*)&vertices[1]) > 1.0f)
         return FALSE;
@@ -636,7 +636,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
     VECTOR position = {0, 0, 0};
     VECTOR delta = {0, 0, 0};
     CObjectPool* pool = pNetGame->GetObjectPool();
-    CObject* object = pool->Get(objectId);
+    CObject* object = pool->GetAt(objectId);
     if (!object)
         return;
     float x, y, z;
@@ -644,50 +644,50 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
     object->ClearCollidable();
     MATRIX4X4 matrix;
     memcpy(&matrix, &dragMatrix, 64);
-    position = matrix.position;
+    position = matrix.pos;
     if (axis == 0)
     {
         if (editMode == 0)
         {
-            delta.x = difference;
+            delta.X = difference;
             GameTransformPoint(&position, &matrix, &delta);
-            matrix.position = position;
-            object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
+            matrix.pos = position;
+            object->MoveTo(position.X, position.Y, position.Z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
         else if (editMode == 1)
         {
-            rotation.x = GameNormalizeAngle(difference * 10.0f + rotation.x);
-            object->SetRotation(&rotation);
+            rotation.X = GameNormalizeAngle(difference * 10.0f + rotation.X);
+            object->InstantRotate(&rotation);
         }
     }
     else if (axis == 1)
     {
         if (editMode == 0)
         {
-            delta.y = difference;
+            delta.Y = difference;
             GameTransformPoint(&position, &matrix, &delta);
-            matrix.position = position;
-            object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
+            matrix.pos = position;
+            object->MoveTo(position.X, position.Y, position.Z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
         else if (editMode == 1)
         {
-            rotation.y = GameNormalizeAngle(difference * 10.0f + rotation.y);
-            object->SetRotation(&rotation);
+            rotation.Y = GameNormalizeAngle(difference * 10.0f + rotation.Y);
+            object->InstantRotate(&rotation);
         }
     }
     else if (axis == 2)
     {
         if (editMode == 0)
         {
-            delta.z = difference;
+            delta.Z = difference;
             GameTransformPoint(&position, &matrix, &delta);
-            matrix.position = position;
-            object->Move(position.x, position.y, position.z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
+            matrix.pos = position;
+            object->MoveTo(position.X, position.Y, position.Z, 1.0f, -1000.0f, -1000.0f, -1000.0f);
         }
         else if (editMode == 1)
         {
-            rotation.z = GameNormalizeAngle(difference * 10.0f + rotation.z);
-            object->SetRotation(&rotation);
+            rotation.Z = GameNormalizeAngle(difference * 10.0f + rotation.Z);
+            object->InstantRotate(&rotation);
         }
     }
     SendEditEndNotification(2);
@@ -769,7 +769,7 @@ BOOL CObjectEdit::MsgProc(UINT message, WPARAM, LPARAM)
             ((int(WINAPI*)(BOOL))Real_ShowCursor)(FALSE);
             ClipCursor(0);
             CObjectPool* pool = pNetGame->GetObjectPool();
-            CEntity* object = pool->Get(objectId);
+            CEntity* object = pool->GetAt(objectId);
             if (object)
                 object->GetMatrix(&dragMatrix);
             return TRUE;
@@ -832,7 +832,7 @@ void CObjectEdit::Render()
     if (!editing)
         return;
     WORD leftRight, upDown;
-    WORD keys = pGame->GetPlayerPed()->GetKeys(&leftRight, &upDown);
+    WORD keys = pGame->FindPlayerPed()->GetKeys(&leftRight, &upDown);
     if (dragging)
         pD3DDevice->ShowCursor(FALSE);
     else if (keys & 8)
@@ -848,7 +848,7 @@ void CObjectEdit::Render()
     if (entityType == 1)
     {
         CObjectPool* pool = pNetGame->GetObjectPool();
-        CEntity* object = pool->Get(objectId);
+        CEntity* object = pool->GetAt(objectId);
         if (object)
         {
             object->GetMatrix(&matrix);
@@ -858,8 +858,8 @@ void CObjectEdit::Render()
     }
     else if (entityType == 2)
     {
-        CObject* object = pGame->GetPlayerPed()->GetAccessory(attachedSlot);
-        PedAccessoryState* info = pGame->GetPlayerPed()->GetAccessoryInfo(attachedSlot);
+        CObject* object = pGame->FindPlayerPed()->GetAccessory(attachedSlot);
+        PedAccessoryState* info = pGame->FindPlayerPed()->GetAccessoryInfo(attachedSlot);
         if (object)
         {
             object->GetMatrix(&matrix);
@@ -867,7 +867,7 @@ void CObjectEdit::Render()
             if (!editMode)
             {
                 MATRIX4X4 boneMatrix;
-                pGame->GetPlayerPed()->GetBoneMatrix(&boneMatrix, info->bone);
+                pGame->FindPlayerPed()->GetBoneMatrix(&boneMatrix, info->bone);
                 matrix.up = boneMatrix.up;
                 matrix.right = boneMatrix.right;
                 matrix.at = boneMatrix.at;

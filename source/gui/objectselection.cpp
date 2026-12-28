@@ -39,9 +39,9 @@ void CObjectSelection::DrawLabels()
     if (!pNetGame)
         return;
     CObjectPool* pool = pNetGame->GetObjectPool();
-    if (!pool->IsActive(objectId))
+    if (!pool->GetSlotState(objectId))
         return;
-    CObject* object = pool->Get(objectId);
+    CObject* object = pool->GetAt(objectId);
     if (!object)
         return;
     if (!(object->GetDistanceToCamera() <= 150.0f))
@@ -49,7 +49,7 @@ void CObjectSelection::DrawLabels()
     MATRIX4X4 matrix;
     object->GetMatrix(&matrix);
     VECTOR position;
-    memcpy(&position, &matrix.position, 12);
+    memcpy(&position, &matrix.pos, 12);
     g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
     char text[260];
     sprintf(text, "[id: %d, type: %d]\nDistance: %.2fm\n", (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
@@ -68,8 +68,8 @@ void CObjectSelection::Enable(BOOL on)
             pGame->SetCursorMode(0, TRUE);
             if (pCmdWindow->m_bEnabled)
             {
-                pCmdWindow->Close();
-                pCmdWindow->Open();
+                pCmdWindow->Disable();
+                pCmdWindow->Enable();
             }
         }
         if (enabled)
@@ -82,7 +82,7 @@ void CObjectSelection::Enable(BOOL on)
     {
         pGame->SetCursorMode(0, TRUE);
         pGame->ResetInputEnableWait();
-        pGame->ProcessInputEnabling();
+        pGame->ProcessInputDisabling();
     }
     enabled = on;
 }
@@ -93,7 +93,7 @@ void CObjectSelection::Draw()
     if (!enabled)
         return;
     WORD leftRight, upDown;
-    WORD keys = pGame->GetPlayerPed()->GetKeys(&leftRight, &upDown);
+    WORD keys = pGame->FindPlayerPed()->GetKeys(&leftRight, &upDown);
     if (keys & 8)
         pGame->SetCursorMode(0, TRUE);
     else
@@ -102,15 +102,15 @@ void CObjectSelection::Draw()
         pGame->SetCursorMode(3, FALSE);
     }
     objectId = 0xffff;
-    if (!pGame->m_nCursorMode)
+    if (!pGame->m_iCursorMode)
         return;
     WORD id = DefineObject();
     if (id == 0xffff)
         return;
     CObjectPool* pool = pNetGame->GetObjectPool();
-    if (id > 2100 || !pool->active[id])
+    if (id > 2100 || !pool->m_bObjectSlotState[id])
         return;
-    CEntity* object = pool->Get(id);
+    CEntity* object = pool->GetAt(id);
     if (!object)
         return;
     if (object->GetDistanceToCamera() <= 150.0f)
@@ -124,7 +124,7 @@ void CObjectSelection::Draw()
 void CObjectSelection::SendNotification()
 {
     CObjectPool* pool = pNetGame->GetObjectPool();
-    CObject* object = pool->Get(objectId);
+    CObject* object = pool->GetAt(objectId);
     if (!object)
         return;
     MATRIX4X4 matrix;
@@ -133,9 +133,9 @@ void CObjectSelection::SendNotification()
     stream.Write((int)0);
     stream.Write(objectId);
     stream.Write(object->GetModelIndex());
-    stream.Write(matrix.position.x);
-    stream.Write(matrix.position.y);
-    stream.Write(matrix.position.z);
+    stream.Write(matrix.pos.X);
+    stream.Write(matrix.pos.Y);
+    stream.Write(matrix.pos.Z);
     pNetGame->GetRakClient()->RPC(RPC_SelectObject, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 

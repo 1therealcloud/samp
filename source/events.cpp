@@ -32,60 +32,60 @@ void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD par
 {
     if (!pNetGame || g_localSkipInitialState)
         return;
-    CNetGamePools* pools = pNetGame->pools;
-    CVehiclePool* vehicles = pools->vehicles;
-    CPlayerPool* players = pools->players;
+    CNetGamePools* pools = pNetGame->m_pPools;
+    CVehiclePool* vehicles = pools->m_pVehiclePool;
+    CPlayerPool* players = pools->m_pPlayerPool;
     if (!players || !vehicles)
         return;
     CVehicle* car;
     switch (eventType)
     {
         case 1:
-            car = vehicles->Get(vehicle);
+            car = vehicles->GetAt(vehicle);
             if (car)
                 car->SetPaintjob((BYTE)param2);
             break;
         case 2:
-            car = vehicles->Get(vehicle);
+            car = vehicles->GetAt(vehicle);
             if (car)
                 car->AddComponent((WORD)param2);
             break;
         case 3:
-            car = vehicles->Get(vehicle);
+            car = vehicles->GetAt(vehicle);
             if (car)
                 car->SetColor((int)param2, (int)param3);
             break;
         case 4:
             if (player <= 1004)
             {
-                CRemotePlayer* remote = players->GetPlayer(player);
+                CRemotePlayer* remote = players->GetAt(player);
                 CLocalPlayer* local = players->GetLocalPlayer();
-                car = vehicles->Get(vehicle);
+                car = vehicles->GetAt(vehicle);
                 if (!car || !remote || !local)
                     return;
-                CPlayerPed* localPed = local->m_state.ped;
-                CPlayerPed* remotePed = remote->GetPed();
+                CPlayerPed* localPed = local->m_state.m_pPlayerPed;
+                CPlayerPed* remotePed = remote->GetPlayerPed();
                 if (!localPed || !remotePed)
                     return;
-                if (!remotePed->IsInVehicle() || !localPed->IsInVehicle() || remotePed->IsPassenger() || !localPed->IsPassenger())
+                if (!remotePed->IsInVehicle() || !localPed->IsInVehicle() || remotePed->IsAPassenger() || !localPed->IsAPassenger())
                     return;
-                DWORD remoteRef = remotePed->GetVehicleRef();
-                if (remoteRef != localPed->GetVehicleRef())
+                DWORD remoteRef = remotePed->GetCurrentVehicleID();
+                if (remoteRef != localPed->GetCurrentVehicleID())
                     return;
-                CVehicle* remoteVehicle = remote->m_state.vehicle;
+                CVehicle* remoteVehicle = remote->m_state.m_pCurrentVehicle;
                 if (param2)
                 {
                     if (remoteVehicle)
-                        remoteVehicle->ChangeInterior(param3);
-                    localPed->LinkToInterior((BYTE)param3, FALSE);
-                    localPed->SetControllable(FALSE);
+                        remoteVehicle->LinkToInterior(param3);
+                    localPed->SetInterior((BYTE)param3, FALSE);
+                    localPed->TogglePlayerControllable(FALSE);
                 }
                 else
                 {
                     if (remoteVehicle)
-                        remoteVehicle->ChangeInterior(0);
-                    localPed->LinkToInterior(0, FALSE);
-                    localPed->SetControllable(TRUE);
+                        remoteVehicle->LinkToInterior(0);
+                    localPed->SetInterior(0, FALSE);
+                    localPed->TogglePlayerControllable(TRUE);
                 }
             }
             break;
@@ -118,7 +118,7 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
     switch (eventType)
     {
     case 1:
-        id = pool->Find(GamePool_Vehicle_GetAt((int)vehicleHandle));
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
         if (id != 0xffff)
         {
             stream.Write(id);
@@ -130,7 +130,7 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
         break;
 
     case 2:
-        id = pool->Find(GamePool_Vehicle_GetAt((int)vehicleHandle));
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
         if (id != 0xffff)
         {
             stream.Write(id);
@@ -142,7 +142,7 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
         break;
 
     case 3:
-        id = pool->Find(GamePool_Vehicle_GetAt((int)vehicleHandle));
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
         if (id != 0xffff)
         {
             stream.Write(id);
@@ -150,15 +150,15 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
             stream.Write(param3);
             stream.Write(eventType);
             pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-            vehicle = pool->Get(id);
+            vehicle = pool->GetAt(id);
             if (vehicle)
                 vehicle->SetColor((int)param2, (int)param3);
         }
         break;
 
     case 4:
-        id = pool->Find(GamePool_Vehicle_GetAt((int)vehicleHandle));
-        vehicle = pool->Get(id);
+        id = pool->FindIDFromGtaPtr(GamePool_Vehicle_GetAt((int)vehicleHandle));
+        vehicle = pool->GetAt(id);
         if (id != 0xffff)
         {
             stream.Write(id);
@@ -166,7 +166,7 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
             stream.Write(param3);
             stream.Write(eventType);
             pNetGame->GetRakClient()->RPC(RPC_ScmEvent, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-            if (vehicle && vehicle->m_pGameVehicle)
+            if (vehicle && vehicle->m_pVehicle)
             {
                 if (param2)
                 {
@@ -174,7 +174,7 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
                 }
                 else
                 {
-                    vehicle->SetColor(vehicle->m_pGameVehicle->color1, vehicle->m_pGameVehicle->color2);
+                    vehicle->SetColor(vehicle->m_pVehicle->byteColor1, vehicle->m_pVehicle->byteColor2);
                     vehicle->m_bInModShop = FALSE;
                 }
             }
@@ -222,14 +222,14 @@ __declspec(naked) void PlayerDriverCustomOpcode()
         cmp pGame,0
         je compare
         mov ecx,pGame
-        call CGame::GetPlayerPed
+        call CGame::FindPlayerPed
         mov pDriverPed,eax
         mov ecx,pDriverPed
         call CPlayerPed::IsInVehicle
         test eax,eax
         je compare
         mov ecx,pDriverPed
-        call CPlayerPed::IsPassenger
+        call CPlayerPed::IsAPassenger
         test eax,eax
         jne compare
         mov IsDriving,0

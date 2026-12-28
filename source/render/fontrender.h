@@ -17,36 +17,36 @@ DWORD __stdcall FontLightenColor(DWORD color, BYTE amount);
 class CFontRender
 {
 public:
-    ID3DXFont *m_pFont, *m_pLittleFont, *m_pShadow, *m_pLittleShadow;
+    ID3DXFont *m_pD3DFont, *m_pD3DLittleFont, *m_pShadow, *m_pLittleShadow;
     ID3DXFont* m_pLicensePlateFont;
     ID3DXSprite* m_pDefaultSprite;
-    IDirect3DDevice9* m_pDevice;
+    IDirect3DDevice9* m_pD3DDevice;
     char* m_szTempBuffer;
-    int m_nFontHeight, m_nLittleFontHeight;
+    int m_iFontHeight, m_iLittleFontHeight;
     // 0x0006b530
     CFontRender(IDirect3DDevice9*);
     // 0x0006ab40
     ~CFontRender();
     // 0x0006abc0
-    void OnLostDevice();
+    void DeleteDeviceObjects();
     // 0x0006ac00
-    void OnResetDevice();
+    void RestoreDeviceObjects();
     // 0x0006ac40
-    SIZE GetTextScreenSize(const char*, int);
+    SIZE MeasureText(const char*, int);
     // 0x0006acf0
-    SIZE GetLittleTextScreenSize(const char*, int);
+    SIZE MeasureLittleText(const char*, int);
     // 0x0006ada0
-    void DrawText(ID3DXSprite*, const char*, RECT, D3DCOLOR, BOOL);
+    void RenderText(ID3DXSprite*, const char*, RECT, D3DCOLOR, BOOL);
     // 0x0006af20
-    void DrawLittleText(ID3DXSprite*, const char*, RECT, int, D3DCOLOR, BOOL);
+    void RenderLittleText(ID3DXSprite*, const char*, RECT, int, D3DCOLOR, BOOL);
     // 0x0006b090
-    void DrawLicensePlateText(const char*, RECT, D3DCOLOR);
+    void RenderLicensePlateText(const char*, RECT, D3DCOLOR);
     // 0x0006b320
-    void Reset();
+    void CreateFonts();
     // 0x0006e300
     int GetLittleFontHeight()
     {
-        return m_nLittleFontHeight;
+        return m_iLittleFontHeight;
     }
 };
 STATIC_ASSERT(sizeof(CFontRender) == 40);

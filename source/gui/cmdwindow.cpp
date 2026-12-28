@@ -22,14 +22,14 @@
 CCmdWindow::CCmdWindow(IDirect3DDevice9* device)
 {
     m_bEnabled = FALSE;
-    m_pDevice = device;
-    m_nCommandCount = 0;
-    m_nTotalRecall = 0;
-    m_pEditbox = 0;
-    m_nCurrentRecall = -1;
+    m_pD3DDevice = device;
+    m_iCmdCount = 0;
+    m_iTotalRecalls = 0;
+    m_pEditControl = 0;
+    m_iCurrentRecallAt = -1;
     memset(m_szRecallBuffer, 0, sizeof(m_szRecallBuffer));
-    memset(m_szInput, 0, sizeof(m_szInput));
-    memset(m_szCurrentBuffer, 0, sizeof(m_szCurrentBuffer));
+    memset(m_szInputBuffer, 0, sizeof(m_szInputBuffer));
+    memset(m_szCurBuffer, 0, sizeof(m_szCurBuffer));
 }
 
 // Unreferenced in the original binary.
@@ -42,49 +42,49 @@ void InputStub00068e70()
 InputRect* CCmdWindow::GetRect(InputRect* rect)
 {
     memset(rect, 0, sizeof(*rect));
-    if (m_pGameUi)
+    if (m_pGameUI)
     {
-        rect->right = m_pGameUi->GetWidth();
-        rect->bottom = m_pGameUi->GetHeight();
+        rect->right = m_pGameUI->GetWidth();
+        rect->bottom = m_pGameUI->GetHeight();
     }
     return rect;
 }
 
 // 0x00068ec0
-void CCmdWindow::Open()
+void CCmdWindow::Enable()
 {
     if (!m_bEnabled)
     {
-        if (m_pEditbox)
+        if (m_pEditControl)
         {
             RECT rect;
             GetClientRect((*(HWND*)0x00c97c1c), &rect);
             int width = (int)(rect.right * 0.6f);
             if (width > 800)
                 width = 800;
-            m_pEditbox->SetEnabled(true);
-            m_pEditbox->SetVisible(true);
-            m_pEditbox->SetLocation(40, pChatWindow->GetChatWindowBottom());
-            m_pEditbox->SetSize(width, 14 - (int)(m_pGameUi->GetFont(0)->nHeight * -1.5f));
-            m_pGameUi->RequestFocus(m_pEditbox);
-            m_pEditbox->OnFocusIn();
+            m_pEditControl->SetEnabled(true);
+            m_pEditControl->SetVisible(true);
+            m_pEditControl->SetLocation(40, pChatWindow->GetChatWindowBottom());
+            m_pEditControl->SetSize(width, 14 - (int)(m_pGameUI->GetFont(0)->nHeight * -1.5f));
+            m_pGameUI->RequestFocus(m_pEditControl);
+            m_pEditControl->OnFocusIn();
             int bottom = pChatWindow->GetChatWindowBottom();
-            m_pGameUi->SetSize(width + 100, bottom + 50);
+            m_pGameUI->SetSize(width + 100, bottom + 50);
         }
         m_bEnabled = TRUE;
     }
 }
 
 // 0x00068fc0
-void CCmdWindow::Close()
+void CCmdWindow::Disable()
 {
     if (m_bEnabled)
     {
-        if (m_pEditbox)
+        if (m_pEditControl)
         {
-            m_pEditbox->OnFocusOut();
-            m_pEditbox->SetEnabled(false);
-            m_pEditbox->SetVisible(false);
+            m_pEditControl->OnFocusOut();
+            m_pEditControl->SetEnabled(false);
+            m_pEditControl->SetVisible(false);
         }
         pGame->SetCursorMode(0, TRUE);
         m_bEnabled = FALSE;
@@ -92,42 +92,42 @@ void CCmdWindow::Close()
 }
 
 // 0x00069010
-void CCmdWindow::AddRecall(const char* text)
+void CCmdWindow::AddToRecallBuffer(const char* text)
 {
     for (int i = 8; i >= 0; --i)
         strcpy(m_szRecallBuffer[i + 1], m_szRecallBuffer[i]);
     strcpy(m_szRecallBuffer[0], text);
-    if (m_nTotalRecall < 10)
-        ++m_nTotalRecall;
+    if (m_iTotalRecalls < 10)
+        ++m_iTotalRecalls;
 }
 
 // 0x00069070
 void CCmdWindow::RecallUp()
 {
-    if (m_nCurrentRecall < m_nTotalRecall - 1)
+    if (m_iCurrentRecallAt < m_iTotalRecalls - 1)
     {
-        if (m_nCurrentRecall == -1)
+        if (m_iCurrentRecallAt == -1)
         {
-            strncpy(m_szCurrentBuffer, m_pEditbox->GetText(), 128);
-            m_szCurrentBuffer[128] = 0;
+            strncpy(m_szCurBuffer, m_pEditControl->GetText(), 128);
+            m_szCurBuffer[128] = 0;
         }
-        ++m_nCurrentRecall;
-        m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall], false);
+        ++m_iCurrentRecallAt;
+        m_pEditControl->SetText(m_szRecallBuffer[m_iCurrentRecallAt], false);
     }
 }
 
 // 0x000690e0
 void CCmdWindow::RecallDown()
 {
-    --m_nCurrentRecall;
-    if (m_nCurrentRecall >= 0)
+    --m_iCurrentRecallAt;
+    if (m_iCurrentRecallAt >= 0)
     {
-        m_pEditbox->SetText(m_szRecallBuffer[m_nCurrentRecall], false);
+        m_pEditControl->SetText(m_szRecallBuffer[m_iCurrentRecallAt], false);
         return;
     }
-    if (m_nCurrentRecall == -1)
-        m_pEditbox->SetText(m_szCurrentBuffer, false);
-    m_nCurrentRecall = -1;
+    if (m_iCurrentRecallAt == -1)
+        m_pEditControl->SetText(m_szCurBuffer, false);
+    m_iCurrentRecallAt = -1;
 }
 
 // 0x00069130
@@ -138,35 +138,35 @@ void CCmdWindow::EnableCursor()
 }
 
 // 0x00069150
-InputCommand CCmdWindow::GetCommandHandler(const char* name)
+InputCommand CCmdWindow::GetCmdHandler(const char* name)
 {
-    for (int i = 0; i != m_nCommandCount; ++i)
-        if (!stricmp(name, m_szCommandName[i]))
-            return m_pCommandProc[i];
+    for (int i = 0; i != m_iCmdCount; ++i)
+        if (!stricmp(name, m_szCmdNames[i]))
+            return m_pCmds[i];
     return 0;
 }
 
 // 0x000691a0
-void CCmdWindow::SetDefaultCommand(InputCommand command)
+void CCmdWindow::AddDefaultCmdProc(InputCommand command)
 {
-    m_pDefaultCommand = command;
+    m_pDefaultCmd = command;
 }
 
 // 0x000691b0
-void CCmdWindow::AddCommand(const char* name, InputCommand command)
+void CCmdWindow::AddCmdProc(const char* name, InputCommand command)
 {
-    if (m_nCommandCount < 144 && strlen(name) < 32)
+    if (m_iCmdCount < 144 && strlen(name) < 32)
     {
-        m_pCommandProc[m_nCommandCount] = command;
-        strcpy(m_szCommandName[m_nCommandCount], name);
-        ++m_nCommandCount;
+        m_pCmds[m_iCmdCount] = command;
+        strcpy(m_szCmdNames[m_iCmdCount], name);
+        ++m_iCmdCount;
     }
 }
 
 // 0x00069210
 BOOL CCmdWindow::MsgProc(int message, int wparam, int lparam)
 {
-    if (m_bEnabled && m_pEditbox && CDXUTIMEEditBox::StaticMsgProc(message, wparam, lparam))
+    if (m_bEnabled && m_pEditControl && CDXUTIMEEditBox::StaticMsgProc(message, wparam, lparam))
         return TRUE;
     return FALSE;
 }
@@ -174,7 +174,7 @@ BOOL CCmdWindow::MsgProc(int message, int wparam, int lparam)
 // 0x00069250
 bool CCmdWindow::IsActive()
 {
-    if (m_pEditbox)
+    if (m_pEditControl)
         return ChatImeActive();
     return false;
 }
@@ -182,28 +182,28 @@ bool CCmdWindow::IsActive()
 // 0x00069280
 void CCmdWindow::ResetDialogControls(CDXUTDialog* dialog)
 {
-    m_pGameUi = dialog;
+    m_pGameUI = dialog;
     if (dialog)
     {
-        dialog->AddIMEEditBox(1, "", 10, 175, 570, 40, true, (CDXUTIMEEditBox**)&m_pEditbox);
+        dialog->AddIMEEditBox(1, "", 10, 175, 570, 40, true, (CDXUTIMEEditBox**)&m_pEditControl);
         if (g_pConfig->GetIntValue("ime"))
         {
             CDXUTIMEEditBox::EnableImeSystem(true);
             CDXUTIMEEditBox::StaticOnCreateDevice();
         }
-        m_pEditbox->GetElement(0)->TextureColor.Init(0xf0050505, 0xc8808080, 0);
-        m_pEditbox->SetTextColor(0xffffffff);
-        m_pEditbox->SetCaretColor(0xff969696);
-        m_pEditbox->SetSelectedBackColor(0xffb92228);
-        m_pEditbox->SetSelectedTextColor(0xff0a0a0f);
-        m_pEditbox->SetEnabled(false);
-        m_pEditbox->SetVisible(false);
+        m_pEditControl->GetElement(0)->TextureColor.Init(0xf0050505, 0xc8808080, 0);
+        m_pEditControl->SetTextColor(0xffffffff);
+        m_pEditControl->SetCaretColor(0xff969696);
+        m_pEditControl->SetSelectedBackColor(0xffb92228);
+        m_pEditControl->SetSelectedTextColor(0xff0a0a0f);
+        m_pEditControl->SetEnabled(false);
+        m_pEditControl->SetVisible(false);
     }
 }
 
 // The input length excludes the trailing NUL.
 // 0x00069340
-void CCmdWindow::Send(const char* text)
+void CCmdWindow::SendToServer(const char* text)
 {
     if (pNetGame)
     {
@@ -221,39 +221,39 @@ void CCmdWindow::ProcessInput()
     char* end;
     InputCommand command;
 
-    if (!m_pEditbox)
+    if (!m_pEditControl)
         return;
 
-    strncpy(m_szInput, m_pEditbox->GetText(), 128);
-    m_szInput[128] = 0;
+    strncpy(m_szInputBuffer, m_pEditControl->GetText(), 128);
+    m_szInputBuffer[128] = 0;
 
-    if (!strlen(m_szInput))
+    if (!strlen(m_szInputBuffer))
     {
         if (m_bEnabled)
         {
             if (pChatWindow)
                 pChatWindow->ScrollToBottom();
-            Close();
+            Disable();
         }
         return;
     }
 
-    AddRecall(m_szInput);
-    m_nCurrentRecall = -1;
+    AddToRecallBuffer(m_szInputBuffer);
+    m_iCurrentRecallAt = -1;
 
-    if (*m_szInput != '/')
+    if (*m_szInputBuffer != '/')
     {
-        if (m_pDefaultCommand)
-            m_pDefaultCommand(m_szInput);
+        if (m_pDefaultCmd)
+            m_pDefaultCmd(m_szInputBuffer);
     }
     else
     {
-        end = m_szInput + 1;
+        end = m_szInputBuffer + 1;
         while (*end && *end != ' ')
             end++;
         if (*end == 0)
         {
-            command = GetCommandHandler(m_szInput + 1);
+            command = GetCmdHandler(m_szInputBuffer + 1);
             if (command)
             {
                 command("");
@@ -261,7 +261,7 @@ void CCmdWindow::ProcessInput()
             else
             {
                 if (pNetGame)
-                    Send(m_szInput);
+                    SendToServer(m_szInputBuffer);
                 else
                     pChatWindow->AddDebugMessage("I don't know that command.");
             }
@@ -269,10 +269,10 @@ void CCmdWindow::ProcessInput()
         else
         {
             char full[129];
-            strcpy(full, m_szInput);
+            strcpy(full, m_szInputBuffer);
             *end = 0;
             end++;
-            command = GetCommandHandler(m_szInput + 1);
+            command = GetCmdHandler(m_szInputBuffer + 1);
             if (command)
             {
                 command(end);
@@ -280,20 +280,20 @@ void CCmdWindow::ProcessInput()
             else
             {
                 if (pNetGame)
-                    Send(full);
+                    SendToServer(full);
                 else
                     pChatWindow->AddDebugMessage("I don't know that command.");
             }
         }
     }
 
-    *m_szInput = 0;
-    m_pEditbox->SetText("", false);
+    *m_szInputBuffer = 0;
+    m_pEditControl->SetText("", false);
 
     if (m_bEnabled)
     {
         if (pChatWindow)
             pChatWindow->ScrollToBottom();
-        Close();
+        Disable();
     }
 }

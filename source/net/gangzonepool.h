@@ -8,13 +8,13 @@
 #pragma pack(push, 1)
 struct GANG_ZONE
 {
-    float rectangle[4];
-    DWORD color, flashColor;
+    float fPos[4];
+    DWORD dwColor, dwAltColor;
 };
 class CGangZonePool
 {
-    GANG_ZONE* zones[1024];
-    DWORD active[1024];
+    GANG_ZONE* m_pGangZone[1024];
+    DWORD m_bSlotState[1024];
 
 public:
     // 0x00002150
@@ -22,11 +22,11 @@ public:
     // 0x00002180
     ~CGangZonePool();
     // 0x000021b0
-    void Create(WORD id, float minX, float minY, float maxX, float maxY, DWORD color);
+    void New(WORD id, float minX, float minY, float maxX, float maxY, DWORD color);
     // 0x00002230
-    void StartFlashing(WORD id, DWORD color);
+    void Flash(WORD id, DWORD color);
     // 0x00002250
-    void StopFlashing(WORD id);
+    void StopFlash(WORD id);
     // 0x00002270
     void Delete(WORD id);
     // 0x000022a0

@@ -29,12 +29,12 @@ char szDispBuf[16384] = {0};
 // 0x000607c0
 CNetStats::CNetStats(IDirect3DDevice9* value)
 {
-    lastUpdateTick = GetTickCount();
-    lastTotalReceived = 0;
-    lastTotalSent = 0;
-    downloadRate = 0;
-    uploadRate = 0;
-    device = value;
+    m_dwLastUpdateTick = GetTickCount();
+    m_dwLastTotalBytesRecv = 0;
+    m_dwLastTotalBytesSent = 0;
+    m_dwBPSDownload = 0;
+    m_dwBPSUpload = 0;
+    m_pD3DDevice = value;
 }
 
 // 0x000607f0
@@ -46,32 +46,32 @@ void CNetStats::Draw()
     if (!client || !client->IsConnected())
         return;
     RakNetStatisticsStruct* stats = pNetGame->GetRakClient()->GetStatistics();
-    if (GetTickCount() - lastUpdateTick > 1000)
+    if (GetTickCount() - m_dwLastUpdateTick > 1000)
     {
-        lastUpdateTick = GetTickCount();
-        downloadRate = (DWORD)(stats->bitsReceived >> 3) - lastTotalReceived;
-        lastTotalReceived = (DWORD)(stats->bitsReceived >> 3);
-        uploadRate = (DWORD)(stats->totalBitsSent >> 3) - lastTotalSent;
-        lastTotalSent = (DWORD)(stats->totalBitsSent >> 3);
+        m_dwLastUpdateTick = GetTickCount();
+        m_dwBPSDownload = (DWORD)(stats->bitsReceived >> 3) - m_dwLastTotalBytesRecv;
+        m_dwLastTotalBytesRecv = (DWORD)(stats->bitsReceived >> 3);
+        m_dwBPSUpload = (DWORD)(stats->totalBitsSent >> 3) - m_dwLastTotalBytesSent;
+        m_dwLastTotalBytesSent = (DWORD)(stats->totalBitsSent >> 3);
     }
     float down, up;
-    if (downloadRate != 0)
-        down = (float)downloadRate / 1024;
+    if (m_dwBPSDownload != 0)
+        down = (float)m_dwBPSDownload / 1024;
     else
         down = 0.0f;
-    if (uploadRate != 0)
-        up = (float)uploadRate / 1024;
+    if (m_dwBPSUpload != 0)
+        up = (float)m_dwBPSUpload / 1024;
     else
         up = 0.0f;
-    CNetGamePools* pools = pNetGame->pools;
-    CLocalPlayer* local = pools->players->local;
+    CNetGamePools* pools = pNetGame->m_pPools;
+    CLocalPlayer* local = pools->m_pPlayerPool->m_pLocalPlayer;
     CPlayerPed* ped = *(CPlayerPed**)local;
     sprintf(szDispBuf, "Download Rate: %.2f KB/s\nUpload Rate: %.2f KB/s\n", down, up);
     BYTE modelCounts[212];
     memset(modelCounts, 0, sizeof(modelCounts));
-    pools = pNetGame->pools;
-    CVehiclePool* vehicles = pools->vehicles;
-    CObjectPool* objects = pools->objects;
+    pools = pNetGame->m_pPools;
+    CVehiclePool* vehicles = pools->m_pVehiclePool;
+    CObjectPool* objects = pools->m_pObjectPool;
     DWORD vehicleCount = 0, uniqueModels = 0, objectCount = 0;
     if (objects)
         objectCount = objects->GetCount();
@@ -80,15 +80,15 @@ void CNetStats::Draw()
         int loadedModels = pGame->CountLoadedVehicleModels();
         for (int id = 0; id != 2000; id++)
         {
-            if (vehicles->DoesExist(id))
+            if (vehicles->GetSlotState(id))
             {
                 vehicleCount++;
-                if (vehicles->Get(id)->m_pGameVehicle)
+                if (vehicles->GetAt(id)->m_pVehicle)
                 {
                     // the original inlines this second Get too, ours runs out of inline budget
                     WORD vehicleId = (WORD)id;
-                    CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bNotEmpty[vehicleId] ? vehicles->m_pObjects[vehicleId] : 0;
-                    int model = vehicle->m_pGameVehicle->model;
+                    CVehicle* vehicle = vehicleId < 2000 && vehicles->m_bVehicleSlotState[vehicleId] ? vehicles->m_pVehicles[vehicleId] : 0;
+                    int model = vehicle->m_pVehicle->nModelIndex;
                     modelCounts[model - 400]++;
                 }
             }
@@ -105,9 +105,9 @@ void CNetStats::Draw()
     if (ped)
     {
         if (!ped->IsInVehicle())
-            sprintf(szStatBuf, "OnFoot Send Rate: %u\n", local->GetOnFootSendRate());
+            sprintf(szStatBuf, "OnFoot Send Rate: %u\n", local->GetOptimumOnFootSendRate());
         else
-            sprintf(szStatBuf, "InCar Send Rate: %u\n", local->GetInCarSendRate());
+            sprintf(szStatBuf, "InCar Send Rate: %u\n", local->GetOptimumInCarSendRate());
         strcat(szDispBuf, szStatBuf);
     }
     if (pGame)
@@ -128,8 +128,8 @@ void CNetStats::Draw()
     }
     StatisticsToString(stats, szStatBuf, 4);
     strcat(szDispBuf, szStatBuf);
-    SIZE fullSize = pDefaultFont->GetTextScreenSize(szDispBuf, 0);
-    SIZE probe = pDefaultFont->GetTextScreenSize("Y", 0);
+    SIZE fullSize = pDefaultFont->MeasureText(szDispBuf, 0);
+    SIZE probe = pDefaultFont->MeasureText("Y", 0);
     RECT rect;
     rect.top = 10;
     // GTA SA virtual address: screen width 0x00C17044
@@ -138,7 +138,7 @@ void CNetStats::Draw()
     rect.bottom = rect.top + probe.cy;
     char* text = szDispBuf;
     int x = 0;
-    pDefaultFont->DrawText(0, "Client Network Stats", rect, 0xff8888ee, TRUE);
+    pDefaultFont->RenderText(0, "Client Network Stats", rect, 0xff8888ee, TRUE);
     rect.top += probe.cy;
     rect.bottom += probe.cy;
     while (*text)
@@ -147,7 +147,7 @@ void CNetStats::Draw()
         if (szDrawLine[x] == '\n')
         {
             szDrawLine[x] = 0;
-            pDefaultFont->DrawText(0, szDrawLine, rect, 0xffffffff, TRUE);
+            pDefaultFont->RenderText(0, szDrawLine, rect, 0xffffffff, TRUE);
             rect.top += probe.cy;
             rect.bottom += probe.cy;
             x = 0;

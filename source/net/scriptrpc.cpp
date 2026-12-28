@@ -60,7 +60,7 @@ void ScrDisableVehicleCollisions(RPCParameters* parameters)
     bool disabled = false;
     stream.Read(disabled);
     if (pNetGame)
-        pNetGame->disableVehicleCollisions = (BYTE)disabled;
+        pNetGame->m_byteDisableVehicleCollisions = (BYTE)disabled;
 }
 
 // Unreferenced in the original binary.
@@ -78,7 +78,7 @@ void ScrSetPlayerShopName(RPCParameters* parameters)
     char name[33];
     memset(name, 0, sizeof(name));
     stream.Read(name, 32);
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
     {
         if (!strlen(name))
@@ -114,7 +114,7 @@ void ScrRemovePlayerFromVehicle(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    local->GetPed()->ExitVehicle();
+    local->GetPlayerPed()->ExitCurrentVehicle();
 }
 
 // 0x00017b90
@@ -128,7 +128,7 @@ void ScrSetCameraBehindPlayer(RPCParameters* parameters)
 void ScrResetMoney(RPCParameters* parameters)
 {
     (void)parameters;
-    pGame->ResetMoney();
+    pGame->ResetLocalMoney();
 }
 
 // 0x00017bb0
@@ -137,7 +137,7 @@ void ScrResetPlayerWeapons(RPCParameters* parameters)
     (void)parameters;
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    local->GetPed()->ClearWeapons();
+    local->GetPlayerPed()->ClearAllWeapons();
 }
 
 // The original returns immediately.
@@ -277,24 +277,24 @@ void ScrClearAnimations(RPCParameters* parameters)
     pool = pNetGame->GetPlayerPool();
     if (pool)
     {
-        if (id == pool->GetLocalId())
-            ped = pool->GetLocalPlayer()->GetPed();
+        if (id == pool->GetLocalPlayerID())
+            ped = pool->GetLocalPlayer()->GetPlayerPed();
         else
         {
-            if (pool->IsConnected(id))
+            if (pool->GetSlotState(id))
             {
-                CRemotePlayer* remote = pool->GetPlayer(id);
+                CRemotePlayer* remote = pool->GetAt(id);
                 if (remote)
                 {
-                    ped = remote->GetPed();
-                    remote->m_state.scriptedAnimation = 0;
+                    ped = remote->GetPlayerPed();
+                    remote->m_state.m_dwScriptedAnimation = 0;
                 }
             }
         }
         if (ped)
         {
             ped->GetMatrix(&matrix);
-            ped->Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
+            ped->TeleportTo(matrix.pos.X, matrix.pos.Y, matrix.pos.Z);
         }
     }
 }
@@ -309,7 +309,7 @@ void ScrSetSpecialAction(RPCParameters* parameters)
     stream.Read(action);
     CPlayerPool* players = pNetGame->GetPlayerPool();
     if (players)
-        players->GetLocalPlayer()->SetSpecialAction(action);
+        players->GetLocalPlayer()->ApplySpecialAction(action);
 }
 
 // 0x00018250
@@ -326,14 +326,14 @@ void ScrSetPlayerFightingStyle(RPCParameters* parameters)
     if (pool)
     {
         CPlayerPed* ped;
-        if (id == pool->GetLocalId())
-            ped = pool->GetLocalPlayer()->GetPed();
+        if (id == pool->GetLocalPlayerID())
+            ped = pool->GetLocalPlayer()->GetPlayerPed();
         else
         {
-            if (!pool->IsConnected(id))
+            if (!pool->GetSlotState(id))
                 return;
-            CRemotePlayer* remote = pool->GetPlayer(id);
-            ped = remote->GetPed();
+            CRemotePlayer* remote = pool->GetAt(id);
+            ped = remote->GetPlayerPed();
         }
         if (ped)
             ped->SetFightingStyle(style);
@@ -347,15 +347,15 @@ void ScrSetPlayerVelocity(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     VECTOR velocity;
-    stream.Read(velocity.x);
-    stream.Read(velocity.y);
-    stream.Read(velocity.z);
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    stream.Read(velocity.X);
+    stream.Read(velocity.Y);
+    stream.Read(velocity.Z);
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
     {
         if (ped->IsOnGround())
-            ped->SetFlags(ped->GetFlags() ^ 3);
-        ped->SetSpeed(velocity);
+            ped->SetStateFlags(ped->GetStateFlags() ^ 3);
+        ped->SetMoveSpeedVector(velocity);
     }
 }
 
@@ -368,23 +368,23 @@ void ScrSetVehicleVelocity(RPCParameters* parameters)
     BYTE type = 0;
     VECTOR velocity;
     stream.Read(type);
-    stream.Read(velocity.x);
-    stream.Read(velocity.y);
-    stream.Read(velocity.z);
+    stream.Read(velocity.X);
+    stream.Read(velocity.Y);
+    stream.Read(velocity.Z);
     CVehiclePool* pool = pNetGame->GetVehiclePool();
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped && ped->IsInVehicle())
     {
-        WORD id = pool->Find(ped->GetVehicle());
+        WORD id = pool->FindIDFromGtaPtr(ped->GetGtaVehicle());
         if (id != 0xffff)
         {
-            CVehicle* vehicle = pool->Get(id);
+            CVehicle* vehicle = pool->GetAt(id);
             if (vehicle)
             {
                 if (type == 0)
-                    vehicle->SetSpeed(velocity);
+                    vehicle->SetMoveSpeedVector(velocity);
                 else if (type == 1)
-                    vehicle->SetTurnSpeed(velocity);
+                    vehicle->SetTurnSpeedVector(velocity);
             }
         }
     }
@@ -413,9 +413,9 @@ void ScrSetVehicleTires(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(tires);
     CVehiclePool* pool = pNetGame->GetVehiclePool();
-    CVehicle* vehicle = pool->Get(id);
+    CVehicle* vehicle = pool->GetAt(id);
     if (pool && vehicle)
-        vehicle->SetTires(tires);
+        vehicle->SetWheelPopped(tires);
 }
 
 // 0x00018750
@@ -426,7 +426,7 @@ void ScrSetPlayerDrunkVisuals(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     DWORD value;
     stream.Read(value);
-    if (pGame->GetPlayerPed())
+    if (pGame->FindPlayerPed())
         ScriptCommand(&g_rpcDrunkVisualsCommand, 0, value);
 }
 
@@ -438,7 +438,7 @@ void ScrSetPlayerDrunkHandling(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     DWORD value;
     stream.Read(value);
-    if (pGame->GetPlayerPed())
+    if (pGame->FindPlayerPed())
         ScriptCommand(&g_rpcDrunkHandlingCommand, 0, value);
 }
 
@@ -450,7 +450,7 @@ void ScrSetPlayerDrunkLevel(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     DWORD level;
     stream.Read(level);
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
         ped->SetDrunkLevel(level);
 }
@@ -461,7 +461,7 @@ void ScrSetPlayerArmedWeapon(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (!ped)
         return;
     int weapon;
@@ -490,14 +490,14 @@ void ScrSetPlayerAttachedObject(RPCParameters* parameters)
     if (!pool)
         return;
     CPlayerPed* ped;
-    if (player == pool->GetLocalId())
-        ped = pool->GetLocalPlayer()->GetPed();
+    if (player == pool->GetLocalPlayerID())
+        ped = pool->GetLocalPlayer()->GetPlayerPed();
     else
     {
-        if (!pool->IsConnected(player))
+        if (!pool->GetSlotState(player))
             return;
-        CRemotePlayer* remote = pool->players[player] ? pool->players[player]->remote : 0;
-        ped = remote->GetPed();
+        CRemotePlayer* remote = pool->m_pPlayers[player] ? pool->m_pPlayers[player]->m_pPlayer : 0;
+        ped = remote->GetPlayerPed();
     }
     if (ped)
     {
@@ -524,9 +524,9 @@ void ScrPlayCrimeReport(RPCParameters* parameters)
     stream.Read(model);
     stream.Read(color);
     stream.Read(first);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
     // Native passes a pointer to the three-word vector, not its first DWORD.
     pGame->ApplyPreviewAnimation(first, (DWORD)&position, useVehicle, model, color);
 }
@@ -555,14 +555,14 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
             pChatWindow->AddInfoMessage("Warning: SetPlayerSkin %d isn't a valid ped model.", skin);
         return;
     }
-    if (id == pool->GetLocalId())
-        pool->GetLocalPlayer()->GetPed()->SetModelIndex(skin);
-    else if (pool->IsConnected((WORD)id))
+    if (id == pool->GetLocalPlayerID())
+        pool->GetLocalPlayer()->GetPlayerPed()->SetModelIndex(skin);
+    else if (pool->GetSlotState((WORD)id))
     {
-        CRemotePlayer* remote = pool->GetPlayer((WORD)id);
-        if (remote->GetPed() && remote->m_state.playerState)
+        CRemotePlayer* remote = pool->GetAt((WORD)id);
+        if (remote->GetPlayerPed() && remote->m_state.m_byteState)
         {
-            CPlayerPed* ped = pool->GetPlayer((WORD)id)->GetPed();
+            CPlayerPed* ped = pool->GetAt((WORD)id)->GetPlayerPed();
             if (ped)
                 ped->SetModelIndex(skin);
         }
@@ -582,12 +582,12 @@ void ScrSetPlayerPos(RPCParameters* parameters)
     if (!local)
         return;
     VECTOR position;
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
-    local->m_state.surfingMode = 0;
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
+    local->m_state.m_bSurfingMode = 0;
     local->SetSurfingEntity(0, 0);
-    local->GetPed()->Teleport(position.x, position.y, position.z);
+    local->GetPlayerPed()->TeleportTo(position.X, position.Y, position.Z);
 }
 
 // 0x00018f70
@@ -599,13 +599,13 @@ void ScrSetPlayerPosFindZ(RPCParameters* parameters)
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
     VECTOR position;
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
-    position.z = pGame->FindGroundZ(position.x, position.y, position.z) + 1.5f;
-    local->m_state.surfingMode = 0;
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
+    position.Z = pGame->FindGroundZForCoord(position.X, position.Y, position.Z) + 1.5f;
+    local->m_state.m_bSurfingMode = 0;
     local->SetSurfingEntity(0, 0);
-    local->GetPed()->Teleport(position.x, position.y, position.z);
+    local->GetPlayerPed()->TeleportTo(position.X, position.Y, position.Z);
 }
 
 // 0x00019080
@@ -618,7 +618,7 @@ void ScrSetPlayerHealth(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     float health;
     stream.Read(health);
-    local->GetPed()->SetHealth(health);
+    local->GetPlayerPed()->SetHealth(health);
 }
 
 // 0x00019130
@@ -632,9 +632,9 @@ void ScrPutPlayerInVehicle(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(seat);
     DWORD ref = pNetGame->GetVehiclePool()->GetRef((int)id);
-    CVehicle* vehicle = pNetGame->GetVehiclePool()->Get(id);
+    CVehicle* vehicle = pNetGame->GetVehiclePool()->GetAt(id);
     if (ref && vehicle)
-        pGame->GetPlayerPed()->PutIntoVehicle(ref, seat);
+        pGame->FindPlayerPed()->PutDirectlyInVehicle(ref, seat);
 }
 
 // 0x00019240
@@ -648,13 +648,13 @@ void ScrSetPlayerTeam(RPCParameters* parameters)
     BYTE team;
     stream.Read(id);
     stream.Read(team);
-    if (id == pool->GetLocalId())
+    if (id == pool->GetLocalPlayerID())
         pool->GetLocalPlayer()->SetTeam(team);
     else if (id <= 1004)
     {
-        CPlayerInfo* info = pool->players[id];
-        if (info && info->remote)
-            info->remote->SetTeam(team);
+        CPlayerInfo* info = pool->m_pPlayers[id];
+        if (info && info->m_pPlayer)
+            info->m_pPlayer->SetTeam(team);
     }
 }
 
@@ -669,14 +669,14 @@ void ScrSetPlayerColor(RPCParameters* parameters)
     DWORD color;
     stream.Read(player);
     stream.Read(color);
-    if (player == pool->GetLocalId())
-        pool->GetLocalPlayer()->SetColor(color);
+    if (player == pool->GetLocalPlayerID())
+        pool->GetLocalPlayer()->SetPlayerColor(color);
     // The original also accepts player ID 1004.
     else if (player <= 1004)
     {
-        CPlayerInfo* info = pool->players[player];
-        if (info && info->remote)
-            info->remote->SetColor(color);
+        CPlayerInfo* info = pool->m_pPlayers[player];
+        if (info && info->m_pPlayer)
+            info->m_pPlayer->SetPlayerColor(color);
     }
 }
 
@@ -708,7 +708,7 @@ void ScrSetInterior(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE interior;
     stream.Read(interior);
-    pGame->GetPlayerPed()->LinkToInterior(interior, TRUE);
+    pGame->FindPlayerPed()->SetInterior(interior, TRUE);
 }
 
 // 0x000195d0
@@ -718,10 +718,10 @@ void ScrSetCameraPos(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     VECTOR position;
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
-    pGame->GetCamera()->SetPosition(position.x, position.y, position.z, 0.0f, 0.0f, 0.0f);
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
+    pGame->GetCamera()->SetPosition(position.X, position.Y, position.Z, 0.0f, 0.0f, 0.0f);
 }
 
 // 0x000196a0
@@ -732,13 +732,13 @@ void ScrSetCameraLookAt(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     VECTOR position;
     BYTE style = 0;
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
     stream.Read(style);
     if (style < 1 || style > 2)
         style = 2;
-    pGame->GetCamera()->LookAtPoint(position.x, position.y, position.z, style);
+    pGame->GetCamera()->LookAtPoint(position.X, position.Y, position.Z, style);
 }
 
 // 0x000197a0
@@ -758,8 +758,8 @@ void ScrSetVehiclePos(RPCParameters* parameters)
     if (pNetGame)
     {
         CVehiclePool* pool = pNetGame->GetVehiclePool();
-        if (pool && pool->DoesExist(id))
-            pNetGame->GetVehiclePool()->Get(id)->Teleport(x, y, z);
+        if (pool && pool->GetSlotState(id))
+            pNetGame->GetVehiclePool()->GetAt(id)->TeleportTo(x, y, z);
     }
 }
 
@@ -774,8 +774,8 @@ void ScrSetVehicleZAngle(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(angle);
     CVehiclePool* pool = pNetGame->GetVehiclePool();
-    if (pool && id < 2000 && pool->m_bNotEmpty[id])
-        pool->m_pObjects[id]->SetRotation(angle);
+    if (pool && id < 2000 && pool->m_bVehicleSlotState[id])
+        pool->m_pVehicles[id]->SetRotation(angle);
 }
 
 // 0x00019990
@@ -791,7 +791,7 @@ void ScrVehicleParams(RPCParameters* parameters)
     stream.Read(locked);
     CVehiclePool* pool = pNetGame->GetVehiclePool();
     if (pool)
-        pool->AssignSpecialParams(id, objective, locked);
+        pool->AssignSpecialParamsToVehicle(id, objective, locked);
 }
 
 // 0x00019a60
@@ -805,7 +805,7 @@ void ScrLinkVehicle(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(interior);
     CVehiclePool* pool = pNetGame->GetVehiclePool();
-    pool->ChangeInterior(id, interior);
+    pool->LinkToInterior(id, interior);
 }
 
 // 0x00019b20
@@ -817,12 +817,12 @@ void ScrAttachCameraToObject(RPCParameters* parameters)
     WORD id;
     stream.Read(id);
     CObjectPool* pool = pNetGame->GetObjectPool();
-    if (id <= 2100 && pool->active[id])
+    if (id <= 2100 && pool->m_bObjectSlotState[id])
     {
         CPlayerPool* players = pNetGame->GetPlayerPool();
         CLocalPlayer* local = players->GetLocalPlayer();
-        local->m_state.spectateProcessed = 1;
-        CEntity* object = pNetGame->GetObjectPool()->Get(id);
+        local->m_state.m_bSpectateProcessed = 1;
+        CEntity* object = pNetGame->GetObjectPool()->GetAt(id);
         pGame->GetCamera()->Attach(object);
     }
 }
@@ -838,12 +838,12 @@ void ScrInterpolateCamera(RPCParameters* parameters)
     int time;
     BYTE mode;
     stream.Read(move);
-    stream.Read(from.x);
-    stream.Read(from.y);
-    stream.Read(from.z);
-    stream.Read(to.x);
-    stream.Read(to.y);
-    stream.Read(to.z);
+    stream.Read(from.X);
+    stream.Read(from.Y);
+    stream.Read(from.Z);
+    stream.Read(to.X);
+    stream.Read(to.Y);
+    stream.Read(to.Z);
     stream.Read(time);
     stream.Read(mode);
     if (mode < 1 || mode > 2)
@@ -852,7 +852,7 @@ void ScrInterpolateCamera(RPCParameters* parameters)
     {
         CPlayerPool* players = pNetGame->GetPlayerPool();
         CLocalPlayer* local = players->GetLocalPlayer();
-        local->m_state.spectateProcessed = 1;
+        local->m_state.m_bSpectateProcessed = 1;
         if (move)
             pGame->GetCamera()->SetMoveVector(&from, &to, time, mode);
         else
@@ -868,7 +868,7 @@ void ScrTogglePlayerControllable(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE enabled;
     stream.Read(enabled);
-    pGame->GetPlayerPed()->SetControllable(enabled);
+    pGame->FindPlayerPed()->TogglePlayerControllable(enabled);
 }
 
 // 0x00019e60
@@ -894,10 +894,10 @@ void ScrSetWorldBounds(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    stream.Read(pNetGame->settings->worldBounds[0]);
-    stream.Read(pNetGame->settings->worldBounds[1]);
-    stream.Read(pNetGame->settings->worldBounds[2]);
-    stream.Read(pNetGame->settings->worldBounds[3]);
+    stream.Read(pNetGame->m_pSettings->m_WorldBounds[0]);
+    stream.Read(pNetGame->m_pSettings->m_WorldBounds[1]);
+    stream.Read(pNetGame->m_pSettings->m_WorldBounds[2]);
+    stream.Read(pNetGame->m_pSettings->m_WorldBounds[3]);
 }
 
 // 0x0001a030
@@ -908,7 +908,7 @@ void ScrHaveSomeMoney(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     int amount;
     stream.Read(amount);
-    pGame->IncreasePlayerMoney(amount);
+    pGame->AddToLocalMoney(amount);
 }
 
 // 0x0001a0d0
@@ -919,7 +919,7 @@ void ScrSetPlayerFacingAngle(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     float angle;
     stream.Read(angle);
-    pGame->GetPlayerPed()->SetRotation(angle);
+    pGame->FindPlayerPed()->SetTargetRotation(angle);
 }
 
 // 0x0001a170
@@ -932,7 +932,7 @@ void ScrGivePlayerWeapon(RPCParameters* parameters)
     stream.Read(weapon);
     stream.Read(ammo);
     CPlayerPool* players = pNetGame->GetPlayerPool();
-    players->GetLocalPlayer()->GetPed()->GiveWeapon(weapon, ammo);
+    players->GetLocalPlayer()->GetPlayerPed()->GiveWeapon(weapon, ammo);
 }
 
 // 0x0001a230
@@ -963,7 +963,7 @@ void ScrSetMapIcon(RPCParameters* parameters)
     stream.Read(icon);
     stream.Read(color);
     stream.Read(type);
-    pNetGame->CreateMapIcon(id, position[0], position[1], position[2], icon, color, type);
+    pNetGame->SetMapIcon(id, position[0], position[1], position[2], icon, color, type);
 }
 
 // 0x0001a3e0
@@ -974,7 +974,7 @@ void ScrDisableMapIcon(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     BYTE id;
     stream.Read(id);
-    pNetGame->RemoveMapIcon(id);
+    pNetGame->DisableMapIcon(id);
 }
 
 // 0x0001a480
@@ -1011,17 +1011,17 @@ void ScrApplyAnimation(RPCParameters* parameters)
     pool = pNetGame->GetPlayerPool();
     if (pool)
     {
-        if (id == pool->GetLocalId())
-            ped = pool->GetLocalPlayer()->GetPed();
+        if (id == pool->GetLocalPlayerID())
+            ped = pool->GetLocalPlayer()->GetPlayerPed();
         else
         {
-            if (pool->IsConnected(id))
+            if (pool->GetSlotState(id))
             {
-                CRemotePlayer* remote = pool->GetPlayer(id);
+                CRemotePlayer* remote = pool->GetAt(id);
                 if (remote)
                 {
-                    ped = remote->GetPed();
-                    remote->m_state.scriptedAnimation = 1;
+                    ped = remote->GetPlayerPed();
+                    remote->m_state.m_dwScriptedAnimation = 1;
                 }
             }
         }
@@ -1040,7 +1040,7 @@ void ScrSetPlayerArmour(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     float armour;
     stream.Read(armour);
-    local->GetPed()->SetArmour(armour);
+    local->GetPlayerPed()->SetArmour(armour);
 }
 
 // 0x0001a740
@@ -1054,7 +1054,7 @@ void ScrSetWeaponAmmo(RPCParameters* parameters)
     WORD ammo;
     stream.Read(weapon);
     stream.Read(ammo);
-    local->GetPed()->SetWeaponAmmo(weapon, ammo);
+    local->GetPlayerPed()->SetAmmo(weapon, ammo);
 }
 
 // 0x0001a800
@@ -1065,7 +1065,7 @@ void ScrSetGravity(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     float gravity;
     stream.Read(gravity);
-    pGame->SetWorldGravity(gravity);
+    pGame->SetGravity(gravity);
 }
 
 // 0x0001a8a0
@@ -1079,9 +1079,9 @@ void ScrSetVehicleHealth(RPCParameters* parameters)
     stream.Read(id);
     stream.Read(health);
     CVehiclePool* pool = pNetGame->GetVehiclePool();
-    if (pool && pool->DoesExist(id))
+    if (pool && pool->GetSlotState(id))
     {
-        CVehicle* vehicle = pNetGame->GetVehiclePool()->Get(id);
+        CVehicle* vehicle = pNetGame->GetVehiclePool()->GetAt(id);
         if (vehicle)
             vehicle->SetHealth(health);
     }
@@ -1099,7 +1099,7 @@ void ScrAttachTrailerToVehicle(RPCParameters* parameters)
     stream.Read(trailerId);
     stream.Read(tractorId);
     CVehiclePool* pool = pNetGame->GetVehiclePool();
-    CVehicle *trailer = pool->Get(trailerId), *tractor = pool->Get(tractorId);
+    CVehicle *trailer = pool->GetAt(trailerId), *tractor = pool->GetAt(tractorId);
     if (trailer && tractor)
     {
         tractor->SetTrailer(trailer);
@@ -1117,7 +1117,7 @@ void ScrDetachTrailerFromVehicle(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, (int)bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CVehicle* vehicle = pNetGame->GetVehiclePool()->Get(id);
+    CVehicle* vehicle = pNetGame->GetVehiclePool()->GetAt(id);
     if (vehicle)
     {
         vehicle->DetachTrailer();
@@ -1191,30 +1191,30 @@ void ScrCreateObject(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     stream.Read(id);
     stream.Read(model);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
-    stream.Read(rotation.x);
-    stream.Read(rotation.y);
-    stream.Read(rotation.z);
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
+    stream.Read(rotation.X);
+    stream.Read(rotation.Y);
+    stream.Read(rotation.Z);
     stream.Read(distance);
     stream.Read(noCameraCollision);
     stream.Read(vehicle);
     stream.Read(attachedObject);
     if (vehicle != 0xffff || attachedObject != 0xffff)
     {
-        stream.Read(offset.x);
-        stream.Read(offset.y);
-        stream.Read(offset.z);
-        stream.Read(attachedRotation.x);
-        stream.Read(attachedRotation.y);
-        stream.Read(attachedRotation.z);
+        stream.Read(offset.X);
+        stream.Read(offset.Y);
+        stream.Read(offset.Z);
+        stream.Read(attachedRotation.X);
+        stream.Read(attachedRotation.Y);
+        stream.Read(attachedRotation.Z);
         stream.Read(syncRotation);
     }
     stream.Read(materials);
     CObjectPool* pool = pNetGame->GetObjectPool();
-    pool->Create(id, model, position, rotation, distance);
-    CObject* object = pool->Get(id);
+    pool->New(id, model, position, rotation, distance);
+    CObject* object = pool->GetAt(id);
     if (vehicle != 0xffff)
     {
         if (object)
@@ -1237,7 +1237,7 @@ void ScrSetObjectMaterial(RPCParameters* parameters)
     CObjectPool* pool = pNetGame->GetObjectPool();
     WORD id;
     stream.Read(id);
-    CObject* object = pool->Get(id);
+    CObject* object = pool->GetAt(id);
     char dictionary[257], texture[257], font[257], text[2049];
     memset(dictionary, 0, sizeof(dictionary));
     memset(texture, 0, sizeof(texture));
@@ -1296,9 +1296,9 @@ void ScrSetObjectPos(RPCParameters* parameters)
     stream.Read(y);
     stream.Read(z);
     stream.Read(unusedRotation);
-    CEntity* object = pNetGame->GetObjectPool()->Get(id);
+    CEntity* object = pNetGame->GetObjectPool()->GetAt(id);
     if (object)
-        object->Teleport(x, y, z);
+        object->TeleportTo(x, y, z);
 }
 
 // 0x0001b650
@@ -1310,15 +1310,15 @@ void ScrSetObjectRotation(RPCParameters* parameters)
     WORD id;
     VECTOR rotation;
     stream.Read(id);
-    stream.Read(rotation.x);
-    stream.Read(rotation.y);
-    stream.Read(rotation.z);
+    stream.Read(rotation.X);
+    stream.Read(rotation.Y);
+    stream.Read(rotation.Z);
     CObjectPool* pool = pNetGame->GetObjectPool();
     if (pool)
     {
-        CObject* object = pool->Get(id);
+        CObject* object = pool->GetAt(id);
         if (object)
-            object->SetRotation(&rotation);
+            object->InstantRotate(&rotation);
     }
 }
 
@@ -1333,10 +1333,10 @@ void ScrDestroyObject(RPCParameters* parameters)
     CObjectPool* pool = pNetGame->GetObjectPool();
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    CEntity* object = pool->Get(id);
+    CEntity* object = pool->GetAt(id);
     if (object)
     {
-        if (local && local->m_state.surfingEntity == object)
+        if (local && local->m_state.m_pSurfingEntity == object)
         {
             local->ClearSurfingEntityAndMode();
         }
@@ -1374,8 +1374,8 @@ void ScrShowNameTag(RPCParameters* parameters)
     BYTE show;
     stream.Read(id);
     stream.Read(show);
-    if (pNetGame->GetPlayerPool()->IsConnected(id))
-        pNetGame->GetPlayerPool()->GetPlayer(id)->ShowNameTag(show);
+    if (pNetGame->GetPlayerPool()->GetSlotState(id))
+        pNetGame->GetPlayerPool()->GetAt(id)->ShowNameTag(show);
 }
 
 // 0x0001ba30
@@ -1402,9 +1402,9 @@ void ScrMoveObject(RPCParameters* parameters)
     CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing && edit->GetObjectId() == id)
         return;
-    CObject* object = pNetGame->GetObjectPool()->Get(id);
+    CObject* object = pNetGame->GetObjectPool()->GetAt(id);
     if (object)
-        object->Move(x, y, z, speed, rotationX, rotationY, rotationZ);
+        object->MoveTo(x, y, z, speed, rotationX, rotationY, rotationZ);
 }
 
 // 0x0001bbe0
@@ -1415,7 +1415,7 @@ void ScrStopObject(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CObject* object = pNetGame->GetObjectPool()->Get(id);
+    CObject* object = pNetGame->GetObjectPool()->GetAt(id);
     if (object)
         object->Stop();
 }
@@ -1428,7 +1428,7 @@ void ScrStopObjectCameraCollision(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CObject* object = pNetGame->GetObjectPool()->Get(id);
+    CObject* object = pNetGame->GetObjectPool()->GetAt(id);
     if (object)
         object->DisableCameraCollision();
 }
@@ -1449,8 +1449,8 @@ void ScrNumberPlate(RPCParameters* parameters)
     {
         stream.Read(text, length);
         CVehiclePool* pool = pNetGame->GetVehiclePool();
-        if (pool && id < 2000 && pool->m_bNotEmpty[id])
-            pool->m_pObjects[id]->SetLicensePlateText(text);
+        if (pool && id < 2000 && pool->m_bVehicleSlotState[id])
+            pool->m_pVehicles[id]->SetLicensePlateText(text);
     }
 }
 
@@ -1489,7 +1489,7 @@ void ScrPlayerSpectatePlayer(RPCParameters* parameters)
     }
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    local->m_state.spectateCameraMode = mode;
+    local->m_state.m_byteSpectateMode = mode;
     local->SpectatePlayer(id);
 }
 
@@ -1516,7 +1516,7 @@ void ScrPlayerSpectateVehicle(RPCParameters* parameters)
     }
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    local->m_state.spectateCameraMode = mode;
+    local->m_state.m_byteSpectateMode = mode;
     local->SpectateVehicle(id);
 }
 
@@ -1532,8 +1532,8 @@ void ScrRemoveComponent(RPCParameters* parameters)
     WORD id, component;
     stream.Read(id);
     stream.Read(component);
-    if (pool->DoesExist(id))
-        pool->Get(id)->RemoveComponent(component);
+    if (pool->GetSlotState(id))
+        pool->GetAt(id)->RemoveComponent(component);
 }
 
 // 0x0001c1d0
@@ -1552,22 +1552,22 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
     stream.Read(rotationX);
     stream.Read(rotationY);
     stream.Read(rotationZ);
-    CObject* object = pNetGame->GetObjectPool()->Get(id);
+    CObject* object = pNetGame->GetObjectPool()->GetAt(id);
     if (!object)
         return;
-    if (player == pNetGame->GetPlayerPool()->GetLocalId())
+    if (player == pNetGame->GetPlayerPool()->GetLocalPlayerID())
     {
-        CPlayerPed* ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPed();
-        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_nHandle, ped->m_nHandle, (double)offsetX, (double)offsetY,
+        CPlayerPed* ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
+        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY,
                               (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
     }
     else
     {
-        CRemotePlayer* remote = pNetGame->GetPlayerPool()->GetPlayer(player);
+        CRemotePlayer* remote = pNetGame->GetPlayerPool()->GetAt(player);
         if (!remote)
             return;
-        CPlayerPed* ped = remote->GetPed();
-        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_nHandle, ped->m_nHandle, (double)offsetX, (double)offsetY,
+        CPlayerPed* ped = remote->GetPlayerPed();
+        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY,
                               (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
     }
 }
@@ -1597,13 +1597,13 @@ void ScrInitMenu(RPCParameters* parameters)
     stream.Read(width1);
     if (twoColumns)
         stream.Read(width2);
-    stream.Read(interaction.enabled);
+    stream.Read(interaction.bMenu);
     for (BYTE i = 0; i < 12; i++)
-        stream.Read(interaction.rows[i]);
+        stream.Read(interaction.bRow[i]);
     CMenu* menu;
-    if (pool->GetActiveState(id))
+    if (pool->GetSlotState(id))
         pool->Delete(id);
-    menu = pool->Create(id, text, x, y, ((BYTE)twoColumns) + 1, width1, width2, &interaction);
+    menu = pool->New(id, text, x, y, ((BYTE)twoColumns) + 1, width1, width2, &interaction);
     if (!menu)
         return;
     BYTE count;
@@ -1613,7 +1613,7 @@ void ScrInitMenu(RPCParameters* parameters)
     for (BYTE row = 0; row < count; row++)
     {
         stream.Read(text, 32);
-        menu->AddItem(0, row, text);
+        menu->AddMenuItem(0, row, text);
     }
     if (twoColumns)
     {
@@ -1623,7 +1623,7 @@ void ScrInitMenu(RPCParameters* parameters)
         for (BYTE row = 0; row < count; row++)
         {
             stream.Read(text, 32);
-            menu->AddItem(1, row, text);
+            menu->AddMenuItem(1, row, text);
         }
     }
 }
@@ -1639,7 +1639,7 @@ void ScrShowMenu(RPCParameters* parameters)
     BYTE id;
     stream.Read(id);
     CMenuPool* menus = pNetGame->GetMenuPool();
-    menus->Show(id);
+    menus->ShowMenu(id);
 }
 
 // 0x0001c700
@@ -1653,7 +1653,7 @@ void ScrHideMenu(RPCParameters* parameters)
     BYTE id;
     stream.Read(id);
     CMenuPool* menus = pNetGame->GetMenuPool();
-    menus->Hide(id);
+    menus->HideMenu(id);
 }
 
 // 0x0001c7b0
@@ -1694,7 +1694,7 @@ void ScrShowTextDraw(RPCParameters* parameters)
         {
             stream.Read(text, length);
             text[length] = 0;
-            pool->Create(id, &info, text);
+            pool->New(id, &info, text);
         }
     }
 }
@@ -1733,7 +1733,7 @@ void ScrEditTextDraw(RPCParameters* parameters)
         {
             stream.Read(text, length);
             text[length] = 0;
-            CTextDraw* draw = pool->Get(id);
+            CTextDraw* draw = pool->GetAt(id);
             if (draw)
                 draw->SetText(text);
         }
@@ -1758,7 +1758,7 @@ void ScrAddGangZone(RPCParameters* parameters)
         stream.Read(maxX);
         stream.Read(maxY);
         stream.Read(color);
-        zones->Create(id, minX, minY, maxX, maxY, color);
+        zones->New(id, minX, minY, maxX, maxY, color);
     }
 }
 
@@ -1790,7 +1790,7 @@ void ScrFlashGangZone(RPCParameters* parameters)
         DWORD color;
         stream.Read(id);
         stream.Read(color);
-        zones->StartFlashing(id, color);
+        zones->Flash(id, color);
     }
 }
 
@@ -1805,7 +1805,7 @@ void ScrStopFlashGangZone(RPCParameters* parameters)
     {
         WORD id;
         stream.Read(id);
-        zones->StopFlashing(id);
+        zones->StopFlash(id);
     }
 }
 
@@ -1823,13 +1823,13 @@ void ScrPlayAudioStream(RPCParameters* parameters)
     bool spatial = false;
     stream.Read(length);
     stream.Read(url, length);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
     stream.Read(radius);
     stream.ReadBits((BYTE*)&spatial, 8, true);
     if (g_renderAudioStream)
-        g_renderAudioStream->Play(url, position.x, position.y, position.z, radius, spatial);
+        g_renderAudioStream->Play(url, position.X, position.Y, position.Z, radius, spatial);
 }
 
 // 0x0001cff0
@@ -1904,7 +1904,7 @@ void ScrSetActorAnimation(RPCParameters* parameters)
         stream.Read(time);
         library[libraryLength] = 0;
         name[nameLength] = 0;
-        CActor* actor = pool->Get(id);
+        CActor* actor = pool->GetAt(id);
         if (actor)
             actor->PerformAnimation(name, library, speed, (int)loop, (int)lockX, (int)lockY, (int)freeze, (int)time);
     }
@@ -1921,7 +1921,7 @@ void ScrClearActorAnimations(RPCParameters* parameters)
     CActorPool* pool = pNetGame->GetActorPool();
     if (pool)
     {
-        CActor* actor = pool->Get(id);
+        CActor* actor = pool->GetAt(id);
         if (actor)
             actor->ClearTasks();
     }
@@ -1940,7 +1940,7 @@ void ScrSetActorRotation(RPCParameters* parameters)
     CActorPool* pool = pNetGame->GetActorPool();
     if (pool)
     {
-        CActor* actor = pool->Get(id);
+        CActor* actor = pool->GetAt(id);
         if (actor)
             actor->SetRotation(angle);
     }
@@ -1955,15 +1955,15 @@ void ScrSetActorPosition(RPCParameters* parameters)
     WORD id;
     VECTOR position;
     stream.Read(id);
-    stream.Read(position.x);
-    stream.Read(position.y);
-    stream.Read(position.z);
+    stream.Read(position.X);
+    stream.Read(position.Y);
+    stream.Read(position.Z);
     CActorPool* pool = pNetGame->GetActorPool();
     if (pool)
     {
-        CActor* actor = pool->Get(id);
+        CActor* actor = pool->GetAt(id);
         if (actor)
-            actor->Teleport(position.x, position.y, position.z);
+            actor->TeleportTo(position.X, position.Y, position.Z);
     }
 }
 
@@ -1980,7 +1980,7 @@ void ScrSetActorHealth(RPCParameters* parameters)
     CActorPool* pool = pNetGame->GetActorPool();
     if (pool)
     {
-        CActor* actor = pool->Get(id);
+        CActor* actor = pool->GetAt(id);
         if (actor)
             actor->SetHealth(health);
     }
@@ -2023,17 +2023,17 @@ void ScrDeathMessage(RPCParameters* parameters)
     }
     else
     {
-        if (pool->GetLocalId() == killer)
+        if (pool->GetLocalPlayerID() == killer)
         {
             killerName = pool->GetLocalPlayerName();
-            killerColor = pool->GetLocalPlayer()->GetColorAsARGB();
+            killerColor = pool->GetLocalPlayer()->GetPlayerColorAsARGB();
         }
         else
         {
-            if (pool->IsConnected(killer))
+            if (pool->GetSlotState(killer))
             {
-                killerName = pool->GetName(killer);
-                killerColor = pool->GetPlayer(killer)->GetColorAsARGB();
+                killerName = pool->GetPlayerName(killer);
+                killerColor = pool->GetAt(killer)->GetPlayerColorAsARGB();
             }
             else
             {
@@ -2042,17 +2042,17 @@ void ScrDeathMessage(RPCParameters* parameters)
             }
         }
     }
-    if (pool->GetLocalId() == victim)
+    if (pool->GetLocalPlayerID() == victim)
     {
         victimName = pool->GetLocalPlayerName();
-        victimColor = pool->GetLocalPlayer()->GetColorAsARGB();
+        victimColor = pool->GetLocalPlayer()->GetPlayerColorAsARGB();
     }
     else
     {
-        if (pool->IsConnected(victim))
+        if (pool->GetSlotState(victim))
         {
-            victimName = pool->GetName(victim);
-            victimColor = pool->GetPlayer(victim)->GetColorAsARGB();
+            victimName = pool->GetPlayerName(victim);
+            victimColor = pool->GetAt(victim)->GetPlayerColorAsARGB();
         }
         else
         {
@@ -2081,9 +2081,9 @@ void ScrSetPlayerName(RPCParameters* parameters)
         stream.Read(status);
         name[length] = 0;
         if (status == 1)
-            pool->SetName(id, name);
-        if (pool->GetLocalId() == id)
-            pool->localName.assign(name, strlen(name));
+            pool->SetPlayerName(id, name);
+        if (pool->GetLocalPlayerID() == id)
+            pool->m_strLocalPlayerName.assign(name, strlen(name));
     }
 }
 
@@ -2198,6 +2198,6 @@ struct ScriptRpcLeadingDword
 DWORD ScriptRpcLeadingDword::Get()
 {
     if (sizeof(value) == 0)
-        ((CPlayerPool*)0)->SetName(0, 0);
+        ((CPlayerPool*)0)->SetPlayerName(0, 0);
     return value;
 }

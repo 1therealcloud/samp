@@ -13,22 +13,22 @@ struct TEXT_DRAW_TRANSMIT
 {
     union
     {
-        BYTE data[63];
+        BYTE byteData[63];
         struct
         {
-            BYTE flags;
-            float letterWidth, letterHeight;
-            DWORD letterColor;
-            float lineWidth, lineHeight;
-            DWORD boxColor;
-            BYTE shadow, outline;
-            DWORD backgroundColor;
-            BYTE style, selectable;
-            float x, y;
-            short model;
-            float rotation[3];
-            float zoom;
-            short vehicleColor1, vehicleColor2;
+            BYTE byteFlags;
+            float fLetterWidth, fLetterHeight;
+            DWORD dwLetterColor;
+            float fLineWidth, fLineHeight;
+            DWORD dwBoxColor;
+            BYTE byteShadow, byteOutline;
+            DWORD dwBackgroundColor;
+            BYTE byteStyle, byteSelectable;
+            float fX, fY;
+            short sModel;
+            float fRotation[3];
+            float fZoom;
+            short sVehicleColor1, sVehicleColor2;
         };
     };
 };
@@ -36,37 +36,37 @@ struct TEXT_DRAW_TRANSMIT
 // Unknown bytes remain explicit; the 0.2x layout is not used as a DL offset map.
 struct TEXT_DRAW_DATA
 {
-    float letterWidth, letterHeight;
-    DWORD letterColor;
-    BYTE unknown0c, centered, box;
-    float lineWidth, lineHeight;
-    DWORD boxColor;
-    BYTE proportional;
-    DWORD backgroundColor;
-    BYTE shadow, outline, alignLeft, alignRight;
-    DWORD style;
-    float x, y;
+    float fLetterWidth, fLetterHeight;
+    DWORD dwLetterColor;
+    BYTE unknown0c, byteCentered, byteBox;
+    float fLineWidth, fLineHeight;
+    DWORD dwBoxColor;
+    BYTE byteProportional;
+    DWORD dwBackgroundColor;
+    BYTE byteShadow, byteOutline, byteAlignLeft, byteAlignRight;
+    DWORD dwStyle;
+    float fX, fY;
     BYTE unknown30[8];
-    DWORD parameter1, parameter2;
-    int textureSlot;
-    BYTE selectable;
-    short model;
-    float rotation[3];
-    float zoom;
-    short vehicleColor1, vehicleColor2;
+    DWORD dwParam1, dwParam2;
+    int iTextureSlot;
+    BYTE byteSelectable;
+    short sModel;
+    float fRotation[3];
+    float fZoom;
+    short sVehicleColor1, sVehicleColor2;
 };
 // Plain storage records have no established standalone native methods.
 struct TextDrawState
 {
-    char text[801];
-    char processedText[801];
+    char m_szText[801];
+    char m_szString[801];
     BYTE unknown642[801];
-    TEXT_DRAW_DATA format;
+    TEXT_DRAW_DATA m_TextDrawData;
     BYTE unknown9be;
-    BYTE hasSelectableRect, hasKeyCodes;
-    RECT selectableRect;
-    BYTE hovered;
-    DWORD hoverColor;
+    BYTE m_byteHasSelectableRect, m_byteHasKeyCodes;
+    RECT m_rcSelectable;
+    BYTE m_byteHovered;
+    DWORD m_dwHoverColor;
 };
 class CTextDraw
 {
@@ -78,13 +78,13 @@ public:
     // 0x00070d10
     RECT* GetSelectableRect()
     {
-        return data.format.selectable && data.hasSelectableRect ? &data.selectableRect : 0;
+        return data.m_TextDrawData.byteSelectable && data.m_byteHasSelectableRect ? &data.m_rcSelectable : 0;
     }
     // 0x00070d30
     void SetHover(BYTE active, DWORD color)
     {
-        data.hovered = active;
-        data.hoverColor = color;
+        data.m_byteHovered = active;
+        data.m_dwHoverColor = color;
     }
     // 0x000b2b50
     ~CTextDraw();
@@ -99,7 +99,7 @@ public:
     // 0x000b30a0
     void PrepareModelPreview();
     // 0x000b32b0
-    void OnLostDevice();
+    void DeleteDeviceObjects();
     // 0x000b2c90
     void DrawSprite();
     // 0x000b2da0
@@ -107,26 +107,26 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(TEXT_DRAW_TRANSMIT) == 63);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, letterWidth) == 1);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, shadow) == 0x19);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, style) == 0x1f);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, x) == 0x21);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, model) == 0x29);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, rotation) == 0x2b);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, zoom) == 0x37);
-STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, vehicleColor1) == 0x3b);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, fLetterWidth) == 1);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, byteShadow) == 0x19);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, byteStyle) == 0x1f);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, fX) == 0x21);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, sModel) == 0x29);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, fRotation) == 0x2b);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, fZoom) == 0x37);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, sVehicleColor1) == 0x3b);
 STATIC_ASSERT(sizeof(TEXT_DRAW_DATA) == 91);
-STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, lineWidth) == 0x0f);
-STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, backgroundColor) == 0x1c);
-STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, style) == 0x24);
-STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, textureSlot) == 0x40);
-STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, model) == 0x45);
-STATIC_ASSERT(offsetof(TextDrawState, processedText) == 0x321);
-STATIC_ASSERT(offsetof(TextDrawState, format) == 0x963);
-STATIC_ASSERT(offsetof(TextDrawState, hasSelectableRect) == 0x9bf);
-STATIC_ASSERT(offsetof(TextDrawState, hasKeyCodes) == 0x9c0);
-STATIC_ASSERT(offsetof(TextDrawState, selectableRect) == 0x9c1);
-STATIC_ASSERT(offsetof(TextDrawState, hovered) == 0x9d1);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, fLineWidth) == 0x0f);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, dwBackgroundColor) == 0x1c);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, dwStyle) == 0x24);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, iTextureSlot) == 0x40);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, sModel) == 0x45);
+STATIC_ASSERT(offsetof(TextDrawState, m_szString) == 0x321);
+STATIC_ASSERT(offsetof(TextDrawState, m_TextDrawData) == 0x963);
+STATIC_ASSERT(offsetof(TextDrawState, m_byteHasSelectableRect) == 0x9bf);
+STATIC_ASSERT(offsetof(TextDrawState, m_byteHasKeyCodes) == 0x9c0);
+STATIC_ASSERT(offsetof(TextDrawState, m_rcSelectable) == 0x9c1);
+STATIC_ASSERT(offsetof(TextDrawState, m_byteHovered) == 0x9d1);
 STATIC_ASSERT(sizeof(TextDrawState) == 0x9d6);
 STATIC_ASSERT(sizeof(CTextDraw) == 0x9d6);
 // Shared texture-slot release entry.

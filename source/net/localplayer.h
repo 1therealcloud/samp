@@ -12,32 +12,32 @@
 #pragma pack(push, 1)
 struct ONFOOT_SYNC_DATA
 {
-    WORD leftRight, upDown, keys;
-    VECTOR position;
-    GameQuaternion rotation;
-    BYTE health, armour;
-    BYTE weapon : 6;
-    BYTE aim : 2;
-    BYTE specialAction;
-    VECTOR speed, surfingOffset;
-    WORD surfingVehicle;
-    DWORD animation;
+    WORD lrAnalog, udAnalog, wKeys;
+    VECTOR vecPos;
+    GameQuaternion quatRotation;
+    BYTE byteHealth, byteArmour;
+    BYTE byteCurrentWeapon : 6;
+    BYTE byteAim : 2;
+    BYTE byteSpecialAction;
+    VECTOR vecMoveSpeed, vecSurfOffsets;
+    WORD SurfVehicleId;
+    DWORD dwAnimation;
 };
 struct INCAR_SYNC_DATA
 {
-    WORD vehicle, leftRight, upDown, keys;
-    GameQuaternion rotation;
-    VECTOR position, speed;
-    float health;
-    BYTE pedHealth, armour;
-    BYTE weapon : 6;
-    BYTE aim : 2;
-    BYTE siren, landingGear;
-    WORD trailer;
+    WORD VehicleID, lrAnalog, udAnalog, wKeys;
+    GameQuaternion quatRotation;
+    VECTOR vecPos, vecMoveSpeed;
+    float fCarHealth;
+    BYTE bytePlayerHealth, bytePlayerArmour;
+    BYTE byteCurrentWeapon : 6;
+    BYTE byteAim : 2;
+    BYTE byteSirenOn, byteLandingGearState;
+    WORD TrailerID;
     union
     {
-        DWORD modelData;
-        float trainSpeed;
+        DWORD dwModelData;
+        float fTrainSpeed;
     };
 };
 #pragma pack(pop)
@@ -47,37 +47,37 @@ STATIC_ASSERT(sizeof(INCAR_SYNC_DATA) == 63);
 #pragma pack(push, 1)
 struct AIM_SYNC_DATA
 {
-    BYTE cameraMode;
-    VECTOR front;
-    VECTOR position;
-    float aimZ;
-    BYTE zoom : 6;
-    BYTE weaponState : 2;
-    BYTE aspect;
+    BYTE byteCamMode;
+    VECTOR vecAimf1;
+    VECTOR vecAimPos;
+    float fAimZ;
+    BYTE byteCamExtZoom : 6;
+    BYTE byteWeaponState : 2;
+    BYTE byteAspectRatio;
 };
 struct TRAILER_SYNC_DATA
 {
-    WORD vehicle;
-    VECTOR position;
-    GameQuaternion rotation;
-    VECTOR speed, turnSpeed;
+    WORD TrailerID;
+    VECTOR vecPos;
+    GameQuaternion quatRotation;
+    VECTOR vecMoveSpeed, vecTurnSpeed;
 };
 struct PASSENGER_SYNC_DATA
 {
-    WORD vehicle;
-    BYTE seat : 6;
-    BYTE driveBy : 1;
-    BYTE cuffed : 1;
-    BYTE weapon : 6;
-    BYTE aim : 2;
-    BYTE health, armour;
-    WORD leftRight, upDown, keys;
-    VECTOR position;
+    WORD VehicleID;
+    BYTE byteSeatFlags : 6;
+    BYTE byteDriveBy : 1;
+    BYTE byteCuffed : 1;
+    BYTE byteCurrentWeapon : 6;
+    BYTE byteAim : 2;
+    BYTE bytePlayerHealth, bytePlayerArmour;
+    WORD lrAnalog, udAnalog, wKeys;
+    VECTOR vecPos;
 };
 struct SPECTATOR_SYNC_DATA
 {
-    WORD leftRight, upDown, keys;
-    VECTOR position;
+    WORD lrAnalog, udAnalog, wKeys;
+    VECTOR vecPos;
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(AIM_SYNC_DATA) == 31);
@@ -88,10 +88,10 @@ STATIC_ASSERT(sizeof(PASSENGER_SYNC_DATA) == 24);
 #pragma pack(push, 1)
 struct UnoccupiedSyncData
 {
-    WORD vehicle;
-    BYTE seat;
-    VECTOR right, up, position, speed, turnSpeed;
-    float health;
+    WORD wVehicle;
+    BYTE byteSeat;
+    VECTOR vecRight, vecUp, vecPosition, vecSpeed, vecTurnSpeed;
+    float fHealth;
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(UnoccupiedSyncData) == 67);
@@ -99,37 +99,37 @@ STATIC_ASSERT(sizeof(UnoccupiedSyncData) == 67);
 #pragma pack(push, 1)
 struct BulletSyncData
 {
-    BYTE type;
-    WORD targetId;
-    VECTOR origin, target, offset;
-    BYTE weapon;
+    BYTE byteType;
+    WORD wTargetId;
+    VECTOR vecOrigin, vecTarget, vecOffset;
+    BYTE byteWeapon;
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(BulletSyncData) == 40);
-STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, position) == 6);
-STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, rotation) == 0x12);
-STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, health) == 0x22);
-STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, speed) == 0x26);
-STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, surfingOffset) == 0x32);
-STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, animation) == 0x40);
-STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, rotation) == 8);
-STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, position) == 0x18);
-STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, speed) == 0x24);
-STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, health) == 0x30);
-STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, pedHealth) == 0x34);
-STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, trailer) == 0x39);
-STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, modelData) == 0x3b);
-STATIC_ASSERT(offsetof(AIM_SYNC_DATA, aimZ) == 25);
-STATIC_ASSERT(offsetof(AIM_SYNC_DATA, aspect) == 30);
-STATIC_ASSERT(offsetof(TRAILER_SYNC_DATA, rotation) == 14);
-STATIC_ASSERT(offsetof(TRAILER_SYNC_DATA, speed) == 30);
-STATIC_ASSERT(offsetof(PASSENGER_SYNC_DATA, keys) == 10);
-STATIC_ASSERT(offsetof(PASSENGER_SYNC_DATA, position) == 12);
-STATIC_ASSERT(offsetof(UnoccupiedSyncData, position) == 27);
-STATIC_ASSERT(offsetof(UnoccupiedSyncData, health) == 63);
-STATIC_ASSERT(offsetof(BulletSyncData, targetId) == 1);
-STATIC_ASSERT(offsetof(BulletSyncData, origin) == 3);
-STATIC_ASSERT(offsetof(BulletSyncData, weapon) == 39);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, vecPos) == 6);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, quatRotation) == 0x12);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, byteHealth) == 0x22);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, vecMoveSpeed) == 0x26);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, vecSurfOffsets) == 0x32);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, dwAnimation) == 0x40);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, quatRotation) == 8);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, vecPos) == 0x18);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, vecMoveSpeed) == 0x24);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, fCarHealth) == 0x30);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, bytePlayerHealth) == 0x34);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, TrailerID) == 0x39);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, dwModelData) == 0x3b);
+STATIC_ASSERT(offsetof(AIM_SYNC_DATA, fAimZ) == 25);
+STATIC_ASSERT(offsetof(AIM_SYNC_DATA, byteAspectRatio) == 30);
+STATIC_ASSERT(offsetof(TRAILER_SYNC_DATA, quatRotation) == 14);
+STATIC_ASSERT(offsetof(TRAILER_SYNC_DATA, vecMoveSpeed) == 30);
+STATIC_ASSERT(offsetof(PASSENGER_SYNC_DATA, wKeys) == 10);
+STATIC_ASSERT(offsetof(PASSENGER_SYNC_DATA, vecPos) == 12);
+STATIC_ASSERT(offsetof(UnoccupiedSyncData, vecPosition) == 27);
+STATIC_ASSERT(offsetof(UnoccupiedSyncData, fHealth) == 63);
+STATIC_ASSERT(offsetof(BulletSyncData, wTargetId) == 1);
+STATIC_ASSERT(offsetof(BulletSyncData, vecOrigin) == 3);
+STATIC_ASSERT(offsetof(BulletSyncData, byteWeapon) == 39);
 
 class CPlayerPed;
 class CEntity;
@@ -140,12 +140,12 @@ struct SCRIPT_COMMAND;
 #pragma pack(push, 1)
 struct PLAYER_SPAWN_INFO
 {
-    BYTE team;
-    int model, customModel;
+    BYTE byteTeam;
+    int iSkin, iCustomModel;
     BYTE unknown09;
-    VECTOR position;
-    float rotation;
-    int weapons[3], ammo[3];
+    VECTOR vecPos;
+    float fRotation;
+    int iSpawnWeapons[3], iSpawnWeaponsAmmo[3];
 };
 
 enum
@@ -155,105 +155,105 @@ enum
 
 struct LocalPlayerState
 {
-    CPlayerPed* ped;
-    TRAILER_SYNC_DATA trailer;
-    ONFOOT_SYNC_DATA onfoot;
-    PASSENGER_SYNC_DATA passenger;
-    INCAR_SYNC_DATA incar;
-    AIM_SYNC_DATA aim;
-    DWORD active, wasted;
-    WORD currentVehicle, lastVehicle;
-    DWORD animation, animationSent;
-    WORD cameraTargets[4];
-    DWORD cameraTargetTick;
-    VECTOR headDirection;
-    DWORD headUpdateTick, headTaskTick, lastChangedDataTick;
-    DWORD spectating;
-    BYTE team;
+    CPlayerPed* m_pPlayerPed;
+    TRAILER_SYNC_DATA m_trSync;
+    ONFOOT_SYNC_DATA m_ofSync;
+    PASSENGER_SYNC_DATA m_psSync;
+    INCAR_SYNC_DATA m_icSync;
+    AIM_SYNC_DATA m_aimSync;
+    DWORD m_bIsActive, m_bIsWasted;
+    WORD m_CurrentVehicle, m_LastVehicle;
+    DWORD m_dwAnimation, m_dwAnimationSent;
+    WORD m_wCameraTargets[4];
+    DWORD m_dwCameraTargetTick;
+    VECTOR m_vecHeadDirection;
+    DWORD m_dwHeadUpdateTick, m_dwHeadTaskTick, m_dwLastChangedDataTick;
+    DWORD m_bIsSpectating;
+    BYTE m_byteTeam;
     WORD unknown131;
-    DWORD lastSendTick, lastSpectatorSendTick, lastAimSendTick, lastStatsSendTick;
-    DWORD spawnPermission, classSelectionTick, initialSelectionTick;
-    PLAYER_SPAWN_INFO spawnInfo;
-    DWORD hasSpawnInfo;
-    DWORD weaponsUpdateTick;
-    WORD aimedPlayer, aimedActor;
-    BYTE currentWeapon, lastWeapons[13];
-    DWORD lastAmmo[13];
-    DWORD passengerDriveby;
-    BYTE interior;
-    DWORD rcMode;
+    DWORD m_dwLastSendTick, m_dwLastSendSpecTick, m_dwLastAimSendTick, m_dwLastStatsUpdateTick;
+    DWORD m_bClearedToSpawn, m_dwLastSpawnSelectionTick, m_dwInitialSelectionTick;
+    PLAYER_SPAWN_INFO m_SpawnInfo;
+    DWORD m_bHasSpawnInfo;
+    DWORD m_dwWeaponsUpdateTick;
+    WORD m_wAimedPlayer, m_wAimedActor;
+    BYTE m_byteCurrentWeapon, m_byteLastWeapon[13];
+    DWORD m_dwLastAmmo[13];
+    DWORD m_bPassengerDriveByMode;
+    BYTE m_byteCurInterior;
+    DWORD m_bInRCMode;
     BYTE unknown1d8[0x100];
-    WORD surfingId;
-    DWORD surfingTick;
-    CEntity* surfingEntity;
-    DWORD surfingLocked, surfingMode;
-    VECTOR surfingOffset;
-    DWORD unknown2f6, rawSurfState2fa;
-    DWORD wantsAnotherClass;
-    int selectedClass;
-    DWORD waitingForSpawnReply, rawFlag30a, zoneDisplayTick;
-    BYTE spectateCameraMode, spectateType;
-    DWORD spectateId, spectateProcessed;
-    WORD damageVehicle;
-    DWORD panelsDamage, doorsDamage;
-    BYTE lightsDamage, tiresDamage;
+    WORD m_SurfingID;
+    DWORD m_dwSurfingTick;
+    CEntity* m_pSurfingEntity;
+    DWORD m_bSurfingLocked, m_bSurfingMode;
+    VECTOR m_vecLockedSurfingOffsets;
+    DWORD unknown2f6, m_dwSurfState2fa;
+    DWORD m_bWantsAnotherClass;
+    int m_iSelectedClass;
+    DWORD m_bWaitingForSpawnRequestReply, m_dwFlag30a, m_iDisplayZoneTick;
+    BYTE m_byteSpectateMode, m_byteSpectateType;
+    DWORD m_SpectateID, m_bSpectateProcessed;
+    WORD m_DamageVehicle;
+    DWORD m_dwPanelsDamage, m_dwDoorsDamage;
+    BYTE m_byteLightsDamage, m_byteTiresDamage;
 };
 class CLocalPlayer
 {
 public:
     // Raw DWORD flag used while the local ped is removed for RC driving.
     // 0x0009e940
-    DWORD GetRCModeState()
+    DWORD IsInRCMode()
     {
-        return m_state.rcMode;
+        return m_state.m_bInRCMode;
     }
     // Returns the raw DWORD, without bool normalization.
     // 0x00008170
-    DWORD GetActiveState()
+    DWORD IsActive()
     {
-        return m_state.active;
+        return m_state.m_bIsActive;
     }
     // 0x0000e2a0
     CEntity* GetSurfingEntity()
     {
-        return m_state.surfingEntity;
+        return m_state.m_pSurfingEntity;
     }
     // Clears only the entity and mode, retaining lock and offset state.
     // 0x00017760
     void ClearSurfingEntityAndMode()
     {
-        m_state.surfingEntity = 0;
-        m_state.surfingMode = 0;
+        m_state.m_pSurfingEntity = 0;
+        m_state.m_bSurfingMode = 0;
     }
     // Requests next class selection; does not spawn or change active state.
     // 0x00017770
     void ReturnToClassSelection()
     {
-        m_state.wantsAnotherClass = 1;
+        m_state.m_bWantsAnotherClass = 1;
     }
     // 0x00017780
     void SetTeam(BYTE team)
     {
-        m_state.team = team;
+        m_state.m_byteTeam = team;
     }
     // 0x000a21d0
     BYTE GetTeam()
     {
-        return m_state.team;
+        return m_state.m_byteTeam;
     }
     BYTE GetTeamOutOfLine();
     // 0x00004230
     BYTE GetAimTargetOffset(WORD* id, VECTOR* offset);
 
     // 0x00002da0
-    CPlayerPed* GetPed()
+    CPlayerPed* GetPlayerPed()
     {
-        return m_state.ped;
+        return m_state.m_pPlayerPed;
     }
     // 0x00002db0
-    DWORD GetSpawnPermission()
+    DWORD IsClearedToSpawn()
     {
-        return m_state.spawnPermission;
+        return m_state.m_bClearedToSpawn;
     }
     // 0x000135b0
     ~CLocalPlayer()
@@ -262,7 +262,7 @@ public:
     // 0x000135c0
     DWORD IsSpectating()
     {
-        return m_state.spectating;
+        return m_state.m_bIsSpectating;
     }
 
     LocalPlayerState m_state;
@@ -271,15 +271,15 @@ public:
     // 0x00002fd0
     void ProcessHead();
     // 0x00003e40
-    void ProcessWorldBoundaries();
+    void ProcessOnFootWorldBounds();
     // 0x00003ea0
-    void ProcessVehicleWorldBoundaries();
+    void ProcessInCarWorldBounds();
     // 0x00003f60
-    void PrepareForClassSelection();
+    void HandleClassSelection();
     // 0x00005c20
     void ProcessVehicleDamage(WORD vehicle);
     // 0x00006de0
-    void ProcessPassengerEntry();
+    void HandlePassengerEntry();
     // 0x00004a30
     WORD GetAimedPlayer();
     // 0x00004a60
@@ -287,7 +287,7 @@ public:
     // 0x00005f40
     void ProcessClassSelection();
     // 0x000060d0
-    void UpdateWeapons();
+    void CheckWeapons();
     // 0x00006360
     void ProcessSpectating();
     // Native returns true in AL; this pointer is unused.
@@ -300,45 +300,45 @@ public:
     // 0x00003390
     BYTE GetSpecialAction();
     // 0x00004db0
-    void SendOnfootData();
+    void SendOnFootFullSyncData();
     // 0x00006e80
-    void SendIncarData();
+    void SendInCarFullSyncData();
     // 0x000041c0
     DWORD NeedsToSendOnfootData(WORD keys, WORD upDown, WORD leftRight);
     // 0x000041f0
     DWORD NeedsToSendIncarData(WORD keys, WORD upDown, WORD leftRight);
     // 0x00005090
-    void SendAimData();
+    void SendAimSyncData();
     // 0x00005240
-    void SendTrailerData(WORD vehicle);
+    void SendTrailerFullSyncData(WORD vehicle);
     // 0x00005400
-    void SendPassengerData();
+    void SendPassengerFullSyncData();
     // 0x00005660
-    void WastedNotification();
+    void SendWastedNotification();
     // 0x00005b50
-    void SendStats();
+    void SendStatsUpdate();
     // 0x00004bd0
-    void SendUnoccupiedData(WORD vehicle, BYTE seat);
+    void SendUnoccupiedSyncData(WORD vehicle, BYTE seat);
     // Native bool result in AL; deliberately retains player0 selection behavior.
     // 0x00006c10
     bool ProcessUnoccupiedSync(WORD id, CVehicle* vehicle);
     // 0x0000e2b0
     void ClearSurfingState()
     {
-        m_state.surfingMode = 0;
+        m_state.m_bSurfingMode = 0;
         SetSurfingEntity(0, 0);
     }
     // 0x00003fb0
-    void PrepareForClassSelection_Outcome(BOOL outcome);
+    void HandleClassSelectionOutcome(BOOL outcome);
     // Copies the raw50-byte spawn record forward and marks it available.
     // 0x00003af0
     void SetSpawnInfo(const void* info);
     // 0x00004af0
     CLocalPlayer();
     // 0x00002ec0
-    void ResetData();
+    void ResetAllSyncAttributes();
     // 0x00003110
-    void SetSpecialAction(BYTE action);
+    void ApplySpecialAction(BYTE action);
     // 0x00003b20
     BOOL Spawn();
     // Returns the raw DWORD state.
@@ -349,9 +349,9 @@ public:
     // 0x00004140
     void SpectatePlayer(WORD player);
     // 0x00003de0
-    void SetColor(DWORD color);
+    void SetPlayerColor(DWORD color);
     // 0x00003e00
-    DWORD GetColorAsRGBA();
+    DWORD GetPlayerColorAsRGBA();
     // Raw DWORD result: returns1 after500ms or when any byte differs.
     // 0x00003970
     DWORD HasDataChanged(const void* previous, const void* current, DWORD length);
@@ -360,13 +360,13 @@ public:
     // 0x00005720
     void RequestClass(int selection);
     // 0x000057c0
-    void SendInteriorChange(BYTE interior);
+    void UpdateRemoteInterior(BYTE interior);
     // 0x00003e20
-    DWORD GetColorAsARGB();
+    DWORD GetPlayerColorAsARGB();
     // 0x000039c0
-    DWORD GetInCarSendRate();
+    DWORD GetOptimumInCarSendRate();
     // 0x00003a00
-    DWORD GetOnFootSendRate();
+    DWORD GetOptimumOnFootSendRate();
     // 0x00003a40
     DWORD GetSendRate();
     // 0x000034b0
@@ -375,10 +375,10 @@ public:
     void SetSurfingEntity(CEntity* entity, DWORD locked);
     // May transform data->offset in place for an unclassified backend target.
     // 0x000069d0
-    void SendBullet(PedBulletData* data);
+    void SendBulletSyncData(PedBulletData* data);
     // Damage amount is a native float; take/give apply scaling before serialization.
     // 0x00005920
-    void EnterVehicle(WORD vehicle, BOOL passenger);
+    void SendEnterVehicleNotification(WORD vehicle, BOOL passenger);
     // 0x000066b0
     void SendTakeDamage(WORD player, float damage, DWORD weapon, DWORD bodyPart);
     // 0x000067c0
@@ -386,12 +386,12 @@ public:
     // 0x000068d0
     void SendActorDamage(WORD actor, float damage, DWORD weapon, DWORD bodyPart);
     // 0x00005a40
-    void ExitVehicle(WORD vehicle);
+    void SendExitVehicleNotification(WORD vehicle);
     // Network/pool dependency used only when Move finds a player pool.
     // 0x00003650
-    void ProcessSurfing();
+    void UpdateSurfing();
     // 0x00005860
-    void Chat(char* text);
+    void Say(char* text);
     // 0x00003f40
     void RequestSpawn();
     // 0x00005e30
@@ -401,60 +401,60 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(PLAYER_SPAWN_INFO) == 50);
-STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, position) == 10);
-STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, weapons) == 26);
-STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, ammo) == 38);
-STATIC_ASSERT(offsetof(LocalPlayerState, ped) == 0x0);
-STATIC_ASSERT(offsetof(LocalPlayerState, trailer) == 0x4);
-STATIC_ASSERT(offsetof(LocalPlayerState, onfoot) == 0x3a);
-STATIC_ASSERT(offsetof(LocalPlayerState, passenger) == 0x7e);
-STATIC_ASSERT(offsetof(LocalPlayerState, incar) == 0x96);
-STATIC_ASSERT(offsetof(LocalPlayerState, aim) == 0xd5);
-STATIC_ASSERT(offsetof(LocalPlayerState, active) == 0xf4);
-STATIC_ASSERT(offsetof(LocalPlayerState, wasted) == 0xf8);
-STATIC_ASSERT(offsetof(LocalPlayerState, currentVehicle) == 0xfc);
-STATIC_ASSERT(offsetof(LocalPlayerState, cameraTargets) == 0x108);
-STATIC_ASSERT(offsetof(LocalPlayerState, headDirection) == 0x114);
-STATIC_ASSERT(offsetof(LocalPlayerState, headUpdateTick) == 0x120);
-STATIC_ASSERT(offsetof(LocalPlayerState, spectating) == 0x12c);
-STATIC_ASSERT(offsetof(LocalPlayerState, team) == 0x130);
+STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, vecPos) == 10);
+STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, iSpawnWeapons) == 26);
+STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, iSpawnWeaponsAmmo) == 38);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_pPlayerPed) == 0x0);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_trSync) == 0x4);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_ofSync) == 0x3a);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_psSync) == 0x7e);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_icSync) == 0x96);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_aimSync) == 0xd5);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bIsActive) == 0xf4);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bIsWasted) == 0xf8);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_CurrentVehicle) == 0xfc);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_wCameraTargets) == 0x108);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_vecHeadDirection) == 0x114);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwHeadUpdateTick) == 0x120);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bIsSpectating) == 0x12c);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_byteTeam) == 0x130);
 STATIC_ASSERT(offsetof(LocalPlayerState, unknown131) == 0x131);
-STATIC_ASSERT(offsetof(LocalPlayerState, lastSendTick) == 0x133);
-STATIC_ASSERT(offsetof(LocalPlayerState, spawnPermission) == 0x143);
-STATIC_ASSERT(offsetof(LocalPlayerState, classSelectionTick) == 0x147);
-STATIC_ASSERT(offsetof(LocalPlayerState, initialSelectionTick) == 0x14b);
-STATIC_ASSERT(offsetof(LocalPlayerState, spawnInfo) == 0x14f);
-STATIC_ASSERT(offsetof(LocalPlayerState, hasSpawnInfo) == 0x181);
-STATIC_ASSERT(offsetof(LocalPlayerState, weaponsUpdateTick) == 0x185);
-STATIC_ASSERT(offsetof(LocalPlayerState, aimedPlayer) == 0x189);
-STATIC_ASSERT(offsetof(LocalPlayerState, lastWeapons) == 0x18e);
-STATIC_ASSERT(offsetof(LocalPlayerState, lastAmmo) == 0x19b);
-STATIC_ASSERT(offsetof(LocalPlayerState, passengerDriveby) == 0x1cf);
-STATIC_ASSERT(offsetof(LocalPlayerState, interior) == 0x1d3);
-STATIC_ASSERT(offsetof(LocalPlayerState, rcMode) == 0x1d4);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwLastSendTick) == 0x133);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bClearedToSpawn) == 0x143);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwLastSpawnSelectionTick) == 0x147);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwInitialSelectionTick) == 0x14b);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_SpawnInfo) == 0x14f);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bHasSpawnInfo) == 0x181);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwWeaponsUpdateTick) == 0x185);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_wAimedPlayer) == 0x189);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_byteLastWeapon) == 0x18e);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwLastAmmo) == 0x19b);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bPassengerDriveByMode) == 0x1cf);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_byteCurInterior) == 0x1d3);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bInRCMode) == 0x1d4);
 STATIC_ASSERT(offsetof(LocalPlayerState, unknown1d8) == 0x1d8);
-STATIC_ASSERT(offsetof(LocalPlayerState, surfingId) == 0x2d8);
-STATIC_ASSERT(offsetof(LocalPlayerState, surfingTick) == 0x2da);
-STATIC_ASSERT(offsetof(LocalPlayerState, surfingEntity) == 0x2de);
-STATIC_ASSERT(offsetof(LocalPlayerState, surfingLocked) == 0x2e2);
-STATIC_ASSERT(offsetof(LocalPlayerState, surfingMode) == 0x2e6);
-STATIC_ASSERT(offsetof(LocalPlayerState, surfingOffset) == 0x2ea);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_SurfingID) == 0x2d8);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwSurfingTick) == 0x2da);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_pSurfingEntity) == 0x2de);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bSurfingLocked) == 0x2e2);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bSurfingMode) == 0x2e6);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_vecLockedSurfingOffsets) == 0x2ea);
 STATIC_ASSERT(offsetof(LocalPlayerState, unknown2f6) == 0x2f6);
-STATIC_ASSERT(offsetof(LocalPlayerState, rawSurfState2fa) == 0x2fa);
-STATIC_ASSERT(offsetof(LocalPlayerState, wantsAnotherClass) == 0x2fe);
-STATIC_ASSERT(offsetof(LocalPlayerState, selectedClass) == 0x302);
-STATIC_ASSERT(offsetof(LocalPlayerState, waitingForSpawnReply) == 0x306);
-STATIC_ASSERT(offsetof(LocalPlayerState, rawFlag30a) == 0x30a);
-STATIC_ASSERT(offsetof(LocalPlayerState, zoneDisplayTick) == 0x30e);
-STATIC_ASSERT(offsetof(LocalPlayerState, spectateCameraMode) == 0x312);
-STATIC_ASSERT(offsetof(LocalPlayerState, spectateType) == 0x313);
-STATIC_ASSERT(offsetof(LocalPlayerState, spectateId) == 0x314);
-STATIC_ASSERT(offsetof(LocalPlayerState, spectateProcessed) == 0x318);
-STATIC_ASSERT(offsetof(LocalPlayerState, damageVehicle) == 0x31c);
-STATIC_ASSERT(offsetof(LocalPlayerState, panelsDamage) == 0x31e);
-STATIC_ASSERT(offsetof(LocalPlayerState, doorsDamage) == 0x322);
-STATIC_ASSERT(offsetof(LocalPlayerState, lightsDamage) == 0x326);
-STATIC_ASSERT(offsetof(LocalPlayerState, tiresDamage) == 0x327);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwSurfState2fa) == 0x2fa);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bWantsAnotherClass) == 0x2fe);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_iSelectedClass) == 0x302);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bWaitingForSpawnRequestReply) == 0x306);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwFlag30a) == 0x30a);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_iDisplayZoneTick) == 0x30e);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_byteSpectateMode) == 0x312);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_byteSpectateType) == 0x313);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_SpectateID) == 0x314);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_bSpectateProcessed) == 0x318);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_DamageVehicle) == 0x31c);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwPanelsDamage) == 0x31e);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_dwDoorsDamage) == 0x322);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_byteLightsDamage) == 0x326);
+STATIC_ASSERT(offsetof(LocalPlayerState, m_byteTiresDamage) == 0x327);
 STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
 // 0x00117854

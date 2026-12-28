@@ -33,12 +33,12 @@ class MATRIX4X4;
 // Region at CGame+0C; no standalone allocation or native constructor.
 struct GameCheckpointState
 {
-    VECTOR racePosition, raceNext;
-    float raceSize;
-    BYTE raceType;
-    DWORD raceEnabled, raceMarker, raceCheckpoint;
-    VECTOR position, size;
-    DWORD enabled, marker;
+    VECTOR m_vecRaceCheckpointPos, m_vecRaceCheckpointNext;
+    float m_fRaceCheckpointSize;
+    BYTE m_byteRaceType;
+    DWORD m_bRaceCheckpointsEnabled, m_dwRaceCheckpointMarker, m_dwRaceCheckpointHandle;
+    VECTOR m_vecCheckpointPos, m_vecCheckpointExtent;
+    DWORD m_bCheckpointsEnabled, m_dwCheckpointMarker;
 };
 // Exact allocated extent and observed fields. Opaque regions deliberately retain native bytes.
 class CGame
@@ -71,25 +71,25 @@ public:
     // 0x00060d20
     int GetCursorMode()
     {
-        return m_nCursorMode;
+        return m_iCursorMode;
     }
     // Clears the delay only; no immediate cursor/input backend calls.
     // 0x0006d430
     void ResetInputEnableWait()
     {
-        m_nInputEnableWaitFrames = 0;
+        m_iInputEnableWaitFrames = 0;
     }
     // Stores the raw BOOL DWORD without normalization.
     // Raw DWORD setters; no marker creation/deletion or bool normalization.
     // 0x000080f0
-    void SetCheckpointEnabled(DWORD enabled)
+    void ToggleCheckpoints(DWORD enabled)
     {
-        m_checkpoints.enabled = enabled;
+        m_checkpoints.m_bCheckpointsEnabled = enabled;
     }
     // 0x00008100
-    void SetRacingCheckpointEnabled(DWORD enabled)
+    void ToggleRaceCheckpoints(DWORD enabled)
     {
-        m_checkpoints.raceEnabled = enabled;
+        m_checkpoints.m_bRaceCheckpointsEnabled = enabled;
     }
     // Uses the native preview-ped buffer and a temporary vehicle when requested.
     // 0x000a15b0
@@ -108,7 +108,7 @@ public:
     BOOL DeleteEntity(CEntity* entity);
     // Native forwarding entry to the recovered weapon-model switch.
     // 0x000a0210
-    int GetWeaponModel(int weapon);
+    int GetWeaponModelIDFromWeapon(int weapon);
     // Native key index is unchecked, including negative/out-of-range values.
     // 0x000a0220
     BOOL IsKeyPressed(int key);
@@ -129,20 +129,20 @@ public:
     DWORD GetRwObjectCount();
     // Native reserves slots2..209; sixth argument is ignored.
     // 0x0009ff50
-    CPlayerPed* CreatePed(int model, float x, float y, float z, float rotation, DWORD unused, BOOL playerFlag);
+    CPlayerPed* NewPlayer(int model, float x, float y, float z, float rotation, DWORD unused, BOOL playerFlag);
 
     // 0x000a0ad0
     void ReleaseAnimation(const char* name);
     // 0x000a0b00
-    void EnableRadar(BOOL enabled);
+    void ToggleRadar(BOOL enabled);
     // 0x000a0d20
     void UpdateFarClippingPlane();
     // 0x000a0dc0
     const char* GetWeaponName(int weapon);
     // 0x000a11d0
-    void Restart();
+    void RestartEverything();
     // 0x000a1250
-    void SetNumberOfIntroTextLinesThisFrame(WORD value);
+    void SetGameTextCount(WORD value);
     // 0x000a1590
     int GetTimer();
     // 0x000a19e0
@@ -156,28 +156,28 @@ public:
     // 0x000a0170
     CObject* NewObject(int model, float x, float y, float z, VECTOR rotation, float drawDistance, BYTE firstHour, BYTE lastHour);
     CAudio* m_pAudio;
-    CCamera* m_pCamera;
-    CPlayerPed* m_pPlayerPed;
+    CCamera* m_pGameCamera;
+    CPlayerPed* m_pGamePlayer;
     GameCheckpointState m_checkpoints;
     union
     {
-        DWORD m_nTrackedNameDigestMatches;
+        DWORD m_dwTrackedNameDigestMatches;
         // Historical raw name retained for frozen archive fixtures.
         DWORD unknown55;
     };
     BOOL m_bHeadMove;
-    int m_nFrameLimiter;
-    int m_nCursorMode;
-    int m_nInputEnableWaitFrames; // Native JG is signed; -1 is the completed state.
+    int m_iFrameLimiter;
+    int m_iCursorMode;
+    int m_iInputEnableWaitFrames; // Native JG is signed; -1 is the completed state.
     BOOL m_bClockEnabled;
     BYTE unknown6d;
-    bool m_aKeepLoadedVehicleModels[212];
+    bool m_bKeepLoadedVehicleModels[212];
     // 0x0009fdc0
     CGame();
     // 0x000a16c0
     void LoadAnimationsAndModels();
     // 0x000a07e0
-    void ReleaseModel(int model, BYTE force);
+    void RemoveModel(int model, BYTE force);
     // 0x000a1430
     void SetRequiredVehicleModels(BYTE* priorities);
     // 0x000a1260
@@ -189,27 +189,27 @@ public:
     // 0x000a0b20
     void DisplayGameText(const char* text, int time, int style);
     // 0x000a1d40
-    void ProcessCheckpoints();
+    void UpdateCheckpoints();
     // 0x000a1f20
-    void SetRacingCheckpoint(BYTE type, const VECTOR* position, const VECTOR* next, float size);
+    void SetRaceCheckpointInformation(BYTE type, const VECTOR* position, const VECTOR* next, float size);
     // 0x000a1cc0
-    void CreateRacingCheckpoint();
+    void MakeRaceCheckpoint();
     // 0x000a1c00
-    void SetCheckpoint(const VECTOR* position, const VECTOR* size);
+    void SetCheckpointInformation(const VECTOR* position, const VECTOR* size);
     // 0x000a0bb0
-    DWORD CreateMarker(int icon, float x, float y, float z, DWORD color, int type);
+    DWORD CreateRadarMarkerIcon(int icon, float x, float y, float z, DWORD color, int type);
     // 0x000a0b80
-    void DeleteRacingCheckpoint();
+    void DisableRaceCheckpoint();
     // 0x000a1ee0
-    void ResetMoney();
+    void ResetLocalMoney();
     // 0x000a0050
     BOOL RemovePed(CPlayerPed* ped);
     // 0x000a0090
-    CVehicle* CreateVehicle(int model, float x, float y, float z, float rotation, BOOL siren);
+    CVehicle* NewVehicle(int model, float x, float y, float z, float rotation, BOOL siren);
     // 0x000a0a60
-    void RefreshRenderer(float x, float y);
+    void RefreshStreamingAt(float x, float y);
     // 0x000a0240
-    float FindGroundZ(float x, float y, float z);
+    float FindGroundZForCoord(float x, float y, float z);
     // 0x000a1380
     void DisableEnterExits();
     // 0x000a19f0
@@ -223,15 +223,15 @@ public:
     // 0x000a13d0
     void LoadScene(const char* name);
     // 0x000a1220
-    void SetWorldGravity(float gravity);
+    void SetGravity(float gravity);
     // 0x000a1360
     void EnableStuntBonus(BYTE enabled);
     // 0x000a1340
-    void EnableZoneDisplaying(BYTE enabled);
+    void EnableZoneNames(BYTE enabled);
     // 0x000a0d90
-    void IncreasePlayerMoney(int amount);
+    void AddToLocalMoney(int amount);
     // 0x000a0ce0
-    void DeleteMarker(DWORD marker);
+    void DisableMarker(DWORD marker);
     // 0x000a0ab0
     DWORD IsAnimationLoaded(const char* name);
     // 0x000a0a90
@@ -247,24 +247,24 @@ public:
     // 0x000a13f0
     DWORD GetUsedMemory();
     // 0x000a0db0
-    int GetPlayerMoney();
+    int GetLocalMoney();
     // Technical fixed-table scan; full backend record meaning remains unresolved.
     // 0x000a1410
     int CountLoadedVehicleModels();
     // 0x000a0a20
     void SetMaxStats();
     // 0x000a0940
-    void LetTimeGo(char enabled);
+    void ToggleThePassingOfTime(char enabled);
     // 0x000a0980
     void SetWorldWeather(int weather);
     // 0x000a08f0
     void SetWorldTime(int hour, int minute);
     // 0x00001010
-    CPlayerPed* GetPlayerPed()
+    CPlayerPed* FindPlayerPed()
     {
-        if (!m_pPlayerPed)
-            m_pPlayerPed = new CPlayerPed;
-        return m_pPlayerPed;
+        if (!m_pGamePlayer)
+            m_pGamePlayer = new CPlayerPed;
+        return m_pGamePlayer;
     }
     // 0x000a06d0
     void InitGame();
@@ -276,19 +276,19 @@ public:
     // 0x000a07a0
     void LoadRequestedModels();
     // 0x000a07b0
-    BOOL IsModelAvailable(int model);
+    BOOL IsModelLoaded(int model);
     // 0x000a0760
-    BOOL IsMenuVisible();
+    BOOL IsMenuActive();
     // 0x000a0d00
-    BYTE GetCurrentInterior();
+    BYTE GetActiveInterior();
     // 0x000a0530
     void SetCursorMode(int, BOOL);
     // 0x000a0410
-    void ProcessInputEnabling();
+    void ProcessInputDisabling();
     // 0x000a1190
-    IDirect3DDevice9* GetDevice();
+    IDirect3DDevice9* GetD3DDevice();
     // 0x000a0770
-    BOOL IsStarted();
+    BOOL IsGameLoaded();
     // 0x000a09f0
     void SetFrameLimiter(int);
     // 0x000a1a30
@@ -300,7 +300,7 @@ public:
     // 0x000a1280
     void EnableClock(bool);
     // 0x00002d40
-    void* GetWindowHandle()
+    void* GetMainWindowHwnd()
     {
         return *(void**)0xc97c1c;
     }
@@ -312,7 +312,7 @@ public:
     // 0x00002d60
     CCamera* GetCamera()
     {
-        return m_pCamera;
+        return m_pGameCamera;
     }
     // 0x00002d70
     BOOL DoesHeadMoves()
@@ -320,17 +320,17 @@ public:
         return m_bHeadMove;
     }
     // 0x000a1bd0
-    void EnableHUD(BOOL enabled);
+    void DisplayHud(BOOL enabled);
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CGame) == 0x142);
 STATIC_ASSERT(sizeof(GameCheckpointState) == 0x49);
-STATIC_ASSERT(offsetof(GameCheckpointState, marker) == 0x45);
-STATIC_ASSERT(offsetof(GameCheckpointState, raceMarker) == 0x21);
+STATIC_ASSERT(offsetof(GameCheckpointState, m_dwCheckpointMarker) == 0x45);
+STATIC_ASSERT(offsetof(GameCheckpointState, m_dwRaceCheckpointMarker) == 0x21);
 STATIC_ASSERT(offsetof(CGame, m_checkpoints) == 0x0c);
-STATIC_ASSERT(offsetof(CGame, m_nTrackedNameDigestMatches) == 0x55);
-STATIC_ASSERT(offsetof(CGame, m_nCursorMode) == 0x61);
-STATIC_ASSERT(offsetof(CGame, m_nInputEnableWaitFrames) == 0x65);
+STATIC_ASSERT(offsetof(CGame, m_dwTrackedNameDigestMatches) == 0x55);
+STATIC_ASSERT(offsetof(CGame, m_iCursorMode) == 0x61);
+STATIC_ASSERT(offsetof(CGame, m_iInputEnableWaitFrames) == 0x65);
 STATIC_ASSERT(offsetof(CGame, m_bClockEnabled) == 0x69);
 // 0x0018e1d8
 extern BOOL g_gameUsedPlayerSlots[210];

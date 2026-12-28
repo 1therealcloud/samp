@@ -23,11 +23,11 @@ int g_buildingRemovalCount = 0;
 // 0x0009ca80
 void GameHideObjectEntity(ENTITY_TYPE* entity)
 {
-    entity->interior = 1;
-    entity->position.z -= 2000.0f;
-    MATRIX4X4* matrix = entity->matrix;
+    entity->byteInterior = 1;
+    entity->vecPosition.Z -= 2000.0f;
+    MATRIX4X4* matrix = entity->mat;
     if (matrix)
-        matrix->position.z -= 2000.0f;
+        matrix->pos.Z -= 2000.0f;
 }
 
 // 0x0009cab0
@@ -35,11 +35,11 @@ void GameHideBuildingEntity(ENTITY_TYPE* entity)
 {
     if (!entity)
         return;
-    entity->interior = 1;
-    entity->position.z -= 2000.0f;
-    MATRIX4X4* matrix = entity->matrix;
+    entity->byteInterior = 1;
+    entity->vecPosition.Z -= 2000.0f;
+    MATRIX4X4* matrix = entity->mat;
     if (matrix)
-        matrix->position.z -= 2000.0f;
+        matrix->pos.Z -= 2000.0f;
 }
 
 // 0x0009cae0
@@ -87,14 +87,14 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
         ENTITY_TYPE* entity = (ENTITY_TYPE*)(pool + i * GAME_BUILDING_SIZE);
         DWORD vtable = entity->vtable;
         // GTA SA virtual address: skipped backend type
-        if (vtable && vtable != 0x863c40 && (entity->model == model || model == -1))
+        if (vtable && vtable != 0x863c40 && (entity->nModelIndex == model || model == -1))
         {
-            MATRIX4X4* matrix = entity->matrix;
+            MATRIX4X4* matrix = entity->mat;
             float distance;
             if (matrix)
-                distance = DistanceBetweenPoints(matrix->position.x, matrix->position.y, matrix->position.z, x, y, z);
+                distance = DistanceBetweenPoints(matrix->pos.X, matrix->pos.Y, matrix->pos.Z, x, y, z);
             else
-                distance = DistanceBetweenPoints(entity->position.x, entity->position.y, entity->position.z, x, y, z);
+                distance = DistanceBetweenPoints(entity->vecPosition.X, entity->vecPosition.Y, entity->vecPosition.Z, x, y, z);
             if (distance <= radius)
                 GameHideBuildingEntity(entity);
         }
@@ -106,14 +106,14 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
         ENTITY_TYPE* entity = (ENTITY_TYPE*)(pool + i * GAME_BUILDING_SIZE);
         DWORD vtable = entity->vtable;
         // GTA SA virtual address: skipped backend type
-        if (vtable && vtable != 0x863c40 && (entity->model == model || model == -1))
+        if (vtable && vtable != 0x863c40 && (entity->nModelIndex == model || model == -1))
         {
-            MATRIX4X4* matrix = entity->matrix;
+            MATRIX4X4* matrix = entity->mat;
             float distance;
             if (matrix)
-                distance = DistanceBetweenPoints(matrix->position.x, matrix->position.y, matrix->position.z, x, y, z);
+                distance = DistanceBetweenPoints(matrix->pos.X, matrix->pos.Y, matrix->pos.Z, x, y, z);
             else
-                distance = DistanceBetweenPoints(entity->position.x, entity->position.y, entity->position.z, x, y, z);
+                distance = DistanceBetweenPoints(entity->vecPosition.X, entity->vecPosition.Y, entity->vecPosition.Z, x, y, z);
             if (distance <= radius)
                 GameHideBuildingEntity(entity);
         }
@@ -125,14 +125,14 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
         ENTITY_TYPE* entity = (ENTITY_TYPE*)(pool + i * GAME_OBJECT_SIZE);
         DWORD vtable = entity->vtable;
         // GTA SA virtual address: skipped backend type
-        if (vtable && vtable != 0x863c40 && (entity->model == model || model == -1))
+        if (vtable && vtable != 0x863c40 && (entity->nModelIndex == model || model == -1))
         {
-            MATRIX4X4* matrix = entity->matrix;
+            MATRIX4X4* matrix = entity->mat;
             float distance;
             if (matrix)
-                distance = DistanceBetweenPoints(matrix->position.x, matrix->position.y, matrix->position.z, x, y, z);
+                distance = DistanceBetweenPoints(matrix->pos.X, matrix->pos.Y, matrix->pos.Z, x, y, z);
             else
-                distance = DistanceBetweenPoints(entity->position.x, entity->position.y, entity->position.z, x, y, z);
+                distance = DistanceBetweenPoints(entity->vecPosition.X, entity->vecPosition.Y, entity->vecPosition.Z, x, y, z);
             if (distance <= radius)
                 GameHideObjectEntity(entity);
         }
@@ -163,27 +163,27 @@ void GameDebugWriteEntityPlacement(ENTITY_TYPE* entity, FILE* file)
         return;
     float heading;
     VECTOR position;
-    if (entity->matrix)
+    if (entity->mat)
     {
-        heading = (float)atan2(-entity->matrix->up.x, entity->matrix->up.y) * 57.295776f;
+        heading = (float)atan2(-entity->mat->up.X, entity->mat->up.Y) * 57.295776f;
         if (heading < 0.0f)
             heading += 360.0f;
         else if (heading >= 360.0f)
             heading -= 360.0f;
-        position.x = entity->matrix->position.x;
-        position.y = entity->matrix->position.y;
-        position.z = entity->matrix->position.z;
+        position.X = entity->mat->pos.X;
+        position.Y = entity->mat->pos.Y;
+        position.Z = entity->mat->pos.Z;
     }
     else
     {
-        heading = entity->heading * 57.295776f;
-        position.x = entity->position.x;
-        position.y = entity->position.y;
-        position.z = entity->position.z;
+        heading = entity->fRotZBeforeMat * 57.295776f;
+        position.X = entity->vecPosition.X;
+        position.Y = entity->vecPosition.Y;
+        position.Z = entity->vecPosition.Z;
     }
-    float distance = GameGetModelDrawDistance(GameGetModelInfo(entity->model));
-    if (distance <= 299.0f && position.z < 500.0f)
-        fprintf(file, "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n", (int)entity->model, position.x, position.y, position.z, heading, distance);
+    float distance = GameGetModelDrawDistance(GameGetModelInfo(entity->nModelIndex));
+    if (distance <= 299.0f && position.Z < 500.0f)
+        fprintf(file, "%u,%.5f,%.5f,%.5f,0.0,0.0,%.5f,%.5f\n", (int)entity->nModelIndex, position.X, position.Y, position.Z, heading, distance);
 }
 
 // CRT helper uses x87 ST0 for its argument/result, rather than a C stack argument.
@@ -245,17 +245,17 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
     qd.w = record->qw;
     GameQuaternionDoubleToEuler(qd.x, qd.y, qd.z, qd.w, &roll, &pitch, &yaw);
     VECTOR rot;
-    rot.x = 0.0f;
-    rot.y = 0.0f;
-    rot.z = (float)(yaw * -1.0);
+    rot.X = 0.0f;
+    rot.Y = 0.0f;
+    rot.Z = (float)(yaw * -1.0);
     float distance = GameGetModelDrawDistance(GameGetModelInfo(record->model));
     WORD flags = GameGetModelFlagsWord(record->model);
     int nonnegative = 0;
     if (record->raw24 >= 0)
         nonnegative = 1;
-    float angle = rot.z * 57.2957763671875f;
+    float angle = rot.Z * 57.2957763671875f;
     fprintf(g_debugPlacementFile, "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n", record->model, record->x, record->y, record->z,
-            rot.x, rot.y, angle, distance, nonnegative, flags);
+            rot.X, rot.Y, angle, distance, nonnegative, flags);
     return 0;
 }
 

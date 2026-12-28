@@ -173,11 +173,11 @@ public:
     // 0x000afed0
     void GiveStuff(int type);
     // 0x000ac470
-    BYTE GetDeathInfo(WORD* killer);
+    BYTE FindDeathReasonAndResponsiblePlayer(WORD* killer);
     // 0x000acbb0
-    BOOL EnablePassengerDrivebyMode();
+    BOOL StartPassengerDriveByMode();
     // 0x000acdf0
-    void SetWalkStyle(const char* name);
+    void SetAnimationSet(const char* name);
     // 0x000ad0f0
     BOOL OpenParachute();
     // 0x000ad240
@@ -185,55 +185,55 @@ public:
     // 0x000ab900
     BOOL IsOnScreen();
     // 0x000ad5a0
-    void* GetContactEntity();
+    void* GetGtaContactEntity();
     // 0x000ad5b0
-    void* GetContactVehicle();
+    void* GetGtaContactVehicle();
     // 0x000141e0
     void SetCameraMode(BYTE mode)
     {
-        GameSetPlayerCameraMode(mode, m_nPlayerNumber);
+        GameSetPlayerCameraMode(mode, m_bytePlayerNumber);
     }
     // 0x00014200
-    void SetCameraExtZoomAndAspectRatio(float zoom, float aspect)
+    void SetCameraExtendedZoom(float zoom, float aspect)
     {
-        GameSetPlayerCameraExtZoom(m_nPlayerNumber, zoom, aspect);
+        GameSetPlayerCameraExtZoom(m_bytePlayerNumber, zoom, aspect);
     }
     // 0x00002d00
     BYTE GetCameraMode()
     {
-        if (!m_nPlayerNumber)
+        if (!m_bytePlayerNumber)
             return GameGetLocalPlayerCameraMode();
-        return GameGetPlayerCameraMode(m_nPlayerNumber);
+        return GameGetPlayerCameraMode(m_bytePlayerNumber);
     }
 
-    BOOL m_bUsingCellphone;
-    BOOL m_accessoryOccupied[10];
-    PedAccessoryState m_accessoryInfo[10];
-    CObject* m_accessoryObjects[10];
+    BOOL m_iCellPhoneEnabled;
+    BOOL m_bAccessorySlotState[10];
+    PedAccessoryState m_AccessoryInfo[10];
+    CObject* m_pAccessoryObjects[10];
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
     PED_TYPE* GetGtaActor()
     {
-        return m_pGamePed;
+        return m_pPed;
     }
-    void* GetGtaActorOutOfLine();
-    PED_TYPE* m_pGamePed;
+    void* GetGtaPed();
+    PED_TYPE* m_pPed;
     DWORD unknown2a8, unknown2ac;
-    BYTE m_nPlayerNumber;
+    BYTE m_bytePlayerNumber;
     BYTE unknown2b1[8];
-    DWORD m_parachuteObject;
-    DWORD m_urinatingParticle;
-    DWORD m_stuffType, m_stuffObject, m_drunkLevel, m_arrow;
+    DWORD m_dwParachuteObject;
+    DWORD m_dwPissParticlesHandle;
+    DWORD m_dwStuffType, m_dwStuffObject, m_dwDrunkLevel, m_dwArrow;
     BYTE unknown2d1;
-    BOOL m_bDancing;
-    int m_danceStyle, m_lastDanceMove;
+    BOOL m_iDanceState;
+    int m_iDanceStyle, m_iLastDanceMove;
     BOOL m_bCuffed;
     BOOL m_bCarrying, m_bGoggles;
     BYTE unknown2ea[8];
-    BOOL m_bUrinating;
+    BOOL m_iPissingState;
     BYTE m_bJumpDisabled, m_bCrouchDisabled, m_bSprintDisabled;
     CObject* m_pAimMarker;
-    PedBulletData m_bulletData;
+    PedBulletData m_BulletData;
     BOOL m_bHasBulletData;
     // 0x000ab690
     CPlayerPed();
@@ -248,31 +248,31 @@ public:
     // 0x000ad8a0
     BOOL ApplyStuff();
     // 0x000abeb0
-    void PutIntoVehicle(int vehicle, int seat);
+    void PutDirectlyInVehicle(int vehicle, int seat);
     // 0x000add00
-    void StartUrinating();
+    void StartPissing();
     // 0x000ac030
     void EnterVehicle(int vehicle, BOOL passenger);
     // 0x000ac630
     void* GetFloor();
     // 0x000afbd0
-    void Kill();
+    void SetDead();
     // 0x000acd10
     void ExtinguishFire();
     // 0x000ac3b0
-    void SetControllable(BOOL enabled);
+    void TogglePlayerControllable(BOOL enabled);
     // 0x000acf60
-    void LinkToInterior(BYTE interior, BOOL refresh);
+    void SetInterior(BYTE interior, BOOL refresh);
     // 0x000ad770
-    const char* GetAnimationForDance(int move);
+    const char* GetDanceAnimForMove(int move);
     // 0x000ad5e0
-    DWORD GetModelTable24();
+    DWORD GetPedStat24();
     // 0x000ad5c0
-    DWORD GetModelTable28();
+    DWORD GetPedStatPrim();
     // 0x000ac6e0
     void* GetCurrentWeaponInfo();
     // 0x000abab0
-    float GetRotation();
+    float GetTargetRotation();
     // 0x000ad6d0
     void StartDancing(int style);
     // 0x000acf20
@@ -282,13 +282,13 @@ public:
     // 0x000afb50
     void SetModelIndex(int model);
     // 0x000ac100
-    void ExitVehicle();
+    void ExitCurrentVehicle();
     // 0x000adde0
-    void StopUrinating();
+    void StopPissing();
     // 0x000abe20
-    int GetVehicleSeatIndex();
+    int GetVehicleSeatID();
     // 0x000af330
-    void CreateArrow(DWORD color);
+    void ShowMarker(DWORD color);
     // 0x000ad000
     void DestroyParachute();
     // 0x000abdc0
@@ -298,13 +298,13 @@ public:
     // 0x000aea50
     void DeleteAccessory(int index);
     // 0x000abb80
-    void SetRotation(float rotation);
+    void SetTargetRotation(float rotation);
     // 0x000abb30
-    void ForceRotation(float rotation);
+    void ForceTargetRotation(float rotation);
     // 0x000ac980
-    void DisableJetpack();
+    void StopJetpack();
     // 0x000ac780
-    BOOL DoesHandsUp();
+    BOOL HasHandsUp();
     // 0x000adc20
     void DestroyCommandTask();
     // 0x000adbd0
@@ -312,48 +312,48 @@ public:
     // 0x000ad550
     void SetAimZ(float value);
     // 0x000ac7e0
-    void HoldObject(DWORD object);
+    void HoldItem(DWORD object);
     // 0x000ab920
     void SetImmunities(DWORD bullet, DWORD fire, DWORD explosion, DWORD collision, DWORD melee);
     // 0x000ac730
     void HandsUp();
     // 0x000ac930
-    void EnableJetpack();
+    void StartJetpack();
     // 0x000abc30
-    void ClearWeapons();
+    void ClearAllWeapons();
     // 0x000ae080
     DWORD GetBonePosition(int bone, VECTOR* position);
     // 0x000ad4d0
-    void RemoveWeaponModel(int weapon);
+    void SetWeaponModelIndex(int weapon);
     // 0x000abd80
-    BOOL CurrentWeaponHasAmmo();
+    BOOL HasAmmoForCurrentWeapon();
     // 0x000ad510
     float GetAimZ();
     // 0x000ad720
     void StopDancing();
     // 0x000ac9e0
-    BOOL HasJetpack();
+    BOOL IsInJetpackMode();
     // 0x000ad600
-    BOOL PerformingCustomAnimation();
+    BOOL IsPerformingCustomAnim();
     // 0x000ab810
-    BYTE GetAim();
+    BYTE GetCurrentAim();
     // Native forwarding entry to the existing internal camera-aim accessor.
     // 0x000ab840
     CAMERA_AIM* GetCameraAim();
     // 0x000afc80
-    void SetWeaponAmmo(BYTE weapon, WORD ammo);
+    void SetAmmo(BYTE weapon, WORD ammo);
     // 0x000acdb0
-    WEAPON_SLOT_TYPE* GetWeaponSlot(DWORD weapon);
+    WEAPON_SLOT_TYPE* FindWeaponSlot(DWORD weapon);
     // 0x000aba30
     BOOL IsDead();
     // 0x000ac370
-    void SetSpawnInfo(const VECTOR* position, float rotation);
+    void RestartIfWastedAt(const VECTOR* position, float rotation);
     // 0x000adf00
     void LoadShoppingDataSubsection(const char* name);
     // 0x000ab8d0
-    void DeleteArrow();
+    void HideMarker();
     // 0x000adc70
-    void EnableCellphone(BOOL enabled);
+    void ToggleCellphone(BOOL enabled);
     // 0x000aeab0
     BOOL GetAccessoryState(int index);
     // 0x000adcd0
@@ -363,16 +363,16 @@ public:
     // 0x00013580
     CObject* GetAccessory(int index)
     {
-        if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
+        if (index < 0 || index >= 10 || !m_bAccessorySlotState[index])
             return 0;
-        return m_accessoryObjects[index];
+        return m_pAccessoryObjects[index];
     }
     // 0x000715d0
     PedAccessoryState* GetAccessoryInfo(int index)
     {
-        if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
+        if (index < 0 || index >= 10 || !m_bAccessorySlotState[index])
             return 0;
-        return &m_accessoryInfo[index];
+        return &m_AccessoryInfo[index];
     }
     // 0x000ae680
     void GetBoneMatrixById(MATRIX4X4* out, int bone);
@@ -399,21 +399,21 @@ public:
     // 0x000ab7f0
     void SetInitialState();
     // 0x000ab850
-    void SetAim(const CAMERA_AIM* aim);
+    void SetCurrentAim(const CAMERA_AIM* aim);
     // 0x000abd60
     WEAPON_SLOT_TYPE* GetCurrentWeaponSlot();
     // 0x000ad480
     BOOL IsOnGround();
     // 0x000aba70
-    void SetState(BYTE state);
+    void SetActionTrigger(BYTE state);
     // 0x000ab9b0
     float GetArmour();
     // 0x000ab970
     float GetHealth();
     // 0x000ab8b0
-    DWORD GetVehicleRef();
+    DWORD GetCurrentVehicleID();
     // 0x000aba10
-    void SetFlags(DWORD flags);
+    void SetStateFlags(DWORD flags);
     // 0x000ab9d0
     void SetArmour(float armour);
     // 0x000ab990
@@ -421,21 +421,21 @@ public:
     // 0x000ab7d0
     void ResetPointers();
     // 0x000ab9f0
-    DWORD GetFlags();
+    DWORD GetStateFlags();
     // 0x000ad760
-    BOOL DoesDancing();
+    BOOL IsDancing();
     // 0x000adbb0
     void SetDrunkLevel(DWORD level);
     // 0x000abc20
-    VEHICLE_TYPE* GetVehicle();
+    VEHICLE_TYPE* GetGtaVehicle();
     // 0x000aba60
-    BYTE GetState();
+    BYTE GetActionTrigger();
     // 0x000ade60
-    BOOL DoesUrinating();
+    BOOL IsPissing();
     // 0x000ad890
     DWORD GetStuff();
     // 0x000adca0
-    BOOL UsingCellphone();
+    BOOL IsCellphoneEnabled();
     // 0x000b0ea0
     virtual ~CPlayerPed();
     // 0x000b0ba0
@@ -447,11 +447,11 @@ public:
     // 0x000ad800
     void DropStuff();
     // 0x000ac190
-    void WarpFromVehicle(float x, float y, float z);
+    void RemoveFromVehicleAndPutAt(float x, float y, float z);
     // 0x000aba90
     BOOL IsInVehicle();
     // 0x000abbe0
-    BOOL IsPassenger();
+    BOOL IsAPassenger();
     // 0x000adba0
     DWORD GetDrunkLevel();
     // Observed task-type test; does not establish a complete GTA task interface.
@@ -468,8 +468,8 @@ public:
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CPlayerPed) == 0x32d);
-STATIC_ASSERT(offsetof(CPlayerPed, m_pGamePed) == 0x2a4);
-STATIC_ASSERT(offsetof(CPlayerPed, m_nPlayerNumber) == 0x2b0);
+STATIC_ASSERT(offsetof(CPlayerPed, m_pPed) == 0x2a4);
+STATIC_ASSERT(offsetof(CPlayerPed, m_bytePlayerNumber) == 0x2b0);
 // 0x002a9da8
 extern PED_TYPE* g_gamePlayerPeds[210];
 // 0x002aa0f0

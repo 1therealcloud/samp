@@ -312,9 +312,9 @@ void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control
 void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
     // Native resolves these pointers even for events that do not dispatch a command.
-    CNetGamePools* pools = pNetGame->pools;
-    CPlayerPool* players = pools->players;
-    CLocalPlayer* local = players->local;
+    CNetGamePools* pools = pNetGame->m_pPools;
+    CPlayerPool* players = pools->m_pPlayerPool;
+    CLocalPlayer* local = players->m_pLocalPlayer;
     switch (id)
     {
         case 4:

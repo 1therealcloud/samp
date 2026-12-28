@@ -50,16 +50,16 @@ public:
 
     union
     {
-        VECTOR m_aSpeedHistory[5];
+        VECTOR m_vecSpeedHistory[5];
         // Raw view retained for historical native fixtures.
         BYTE unknown04[60];
     };
-    ENTITY_TYPE* m_pGameEntity;
-    DWORD m_nHandle;
+    ENTITY_TYPE* m_pEntity;
+    DWORD m_dwGTAId;
     // 0x0009bce0
     CEntity()
     {
-        memset(m_aSpeedHistory, 0, sizeof(m_aSpeedHistory));
+        memset(m_vecSpeedHistory, 0, sizeof(m_vecSpeedHistory));
     }
 
     // Native only resets the vptr; backend/history storage is untouched.
@@ -77,17 +77,17 @@ public:
     // 0x0009fb40
     void ApplyMatrix(MATRIX4X4 matrix);
     // 0x0009f0f0
-    float GetDistanceToPoint(float x, float y, float z);
+    float GetDistanceFromPoint(float x, float y, float z);
     // 0x0009ea00
     void SetMatrix(MATRIX4X4 matrix);
     // 0x0009eb20
-    void GetSpeed(VECTOR* speed);
+    void GetMoveSpeedVector(VECTOR* speed);
     // 0x0009eb50
-    void SetSpeed(VECTOR speed);
+    void SetMoveSpeedVector(VECTOR speed);
     // 0x0009ec70
-    void GetTurnSpeed(VECTOR* speed);
+    void GetTurnSpeedVector(VECTOR* speed);
     // 0x0009eca0
-    void SetTurnSpeed(VECTOR speed);
+    void SetTurnSpeedVector(VECTOR speed);
     // 0x0009ecd0
     void ApplyTurnSpeed();
     // 0x0009ecf0
@@ -98,7 +98,7 @@ public:
     int GetModelIndex();
     // Uses camera position for the two observed local-player mode flags.
     // 0x0009ef00
-    float GetDistanceToLocalPlayer();
+    float GetDistanceFromLocalPlayerPed();
     // 0x0009efd0
     float GetDistanceToCamera();
     // 0x0009f030
@@ -119,7 +119,7 @@ public:
     // 0x0009f960
     void RenderNow();
     // 0x0009fba0
-    void ApplyLinearSpeed();
+    void ApplyMoveSpeed();
     // 0x0009fa40
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, BYTE mode);
     // Returns TRUE only when this call requested/loaded the model, not merely
@@ -152,12 +152,12 @@ public:
     // 0x0009eac0
     void UpdateRwFrame();
     // 0x0009ee80
-    void Teleport(float x, float y, float z);
+    void TeleportTo(float x, float y, float z);
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CEntity) == 72);
-STATIC_ASSERT(offsetof(CEntity, m_aSpeedHistory) == 4);
-STATIC_ASSERT(offsetof(CEntity, m_pGameEntity) == 0x40);
+STATIC_ASSERT(offsetof(CEntity, m_vecSpeedHistory) == 4);
+STATIC_ASSERT(offsetof(CEntity, m_pEntity) == 0x40);
 // 0x000b3720
 void __stdcall WorldAddEntity(void* entity);
 // 0x000b3740

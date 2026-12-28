@@ -100,8 +100,8 @@ void GameDebugSelectHeightmapBlock(int index)
 void GameDebugMoveToHeightmapBlock()
 {
     GameDebugSelectHeightmapBlock((int)g_debugHeightmapFlagCopy);
-    CPlayerPed* ped = pGame->GetPlayerPed();
-    ped->Teleport(g_debugHeightmapStartX + 100.0f, g_debugHeightmapStartY - 100.0f, 540.0f);
+    CPlayerPed* ped = pGame->FindPlayerPed();
+    ped->TeleportTo(g_debugHeightmapStartX + 100.0f, g_debugHeightmapStartY - 100.0f, 540.0f);
 }
 
 // 0x0009dc80
@@ -109,15 +109,15 @@ float GameDebugGroundHeight(const VECTOR* position)
 {
     // Cast a ray from the point straight down to z = -100. (x and y are
     // copied as raw 32-bit words; the original does the same.)
-    DWORD x = *(const DWORD*)&position->x, y = *(const DWORD*)&position->y;
+    DWORD x = *(const DWORD*)&position->X, y = *(const DWORD*)&position->Y;
     VECTOR end;
-    end.z = -100.0f;
-    *(DWORD*)&end.x = x;
-    *(DWORD*)&end.y = y;
+    end.Z = -100.0f;
+    *(DWORD*)&end.X = x;
+    *(DWORD*)&end.Y = y;
     GameColPoint collision;
     // Native reuses the parameter slot as the hit-entity output.
     ProcessLineOfSight(position, &end, &collision, (void**)&position, 1, 0, 0, 1, 1, 1, 0, 0);
-    return collision.position.z;
+    return collision.position.Z;
 }
 
 // 0x0009dcd0
@@ -127,25 +127,25 @@ void GameDebugWriteHeightmap()
     if (!g_debugHeightmapFile)
         return;
     VECTOR start;
-    start.y = g_debugHeightmapStartY;
-    start.z = 530.0f;
+    start.Y = g_debugHeightmapStartY;
+    start.Z = 530.0f;
     for (int row = 0; row < 200; ++row)
     {
-        start.x = firstX;
+        start.X = firstX;
         for (int column = 0; column < 200; ++column)
         {
             VECTOR end;
-            end.x = start.x;
-            end.y = start.y;
-            end.z = -100.0f;
+            end.X = start.X;
+            end.Y = start.Y;
+            end.Z = -100.0f;
             GameColPoint collision;
             void* entity;
             ProcessLineOfSight(&start, &end, &collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
-            float height = collision.position.z;
+            float height = collision.position.Z;
             fwrite(&height, 1, 4, g_debugHeightmapFile);
-            start.x += 1.0f;
+            start.X += 1.0f;
         }
-        start.y -= 1.0f;
+        start.Y -= 1.0f;
     }
 }
 
@@ -171,12 +171,12 @@ void GameDebugProcessHeightmap()
         // Native leaves stage, completion flag and the closed FILE pointer intact.
         pChatWindow->AddDebugMessage("Finished HM");
         fclose(g_debugHeightmapFile);
-        CPlayerPed* ped = pGame->GetPlayerPed();
+        CPlayerPed* ped = pGame->FindPlayerPed();
         ped->SetCollisionProcessed(TRUE);
         ped->SetCollisionFlag(TRUE);
         return;
     }
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     ped->SetCollisionProcessed(FALSE);
     ped->SetCollisionFlag(FALSE);
     if (!g_debugHeightmapTilePrepared)
@@ -218,7 +218,7 @@ void GameBuildRecreateVehicle()
 {
     if (pVehicle)
         delete pVehicle;
-    pVehicle = pGame->CreateVehicle(iSelection, 5, 5, 500, 0, FALSE);
+    pVehicle = pGame->NewVehicle(iSelection, 5, 5, 500, 0, FALSE);
 }
 
 // 0x0009df50
@@ -227,26 +227,26 @@ void GameDrawDebugEntities()
     if (!bSelVehicleInit)
     {
         pControls = GameGetInternalKeys();
-        pCam = pGame->m_pCamera;
+        pCam = pGame->m_pGameCamera;
         pCam->SetPosition(-4.0f, -4.0f, 502.0f, 0.0f, 0.0f, 0.0f);
         pCam->LookAtPoint(5.0f, 5.0f, 500.0f, 1);
-        pGame->GetPlayerPed()->SetControllable(FALSE);
+        pGame->FindPlayerPed()->TogglePlayerControllable(FALSE);
         pGame->DisplayGameText("Vehicle Select", 4000, 6);
         GameBuildRecreateVehicle();
         bSelVehicleInit = 1;
     }
-    pGame->EnableHUD(FALSE);
+    pGame->DisplayHud(FALSE);
     CVehicle* preview = pVehicle;
-    if (preview && preview->m_pGameEntity)
+    if (preview && preview->m_pEntity)
     {
         VECTOR turn = {0, 0, 0.03f}, speed = {0, 0, 0};
-        preview->SetTurnSpeed(turn);
-        pVehicle->SetSpeed(speed);
+        preview->SetTurnSpeedVector(turn);
+        pVehicle->SetMoveSpeedVector(speed);
         MATRIX4X4 matrix;
         pVehicle->GetMatrix(&matrix);
-        matrix.position.x = 5.0f;
-        matrix.position.y = 5.0f;
-        matrix.position.z = 500.0f;
+        matrix.pos.X = 5.0f;
+        matrix.pos.Y = 5.0f;
+        matrix.pos.Z = 500.0f;
         pVehicle->SetMatrix(matrix);
         preview = pVehicle;
     }
@@ -280,7 +280,7 @@ void GameDrawDebugEntities()
         iGameDebugType = 0;
         g_debugSelectionFlagA = 0;
         g_debugSelectionFlagB = 0;
-        CPlayerPed* ped = pGame->GetPlayerPed();
+        CPlayerPed* ped = pGame->FindPlayerPed();
         if (ped)
         {
             MATRIX4X4 matrix;
@@ -288,14 +288,14 @@ void GameDrawDebugEntities()
             // Native still formats this unused temporary model label.
             char type[9] = {0};
             sprintf(type, "TYPE_%d", iSelection);
-            CVehicle* created = pGame->CreateVehicle(iSelection, matrix.position.x - 5.0f, matrix.position.y - 5.0f, matrix.position.z + 1.0f, 0, FALSE);
+            CVehicle* created = pGame->NewVehicle(iSelection, matrix.pos.X - 5.0f, matrix.pos.Y - 5.0f, matrix.pos.Z + 1.0f, 0, FALSE);
             if (created)
-                ped->PutIntoVehicle(created->m_nHandle, 0);
+                ped->PutDirectlyInVehicle(created->m_dwGTAId, 0);
         }
         pCam->Detach();
         pCam->Restore();
-        pGame->GetPlayerPed()->SetControllable(TRUE);
-        pGame->EnableHUD(TRUE);
+        pGame->FindPlayerPed()->TogglePlayerControllable(TRUE);
+        pGame->DisplayHud(TRUE);
         bSelVehicleInit = 0;
     }
 }

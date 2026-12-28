@@ -6,7 +6,7 @@
 struct GAME_SCRIPT_THREAD
 {
     BYTE unknown00[0x3c];
-    DWORD localVars[18];
+    DWORD dwLocalVar[18];
     BYTE unknown84[0x5c];
 };
 // 0x002a93f0

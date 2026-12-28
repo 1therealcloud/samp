@@ -63,7 +63,7 @@ IDirect3DTexture9* CLicensePlate::Create(const char* text)
     rect.right = 128;
     rect.bottom = 32;
     rect.top = 3;
-    pDefaultFont->DrawLicensePlateText(text, rect, 0xee444470);
+    pDefaultFont->RenderLicensePlateText(text, rect, 0xee444470);
     renderer->EndScene(0);
     created->SetAutoGenFilterType(D3DTEXF_LINEAR);
     IDirect3DSurface9* copy;

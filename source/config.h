@@ -86,14 +86,14 @@ extern CConfig* g_pConfig;
 #pragma pack(push, 1)
 struct GAME_SETTINGS
 {
-    BOOL debug, online;
+    BOOL bDebug, bPlayOnline;
     DWORD unknown08;
-    char password[257], host[257], port[257], nickname[257], debugScript[257];
+    char szConnectPass[257], szConnectHost[257], szConnectPort[257], szNickName[257], szDebugScript[257];
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(GAME_SETTINGS) == 1297);
-STATIC_ASSERT(offsetof(GAME_SETTINGS, host) == 0x10d);
-STATIC_ASSERT(offsetof(GAME_SETTINGS, debugScript) == 0x410);
+STATIC_ASSERT(offsetof(GAME_SETTINGS, szConnectHost) == 0x10d);
+STATIC_ASSERT(offsetof(GAME_SETTINGS, szDebugScript) == 0x410);
 // 0x002abe78
 extern GAME_SETTINGS tSettings;
 

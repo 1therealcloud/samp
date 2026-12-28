@@ -37,9 +37,9 @@ void cmdDefaultCmdProc(char* params)
 {
     if (pNetGame)
     {
-        CNetGamePools* pools = pNetGame->pools;
-        CPlayerPool* players = pools->players;
-        players->local->Chat(params);
+        CNetGamePools* pools = pNetGame->m_pPools;
+        CPlayerPool* players = pools->m_pPlayerPool;
+        players->m_pLocalPlayer->Say(params);
     }
 }
 
@@ -91,14 +91,14 @@ void cmdFontSize(char* params)
             if (g_pConfig)
                 g_pConfig->WriteIntValue("fontsize", size, FALSE);
             if (pDefaultFont)
-                pDefaultFont->Reset();
+                pDefaultFont->CreateFonts();
             if (pChatWindow)
             {
-                pChatWindow->OnResetDevice();
-                pChatWindow->UpdateScrollbar();
+                pChatWindow->RestoreDeviceObjects();
+                pChatWindow->ScrollBarPosFromCurrentPage();
             }
             if (pDeathWindow)
-                pDeathWindow->ResetFonts();
+                pDeathWindow->CreateFonts();
             ClientRefreshGuiFonts();
             return;
         }
@@ -235,7 +235,7 @@ void cmdCmpStat(char*) {}
 // 0x00068440
 void cmdSavePos(char* params)
 {
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     FILE* file;
     DWORD vehicleId;
     float angle;
@@ -251,14 +251,14 @@ void cmdSavePos(char* params)
 
     if (ped->IsInVehicle())
     {
-        VEHICLE_TYPE* vehicle = ped->GetVehicle();
+        VEHICLE_TYPE* vehicle = ped->GetGtaVehicle();
 
         vehicleId = GamePool_Vehicle_GetIndex(vehicle);
         ScriptCommand(&get_car_z_angle, vehicleId, &angle);
 
-        MATRIX4X4* matrix = vehicle->matrix;
-        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)vehicle->model, matrix->position.x, matrix->position.y,
-                matrix->position.z, angle, vehicle->color1, vehicle->color2, params);
+        MATRIX4X4* matrix = vehicle->mat;
+        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y,
+                matrix->pos.Z, angle, vehicle->byteColor1, vehicle->byteColor2, params);
 
         fclose(file);
 
@@ -267,11 +267,11 @@ void cmdSavePos(char* params)
         return;
     }
 
-    PED_TYPE* actor = ped->m_pGamePed;
-    ScriptCommand(&get_actor_z_angle, ped->m_nHandle, &angle);
+    PED_TYPE* actor = ped->m_pPed;
+    ScriptCommand(&get_actor_z_angle, ped->m_dwGTAId, &angle);
 
-    MATRIX4X4* matrix = actor->matrix;
-    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->position.x, matrix->position.y, matrix->position.z,
+    MATRIX4X4* matrix = actor->mat;
+    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->pos.X, matrix->pos.Y, matrix->pos.Z,
             angle, params);
 
     fclose(file);
@@ -282,7 +282,7 @@ void cmdSavePos(char* params)
 // 0x000685c0
 void cmdRawSave(char* params)
 {
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     float angle;
     if (ped->IsInVehicle())
     {
@@ -292,19 +292,19 @@ void cmdRawSave(char* params)
             pChatWindow->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
             return;
         }
-        VEHICLE_TYPE* vehicle = ped->GetVehicle();
+        VEHICLE_TYPE* vehicle = ped->GetGtaVehicle();
         DWORD vehicleIndex = GamePool_Vehicle_GetIndex(vehicle);
         ScriptCommand(&get_car_z_angle, vehicleIndex, &angle);
-        MATRIX4X4* matrix = vehicle->matrix;
-        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)vehicle->model, matrix->position.x, matrix->position.y, matrix->position.z, angle,
-                (unsigned)vehicle->color1, (unsigned)vehicle->color2, params);
+        MATRIX4X4* matrix = vehicle->mat;
+        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle,
+                (unsigned)vehicle->byteColor1, (unsigned)vehicle->byteColor2, params);
         fclose(file);
         pChatWindow->AddDebugMessage("-> InCar pos saved");
     }
     else
     {
-        PED_TYPE* backend = ped->m_pGamePed;
-        ScriptCommand(&get_actor_z_angle, ped->m_nHandle, &angle);
+        PED_TYPE* backend = ped->m_pPed;
+        ScriptCommand(&get_actor_z_angle, ped->m_dwGTAId, &angle);
         char path[260];
         sprintf(path, "%s\\rawpositions.txt", ClientGetDataDirectory());
         FILE* file = fopen(path, "a");
@@ -313,8 +313,8 @@ void cmdRawSave(char* params)
             pChatWindow->AddDebugMessage("I can't open the rawvehicles.txt file for append.");
             return;
         }
-        MATRIX4X4* matrix = backend->matrix;
-        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", matrix->position.x, matrix->position.y, matrix->position.z, angle, params);
+        MATRIX4X4* matrix = backend->mat;
+        fprintf(file, "%.4f,%.4f,%.4f,%.4f ; %s\n", matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, params);
         fclose(file);
         pChatWindow->AddDebugMessage("-> OnFoot pos saved");
     }
@@ -323,7 +323,7 @@ void cmdRawSave(char* params)
 // 0x00068740
 void cmdPlayerSkin(char* params)
 {
-    if (!tSettings.debug)
+    if (!tSettings.bDebug)
         return;
     if (!strlen(params))
     {
@@ -331,9 +331,9 @@ void cmdPlayerSkin(char* params)
         return;
     }
     int model = atoi(params);
-    if (!pGame->IsStarted())
+    if (!pGame->IsGameLoaded())
         return;
-    CPlayerPed* ped = pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
         ped->SetModelIndex(model);
 }
@@ -341,7 +341,7 @@ void cmdPlayerSkin(char* params)
 // 0x000687b0
 void cmdCreateVehicle(char* params)
 {
-    if (!tSettings.debug)
+    if (!tSettings.bDebug)
         return;
 
     if (!strlen(params))
@@ -351,20 +351,20 @@ void cmdCreateVehicle(char* params)
     }
     int model = atoi(params);
 
-    if (pGame->IsStarted())
+    if (pGame->IsGameLoaded())
     {
         pGame->RequestModel(model, 2);
         pGame->LoadRequestedModels();
 
-        CPlayerPed* ped = pGame->GetPlayerPed();
+        CPlayerPed* ped = pGame->FindPlayerPed();
         if (ped)
         {
             MATRIX4X4 matrix;
             ped->GetMatrix(&matrix);
             char blank[9] = "";
             sprintf(blank, "TYPE_%d", model);
-            CVehicle* vehicle = pGame->CreateVehicle(model, matrix.position.x - 5.0f, matrix.position.y - 5.0f,
-                                                       matrix.position.z + 1.0f, 0, FALSE);
+            CVehicle* vehicle = pGame->NewVehicle(model, matrix.pos.X - 5.0f, matrix.pos.Y - 5.0f,
+                                                       matrix.pos.Z + 1.0f, 0, FALSE);
             vehicle->Add();
             return;
         }
@@ -383,7 +383,7 @@ void cmdCreateVehicle(char* params)
 // 0x000688f0
 void cmdSelectVehicle(char*)
 {
-    if (tSettings.debug)
+    if (tSettings.bDebug)
         GameDebugEntity(0, 0, 10);
 }
 
@@ -453,35 +453,35 @@ void cmdRcon(char* params)
 // 0x00068b50
 void SetupCommands()
 {
-    pCmdWindow->SetDefaultCommand(cmdDefaultCmdProc);
-    pCmdWindow->AddCommand("quit", cmdQuit);
-    pCmdWindow->AddCommand("q", cmdQuit);
-    pCmdWindow->AddCommand("save", cmdSavePos);
-    pCmdWindow->AddCommand("rs", cmdRawSave);
-    pCmdWindow->AddCommand("rcon", cmdRcon);
-    pCmdWindow->AddCommand("mem", cmdMem);
-    pCmdWindow->AddCommand("fpslimit", cmdSetFrameLimit);
-    pCmdWindow->AddCommand("pagesize", cmdPageSize);
-    pCmdWindow->AddCommand("fontsize", cmdFontSize);
-    pCmdWindow->AddCommand("nametagstatus", cmdNameTagStatus);
-    pCmdWindow->AddCommand("timestamp", cmdTimestamp);
-    pCmdWindow->AddCommand("headmove", cmdHeadMove);
-    pCmdWindow->AddCommand("hudscalefix", cmdHudScaleFix);
-    pCmdWindow->AddCommand("testdw", cmdTestDeathWindow);
-    if (tSettings.debug)
+    pCmdWindow->AddDefaultCmdProc(cmdDefaultCmdProc);
+    pCmdWindow->AddCmdProc("quit", cmdQuit);
+    pCmdWindow->AddCmdProc("q", cmdQuit);
+    pCmdWindow->AddCmdProc("save", cmdSavePos);
+    pCmdWindow->AddCmdProc("rs", cmdRawSave);
+    pCmdWindow->AddCmdProc("rcon", cmdRcon);
+    pCmdWindow->AddCmdProc("mem", cmdMem);
+    pCmdWindow->AddCmdProc("fpslimit", cmdSetFrameLimit);
+    pCmdWindow->AddCmdProc("pagesize", cmdPageSize);
+    pCmdWindow->AddCmdProc("fontsize", cmdFontSize);
+    pCmdWindow->AddCmdProc("nametagstatus", cmdNameTagStatus);
+    pCmdWindow->AddCmdProc("timestamp", cmdTimestamp);
+    pCmdWindow->AddCmdProc("headmove", cmdHeadMove);
+    pCmdWindow->AddCmdProc("hudscalefix", cmdHudScaleFix);
+    pCmdWindow->AddCmdProc("testdw", cmdTestDeathWindow);
+    if (tSettings.bDebug)
     {
-        pCmdWindow->AddCommand("vsel", cmdSelectVehicle);
-        pCmdWindow->AddCommand("v", cmdCreateVehicle);
-        pCmdWindow->AddCommand("vehicle", cmdCreateVehicle);
-        pCmdWindow->AddCommand("player_skin", cmdPlayerSkin);
-        pCmdWindow->AddCommand("set_weather", cmdSetWeather);
-        pCmdWindow->AddCommand("set_time", cmdSetTime);
+        pCmdWindow->AddCmdProc("vsel", cmdSelectVehicle);
+        pCmdWindow->AddCmdProc("v", cmdCreateVehicle);
+        pCmdWindow->AddCmdProc("vehicle", cmdCreateVehicle);
+        pCmdWindow->AddCmdProc("player_skin", cmdPlayerSkin);
+        pCmdWindow->AddCmdProc("set_weather", cmdSetWeather);
+        pCmdWindow->AddCmdProc("set_time", cmdSetTime);
     }
-    pCmdWindow->AddCommand("interior", cmdShowInterior);
-    pCmdWindow->AddCommand("togobjlight", cmdToggleObjectLight);
-    pCmdWindow->AddCommand("cmpstat", cmdCmpStat);
-    pCmdWindow->AddCommand("dl", cmdDebugLabels);
-    pCmdWindow->AddCommand("ctd", cmdCameraTargetLabels);
-    pCmdWindow->AddCommand("audiomsg", cmdAudioMsg);
-    pCmdWindow->AddCommand("logurls", cmdLogUrls);
+    pCmdWindow->AddCmdProc("interior", cmdShowInterior);
+    pCmdWindow->AddCmdProc("togobjlight", cmdToggleObjectLight);
+    pCmdWindow->AddCmdProc("cmpstat", cmdCmpStat);
+    pCmdWindow->AddCmdProc("dl", cmdDebugLabels);
+    pCmdWindow->AddCmdProc("ctd", cmdCameraTargetLabels);
+    pCmdWindow->AddCmdProc("audiomsg", cmdAudioMsg);
+    pCmdWindow->AddCmdProc("logurls", cmdLogUrls);
 }

@@ -342,8 +342,8 @@ void TheGameLoop()
     __asm pushad
     // clang-format on
     // the original reads the pool field directly here
-    if (pGame && !pGame->IsMenuVisible() && pNetGame && pNetGame->pools->textDraws)
-        pNetGame->pools->textDraws->Draw();
+    if (pGame && !pGame->IsMenuActive() && pNetGame && pNetGame->m_pPools->m_pTextDrawPool)
+        pNetGame->m_pPools->m_pTextDrawPool->Draw();
     if (bQuitGame)
     {
         if (GetTickCount() - dwStartQuitTick > 1000)
@@ -361,7 +361,7 @@ void TheGameLoop()
         return;
     }
     if (pGame)
-        pGame->ProcessInputEnabling();
+        pGame->ProcessInputDisabling();
     if (g_clientIntegrityFailures > 10)
         g_clientIntegrityFailed = 1;
     // clang-format off
@@ -372,7 +372,7 @@ void TheGameLoop()
 // 0x000c5550
 void QuitGame()
 {
-    if (pNetGame && pNetGame->GetState() == CNetGame::StateConnected)
+    if (pNetGame && pNetGame->GetGameState() == CNetGame::StateConnected)
         pNetGame->GetRakClient()->Disconnect(500, 0);
     bQuitGame = 1;
     dwStartQuitTick = GetTickCount();
@@ -405,31 +405,31 @@ void Settings::GetFromQuotes(const char* line, char* output)
 void d3d9DestroyDeviceObjects()
 {
     if (pNewPlayerTags)
-        pNewPlayerTags->OnLostDevice();
+        pNewPlayerTags->DeleteDeviceObjects();
     if (pDefaultFont)
-        pDefaultFont->OnLostDevice();
+        pDefaultFont->DeleteDeviceObjects();
     if (pSpawnScreen)
-        pSpawnScreen->OnLostDevice();
+        pSpawnScreen->DeleteDeviceObjects();
     if (pLabel)
-        pLabel->OnLostDevice();
+        pLabel->DeleteDeviceObjects();
     if (g_devicePlateManager)
         g_devicePlateManager->OnLostDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnLostDevice();
     if (pNetGame && pNetGame->GetObjectPool())
         pNetGame->GetObjectPool()->ShutdownMaterials();
-    if (pDeathWindow && pDeathWindow->font)
-        pDeathWindow->font->OnLostDevice();
-    if (pDeathWindow && pDeathWindow->weaponFont)
-        pDeathWindow->weaponFont->OnLostDevice();
-    if (pDeathWindow && pDeathWindow->weaponBackgroundFont)
-        pDeathWindow->weaponBackgroundFont->OnLostDevice();
-    if (pDeathWindow && pDeathWindow->auxiliaryFont)
-        pDeathWindow->auxiliaryFont->OnLostDevice();
-    if (pDeathWindow && pDeathWindow->auxiliaryBackgroundFont)
-        pDeathWindow->auxiliaryBackgroundFont->OnLostDevice();
-    if (pDeathWindow && pDeathWindow->sprite)
-        pDeathWindow->sprite->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pD3DFont)
+        pDeathWindow->m_pD3DFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponFont)
+        pDeathWindow->m_pWeaponFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponBackgroundFont)
+        pDeathWindow->m_pWeaponBackgroundFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryFont)
+        pDeathWindow->m_pAuxiliaryFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryBackgroundFont)
+        pDeathWindow->m_pAuxiliaryBackgroundFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pSprite)
+        pDeathWindow->m_pSprite->OnLostDevice();
     if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
         g_deviceObjectEdit->smallFont->OnLostDevice();
     if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
@@ -437,15 +437,15 @@ void d3d9DestroyDeviceObjects()
     if (g_deviceObjectEdit && g_deviceObjectEdit->line)
         g_deviceObjectEdit->line->OnLostDevice();
     if (pChatWindow)
-        pChatWindow->OnLostDevice();
-    if (pChatWindow && pChatWindow->m_pTextSprite)
-        pChatWindow->m_pTextSprite->OnLostDevice();
+        pChatWindow->DeleteDeviceObjects();
+    if (pChatWindow && pChatWindow->m_pChatTextSprite)
+        pChatWindow->m_pChatTextSprite->OnLostDevice();
     if (pChatWindow && pChatWindow->m_pSprite)
         pChatWindow->m_pSprite->OnLostDevice();
     if (pCmdWindow && pCmdWindow->m_bEnabled)
-        pCmdWindow->Close();
-    if (pScoreBoard && pScoreBoard->enabled)
-        pScoreBoard->Close(true);
+        pCmdWindow->Disable();
+    if (pScoreBoard && pScoreBoard->m_bEnabled)
+        pScoreBoard->Disable(true);
     if (pDialogResourceManager)
         pDialogResourceManager->OnLostDevice();
     if (g_deviceCursorSurface)
@@ -460,11 +460,11 @@ void d3d9DestroyDeviceObjects()
         CVehiclePool* pool = pNetGame->GetVehiclePool();
         if (pool)
         {
-            pool->licensePlatesReady = 0;
+            pool->m_bLicensePlatesReady = 0;
             pNetGame->GetVehiclePool()->ShutdownLicensePlates();
         }
         if (pNetGame && pNetGame->GetTextDrawPool())
-            pNetGame->GetTextDrawPool()->OnLostDevice();
+            pNetGame->GetTextDrawPool()->DeleteDeviceObjects();
     }
 }
 
@@ -475,29 +475,29 @@ void d3d9RestoreDeviceObjects()
     if (pDialogResourceManager)
         pDialogResourceManager->OnResetDevice();
     if (pNewPlayerTags)
-        pNewPlayerTags->OnResetDevice();
+        pNewPlayerTags->RestoreDeviceObjects();
     if (pDefaultFont)
-        pDefaultFont->OnResetDevice();
+        pDefaultFont->RestoreDeviceObjects();
     if (pSpawnScreen)
-        pSpawnScreen->OnResetDevice();
+        pSpawnScreen->RestoreDeviceObjects();
     if (pLabel)
-        pLabel->OnResetDevice();
+        pLabel->RestoreDeviceObjects();
     if (g_devicePlateManager)
         g_devicePlateManager->OnResetDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnResetDevice();
-    if (pDeathWindow && pDeathWindow->font)
-        pDeathWindow->font->OnResetDevice();
-    if (pDeathWindow && pDeathWindow->weaponFont)
-        pDeathWindow->weaponFont->OnResetDevice();
-    if (pDeathWindow && pDeathWindow->weaponBackgroundFont)
-        pDeathWindow->weaponBackgroundFont->OnResetDevice();
-    if (pDeathWindow && pDeathWindow->auxiliaryFont)
-        pDeathWindow->auxiliaryFont->OnResetDevice();
-    if (pDeathWindow && pDeathWindow->auxiliaryBackgroundFont)
-        pDeathWindow->auxiliaryBackgroundFont->OnResetDevice();
-    if (pDeathWindow && pDeathWindow->sprite)
-        pDeathWindow->sprite->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pD3DFont)
+        pDeathWindow->m_pD3DFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponFont)
+        pDeathWindow->m_pWeaponFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponBackgroundFont)
+        pDeathWindow->m_pWeaponBackgroundFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryFont)
+        pDeathWindow->m_pAuxiliaryFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryBackgroundFont)
+        pDeathWindow->m_pAuxiliaryBackgroundFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pSprite)
+        pDeathWindow->m_pSprite->OnResetDevice();
     if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
         g_deviceObjectEdit->smallFont->OnResetDevice();
     if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
@@ -505,9 +505,9 @@ void d3d9RestoreDeviceObjects()
     if (g_deviceObjectEdit && g_deviceObjectEdit->line)
         g_deviceObjectEdit->line->OnResetDevice();
     if (pChatWindow)
-        pChatWindow->OnResetDevice();
-    if (pChatWindow && pChatWindow->m_pTextSprite)
-        pChatWindow->m_pTextSprite->OnResetDevice();
+        pChatWindow->RestoreDeviceObjects();
+    if (pChatWindow && pChatWindow->m_pChatTextSprite)
+        pChatWindow->m_pChatTextSprite->OnResetDevice();
     if (pChatWindow && pChatWindow->m_pSprite)
         pChatWindow->m_pSprite->OnResetDevice();
     pD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &g_deviceCursorSurface, 0);
@@ -516,18 +516,18 @@ void d3d9RestoreDeviceObjects()
         pD3DDevice->SetCursorProperties(0, 0, g_deviceCursorSurface);
     if (pScoreBoard)
         pScoreBoard->Recalc();
-    if (!pGame->IsMenuVisible())
+    if (!pGame->IsMenuActive())
     {
         pGame->SetCursorMode(2, FALSE);
         pGame->SetCursorMode(0, TRUE);
-        pGame->ProcessInputEnabling();
+        pGame->ProcessInputDisabling();
     }
     g_hookKeepBuffer = 1;
     if (pNetGame)
     {
         CVehiclePool* pool = pNetGame->GetVehiclePool();
         if (pool)
-            pool->licensePlatesReady = 1;
+            pool->m_bLicensePlatesReady = 1;
     }
 }
 
@@ -600,7 +600,7 @@ void DoInitStuff()
         GameMarkStartupStage();
         SubclassGameWindow();
         g_clientSavedGameDevice = GameGetCurrentD3DDevice();
-        pD3DDevice = pGame->GetDevice();
+        pD3DDevice = pGame->GetD3DDevice();
         *(IDirect3DDevice9**)0xc97c28 = new IDirect3DDevice9Hook;
         pD3DDevice->ShowCursor(FALSE);
         pDefaultFont = new CFontRender(pD3DDevice);
@@ -617,7 +617,7 @@ void DoInitStuff()
         if (g_pConfig->GetIntValue("pagesize"))
             pChatWindow->SetPageSize(g_pConfig->GetIntValue("pagesize"));
         ClientInitializeDialogResources();
-        if (tSettings.online)
+        if (tSettings.bPlayOnline)
         {
             pDeathWindow = new CDeathWindow(pD3DDevice);
             pSpawnScreen = new CSpawnScreen(pD3DDevice);
@@ -642,16 +642,16 @@ void DoInitStuff()
         SetupCommands();
         HookRwRenderStateSet();
         pGame->SetMaxStats();
-        pGame->LetTimeGo(0);
-        if (tSettings.debug)
+        pGame->ToggleThePassingOfTime(0);
+        if (tSettings.bDebug)
         {
-            CCamera* camera = pGame->m_pCamera;
+            CCamera* camera = pGame->m_pGameCamera;
             camera->Detach();
             camera->Restore();
-            pGame->EnableHUD(TRUE);
+            pGame->DisplayHud(TRUE);
             pGame->EnableClock(false);
-            if (strlen(tSettings.debugScript))
-                DebugScript::Initialize(tSettings.debugScript);
+            if (strlen(tSettings.szDebugScript))
+                DebugScript::Initialize(tSettings.szDebugScript);
         }
         int limit = g_pConfig->GetIntValue("fpslimit");
         if (!limit)
@@ -670,9 +670,9 @@ void DoInitStuff()
         pGame->m_bHeadMove = g_pConfig->GetIntValue("disableheadmove") == 0;
         bGameInited = 1;
     }
-    else if (!bNetworkInited && tSettings.online)
+    else if (!bNetworkInited && tSettings.bPlayOnline)
     {
-        pNetGame = new CNetGame(tSettings.host, atoi(tSettings.port), tSettings.nickname, tSettings.password);
+        pNetGame = new CNetGame(tSettings.szConnectHost, atoi(tSettings.szConnectPort), tSettings.szNickName, tSettings.szConnectPass);
         bNetworkInited = 1;
     }
 }
@@ -690,27 +690,27 @@ void Settings::Initialize()
             switch (*line)
             {
                 case 'd':
-                    tSettings.debug = TRUE;
-                    tSettings.online = FALSE;
+                    tSettings.bDebug = TRUE;
+                    tSettings.bPlayOnline = FALSE;
                     break;
                 case 'c':
-                    tSettings.online = TRUE;
-                    tSettings.debug = FALSE;
+                    tSettings.bPlayOnline = TRUE;
+                    tSettings.bDebug = FALSE;
                     break;
                 case 'z':
-                    GetFromCommandLine(++line, tSettings.password);
+                    GetFromCommandLine(++line, tSettings.szConnectPass);
                     break;
                 case 'h':
-                    GetFromCommandLine(++line, tSettings.host);
+                    GetFromCommandLine(++line, tSettings.szConnectHost);
                     break;
                 case 'p':
-                    GetFromCommandLine(++line, tSettings.port);
+                    GetFromCommandLine(++line, tSettings.szConnectPort);
                     break;
                 case 'n':
-                    GetFromCommandLine(++line, tSettings.nickname);
+                    GetFromCommandLine(++line, tSettings.szNickName);
                     break;
                 case 'l':
-                    GetFromQuotes(++line, tSettings.debugScript);
+                    GetFromQuotes(++line, tSettings.szDebugScript);
                     break;
             }
         }
@@ -769,7 +769,7 @@ BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
     {
         hInstance = module;
         Settings::Initialize();
-        if (tSettings.debug || tSettings.online)
+        if (tSettings.bDebug || tSettings.bPlayOnline)
         {
             SetUnhandledExceptionFilter(exc_handler);
             dwGameLoop = (DWORD)TheGameLoop;
@@ -795,7 +795,7 @@ BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
             _beginthread(LaunchMonitor, 0, 0);
         }
     }
-    else if (reason == DLL_PROCESS_DETACH && (tSettings.debug || tSettings.online))
+    else if (reason == DLL_PROCESS_DETACH && (tSettings.bDebug || tSettings.bPlayOnline))
     {
         UninstallFileSystemHooks();
     }

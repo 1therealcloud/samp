@@ -42,7 +42,7 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
 // 0x00066950
 void CChatBubble::Draw()
 {
-    if (!pGame->GetPlayerPed())
+    if (!pGame->FindPlayerPed())
         return;
     if (!pNetGame)
         return;
@@ -61,25 +61,25 @@ void CChatBubble::Draw()
             entry->active = 0;
             continue;
         }
-        if (!players->IsConnected((WORD)player))
+        if (!players->GetSlotState((WORD)player))
             continue;
-        CRemotePlayer* remote = players->GetPlayer((WORD)player);
+        CRemotePlayer* remote = players->GetAt((WORD)player);
         // Preserve inconsistent-record/null remote dereference before validation.
-        CPlayerPed* ped = remote->GetPed();
+        CPlayerPed* ped = remote->GetPlayerPed();
         if (!ped || !remote->GetState())
             continue;
-        remote = players->GetPlayer((WORD)player);
-        ped = remote->GetPed();
+        remote = players->GetAt((WORD)player);
+        ped = remote->GetPlayerPed();
         if (!ped)
             continue;
-        if (ped->GetDistanceToLocalPlayer() <= entry->drawDistance)
+        if (ped->GetDistanceFromLocalPlayerPed() <= entry->drawDistance)
         {
             VECTOR bone;
             ped->GetBonePosition(8, &bone);
             VECTOR position = bone;
             float padding = (int)(entry->rows - 1) * 0.02f;
             float factor = (int)(entry->rows - 1) * 0.0125f;
-            position.z = (ped->GetDistanceToCamera() * (factor + 0.065f) + padding) + position.z + 0.2f;
+            position.Z = (ped->GetDistanceToCamera() * (factor + 0.065f) + padding) + position.Z + 0.2f;
             pLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
         }
     }

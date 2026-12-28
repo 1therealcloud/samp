@@ -172,15 +172,15 @@ void GameAimLookAtPartial(CAMERA_AIM* aim, float x, float y, float z)
     D3DXMATRIX matrix;
     D3DXMatrixLookAtRH(&matrix, &eye, &target, &vertical);
     VECTOR up;
-    direction.x = -matrix._13;
-    direction.y = -matrix._23;
-    direction.z = -matrix._33;
+    direction.X = -matrix._13;
+    direction.Y = -matrix._23;
+    direction.Z = -matrix._33;
     GameBuildAimUpVector(&direction, &up);
     // Preserve the four observed DWORD publications, including shifted Y sources.
-    memcpy(&aim->front.x, &direction.y, 4);
-    memcpy(&aim->front.z, &direction.z, 4);
-    memcpy(&aim->up.x, &up.y, 4);
-    memcpy(&aim->up.z, &up.z, 4);
+    memcpy(&aim->front.x, &direction.Y, 4);
+    memcpy(&aim->front.z, &direction.Z, 4);
+    memcpy(&aim->up.x, &up.Y, 4);
+    memcpy(&aim->up.z, &up.Z, 4);
 }
 
 // 0x0009c5b0

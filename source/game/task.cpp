@@ -115,9 +115,9 @@ __declspec(noinline) void CTask::Destroy()
 void CTask::ApplyToPed(CPlayerPed* ped)
 {
     m_pPlayerPed = ped;
-    PED_TASKS_TYPE* manager = ped->m_pGamePed->tasks;
+    PED_TASKS_TYPE* manager = ped->m_pPed->Tasks;
     BYTE* task = m_pTaskType;
-    *pbyteCurrentPlayer = ped->m_nPlayerNumber;
+    *pbyteCurrentPlayer = ped->m_bytePlayerNumber;
     // clang-format off
     __asm {
         push ecx
@@ -213,8 +213,8 @@ CTaskJetpack::~CTaskJetpack()
 {
     if (m_pPlayerPed)
     {
-        PED_TASKS_TYPE* manager = m_pPlayerPed->m_pGamePed->tasks;
-        manager->jumpJetpack = 0;
+        PED_TASKS_TYPE* manager = m_pPlayerPed->m_pPed->Tasks;
+        manager->pdwJumpJetPack = 0;
     }
     CTask::Destroy();
 }

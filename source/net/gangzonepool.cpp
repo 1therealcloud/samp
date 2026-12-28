@@ -15,8 +15,8 @@ CGangZonePool::CGangZonePool()
 {
     for (WORD i = 0; i < 1024; ++i)
     {
-        zones[i] = 0;
-        active[i] = 0;
+        m_pGangZone[i] = 0;
+        m_bSlotState[i] = 0;
     }
 }
 
@@ -24,57 +24,57 @@ CGangZonePool::CGangZonePool()
 CGangZonePool::~CGangZonePool()
 {
     for (WORD i = 0; i < 1024; ++i)
-        if (zones[i])
+        if (m_pGangZone[i])
         {
-            delete zones[i];
-            zones[i] = 0;
+            delete m_pGangZone[i];
+            m_pGangZone[i] = 0;
         }
 }
 
 // 0x000021b0
-void CGangZonePool::Create(WORD id, float minX, float minY, float maxX, float maxY, DWORD color)
+void CGangZonePool::New(WORD id, float minX, float minY, float maxX, float maxY, DWORD color)
 {
-    if (zones[id])
+    if (m_pGangZone[id])
     {
-        delete zones[id];
-        zones[id] = 0;
-        active[id] = 0;
+        delete m_pGangZone[id];
+        m_pGangZone[id] = 0;
+        m_bSlotState[id] = 0;
     }
     GANG_ZONE* zone = (GANG_ZONE*)malloc(24);
     if (!zone)
         return;
-    memcpy(zone->rectangle, &minX, 4);
-    memcpy(zone->rectangle + 1, &maxY, 4);
-    memcpy(zone->rectangle + 2, &maxX, 4);
-    memcpy(zone->rectangle + 3, &minY, 4);
-    zone->color = color;
-    zone->flashColor = color;
-    zones[id] = zone;
-    active[id] = 1;
+    memcpy(zone->fPos, &minX, 4);
+    memcpy(zone->fPos + 1, &maxY, 4);
+    memcpy(zone->fPos + 2, &maxX, 4);
+    memcpy(zone->fPos + 3, &minY, 4);
+    zone->dwColor = color;
+    zone->dwAltColor = color;
+    m_pGangZone[id] = zone;
+    m_bSlotState[id] = 1;
 }
 
 // 0x00002230
-void CGangZonePool::StartFlashing(WORD id, DWORD color)
+void CGangZonePool::Flash(WORD id, DWORD color)
 {
-    if (zones[id])
-        zones[id]->flashColor = color;
+    if (m_pGangZone[id])
+        m_pGangZone[id]->dwAltColor = color;
 }
 
 // 0x00002250
-void CGangZonePool::StopFlashing(WORD id)
+void CGangZonePool::StopFlash(WORD id)
 {
-    if (zones[id])
-        zones[id]->flashColor = zones[id]->color;
+    if (m_pGangZone[id])
+        m_pGangZone[id]->dwAltColor = m_pGangZone[id]->dwColor;
 }
 
 // 0x00002270
 void CGangZonePool::Delete(WORD id)
 {
-    if (zones[id])
+    if (m_pGangZone[id])
     {
-        delete zones[id];
-        zones[id] = 0;
-        active[id] = 0;
+        delete m_pGangZone[id];
+        m_pGangZone[id] = 0;
+        m_bSlotState[id] = 0;
     }
 }
 
@@ -88,9 +88,9 @@ void CGangZonePool::Draw()
         g_gangZoneFlashTick = now;
     }
     for (WORD i = 0; i < 1024; ++i)
-        if (active[i])
+        if (m_bSlotState[i])
         {
-            GANG_ZONE* zone = zones[i];
-            pGame->DrawGangZone(zone->rectangle, g_gangZoneFlashPhase ? zone->flashColor : zone->color);
+            GANG_ZONE* zone = m_pGangZone[i];
+            pGame->DrawGangZone(zone->fPos, g_gangZoneFlashPhase ? zone->dwAltColor : zone->dwColor);
         }
 }

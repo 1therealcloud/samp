@@ -36,13 +36,13 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
 {
     if (g_clientIntegrityFailures > 10)
         return 0;
-    if (message == WM_ACTIVATEAPP && wparam == 1 && pGame && pD3DDevice && !pGame->IsMenuVisible() && !pGame->GetCursorMode())
+    if (message == WM_ACTIVATEAPP && wparam == 1 && pGame && pD3DDevice && !pGame->IsMenuActive() && !pGame->GetCursorMode())
         pD3DDevice->ShowCursor(FALSE);
     if (pCmdWindow)
         pCmdWindow->MsgProc(message, wparam, lparam);
     if (g_renderDialog)
         g_renderDialog->MsgProc(message, wparam, lparam);
-    if (pGameUI && pCmdWindow && pCmdWindow->m_bEnabled && !pGame->IsMenuVisible())
+    if (pGameUI && pCmdWindow && pCmdWindow->m_bEnabled && !pGame->IsMenuActive())
     {
         if (pGameUI->MsgProc(window, message, wparam, lparam))
             return 0;
@@ -53,20 +53,20 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     }
     else if (pScoreBoard && g_guiScoreboardDialog)
     {
-        if (!pGame->IsMenuVisible() && message == WM_KEYUP && wparam == VK_TAB)
+        if (!pGame->IsMenuActive() && message == WM_KEYUP && wparam == VK_TAB)
         {
-            if (pScoreBoard->enabled)
-                pScoreBoard->Close(true);
+            if (pScoreBoard->m_bEnabled)
+                pScoreBoard->Disable(true);
             else if (!g_renderPanel->IsShown())
                 pScoreBoard->Enable();
         }
-        if (pScoreBoard->enabled && !pGame->IsMenuVisible())
+        if (pScoreBoard->m_bEnabled && !pGame->IsMenuActive())
             g_guiScoreboardDialog->MsgProc(window, message, wparam, lparam);
     }
-    if (g_renderSecondDialog && g_renderSecondDialog->GetVisible() && !pGame->IsMenuVisible())
+    if (g_renderSecondDialog && g_renderSecondDialog->GetVisible() && !pGame->IsMenuActive())
         g_renderSecondDialog->MsgProc(window, message, wparam, lparam);
-    if (g_renderDialog && g_guiServerDialog && g_renderDialog->active && !pScoreBoard->enabled && !pCmdWindow->m_bEnabled &&
-        !pGame->IsMenuVisible() && g_guiServerDialog->MsgProc(window, message, wparam, lparam))
+    if (g_renderDialog && g_guiServerDialog && g_renderDialog->active && !pScoreBoard->m_bEnabled && !pCmdWindow->m_bEnabled &&
+        !pGame->IsMenuActive() && g_guiServerDialog->MsgProc(window, message, wparam, lparam))
     {
         if (message == WM_CHAR && wparam == VK_ESCAPE && !g_renderDialog->IsInputHidden())
             g_renderDialog->Close(0);
@@ -102,7 +102,7 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             return 0;
         }
     }
-    if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !pScoreBoard->enabled && !pCmdWindow->m_bEnabled && !pGame->IsMenuVisible() &&
+    if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !pScoreBoard->m_bEnabled && !pCmdWindow->m_bEnabled && !pGame->IsMenuActive() &&
         g_guiPanelDialog->MsgProc(window, message, wparam, lparam))
         return 0;
     // Native snapshots these five pointers before its message switch.
@@ -118,7 +118,7 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             {
                 if (input && input->m_bEnabled)
                     return 0;
-                if (scoreboard && scoreboard->enabled)
+                if (scoreboard && scoreboard->m_bEnabled)
                     return 0;
                 if (g_renderDialog && g_renderDialog->active)
                     return 0;
@@ -146,13 +146,13 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             }
             return 1;
         case WM_KILLFOCUS:
-            if (scoreboard && scoreboard->enabled)
-                scoreboard->Close(true);
+            if (scoreboard && scoreboard->m_bEnabled)
+                scoreboard->Disable(true);
             if (pCmdWindow && pCmdWindow->m_bEnabled)
-                pCmdWindow->Close();
+                pCmdWindow->Disable();
             if (g_renderSecondDialog && g_renderSecondDialog->GetVisible())
                 pGame->SetCursorMode(0, TRUE);
-            pGame->ProcessInputEnabling();
+            pGame->ProcessInputDisabling();
             break;
         // 0x00061010
         case WM_CHAR:
@@ -161,7 +161,7 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
         case WM_LBUTTONDOWN:
         {
             RECT rect;
-            if (scoreboard && scoreboard->enabled)
+            if (scoreboard && scoreboard->m_bEnabled)
             {
                 int x = (short)LOWORD(lparam), y = (short)HIWORD(lparam);
                 scoreboard->GetRect(&rect);
@@ -191,14 +191,14 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
             if (g_clientInputOutsideClick)
             {
                 if (input && input->m_bEnabled)
-                    input->Close();
+                    input->Disable();
                 g_clientInputOutsideClick = 0;
                 return 0;
             }
             if (g_clientScoreboardOutsideClick)
             {
-                if (scoreboard && scoreboard->enabled)
-                    scoreboard->Close(true);
+                if (scoreboard && scoreboard->m_bEnabled)
+                    scoreboard->Disable(true);
                 g_clientScoreboardOutsideClick = 0;
                 return 0;
             }
@@ -301,12 +301,12 @@ BOOL HandleKeyPress(unsigned int key)
             break;
         case VK_F6:
             if (!pCmdWindow->m_bEnabled)
-                pCmdWindow->Open();
+                pCmdWindow->Enable();
             else
-                pCmdWindow->Close();
+                pCmdWindow->Disable();
             return FALSE;
         case VK_F7:
-            pChatWindow->SwitchMode();
+            pChatWindow->CycleMode();
             return FALSE;
         // 0x0016be7c
         case VK_F8:
@@ -330,7 +330,7 @@ BOOL HandleKeyPress(unsigned int key)
             }
             break;
         case VK_SUBTRACT:
-            if (tSettings.debug)
+            if (tSettings.bDebug)
             {
                 cmdRawSave("");
                 return FALSE;
@@ -339,7 +339,7 @@ BOOL HandleKeyPress(unsigned int key)
         case VK_ESCAPE:
             if (pCmdWindow->m_bEnabled && !pCmdWindow->IsActive())
             {
-                pCmdWindow->Close();
+                pCmdWindow->Disable();
                 return FALSE;
             }
             break;
@@ -365,15 +365,15 @@ BOOL HandleCharacterInput(unsigned int character)
     {
         if (character == 27)
         {
-            pCmdWindow->Close();
+            pCmdWindow->Disable();
             return TRUE;
         }
     }
-    else if (pScoreBoard && pScoreBoard->enabled)
+    else if (pScoreBoard && pScoreBoard->m_bEnabled)
     {
         if (character == 27)
         {
-            pScoreBoard->Close(true);
+            pScoreBoard->Disable(true);
             return TRUE;
         }
     }
@@ -386,9 +386,9 @@ BOOL HandleCharacterInput(unsigned int character)
         }
     }
     else if ((character == 'T' || character == '`' || character == 't') && pCmdWindow && (!g_renderDialog || !g_renderDialog->active) &&
-             !pGame->IsMenuVisible())
+             !pGame->IsMenuActive())
     {
-        pCmdWindow->Open();
+        pCmdWindow->Enable();
         return TRUE;
     }
     return FALSE;

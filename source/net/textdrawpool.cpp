@@ -8,8 +8,8 @@ CTextDrawPool::CTextDrawPool()
 {
     for (int i = 0; i != 2304; ++i)
     {
-        draws[i] = 0;
-        active[i] = 0;
+        m_pTextDraw[i] = 0;
+        m_bSlotState[i] = 0;
     }
     GameInitializeTextDrawTextures();
 }
@@ -19,26 +19,26 @@ CTextDrawPool::~CTextDrawPool()
 {
     for (int i = 0; i < 2304; ++i)
     {
-        CTextDraw* draw = draws[i];
+        CTextDraw* draw = m_pTextDraw[i];
         if (!draw)
             continue;
         delete draw;
-        draws[i] = 0;
-        active[i] = 0;
+        m_pTextDraw[i] = 0;
+        m_bSlotState[i] = 0;
     }
 }
 
 // 0x0001e3d0
-CTextDraw* CTextDrawPool::Create(WORD id, const TEXT_DRAW_TRANSMIT* info, const char* text)
+CTextDraw* CTextDrawPool::New(WORD id, const TEXT_DRAW_TRANSMIT* info, const char* text)
 {
     DWORD index = id;
-    if (draws[index])
+    if (m_pTextDraw[index])
         Delete(id);
     CTextDraw* draw = new CTextDraw(info, text);
     if (draw)
     {
-        draws[index] = draw;
-        active[index] = 1;
+        m_pTextDraw[index] = draw;
+        m_bSlotState[index] = 1;
         return draw;
     }
     return 0;
@@ -47,24 +47,24 @@ CTextDraw* CTextDrawPool::Create(WORD id, const TEXT_DRAW_TRANSMIT* info, const 
 // 0x0001e2b0
 void CTextDrawPool::Delete(WORD id)
 {
-    CTextDraw* draw = draws[id];
+    CTextDraw* draw = m_pTextDraw[id];
     if (!draw)
         return;
     delete draw;
-    draws[id] = 0;
-    active[id] = 0;
+    m_pTextDraw[id] = 0;
+    m_bSlotState[id] = 0;
 }
 
 // 0x0001e2f0
 void CTextDrawPool::Draw()
 {
     int i = 0;
-    if (!pScoreBoard || !pScoreBoard->enabled)
+    if (!pScoreBoard || !pScoreBoard->m_bEnabled)
     {
         do
         {
-            if (active[i])
-                draws[i]->Draw();
+            if (m_bSlotState[i])
+                m_pTextDraw[i]->Draw();
         }
         while (++i != 2304);
     }
@@ -74,14 +74,14 @@ void CTextDrawPool::Draw()
 void CTextDrawPool::PrepareModelPreviews()
 {
     for (int i = 0; i != 2304; i++)
-        if (active[i])
-            draws[i]->PrepareModelPreview();
+        if (m_bSlotState[i])
+            m_pTextDraw[i]->PrepareModelPreview();
 }
 
 // 0x0001e360
-void CTextDrawPool::OnLostDevice()
+void CTextDrawPool::DeleteDeviceObjects()
 {
     for (int i = 0; i != 2304; i++)
-        if (active[i])
-            draws[i]->OnLostDevice();
+        if (m_bSlotState[i])
+            m_pTextDraw[i]->DeleteDeviceObjects();
 }
