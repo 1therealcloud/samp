@@ -647,7 +647,7 @@ void CRemotePlayer::ResetAllSyncAttributes()
     memset(&m_ofSync, 0, 68);
     memset(&m_icSync, 0, 63);
     memset(&m_psSync, 0, 24);
-    memset(unknownf5, 0, 31);
+    memset(&m_aimSync, 0, 31);
     memset(&m_vecHeadDirection, 0, 12);
     DWORD marker = m_dwMarkerID;
     if (marker)
@@ -850,7 +850,7 @@ CRemotePlayer::CRemotePlayer()
     m_byteUpdateFromNetwork = 0;
     m_byteTeam = 0xff;
     m_bShowNameTag = 1;
-    unknown0c = 0;
+    m_dwStreamUpdate = 0;
     m_dwJetpackState = 0;
     m_dwMarkerID = 0;
     m_byteSpecialAction = 0;

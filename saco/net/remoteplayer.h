@@ -86,14 +86,14 @@ public:
     WORD m_PlayerID, m_VehicleID;
     CPlayerPed* m_pPlayerPed;
     CVehicle* m_pCurrentVehicle;
-    DWORD unknown0c, m_bShowNameTag, m_dwJetpackState;
+    DWORD m_dwStreamUpdate, m_bShowNameTag, m_dwJetpackState;
     BYTE m_byteSpecialAction, m_byteTeam, m_byteState, m_byteSeatID;
     DWORD m_bIsNPC, m_bPassengerDriveByMode;
     PASSENGER_SYNC_DATA m_psSync;
     ONFOOT_SYNC_DATA m_ofSync;
     INCAR_SYNC_DATA m_icSync;
-    BYTE unknownbf[54];
-    BYTE unknownf5[31];
+    TRAILER_SYNC_DATA m_trSync;
+    AIM_SYNC_DATA m_aimSync;
     BYTE unknown114[12];
     VECTOR m_vecOnfootTargetPos, m_vecOnfootTargetSpeed;
     VECTOR m_vecIncarTargetPos, m_vecIncarTargetSpeed;

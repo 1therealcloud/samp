@@ -79,11 +79,11 @@ CLocalPlayer::CLocalPlayer()
     m_bInRCMode = 0;
     m_bSurfingMode = 0;
     m_dwSurfingTick = GetTickCount();
-    m_dwSurfState2fa = 0;
+    m_iSurfingState = 0;
     m_pPlayerPed = pGame->FindPlayerPed();
     m_bIsActive = 0;
     m_bIsWasted = 0;
-    unknown131 = 0;
+    m_wLastKeys = 0;
     m_iDisplayZoneTick = 0;
     m_dwLastSendTick = GetTickCount();
     m_dwLastSendSpecTick = GetTickCount();
@@ -93,7 +93,7 @@ CLocalPlayer::CLocalPlayer()
     m_bIsSpectating = 0;
     m_byteSpectateType = 0;
     m_SpectateID = 0xffffffff;
-    m_dwFlag30a = 0;
+    m_bClassSelectionActive = 0;
     ResetAllSyncAttributes();
     BYTE i;
     for (i = 0; i < 13; i++)
@@ -378,7 +378,7 @@ void CLocalPlayer::UpdateSurfing()
     }
     if (m_pPlayerPed->IsFallingAndGettingUp() || m_pPlayerPed->IsExitingVehicle() || m_pPlayerPed->GetVehicleTransitionTaskState())
     {
-        m_dwSurfState2fa = 0;
+        m_iSurfingState = 0;
         m_pSurfingEntity = 0;
         m_bSurfingLocked = 0;
         return;
@@ -387,7 +387,7 @@ void CLocalPlayer::UpdateSurfing()
     {
         if (!m_bSurfingMode)
         {
-            m_dwSurfState2fa = 0;
+            m_iSurfingState = 0;
             m_pSurfingEntity = 0;
             m_bSurfingLocked = 0;
             return;
@@ -401,7 +401,7 @@ void CLocalPlayer::UpdateSurfing()
             m_SurfingID = 0xffff;
             m_pSurfingEntity = 0;
             m_bSurfingLocked = 0;
-            m_dwSurfState2fa = 0;
+            m_iSurfingState = 0;
         }
         if (m_bSurfingMode == 1 && GetTickCount() - m_dwSurfingTick < 2000)
         {
@@ -412,7 +412,7 @@ void CLocalPlayer::UpdateSurfing()
                 m_pSurfingEntity = entity;
                 m_bSurfingLocked = 1;
             }
-            m_dwSurfState2fa = 1;
+            m_iSurfingState = 1;
             return;
         }
     }
@@ -454,10 +454,10 @@ void CLocalPlayer::UpdateSurfing()
     }
     if (mode)
     {
-        m_dwSurfState2fa = 2;
+        m_iSurfingState = 2;
         return;
     }
-    m_dwSurfState2fa = 0xffffffff;
+    m_iSurfingState = 0xffffffff;
 }
 
 // 0x00003970
@@ -527,9 +527,9 @@ BOOL CLocalPlayer::Spawn()
 {
     if (!m_bHasSpawnInfo)
         return FALSE;
-    if (m_dwFlag30a == 1)
+    if (m_bClassSelectionActive == 1)
     {
-        m_dwFlag30a = 0;
+        m_bClassSelectionActive = 0;
         if (g_renderSecondDialog)
             g_renderSecondDialog->SetVisible(false);
         pGame->SetCursorMode(0, FALSE);
@@ -646,7 +646,7 @@ void CLocalPlayer::ProcessInCarWorldBounds()
 // 0x00003f40
 void CLocalPlayer::RequestSpawn()
 {
-    if (m_dwFlag30a)
+    if (m_bClassSelectionActive)
     {
         SendSpawnRequest();
         m_bWaitingForSpawnRequestReply = 1;
@@ -1300,7 +1300,7 @@ void CLocalPlayer::ProcessVehicleDamage(WORD id)
 // 0x00005e30
 void CLocalPlayer::NextClass()
 {
-    if (m_dwFlag30a)
+    if (m_bClassSelectionActive)
     {
         m_bClearedToSpawn = 0;
         MATRIX4X4 matrix;
@@ -1317,7 +1317,7 @@ void CLocalPlayer::NextClass()
 // 0x00005ec0
 void CLocalPlayer::PrevClass()
 {
-    if (m_dwFlag30a)
+    if (m_bClassSelectionActive)
     {
         m_bClearedToSpawn = 0;
         MATRIX4X4 matrix;
@@ -1341,13 +1341,13 @@ void CLocalPlayer::ProcessClassSelection()
     }
     if (g_renderDialog && g_renderDialog->IsActive())
         return;
-    if (!m_dwFlag30a)
+    if (!m_bClassSelectionActive)
     {
         g_renderSecondDialog->SetVisible(true);
         RECT rectangle;
         GetClientRect((HWND)pGame->GetMainWindowHwnd(), &rectangle);
         g_renderSecondDialog->SetLocation(rectangle.right / 2 - g_renderSecondDialog->GetWidth() / 2, rectangle.bottom - g_renderSecondDialog->GetHeight() - 50);
-        m_dwFlag30a = 1;
+        m_bClassSelectionActive = 1;
         RequestClass(m_iSelectedClass);
         return;
     }
@@ -2031,9 +2031,9 @@ BOOL CLocalPlayer::Process()
     }
     if (m_bIsSpectating && !m_bIsActive)
     {
-        if (m_dwFlag30a == 1)
+        if (m_bClassSelectionActive == 1)
         {
-            m_dwFlag30a = 0;
+            m_bClassSelectionActive = 0;
             if (g_renderSecondDialog)
                 g_renderSecondDialog->SetVisible(false);
             pGame->SetCursorMode(0, FALSE);

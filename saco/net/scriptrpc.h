@@ -47,7 +47,7 @@ void ScrSetPlayerDrunkVisuals(RPCParameters* parameters);
 void ScrSetPlayerDrunkHandling(RPCParameters* parameters);
 // empty in the original
 // 0x00017bd0
-void ScrRpc125(RPCParameters* parameters);
+void ScrNop125(RPCParameters* parameters);
 // reads a word and ignores it
 // 0x0001a230
 void ScrRpc64(RPCParameters* parameters);

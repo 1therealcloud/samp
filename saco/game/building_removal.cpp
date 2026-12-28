@@ -245,7 +245,7 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
     float distance = GameGetModelDrawDistance(GameGetModelInfo(record->model));
     WORD flags = GameGetModelFlagsWord(record->model);
     int nonnegative = 0;
-    if (record->raw24 >= 0)
+    if (record->lodIndex >= 0)
         nonnegative = 1;
     float angle = rot.Z * 57.2957763671875f;
     fprintf(g_debugPlacementFile, "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n", record->model, record->x, record->y, record->z, rot.X, rot.Y, angle, distance, nonnegative,

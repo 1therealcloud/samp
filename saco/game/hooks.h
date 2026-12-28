@@ -18,7 +18,7 @@ struct GameDamageResponse;
 struct GameObjectInstance;
 struct GameCam;
 struct GameProjectileInfo;
-struct GameEntityCollisionShape;
+struct GameColSphere;
 // 0x0018f624
 extern CPlayerPool* g_hookDamagePlayerPool;
 // 0x00151afc
@@ -201,7 +201,7 @@ void CEventDamage_AffectsPed_Hook();
 // 0x000a5150
 void RenderRoadsignAtomic_Hook();
 // 0x000a56b0
-BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
+BYTE BuildCacheOfCameraCollision_Hook(const GameColSphere* first, const GameColSphere* second);
 // 0x000a5820
 void CheckCameraCollisionVehicles_Hook();
 // 0x000a5850
@@ -668,7 +668,7 @@ extern ENTITY_TYPE* g_hookObjectDrawBackend;
 extern CObject* g_hookObjectDrawWrapper;
 class CPlayerPool;
 class CRemotePlayer;
-struct GameEntityCollisionShape;
+struct GameColSphere;
 // 0x0018f580
 extern DWORD g_hookMaterialReturn;
 // 0x0018f574
@@ -680,9 +680,9 @@ extern DWORD g_hookSurfingIndex;
 // 0x0018e7f4
 extern CRemotePlayer* g_hookSurfingRemote;
 // 0x0018eac0
-extern GameEntityCollisionShape g_hookCollisionFirst;
+extern GameColSphere g_hookCollisionFirst;
 // 0x0018e56c
-extern GameEntityCollisionShape g_hookCollisionSecond;
+extern GameColSphere g_hookCollisionSecond;
 // 0x0018f68c
 extern BYTE g_hookCollisionResult;
 // 0x0011ec3c

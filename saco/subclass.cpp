@@ -96,7 +96,7 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     {
         if (g_renderTextDrawSelection->MsgProc(message, wparam, lparam))
             return 0;
-        if (g_renderTextDrawSelection->enabled && message == WM_CHAR && wparam == VK_ESCAPE)
+        if (g_renderTextDrawSelection->m_bEnabled && message == WM_CHAR && wparam == VK_ESCAPE)
         {
             g_renderTextDrawSelection->Disable();
             return 0;
@@ -129,7 +129,7 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
                     return 0;
                 if (selection && selection->enabled)
                     return 0;
-                if (text && text->enabled)
+                if (text && text->m_bEnabled)
                     return 0;
             }
             break;

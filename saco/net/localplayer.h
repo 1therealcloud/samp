@@ -108,7 +108,7 @@ struct PLAYER_SPAWN_INFO
 {
     BYTE byteTeam;
     int iSkin, iCustomModel;
-    BYTE unknown09;
+    BYTE byteUnused;
     VECTOR vecPos;
     float fRotation;
     int iSpawnWeapons[3], iSpawnWeaponsAmmo[3];
@@ -199,7 +199,7 @@ public:
     DWORD m_dwHeadUpdateTick, m_dwHeadTaskTick, m_dwLastChangedDataTick;
     DWORD m_bIsSpectating;
     BYTE m_byteTeam;
-    WORD unknown131;
+    WORD m_wLastKeys;
     DWORD m_dwLastSendTick, m_dwLastSendSpecTick, m_dwLastAimSendTick, m_dwLastStatsUpdateTick;
     DWORD m_bClearedToSpawn, m_dwLastSpawnSelectionTick, m_dwInitialSelectionTick;
     PLAYER_SPAWN_INFO m_SpawnInfo;
@@ -211,16 +211,16 @@ public:
     DWORD m_bPassengerDriveByMode;
     BYTE m_byteCurInterior;
     DWORD m_bInRCMode;
-    BYTE unknown1d8[0x100];
+    char m_szPlayerName[256];
     WORD m_SurfingID;
     DWORD m_dwSurfingTick;
     CEntity* m_pSurfingEntity;
     DWORD m_bSurfingLocked, m_bSurfingMode;
     VECTOR m_vecLockedSurfingOffsets;
-    DWORD unknown2f6, m_dwSurfState2fa;
+    DWORD unknown2f6, m_iSurfingState;
     DWORD m_bWantsAnotherClass;
     int m_iSelectedClass;
-    DWORD m_bWaitingForSpawnRequestReply, m_dwFlag30a, m_iDisplayZoneTick;
+    DWORD m_bWaitingForSpawnRequestReply, m_bClassSelectionActive, m_iDisplayZoneTick;
     BYTE m_byteSpectateMode, m_byteSpectateType;
     DWORD m_SpectateID, m_bSpectateProcessed;
     WORD m_DamageVehicle;

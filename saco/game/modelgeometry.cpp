@@ -81,7 +81,7 @@ bool CModelGeometry::ReadSkin(CModelFileStream* input)
     skin.boneCount = input->ReadByte();
     skin.usedBoneCount = input->ReadByte();
     skin.maxWeights = input->ReadByte();
-    skin.unknown3 = input->ReadByte();
+    skin.padding = input->ReadByte();
     if (skin.boneCount >= 64 || skin.usedBoneCount > skin.boneCount)
         return false;
     skin.usedBones = calloc(skin.usedBoneCount, 1);

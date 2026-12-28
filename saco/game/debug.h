@@ -81,8 +81,8 @@ struct GameDebugPlacementRecord
 {
     float x, y, z, qx, qy, qz, qw;
     int model;
-    DWORD unknown20;
-    int raw24;
+    int areaCodeAndFlags;
+    int lodIndex;
 };
 #pragma pack(pop)
 // 0x0018dc1c

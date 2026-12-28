@@ -1071,7 +1071,7 @@ BOOL CPlayerPed::HasAimTarget()
     PED_TYPE* ped = m_pPed;
     if (!ped)
         return FALSE;
-    if (ped->pGoggles || m_bGoggles)
+    if (ped->m_pbGogglesEffect || m_bGoggles)
         return TRUE;
     return FALSE;
 }
@@ -1778,7 +1778,7 @@ void CPlayerPed::DestroyCommandTask()
     if (m_pPed)
     {
         PED_TASKS_TYPE* manager = m_pPed->Tasks;
-        void* task = manager->pdwExtUnk4;
+        void* task = manager->pdwIK;
         g_pedCommandTaskSnapshot = task;
         if (task)
         {
@@ -1790,7 +1790,7 @@ void CPlayerPed::DestroyCommandTask()
             }
             // clang-format on
             manager = m_pPed->Tasks;
-            manager->pdwExtUnk4 = 0;
+            manager->pdwIK = 0;
         }
     }
 }
@@ -3282,7 +3282,7 @@ void CPlayerPed::GetCameraAimRay(VECTOR* origin, VECTOR* target)
     if (*pbyteCameraMode == 55)
     {
         MATRIX4X4 matrix;
-        GetBoneMatrixById(&matrix, m_pPed->pBones[4]->id);
+        GetBoneMatrixById(&matrix, m_pPed->m_aPedFrames[6]->boneTag);
         GameTransformRwPoint(origin, weaponOffset, &matrix);
     }
     else
@@ -3340,7 +3340,7 @@ void CPlayerPed::GetCameraAimRay(VECTOR* origin, VECTOR* target)
 // 0x000afa60
 void CPlayerPed::EnableGoggles()
 {
-    if (m_pPed && (m_pPed->pGoggles || m_bGoggles))
+    if (m_pPed && (m_pPed->m_pbGogglesEffect || m_bGoggles))
         return;
     if (!FindWeaponSlot(44) && !FindWeaponSlot(45))
         GiveWeapon(44, 1);
@@ -3354,7 +3354,7 @@ void CPlayerPed::ClearAimTarget()
 {
     if (!m_pPed)
         return;
-    if (!m_pPed->pGoggles && !m_bGoggles)
+    if (!m_pPed->m_pbGogglesEffect && !m_bGoggles)
         return;
     m_bGoggles = 0;
     PED_TYPE* ped = m_pPed;

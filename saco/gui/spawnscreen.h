@@ -22,8 +22,9 @@ public:
     CFontRender* m_pFont;
     IDirect3DDevice9* m_pD3DDevice;
     IDirect3DTexture9* m_pTexture;
-    IDirect3DStateBlock9* m_pStateBlocks[2];
-    DWORD unknown1c;
+    IDirect3DStateBlock9* m_pStateBlockSaved;
+    IDirect3DStateBlock9* m_pStateBlockDraw;
+    ID3DXSprite* m_mySprite;
     // 0x00070940
     void DeleteDeviceObjects();
     // 0x00070690

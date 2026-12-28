@@ -320,7 +320,7 @@ struct CModelMaterialRecord
 };
 struct CModelSkin
 {
-    BYTE boneCount, usedBoneCount, maxWeights, unknown3;
+    BYTE boneCount, usedBoneCount, maxWeights, padding;
     void *usedBones, *indices, *weights, *matrices;
     DWORD boneLimit, splitMeshCount, splitRunCount;
     void *splitBoneRemap, *splitRunCounts, *splitRuns;
@@ -675,7 +675,7 @@ public:
     float minimum[3], maximum[3], center[3];
     float radius;
     WORD sphereCount, boxCount, faceCount;
-    BYTE lineCount, unknown4f;
+    BYTE lineCount, _pad4f;
     DWORD flags;
     DWORD sphereOffset, boxOffset, lineOffset, vertexOffset, faceOffset, planeOffset;
     DWORD shadowFaceCount, shadowVertexOffset, shadowFaceOffset;
