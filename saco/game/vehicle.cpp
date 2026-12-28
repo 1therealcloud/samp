@@ -78,9 +78,9 @@ BYTE g_entityCollisionResult = 0;
 GameVehicle* g_vehicleTrainCursor = 0;
 // 0x002abe68
 DWORD g_vehicleLastCreatedHandle = 0;
-WORD g_vehicleLastComponent = 0;
 // 0x002abe6c
 DWORD dwNumVehicles = 0;
+WORD g_vehicleLastComponent = 0;
 extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
 extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
 extern DWORD g_vehicleDetachingTrailer;

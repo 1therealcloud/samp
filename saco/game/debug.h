@@ -70,8 +70,6 @@ void __stdcall GameSetNativeDebugFlag18DC20(BYTE value);
 
 #ifndef SAMP_GAME_DEBUG_PLACEMENT_H
 #define SAMP_GAME_DEBUG_PLACEMENT_H
-// 0x0018dc1c
-extern FILE* g_debugPlacementFile;
 
 #endif
 

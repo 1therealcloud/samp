@@ -56,6 +56,7 @@
 				MapFileName="$(OutDir)\samp.map"
 				GenerateDebugInformation="TRUE"
 				ProgramDatabaseFile="$(OutDir)\samp.pdb"
+				SetChecksum="TRUE"
 				SubSystem="2"
 				OptimizeReferences="1"
 				EnableCOMDATFolding="1"
