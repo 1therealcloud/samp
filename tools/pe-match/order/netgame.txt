@@ -1,2 +1,0 @@
-@after ?deallocate@?$allocator@D@std@@QAEXPADI@Z ?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEPADXZ
-@after ?_Myptr@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QBEPBDXZ ?deallocate@?$allocator@D@std@@QAEXPADI@Z
