@@ -372,8 +372,8 @@ void ClientGameLoop()
 // 0x000c5550
 void ClientRequestQuit()
 {
-    if (g_pNetGame && *(DWORD*)((BYTE*)g_pNetGame + 0x3cd) == 5)
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Disconnect(500, 0);
+    if (g_pNetGame && g_pNetGame->GetState() == CNetGame::StateConnected)
+        g_pNetGame->GetRakClient()->Disconnect(500, 0);
     g_clientQuitRequested = 1;
     g_clientQuitStarted = GetTickCount();
 }
@@ -416,8 +416,8 @@ void ClientDeviceObjectsLost()
         ((CLicensePlate*)g_devicePlateManager)->OnLostDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnLostDevice();
-    if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))
-        (*(CObjectPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x14))->ShutdownMaterials();
+    if (g_pNetGame && g_pNetGame->GetObjectPool())
+        g_pNetGame->GetObjectPool()->ShutdownMaterials();
     if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x137))
         (*(ID3DXFont**)(g_deviceDeathWindow + 0x137))->OnLostDevice();
     if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13b))
@@ -457,14 +457,14 @@ void ClientDeviceObjectsLost()
     g_hookKeepBuffer = 0;
     if (g_pNetGame)
     {
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        CVehiclePool* pool = g_pNetGame->GetVehiclePool();
         if (pool)
         {
-            *(DWORD*)(pool + 0x17894) = 0;
-            (*(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc))->ShutdownLicensePlates();
+            pool->licensePlatesReady = 0;
+            g_pNetGame->GetVehiclePool()->ShutdownLicensePlates();
         }
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))
-            (*(CTextDrawPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0x20))->OnLostDevice();
+        if (g_pNetGame && g_pNetGame->GetTextDrawPool())
+            g_pNetGame->GetTextDrawPool()->OnLostDevice();
     }
 }
 
@@ -525,9 +525,9 @@ void ClientDeviceObjectsReset()
     g_hookKeepBuffer = 1;
     if (g_pNetGame)
     {
-        BYTE* pool = *(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        CVehiclePool* pool = g_pNetGame->GetVehiclePool();
         if (pool)
-            *(DWORD*)(pool + 0x17894) = 1;
+            pool->licensePlatesReady = 1;
     }
 }
 

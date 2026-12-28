@@ -824,9 +824,9 @@ BYTE CPed::GetDeathInfo(WORD* killer)
 {
     if (g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-        CPlayerPool* players = *(CPlayerPool**)(pools + 8);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CVehiclePool* vehicles = pools->vehicles;
+        CPlayerPool* players = pools->players;
         if (m_pGamePed)
         {
             BYTE reason = *((BYTE*)m_pGamePed + 0x760);
@@ -3824,7 +3824,7 @@ CPed::CPed(BYTE player, int model, float x, float y, float z, float rotation)
     Scripting::ProcessCommand(&g_pedCommand0446, m_nHandle, 0);
     if (g_pNetGame)
     {
-        DWORD setting = *(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 1);
+        DWORD setting = g_pNetGame->settings->deathDropMoney;
         Scripting::ProcessCommand(&g_pedCommand03fe, m_nHandle, 0);
         Scripting::ProcessCommand(&g_pedCommand03fe, m_nHandle, setting);
     }

@@ -131,7 +131,7 @@ void CScoreboard::SendNotification()
         RakNet::BitStream stream;
         stream.Write(player);
         stream.Write((BYTE)0);
-        (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+        g_pNetGame->GetRakClient()->RPC(RPC_ClickPlayer, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     }
     Close(true);
 }
@@ -141,14 +141,14 @@ void CScoreboard::UpdateList()
 {
     if (!g_pNetGame)
         return;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
     if (!players || !enabled || !dialog)
         return;
     int selected = list->GetSelectedIndex(-1);
     CDXUTScrollBar* scroll = list->GetScrollBar();
     int position = scroll->GetTrackPos();
     list->RemoveAllItems();
-    players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    players = g_pNetGame->GetPlayerPool();
     int count = players->GetCount(FALSE) + 1;
     DWORD localId = *(WORD*)players;
     ScoreboardRow* rows = (ScoreboardRow*)calloc(count, sizeof(ScoreboardRow));
@@ -222,7 +222,7 @@ void CScoreboard::Draw()
         return;
     if (g_pNetGame)
     {
-        CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+        CPlayerPool* players = g_pNetGame->GetPlayerPool();
         int count = players->GetCount(FALSE) + 1;
         if (count != playerCount)
         {
@@ -246,7 +246,7 @@ void CScoreboard::Draw()
     int count = 0;
     if (g_pNetGame)
     {
-        CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+        CPlayerPool* players = g_pNetGame->GetPlayerPool();
         if (players)
             count = players->GetCount(FALSE) + 1;
     }
@@ -258,7 +258,7 @@ void CScoreboard::Draw()
     rect.right = (LONG)(x + width);
     rect.bottom = (LONG)(headerHeight + y);
     // Native reaches this dereference even after the nullable earlier net gates.
-    g_deviceFonts->DrawLittleText(0, (char*)g_pNetGame + 0x131, rect, 0x120, 0xffbebebe, TRUE);
+    g_deviceFonts->DrawLittleText(0, g_pNetGame->hostName, rect, 0x120, 0xffbebebe, TRUE);
     SIZE size = g_deviceFonts->GetLittleTextScreenSize("Players: 10000", 0);
     rect.left = (LONG)((width - size.cx) + x);
     rect.right = (LONG)(x + width);

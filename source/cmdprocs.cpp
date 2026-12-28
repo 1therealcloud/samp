@@ -37,9 +37,9 @@ void Commands::Default(char* params)
 {
     if (g_pNetGame)
     {
-        BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-        BYTE* players = *(BYTE**)(pools + 8);
-        (*(CLocalPlayer**)(players + 0x1e))->Chat(params);
+        CNetGamePools* pools = g_pNetGame->pools;
+        CPlayerPool* players = pools->players;
+        players->local->Chat(params);
     }
 }
 
@@ -447,7 +447,7 @@ void Commands::SendRconCommand(char* params)
     DWORD length = (DWORD)strlen(params);
     stream.Write(length);
     stream.Write(params, (int)length);
-    (*(RakClientInterface**)((BYTE*)g_pNetGame + 0x2c))->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
+    g_pNetGame->GetRakClient()->Send(&stream, HIGH_PRIORITY, RELIABLE, 0);
 }
 
 // 0x00068b50

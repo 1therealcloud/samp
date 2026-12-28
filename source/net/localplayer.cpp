@@ -349,9 +349,9 @@ void CLocalPlayer::ProcessSurfing()
     void* floor = m_state.ped->GetFloor();
     WORD vehicleId = 0xffff, objectId = 0xffff;
     int mode = 0;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CVehiclePool* vehicles = pools->vehicles;
+    CObjectPool* objects = pools->objects;
     if (floor)
     {
         vehicleId = vehicles->Find(floor);

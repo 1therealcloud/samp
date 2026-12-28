@@ -131,9 +131,9 @@ void CRemotePlayer::ApplySurfingMatrix()
     WORD id = m_state.onfoot.surfingVehicle;
     if (!id || id == 0xffff || id >= 4100)
         return;
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
-    CObjectPool* objects = *(CObjectPool**)(pools + 0x14);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CVehiclePool* vehicles = pools->vehicles;
+    CObjectPool* objects = pools->objects;
     CEntity* entity = 0;
     if (id < 2000)
     {
@@ -723,8 +723,8 @@ DWORD CRemotePlayer::GetColorAsARGB()
 // 0x00015e50
 void CRemotePlayer::EnterVehicle(WORD id, BOOL passenger)
 {
-    BYTE* pools = *(BYTE**)((BYTE*)g_pNetGame + 0x3de);
-    CVehiclePool* vehicles = *(CVehiclePool**)(pools + 0xc);
+    CNetGamePools* pools = g_pNetGame->pools;
+    CVehiclePool* vehicles = pools->vehicles;
     CVehicle* vehicle = vehicles->Get(id);
     CPed* ped = m_state.ped;
     if (!ped || !vehicle || ped->IsInVehicle())
@@ -754,9 +754,9 @@ void CRemotePlayer::ChangeState(BYTE newState, BYTE oldState)
     CPed* ped = g_pGame->GetPlayerPed();
     if (!ped || !ped->IsInVehicle() || ped->IsPassenger())
         return;
-    CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
     WORD id = vehicles->Find(ped->GetVehicle());
-    if (id != *(WORD*)((BYTE*)this + 2))
+    if (id != m_state.vehicleId)
         return;
     CMatrix matrix;
     ped->GetMatrix(&matrix);
@@ -1161,7 +1161,7 @@ BOOL CRemotePlayer::Spawn(BYTE team, int model, int customModel, const CVector* 
             g_pGame->DeleteMarker(marker);
             m_state.marker = 0;
         }
-        if (*(DWORD*)(*(BYTE**)((BYTE*)g_pNetGame + 0x3d5) + 0x30))
+        if (g_pNetGame->settings->playerMarkersMode)
             ped->CreateArrow(m_state.id);
         m_state.ped = ped;
         m_state.reportedHealth = 100.0f;

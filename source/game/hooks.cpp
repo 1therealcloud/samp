@@ -865,7 +865,7 @@ void GameRunPedControlBackend()
     {
         if (*g_clientCrashPedContext && g_pNetGame)
         {
-            g_hookFaultPlayerPool = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+            g_hookFaultPlayerPool = g_pNetGame->pools->players;
             if (g_hookFaultPlayerPool)
             {
                 g_hookFaultPlayerId = g_hookFaultPlayerPool->Find((void*)g_hookCameraPed);
@@ -956,11 +956,11 @@ __declspec(naked) void GameHook_000a26d0()
     }
     else
     {
-        if (g_pNetGame && *(DWORD*)(*(BYTE**)(*(BYTE**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8) + 0x1e) + 0xf4))
+        if (g_pNetGame && g_pNetGame->GetPlayerPool()->GetLocalPlayer()->GetActiveState())
         {
-            BYTE* settings = *(BYTE**)((BYTE*)g_pNetGame + 0x3d5);
-            if (g_pGame->GetPlayerPed()->HasExceededWorldBoundries(*(float*)(settings + 5), *(float*)(settings + 9), *(float*)(settings + 0xd),
-                                                                   *(float*)(settings + 0x11)) && !g_pGame->GetCurrentInterior() &&
+            CNetGameSettings* settings = g_pNetGame->settings;
+            if (g_pGame->GetPlayerPed()->HasExceededWorldBoundries(settings->worldBounds[0], settings->worldBounds[1], settings->worldBounds[2],
+                                                                   settings->worldBounds[3]) && !g_pGame->GetCurrentInterior() &&
                 !(*(DWORD*)(g_hookCollisionPed + 0x46c) & 0x100) && (*(DWORD*)(g_hookCollisionPed + 0x46c) & 3))
             {
                 g_hookVehicleKeys = (DWORD)KeyStuff::GetInternalKeys();
@@ -1668,26 +1668,23 @@ WORD GameResolveDamagePlayer(void* entity)
 {
     if (!entity)
         return 0xffff;
-    CPlayerPool* players = *(CPlayerPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 8);
+    CPlayerPool* players = g_pNetGame->GetPlayerPool();
     WORD result = players->Find(entity);
     if (result == 0xffff)
     {
-        CVehiclePool* vehicles = *(CVehiclePool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 0xc);
+        CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
         WORD vehicle = vehicles->Find(entity);
         if (vehicle != 0xffff)
         {
-            BYTE* state = (BYTE*)players;
-            LONG last = *(LONG*)(state + 0x22);
-            for (DWORD slot = 0; (LONG)slot <= last; ++slot)
+            int last = players->GetLargestId();
+            for (int player = 0; player <= last; player++)
             {
-                WORD player = (WORD)slot;
-                if (player < 1004 && *(DWORD*)(state + 0xfd6 + player * 4))
+                if (players->IsConnected((WORD)player))
                 {
-                    BYTE* entry = *(BYTE**)(state + 0x26 + player * 4);
-                    BYTE* remote = entry ? *(BYTE**)(entry + 8) : 0;
-                    if (*(WORD*)(remote + 2) == vehicle)
+                    CRemotePlayer* remote = players->GetPlayer((WORD)player);
+                    if (remote->m_state.vehicleId == vehicle)
                     {
-                        result = player;
+                        result = (WORD)player;
                         break;
                     }
                 }
@@ -1702,7 +1699,7 @@ WORD GameResolveDamageActor(void* entity)
 {
     if (!entity)
         return 0xffff;
-    CActorPool* actors = *(CActorPool**)(*(BYTE**)((BYTE*)g_pNetGame + 0x3de) + 4);
+    CActorPool* actors = g_pNetGame->GetActorPool();
     return actors->Find(entity);
 }
 

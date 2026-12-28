@@ -785,7 +785,7 @@ void ScrInitGame(RPCParameters* parameters)
     stream.Read(g_pNetGame->settings->weather);
     stream.Read(g_pNetGame->settings->gravity);
     stream.Read(*(bool*)&holdTime);
-    stream.Read(g_pNetGame->settings->unknown01);
+    stream.Read(g_pNetGame->settings->deathDropMoney);
     stream.Read(*(bool*)&g_pNetGame->settings->instantKill);
     stream.Read(g_localOnFootSendRate);
     stream.Read(g_localInCarSendRate);

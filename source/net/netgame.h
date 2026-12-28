@@ -30,7 +30,7 @@ struct CVector;
 struct CNetGameSettings
 {
     BYTE useCJWalk;
-    DWORD unknown01;
+    int deathDropMoney;
     float worldBounds[4];
     BYTE unknown15;
     float gravity;

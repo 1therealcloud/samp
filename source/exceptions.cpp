@@ -34,9 +34,9 @@ void ClientDumpNetworkState(char* text)
     {
         if (pool->IsConnected(index))
         {
-            BYTE* remote = (BYTE*)pool->players[index];
-            BYTE* player = remote ? *(BYTE**)(remote + 8) : 0;
-            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player[0x1a], (unsigned)*(WORD*)(player + 2));
+            CPlayerInfo* info = pool->players[index];
+            CRemotePlayer* player = info ? info->remote : 0;
+            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->GetState(), (unsigned)player->m_state.vehicleId);
             strcat(text, line);
             if (index > 0 && ((index + 1) % 4) == 0)
                 strcat(text, "\r\n");
