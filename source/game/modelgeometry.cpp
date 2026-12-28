@@ -236,16 +236,16 @@ bool CModelGeometry::ReadExtensions(CModelFileStream* input)
                 }
                 for (DWORD i = 0; i < unknown65; ++i)
                 {
-                    BYTE* mesh = (BYTE*)calloc(1, 12);
+                    CModelMesh* mesh = (CModelMesh*)calloc(1, sizeof(CModelMesh));
                     value = 0;
                     extension->stream.Read(&value, 4);
-                    *(DWORD*)mesh = value;
+                    mesh->indexCount = value;
                     value = 0;
                     extension->stream.Read(&value, 4);
-                    *(DWORD*)(mesh + 4) = value;
-                    void* indices = calloc(*(DWORD*)mesh, 4);
-                    *(void**)(mesh + 8) = indices;
-                    extension->stream.Read(indices, *(DWORD*)mesh * 4);
+                    mesh->material = value;
+                    void* indices = calloc(mesh->indexCount, 4);
+                    mesh->indices = indices;
+                    extension->stream.Read(indices, mesh->indexCount * 4);
                     meshes.Insert(mesh);
                 }
             }

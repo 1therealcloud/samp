@@ -225,7 +225,7 @@ STATIC_ASSERT(offsetof(CVehicle, m_dwMarker) == 0xb4);
 GameVehicle* __stdcall GamePoolVehicleGetAt(int handle);
 // GTA SA vtable classification helper; values are native 0..7 tags.
 // 0x000b5d20
-int GameGetVehicleSubtype(void* vehicle);
+int GameGetVehicleSubtype(GameEntity* vehicle);
 // 0x0018f5dc
 extern DWORD g_vehicleDetachingTrailer;
 // 0x001181a0

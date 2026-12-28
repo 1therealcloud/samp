@@ -313,7 +313,7 @@ float GameApproximateSqrt(float value);
 
 // Opaque GTA entity/clump/hierarchy layout, not SA-MP wrapper pointers.
 // 0x000b62f0
-BOOL GameCopyBoneMatrix(void* entity, CMatrix* out, int bone);
+BOOL GameCopyBoneMatrix(GameEntity* entity, CMatrix* out, int bone);
 
 // Opaque DWORD arguments/results; backend semantics are not established.
 // 0x000b14a0
@@ -389,13 +389,13 @@ DWORD GameCountObjectPoolSlots();
 // 0x000b3900
 DWORD GameCountTxdPoolSlots();
 // 0x000b4130
-void __stdcall GameMakeClumpModelInfo(void* entity);
+void __stdcall GameMakeClumpModelInfo(GameModelInfo* info);
 // 0x000b42c0
 void GameWriteGlobal9689E0(DWORD value);
 // 0x000b3620
 
 // Position12 bytes and float heading; null backend is not checked natively.
 // 0x000b6260
-void GameGetEntityPositionAndHeading(void* entity, CVector* position, float* heading);
+void GameGetEntityPositionAndHeading(GameEntity* entity, CVector* position, float* heading);
 
 #endif // UTIL_H

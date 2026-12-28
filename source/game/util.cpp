@@ -300,12 +300,12 @@ void* GamePoolObjectGetArray()
 // 0x000b38d0
 DWORD GameCountObjectPoolSlots()
 {
-    // GTA SA virtual address: pool global. Bytes are inline at +4, not indirect.
-    BYTE** pool = (BYTE**)0xb7449c;
+    // counts the bytes that follow the flags pointer, not the flags themselves
+    GamePool** pool = (GamePool**)0xb7449c;
     DWORD count = 0;
-    int size = *(int*)(*pool + 8);
+    int size = (*pool)->size;
     for (int index = 0; index < size; ++index)
-        if ((*pool)[index + 4] > 0)
+        if (((BYTE*)&(*pool)->flags)[index] > 0)
             ++count;
     return count;
 }
@@ -313,12 +313,12 @@ DWORD GameCountObjectPoolSlots()
 // 0x000b3900
 DWORD GameCountTxdPoolSlots()
 {
-    // GTA SA virtual address: pool global. Preserve the same raw inline-byte scan.
-    BYTE** pool = (BYTE**)0xc8800c;
+    // same mistake as in GameCountObjectPoolSlots
+    GamePool** pool = (GamePool**)0xc8800c;
     DWORD count = 0;
-    int size = *(int*)(*pool + 8);
+    int size = (*pool)->size;
     for (int index = 0; index < size; ++index)
-        if ((*pool)[index + 4] > 0)
+        if (((BYTE*)&(*pool)->flags)[index] > 0)
             ++count;
     return count;
 }
@@ -834,11 +834,11 @@ DWORD __stdcall GameGetEntityVtable(const void* backend)
 }
 
 // 0x000b4130
-void __stdcall GameMakeClumpModelInfo(void* entity)
+void __stdcall GameMakeClumpModelInfo(GameModelInfo* info)
 {
     // GTA SA virtual addresses: source and replacement vtables.
-    if (entity && *(DWORD*)entity == 0x85bbf0)
-        *(DWORD*)entity = 0x85bd30;
+    if (info && info->vtable == 0x85bbf0)
+        info->vtable = 0x85bd30;
 }
 
 // These helpers receive an existing backend model-info pointer, not a model ID.
@@ -2175,12 +2175,12 @@ void GameSetVideoMode(DWORD mode)
 }
 
 // 0x000b5d20
-int GameGetVehicleSubtype(void* vehicle)
+int GameGetVehicleSubtype(GameEntity* vehicle)
 {
     if (!vehicle)
         return 0;
     // GTA SA virtual vtable addresses.
-    DWORD vtable = *(DWORD*)vehicle;
+    DWORD vtable = vehicle->vtable;
     if (vtable == 0x871120)
         return 1;
     if (vtable == 0x8721a0)
@@ -2202,7 +2202,7 @@ int GameGetVehicleSubtype(void* vehicle)
 DWORD __cdecl GameQueryModelVirtual2c(int model)
 {
     DWORD result = 0;
-    void* info;
+    GameModelInfo* info;
     DWORD vtable;
     if (!g_pGame)
         return 0;
@@ -2211,7 +2211,7 @@ DWORD __cdecl GameQueryModelVirtual2c(int model)
     info = GameGetModelInfo(model);
     if (!info)
         return 0;
-    vtable = *(DWORD*)info;
+    vtable = info->vtable;
     // clang-format off
     __asm {
         mov edx, vtable
@@ -2229,10 +2229,10 @@ void GameRwDestroyObject(void* object)
 {
     if (!object)
         return;
-    BYTE type = *(BYTE*)object;
+    BYTE type = ((GameRwObject*)object)->type;
     if (type == 1)
     {
-        void* frame = *(void**)((BYTE*)object + 4);
+        void* frame = ((GameRwObject*)object)->frame;
         GameRwDestroyAtomic(object);
         if (frame)
             GameRwDestroyFrame(frame);
@@ -2245,7 +2245,7 @@ void GameRwDestroyObject(void* object)
 // 0x000b5e30
 BOOL __stdcall GameRwRenderAtomic(void* object)
 {
-    if (!object || *(BYTE*)object != 1)
+    if (!object || ((GameRwObject*)object)->type != 1)
         return FALSE;
     void* callback = GameRwGetRenderCallback(object);
     // clang-format off
@@ -2265,7 +2265,7 @@ void __stdcall GameRwRenderObject(void* object)
 {
     if (!object)
         return;
-    BYTE type = *(BYTE*)object;
+    BYTE type = ((GameRwObject*)object)->type;
     if (type == 1)
         GameRwRenderAtomic(object);
     else if (type == 2)
@@ -2329,9 +2329,9 @@ BOOL __cdecl GameGetModelCollisionCentre(int model, CVector* centre)
     // clang-format on
     if (!collision)
         return FALSE;
-    *(DWORD*)&centre->x = *(DWORD*)&collision->centre.x;
-    *(DWORD*)&centre->y = *(DWORD*)&collision->centre.y;
-    *(DWORD*)&centre->z = *(DWORD*)&collision->centre.z;
+    centre->x = collision->centre.x;
+    centre->y = collision->centre.y;
+    centre->z = collision->centre.z;
     return TRUE;
 }
 
@@ -2528,15 +2528,14 @@ BYTE __stdcall GameTestEntityLineSphere(const CVector* origin, const CVector* en
 
 // Raw GTA backend, sequential position publication and live matrix reloads.
 // 0x000b6260
-void GameGetEntityPositionAndHeading(void* entity, CVector* position, float* heading)
+void GameGetEntityPositionAndHeading(GameEntity* entity, CVector* position, float* heading)
 {
-    GameEntity* backend = (GameEntity*)entity;
-    if (backend->matrix)
+    if (entity->matrix)
     {
-        position->x = backend->matrix->position.x;
-        position->y = backend->matrix->position.y;
-        position->z = backend->matrix->position.z;
-        float angle = (float)(atan2(-backend->matrix->up.x, backend->matrix->up.y) * 57.2957763671875f);
+        position->x = entity->matrix->position.x;
+        position->y = entity->matrix->position.y;
+        position->z = entity->matrix->position.z;
+        float angle = (float)(atan2(-entity->matrix->up.x, entity->matrix->up.y) * 57.2957763671875f);
         if (angle < 0.0f)
             angle += 360.0f;
         else if (angle >= 360.0f)
@@ -2545,23 +2544,23 @@ void GameGetEntityPositionAndHeading(void* entity, CVector* position, float* hea
     }
     else
     {
-        position->x = backend->position.x;
-        position->y = backend->position.y;
-        position->z = backend->position.z;
-        *heading = backend->heading;
+        position->x = entity->position.x;
+        position->y = entity->position.y;
+        position->z = entity->position.z;
+        *heading = entity->heading;
     }
 }
 
 // 0x000b62f0
-BOOL GameCopyBoneMatrix(void* entity, CMatrix* out, int bone)
+BOOL GameCopyBoneMatrix(GameEntity* entity, CMatrix* out, int bone)
 {
     if (!entity)
         return FALSE;
-    if (*(DWORD*)entity == 0x863c40)
+    if (entity->vtable == 0x863c40)
         return FALSE;
-    if (!*(DWORD*)((BYTE*)entity + 0x18))
+    if (!entity->rwObject)
         return FALSE;
-    DWORD clump = *(DWORD*)((BYTE*)entity + 0x18);
+    void* clump = entity->rwObject;
     DWORD hierarchy = 0;
     CMatrix* matrices;
     int index;
@@ -2673,9 +2672,9 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
     }
     if (!selected)
         return; // native leaks the reader on this path
-    BYTE* result = (BYTE*)calloc(1, selected * 64 + 4);
-    *(DWORD*)result = selected;
-    BYTE* start = result + 4;
+    DWORD* result = (DWORD*)calloc(1, selected * 64 + 4);
+    *result = selected;
+    BYTE* start = (BYTE*)(result + 1);
     DWORD written = 0;
     reader->Reset();
     reader->ReadDword();
@@ -2689,19 +2688,19 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
         DWORD size = reader->ReadDword();
         if (type == 0 && (size == 80 || size == 76))
         {
-            BYTE effect[56];
-            memset(effect, 0, sizeof(effect));
-            *(CVector*)effect = position;
-            *(DWORD*)(effect + 12) = 0;
-            *(DWORD*)(effect + 16) = reader->ReadDword(); // color
-            *(float*)(effect + 20) = reader->ReadFloat();
-            *(float*)(effect + 24) = reader->ReadFloat();
-            *(float*)(effect + 28) = reader->ReadFloat();
-            *(float*)(effect + 32) = reader->ReadFloat();
-            effect[38] = reader->ReadByte();
-            effect[39] = reader->ReadByte();
-            effect[40] = reader->ReadByte();
-            effect[41] = reader->ReadByte();
+            GameLightEffect effect;
+            memset(&effect, 0, sizeof(effect));
+            effect.position = position;
+            effect.type = 0;
+            effect.color = reader->ReadDword();
+            effect.coronaFarClip = reader->ReadFloat();
+            effect.pointLightRange = reader->ReadFloat();
+            effect.coronaSize = reader->ReadFloat();
+            effect.shadowSize = reader->ReadFloat();
+            effect.coronaShowMode = reader->ReadByte();
+            effect.coronaReflection = reader->ReadByte();
+            effect.coronaFlareType = reader->ReadByte();
+            effect.shadowColorMultiplier = reader->ReadByte();
             BYTE low = reader->ReadByte();
             char first[65];
             memset(first, 0, sizeof(first));
@@ -2709,42 +2708,42 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
             memset(second, 0, sizeof(second));
             reader->Read(first, 24);
             reader->Read(second, 24);
-            effect[42] = reader->ReadByte();
+            effect.shadowZDistance = reader->ReadByte();
             BYTE high = reader->ReadByte();
-            *(WORD*)(effect + 36) = (high << 8) + low;
+            effect.flags = (high << 8) + low;
             if (size == 80)
             {
-                effect[43] = reader->ReadByte();
-                effect[44] = reader->ReadByte();
-                effect[45] = reader->ReadByte();
+                effect.lookDirection[0] = reader->ReadByte();
+                effect.lookDirection[1] = reader->ReadByte();
+                effect.lookDirection[2] = reader->ReadByte();
                 reader->ReadByte();
                 reader->ReadByte();
             }
             else
             {
-                effect[43] = 0;
-                effect[44] = 0;
-                effect[45] = 100;
+                effect.lookDirection[0] = 0;
+                effect.lookDirection[1] = 0;
+                effect.lookDirection[2] = 100;
                 reader->ReadByte();
             }
             if (strlen(first))
-                *(void**)(effect + 48) = GameLoadDictionaryTexture("particle", first);
+                effect.coronaTexture = GameLoadDictionaryTexture("particle", first);
             if (strlen(second))
-                *(void**)(effect + 52) = GameLoadDictionaryTexture("particle", second);
-            memcpy(start + written * 64, effect, 56);
+                effect.shadowTexture = GameLoadDictionaryTexture("particle", second);
+            memcpy(start + written * 64, &effect, sizeof(effect));
             ++written;
         }
         else if (type == 10 && size == 40)
         {
-            BYTE effect[53];
-            memset(effect, 0, sizeof(effect));
-            *(CVector*)effect = position;
-            *(DWORD*)(effect + 12) = 10;
-            reader->Read(effect + 16, 12);
-            reader->Read(effect + 28, 12);
-            reader->Read(effect + 40, 12);
-            effect[52] = (BYTE)reader->ReadDword();
-            memcpy(start + written * 64, effect, 53);
+            GameEscalatorEffect effect;
+            memset(&effect, 0, sizeof(effect));
+            effect.position = position;
+            effect.type = 10;
+            reader->Read(&effect.bottom, 12);
+            reader->Read(&effect.top, 12);
+            reader->Read(&effect.end, 12);
+            effect.goingUp = (BYTE)reader->ReadDword();
+            memcpy(start + written * 64, &effect, sizeof(effect));
             ++written;
         }
         else
@@ -2753,8 +2752,8 @@ void GameParseStreamData(const void* data, DWORD length, void* destination)
     while (written != selected);
     if (written > 0)
     {
-        *(DWORD*)result = written;
-        *(void**)((BYTE*)destination + 0x78) = result;
+        *result = written;
+        ((GameRwGeometry*)destination)->effects = result;
     }
     else
         free(result);

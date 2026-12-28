@@ -191,6 +191,36 @@ struct GameProjectileInfo
     GameEntity* creator;
 };
 
+// 2d effects of a custom model
+struct GameLightEffect
+{
+    CVector position;
+    DWORD type;
+    DWORD color;
+    float coronaFarClip;
+    float pointLightRange;
+    float coronaSize;
+    float shadowSize;
+    WORD flags;
+    BYTE coronaShowMode;
+    BYTE coronaReflection;
+    BYTE coronaFlareType;
+    BYTE shadowColorMultiplier;
+    BYTE shadowZDistance;
+    BYTE lookDirection[3];
+    BYTE unknown2e[2];
+    void* coronaTexture;
+    void* shadowTexture;
+};
+
+struct GameEscalatorEffect
+{
+    CVector position;
+    DWORD type;
+    CVector bottom, top, end;
+    BYTE goingUp;
+};
+
 struct GameDamageResponse
 {
     GameEntity* entity;
@@ -337,6 +367,8 @@ STATIC_ASSERT(offsetof(GameRwGeometry, effects) == 0x78);
 STATIC_ASSERT(offsetof(GameRwAtomic, geometry) == 0x18);
 STATIC_ASSERT(offsetof(GameRwAtomic, renderCallback) == 0x48);
 STATIC_ASSERT(offsetof(GameAnimInterpolator, frames) == 0x4c);
+STATIC_ASSERT(sizeof(GameLightEffect) == 56);
+STATIC_ASSERT(sizeof(GameEscalatorEffect) == 53);
 STATIC_ASSERT(sizeof(GameWeaponSlot) == 28);
 STATIC_ASSERT(offsetof(GamePed, stateFlags) == 0x46c);
 STATIC_ASSERT(offsetof(GamePed, tasks) == 0x47c);

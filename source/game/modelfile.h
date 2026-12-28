@@ -308,7 +308,13 @@ struct CTxdFile
 struct CModelGeometry;
 typedef CModelArray<CModelGeometry*> CModelGeometryArray;
 typedef CModelArray<void*> CModelMaterialArray;
-typedef CModelArray<BYTE*> CModelMeshArray;
+struct CModelMesh
+{
+    DWORD indexCount;
+    DWORD material;
+    void* indices;
+};
+typedef CModelArray<CModelMesh*> CModelMeshArray;
 struct CModelMaterialRecord
 {
     DWORD values[4];
@@ -438,14 +444,13 @@ struct CModelGeometry
         DWORD meshCount = meshes.GetCount();
         for (DWORD k = 0; k != meshCount; ++k)
         {
-            BYTE* mesh = meshes.Get(k);
+            CModelMesh* mesh = meshes.Get(k);
             if (mesh)
             {
-                void*& indices = *(void**)(mesh + 8);
-                if (indices)
+                if (mesh->indices)
                 {
-                    free(indices);
-                    indices = 0;
+                    free(mesh->indices);
+                    mesh->indices = 0;
                 }
                 free(mesh);
             }
