@@ -624,7 +624,7 @@ DWORD __stdcall GameTestCameraSphere(const VECTOR* centre, float radius)
 }
 
 // 0x000b3eb0
-void __stdcall GameRemoveDriverByState598(VEHICLE_TYPE* vehicle)
+void __stdcall GameRemoveNpcDriver(VEHICLE_TYPE* vehicle)
 {
     if (!vehicle)
         return;
@@ -2299,13 +2299,13 @@ bool __stdcall GameWeaponFireSniper(void* weapon, void* shooter)
 }
 
 // 0x000b6070
-bool __stdcall GameEntityCollisionQueryDirect(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
+bool __stdcall GameEntityCollisionQueryDirect(const GameColSphere* first, const GameColSphere* second, void* entity)
 {
     return ((bool(__cdecl*)(const void*, const void*, void*))g_entityCollisionBackend)(first, second, entity);
 }
 
 // 0x000b6090
-bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, void* entity)
+bool __stdcall GameEntityCollisionQueryScoped(const GameColSphere* first, const GameColSphere* second, void* entity)
 {
     *(DWORD*)&g_entityCollisionSavedContext = *(DWORD*)g_entityCollisionContextSlot;
     *(DWORD*)g_entityCollisionContextSlot = (DWORD)g_entityCollisionScratch;

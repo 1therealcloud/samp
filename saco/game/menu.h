@@ -14,14 +14,14 @@ struct MENU_INT
 class CMenu
 {
 public:
-    BYTE unknown00;
+    BYTE m_byteMenuID;
     char m_charTitle[33];
     char m_charItems[12][2][33];
     char m_charHeader[2][33];
     float m_fXPos, m_fYPos, m_fColWidth[2];
     BYTE m_byteColumns;
     MENU_INT m_MenuInteraction;
-    BYTE unknown3cd[2];
+    BYTE m_byteColCount[2];
     DWORD m_dwPanel;
     // 0x000a7260
     void Hide();

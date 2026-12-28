@@ -108,7 +108,7 @@ struct PLAYER_SPAWN_INFO
 {
     BYTE byteTeam;
     int iSkin;
-    BYTE unknown05;
+    BYTE byteUnused;
     VECTOR vecPos;
     float fRotation;
     int iSpawnWeapons[3], iSpawnWeaponsAmmo[3];
@@ -190,7 +190,7 @@ public:
     CPlayerPed* m_pPlayerPed;
     DWORD m_bIsSpectating;
     BYTE m_byteTeam;
-    WORD unknown10d;
+    WORD m_wLastKeys;
     DWORD m_dwLastSendTick, m_dwLastSendSpecTick, m_dwLastAimSendTick, m_dwLastStatsUpdateTick;
     WORD m_wCameraTargets[4];
     DWORD m_dwCameraTargetTick;
@@ -206,16 +206,16 @@ public:
     DWORD m_bPassengerDriveByMode;
     BYTE m_byteCurInterior;
     DWORD m_bInRCMode;
-    char name[256];
+    char m_szPlayerName[256];
     WORD m_SurfingID;
     DWORD m_dwSurfingTick;
     CEntity* m_pSurfingEntity;
     DWORD m_bSurfingLocked, m_bSurfingMode;
     VECTOR m_vecLockedSurfingOffsets;
-    DWORD unknown2f2, rawSurfState2f6;
+    DWORD unknown2f2, m_iSurfingState;
     DWORD m_bWantsAnotherClass;
     int m_iSelectedClass;
-    DWORD m_bWaitingForSpawnRequestReply, rawFlag306, m_iDisplayZoneTick;
+    DWORD m_bWaitingForSpawnRequestReply, m_bClassSelectionActive, m_iDisplayZoneTick;
     BYTE m_byteSpectateMode, m_byteSpectateType;
     DWORD m_SpectateID, m_bSpectateProcessed;
     WORD m_DamageVehicle;

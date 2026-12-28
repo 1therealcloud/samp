@@ -80,7 +80,7 @@ extern CConfig* g_pConfig;
 struct GAME_SETTINGS
 {
     BOOL bDebug, bPlayOnline;
-    DWORD unknown08;
+    BOOL bWindowedMode;
     char szConnectPass[257], szConnectHost[257], szConnectPort[257], szNickName[257], szDebugScript[257];
 };
 #pragma pack(pop)

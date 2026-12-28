@@ -27,23 +27,23 @@ struct CNetGameSettings
     BYTE m_bUseCJWalk;
     int m_iDeathDropMoney;
     float m_WorldBounds[4];
-    BYTE unknown15;
+    BYTE m_bAllowWeapons;
     float m_fGravity;
     BYTE m_bDisableEnterExits;
     DWORD m_bVehicleDamageFilter;
     BYTE m_byteHoldTime;
     BYTE m_bInstagib;
     BYTE m_bZoneNames;
-    BYTE unknown22;
+    BYTE m_byteFriendlyFire;
     DWORD m_iSpawnsAvailable;
     float m_fNameTagDrawDistance;
     BYTE m_bManualVehicleControl;
     BYTE m_byteWorldTime, m_byteWorldMinute, m_byteWeather;
     BYTE m_bNameTagLineOfSight;
     DWORD m_iPlayerMarkersMode;
-    DWORD unknown34;
+    float m_fGlobalChatRadius;
     BYTE m_bShowPlayerTags;
-    BYTE unknown39;
+    BYTE m_bLimitGlobalChatRadius;
 };
 struct CNetGamePools
 {
@@ -226,7 +226,7 @@ public:
         m_iGameState = state;
     }
     RakClientInterface* m_pRakClient;
-    BYTE unknown04[0x2c];
+    BYTE _pad4[0x2c];
     char m_szHostOrIp[257];
     char m_szHostName[257];
     BYTE m_byteDisableVehicleCollisions;

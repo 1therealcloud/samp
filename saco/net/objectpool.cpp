@@ -9,9 +9,9 @@
 
 #include <string.h>
 // 0x00156b48
-GameEntityCollisionShape g_objectPoolRayEnd = {0};
+GameColSphere g_objectPoolRayEnd = {0};
 // 0x00156b5c
-GameEntityCollisionShape g_objectPoolRayOrigin = {0};
+GameColSphere g_objectPoolRayOrigin = {0};
 // 0x00156b70
 CObject* g_objectPoolRayDebugObject = 0;
 // 0x00156b74
@@ -242,7 +242,7 @@ void CObjectPool::DrawLast()
 }
 
 // 0x00012ce0
-bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
+bool CObjectPool::TestCollisionShapes(const GameColSphere* first, const GameColSphere* second)
 {
     for (int i = 0; i <= m_iLargestID; i++)
     {
@@ -295,7 +295,7 @@ WORD CObjectPool::FindInRay(float maxDistance, const VECTOR* origin, const VECTO
             continue;
         if (object->GetCollisionFlag() && collision->data)
         {
-            if (!object->CEntity::TestCollisionShapes((GameEntityCollisionShape*)&from, (GameEntityCollisionShape*)&to, 0))
+            if (!object->CEntity::TestCollisionShapes((GameColSphere*)&from, (GameColSphere*)&to, 0))
                 continue;
         }
         else
@@ -317,8 +317,8 @@ void DrawObjectPoolCollisionDebug()
     if (!pLabel)
         return;
     VECTOR origin, end;
-    memcpy(&origin, &g_objectPoolRayOrigin.position, 12);
-    memcpy(&end, &g_objectPoolRayEnd.position, 12);
+    memcpy(&origin, &g_objectPoolRayOrigin.centre, 12);
+    memcpy(&end, &g_objectPoolRayEnd.centre, 12);
     pLabel->Draw(&origin, "Sphere1", 0xffffffff, TRUE, FALSE);
     pLabel->Draw(&end, "Sphere2", 0xffffffff, TRUE, FALSE);
     if (!g_objectPoolRayDebugObject)

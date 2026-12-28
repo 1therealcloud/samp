@@ -33,20 +33,63 @@ struct ENTITY_TYPE
     MATRIX4X4* mat;
     DWORD* pdwRenderWare;
     DWORD dwProcessingFlags;
-    BYTE unknown20[2];
+    WORD RandomSeed;
     WORD nModelIndex;
-    BYTE unknown24[11];
+    void* pReferences;
+    void* m_pLastRenderedLink;
+    WORD m_nScanCode;
+    BYTE m_iplIndex;
     BYTE byteInterior;
-    BYTE unknown30[6];
+    ENTITY_TYPE* m_pLod;
+    BYTE numLodChildren;
+    char numLodChildrenRendered;
     // type in the low 3 bits, status in the others
     BYTE nControlFlags;
-    BYTE unknown37[9];
+    BYTE _pad37;
+    float m_fPrevDistFromCam;
+    DWORD m_LastCollisionTime;
     DWORD dwPhysicalFlags;
     VECTOR vecMoveSpeed;
     VECTOR vecTurnSpeed;
-    BYTE unknown5c[88];
+    VECTOR m_vecMoveFriction;
+    VECTOR m_vecTurnFriction;
+    VECTOR m_vecAverageMoveSpeed;
+    VECTOR m_vecAverageTurnSpeed;
+    float m_fMass;
+    float m_fTurnMass;
+    float m_fMassMultiplier;
+    float m_fAirResistance;
+    float m_fElasticity;
+    float m_fBuoyancyConstant;
+    VECTOR m_vecCOM;
+    void* m_listEntryInfo;
     // set while the entity is in the world
     DWORD dwMovingList;
+};
+
+// rest of CPhysical, common to peds and vehicles
+struct PHYSICAL_TYPE : ENTITY_TYPE
+{
+    BYTE m_nNoOfStaticFrames;
+    BYTE m_nNoOfCollisionRecords;
+    BYTE m_LastMaterialToHaveBeenStandingOn;
+    BYTE _padbb;
+    ENTITY_TYPE* m_aCollisionRecordPtrs[6];
+    float m_fTrueDistanceTravelled;
+    float m_fDamageImpulseMagnitude;
+    ENTITY_TYPE* m_pDamageEntity;
+    VECTOR m_vecDamageNormal;
+    VECTOR m_vecDamagePos;
+    WORD m_nDamagedPieceType;
+    BYTE _padfa[2];
+    ENTITY_TYPE* m_pAttachToEntity;
+    VECTOR m_vecAttachPosnOffset;
+    VECTOR m_vecAttachTiltOffset;
+    float m_AttachQuat[4];
+    ENTITY_TYPE* m_pNOCollisionVehicle;
+    float m_lightingFromCollision;
+    float m_lightingFromPointLights;
+    void* m_pRealTimeShadow;
 };
 
 struct GameCollision
@@ -54,7 +97,9 @@ struct GameCollision
     VECTOR minimum, maximum;
     VECTOR centre;
     float radius;
-    BYTE unknown28[4];
+    BYTE level;
+    BYTE flags;
+    BYTE _pad2a[2];
     void* data;
 };
 
@@ -64,7 +109,10 @@ struct GameModelInfo
     DWORD nameHash;
     WORD referenceCount;
     WORD txdIndex;
-    BYTE unknown0c[6];
+    BYTE alpha;
+    BYTE num2dEffects;
+    short n2dEffects;
+    short dynamicIndex;
     WORD flags;
     GameCollision* collision;
     float drawDistance;
@@ -73,7 +121,18 @@ struct GameModelInfo
 
 struct GamePedModelInfo : GameModelInfo
 {
-    BYTE unknown20[36];
+    int animFileIndex;
+    DWORD motionAnimGroup;
+    DWORD defaultPedType;
+    DWORD defaultPedStats;
+    WORD drivesWhichCars;
+    WORD pedFlags;
+    GameCollision* hitColModel;
+    char radio1, radio2;
+    BYTE race;
+    BYTE _pad3b;
+    short audioPedType;
+    short firstVoice, lastVoice, nextVoice;
 };
 
 struct PED_TYPE;
@@ -89,10 +148,10 @@ struct PED_TASKS_TYPE
     DWORD* pdwAction;
     DWORD* pdwFighting;
     DWORD* pdwCrouching;
-    DWORD* pdwExtUnk1;
-    DWORD* pdwExtUnk2;
-    DWORD* pdwExtUnk3;
-    DWORD* pdwExtUnk4;
+    DWORD* pdwSay;
+    DWORD* pdwFacialComplex;
+    DWORD* pdwPartialAnim;
+    DWORD* pdwIK;
 };
 
 struct WEAPON_SLOT_TYPE
@@ -101,13 +160,19 @@ struct WEAPON_SLOT_TYPE
     DWORD dwState;
     DWORD dwAmmoInClip;
     DWORD dwAmmo;
-    BYTE unknown10[12];
+    DWORD m_nTimer;
+    BYTE m_bFirstPersonWeaponModeSelected;
+    BYTE m_bDontPlaceInHand;
+    BYTE _pad16[2];
+    void* m_pWeaponFxSys;
 };
 
 struct GamePedBone
 {
-    BYTE unknown00[0x14];
-    int id;
+    DWORD flags;
+    VECTOR posn;
+    void* frame;
+    int boneTag;
 };
 
 // the few RenderWare fields that are read directly
@@ -130,9 +195,10 @@ struct GameRwObject
 struct GameRwTexture
 {
     void* raster;
-    BYTE unknown04[12];
+    void* dict;
+    void* lInDictionary[2];
     char name[32];
-    BYTE unknown30[32];
+    char mask[32];
     DWORD filterAddressing;
 };
 
@@ -156,21 +222,38 @@ struct GameRwMaterial
 
 struct GameRwGeometry
 {
-    BYTE unknown00[8];
+    GameRwObject object;
     DWORD flags;
-    BYTE unknown0c[20];
+    WORD lockedSinceLastInst;
+    short refCount;
+    int numTriangles;
+    int numVertices;
+    int numMorphTargets;
+    int numTexCoordSets;
     GameRwMaterial** materials;
     int materialCount;
-    BYTE unknown28[0x50];
+    int materialSpace;
+    void* triangles;
+    GameRwColor* preLitLum;
+    void* texCoords[8];
+    void* mesh;
+    void* repEntry;
+    void* morphTarget;
+    BYTE pluginData[0x18];
     // 2d effect plugin
     void* effects;
 };
 
 struct GameRwAtomic : GameRwObject
 {
-    BYTE unknown08[0x10];
+    void* lFrame[2];
+    void* sync;
+    void* repEntry;
     GameRwGeometry* geometry;
-    BYTE unknown1c[0x2c];
+    float boundingSphere[4];
+    float worldBoundingSphere[4];
+    void* clump;
+    void* inClumpLink[2];
     void* renderCallback;
 };
 
@@ -182,15 +265,38 @@ struct GameAnimFrame
 
 struct GameAnimInterpolator
 {
-    BYTE unknown00[0x24];
+    void* currentAnim;
+    float currentTime;
+    void* nextFrame;
+    void* animCallBack;
+    void* animCallBackData;
+    float animCallBackTime;
+    void* animLoopCallBack;
+    void* animLoopCallBackData;
+    int maxInterpKeyFrameSize;
     DWORD frameSize;
-    BYTE unknown28[0x24];
+    int currentAnimKeyFrameSize;
+    int numNodes;
+    int isSubInterpolator;
+    int offsetInParent;
+    GameAnimInterpolator* parentAnimation;
+    void* keyFrameApplyCB;
+    void* keyFrameBlendCB;
+    void* keyFrameInterpolateCB;
+    void* keyFrameAddCB;
     BYTE frames[1];
 };
 
 struct GameAnimHierarchy
 {
-    BYTE unknown00[0x20];
+    int flags;
+    int numNodes;
+    void* matrixArray;
+    void* matrixArrayUnaligned;
+    void* nodeInfo;
+    void* parentFrame;
+    GameAnimHierarchy* parentHierarchy;
+    int rootParentOffset;
     GameAnimInterpolator* animation;
 };
 
@@ -204,7 +310,14 @@ struct GamePool
 struct GameColPoint
 {
     VECTOR position;
-    BYTE unknown0c[40];
+    float _pad0c;
+    VECTOR normal;
+    float _pad1c;
+    BYTE dataA[4];
+    BYTE dataB[4];
+    float depth;
+    // the game's own ends here
+    BYTE unknown2c[8];
 };
 
 struct GameProjectileInfo
@@ -230,7 +343,7 @@ struct GameLightEffect
     BYTE shadowColorMultiplier;
     BYTE shadowZDistance;
     BYTE lookDirection[3];
-    BYTE unknown2e[2];
+    BYTE _pad2e[2];
     void* coronaTexture;
     void* shadowTexture;
 };
@@ -265,103 +378,236 @@ struct GameCam
     VECTOR source;
 };
 
-struct PED_TYPE : ENTITY_TYPE
+struct PED_TYPE : PHYSICAL_TYPE
 {
-    BYTE unknownb8[948];
+    BYTE m_PedAudioEntity[0x15c];
+    BYTE m_PedSpeechAudioEntity[0x100];
+    BYTE m_PedWeaponAudioEntity[0xa8];
+    BYTE m_storedCollPoly[0x2c];
+    float m_distTravelledSinceLastHeightCheck;
     // 0x100 is set in a vehicle
     DWORD dwStateFlags;
     DWORD dwInvulFlags;
-    BYTE unknown474[8];
+    DWORD dwPedFlags3, dwPedFlags4;
     PED_TASKS_TYPE* Tasks;
     void* pPlayerInfo;
-    BYTE unknown484[12];
-    GamePedBone* pBones[19];
-    BYTE unknown4dc[36];
-    void* pGoggles;
-    BYTE unknown504[44];
+    BYTE CharCreatedBy;
+    BYTE _pad485[3];
+    GamePedBone* m_aPedFrames[19];
+    DWORD m_motionAnimGroup;
+    float m_extractedVelocity[2];
+    DWORD m_acquaintances[5];
+    void* m_pWeaponClump;
+    void* m_pWeaponFlashFrame;
+    void* m_pGogglesClump;
+    BYTE* m_pbGogglesEffect;
+    short m_nGunFlashBlendAmount;
+    short m_nGunFlashBlendOutRate;
+    short m_nGunFlashBlendAmount2;
+    short m_nGunFlashBlendOutRate2;
+    BYTE m_ik[0x20];
+    DWORD m_nAntiSpazTimer;
     DWORD dwAction;
-    BYTE unknown534[12];
+    DWORD m_eMoveState;
+    DWORD m_eMoveStateAnim;
+    DWORD m_eStoredMoveState;
     float fHealth;
     float fMaxHealth;
     float fArmour;
-    BYTE unknown54c[12];
+    DWORD DontUseSmallerRemovalRange;
+    float fMoveRot1;
+    float fMoveRot2;
     float fRotation1;
     float fRotation2;
-    BYTE unknown560[8];
+    float m_fHeadingChangeRate;
+    float m_fHeadingChangeRateAccel;
     VEHICLE_TYPE* pContactVehicle;
-    BYTE unknown56c[24];
+    VECTOR m_vecGroundOffset;
+    VECTOR m_vecGroundNormal;
     ENTITY_TYPE* pContactEntity;
-    BYTE unknown588[4];
+    float m_fHitHeadHeight;
     VEHICLE_TYPE* pVehicle;
-    BYTE unknown590[8];
+    VEHICLE_TYPE* m_pMyAccidentVehicle;
+    void* m_pAccident;
     DWORD dwPedType;
-    BYTE unknown59c[4];
+    void* m_pPedStats;
     WEAPON_SLOT_TYPE WeaponSlots[13];
-    BYTE unknown70c[12];
+    DWORD m_eStoredWeapon;
+    DWORD m_eDelayedWeapon;
+    DWORD m_delayedAmmo;
     BYTE byteCurWeaponSlot;
-    BYTE unknown719[23];
+    BYTE m_nShootRate;
+    BYTE m_nShootingAccuracy;
+    BYTE _pad71b;
+    ENTITY_TYPE* m_pEntLockOnTarget;
+    VECTOR m_vecWeaponPrevPos;
+    BYTE m_nWeaponSkill;
+    BYTE m_nExtraMeleeCombo;
+    BYTE m_nExtraMeleeComboFlags;
+    BYTE BleedingFrames;
     void* pFireObject;
-    BYTE unknown734[44];
+    float FireDamageMultiplier;
+    ENTITY_TYPE* m_pEntLookEntity;
+    float m_fLookHeading;
+    int WeaponModelInHand;
+    DWORD m_nUnconsciousTimer;
+    DWORD m_nLookTimer;
+    DWORD m_nAttackTimer;
+    DWORD m_nTimeOfDeath;
+    char m_nLimbRemoveIndex;
+    BYTE _pad755;
+    WORD m_MoneyCarried;
+    float m_wobble;
+    float m_wobbleSpeed;
     DWORD dwWeaponUsed;
     ENTITY_TYPE* pdwDamageEntity;
-    BYTE unknown768[52];
+    DWORD LastDamagedTime;
+    VECTOR m_vecAttachOffset;
+    WORD m_nAttachLookDirn;
+    BYTE _pad77a[2];
+    float m_fAttachHeadingLimit;
+    float m_fAttachVerticalLimit;
+    int m_nOriginalWeaponAmmo;
+    void* m_pCoverPoint;
+    void* m_pLastEntryExit;
+    float fRemoveRangeMultiplier;
+    short StreamedScriptBrainToLoad;
+    BYTE _pad796[2];
+    DWORD LastTalkSfx;
     PED_TYPE* pTarget;
 };
 
-struct VEHICLE_TYPE : ENTITY_TYPE
+struct VEHICLE_TYPE : PHYSICAL_TYPE
 {
-    BYTE unknownb8[318];
+    // CAEVehicleAudioEntity up to 0x384
+    BYTE m_VehicleAudioEntity[0xbe];
     BYTE byteHorn;
-    BYTE unknown1f7[561];
+    BYTE _pad1f7[0xb9];
+    int iHornLevel;
+    int iSirenLevel;
+    BYTE _pad2b8[0xc4];
+    BYTE bNitroOn;
+    BYTE _pad37d[7];
+    void* pHandling;
+    void* pFlyingHandling;
+    DWORD hFlagsLocal;
+    BYTE AutoPilot[0x98];
     BYTE byteVehicleFlags[8];
-    BYTE unknown430[4];
+    DWORD m_TimeOfCreation;
     BYTE byteColor1;
     BYTE byteColor2;
-    BYTE unknown436[38];
+    BYTE m_colour3;
+    BYTE m_colour4;
+    char m_comp1;
+    char m_comp2;
+    short m_upgrades[15];
+    float m_wheelScale;
     WORD wAlarmState;
-    BYTE unknown45e[2];
+    WORD ForcedRandomSeed;
     PED_TYPE* pDriver;
     PED_TYPE* pPassengers[8];
-    BYTE unknown484[4];
+    BYTE m_nNumPassengers;
+    BYTE m_nNumGettingIn;
+    BYTE m_nGettingInFlags;
+    BYTE m_nGettingOutFlags;
     BYTE byteMaxPassengers;
-    BYTE unknown489[7];
+    BYTE m_windowsOpenFlags;
+    char m_nNitroBoosts;
+    char m_nSpecialColModel;
+    ENTITY_TYPE* pEntityWeAreOnForVisibilityCheck;
     void* pFireObject;
-    BYTE unknown494[20];
+    float fSteerAngle1;
+    float fSteerAngle2;
+    float fAcceleratorPedal;
+    float fBrakePedal;
+    BYTE VehicleCreatedBy;
+    BYTE _pad4a5;
+    short ExtendedRemovalRange;
     BYTE byteLightFlags;
-    BYTE unknown4a9[7];
+    BYTE byteLightFlags2;
+    BYTE nUsedForCover;
+    BYTE AmmoInClip;
+    BYTE PacMansCollected;
+    BYTE PedsPositionForRoadBlock;
+    BYTE NumPedsForRoadBlock;
+    BYTE _pad4af;
     float fDirtLevel;
-    BYTE unknown4b4[12];
+    BYTE m_nCurrentGear;
+    BYTE _pad4b5[3];
+    float m_fGearChangeCount;
+    float m_fWheelSpinForAudio;
     float fHealth;
     VEHICLE_TYPE* pTractor;
     VEHICLE_TYPE* pTrailer;
-    BYTE unknown4cc[44];
+    ENTITY_TYPE* pBombOwner;
+    DWORD DontUseSmallerRemovalRange;
+    DWORD TimeOfLastShotFired;
+    DWORD m_nTimeOfDeath;
+    WORD GetOutOfCarTimer;
+    WORD DelayedExplosion;
+    ENTITY_TYPE* pDelayedExplosionInflictor;
+    float LastFrontHeight;
+    float LastRearHeight;
+    BYTE NumOilSpillsToDo;
+    BYTE _pad4ed[3];
+    float OilSpillLastX;
+    float OilSpillLastY;
     DWORD dwDoorsLocked;
-    BYTE unknown4fc[24];
+    DWORD m_LastTimePrimaryFired;
+    DWORD m_LastTimeSecondaryFired;
+    DWORD m_LastTimeGunFired;
+    char LastDamagedWeaponType;
+    BYTE _pad509[3];
+    ENTITY_TYPE* pLastDamageEntity;
+    BYTE m_nRadioStation;
+    BYTE m_nRainHitCount;
+    BYTE m_nSoundIndex;
+    BYTE m_SelectedWeapon;
     BYTE byteHorn2;
-    BYTE unknown515[143];
+    BYTE _pad515[3];
+    BYTE m_nHornPattern;
+    BYTE m_NoHornCount;
+    BYTE ComedyControlsState;
+    BYTE m_hassleStatus;
+    BYTE StoredCollPolys[2][0x2c];
+    BYTE m_storedCollisionLighting[4];
+    void* m_fxSysEngOverheat;
+    void* m_fxSysEngFire;
+    void* m_fxSysHeliDust;
+    DWORD m_nRenderLightFlags;
+    void* pCustomPlateTexture;
+    float fSteer;
+    int m_baseVehicleType;
+    int m_vehicleType;
+    short m_remapTxdIndex;
+    short m_newRemapTxdIndex;
+    void* m_pRemapTexture;
+    // cars, bikes and trains have their own fields from here on, the pads hide them
+    float fWheelDamageEffect;
     union
     {
         float fTrainSpeed;
         struct
         {
-            BYTE unknown5a4;
+            BYTE m_Engine;
             BYTE bCarWheelPopped[4];
             DWORD dwDoorsDamage;
         };
     };
-    BYTE unknown5ad[3];
+    BYTE byteRearDoorsDamage[2];
+    BYTE _pad5af;
     DWORD dwLightsDamage;
     DWORD dwPanelsDamage;
-    BYTE unknown5b8[28];
+    BYTE _pad5b8[28];
     VEHICLE_TYPE* pNextCarriage;
-    BYTE unknown5d8[112];
+    BYTE _pad5d8[112];
     float fBikeLean;
     float fBikeLeanTarget;
-    BYTE unknown650[12];
+    BYTE _pad650[12];
     BYTE bBikeWheelPopped[2];
-    BYTE unknown65e[526];
+    BYTE _pad65e[526];
     DWORD dwHydraThrusters;
-    BYTE unknown870[220];
+    BYTE _pad870[220];
     float fTankRotX;
     float fTankRotY;
 };

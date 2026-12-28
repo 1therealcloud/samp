@@ -351,13 +351,13 @@ void ScmEvent(RPCParameters* parameters)
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD player;
-    DWORD eventType, vehicle, param2, param3;
+    DWORD eventType, vehicle, dwParam2, dwParam3;
     stream.Read(player);
     stream.Read(eventType);
     stream.Read(vehicle);
-    stream.Read(param2);
-    stream.Read(param3);
-    ProcessIncommingEvent(player, eventType, (WORD)vehicle, param2, param3);
+    stream.Read(dwParam2);
+    stream.Read(dwParam3);
+    ProcessIncommingEvent(player, eventType, (WORD)vehicle, dwParam2, dwParam3);
 }
 
 // 0x0000f240
@@ -744,9 +744,9 @@ void InitGame(RPCParameters* parameters)
     BYTE stunt, holdTime, length, models[212];
     stream.Read(*(bool*)&pNetGame->m_pSettings->m_bZoneNames);
     stream.Read(*(bool*)&pNetGame->m_pSettings->m_bUseCJWalk);
-    stream.Read(*(bool*)&pNetGame->m_pSettings->unknown15);
-    stream.Read(*(bool*)&pNetGame->m_pSettings->unknown39);
-    stream.Read(pNetGame->m_pSettings->unknown34);
+    stream.Read(*(bool*)&pNetGame->m_pSettings->m_bAllowWeapons);
+    stream.Read(*(bool*)&pNetGame->m_pSettings->m_bLimitGlobalChatRadius);
+    stream.Read(pNetGame->m_pSettings->m_fGlobalChatRadius);
     stream.Read(*(bool*)&stunt);
     stream.Read(pNetGame->m_pSettings->m_fNameTagDrawDistance);
     stream.Read(*(bool*)&pNetGame->m_pSettings->m_bDisableEnterExits);

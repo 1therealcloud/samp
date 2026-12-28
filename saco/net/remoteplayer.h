@@ -77,12 +77,12 @@ public:
     // 0x00014230
     DWORD IsNpc();
 
-    DWORD unknown00, m_bShowNameTag, m_dwJetpackState;
+    DWORD m_dwStreamUpdate, m_bShowNameTag, m_dwJetpackState;
     BYTE m_byteSpecialAction;
     BYTE unknown0d[12];
     INCAR_SYNC_DATA m_icSync;
-    TRAILER_SYNC_DATA trailer;
-    AIM_SYNC_DATA aim;
+    TRAILER_SYNC_DATA m_trSync;
+    AIM_SYNC_DATA m_aimSync;
     PASSENGER_SYNC_DATA m_psSync;
     ONFOOT_SYNC_DATA m_ofSync;
     BYTE m_byteTeam, m_byteState, m_byteSeatID;

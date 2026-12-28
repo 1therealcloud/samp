@@ -15,9 +15,9 @@
 // 0x0011e604
 const SCRIPT_COMMAND put_train_at = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0018de4c
-GameEntityCollisionShape g_entityCollisionShapeB = {0};
+GameColSphere g_entityCollisionShapeB = {0};
 // 0x0018de60
-GameEntityCollisionShape g_entityCollisionShapeA = {0};
+GameColSphere g_entityCollisionShapeA = {0};
 // 0x0018de74
 DWORD dwEntityUnused1 = 0;
 // 0x0018de78
@@ -660,19 +660,19 @@ void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
 }
 
 // 0x0009f810
-void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6)
+void CEntity::ApplyTurnForce(float fx, float fy, float fz, float ox, float oy, float oz)
 {
     ENTITY_TYPE* entity = m_pEntity;
     if (!entity)
         return;
     // clang-format off
     __asm {
-        push a6
-        push a5
-        push a4
-        push a3
-        push a2
-        push a1
+        push oz
+        push oy
+        push ox
+        push fz
+        push fy
+        push fx
         mov eax,0x542a50
         mov ecx,entity
         call eax
@@ -843,7 +843,7 @@ void CEntity::ProcessControl()
 }
 
 // 0x0009fa40
-bool CEntity::TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second, BYTE mode)
+bool CEntity::TestCollisionShapes(const GameColSphere* first, const GameColSphere* second, BYTE mode)
 {
     if (!m_pEntity || m_pEntity->vtable == 0x863c40)
         return false;

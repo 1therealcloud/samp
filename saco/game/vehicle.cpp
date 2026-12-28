@@ -439,12 +439,12 @@ void CVehicle::SetDoorState(BOOL locked)
     if (locked)
     {
         m_pVehicle->dwDoorsLocked = 2;
-        m_bIsLocked = 1;
+        m_bDoorsLocked = 1;
     }
     else
     {
         m_pVehicle->dwDoorsLocked = 0;
-        m_bIsLocked = 0;
+        m_bDoorsLocked = 0;
     }
 }
 
@@ -1023,7 +1023,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         dwLastCreatedVehicleID = handle;
         m_pVehicle->dwDoorsLocked = 0;
         m_pVehicle->fDirtLevel = 0.0f;
-        m_dwUnknown5c = 0;
+        m_bIsLocked = 0;
         MATRIX4X4 matrix;
         GetMatrix(&matrix);
         matrix.pos.Z = (float)(GetVehicleSubtype() != 2 && GetVehicleSubtype() != 6 ? (double)(z + 0.25f) : (double)z);
@@ -1065,7 +1065,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
         m_dwGTAId = handle;
         dwLastCreatedVehicleID = handle;
         g_vehicleTrainCursor = m_pVehicle;
-        GameRemoveDriverByState598(m_pVehicle);
+        GameRemoveNpcDriver(m_pVehicle);
     }
     else if (model == 0x23a || model == 0x239)
     {
@@ -1099,7 +1099,7 @@ CVehicle::CVehicle(int model, float x, float y, float z, float rotation, DWORD k
     m_dwTimeSinceLastDriven = GetTickCount();
     m_dwEngineState = 0xffffffff;
     m_dwLightsState = 0xffffffff;
-    m_bIsLocked = 0;
+    m_bDoorsLocked = 0;
     m_bColorChanged = FALSE;
     m_bInModShop = FALSE;
     m_dwEngineOverride75 = 0;

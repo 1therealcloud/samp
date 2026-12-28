@@ -39,7 +39,7 @@ CSpawnScreen::~CSpawnScreen()
 {
     if (m_szSpawnText)
         ::operator delete(m_szSpawnText);
-    if (m_pTexture || m_pStateBlocks[1] || m_pStateBlocks[0])
+    if (m_pTexture || m_pStateBlockDraw || m_pStateBlockSaved)
         DeleteDeviceObjects();
     CFontRender* ownedFonts = m_pFont;
     if (ownedFonts != pDefaultFont && ownedFonts)
@@ -84,8 +84,8 @@ void CSpawnScreen::Draw()
             v[2] = SpawnScreenVertex(D3DXVECTOR3(r, b, 0.1f), 1.0f, 0xffffffff, 1.0f, 1.0f);
             v[3] = SpawnScreenVertex(D3DXVECTOR3(r, t, 0.1f), 1.0f, 0xffffffff, 1.0f, 0.0f);
 
-            m_pStateBlocks[0]->Capture();
-            m_pStateBlocks[1]->Apply();
+            m_pStateBlockSaved->Capture();
+            m_pStateBlockDraw->Apply();
 
             m_pD3DDevice->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
             m_pD3DDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
@@ -94,7 +94,7 @@ void CSpawnScreen::Draw()
             m_pD3DDevice->SetPixelShader(NULL);
             m_pD3DDevice->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(SpawnScreenVertex));
 
-            m_pStateBlocks[0]->Apply();
+            m_pStateBlockSaved->Apply();
         }
 
         char* versionText = (char*)"SA-MP 0.3.7-R5";
@@ -168,9 +168,9 @@ void CSpawnScreen::RestoreDeviceObjects()
             m_pD3DDevice->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
             m_pD3DDevice->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
             if (!i)
-                m_pD3DDevice->EndStateBlock(&m_pStateBlocks[0]);
+                m_pD3DDevice->EndStateBlock(&m_pStateBlockSaved);
             else
-                m_pD3DDevice->EndStateBlock(&m_pStateBlocks[1]);
+                m_pD3DDevice->EndStateBlock(&m_pStateBlockDraw);
         }
     }
     if (m_pFont && m_pFont != pDefaultFont)
@@ -182,13 +182,13 @@ void CSpawnScreen::DeleteDeviceObjects()
 {
     if (m_pTexture)
         m_pTexture->Release();
-    if (m_pStateBlocks[0])
-        m_pStateBlocks[0]->Release();
-    if (m_pStateBlocks[1])
-        m_pStateBlocks[1]->Release();
+    if (m_pStateBlockSaved)
+        m_pStateBlockSaved->Release();
+    if (m_pStateBlockDraw)
+        m_pStateBlockDraw->Release();
     m_pTexture = 0;
-    m_pStateBlocks[0] = 0;
-    m_pStateBlocks[1] = 0;
+    m_pStateBlockSaved = 0;
+    m_pStateBlockDraw = 0;
     if (m_pFont && m_pFont != pDefaultFont)
     {
         m_pFont->DeleteDeviceObjects();
@@ -202,8 +202,8 @@ CSpawnScreen::CSpawnScreen(IDirect3DDevice9* value)
     m_pD3DDevice = value;
     m_szSpawnText = 0;
     m_pTexture = 0;
-    m_pStateBlocks[1] = 0;
-    m_pStateBlocks[0] = 0;
+    m_pStateBlockDraw = 0;
+    m_pStateBlockSaved = 0;
     if (m_pD3DDevice)
         m_pFont = pDefaultFont;
     RestoreDeviceObjects();

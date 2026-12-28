@@ -38,7 +38,7 @@ public:
     CVehicle* m_pTrailer;
     VEHICLE_TYPE* m_pVehicle;
     DWORD m_dwEngineState, m_dwLightsState;
-    DWORD m_bIsInvulnerable, m_dwUnknown5c, m_bIsLocked;
+    DWORD m_bIsInvulnerable, m_bIsLocked, m_bDoorsLocked;
     BYTE m_byteObjectiveVehicle;
     DWORD m_dwObjectiveMarkerID, m_dwTimeSinceLastDriven, m_bHasBeenDriven;
     BOOL m_bInModShop;
@@ -201,7 +201,7 @@ extern DWORD g_vehicleDetachingTrailer;
 // 0x001181a4
 // 0x0011812c
 // 0x000b3eb0
-void __stdcall GameRemoveDriverByState598(VEHICLE_TYPE* vehicle);
+void __stdcall GameRemoveNpcDriver(VEHICLE_TYPE* vehicle);
 // 0x002abe64
 extern VEHICLE_TYPE* g_vehicleTrainCursor;
 // 0x002abe68

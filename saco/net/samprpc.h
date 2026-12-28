@@ -108,7 +108,7 @@
 #define RPC_ScrStopObject                 "\x7a" // 122
 #define RPC_ScrSetNumberPlate             "\x7b" // 123
 #define RPC_ScrTogglePlayerSpectating     "\x7c" // 124
-#define RPC_Unknown125                    "\x7d" // 125
+#define RPC_Nop125                        "\x7d" // 125
 #define RPC_ScrPlayerSpectatePlayer       "\x7e" // 126
 #define RPC_ScrPlayerSpectateVehicle      "\x7f" // 127
 #define RPC_RequestClass                  "\x80" // 128

@@ -59,7 +59,7 @@ public:
     // 0x0001e6a0
     DWORD GetRef(void* backend);
     // 0x0001e8e0
-    bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
+    bool TestCollisionShapes(const GameColSphere* first, const GameColSphere* second);
     int m_iLargestID;
     VEHICLE_SPAWN_INFO m_SpawnInfo[100];
     DWORD m_bSpawnInfoActive[100];

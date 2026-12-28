@@ -35,7 +35,7 @@ void CTextDrawSelection::UpdateHovered()
     if (!pool)
         return;
     int i = 0;
-    unknown08 = 0xffff;
+    m_wHoverID = 0xffff;
     for (; i != 2304; ++i)
     {
         CTextDraw* draw = pool->GetAt(i);
@@ -45,8 +45,8 @@ void CTextDrawSelection::UpdateHovered()
             RECT* rect = pool->GetAt(i)->GetSelectableRect();
             if (rect && PtInRect(rect, point))
             {
-                unknown08 = i;
-                pool->GetAt(i)->SetHover(1, unknown04);
+                m_wHoverID = i;
+                pool->GetAt(i)->SetHover(1, m_dwHoverColor);
             }
         }
     }
@@ -55,7 +55,7 @@ void CTextDrawSelection::UpdateHovered()
 // 0x00070eb0
 void CTextDrawSelection::Process()
 {
-    if (!enabled)
+    if (!m_bEnabled)
         return;
     pGame->SetCursorMode(2, FALSE);
     pGame->DisplayHud(FALSE);
@@ -65,30 +65,30 @@ void CTextDrawSelection::Process()
 // 0x00070ee0
 void CTextDrawSelection::Enable(DWORD color)
 {
-    enabled = 1;
-    unknown04 = ((color & 0xff) << 24) | ((color & 0xff00) << 8) | ((color & 0xff0000) >> 8) | ((color & 0xff000000) >> 24);
-    unknown08 = 0xffff;
+    m_bEnabled = 1;
+    m_dwHoverColor = ((color & 0xff) << 24) | ((color & 0xff00) << 8) | ((color & 0xff0000) >> 8) | ((color & 0xff000000) >> 24);
+    m_wHoverID = 0xffff;
 }
 
 // 0x00070f20
 void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
-    stream.Write(unknown08);
+    stream.Write(m_wHoverID);
     pNetGame->GetRakClient()->RPC(RPC_ClickTextDraw, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00070fc0
 void CTextDrawSelection::Disable()
 {
-    enabled = 0;
+    m_bEnabled = 0;
     pGame->SetCursorMode(0, FALSE);
     if (pCmdWindow->m_bEnabled)
     {
         pCmdWindow->Disable();
         pCmdWindow->Enable();
     }
-    unknown08 = 0xffff;
+    m_wHoverID = 0xffff;
     SendNotification();
     ResetTextDraws();
 }
@@ -96,9 +96,9 @@ void CTextDrawSelection::Disable()
 // 0x00071010
 BOOL CTextDrawSelection::MsgProc(UINT message, WPARAM, LPARAM)
 {
-    if (enabled && message == WM_LBUTTONUP)
+    if (m_bEnabled && message == WM_LBUTTONUP)
     {
-        if (unknown08 != 0xffff)
+        if (m_wHoverID != 0xffff)
             SendNotification();
         return TRUE;
     }

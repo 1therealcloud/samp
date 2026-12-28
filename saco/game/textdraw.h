@@ -32,7 +32,7 @@ struct TEXT_DRAW_DATA
 {
     float fLetterWidth, fLetterHeight;
     DWORD dwLetterColor;
-    BYTE unknown0c, byteCentered, byteBox;
+    BYTE byteUnk12, byteCentered, byteBox;
     float fLineWidth, fLineHeight;
     DWORD dwBoxColor;
     BYTE byteProportional;
@@ -40,7 +40,7 @@ struct TEXT_DRAW_DATA
     BYTE byteShadow, byteOutline, byteAlignLeft, byteAlignRight;
     DWORD dwStyle;
     float fX, fY;
-    BYTE unknown30[8];
+    char cGXT[8];
     DWORD dwParam1, dwParam2;
     int iTextureSlot;
     BYTE byteSelectable;
@@ -53,8 +53,7 @@ class CTextDraw
 {
 public:
     char m_szText[801];
-    char m_szString[801];
-    BYTE unknown642[801];
+    char m_szString[801 * 2];
     TEXT_DRAW_DATA m_TextDrawData;
     BYTE unknown9be;
     BYTE m_byteHasSelectableRect, m_byteHasKeyCodes;

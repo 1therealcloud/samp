@@ -179,7 +179,7 @@ DWORD g_hookFirePosition = 0;
 // 0x0018e568
 WORD VehicleID = 0;
 // 0x0018e56c
-GameEntityCollisionShape g_hookCollisionSecond = {0};
+GameColSphere g_hookCollisionSecond = {0};
 // 0x0018e580
 VEHICLE_TYPE* g_hookTrailerBackend = 0;
 // 0x0018e584
@@ -311,7 +311,7 @@ DWORD g_hookEnvMapMaterial = 0;
 // 0x0018eab4
 VECTOR g_hookSavedSpeed = {0};
 // 0x0018eac0
-GameEntityCollisionShape g_hookCollisionFirst = {0};
+GameColSphere g_hookCollisionFirst = {0};
 // 0x0018ead8
 MATRIX4X4 g_hookMountedMatrix = {0};
 // 0x0018eb18
@@ -1481,7 +1481,7 @@ BOOL NotifyEnterVehicle()
             return FALSE;
         CVehicle* vehicle = pVehiclePool->GetAt(VehicleID);
         pVehicleClass = vehicle;
-        if (vehicle->m_bIsLocked || vehicle->m_pVehicle->nModelIndex == 0x23a)
+        if (vehicle->m_bDoorsLocked || vehicle->m_pVehicle->nModelIndex == 0x23a)
             return FALSE;
         if (pLocalPlayer && pLocalPlayer->GetPlayerPed() && pLocalPlayer->GetPlayerPed()->IsCuffed())
             return FALSE;
@@ -1742,7 +1742,7 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, PED_TYPE* ped)
             }
         }
     }
-    if (pNetGame->m_pSettings->unknown22)
+    if (pNetGame->m_pSettings->m_byteFriendlyFire)
     {
         BYTE team = players->m_pLocalPlayer->m_byteTeam;
         if (team != 0xff && player != 0xffff)
@@ -3018,7 +3018,7 @@ BOOL GameShouldBlockVehicleDamage(VEHICLE_TYPE* vehicle, ENTITY_TYPE* attacker, 
             g_hookDamagePlayerPool = pNetGame->GetPlayerPool();
             if (g_hookDamagePlayerPool)
             {
-                if (pNetGame->m_pSettings->unknown22)
+                if (pNetGame->m_pSettings->m_byteFriendlyFire)
                 {
                     BYTE team = g_hookDamagePlayerPool->m_pLocalPlayer->m_byteTeam;
                     if (team == 0xff)
@@ -3336,7 +3336,7 @@ __declspec(naked) void CBulletInfo_AddBullet_Hook(DWORD creator, DWORD weapon, f
 }
 
 // 0x000a56b0
-BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second)
+BYTE BuildCacheOfCameraCollision_Hook(const GameColSphere* first, const GameColSphere* second)
 {
     g_hookCollisionFirst = *first;
     g_hookCollisionSecond = *second;
@@ -3352,7 +3352,7 @@ BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, con
         pop edx
     }
     // clang-format on
-    if (second->position.X > 3000.0f || second->position.X < -3000.0f || second->position.Y > 3000.0f || second->position.Y < -3000.0f)
+    if (second->centre.X > 3000.0f || second->centre.X < -3000.0f || second->centre.Y > 3000.0f || second->centre.Y < -3000.0f)
     {
         if (pNetGame && !g_hookCollisionResult && pNetGame->GetObjectPool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;

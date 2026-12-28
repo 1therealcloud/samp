@@ -388,7 +388,7 @@ CTextDraw::CTextDraw(const TEXT_DRAW_TRANSMIT* info, const char* text)
     *(DWORD*)&m_TextDrawData.fLetterWidth = *(const DWORD*)&info->fLetterWidth;
     *(DWORD*)&m_TextDrawData.fLetterHeight = *(const DWORD*)&info->fLetterHeight;
     m_TextDrawData.dwLetterColor = info->dwLetterColor;
-    m_TextDrawData.unknown0c = 0;
+    m_TextDrawData.byteUnk12 = 0;
     m_TextDrawData.byteCentered = (info->byteFlags >> 3) & 1;
     m_TextDrawData.byteBox = info->byteFlags & 1;
     *(DWORD*)&m_TextDrawData.fLineWidth = *(const DWORD*)&info->fLineWidth;
