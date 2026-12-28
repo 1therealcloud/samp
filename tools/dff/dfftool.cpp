@@ -1,5 +1,5 @@
-#include "../DffFormatDll/clump.h"
-#include "../DffFormatDll/collision.h"
+#include "DffFormatDll/clump.h"
+#include "DffFormatDll/collision.h"
 
 #include <direct.h>
 

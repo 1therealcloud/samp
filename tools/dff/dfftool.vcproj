@@ -113,19 +113,19 @@
 	</References>
 	<Files>
 		<File
-			RelativePath="..\DffFormatDll\clump.cpp">
+			RelativePath=".\DffFormatDll\clump.cpp">
 		</File>
 		<File
-			RelativePath="..\DffFormatDll\collision.cpp">
+			RelativePath=".\DffFormatDll\collision.cpp">
 		</File>
 		<File
 			RelativePath=".\dfftool.cpp">
 		</File>
 		<File
-			RelativePath="..\DffFormatDll\geometry.cpp">
+			RelativePath=".\DffFormatDll\geometry.cpp">
 		</File>
 		<File
-			RelativePath="..\DffFormatDll\stream.cpp">
+			RelativePath=".\DffFormatDll\stream.cpp">
 		</File>
 	</Files>
 	<Globals>
