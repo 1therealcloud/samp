@@ -1,4 +1,4 @@
-"""Post-build steps of saco (same as the vcproj): copy bass.dll, reorder imports, stamp."""
+"""After the link: copy bass.dll, stamp the original link time and pdb signature."""
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,9 +7,5 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 dll = Path(sys.argv[1])
 shutil.copyfile(ROOT / 'third-party' / 'bass' / 'bass.dll', dll.parent / 'bass.dll')
-pm = ROOT / 'tools' / 'pe-match'
-for cmd in ([sys.executable, str(pm / 'reorder_imports.py'), str(dll), 'imports.json'],
-            [sys.executable, str(pm / 'stamp.py'), str(dll)]):
-    r = subprocess.run(cmd, cwd=ROOT / 'source')
-    if r.returncode:
-        sys.exit(r.returncode)
+stamp = ROOT / 'tools' / 'pe-match' / 'stamp.py'
+sys.exit(subprocess.run([sys.executable, str(stamp), str(dll)], cwd=ROOT / 'source').returncode)

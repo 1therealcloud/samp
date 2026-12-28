@@ -6,6 +6,11 @@ set "PATH=C:\Users\cloud\AppData\Local\Programs\Python\Python315;%PATH%"
 set "NINJA=K:\sa-mp\work\ninja\ninja.exe"
 set "HERE=%~dp0"
 set "SAMP_CVS=C:\sampcvs\main"
+rem ttmath asserts put this path into the dll
+if not exist "%SAMP_CVS%\ttmath" (mkdir "%SAMP_CVS%" & mklink /J "%SAMP_CVS%\ttmath" "%HERE%..\..\third-party\ttmath\ttmath")
+rem the pdb path is written into the dll
+set "SAMP_PDB=c:\sampcvs\main\saco\Release\samp.pdb"
+if not exist "%SAMP_CVS%\saco\Release" mkdir "%SAMP_CVS%\saco\Release"
 set "SAMP_TOOLCHAIN=K:\sa-mp\work\toolchain"
 set "INCLUDE=%SAMP_TOOLCHAIN%\inc\atl;%SAMP_TOOLCHAIN%\inc\vc;%SAMP_TOOLCHAIN%\inc\psdk"
 set "LIB=%SAMP_TOOLCHAIN%\lib\atl;%SAMP_TOOLCHAIN%\lib\vc;%SAMP_TOOLCHAIN%\lib\psdk"

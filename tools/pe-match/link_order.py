@@ -208,7 +208,6 @@ def main():
     ap.add_argument('--config', default='Release DL')
     ap.add_argument('--catalog', default=str(ROOT.parents[1] / 'methods' / 'all.tsv'))
     ap.add_argument('--reference', default=str(ROOT.parents[1] / 'references' / 'samp.dll'))
-    ap.add_argument('--imports', default='imports.json')
     ap.add_argument('--keep-libs', action='store_true', help='keep RakNet/lzma as libraries (order saco objects only)')
     ap.add_argument('--all-direct', action='store_true',
                     help='link every RakNet/lzma object, not only those the library link pulled in '
@@ -278,9 +277,6 @@ def main():
     if r.returncode:
         sys.exit(r.returncode)
     dll = out_dir / 'samp.dll'
-    r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'pe-match' / 'reorder_imports.py'), str(dll), args.imports],
-                       capture_output=True, text=True)
-    print(r.stdout.strip() or r.stderr.strip())
     r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'pe-match' / 'stamp.py'), str(dll)],
                        capture_output=True, text=True)
     print(r.stdout.strip() or r.stderr.strip())

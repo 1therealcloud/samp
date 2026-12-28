@@ -162,10 +162,6 @@ def main():
         '  command = rc.exe $flags /fo$out $in',
         '  description = rc $in',
         '',
-        'rule wsock',
-        '  command = python %s $out "%s\\Vc7\\bin\\lib.exe"' % ((ROOT / 'tools/pe-match/make_wsock.py').as_posix(), VC),
-        '  description = wsock $out',
-        '',
         'rule link',
         '  command = cmd /c link.exe /nologo @$out.rsp && python %s $out' % (ROOT / 'tools/build/postlink.py').as_posix(),
         '  rspfile = $out.rsp',
@@ -228,9 +224,6 @@ def main():
         lines.append('  flags = %s /l 0x%x %s' % (defs, int(rc.get('Culture', '1033')), incs))
         res.append(o)
 
-    wsock = obj_dir / 'wsock-exact.lib'
-    lines.append('build %s: wsock' % wsock.as_posix().replace(':', '$:'))
-
     # link options as devenv emits them
     dll = bin_dir / 'samp.dll'
     libdirs = [d.replace('$(SolutionDir)', str(ROOT) + '\\').replace('&quot;', '').strip('"')
@@ -245,7 +238,7 @@ def main():
     lflags += ['/LIBPATH:"%s"' % d for d in libdirs]
     lflags += ['/DLL']  # ConfigurationType=2
     if link.get('GenerateDebugInformation') == 'TRUE':
-        lflags += ['/DEBUG', '/PDB:"%s"' % link['ProgramDatabaseFile']]
+        lflags += ['/DEBUG', '/PDB:"%s"' % (os.environ.get('SAMP_PDB') or bin_dir / 'samp.pdb')]
     if link.get('GenerateMapFile') == 'TRUE':
         lflags += ['/MAP:"%s"' % (bin_dir / 'samp.map')]
     lflags += ['/SUBSYSTEM:WINDOWS'] if link.get('SubSystem') == '2' else []
@@ -261,11 +254,11 @@ def main():
 
     allin = objs + res
     # prebuilt project libraries: relink when one is rebuilt
-    libs = list(dict.fromkeys(Path(d) / dep.strip('"') for dep in deps for d in libdirs if (Path(d) / dep.strip('"')).is_file() and Path(d) / dep.strip('"') != wsock))
+    libs = list(dict.fromkeys(Path(d) / dep.strip('"') for dep in deps for d in libdirs if (Path(d) / dep.strip('"')).is_file()))
     lines.append('build %s: link %s | %s' % (
         dll.as_posix().replace(':', '$:'),
         ' '.join(o.as_posix().replace(':', '$:') for o in allin),
-        ' '.join(x.as_posix().replace(':', '$:').replace(' ', '$ ') for x in [wsock] + libs)))
+        ' '.join(x.as_posix().replace(':', '$:').replace(' ', '$ ') for x in libs)))
     lines.append('  flags = %s' % ' '.join(lflags))
     lines.append('  objs = %s' % ' '.join('"%s"' % o for o in allin))
     lines.append('')
