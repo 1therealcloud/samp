@@ -149,7 +149,7 @@ void CLocalPlayer::ProcessHead()
         return;
     if (ped->GetStuff())
         return;
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->IsAvailable() && edit->IsEditing())
         return;
     CMatrix matrix;
@@ -921,7 +921,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -935,7 +935,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -950,7 +950,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -964,7 +964,7 @@ void CLocalPlayer::DrawCameraTargetLabels()
             CMatrix matrix;
             entity->GetMatrix(&matrix);
             if (g_deviceObjectEdit)
-                ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
             CVector position = matrix.position;
             g_deviceLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }

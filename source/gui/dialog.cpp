@@ -32,19 +32,18 @@ struct DialogControlAccess : CDXUTControl
 // 0x0006eec0
 CDialog::CDialog(IDirect3DDevice9* device)
 {
-    DWORD* state = (DWORD*)nativeState;
-    state[0] = (DWORD)device;
-    state[7] = 0;
-    state[10] = 0;
-    state[13] = 0;
-    state[12] = 0;
-    state[11] = 0;
-    state[3] = 600;
-    state[4] = 300;
-    state[5] = 100;
-    state[6] = 30;
-    for (int i = 0; i < 0x204; ++i)
-        nativeState[0x89 + i] = 0;
+    this->device = device;
+    dialog = 0;
+    active = 0;
+    text = 0;
+    id = 0;
+    type = 0;
+    width = 600;
+    height = 300;
+    buttonWidth = 100;
+    buttonHeight = 30;
+    for (int i = 0; i < sizeof(columnTitles); ++i)
+        ((char*)columnTitles)[i] = 0;
 }
 
 // 0x0006ef10
@@ -56,7 +55,7 @@ bool CDialog::MsgProc(UINT message, WPARAM wparam, LPARAM lparam)
 // 0x0006ef30
 bool CDialog::IsInputHidden()
 {
-    if (*(DWORD*)(nativeState + 0x24))
+    if (input)
         return ChatImeActive();
     return false;
 }
@@ -331,7 +330,7 @@ void CDialog::Hide()
 // 0x0006f2d0
 void CDialog::Draw()
 {
-    if (!active || g_pInput->m_bEnabled || *(DWORD*)g_deviceScoreboard->nativeState)
+    if (!active || g_pInput->m_bEnabled || g_deviceScoreboard->enabled)
         return;
     g_pGame->SetCursorMode(2, FALSE);
     if (!dialog)

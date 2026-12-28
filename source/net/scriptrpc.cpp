@@ -1409,7 +1409,7 @@ void ScrMoveObject(RPCParameters* parameters)
     stream.Read(rotationX);
     stream.Read(rotationY);
     stream.Read(rotationZ);
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing && edit->GetObjectId() == id)
         return;
     CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
@@ -1870,7 +1870,7 @@ void ClickTextDraw(RPCParameters* parameters)
     stream.Read(color);
     if (g_renderObjectSelection && g_renderObjectSelection->enabled)
         g_renderObjectSelection->Enable(FALSE);
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (enabled)
@@ -2071,7 +2071,7 @@ void ScrDeathMessage(RPCParameters* parameters)
         }
     }
     if (g_deviceDeathWindow)
-        ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(killerName, victimName, killerColor, victimColor, weapon);
+        g_deviceDeathWindow->AddMessage(killerName, victimName, killerColor, victimColor, weapon);
 }
 // 0x0001da90
 void ScrSetPlayerName(RPCParameters* parameters)

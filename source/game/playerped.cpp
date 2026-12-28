@@ -1152,7 +1152,7 @@ void CPed::ProcessDancePoseWeapon()
 {
     if (!m_bDancing)
         return;
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x80))
+    if (g_deviceObjectEdit && g_deviceObjectEdit->editing)
         unknown2f8 = 0;
     if (!m_pGamePed || !GamePoolPedGetAt(m_nHandle))
         return;

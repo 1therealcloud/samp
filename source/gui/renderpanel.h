@@ -11,11 +11,15 @@ class CDXUTDialog;
 class CRenderPanel
 {
 public:
-    BYTE nativeState[0x28];
+    IDirect3DDevice9* device;
+    int x, y, width, height;
+    int sliderWidth, sliderHeight, rowHeight;
+    CDXUTDialog* dialog;
+    BOOL shown;
     // 0x00060d80
     BOOL IsShown()
     {
-        return *(BOOL*)(nativeState + 0x24);
+        return shown;
     }
     // 0x00071100
     CRenderPanel(IDirect3DDevice9* device);

@@ -39,14 +39,7 @@ struct ObjectMaterialState
 };
 class CObject : public CEntity
 {
-    friend class CObjectPool;
-    friend void GameHook_000a4e70();
-    // 0x000a8430
-    friend void* __cdecl ObjectApplyMaterials(void* atomic, void* object);
-    // 0x000a86c0
-    friend void* __cdecl ObjectSaveMaterials(void* atomic, void* object);
-    // 0x000a8740
-    friend void* __cdecl ObjectRestoreMaterials(void* atomic, void* object);
+public:
     // Set after successful backend lookup; IsAdded tests this raw byte.
     BYTE backendCreationMarker;
     BYTE renderReady;
@@ -84,7 +77,6 @@ class CObject : public CEntity
     DWORD unknown1195;
     BYTE timeVisibilityEnabled, visibilityStartHour, visibilityEndHour;
 
-public:
     // Direct pointer to the internal Euler vector; no copy or backend query.
     // 0x000715c0
     CVector* GetRotation()

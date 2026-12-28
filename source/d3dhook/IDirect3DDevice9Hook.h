@@ -276,13 +276,13 @@ void GameDeviceIntegrityCycle();
 // 0x001e0490
 extern BOOL g_deviceMaterialOverrideEnabled;
 // 0x001e0494
-extern BYTE* g_deviceMaterialOverrides;
+extern class CObject* g_deviceMaterialOverrides;
 // 0x0017ebf0
 extern DWORD g_deviceMaterialIndex;
 // 0x0018f564
 extern void* g_devicePlateTexture;
 // 0x002aca30
-extern BYTE* g_devicePlateManager;
+extern class CLicensePlate* g_devicePlateManager;
 // 0x000a41d0
 void* GameGetVehiclePlateTexture();
 // 0x000c54f0

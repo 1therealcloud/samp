@@ -27,17 +27,24 @@ public:
     {
         return TRUE;
     }
-    BYTE unknown00[0x78];
-    DWORD unknown78, unknown7c, editing, unknown84;
+    SIZE buttonSize;
+    RECT buttonRects[7]; // x, y, z, move, rotate, scale, save
+    DWORD entityType; // 1 object, 2 attached object
+    int editMode; // 0 position, 1 rotation, 2 scale
+    BOOL editing, controlsVisible;
     WORD objectId;
-    BYTE unknown8a[8];
+    int attachedSlot;
+    BOOL playerObject;
     CVector rotation;
     DWORD lastTick;
-    BYTE flags[5], unknowna7[0x5c];
+    BYTE canScale, dragging, axisReversed[3];
+    POINT mousePosition, clickPosition;
+    BOOL axisVertical[3];
+    CMatrix dragMatrix;
     IDirect3DDevice9* device;
     ID3DXLine* line;
     ID3DXFont *smallFont, *largeFont;
-    DWORD unknown113;
+    int hoveredButton; // -1 none, 10 save
     // 0x00071a30
     const char* GetMaxSizeChar();
     // Selector is an axis (0..2), not a boolean font selector.

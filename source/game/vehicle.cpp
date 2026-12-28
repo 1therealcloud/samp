@@ -856,7 +856,7 @@ void CVehicle::ConstructLicensePlate()
     {
         const char* text = m_szLicensePlateText;
         if (strlen(text))
-            m_pLicensePlateTexture = ((CLicensePlate*)g_devicePlateManager)->Create(text);
+            m_pLicensePlateTexture = g_devicePlateManager->Create(text);
     }
 }
 

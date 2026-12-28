@@ -59,7 +59,7 @@ void CTextDrawPool::Delete(WORD id)
 void CTextDrawPool::Draw()
 {
     int i = 0;
-    if (!g_deviceScoreboard || !*(DWORD*)g_deviceScoreboard)
+    if (!g_deviceScoreboard || !g_deviceScoreboard->enabled)
     {
         do
         {

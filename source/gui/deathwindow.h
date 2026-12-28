@@ -27,21 +27,14 @@ public:
     ~CDeathWindow();
     // 0x000695f0
     void CreateAuxiliaryFonts();
-    union
-    {
-        BYTE nativeState[0x157];
-        struct
-        {
-            BOOL enabled;
-            DeathWindowEntry entries[5];
-            int longestNickWidth, weaponWidth, weaponHeight;
-            ID3DXFont *font, *weaponFont, *weaponBackgroundFont;
-            ID3DXSprite* sprite;
-            IDirect3DDevice9* device;
-            BOOL auxiliaryFontsInitialized;
-            ID3DXFont *auxiliaryFont, *auxiliaryBackgroundFont;
-        };
-    };
+    BOOL enabled;
+    DeathWindowEntry entries[5];
+    int longestNickWidth, weaponWidth, weaponHeight;
+    ID3DXFont *font, *weaponFont, *weaponBackgroundFont;
+    ID3DXSprite* sprite;
+    IDirect3DDevice9* device;
+    BOOL auxiliaryFontsInitialized;
+    ID3DXFont *auxiliaryFont, *auxiliaryBackgroundFont;
     // 0x00060d70
     void ToggleEnabled()
     {
@@ -73,6 +66,5 @@ public:
 STATIC_ASSERT(sizeof(DeathWindowEntry) == 59);
 STATIC_ASSERT(sizeof(CDeathWindow) == 0x157);
 STATIC_ASSERT(offsetof(CDeathWindow, font) == 0x137);
-// 0x00118354
 
 #endif // DEATHWINDOW_H

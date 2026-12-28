@@ -92,13 +92,13 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
     g_deviceFonts->DrawLittleText(sprite, text, rect, 0x100, color, TRUE);
     if (!drawStatus)
         return;
-    CDeathWindow* window = (CDeathWindow*)g_deviceDeathWindow;
+    CDeathWindow* window = g_deviceDeathWindow;
     if (!window)
         return;
     if (!window->AreAuxiliaryFontsInitialized())
     {
         window->CreateAuxiliaryFonts();
-        window = (CDeathWindow*)g_deviceDeathWindow;
+        window = g_deviceDeathWindow;
     }
     ID3DXFont* front = window->auxiliaryFont;
     ID3DXFont* back = window->auxiliaryBackgroundFont;

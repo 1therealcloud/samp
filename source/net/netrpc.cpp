@@ -133,7 +133,7 @@ void EnterEditObject(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     if (g_renderTextDrawSelection && g_renderTextDrawSelection->IsEnabled())
         g_renderTextDrawSelection->Disable();
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (g_renderObjectSelection)
@@ -146,7 +146,7 @@ void ScrCancelEdit(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    CObjectEdit* edit = (CObjectEdit*)g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
@@ -1150,7 +1150,7 @@ void EditAttachedObject(RPCParameters* parameters)
     stream.Read(index);
     if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
         g_renderObjectSelection->Enable(FALSE);
-    ((CObjectEdit*)g_deviceObjectEdit)->EnterEditAttachedObject(index);
+    g_deviceObjectEdit->EnterEditAttachedObject(index);
 }
 
 // 0x00011770
@@ -1168,9 +1168,9 @@ void EditObject(RPCParameters* parameters)
     if (g_renderTextDrawSelection && g_renderTextDrawSelection->IsEnabled())
         g_renderTextDrawSelection->Disable();
     if (playerObject)
-        ((CObjectEdit*)g_deviceObjectEdit)->EnterEditObject(id, TRUE);
+        g_deviceObjectEdit->EnterEditObject(id, TRUE);
     else
-        ((CObjectEdit*)g_deviceObjectEdit)->EnterEditObject(id, FALSE);
+        g_deviceObjectEdit->EnterEditObject(id, FALSE);
 }
 
 // 0x00011860

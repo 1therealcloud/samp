@@ -50,7 +50,7 @@ void CObjectSelection::DrawLabels()
     object->GetMatrix(&matrix);
     CVector position;
     memcpy(&position, &matrix.position, 12);
-    ((CObjectEdit*)g_deviceObjectEdit)->RenderAxes(&matrix, 1.0f);
+    g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
     char text[260];
     sprintf(text, "[id: %d, type: %d]\nDistance: %.2fm\n", (unsigned)objectId, object->GetModelIndex(), object->GetDistanceToCamera());
     g_deviceLabel->Begin();

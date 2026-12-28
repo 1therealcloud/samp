@@ -48,14 +48,14 @@ void Commands::TestDeathWindow(char*)
 {
     if (!g_deviceDeathWindow)
         return;
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper333", 0xffffffff, 0xffffffff, 1);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 5);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 15);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 14);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 2);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(0, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage(0, "Pooper", 0xffffffff, 0xffffffff, 255);
-    ((CDeathWindow*)g_deviceDeathWindow)->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper333", 0xffffffff, 0xffffffff, 1);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 5);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 15);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 14);
+    g_deviceDeathWindow->AddMessage("Pooper", "Pooper", 0xffffffff, 0xffffffff, 2);
+    g_deviceDeathWindow->AddMessage(0, "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 5);
+    g_deviceDeathWindow->AddMessage(0, "Pooper", 0xffffffff, 0xffffffff, 255);
+    g_deviceDeathWindow->AddMessage("Pooper", "PooperPooperPooper0001", 0xffffffff, 0xffffffff, 0);
 }
 
 // 0x00068050
@@ -98,7 +98,7 @@ void Commands::SetChatFontSize(char* params)
                 g_pChat->UpdateScrollbar();
             }
             if (g_deviceDeathWindow)
-                ((CDeathWindow*)g_deviceDeathWindow)->ResetFonts();
+                g_deviceDeathWindow->ResetFonts();
             ClientRefreshGuiFonts();
             return;
         }

@@ -112,7 +112,7 @@ CMatrix g_objectAttachmentMatrix = {0};
 // 0x001e0490
 BOOL g_deviceMaterialOverrideEnabled = 0;
 // 0x001e0494
-BYTE* g_deviceMaterialOverrides = 0;
+CObject* g_deviceMaterialOverrides = 0;
 // 0x001e0498
 void* g_objectSharedMaterialTexture = 0;
 // 0x001e049c
@@ -560,7 +560,6 @@ void* __cdecl ObjectRestoreMaterials(void* atomic, void* object)
 // 0x000a87f0
 void CObject::ProcessMaterials()
 {
-    BYTE* state = (BYTE*)this;
     if (!hasMaterials)
         return;
     BYTE* rw = (BYTE*)GetRwObject();
@@ -578,7 +577,7 @@ void CObject::ProcessMaterials()
         return;
     }
     g_deviceMaterialOverrideEnabled = 1;
-    g_deviceMaterialOverrides = state;
+    g_deviceMaterialOverrides = this;
     void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectApplyMaterials, this);
@@ -904,7 +903,6 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
 // 0x000a9020
 CObject::~CObject()
 {
-    BYTE* state = (BYTE*)this;
     m_pGameEntity = GamePoolObjectGetAt(m_nHandle);
     // Native deliberately skips resource cleanup with no valid backend or on quit.
     if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || g_clientQuitRequested)
@@ -936,7 +934,7 @@ CObject::~CObject()
                 *text = 0;
             }
         }
-        if (g_deviceMaterialOverrides == state)
+        if (g_deviceMaterialOverrides == this)
         {
             g_deviceMaterialOverrides = 0;
             g_deviceMaterialOverrideEnabled = 0;

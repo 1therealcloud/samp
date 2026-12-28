@@ -38,63 +38,62 @@ void CScoreboard::Recalc()
 {
     RECT rect;
     GetClientRect((*(HWND*)0x00c97c1c), &rect);
-    *(float*)(nativeState + 0x10) = 1.0f;
-    *(float*)(nativeState + 8) = (float)rect.right * 0.5f - *(float*)(nativeState + 0x14) * 0.5f;
-    *(float*)(nativeState + 12) = (float)rect.bottom * 0.5f - *(float*)(nativeState + 0x18) * 0.5f;
+    scale = 1.0f;
+    x = (float)rect.right * 0.5f - width * 0.5f;
+    y = (float)rect.bottom * 0.5f - height * 0.5f;
 }
 
 // 0x0006e3c0
 void CScoreboard::GetRect(RECT* rect)
 {
-    int left = (int)*(float*)(nativeState + 8);
+    int left = (int)x;
     rect->left = left;
-    rect->right = left + (int)*(float*)(nativeState + 0x14);
-    int top = (int)*(float*)(nativeState + 12);
+    rect->right = left + (int)width;
+    int top = (int)y;
     rect->top = top;
-    rect->bottom = top + (int)*(float*)(nativeState + 0x18);
+    rect->bottom = top + (int)height;
 }
 
 // 0x0006e410
 void CScoreboard::Close(bool restoreCursor)
 {
-    if (*(DWORD*)nativeState && *(CDXUTDialog**)(nativeState + 0x34))
+    if (enabled && dialog)
     {
-        (*(CDXUTDialog**)(nativeState + 0x34))->SetVisible(false);
-        (*(CDXUTListBox**)(nativeState + 0x38))->SetEnabled(false);
-        (*(CDXUTListBox**)(nativeState + 0x38))->SetVisible(false);
+        dialog->SetVisible(false);
+        list->SetEnabled(false);
+        list->SetVisible(false);
         if (restoreCursor)
             g_pGame->SetCursorMode(0, FALSE);
-        *(DWORD*)nativeState = 0;
+        enabled = 0;
     }
 }
 
 // 0x0006e460
 CScoreboard::CScoreboard(IDirect3DDevice9* device)
 {
-    DWORD* state = (DWORD*)nativeState;
-    state[12] = (DWORD)device;
-    state[13] = 0;
-    state[14] = 0;
-    state[15] = 0;
-    state[16] = 0;
-    state[1] = 0;
+    this->device = device;
+    dialog = 0;
+    list = 0;
+    unknown3c = 0;
+    sortMode = 0;
+    playerCount = 0;
     if (!g_pGame || (*(int*)0x00c17044) <= 800)
     {
-        state[5] = 0x44200000;
-        state[6] = 0x43f00000;
+        width = 640.0f;
+        height = 480.0f;
     }
     else
     {
-        state[5] = 0x44480000;
-        state[6] = 0x44160000;
+        width = 800.0f;
+        height = 600.0f;
     }
-    state[7] = 0x42700000;
-    state[8] = 0;
-    state[9] = 0x3dae147b;
-    state[10] = 0x3e880000;
-    state[11] = 0x3ee00000;
+    headerHeight = 60.0f;
+    unknown20 = 0;
+    idWidthRatio = 0.085f;
+    scoreWidthRatio = 0.265625f;
+    nameWidthRatio = 0.4375f;
     Recalc();
-    state[0] = 0;
+    enabled = 0;
 }
 
 // 0x0006e4e0
@@ -150,14 +149,14 @@ void CScoreboard::UpdateList()
     list->RemoveAllItems();
     players = g_pNetGame->GetPlayerPool();
     int count = players->GetCount(FALSE) + 1;
-    DWORD localId = *(WORD*)players;
+    DWORD localId = players->localId;
     ScoreboardRow* rows = (ScoreboardRow*)calloc(count, sizeof(ScoreboardRow));
     // Native has no allocation failure branch and copies names without a bound.
     strcpy(rows[0].name, players->GetLocalPlayerName());
-    rows[0].color = (*(CLocalPlayer**)((BYTE*)players + 0x1e))->GetColorAsARGB();
+    rows[0].color = players->GetLocalPlayer()->GetColorAsARGB();
     rows[0].score = players->GetLocalScore();
     rows[0].ping = players->GetLocalPing();
-    rows[0].id = *(WORD*)players;
+    rows[0].id = players->localId;
     int index = 1;
     for (int id = 0; id < 1004; id++)
     {
@@ -286,14 +285,14 @@ void CScoreboard::Draw()
 // 0x0006ee10
 void CScoreboard::Enable()
 {
-    if (!*(DWORD*)nativeState && *(CDXUTDialog**)(nativeState + 0x34))
+    if (!enabled && dialog)
     {
-        (*(CDXUTDialog**)(nativeState + 0x34))->SetVisible(true);
-        (*(CDXUTListBox**)(nativeState + 0x38))->SetEnabled(true);
-        (*(CDXUTListBox**)(nativeState + 0x38))->UpdateRects();
-        (*(CDXUTListBox**)(nativeState + 0x38))->SetVisible(true);
+        dialog->SetVisible(true);
+        list->SetEnabled(true);
+        list->UpdateRects();
+        list->SetVisible(true);
         UpdateList();
         g_pGame->SetCursorMode(3, FALSE);
-        *(DWORD*)nativeState = 1;
+        enabled = 1;
     }
 }

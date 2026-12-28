@@ -68,7 +68,7 @@ CDownloadWindow* g_renderDownloadWindow = 0;
 // 0x002ac9ec
 CLabel* g_deviceLabel = 0;
 // 0x002ac9f0
-BYTE* g_deviceObjectEdit = 0;
+CObjectEdit* g_deviceObjectEdit = 0;
 // 0x002ac9f4
 CObjectSelection* g_renderObjectSelection = 0;
 // 0x002ac9f8
@@ -88,7 +88,7 @@ CChat* g_pChat = 0;
 // 0x002aca14
 CInput* g_pInput = 0;
 // 0x002aca18
-BYTE* g_deviceDeathWindow = 0;
+CDeathWindow* g_deviceDeathWindow = 0;
 // 0x002aca1c
 CAudioStream* g_renderAudioStream = 0;
 // 0x002aca20
@@ -100,7 +100,7 @@ CCustomModels* g_customModels = 0;
 // 0x002aca2c
 CFonts* g_deviceFonts = 0;
 // 0x002aca30
-BYTE* g_devicePlateManager = 0;
+CLicensePlate* g_devicePlateManager = 0;
 // 0x002aca34
 CObjectMaterialText* g_deviceMaterialText = 0;
 // 0x002aca38
@@ -413,38 +413,38 @@ void ClientDeviceObjectsLost()
     if (g_deviceLabel)
         g_deviceLabel->OnLostDevice();
     if (g_devicePlateManager)
-        ((CLicensePlate*)g_devicePlateManager)->OnLostDevice();
+        g_devicePlateManager->OnLostDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnLostDevice();
     if (g_pNetGame && g_pNetGame->GetObjectPool())
         g_pNetGame->GetObjectPool()->ShutdownMaterials();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x137))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x137))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13b))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13b))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13f))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x14f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x14f))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x153))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x153))->OnLostDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x143))
-        (*(ID3DXSprite**)(g_deviceDeathWindow + 0x143))->OnLostDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10b))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10b))->OnLostDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10f))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10f))->OnLostDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x107))
-        (*(ID3DXLine**)(g_deviceObjectEdit + 0x107))->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->font)
+        g_deviceDeathWindow->font->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponFont)
+        g_deviceDeathWindow->weaponFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponBackgroundFont)
+        g_deviceDeathWindow->weaponBackgroundFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryFont)
+        g_deviceDeathWindow->auxiliaryFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryBackgroundFont)
+        g_deviceDeathWindow->auxiliaryBackgroundFont->OnLostDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->sprite)
+        g_deviceDeathWindow->sprite->OnLostDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
+        g_deviceObjectEdit->smallFont->OnLostDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
+        g_deviceObjectEdit->largeFont->OnLostDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->line)
+        g_deviceObjectEdit->line->OnLostDevice();
     if (g_pChat)
         g_pChat->OnLostDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63a6))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63a6))->OnLostDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63aa))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63aa))->OnLostDevice();
+    if (g_pChat && g_pChat->m_pTextSprite)
+        g_pChat->m_pTextSprite->OnLostDevice();
+    if (g_pChat && g_pChat->m_pSprite)
+        g_pChat->m_pSprite->OnLostDevice();
     if (g_pInput && g_pInput->m_bEnabled)
         g_pInput->Close();
-    if (g_deviceScoreboard && *(DWORD*)g_deviceScoreboard)
+    if (g_deviceScoreboard && g_deviceScoreboard->enabled)
         g_deviceScoreboard->Close(true);
     if (g_deviceDialogResources)
         g_deviceDialogResources->OnLostDevice();
@@ -483,33 +483,33 @@ void ClientDeviceObjectsReset()
     if (g_deviceLabel)
         g_deviceLabel->OnResetDevice();
     if (g_devicePlateManager)
-        ((CLicensePlate*)g_devicePlateManager)->OnResetDevice();
+        g_devicePlateManager->OnResetDevice();
     if (g_deviceMaterialText)
         g_deviceMaterialText->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x137))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x137))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13b))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13b))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x13f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x13f))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x14f))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x14f))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x153))
-        (*(ID3DXFont**)(g_deviceDeathWindow + 0x153))->OnResetDevice();
-    if (g_deviceDeathWindow && *(DWORD*)(g_deviceDeathWindow + 0x143))
-        (*(ID3DXSprite**)(g_deviceDeathWindow + 0x143))->OnResetDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10b))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10b))->OnResetDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x10f))
-        (*(ID3DXFont**)(g_deviceObjectEdit + 0x10f))->OnResetDevice();
-    if (g_deviceObjectEdit && *(DWORD*)(g_deviceObjectEdit + 0x107))
-        (*(ID3DXLine**)(g_deviceObjectEdit + 0x107))->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->font)
+        g_deviceDeathWindow->font->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponFont)
+        g_deviceDeathWindow->weaponFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->weaponBackgroundFont)
+        g_deviceDeathWindow->weaponBackgroundFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryFont)
+        g_deviceDeathWindow->auxiliaryFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->auxiliaryBackgroundFont)
+        g_deviceDeathWindow->auxiliaryBackgroundFont->OnResetDevice();
+    if (g_deviceDeathWindow && g_deviceDeathWindow->sprite)
+        g_deviceDeathWindow->sprite->OnResetDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
+        g_deviceObjectEdit->smallFont->OnResetDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
+        g_deviceObjectEdit->largeFont->OnResetDevice();
+    if (g_deviceObjectEdit && g_deviceObjectEdit->line)
+        g_deviceObjectEdit->line->OnResetDevice();
     if (g_pChat)
         g_pChat->OnResetDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63a6))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63a6))->OnResetDevice();
-    if (g_pChat && *(DWORD*)((BYTE*)g_pChat + 0x63aa))
-        (*(ID3DXSprite**)((BYTE*)g_pChat + 0x63aa))->OnResetDevice();
+    if (g_pChat && g_pChat->m_pTextSprite)
+        g_pChat->m_pTextSprite->OnResetDevice();
+    if (g_pChat && g_pChat->m_pSprite)
+        g_pChat->m_pSprite->OnResetDevice();
     g_gameD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &g_deviceCursorSurface, 0);
     D3DXLoadSurfaceFromFileA(g_deviceCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
     if (g_deviceCursorSurface)
@@ -619,7 +619,7 @@ void ClientInitializeDeviceAndGui()
         ClientInitializeDialogResources();
         if (g_clientSettings.online)
         {
-            g_deviceDeathWindow = (BYTE*)new CDeathWindow(g_gameD3DDevice);
+            g_deviceDeathWindow = new CDeathWindow(g_gameD3DDevice);
             g_deviceSpawnScreen = new CSpawnScreen(g_gameD3DDevice);
             g_devicePlayerTags = new CPlayerTags(g_gameD3DDevice);
             g_deviceScoreboard = new CScoreboard(g_gameD3DDevice);
@@ -632,10 +632,10 @@ void ClientInitializeDeviceAndGui()
             g_renderChatBubble = new CChatBubble;
         }
         g_deviceLabel = new CLabel(g_gameD3DDevice);
-        g_deviceObjectEdit = (BYTE*)new CObjectEdit(g_gameD3DDevice);
+        g_deviceObjectEdit = new CObjectEdit(g_gameD3DDevice);
         g_renderObjectSelection = new CObjectSelection;
         g_renderTextDrawSelection = new CTextDrawSelection;
-        g_devicePlateManager = (BYTE*)new CLicensePlate(g_gameD3DDevice);
+        g_devicePlateManager = new CLicensePlate(g_gameD3DDevice);
         g_deviceMaterialText = new CObjectMaterialText(g_gameD3DDevice);
         g_modelPreview = new CModelPreview;
         ClientInitializeGui();

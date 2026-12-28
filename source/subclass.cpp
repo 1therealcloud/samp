@@ -55,17 +55,17 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
     {
         if (!g_pGame->IsMenuVisible() && message == WM_KEYUP && wparam == VK_TAB)
         {
-            if (*(DWORD*)g_deviceScoreboard)
+            if (g_deviceScoreboard->enabled)
                 g_deviceScoreboard->Close(true);
             else if (!g_renderPanel->IsShown())
                 g_deviceScoreboard->Enable();
         }
-        if (*(DWORD*)g_deviceScoreboard && !g_pGame->IsMenuVisible())
+        if (g_deviceScoreboard->enabled && !g_pGame->IsMenuVisible())
             g_guiScoreboardDialog->MsgProc(window, message, wparam, lparam);
     }
     if (g_renderSecondDialog && g_renderSecondDialog->GetVisible() && !g_pGame->IsMenuVisible())
         g_renderSecondDialog->MsgProc(window, message, wparam, lparam);
-    if (g_renderDialog && g_guiServerDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28) && !*(DWORD*)g_deviceScoreboard && !g_pInput->m_bEnabled &&
+    if (g_renderDialog && g_guiServerDialog && g_renderDialog->active && !g_deviceScoreboard->enabled && !g_pInput->m_bEnabled &&
         !g_pGame->IsMenuVisible() && g_guiServerDialog->MsgProc(window, message, wparam, lparam))
     {
         if (message == WM_CHAR && wparam == VK_ESCAPE && !g_renderDialog->IsInputHidden())
@@ -74,11 +74,11 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
     }
     if (g_deviceObjectEdit)
     {
-        if (((CObjectEdit*)g_deviceObjectEdit)->MsgProc(message, wparam, lparam))
+        if (g_deviceObjectEdit->MsgProc(message, wparam, lparam))
             return 0;
-        if (*(DWORD*)(g_deviceObjectEdit + 0x80) && message == WM_CHAR && wparam == VK_ESCAPE)
+        if (g_deviceObjectEdit->editing && message == WM_CHAR && wparam == VK_ESCAPE)
         {
-            ((CObjectEdit*)g_deviceObjectEdit)->Disable(FALSE);
+            g_deviceObjectEdit->Disable(FALSE);
             return 0;
         }
     }
@@ -102,13 +102,13 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             return 0;
         }
     }
-    if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !*(DWORD*)g_deviceScoreboard && !g_pInput->m_bEnabled && !g_pGame->IsMenuVisible() &&
+    if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !g_deviceScoreboard->enabled && !g_pInput->m_bEnabled && !g_pGame->IsMenuVisible() &&
         g_guiPanelDialog->MsgProc(window, message, wparam, lparam))
         return 0;
     // Native snapshots these five pointers before its message switch.
     CInput* input = g_pInput;
     CScoreboard* scoreboard = g_deviceScoreboard;
-    BYTE* edit = g_deviceObjectEdit;
+    CObjectEdit* edit = g_deviceObjectEdit;
     CObjectSelection* selection = g_renderObjectSelection;
     CTextDrawSelection* text = g_renderTextDrawSelection;
     switch (message)
@@ -118,15 +118,15 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             {
                 if (input && input->m_bEnabled)
                     return 0;
-                if (scoreboard && *(DWORD*)scoreboard)
+                if (scoreboard && scoreboard->enabled)
                     return 0;
-                if (g_renderDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28))
+                if (g_renderDialog && g_renderDialog->active)
                     return 0;
                 if (g_renderPanel && g_renderPanel->IsShown())
                     return 0;
                 if (g_renderSecondDialog && g_renderSecondDialog->GetVisible())
                     return 0;
-                if (edit && *(DWORD*)(edit + 0x80))
+                if (edit && edit->editing)
                     return 0;
                 if (selection && selection->enabled)
                     return 0;
@@ -146,7 +146,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             }
             return 1;
         case WM_KILLFOCUS:
-            if (scoreboard && *(DWORD*)scoreboard)
+            if (scoreboard && scoreboard->enabled)
                 scoreboard->Close(true);
             if (g_pInput && g_pInput->m_bEnabled)
                 g_pInput->Close();
@@ -161,7 +161,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
         case WM_LBUTTONDOWN:
         {
             RECT rect;
-            if (scoreboard && *(DWORD*)scoreboard)
+            if (scoreboard && scoreboard->enabled)
             {
                 int x = (short)LOWORD(lparam), y = (short)HIWORD(lparam);
                 scoreboard->GetRect(&rect);
@@ -171,7 +171,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
                     return 0;
                 }
             }
-            else if (input && input->m_bEnabled && !*(DWORD*)(edit + 0x80) && !selection->enabled)
+            else if (input && input->m_bEnabled && !edit->editing && !selection->enabled)
             {
                 int x = (short)LOWORD(lparam), y = (short)HIWORD(lparam);
                 input->GetRect((InputRect*)&rect);
@@ -197,7 +197,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             }
             if (g_clientScoreboardOutsideClick)
             {
-                if (scoreboard && *(DWORD*)scoreboard)
+                if (scoreboard && scoreboard->enabled)
                     scoreboard->Close(true);
                 g_clientScoreboardOutsideClick = 0;
                 return 0;
@@ -293,7 +293,7 @@ BOOL ClientHandleKeyRelease(unsigned int key)
     switch (key)
     {
         case VK_RETURN:
-            if (g_renderDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28))
+            if (g_renderDialog && g_renderDialog->active)
             {
                 g_renderDialog->Close(1);
                 return FALSE;
@@ -313,7 +313,7 @@ BOOL ClientHandleKeyRelease(unsigned int key)
             g_renderScreenshotRequested = 1;
             return FALSE;
         case VK_F9:
-            ((CDeathWindow*)g_deviceDeathWindow)->ToggleEnabled();
+            g_deviceDeathWindow->ToggleEnabled();
             return FALSE;
         case VK_PRIOR:
             if (g_pNetGame && g_pChat && !g_pInput->IsActive())
@@ -369,7 +369,7 @@ BOOL ClientHandleCharacter(unsigned int character)
             return TRUE;
         }
     }
-    else if (g_deviceScoreboard && *(DWORD*)g_deviceScoreboard)
+    else if (g_deviceScoreboard && g_deviceScoreboard->enabled)
     {
         if (character == 27)
         {
@@ -377,7 +377,7 @@ BOOL ClientHandleCharacter(unsigned int character)
             return TRUE;
         }
     }
-    else if (g_renderDialog && *(DWORD*)(g_renderDialog->nativeState + 0x28))
+    else if (g_renderDialog && g_renderDialog->active)
     {
         if (character == 27)
         {
@@ -385,7 +385,7 @@ BOOL ClientHandleCharacter(unsigned int character)
             return TRUE;
         }
     }
-    else if ((character == 'T' || character == '`' || character == 't') && g_pInput && (!g_renderDialog || !*(DWORD*)(g_renderDialog->nativeState + 0x28)) &&
+    else if ((character == 'T' || character == '`' || character == 't') && g_pInput && (!g_renderDialog || !g_renderDialog->active) &&
              !g_pGame->IsMenuVisible())
     {
         g_pInput->Open();
