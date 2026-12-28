@@ -36,7 +36,7 @@ void DumpNetworkStateInformation(char* text)
         {
             CPlayerInfo* info = pool->m_pPlayers[index];
             CRemotePlayer* player = info ? info->m_pPlayer : 0;
-            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->GetState(), (unsigned)player->m_state.m_VehicleID);
+            sprintf(line, "P%u (%u,%u) ", (unsigned)index, (unsigned)player->GetState(), (unsigned)player->m_VehicleID);
             strcat(text, line);
             if (index > 0 && ((index + 1) % 4) == 0)
                 strcat(text, "\r\n");
@@ -107,8 +107,8 @@ void DumpMain(BOOL includeModules)
     sprintf(szErrorString,
             "SA-MP %s\r\nException At Address: 0x%08X\r\nBase: 0x%08X\r\n\r\nRegisters:\r\nEAX: 0x%08X\tEBX: 0x%08X\tECX: 0x%08X\tEDX: 0x%08X\r\nESI: 0x%08X\tEDI: 0x%08X\tEBP: "
             "0x%08X\tESP: 0x%08X\r\nEFLAGS: 0x%08X\r\n\r\nStack:\r\n",
-            "0.3.DL-R1",
-            pContextRecord->Eip, hInstance, pContextRecord->Eax, pContextRecord->Ebx, pContextRecord->Ecx, pContextRecord->Edx, pContextRecord->Esi, pContextRecord->Edi, pContextRecord->Ebp, pContextRecord->Esp, pContextRecord->EFlags);
+            "0.3.DL-R1", pContextRecord->Eip, hInstance, pContextRecord->Eax, pContextRecord->Ebx, pContextRecord->Ecx, pContextRecord->Edx, pContextRecord->Esi,
+            pContextRecord->Edi, pContextRecord->Ebp, pContextRecord->Esp, pContextRecord->EFlags);
 
     ClientDumpMemory((const BYTE*)pContextRecord->Esp, 640, szErrorString, TRUE);
     sprintf(text, "\r\nSCM Op: 0x%X, lDbg: %d LastRendObj: %u\r\n", dwScmOpcodeDebug, bScmLocalDebug, (unsigned)g_clientCrashLastRenderedObject);

@@ -1388,8 +1388,7 @@ BOOL CPlayerPed::OpenParachute()
         m_dwParachuteObject = 0;
         return FALSE;
     }
-    ScriptCommand(&g_pedBehaviorAttachCommand, m_dwParachuteObject, m_dwGTAId, 0.0, 0.0, 0.0, 0.0,
-                              0.0, 0.0);
+    ScriptCommand(&g_pedBehaviorAttachCommand, m_dwParachuteObject, m_dwGTAId, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     ScriptCommand(&set_object_visible, m_dwParachuteObject, 0);
     ScriptCommand(&set_object_scaling, m_dwParachuteObject, 0.0);
     ScriptCommand(&apply_object_animation, m_dwParachuteObject, "PARA_OPEN_O", "PARACHUTE", 1000.0, 0, 1);
@@ -1860,8 +1859,8 @@ void CPlayerPed::StartPissing()
         return;
     if (m_bytePlayerNumber == 0)
         ApplyAnimation("PISS_LOOP", "PAULNMAC", 4.0f, 1, 0, 0, 0, -1);
-    ScriptCommand(&attach_particle_to_actor2, "PETROLCAN", m_dwGTAId, 0.0, 0.57999998331069946, (-0.079999998211860657),
-                              0.0, 0.0099999997764825821, 0.0, 1, &m_dwPissParticlesHandle);
+    ScriptCommand(&attach_particle_to_actor2, "PETROLCAN", m_dwGTAId, 0.0, 0.57999998331069946, (-0.079999998211860657), 0.0, 0.0099999997764825821, 0.0, 1,
+                  &m_dwPissParticlesHandle);
     ScriptCommand(&make_particle_visible, *&m_dwPissParticlesHandle);
     m_iPissingState = 1;
 }
@@ -3792,8 +3791,8 @@ void CPlayerPed::AddAccessory(int index, const PedAccessoryState* info)
     MATRIX4X4 matrix;
     GetMatrix(&matrix);
     m_AccessoryInfo[index] = *info;
-    if (m_AccessoryInfo[index].model < 0 && g_customModels && g_customModels->IsObjectEntry(m_AccessoryInfo[index].model) && !g_customModels->GetLoadedFlag(m_AccessoryInfo[index].model) &&
-        !g_customModels->LoadObjectEntry(m_AccessoryInfo[index].model))
+    if (m_AccessoryInfo[index].model < 0 && g_customModels && g_customModels->IsObjectEntry(m_AccessoryInfo[index].model) &&
+        !g_customModels->GetLoadedFlag(m_AccessoryInfo[index].model) && !g_customModels->LoadObjectEntry(m_AccessoryInfo[index].model))
         m_AccessoryInfo[index].model = 18631;
     CObject* object = new CObject(m_AccessoryInfo[index].model, matrix.pos.X, matrix.pos.Y, matrix.pos.Z, m_AccessoryInfo[index].rotation, 200.0f, 1, 0, 0);
     m_pAccessoryObjects[index] = object;

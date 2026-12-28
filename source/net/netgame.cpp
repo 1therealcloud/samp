@@ -381,7 +381,8 @@ void CNetGame::SpawnScreen()
 // 0x00008750
 void CNetGame::ProcessCustomModelWait()
 {
-    if (g_customModels && !m_byteModelWaitActive && m_pPools->m_pPlayerPool->GetLocalPlayer()->IsActive() && g_customModels->GetActiveVirtualWorld() && g_customModels->MarkResourceRequests() > 0)
+    if (g_customModels && !m_byteModelWaitActive && m_pPools->m_pPlayerPool->GetLocalPlayer()->IsActive() && g_customModels->GetActiveVirtualWorld() &&
+        g_customModels->MarkResourceRequests() > 0)
     {
         m_byteModelWaitActive = 1;
         pGame->FindPlayerPed()->TogglePlayerControllable(FALSE);
@@ -402,7 +403,7 @@ void CNetGame::ProcessPools()
         if ((DWORD)RakNet::GetTime() - m_dwModelWaitTick <= 1000)
             return;
         m_byteModelWaitActive = 0;
-        if (GetPlayerPool()->GetLocalPlayer()->m_state.m_bIsActive)
+        if (GetPlayerPool()->GetLocalPlayer()->m_bIsActive)
         {
             pGame->FindPlayerPed()->TogglePlayerControllable(TRUE);
             pGame->FindPlayerPed()->SetCollisionFlag(TRUE);

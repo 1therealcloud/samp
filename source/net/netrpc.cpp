@@ -433,7 +433,7 @@ void ScrSetPlayerSkillLevel(RPCParameters* parameters)
         else if (pool->GetSlotState(player) && pool->m_pPlayers[player])
         {
             CRemotePlayer* remote = pool->m_pPlayers[player]->m_pPlayer;
-            if (remote && remote->m_state.m_pPlayerPed && remote->m_state.m_byteState)
+            if (remote && remote->m_pPlayerPed && remote->m_byteState)
                 remote->GetPlayerPed()->SetWeaponSkill(skill, value);
         }
     }
@@ -631,10 +631,10 @@ void RequestSpawn(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     stream.Read(outcome);
     CLocalPlayer* local = pNetGame->GetPlayerPool()->GetLocalPlayer();
-    if (outcome == 2 || (outcome && local->m_state.m_bWaitingForSpawnRequestReply))
+    if (outcome == 2 || (outcome && local->m_bWaitingForSpawnRequestReply))
         local->Spawn();
     else
-        local->m_state.m_bWaitingForSpawnRequestReply = 0;
+        local->m_bWaitingForSpawnRequestReply = 0;
 }
 
 // 0x00010040
@@ -925,7 +925,7 @@ void WorldVehicleRemove(RPCParameters* parameters)
         if (players->GetSlotState(player))
         {
             CRemotePlayer* remote = players->m_pPlayers[player] ? players->m_pPlayers[player]->m_pPlayer : 0;
-            if (remote->GetPlayerPed() && remote->m_state.m_byteState && remote->m_state.m_pCurrentVehicle == vehicle)
+            if (remote->GetPlayerPed() && remote->m_byteState && remote->m_pCurrentVehicle == vehicle)
                 remote->OnExitVehicle();
         }
     for (WORD other = 1; other != 2000; ++other)

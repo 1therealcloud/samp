@@ -1566,8 +1566,9 @@ void CGame::MakeRaceCheckpoint()
         s->m_dwRaceCheckpointHandle = 0;
     }
     s->m_bRaceCheckpointsEnabled = 0;
-    ScriptCommand(&create_racing_checkpoint, (DWORD)s->m_byteRaceType, (double)s->m_vecRaceCheckpointPos.X, (double)s->m_vecRaceCheckpointPos.Y, (double)s->m_vecRaceCheckpointPos.Z,
-                              (double)s->m_vecRaceCheckpointNext.X, (double)s->m_vecRaceCheckpointNext.Y, (double)s->m_vecRaceCheckpointNext.Z, (double)s->m_fRaceCheckpointSize, &s->m_dwRaceCheckpointHandle);
+    ScriptCommand(&create_racing_checkpoint, (DWORD)s->m_byteRaceType, (double)s->m_vecRaceCheckpointPos.X, (double)s->m_vecRaceCheckpointPos.Y,
+                  (double)s->m_vecRaceCheckpointPos.Z, (double)s->m_vecRaceCheckpointNext.X, (double)s->m_vecRaceCheckpointNext.Y, (double)s->m_vecRaceCheckpointNext.Z,
+                  (double)s->m_fRaceCheckpointSize, &s->m_dwRaceCheckpointHandle);
     s->m_bRaceCheckpointsEnabled = 1;
 }
 
@@ -1580,8 +1581,8 @@ void CGame::UpdateCheckpoints()
         CPlayerPed* ped = FindPlayerPed();
         if (ped)
         {
-            ScriptCommand(&is_actor_near_point_3d, ped->m_dwGTAId, (double)s->m_vecCheckpointPos.X, (double)s->m_vecCheckpointPos.Y, (double)s->m_vecCheckpointPos.Z, (double)s->m_vecCheckpointExtent.X,
-                                      (double)s->m_vecCheckpointExtent.Y, (double)s->m_vecCheckpointExtent.Z, 1);
+            ScriptCommand(&is_actor_near_point_3d, ped->m_dwGTAId, (double)s->m_vecCheckpointPos.X, (double)s->m_vecCheckpointPos.Y, (double)s->m_vecCheckpointPos.Z,
+                          (double)s->m_vecCheckpointExtent.X, (double)s->m_vecCheckpointExtent.Y, (double)s->m_vecCheckpointExtent.Z, 1);
             if (!s->m_dwCheckpointMarker)
             {
                 DWORD marker = 0;
@@ -1602,7 +1603,8 @@ void CGame::UpdateCheckpoints()
         if (FindPlayerPed() && !s->m_dwRaceCheckpointMarker)
         {
             DWORD marker = 0;
-            ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecRaceCheckpointPos.X, (double)s->m_vecRaceCheckpointPos.Y, (double)s->m_vecRaceCheckpointPos.Z, 0, &marker);
+            ScriptCommand(&create_radar_marker_without_sphere, (double)s->m_vecRaceCheckpointPos.X, (double)s->m_vecRaceCheckpointPos.Y, (double)s->m_vecRaceCheckpointPos.Z, 0,
+                          &marker);
             ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
             ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
             s->m_dwRaceCheckpointMarker = marker;
@@ -1647,8 +1649,8 @@ void CGame::SetRaceCheckpointInformation(BYTE type, const VECTOR* position, cons
         ScriptCommand(&g_gameDeleteMarkerCommand, m_checkpoints.m_dwRaceCheckpointMarker);
         m_checkpoints.m_dwRaceCheckpointMarker = 0;
         DWORD marker = 0;
-        ScriptCommand(&create_radar_marker_without_sphere, (double)m_checkpoints.m_vecRaceCheckpointPos.X, (double)m_checkpoints.m_vecRaceCheckpointPos.Y, (double)m_checkpoints.m_vecRaceCheckpointPos.Z, 0,
-                                  &marker);
+        ScriptCommand(&create_radar_marker_without_sphere, (double)m_checkpoints.m_vecRaceCheckpointPos.X, (double)m_checkpoints.m_vecRaceCheckpointPos.Y,
+                      (double)m_checkpoints.m_vecRaceCheckpointPos.Z, 0, &marker);
         ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
         ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
         m_checkpoints.m_dwRaceCheckpointMarker = marker;

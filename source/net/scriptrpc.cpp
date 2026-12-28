@@ -287,7 +287,7 @@ void ScrClearAnimations(RPCParameters* parameters)
                 if (remote)
                 {
                     ped = remote->GetPlayerPed();
-                    remote->m_state.m_dwScriptedAnimation = 0;
+                    remote->m_dwScriptedAnimation = 0;
                 }
             }
         }
@@ -560,7 +560,7 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
     else if (pool->GetSlotState((WORD)id))
     {
         CRemotePlayer* remote = pool->GetAt((WORD)id);
-        if (remote->GetPlayerPed() && remote->m_state.m_byteState)
+        if (remote->GetPlayerPed() && remote->m_byteState)
         {
             CPlayerPed* ped = pool->GetAt((WORD)id)->GetPlayerPed();
             if (ped)
@@ -585,7 +585,7 @@ void ScrSetPlayerPos(RPCParameters* parameters)
     stream.Read(position.X);
     stream.Read(position.Y);
     stream.Read(position.Z);
-    local->m_state.m_bSurfingMode = 0;
+    local->m_bSurfingMode = 0;
     local->SetSurfingEntity(0, 0);
     local->GetPlayerPed()->TeleportTo(position.X, position.Y, position.Z);
 }
@@ -603,7 +603,7 @@ void ScrSetPlayerPosFindZ(RPCParameters* parameters)
     stream.Read(position.Y);
     stream.Read(position.Z);
     position.Z = pGame->FindGroundZForCoord(position.X, position.Y, position.Z) + 1.5f;
-    local->m_state.m_bSurfingMode = 0;
+    local->m_bSurfingMode = 0;
     local->SetSurfingEntity(0, 0);
     local->GetPlayerPed()->TeleportTo(position.X, position.Y, position.Z);
 }
@@ -821,7 +821,7 @@ void ScrAttachCameraToObject(RPCParameters* parameters)
     {
         CPlayerPool* players = pNetGame->GetPlayerPool();
         CLocalPlayer* local = players->GetLocalPlayer();
-        local->m_state.m_bSpectateProcessed = 1;
+        local->m_bSpectateProcessed = 1;
         CEntity* object = pNetGame->GetObjectPool()->GetAt(id);
         pGame->GetCamera()->Attach(object);
     }
@@ -852,7 +852,7 @@ void ScrInterpolateCamera(RPCParameters* parameters)
     {
         CPlayerPool* players = pNetGame->GetPlayerPool();
         CLocalPlayer* local = players->GetLocalPlayer();
-        local->m_state.m_bSpectateProcessed = 1;
+        local->m_bSpectateProcessed = 1;
         if (move)
             pGame->GetCamera()->SetMoveVector(&from, &to, time, mode);
         else
@@ -1021,7 +1021,7 @@ void ScrApplyAnimation(RPCParameters* parameters)
                 if (remote)
                 {
                     ped = remote->GetPlayerPed();
-                    remote->m_state.m_dwScriptedAnimation = 1;
+                    remote->m_dwScriptedAnimation = 1;
                 }
             }
         }
@@ -1336,7 +1336,7 @@ void ScrDestroyObject(RPCParameters* parameters)
     CEntity* object = pool->GetAt(id);
     if (object)
     {
-        if (local && local->m_state.m_pSurfingEntity == object)
+        if (local && local->m_pSurfingEntity == object)
         {
             local->ClearSurfingEntityAndMode();
         }
@@ -1489,7 +1489,7 @@ void ScrPlayerSpectatePlayer(RPCParameters* parameters)
     }
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    local->m_state.m_byteSpectateMode = mode;
+    local->m_byteSpectateMode = mode;
     local->SpectatePlayer(id);
 }
 
@@ -1516,7 +1516,7 @@ void ScrPlayerSpectateVehicle(RPCParameters* parameters)
     }
     CPlayerPool* players = pNetGame->GetPlayerPool();
     CLocalPlayer* local = players->GetLocalPlayer();
-    local->m_state.m_byteSpectateMode = mode;
+    local->m_byteSpectateMode = mode;
     local->SpectateVehicle(id);
 }
 
@@ -1558,8 +1558,8 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
     if (player == pNetGame->GetPlayerPool()->GetLocalPlayerID())
     {
         CPlayerPed* ped = pNetGame->GetPlayerPool()->GetLocalPlayer()->GetPlayerPed();
-        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY,
-                              (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
+        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY, (double)offsetZ, (double)rotationX, (double)rotationY,
+                      (double)rotationZ);
     }
     else
     {
@@ -1567,8 +1567,8 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
         if (!remote)
             return;
         CPlayerPed* ped = remote->GetPlayerPed();
-        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY,
-                              (double)offsetZ, (double)rotationX, (double)rotationY, (double)rotationZ);
+        ScriptCommand(&g_rpcAttachObjectToPlayerCommand, object->m_dwGTAId, ped->m_dwGTAId, (double)offsetX, (double)offsetY, (double)offsetZ, (double)rotationX, (double)rotationY,
+                      (double)rotationZ);
     }
 }
 

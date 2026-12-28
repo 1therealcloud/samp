@@ -114,13 +114,13 @@ void CTextDraw::LoadTexture()
     memset(dictionary, 0, sizeof(dictionary));
     memset(texture, 0, sizeof(texture));
     memset(selected, 0, sizeof(selected));
-    const char* text = data.m_szText;
+    const char* text = m_szText;
     const char* colon = strchr(text, ':');
     if (!colon || strlen(text) >= 64 || strchr(text, '\\') || strchr(text, '/'))
         return;
     strncpy(dictionary, text, colon - text);
     strcpy(texture, colon + 1);
-    if (data.m_TextDrawData.iTextureSlot == -1)
+    if (m_TextDrawData.iTextureSlot == -1)
         return;
     if (!strcmp(dictionary, "hud"))
         strcpy(selected, "hud");
@@ -155,26 +155,26 @@ void CTextDraw::LoadTexture()
             return;
     }
     void* loaded = GameLoadDictionaryTexture(selected, texture);
-    g_textDrawTextures[data.m_TextDrawData.iTextureSlot] = loaded;
+    g_textDrawTextures[m_TextDrawData.iTextureSlot] = loaded;
 }
 
 // 0x000b2b50
 CTextDraw::~CTextDraw()
 {
-    GameReleaseTextDrawTexture(data.m_TextDrawData.iTextureSlot);
+    GameReleaseTextDrawTexture(m_TextDrawData.iTextureSlot);
 }
 
 // 0x000b2b60
 void CTextDraw::SetText(const char* text)
 {
     // Clear precedes input length lookup, including aliased input.
-    memset(data.m_szText, 0, 800);
+    memset(m_szText, 0, 800);
     if (strlen(text) >= 800)
         return;
-    strncpy(data.m_szText, text, 800);
-    data.m_szText[800] = 0;
-    data.m_byteHasKeyCodes = 0;
-    char* p = data.m_szText;
+    strncpy(m_szText, text, 800);
+    m_szText[800] = 0;
+    m_byteHasKeyCodes = 0;
+    char* p = m_szText;
     bool inside = false, valid = true;
     int length = 0;
     for (; *p; ++p)
@@ -185,7 +185,7 @@ void CTextDraw::SetText(const char* text)
             {
                 inside = true;
                 if (p[1] == 'k' || p[1] == 'K')
-                    data.m_byteHasKeyCodes = 1;
+                    m_byteHasKeyCodes = 1;
             }
             else
             {
@@ -199,18 +199,18 @@ void CTextDraw::SetText(const char* text)
     }
     if (!valid || inside)
     {
-        memcpy(data.m_szText, "Error: unmatched tilde", 23);
-        data.m_byteHasKeyCodes = 0;
+        memcpy(m_szText, "Error: unmatched tilde", 23);
+        m_byteHasKeyCodes = 0;
     }
-    if (data.m_byteHasKeyCodes && strlen(data.m_szText) > 255)
+    if (m_byteHasKeyCodes && strlen(m_szText) > 255)
     {
-        memcpy(data.m_szText, "Error: can't use k-codes in long string", 40);
-        data.m_byteHasKeyCodes = 0;
+        memcpy(m_szText, "Error: can't use k-codes in long string", 40);
+        m_byteHasKeyCodes = 0;
     }
-    if (data.m_TextDrawData.dwStyle == 4 && data.m_TextDrawData.iTextureSlot != -1)
+    if (m_TextDrawData.dwStyle == 4 && m_TextDrawData.iTextureSlot != -1)
     {
-        GameReleaseTextDrawTexture(data.m_TextDrawData.iTextureSlot);
-        data.m_TextDrawData.iTextureSlot = GameAllocateTextDrawTexture();
+        GameReleaseTextDrawTexture(m_TextDrawData.iTextureSlot);
+        m_TextDrawData.iTextureSlot = GameAllocateTextDrawTexture();
         LoadTexture();
     }
 }
@@ -222,25 +222,25 @@ void CTextDraw::DrawSprite()
     float scaleX = pGame->GetScreenWidth() * pGame->GetHudHorizScale();
     float scaleY = pGame->GetScreenHeight() * pGame->GetHudVertScale();
     TextDrawRect rect;
-    float x = data.m_TextDrawData.fX;
-    float y = data.m_TextDrawData.fY;
+    float x = m_TextDrawData.fX;
+    float y = m_TextDrawData.fY;
     rect.left = x * scaleX;
     rect.top = scaleY * y;
-    rect.right = (x + data.m_TextDrawData.fLineWidth) * scaleX;
-    rect.bottom = (y + data.m_TextDrawData.fLineHeight) * scaleY;
-    if (data.m_byteHovered)
-        GameDrawTextDrawTexture(g_textDrawTextures[data.m_TextDrawData.iTextureSlot], &rect, &data.m_dwHoverColor);
+    rect.right = (x + m_TextDrawData.fLineWidth) * scaleX;
+    rect.bottom = (y + m_TextDrawData.fLineHeight) * scaleY;
+    if (m_byteHovered)
+        GameDrawTextDrawTexture(g_textDrawTextures[m_TextDrawData.iTextureSlot], &rect, &m_dwHoverColor);
     else
-        GameDrawTextDrawTexture(g_textDrawTextures[data.m_TextDrawData.iTextureSlot], &rect, &data.m_TextDrawData.dwLetterColor);
+        GameDrawTextDrawTexture(g_textDrawTextures[m_TextDrawData.iTextureSlot], &rect, &m_TextDrawData.dwLetterColor);
     int left = (int)rect.left;
-    float width = scaleX * data.m_TextDrawData.fLineWidth;
-    data.m_rcSelectable.left = left;
-    data.m_rcSelectable.right = (int)(width + left);
+    float width = scaleX * m_TextDrawData.fLineWidth;
+    m_rcSelectable.left = left;
+    m_rcSelectable.right = (int)(width + left);
     int top = (int)rect.top;
-    float height = scaleY * data.m_TextDrawData.fLineHeight;
-    data.m_rcSelectable.top = top;
-    data.m_rcSelectable.bottom = (int)(height + top);
-    data.m_byteHasSelectableRect = 1;
+    float height = scaleY * m_TextDrawData.fLineHeight;
+    m_rcSelectable.top = top;
+    m_rcSelectable.bottom = (int)(height + top);
+    m_byteHasSelectableRect = 1;
 }
 
 // 0x000b2da0
@@ -248,77 +248,77 @@ void CTextDraw::DrawString()
 {
     if (!this)
         return;
-    int length = strlen(data.m_szText);
+    int length = strlen(m_szText);
     if (!length)
         return;
-    strcpy(data.m_szString, data.m_szText);
-    char* buffer = data.m_szString;
+    strcpy(m_szString, m_szText);
+    char* buffer = m_szString;
     // GTA SA virtual address: 640x448 scale 0x00859520
     int screenW = pGame->GetScreenWidth();
     int screenH = pGame->GetScreenHeight();
     float hudY = pGame->GetHudVertScale();
     float hudX = pGame->GetHudHorizScale();
-    Font_SetScale(screenW * data.m_TextDrawData.fLetterWidth * hudX, screenH * data.m_TextDrawData.fLetterHeight * hudY * 0.5f);
-    if (data.m_byteHovered)
-        Font_SetColor(data.m_dwHoverColor);
+    Font_SetScale(screenW * m_TextDrawData.fLetterWidth * hudX, screenH * m_TextDrawData.fLetterHeight * hudY * 0.5f);
+    if (m_byteHovered)
+        Font_SetColor(m_dwHoverColor);
     else
-        Font_SetColor(data.m_TextDrawData.dwLetterColor);
+        Font_SetColor(m_TextDrawData.dwLetterColor);
     Font_SetJustify(0);
-    if (data.m_TextDrawData.byteAlignRight)
+    if (m_TextDrawData.byteAlignRight)
         Font_SetOrientation(2);
-    else if (data.m_TextDrawData.byteCentered)
+    else if (m_TextDrawData.byteCentered)
         Font_SetOrientation(0);
     else
         Font_SetOrientation(1);
-    float wrapX = screenW * data.m_TextDrawData.fLineWidth * hudX;
+    float wrapX = screenW * m_TextDrawData.fLineWidth * hudX;
     Font_SetLineWidth(wrapX);
-    float wrapY = screenW * data.m_TextDrawData.fLineHeight * hudX;
+    float wrapY = screenW * m_TextDrawData.fLineHeight * hudX;
     Font_SetLineHeight(wrapY);
-    Font_UseBox(data.m_TextDrawData.byteBox, 0);
-    Font_UseBoxColor(data.m_TextDrawData.dwBoxColor);
-    Font_SetProportional(data.m_TextDrawData.byteProportional);
-    Font_SetDropColor(data.m_TextDrawData.dwBackgroundColor);
-    if (data.m_TextDrawData.byteOutline)
-        Font_SetOutline(data.m_TextDrawData.byteOutline);
+    Font_UseBox(m_TextDrawData.byteBox, 0);
+    Font_UseBoxColor(m_TextDrawData.dwBoxColor);
+    Font_SetProportional(m_TextDrawData.byteProportional);
+    Font_SetDropColor(m_TextDrawData.dwBackgroundColor);
+    if (m_TextDrawData.byteOutline)
+        Font_SetOutline(m_TextDrawData.byteOutline);
     else
-        Font_SetShadow(data.m_TextDrawData.byteShadow);
-    Font_SetFontStyle(data.m_TextDrawData.dwStyle);
+        Font_SetShadow(m_TextDrawData.byteShadow);
+    Font_SetFontStyle(m_TextDrawData.dwStyle);
     Font_InsertNumbers(buffer, -1, -1, -1, -1, -1, -1, buffer);
-    if (data.m_byteHasKeyCodes)
+    if (m_byteHasKeyCodes)
         Font_InsertControlKeys(buffer);
-    float posY = screenH - (448.0f - data.m_TextDrawData.fY) * (screenH * hudY);
-    float posX = screenW - (640.0f - data.m_TextDrawData.fX) * (screenW * hudX);
+    float posY = screenH - (448.0f - m_TextDrawData.fY) * (screenH * hudY);
+    float posX = screenW - (640.0f - m_TextDrawData.fX) * (screenW * hudX);
     Font_PrintString(posX, posY, buffer);
     Font_SetOutline(0);
-    if (data.m_TextDrawData.byteAlignRight)
+    if (m_TextDrawData.byteAlignRight)
     {
-        data.m_rcSelectable.left = (int)(posX - (wrapX - posX));
-        data.m_rcSelectable.right = (int)posX;
-        data.m_rcSelectable.top = (int)posY;
-        data.m_rcSelectable.bottom = (int)(posY + wrapY);
+        m_rcSelectable.left = (int)(posX - (wrapX - posX));
+        m_rcSelectable.right = (int)posX;
+        m_rcSelectable.top = (int)posY;
+        m_rcSelectable.bottom = (int)(posY + wrapY);
     }
-    else if (data.m_TextDrawData.byteCentered)
+    else if (m_TextDrawData.byteCentered)
     {
         int left = (int)(posX - wrapY * 0.5f);
-        data.m_rcSelectable.left = left;
-        data.m_rcSelectable.right = (int)wrapY + left;
-        data.m_rcSelectable.top = (int)posY;
-        data.m_rcSelectable.bottom = (int)(posY + wrapX);
+        m_rcSelectable.left = left;
+        m_rcSelectable.right = (int)wrapY + left;
+        m_rcSelectable.top = (int)posY;
+        m_rcSelectable.bottom = (int)(posY + wrapX);
     }
     else
     {
-        data.m_rcSelectable.left = (int)posX;
-        data.m_rcSelectable.right = (int)(wrapX - posX + posX);
-        data.m_rcSelectable.top = (int)posY;
-        data.m_rcSelectable.bottom = (int)(posY + wrapY);
+        m_rcSelectable.left = (int)posX;
+        m_rcSelectable.right = (int)(wrapX - posX + posX);
+        m_rcSelectable.top = (int)posY;
+        m_rcSelectable.bottom = (int)(posY + wrapY);
     }
-    data.m_byteHasSelectableRect = 1;
+    m_byteHasSelectableRect = 1;
 }
 
 // 0x000b3080
 void CTextDraw::Draw()
 {
-    if (data.m_TextDrawData.iTextureSlot != -1)
+    if (m_TextDrawData.iTextureSlot != -1)
         DrawSprite();
     else
         DrawString();
@@ -327,9 +327,9 @@ void CTextDraw::Draw()
 // 0x000b30a0
 void CTextDraw::PrepareModelPreview()
 {
-    if (data.m_TextDrawData.dwStyle != 5 || data.m_TextDrawData.iTextureSlot != -1)
+    if (m_TextDrawData.dwStyle != 5 || m_TextDrawData.iTextureSlot != -1)
         return;
-    short* model = &data.m_TextDrawData.sModel;
+    short* model = &m_TextDrawData.sModel;
     if (g_customModels)
     {
         if (g_customModels->IsPedEntry(*model))
@@ -347,18 +347,18 @@ void CTextDraw::PrepareModelPreview()
     {
         if (!GameHasModelInfo(*model))
             *model = 0;
-        created = g_modelPreview->RenderPed(*model, data.m_TextDrawData.dwBackgroundColor, (VECTOR*)data.m_TextDrawData.fRotation, data.m_TextDrawData.fZoom);
+        created = g_modelPreview->RenderPed(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
     }
     else if (*model >= 400 && *model <= 611)
     {
-        created = g_modelPreview->RenderVehicle(*model, data.m_TextDrawData.dwBackgroundColor, (VECTOR*)data.m_TextDrawData.fRotation, data.m_TextDrawData.fZoom, data.m_TextDrawData.sVehicleColor1,
-                                                data.m_TextDrawData.sVehicleColor2);
+        created = g_modelPreview->RenderVehicle(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom, m_TextDrawData.sVehicleColor1,
+                                                m_TextDrawData.sVehicleColor2);
     }
     else if ((*model > 320 && *model <= 373) || *model >= 615)
     {
         if (!GameHasModelInfo(*model))
             *model = 0x48c7;
-        created = g_modelPreview->RenderObject(*model, data.m_TextDrawData.dwBackgroundColor, (VECTOR*)data.m_TextDrawData.fRotation, data.m_TextDrawData.fZoom);
+        created = g_modelPreview->RenderObject(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
     }
     else
     {
@@ -366,12 +366,12 @@ void CTextDraw::PrepareModelPreview()
             return;
         if (!GameIsModelInfoValid(*model))
             *model = 0x48c7;
-        created = g_modelPreview->RenderObject(*model, data.m_TextDrawData.dwBackgroundColor, (VECTOR*)data.m_TextDrawData.fRotation, data.m_TextDrawData.fZoom);
+        created = g_modelPreview->RenderObject(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
     }
     if (created)
     {
         int slot = GameAllocateTextDrawTexture();
-        data.m_TextDrawData.iTextureSlot = slot;
+        m_TextDrawData.iTextureSlot = slot;
         // The original publishes the slot even when it is -1.
         g_textDrawTextures[slot] = created;
     }
@@ -380,58 +380,58 @@ void CTextDraw::PrepareModelPreview()
 // 0x000b32b0
 void CTextDraw::DeleteDeviceObjects()
 {
-    if (data.m_TextDrawData.dwStyle == 5 && data.m_TextDrawData.iTextureSlot != -1)
+    if (m_TextDrawData.dwStyle == 5 && m_TextDrawData.iTextureSlot != -1)
     {
-        GameReleaseTextDrawTexture(data.m_TextDrawData.iTextureSlot);
-        data.m_TextDrawData.iTextureSlot = -1;
+        GameReleaseTextDrawTexture(m_TextDrawData.iTextureSlot);
+        m_TextDrawData.iTextureSlot = -1;
     }
 }
 
 // 0x000b32e0
 CTextDraw::CTextDraw(const TEXT_DRAW_TRANSMIT* info, const char* text)
 {
-    memset(&data.m_TextDrawData, 0, sizeof(data.m_TextDrawData));
-    *(DWORD*)&data.m_TextDrawData.fLetterWidth = *(const DWORD*)&info->fLetterWidth;
-    *(DWORD*)&data.m_TextDrawData.fLetterHeight = *(const DWORD*)&info->fLetterHeight;
-    data.m_TextDrawData.dwLetterColor = info->dwLetterColor;
-    data.m_TextDrawData.unknown0c = 0;
-    data.m_TextDrawData.byteCentered = (info->byteFlags >> 3) & 1;
-    data.m_TextDrawData.byteBox = info->byteFlags & 1;
-    *(DWORD*)&data.m_TextDrawData.fLineWidth = *(const DWORD*)&info->fLineWidth;
-    *(DWORD*)&data.m_TextDrawData.fLineHeight = *(const DWORD*)&info->fLineHeight;
-    data.m_TextDrawData.dwBoxColor = info->dwBoxColor;
-    data.m_TextDrawData.byteProportional = (info->byteFlags >> 4) & 1;
-    data.m_TextDrawData.dwBackgroundColor = info->dwBackgroundColor;
-    data.m_TextDrawData.byteShadow = info->byteShadow;
-    data.m_TextDrawData.byteOutline = info->byteOutline;
-    data.m_TextDrawData.byteAlignLeft = (info->byteFlags >> 1) & 1;
-    data.m_TextDrawData.byteAlignRight = (info->byteFlags >> 2) & 1;
-    data.m_TextDrawData.dwStyle = info->byteStyle;
-    *(DWORD*)&data.m_TextDrawData.fX = *(const DWORD*)&info->fX;
-    *(DWORD*)&data.m_TextDrawData.fY = *(const DWORD*)&info->fY;
-    data.m_TextDrawData.dwParam1 = 0xffffffff;
-    data.m_TextDrawData.dwParam2 = 0xffffffff;
-    data.m_TextDrawData.byteSelectable = info->byteSelectable;
-    data.m_TextDrawData.sModel = info->sModel;
-    *(DWORD*)&data.m_TextDrawData.fRotation[0] = *(const DWORD*)&info->fRotation[0];
-    *(DWORD*)&data.m_TextDrawData.fRotation[1] = *(const DWORD*)&info->fRotation[1];
-    *(DWORD*)&data.m_TextDrawData.fRotation[2] = *(const DWORD*)&info->fRotation[2];
-    *(DWORD*)&data.m_TextDrawData.fZoom = *(const DWORD*)&info->fZoom;
-    data.m_TextDrawData.sVehicleColor1 = info->sVehicleColor1;
-    data.m_TextDrawData.sVehicleColor2 = info->sVehicleColor2;
-    data.m_byteHasKeyCodes = 0;
-    data.m_TextDrawData.iTextureSlot = -1;
+    memset(&m_TextDrawData, 0, sizeof(m_TextDrawData));
+    *(DWORD*)&m_TextDrawData.fLetterWidth = *(const DWORD*)&info->fLetterWidth;
+    *(DWORD*)&m_TextDrawData.fLetterHeight = *(const DWORD*)&info->fLetterHeight;
+    m_TextDrawData.dwLetterColor = info->dwLetterColor;
+    m_TextDrawData.unknown0c = 0;
+    m_TextDrawData.byteCentered = (info->byteFlags >> 3) & 1;
+    m_TextDrawData.byteBox = info->byteFlags & 1;
+    *(DWORD*)&m_TextDrawData.fLineWidth = *(const DWORD*)&info->fLineWidth;
+    *(DWORD*)&m_TextDrawData.fLineHeight = *(const DWORD*)&info->fLineHeight;
+    m_TextDrawData.dwBoxColor = info->dwBoxColor;
+    m_TextDrawData.byteProportional = (info->byteFlags >> 4) & 1;
+    m_TextDrawData.dwBackgroundColor = info->dwBackgroundColor;
+    m_TextDrawData.byteShadow = info->byteShadow;
+    m_TextDrawData.byteOutline = info->byteOutline;
+    m_TextDrawData.byteAlignLeft = (info->byteFlags >> 1) & 1;
+    m_TextDrawData.byteAlignRight = (info->byteFlags >> 2) & 1;
+    m_TextDrawData.dwStyle = info->byteStyle;
+    *(DWORD*)&m_TextDrawData.fX = *(const DWORD*)&info->fX;
+    *(DWORD*)&m_TextDrawData.fY = *(const DWORD*)&info->fY;
+    m_TextDrawData.dwParam1 = 0xffffffff;
+    m_TextDrawData.dwParam2 = 0xffffffff;
+    m_TextDrawData.byteSelectable = info->byteSelectable;
+    m_TextDrawData.sModel = info->sModel;
+    *(DWORD*)&m_TextDrawData.fRotation[0] = *(const DWORD*)&info->fRotation[0];
+    *(DWORD*)&m_TextDrawData.fRotation[1] = *(const DWORD*)&info->fRotation[1];
+    *(DWORD*)&m_TextDrawData.fRotation[2] = *(const DWORD*)&info->fRotation[2];
+    *(DWORD*)&m_TextDrawData.fZoom = *(const DWORD*)&info->fZoom;
+    m_TextDrawData.sVehicleColor1 = info->sVehicleColor1;
+    m_TextDrawData.sVehicleColor2 = info->sVehicleColor2;
+    m_byteHasKeyCodes = 0;
+    m_TextDrawData.iTextureSlot = -1;
     SetText(text);
-    if (data.m_TextDrawData.dwStyle == 4)
+    if (m_TextDrawData.dwStyle == 4)
     {
-        data.m_TextDrawData.iTextureSlot = GameAllocateTextDrawTexture();
+        m_TextDrawData.iTextureSlot = GameAllocateTextDrawTexture();
         LoadTexture();
     }
-    data.m_byteHasSelectableRect = 0;
-    data.m_rcSelectable.left = 0;
-    data.m_rcSelectable.right = 0;
-    data.m_rcSelectable.top = 0;
-    data.m_rcSelectable.bottom = 0;
-    data.m_byteHovered = 0;
-    data.m_dwHoverColor = 0;
+    m_byteHasSelectableRect = 0;
+    m_rcSelectable.left = 0;
+    m_rcSelectable.right = 0;
+    m_rcSelectable.top = 0;
+    m_rcSelectable.bottom = 0;
+    m_byteHovered = 0;
+    m_dwHoverColor = 0;
 }

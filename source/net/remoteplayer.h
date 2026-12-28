@@ -15,8 +15,81 @@ class CPlayerPed;
 class CVehicle;
 // Packed observed storage, not a separately constructed native object.
 // Unused cache regions retain offset names rather than inferred meanings.
-struct RemotePlayerState
+class CRemotePlayer
 {
+public:
+    // Any nonzero input byte becomes DWORD1; this is not a raw BOOL copy.
+    // 0x00017790
+    void ShowNameTag(BYTE show)
+    {
+        m_bShowNameTag = show != 0;
+    }
+    // Synchronization caches, not queries to the GTA ped backend.
+    // 0x000739c0
+    float GetReportedHealth()
+    {
+        return m_fReportedHealth;
+    }
+    // 0x000739d0
+    float GetReportedArmour()
+    {
+        return m_fReportedArmour;
+    }
+    // 0x00008180
+    void SetTeam(BYTE team)
+    {
+        m_byteTeam = team;
+    }
+    // 0x000a21e0
+    BYTE GetTeam();
+    // 0x00001070
+    CPlayerPed* GetPlayerPed()
+    {
+        return m_pPlayerPed;
+    }
+    // Requires a ped pointer and nonzero native state byte.
+    // 0x00001080
+    BOOL IsActive()
+    {
+        return m_pPlayerPed && m_byteState != 0;
+    }
+    // 0x000010a0
+    CVehicle* GetVehicle()
+    {
+        return m_pCurrentVehicle;
+    }
+
+    // 0x00002dc0
+    BYTE GetState()
+    {
+        return m_byteState;
+    }
+    // 0x000135d0
+    void SetID(WORD id)
+    {
+        m_PlayerID = id;
+    }
+    // 0x000135e0
+    WORD GetID()
+    {
+        return m_PlayerID;
+    }
+    // 0x000135f0
+    void SetNpc(DWORD value)
+    {
+        m_bIsNPC = value;
+    }
+    // 0x00013600
+    void ResetStateAndLabels()
+    {
+        m_byteState = 0;
+        m_bShowNameTag = 1;
+    }
+    // 0x00014220
+    BYTE GetSpecialAction();
+    // 0x00014230
+    DWORD IsNpc();
+
     WORD m_PlayerID, m_VehicleID;
     CPlayerPed* m_pPlayerPed;
     CVehicle* m_pCurrentVehicle;
@@ -47,83 +120,7 @@ struct RemotePlayerState
     DWORD m_bMarkerEnabled;
     int m_iMarkerX, m_iMarkerY, m_iMarkerZ;
     DWORD m_dwMarkerID;
-};
-class CRemotePlayer
-{
-public:
-    // Any nonzero input byte becomes DWORD1; this is not a raw BOOL copy.
-    // 0x00017790
-    void ShowNameTag(BYTE show)
-    {
-        m_state.m_bShowNameTag = show != 0;
-    }
-    // Synchronization caches, not queries to the GTA ped backend.
-    // 0x000739c0
-    float GetReportedHealth()
-    {
-        return m_state.m_fReportedHealth;
-    }
-    // 0x000739d0
-    float GetReportedArmour()
-    {
-        return m_state.m_fReportedArmour;
-    }
-    // 0x00008180
-    void SetTeam(BYTE team)
-    {
-        m_state.m_byteTeam = team;
-    }
-    // 0x000a21e0
-    BYTE GetTeam();
-    // 0x00001070
-    CPlayerPed* GetPlayerPed()
-    {
-        return m_state.m_pPlayerPed;
-    }
-    // Requires a ped pointer and nonzero native state byte.
-    // 0x00001080
-    BOOL IsActive()
-    {
-        return m_state.m_pPlayerPed && m_state.m_byteState != 0;
-    }
-    // 0x000010a0
-    CVehicle* GetVehicle()
-    {
-        return m_state.m_pCurrentVehicle;
-    }
 
-    // 0x00002dc0
-    BYTE GetState()
-    {
-        return m_state.m_byteState;
-    }
-    // 0x000135d0
-    void SetID(WORD id)
-    {
-        m_state.m_PlayerID = id;
-    }
-    // 0x000135e0
-    WORD GetID()
-    {
-        return m_state.m_PlayerID;
-    }
-    // 0x000135f0
-    void SetNpc(DWORD value)
-    {
-        m_state.m_bIsNPC = value;
-    }
-    // 0x00013600
-    void ResetStateAndLabels()
-    {
-        m_state.m_byteState = 0;
-        m_state.m_bShowNameTag = 1;
-    }
-    // 0x00014220
-    BYTE GetSpecialAction();
-    // 0x00014230
-    DWORD IsNpc();
-
-    RemotePlayerState m_state;
     // 0x00015600
     void StoreUnoccupiedSyncData(const void* data);
     // 0x00015950
@@ -214,35 +211,34 @@ public:
     void Remove();
 };
 #pragma pack(pop)
-STATIC_ASSERT(offsetof(RemotePlayerState, m_pPlayerPed) == 4);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_pCurrentVehicle) == 8);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_bShowNameTag) == 0x10);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_byteSpecialAction) == 0x18);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_byteState) == 0x1a);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_bIsNPC) == 0x1c);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_psSync) == 0x24);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_ofSync) == 0x3c);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_icSync) == 0x80);
-STATIC_ASSERT(offsetof(RemotePlayerState, unknownf5) == 0xf5);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_vecOnfootTargetPos) == 0x120);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_vecIncarTargetPos) == 0x138);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_vecPositionInaccuracy) == 0x190);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_quatIncarTargetRotation) == 0x19c);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_fReportedArmour) == 0x1ac);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_fReportedHealth) == 0x1b0);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwAppliedAnimation) == 0x1c0);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_byteUpdateFromNetwork) == 0x1c4);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwLastUpdateTick) == 0x1c5);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwLastNetworkTimestamp) == 0x1c9);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwScriptedAnimation) == 0x1cd);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwStatus) == 0x1d1);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_vecHeadDirection) == 0x1d5);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwLastHeadUpdate) == 0x1e1);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwLastHeadTaskTick) == 0x1e5);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_bMarkerEnabled) == 0x1e9);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_iMarkerX) == 0x1ed);
-STATIC_ASSERT(offsetof(RemotePlayerState, m_dwMarkerID) == 0x1f9);
-STATIC_ASSERT(sizeof(RemotePlayerState) == 0x1fd);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_pPlayerPed) == 4);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_pCurrentVehicle) == 8);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_bShowNameTag) == 0x10);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_byteSpecialAction) == 0x18);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_byteState) == 0x1a);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_bIsNPC) == 0x1c);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_psSync) == 0x24);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_ofSync) == 0x3c);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_icSync) == 0x80);
+STATIC_ASSERT(offsetof(CRemotePlayer, unknownf5) == 0xf5);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_vecOnfootTargetPos) == 0x120);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_vecIncarTargetPos) == 0x138);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_vecPositionInaccuracy) == 0x190);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_quatIncarTargetRotation) == 0x19c);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_fReportedArmour) == 0x1ac);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_fReportedHealth) == 0x1b0);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwAppliedAnimation) == 0x1c0);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_byteUpdateFromNetwork) == 0x1c4);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwLastUpdateTick) == 0x1c5);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwLastNetworkTimestamp) == 0x1c9);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwScriptedAnimation) == 0x1cd);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwStatus) == 0x1d1);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_vecHeadDirection) == 0x1d5);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwLastHeadUpdate) == 0x1e1);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwLastHeadTaskTick) == 0x1e5);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_bMarkerEnabled) == 0x1e9);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_iMarkerX) == 0x1ed);
+STATIC_ASSERT(offsetof(CRemotePlayer, m_dwMarkerID) == 0x1f9);
 STATIC_ASSERT(sizeof(CRemotePlayer) == 0x1fd);
 // 0x001181e4
 // Raw native switch, default1. Other native writers remain unreviewed.

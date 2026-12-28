@@ -257,8 +257,8 @@ void cmdSavePos(char* params)
         ScriptCommand(&get_car_z_angle, vehicleId, &angle);
 
         MATRIX4X4* matrix = vehicle->mat;
-        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y,
-                matrix->pos.Z, angle, vehicle->byteColor1, vehicle->byteColor2, params);
+        fprintf(file, "AddStaticVehicle(%u,%.4f,%.4f,%.4f,%.4f,%u,%u); // %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, vehicle->byteColor1,
+                vehicle->byteColor2, params);
 
         fclose(file);
 
@@ -271,8 +271,7 @@ void cmdSavePos(char* params)
     ScriptCommand(&get_actor_z_angle, ped->m_dwGTAId, &angle);
 
     MATRIX4X4* matrix = actor->mat;
-    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->pos.X, matrix->pos.Y, matrix->pos.Z,
-            angle, params);
+    fprintf(file, "AddPlayerClass(%u,%.4f,%.4f,%.4f,%.4f,0,0,0,0,0,0); // %s\n", ped->GetModelIndex(), matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, params);
 
     fclose(file);
 
@@ -296,8 +295,8 @@ void cmdRawSave(char* params)
         DWORD vehicleIndex = GamePool_Vehicle_GetIndex(vehicle);
         ScriptCommand(&get_car_z_angle, vehicleIndex, &angle);
         MATRIX4X4* matrix = vehicle->mat;
-        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle,
-                (unsigned)vehicle->byteColor1, (unsigned)vehicle->byteColor2, params);
+        fprintf(file, "%u,%.4f,%.4f,%.4f,%.4f,%u,%u ; %s\n", (int)vehicle->nModelIndex, matrix->pos.X, matrix->pos.Y, matrix->pos.Z, angle, (unsigned)vehicle->byteColor1,
+                (unsigned)vehicle->byteColor2, params);
         fclose(file);
         pChatWindow->AddDebugMessage("-> InCar pos saved");
     }
@@ -363,8 +362,7 @@ void cmdCreateVehicle(char* params)
             ped->GetMatrix(&matrix);
             char blank[9] = "";
             sprintf(blank, "TYPE_%d", model);
-            CVehicle* vehicle = pGame->NewVehicle(model, matrix.pos.X - 5.0f, matrix.pos.Y - 5.0f,
-                                                       matrix.pos.Z + 1.0f, 0, FALSE);
+            CVehicle* vehicle = pGame->NewVehicle(model, matrix.pos.X - 5.0f, matrix.pos.Y - 5.0f, matrix.pos.Z + 1.0f, 0, FALSE);
             vehicle->Add();
             return;
         }

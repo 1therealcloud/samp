@@ -55,9 +55,9 @@ struct TEXT_DRAW_DATA
     float fZoom;
     short sVehicleColor1, sVehicleColor2;
 };
-// Plain storage records have no established standalone native methods.
-struct TextDrawState
+class CTextDraw
 {
+public:
     char m_szText[801];
     char m_szString[801];
     BYTE unknown642[801];
@@ -67,24 +67,19 @@ struct TextDrawState
     RECT m_rcSelectable;
     BYTE m_byteHovered;
     DWORD m_dwHoverColor;
-};
-class CTextDraw
-{
-    TextDrawState data;
 
-public:
     // 0x000b32e0
     CTextDraw(const TEXT_DRAW_TRANSMIT* info, const char* text);
     // 0x00070d10
     RECT* GetSelectableRect()
     {
-        return data.m_TextDrawData.byteSelectable && data.m_byteHasSelectableRect ? &data.m_rcSelectable : 0;
+        return m_TextDrawData.byteSelectable && m_byteHasSelectableRect ? &m_rcSelectable : 0;
     }
     // 0x00070d30
     void SetHover(BYTE active, DWORD color)
     {
-        data.m_byteHovered = active;
-        data.m_dwHoverColor = color;
+        m_byteHovered = active;
+        m_dwHoverColor = color;
     }
     // 0x000b2b50
     ~CTextDraw();
@@ -121,13 +116,12 @@ STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, dwBackgroundColor) == 0x1c);
 STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, dwStyle) == 0x24);
 STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, iTextureSlot) == 0x40);
 STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, sModel) == 0x45);
-STATIC_ASSERT(offsetof(TextDrawState, m_szString) == 0x321);
-STATIC_ASSERT(offsetof(TextDrawState, m_TextDrawData) == 0x963);
-STATIC_ASSERT(offsetof(TextDrawState, m_byteHasSelectableRect) == 0x9bf);
-STATIC_ASSERT(offsetof(TextDrawState, m_byteHasKeyCodes) == 0x9c0);
-STATIC_ASSERT(offsetof(TextDrawState, m_rcSelectable) == 0x9c1);
-STATIC_ASSERT(offsetof(TextDrawState, m_byteHovered) == 0x9d1);
-STATIC_ASSERT(sizeof(TextDrawState) == 0x9d6);
+STATIC_ASSERT(offsetof(CTextDraw, m_szString) == 0x321);
+STATIC_ASSERT(offsetof(CTextDraw, m_TextDrawData) == 0x963);
+STATIC_ASSERT(offsetof(CTextDraw, m_byteHasSelectableRect) == 0x9bf);
+STATIC_ASSERT(offsetof(CTextDraw, m_byteHasKeyCodes) == 0x9c0);
+STATIC_ASSERT(offsetof(CTextDraw, m_rcSelectable) == 0x9c1);
+STATIC_ASSERT(offsetof(CTextDraw, m_byteHovered) == 0x9d1);
 STATIC_ASSERT(sizeof(CTextDraw) == 0x9d6);
 // Shared texture-slot release entry.
 // 0x000b2750

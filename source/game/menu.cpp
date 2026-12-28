@@ -96,15 +96,15 @@ BYTE CMenu::GetSelectedRow()
 void CMenu::Show()
 {
     ScriptCommand(&create_panel, m_charTitle[0] ? "SAMPHED" : "DUMMY", (double)m_fXPos, (double)m_fYPos, (m_fColWidth[0] + m_fColWidth[1]) / m_byteColumns, (int)m_byteColumns,
-                              m_MenuInteraction.bMenu, 1, 1, &m_dwPanel);
-    ScriptCommand(&set_panel_column_data, m_dwPanel, 0, m_charHeader[0][0] ? "SAMPRW1" : "DUMMY", MS(0, 0), MS(1, 0), MS(2, 0), MS(3, 0), MS(4, 0), MS(5, 0),
-                              MS(6, 0), MS(7, 0), MS(8, 0), MS(9, 0), MS(10, 0), MS(11, 0));
+                  m_MenuInteraction.bMenu, 1, 1, &m_dwPanel);
+    ScriptCommand(&set_panel_column_data, m_dwPanel, 0, m_charHeader[0][0] ? "SAMPRW1" : "DUMMY", MS(0, 0), MS(1, 0), MS(2, 0), MS(3, 0), MS(4, 0), MS(5, 0), MS(6, 0), MS(7, 0),
+                  MS(8, 0), MS(9, 0), MS(10, 0), MS(11, 0));
     // Native uses column-zero width for both columns and VC7's _ftol2 conversion.
     ScriptCommand(&set_panel_column_width, m_dwPanel, 0, (int)m_fColWidth[0]);
     if (m_byteColumns == 2)
     {
-        ScriptCommand(&set_panel_column_data, m_dwPanel, 1, m_charHeader[1][0] ? "SAMPRW2" : "DUMMY", MS(0, 1), MS(1, 1), MS(2, 1), MS(3, 1), MS(4, 1), MS(5, 1),
-                                  MS(6, 1), MS(7, 1), MS(8, 1), MS(9, 1), MS(10, 1), MS(11, 1));
+        ScriptCommand(&set_panel_column_data, m_dwPanel, 1, m_charHeader[1][0] ? "SAMPRW2" : "DUMMY", MS(0, 1), MS(1, 1), MS(2, 1), MS(3, 1), MS(4, 1), MS(5, 1), MS(6, 1),
+                      MS(7, 1), MS(8, 1), MS(9, 1), MS(10, 1), MS(11, 1));
         ScriptCommand(&set_panel_column_width, m_dwPanel, 1, (int)m_fColWidth[0]);
     }
     for (BYTE row = 0; row < 12; ++row)

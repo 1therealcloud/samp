@@ -65,8 +65,8 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     }
     if (g_renderSecondDialog && g_renderSecondDialog->GetVisible() && !pGame->IsMenuActive())
         g_renderSecondDialog->MsgProc(window, message, wparam, lparam);
-    if (g_renderDialog && g_guiServerDialog && g_renderDialog->active && !pScoreBoard->m_bEnabled && !pCmdWindow->m_bEnabled &&
-        !pGame->IsMenuActive() && g_guiServerDialog->MsgProc(window, message, wparam, lparam))
+    if (g_renderDialog && g_guiServerDialog && g_renderDialog->active && !pScoreBoard->m_bEnabled && !pCmdWindow->m_bEnabled && !pGame->IsMenuActive() &&
+        g_guiServerDialog->MsgProc(window, message, wparam, lparam))
     {
         if (message == WM_CHAR && wparam == VK_ESCAPE && !g_renderDialog->IsInputHidden())
             g_renderDialog->Close(0);
@@ -385,8 +385,7 @@ BOOL HandleCharacterInput(unsigned int character)
             return TRUE;
         }
     }
-    else if ((character == 'T' || character == '`' || character == 't') && pCmdWindow && (!g_renderDialog || !g_renderDialog->active) &&
-             !pGame->IsMenuActive())
+    else if ((character == 'T' || character == '`' || character == 't') && pCmdWindow && (!g_renderDialog || !g_renderDialog->active) && !pGame->IsMenuActive())
     {
         pCmdWindow->Enable();
         return TRUE;

@@ -206,8 +206,8 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
 BYTE GameHasCollisionLoaded(const void* data);
 // Raw native flag words are forwarded without bool normalization; result is AL.
 // 0x000b3710
-DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
-                               DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
+DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects, DWORD dummies,
+                         DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
 #endif
 
 #ifndef SAMP_ENTITY_DETACH_H

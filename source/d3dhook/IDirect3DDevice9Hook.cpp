@@ -161,7 +161,7 @@ void RenderPlayerTags()
         if (!remote)
             continue;
         CPlayerPed* ped = remote->GetPlayerPed();
-        if (!ped || !remote->GetState() || !remote->m_state.m_bShowNameTag)
+        if (!ped || !remote->GetState() || !remote->m_bShowNameTag)
             continue;
         if (!(ped->GetDistanceToCamera() <= pNetGame->m_pSettings->m_fNameTagDrawDistance))
             continue;
@@ -181,11 +181,11 @@ void RenderPlayerTags()
         CAMERA_AIM* aim = GameGetInternalAim();
         DWORD visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.X, g_nametagDrawPosition.Y, g_nametagDrawPosition.Z, aim->source.x,
-                                                aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
+            visible = ScriptCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.X, g_nametagDrawPosition.Y, g_nametagDrawPosition.Z, aim->source.x, aim->source.y,
+                                    aim->source.z, 1, 0, 0, 1, 0);
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
             continue;
-        if (remote->m_state.m_bIsNPC)
+        if (remote->m_bIsNPC)
             continue;
         float armour = remote->GetReportedArmour();
         float health = remote->GetReportedHealth();
@@ -1003,7 +1003,7 @@ void ClientDrawLabels()
         if (!remote)
             continue;
         CPlayerPed* ped = remote->GetPlayerPed();
-        if (!ped || !remote->GetState() || !remote->m_state.m_bShowNameTag)
+        if (!ped || !remote->GetState() || !remote->m_bShowNameTag)
             continue;
         if (!(ped->GetDistanceToCamera() <= pNetGame->m_pSettings->m_fNameTagDrawDistance))
             continue;
@@ -1025,15 +1025,15 @@ void ClientDrawLabels()
         CAMERA_AIM* aim = GameGetInternalAim();
         int visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.X, g_nametagDrawPosition.Y, g_nametagDrawPosition.Z, aim->source.x,
-                                                aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
+            visible = ScriptCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.X, g_nametagDrawPosition.Y, g_nametagDrawPosition.Z, aim->source.x, aim->source.y,
+                                    aim->source.z, 1, 0, 0, 1, 0);
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
             continue;
         sprintf(g_nametagName, "%s (%d)", players->GetPlayerName(id), i);
-        if (remote->m_state.m_bIsNPC)
+        if (remote->m_bIsNPC)
             continue;
-        pNewPlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetPlayerColorAsARGB(), ped->GetDistanceToCamera(),
-                                      pNetGame->m_byteShowNameTagStatus, remote->GetStatus());
+        pNewPlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetPlayerColorAsARGB(), ped->GetDistanceToCamera(), pNetGame->m_byteShowNameTagStatus,
+                                  remote->GetStatus());
     }
     pNewPlayerTags->EndLabel();
 }
@@ -1099,8 +1099,8 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
                         entity->GetMatrix(&matrix);
                         VECTOR position = matrix.pos;
                         char text[260];
-                        sprintf(text, "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f", i,
-                                entity->GetModelIndex(), vehicle->GetVehicleSubtype(), vehicle->GetHealth(), pGame->m_bKeepLoadedVehicleModels[entity->GetModelIndex() - 400],
+                        sprintf(text, "[id: %d, type: %d subtype: %d Health: %.1f preloaded: %u]\nDistance: %.2fm\nPassengerSeats: %u\ncPos: %.3f,%.3f,%.3f\nsPos: %.3f,%.3f,%.3f",
+                                i, entity->GetModelIndex(), vehicle->GetVehicleSubtype(), vehicle->GetHealth(), pGame->m_bKeepLoadedVehicleModels[entity->GetModelIndex() - 400],
                                 entity->GetDistanceFromLocalPlayerPed(), vehicle->GetPassengersMax(), matrix.pos.X, matrix.pos.Y, matrix.pos.Z, vehicles->m_vecSpawnPosition[i].X,
                                 vehicles->m_vecSpawnPosition[i].Y, vehicles->m_vecSpawnPosition[i].Z);
                         pLabel->Draw(&position, text, 0xff358bd4, TRUE, FALSE);

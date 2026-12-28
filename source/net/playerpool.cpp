@@ -148,8 +148,8 @@ int CPlayerPool::GetCount(BOOL includeFlagged)
 // 0x000139f0
 void CPlayerPool::DeactivateAll()
 {
-    m_pLocalPlayer->m_state.m_bIsActive = 0;
-    *(DWORD*)&this->m_pLocalPlayer->m_state.m_iSelectedClass = 0;
+    m_pLocalPlayer->m_bIsActive = 0;
+    *(DWORD*)&this->m_pLocalPlayer->m_iSelectedClass = 0;
     for (WORD id = 0; id < 1004; ++id)
         if (GetSlotState(id) == 1)
         {
@@ -299,7 +299,7 @@ BOOL CPlayerPool::Delete(WORD id, BYTE reason)
     (void)reason;
     if (id >= 1004 || !m_bPlayerSlotState[id] || !m_pPlayers[id])
         return FALSE;
-    if (m_pLocalPlayer && m_pLocalPlayer->IsSpectating() && m_pLocalPlayer->m_state.m_SpectateID == id)
+    if (m_pLocalPlayer && m_pLocalPlayer->IsSpectating() && m_pLocalPlayer->m_SpectateID == id)
         m_pLocalPlayer->ToggleSpectating(FALSE);
     m_bPlayerSlotState[id] = 0;
     delete m_pPlayers[id];

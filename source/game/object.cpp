@@ -265,7 +265,7 @@ void CObject::AttachToVehicle(CVehicle* vehicle)
     if (!ScriptCommand(&g_objectIsAttachedCommand, m_dwGTAId))
     {
         ScriptCommand(&g_objectAttachVehicleCommand, m_dwGTAId, vehicle->m_dwGTAId, (double)m_vecAttachmentOffset.X, (double)m_vecAttachmentOffset.Y,
-                                  (double)m_vecAttachmentOffset.Z, (double)m_vecAttachmentRotation.X, (double)m_vecAttachmentRotation.Y, (double)m_vecAttachmentRotation.Z);
+                      (double)m_vecAttachmentOffset.Z, (double)m_vecAttachmentRotation.X, (double)m_vecAttachmentRotation.Y, (double)m_vecAttachmentRotation.Z);
     }
 }
 
@@ -275,7 +275,7 @@ void CObject::AttachToObject(CObject* object)
     if (!ScriptCommand(&g_objectIsAttachedCommand, m_dwGTAId))
     {
         ScriptCommand(&g_objectAttachObjectCommand, m_dwGTAId, object->m_dwGTAId, (double)m_vecAttachmentOffset.X, (double)m_vecAttachmentOffset.Y, (double)m_vecAttachmentOffset.Z,
-                                  (double)m_vecAttachmentRotation.X, (double)m_vecAttachmentRotation.Y, (double)m_vecAttachmentRotation.Z);
+                      (double)m_vecAttachmentRotation.X, (double)m_vecAttachmentRotation.Y, (double)m_vecAttachmentRotation.Z);
     }
 }
 

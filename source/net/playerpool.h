@@ -194,7 +194,10 @@ public:
     // 0x000137c0
     WORD FindRemotePlayerIDFromGtaPtr(void* ped);
     // 0x00001a80 (out-of-line copy, called from the naked hooks)
-    CLocalPlayer* GetLocalPlayer() { return m_pLocalPlayer; }
+    CLocalPlayer* GetLocalPlayer()
+    {
+        return m_pLocalPlayer;
+    }
 };
 #pragma pack(pop)
 STATIC_ASSERT(offsetof(CPlayerPool, m_strLocalPlayerName) == 2);

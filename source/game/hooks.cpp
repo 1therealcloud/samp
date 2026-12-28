@@ -944,9 +944,8 @@ __declspec(naked) void CPlayerPed_ProcessControl_Hook()
         if (pNetGame && pNetGame->GetPlayerPool()->GetLocalPlayer()->IsActive())
         {
             CNetGameSettings* settings = pNetGame->m_pSettings;
-            if (pGame->FindPlayerPed()->HasExceededWorldBoundries(settings->m_WorldBounds[0], settings->m_WorldBounds[1], settings->m_WorldBounds[2],
-                                                                   settings->m_WorldBounds[3]) && !pGame->GetActiveInterior() &&
-                !(g_hookCollisionPed->dwStateFlags & 0x100) && (g_hookCollisionPed->dwStateFlags & 3))
+            if (pGame->FindPlayerPed()->HasExceededWorldBoundries(settings->m_WorldBounds[0], settings->m_WorldBounds[1], settings->m_WorldBounds[2], settings->m_WorldBounds[3]) &&
+                !pGame->GetActiveInterior() && !(g_hookCollisionPed->dwStateFlags & 0x100) && (g_hookCollisionPed->dwStateFlags & 3))
             {
                 g_hookVehicleKeys = GameGetInternalKeys();
                 g_hookVehicleKeys->current.square = 0xff;
@@ -1254,8 +1253,7 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
 
     byteInternalPlayer = *(BYTE*)0xb7cd74;
 
-    if (_pVehicle->pDriver && !_pVehicle->pDriver->dwPedType &&
-        _pVehicle->pDriver != GamePool_FindPlayerPed() && !byteInternalPlayer)
+    if (_pVehicle->pDriver && !_pVehicle->pDriver->dwPedType && _pVehicle->pDriver != GamePool_FindPlayerPed() && !byteInternalPlayer)
     {
         // remote driver: run the vehicle with the driver's keys, camera and aim
         byteCurPlayer = FindPlayerNumFromPedPtr(_pVehicle->pDriver);
@@ -1319,8 +1317,7 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
             _pVehicle->mat->pos.Z = g_hookSavedMatrix.pos.Z;
             _pVehicle->vecMoveSpeed.Z = g_hookSavedSpeed.Z;
         }
-        else if (_pVehicle->mat &&
-                 (g_hookVehicleProcess == 0x6f1770 || g_hookVehicleProcess == 0x6c9260 || g_hookVehicleProcess == 0x6c7050))
+        else if (_pVehicle->mat && (g_hookVehicleProcess == 0x6f1770 || g_hookVehicleProcess == 0x6c9260 || g_hookVehicleProcess == 0x6c7050))
         {
             _pVehicle->mat->pos.Z = g_hookSavedMatrix.pos.Z;
             _pVehicle->vecMoveSpeed.Z = g_hookSavedSpeed.Z;
@@ -1392,8 +1389,7 @@ __declspec(naked) void AllVehicles_ProcessControl_Hook()
     }
     else
     {
-        if (GameHasOccupiedLinkedVehicle(_pVehicle) || GameIsTrainVehicle(_pVehicle) ||
-            GameIsVehicleInStreamingArea(_pVehicle))
+        if (GameHasOccupiedLinkedVehicle(_pVehicle) || GameIsTrainVehicle(_pVehicle) || GameIsVehicleInStreamingArea(_pVehicle))
         {
             if (_pVehicle->mat)
             {
@@ -1667,7 +1663,7 @@ WORD GameResolveDamagePlayer(void* entity)
                 if (players->GetSlotState((WORD)player))
                 {
                     CRemotePlayer* remote = players->GetAt((WORD)player);
-                    if (remote->m_state.m_VehicleID == vehicle)
+                    if (remote->m_VehicleID == vehicle)
                     {
                         result = (WORD)player;
                         break;
@@ -1706,7 +1702,7 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, PED_TYPE* ped)
     WORD player;
     if (taken)
     {
-        CEntity* surfing = players->m_pLocalPlayer->m_state.m_pSurfingEntity;
+        CEntity* surfing = players->m_pLocalPlayer->m_pSurfingEntity;
         if (surfing)
         {
             if (surfing->m_pEntity == damage->entity || damage->weapon == 54)
@@ -1721,7 +1717,7 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, PED_TYPE* ped)
         if (player != 0xffff)
         {
             players->m_pLocalPlayer->SendGiveDamage(player, damage->damage, damage->weapon, damage->bodyPart);
-            if (players->GetAt(player)->m_state.m_bIsNPC)
+            if (players->GetAt(player)->m_bIsNPC)
                 return TRUE;
         }
         else
@@ -1736,10 +1732,10 @@ BOOL __stdcall GameNotifyPedDamage(GameDamageResponse* damage, PED_TYPE* ped)
     }
     if (pNetGame->m_pSettings->unknown22)
     {
-        BYTE team = players->m_pLocalPlayer->m_state.m_byteTeam;
+        BYTE team = players->m_pLocalPlayer->m_byteTeam;
         if (team != 0xff && player != 0xffff)
         {
-            if (pNetGame->m_pPools->m_pPlayerPool->GetAt(player)->m_state.m_byteTeam == team)
+            if (pNetGame->m_pPools->m_pPlayerPool->GetAt(player)->m_byteTeam == team)
                 return TRUE;
         }
     }
@@ -2594,7 +2590,7 @@ __declspec(naked) void CWorld_ProcessAttachedEntities_Hook()
         for (g_hookSurfingIndex = 0; g_hookSurfingIndex != 1004; g_hookSurfingIndex++) {
             if (pNetGame->GetPlayerPool()->GetSlotState((WORD)g_hookSurfingIndex)) {
                 g_hookSurfingRemote = pNetGame->GetPlayerPool()->GetAt((WORD)g_hookSurfingIndex);
-                if (g_hookSurfingRemote && g_hookSurfingRemote->m_state.m_pPlayerPed && g_hookSurfingRemote->m_state.m_byteState)
+                if (g_hookSurfingRemote && g_hookSurfingRemote->m_pPlayerPed && g_hookSurfingRemote->m_byteState)
                     g_hookSurfingRemote->ApplySurfingMatrix();
             }
         }
@@ -3033,10 +3029,10 @@ BOOL GameShouldBlockVehicleDamage(VEHICLE_TYPE* vehicle, ENTITY_TYPE* attacker, 
             {
                 if (pNetGame->m_pSettings->unknown22)
                 {
-                    BYTE team = g_hookDamagePlayerPool->m_pLocalPlayer->m_state.m_byteTeam;
+                    BYTE team = g_hookDamagePlayerPool->m_pLocalPlayer->m_byteTeam;
                     if (team == 0xff)
                         return FALSE;
-                    if (pNetGame->GetPlayerPool()->GetAt(g_hookDamagePlayerId)->m_state.m_byteTeam == team)
+                    if (pNetGame->GetPlayerPool()->GetAt(g_hookDamagePlayerId)->m_byteTeam == team)
                         return TRUE;
                 }
                 return FALSE;
@@ -3226,8 +3222,8 @@ int ReturnZero_Hook()
 }
 
 // 0x000a5360
-DWORD GameProcessShotLineOfSight(const VECTOR* origin, VECTOR* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
-                                 DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
+DWORD GameProcessShotLineOfSight(const VECTOR* origin, VECTOR* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects, DWORD dummies,
+                                 DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
 {
     if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->FindPlayerPed())
     {
@@ -3251,8 +3247,7 @@ DWORD GameProcessShotLineOfSight(const VECTOR* origin, VECTOR* target, void* col
     g_hookShotLineResult = ProcessLineOfSight(origin, target, collision, entity, buildings, vehicles, peds, objects, dummies, seeThrough, cameraIgnore, shootThrough);
     if (g_netStatsShotCompMode != 2 && g_pedFiringContext && g_pedFiringContext != pGame->FindPlayerPed() && g_pedFiringData && !g_pedFiringData->entity)
     {
-        if (*entity == GamePool_FindPlayerPed() ||
-            (GamePool_FindPlayerPed()->dwStateFlags & 0x100 && *entity == GamePool_FindPlayerPed()->pVehicle))
+        if (*entity == GamePool_FindPlayerPed() || (GamePool_FindPlayerPed()->dwStateFlags & 0x100 && *entity == GamePool_FindPlayerPed()->pVehicle))
         {
             *entity = 0;
             ((VECTOR*)collision)->X = 0.0f;
@@ -3373,7 +3368,8 @@ BYTE BuildCacheOfCameraCollision_Hook(const GameEntityCollisionShape* first, con
             g_hookCollisionResult = 1;
         if (g_debugScriptObjects && !g_hookCollisionResult && g_debugScriptObjects->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
-        if (pNetGame && !pNetGame->m_byteDisableVehicleCollisions && !g_hookCollisionResult && pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
+        if (pNetGame && !pNetGame->m_byteDisableVehicleCollisions && !g_hookCollisionResult &&
+            pNetGame->GetVehiclePool()->TestCollisionShapes(&g_hookCollisionFirst, &g_hookCollisionSecond))
             g_hookCollisionResult = 1;
     }
     return g_hookCollisionResult;

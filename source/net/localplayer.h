@@ -153,8 +153,73 @@ enum
     LocalSpawnInfoWireSize = sizeof(PLAYER_SPAWN_INFO)
 };
 
-struct LocalPlayerState
+class CLocalPlayer
 {
+public:
+    // Raw DWORD flag used while the local ped is removed for RC driving.
+    // 0x0009e940
+    DWORD IsInRCMode()
+    {
+        return m_bInRCMode;
+    }
+    // Returns the raw DWORD, without bool normalization.
+    // 0x00008170
+    DWORD IsActive()
+    {
+        return m_bIsActive;
+    }
+    // 0x0000e2a0
+    CEntity* GetSurfingEntity()
+    {
+        return m_pSurfingEntity;
+    }
+    // Clears only the entity and mode, retaining lock and offset state.
+    // 0x00017760
+    void ClearSurfingEntityAndMode()
+    {
+        m_pSurfingEntity = 0;
+        m_bSurfingMode = 0;
+    }
+    // Requests next class selection; does not spawn or change active state.
+    // 0x00017770
+    void ReturnToClassSelection()
+    {
+        m_bWantsAnotherClass = 1;
+    }
+    // 0x00017780
+    void SetTeam(BYTE team)
+    {
+        m_byteTeam = team;
+    }
+    // 0x000a21d0
+    BYTE GetTeam()
+    {
+        return m_byteTeam;
+    }
+    BYTE GetTeamOutOfLine();
+    // 0x00004230
+    BYTE GetAimTargetOffset(WORD* id, VECTOR* offset);
+
+    // 0x00002da0
+    CPlayerPed* GetPlayerPed()
+    {
+        return m_pPlayerPed;
+    }
+    // 0x00002db0
+    DWORD IsClearedToSpawn()
+    {
+        return m_bClearedToSpawn;
+    }
+    // 0x000135b0
+    ~CLocalPlayer()
+    {
+    }
+    // 0x000135c0
+    DWORD IsSpectating()
+    {
+        return m_bIsSpectating;
+    }
+
     CPlayerPed* m_pPlayerPed;
     TRAILER_SYNC_DATA m_trSync;
     ONFOOT_SYNC_DATA m_ofSync;
@@ -197,75 +262,7 @@ struct LocalPlayerState
     WORD m_DamageVehicle;
     DWORD m_dwPanelsDamage, m_dwDoorsDamage;
     BYTE m_byteLightsDamage, m_byteTiresDamage;
-};
-class CLocalPlayer
-{
-public:
-    // Raw DWORD flag used while the local ped is removed for RC driving.
-    // 0x0009e940
-    DWORD IsInRCMode()
-    {
-        return m_state.m_bInRCMode;
-    }
-    // Returns the raw DWORD, without bool normalization.
-    // 0x00008170
-    DWORD IsActive()
-    {
-        return m_state.m_bIsActive;
-    }
-    // 0x0000e2a0
-    CEntity* GetSurfingEntity()
-    {
-        return m_state.m_pSurfingEntity;
-    }
-    // Clears only the entity and mode, retaining lock and offset state.
-    // 0x00017760
-    void ClearSurfingEntityAndMode()
-    {
-        m_state.m_pSurfingEntity = 0;
-        m_state.m_bSurfingMode = 0;
-    }
-    // Requests next class selection; does not spawn or change active state.
-    // 0x00017770
-    void ReturnToClassSelection()
-    {
-        m_state.m_bWantsAnotherClass = 1;
-    }
-    // 0x00017780
-    void SetTeam(BYTE team)
-    {
-        m_state.m_byteTeam = team;
-    }
-    // 0x000a21d0
-    BYTE GetTeam()
-    {
-        return m_state.m_byteTeam;
-    }
-    BYTE GetTeamOutOfLine();
-    // 0x00004230
-    BYTE GetAimTargetOffset(WORD* id, VECTOR* offset);
 
-    // 0x00002da0
-    CPlayerPed* GetPlayerPed()
-    {
-        return m_state.m_pPlayerPed;
-    }
-    // 0x00002db0
-    DWORD IsClearedToSpawn()
-    {
-        return m_state.m_bClearedToSpawn;
-    }
-    // 0x000135b0
-    ~CLocalPlayer()
-    {
-    }
-    // 0x000135c0
-    DWORD IsSpectating()
-    {
-        return m_state.m_bIsSpectating;
-    }
-
-    LocalPlayerState m_state;
     // 0x000072d0
     BOOL Process();
     // 0x00002fd0
@@ -325,7 +322,7 @@ public:
     // 0x0000e2b0
     void ClearSurfingState()
     {
-        m_state.m_bSurfingMode = 0;
+        m_bSurfingMode = 0;
         SetSurfingEntity(0, 0);
     }
     // 0x00003fb0
@@ -404,58 +401,57 @@ STATIC_ASSERT(sizeof(PLAYER_SPAWN_INFO) == 50);
 STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, vecPos) == 10);
 STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, iSpawnWeapons) == 26);
 STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, iSpawnWeaponsAmmo) == 38);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_pPlayerPed) == 0x0);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_trSync) == 0x4);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_ofSync) == 0x3a);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_psSync) == 0x7e);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_icSync) == 0x96);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_aimSync) == 0xd5);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bIsActive) == 0xf4);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bIsWasted) == 0xf8);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_CurrentVehicle) == 0xfc);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_wCameraTargets) == 0x108);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_vecHeadDirection) == 0x114);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwHeadUpdateTick) == 0x120);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bIsSpectating) == 0x12c);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_byteTeam) == 0x130);
-STATIC_ASSERT(offsetof(LocalPlayerState, unknown131) == 0x131);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwLastSendTick) == 0x133);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bClearedToSpawn) == 0x143);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwLastSpawnSelectionTick) == 0x147);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwInitialSelectionTick) == 0x14b);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_SpawnInfo) == 0x14f);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bHasSpawnInfo) == 0x181);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwWeaponsUpdateTick) == 0x185);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_wAimedPlayer) == 0x189);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_byteLastWeapon) == 0x18e);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwLastAmmo) == 0x19b);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bPassengerDriveByMode) == 0x1cf);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_byteCurInterior) == 0x1d3);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bInRCMode) == 0x1d4);
-STATIC_ASSERT(offsetof(LocalPlayerState, unknown1d8) == 0x1d8);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_SurfingID) == 0x2d8);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwSurfingTick) == 0x2da);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_pSurfingEntity) == 0x2de);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bSurfingLocked) == 0x2e2);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bSurfingMode) == 0x2e6);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_vecLockedSurfingOffsets) == 0x2ea);
-STATIC_ASSERT(offsetof(LocalPlayerState, unknown2f6) == 0x2f6);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwSurfState2fa) == 0x2fa);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bWantsAnotherClass) == 0x2fe);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_iSelectedClass) == 0x302);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bWaitingForSpawnRequestReply) == 0x306);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwFlag30a) == 0x30a);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_iDisplayZoneTick) == 0x30e);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_byteSpectateMode) == 0x312);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_byteSpectateType) == 0x313);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_SpectateID) == 0x314);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_bSpectateProcessed) == 0x318);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_DamageVehicle) == 0x31c);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwPanelsDamage) == 0x31e);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_dwDoorsDamage) == 0x322);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_byteLightsDamage) == 0x326);
-STATIC_ASSERT(offsetof(LocalPlayerState, m_byteTiresDamage) == 0x327);
-STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_pPlayerPed) == 0x0);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_trSync) == 0x4);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_ofSync) == 0x3a);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_psSync) == 0x7e);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_icSync) == 0x96);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_aimSync) == 0xd5);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bIsActive) == 0xf4);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bIsWasted) == 0xf8);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_CurrentVehicle) == 0xfc);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_wCameraTargets) == 0x108);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_vecHeadDirection) == 0x114);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwHeadUpdateTick) == 0x120);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bIsSpectating) == 0x12c);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_byteTeam) == 0x130);
+STATIC_ASSERT(offsetof(CLocalPlayer, unknown131) == 0x131);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwLastSendTick) == 0x133);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bClearedToSpawn) == 0x143);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwLastSpawnSelectionTick) == 0x147);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwInitialSelectionTick) == 0x14b);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_SpawnInfo) == 0x14f);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bHasSpawnInfo) == 0x181);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwWeaponsUpdateTick) == 0x185);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_wAimedPlayer) == 0x189);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_byteLastWeapon) == 0x18e);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwLastAmmo) == 0x19b);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bPassengerDriveByMode) == 0x1cf);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_byteCurInterior) == 0x1d3);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bInRCMode) == 0x1d4);
+STATIC_ASSERT(offsetof(CLocalPlayer, unknown1d8) == 0x1d8);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_SurfingID) == 0x2d8);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwSurfingTick) == 0x2da);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_pSurfingEntity) == 0x2de);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bSurfingLocked) == 0x2e2);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bSurfingMode) == 0x2e6);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_vecLockedSurfingOffsets) == 0x2ea);
+STATIC_ASSERT(offsetof(CLocalPlayer, unknown2f6) == 0x2f6);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwSurfState2fa) == 0x2fa);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bWantsAnotherClass) == 0x2fe);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_iSelectedClass) == 0x302);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bWaitingForSpawnRequestReply) == 0x306);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwFlag30a) == 0x30a);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_iDisplayZoneTick) == 0x30e);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_byteSpectateMode) == 0x312);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_byteSpectateType) == 0x313);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_SpectateID) == 0x314);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_bSpectateProcessed) == 0x318);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_DamageVehicle) == 0x31c);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwPanelsDamage) == 0x31e);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_dwDoorsDamage) == 0x322);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_byteLightsDamage) == 0x326);
+STATIC_ASSERT(offsetof(CLocalPlayer, m_byteTiresDamage) == 0x327);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
 // 0x00117854
 extern const SCRIPT_COMMAND camera_on_actor;

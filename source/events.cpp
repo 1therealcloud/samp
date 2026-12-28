@@ -63,7 +63,7 @@ void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD par
                 car = vehicles->GetAt(vehicle);
                 if (!car || !remote || !local)
                     return;
-                CPlayerPed* localPed = local->m_state.m_pPlayerPed;
+                CPlayerPed* localPed = local->m_pPlayerPed;
                 CPlayerPed* remotePed = remote->GetPlayerPed();
                 if (!localPed || !remotePed)
                     return;
@@ -72,7 +72,7 @@ void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD par
                 DWORD remoteRef = remotePed->GetCurrentVehicleID();
                 if (remoteRef != localPed->GetCurrentVehicleID())
                     return;
-                CVehicle* remoteVehicle = remote->m_state.m_pCurrentVehicle;
+                CVehicle* remoteVehicle = remote->m_pCurrentVehicle;
                 if (param2)
                 {
                     if (remoteVehicle)

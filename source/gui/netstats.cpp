@@ -99,7 +99,9 @@ void CNetStats::Draw()
                 uniqueModels++;
         }
         char text[256];
-        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n", vehicleCount, uniqueModels, loadedModels, pGame->GetRwObjectCount(), pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode, GameCountUnusedModelSlots());
+        sprintf(text, "Vehicles: %u\nVehicle Models: %u\nVehicle Models Loaded: %u\nRWObjects: %u\nPedSlotsUsed: %u\nObjectSlotsUsed: %u\nShotCompMode: %u\nFreeIDEs: %u\n",
+                vehicleCount, uniqueModels, loadedModels, pGame->GetRwObjectCount(), pGame->CountUsedPlayerSlots(), objectCount, g_netStatsShotCompMode,
+                GameCountUnusedModelSlots());
         strcat(szDispBuf, text);
     }
     if (ped)

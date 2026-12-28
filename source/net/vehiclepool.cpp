@@ -323,14 +323,14 @@ BOOL CVehiclePool::New(const VEHICLE_SPAWN_INFO* entry)
 void CVehiclePool::NotifyVehicleDeath(WORD id)
 {
     CLocalPlayer* local = pNetGame->GetPlayerPool()->GetLocalPlayer();
-    if (local->m_state.m_LastVehicle == id)
+    if (local->m_LastVehicle == id)
     {
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
         pNetGame->GetRakClient()->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         local = pNetGame->GetPlayerPool()->GetLocalPlayer();
-        local->m_state.m_LastVehicle = 0xffff;
+        local->m_LastVehicle = 0xffff;
     }
 }
 

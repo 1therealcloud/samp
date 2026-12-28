@@ -141,13 +141,13 @@ bool CAudio::IsOutdoorAmbienceTrackDisabled()
 // the original emits the team getters here, unreferenced
 BYTE CLocalPlayer::GetTeamOutOfLine()
 {
-    return m_state.m_byteTeam;
+    return m_byteTeam;
 }
 
 // 0x000a21e0
 BYTE CRemotePlayer::GetTeam()
 {
-    return m_state.m_byteTeam;
+    return m_byteTeam;
 }
 
 DWORD CNetGame::GetSettingsByte0OutOfLine()
