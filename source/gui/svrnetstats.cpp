@@ -13,13 +13,12 @@ char szSvrDrawLine[1024] = {0};
 // 0x00070cc0
 CSrvNetStats::CSrvNetStats(IDirect3DDevice9* device)
 {
-    DWORD* state = (DWORD*)nativeState;
-    state[2] = GetTickCount();
-    state[1] = 0;
-    state[0] = 0;
-    state[4] = 0;
-    state[3] = 0;
-    state[5] = (DWORD)device;
+    lastUpdateTick = GetTickCount();
+    lastTotalReceived = 0;
+    lastTotalSent = 0;
+    downloadRate = 0;
+    uploadRate = 0;
+    this->device = device;
     memset(g_srvNetStatsHistory, 0, sizeof(g_srvNetStatsHistory));
 }
 
