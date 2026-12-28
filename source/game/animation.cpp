@@ -6,11 +6,11 @@
 #include <stdio.h>
 #include <string.h>
 // 0x001419d0
-char g_animationNames[1812][36] = {
+char szAnimationNames[1812][36] = {
 #include "game/animation_names.inc"
 };
 // 0x001871a8
-DWORD g_animationKeys[1812] = {0};
+DWORD dwAnimationKeys[1812] = {0};
 // 0x0009c870
 WORD GameFindAnimation(const char* library, const char* name)
 {
@@ -24,7 +24,7 @@ WORD GameFindAnimation(const char* library, const char* name)
     Util_strupr(combined);
     while (i != 1812)
     {
-        if (!strcmp(combined, g_animationNames[i]))
+        if (!strcmp(combined, szAnimationNames[i]))
             return (WORD)(i + 1);
         i++;
     }
@@ -36,7 +36,7 @@ char* GameGetAnimationName(short index)
 {
     if (index > 1812 || index < 1)
         return 0;
-    return g_animationNames[index - 1];
+    return szAnimationNames[index - 1];
 }
 
 // 0x0009c980
@@ -47,12 +47,12 @@ void GameInitializeAnimationKeys()
         char library[32], name[32];
         memset(library, 0, sizeof(library));
         memset(name, 0, sizeof(name));
-        char* separator = strchr(g_animationNames[i], ':');
+        char* separator = strchr(szAnimationNames[i], ':');
         if (separator)
         {
-            strncpy(library, g_animationNames[i], separator - g_animationNames[i]);
+            strncpy(library, szAnimationNames[i], separator - szAnimationNames[i]);
             strcpy(name, separator + 1);
-            g_animationKeys[i] = GameAnimationKey(name);
+            dwAnimationKeys[i] = GameAnimationKey(name);
         }
     }
 }
@@ -61,7 +61,7 @@ void GameInitializeAnimationKeys()
 WORD GameFindAnimationByKey(DWORD key)
 {
     for (int i = 0; i != 1812; i++)
-        if (g_animationKeys[i] == key)
+        if (dwAnimationKeys[i] == key)
             return (WORD)(i + 1);
     return 0xffff;
 }

@@ -7,39 +7,39 @@
 #include <stdlib.h>
 #include <string.h>
 // 0x001546b0
-BYTE g_gamePoolPatchOne[7] = {0x6a, 0x00, 0x68, 0xc6, 0x02, 0x00, 0x00};
+BYTE pbyteVehiclePoolAllocPatch[7] = {0x6a, 0x00, 0x68, 0xc6, 0x02, 0x00, 0x00};
 // 0x001546b8
-BYTE g_gamePoolPatchTwo[5] = {0x68, 0xff, 0x7e, 0x00, 0x00};
+BYTE pbyteCollisionPoolAllocPatch[5] = {0x68, 0xff, 0x7e, 0x00, 0x00};
 // 0x001546c0
-BYTE g_gamePatchStreamBytes[7] = {0xb8, 0x89, 0x8f, 0x6f, 0x0, 0xff, 0xe0};
+BYTE pbyteTrainDelrailmentPatch[7] = {0xb8, 0x89, 0x8f, 0x6f, 0x0, 0xff, 0xe0};
 // 0x001546c8
-DWORD g_boundsMax = 0x469c4000;
+DWORD dwBoundsMax = 0x469c4000;
 // 0x001546cc
-DWORD g_boundsMin = 0xc69c4000;
+DWORD dwBoundsMin = 0xc69c4000;
 // 0x001546d0
-DWORD g_gameCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
+DWORD dwCount44OperandSites[7] = {0x410dbb, 0x410de5, 0x410f68, 0x410aa4, 0x410cc4, 0x410ead, 0x411505};
 // 0x001546ec
-float g_gamePatchUnusedScale = 0.14f;
+float fPatchUnusedScale = 0.14f;
 // 0x001546f0
-float g_scaledTimeLimit = 2.0f;
+float fScaledTimeLimit = 2.0f;
 // 0x001546f4
-DWORD g_pickupVisibleDistanceSq = 0x461c4000;
+DWORD dwPickupVisibleDistanceSq = 0x461c4000;
 // 0x001e04b0
-DWORD g_gameScanList[40000] = {0};
+DWORD dwScanList[40000] = {0};
 // 0x002075b0
-PED_MODEL g_gamePedModels[319] = {0};
+PED_MODEL PedModels[319] = {0};
 // 0x0020ca70
-GameModelRecord32 g_gameModelRecords[20000] = {0};
+GameModelRecord32 ModelRecords[20000] = {0};
 // 0x002a8e70
-BYTE g_gameModelFlags[1024] = {0};
+BYTE byteModelFlags[1024] = {0};
 // 0x002a9270
-DWORD g_gamePhysicalMegabytes = 0;
+DWORD dwPhysicalMegabytes = 0;
 // 0x002a9274
-DWORD g_gameStreamingBytes = 0;
+DWORD dwStreamingBytes = 0;
 // 0x002a9278
-DWORD g_gameVehicleControlPatched = 0;
+DWORD dwVehicleControlPatched = 0;
 // 0x002a927c
-DWORD g_gameManualVehicleControl = 0;
+DWORD dwManualVehicleControl = 0;
 
 // never freed
 #define patch(a, b) _patch(a, b, sizeof(b))
@@ -150,8 +150,8 @@ void GamePatchCount44(DWORD count)
     *(DWORD*)0x411458 = count;
     for (int index = 0; index != 7; ++index)
     {
-        UnFuck((void*)(g_gameCount44OperandSites[index] + 2), 4);
-        *(DWORD*)(g_gameCount44OperandSites[index] + 2) = count * 44;
+        UnFuck((void*)(dwCount44OperandSites[index] + 2), 4);
+        *(DWORD*)(dwCount44OperandSites[index] + 2) = count * 44;
     }
 }
 
@@ -179,7 +179,7 @@ void GameSetFontPatchBytes3()
 void GameIncreasePoolLimits()
 {
     GameWaitUnprotect((BYTE*)0x551024, 7, 0x68);
-    memcpy((void*)0x551024, g_gamePoolPatchOne, 7);
+    memcpy((void*)0x551024, pbyteVehiclePoolAllocPatch, 7);
     UnFuck((void*)0x55105f, 4);
     *(DWORD*)0x55105f = 20000;
     UnFuck((void*)0x5510cf, 4);
@@ -203,7 +203,7 @@ void GameIncreasePoolLimits()
     UnFuck((void*)0x54f3a1, 4);
     *(DWORD*)0x54f3a1 = 20000;
     UnFuck((void*)0x551106, 5);
-    memcpy((void*)0x551106, g_gamePoolPatchTwo, 5);
+    memcpy((void*)0x551106, pbyteCollisionPoolAllocPatch, 5);
 }
 
 // 0x000aa300
@@ -251,19 +251,19 @@ BOOL ApplyPreGamePatches()
     MEMORYSTATUSEX memory;
     memory.dwLength = sizeof(memory);
     GlobalMemoryStatusEx(&memory);
-    g_gamePhysicalMegabytes = (DWORD)(memory.ullTotalPhys >> 20);
-    if (g_gamePhysicalMegabytes > 4000)
-        g_gameStreamingBytes = 0x40000000;
-    else if (g_gamePhysicalMegabytes > 2000)
-        g_gameStreamingBytes = 0x20000000;
-    else if (g_gamePhysicalMegabytes > 1000)
-        g_gameStreamingBytes = 0x10000000;
-    else if (g_gamePhysicalMegabytes > 500)
-        g_gameStreamingBytes = 0x8000000;
+    dwPhysicalMegabytes = (DWORD)(memory.ullTotalPhys >> 20);
+    if (dwPhysicalMegabytes > 4000)
+        dwStreamingBytes = 0x40000000;
+    else if (dwPhysicalMegabytes > 2000)
+        dwStreamingBytes = 0x20000000;
+    else if (dwPhysicalMegabytes > 1000)
+        dwStreamingBytes = 0x10000000;
+    else if (dwPhysicalMegabytes > 500)
+        dwStreamingBytes = 0x8000000;
     else
-        g_gameStreamingBytes = 0x6000000;
+        dwStreamingBytes = 0x6000000;
     VirtualProtect((void*)0x5b8e6a, 4, PAGE_EXECUTE_READWRITE, &oldProtect);
-    *(DWORD*)0x5b8e6a = g_gameStreamingBytes;
+    *(DWORD*)0x5b8e6a = dwStreamingBytes;
     GameWaitUnprotect((BYTE*)0x4083c0, 1, 0xb8);
     *(BYTE*)0x4083c0 = 0xc3;
     VirtualProtect((void*)0x590099, 5, PAGE_EXECUTE_READWRITE, &oldProtect);
@@ -285,12 +285,12 @@ void GameRelocatePedModels()
     int i = 0;
     while (i != 319)
     {
-        g_gamePedModels[i].func_tbl = 0x85bdc0;
-        memset(g_gamePedModels[i].data, 0, 64);
+        PedModels[i].func_tbl = 0x85bdc0;
+        memset(PedModels[i].data, 0, 64);
         i++;
     }
     UnFuck((void*)0x4c67ad, 4);
-    *(DWORD*)0x4c67ad = (DWORD)g_gamePedModels;
+    *(DWORD*)0x4c67ad = (DWORD)PedModels;
 }
 
 // 0x000aa630
@@ -299,14 +299,14 @@ void GameRelocateModelRecords()
     int i = 0;
     while (i != 20000)
     {
-        g_gameModelRecords[i].vtable = 0x85bbf0;
-        memset(g_gameModelRecords[i].data, 0, 28);
+        ModelRecords[i].vtable = 0x85bbf0;
+        memset(ModelRecords[i].data, 0, 28);
         i++;
     }
     for (int j = 0; j != 14; j++)
     {
-        UnFuck((void*)g_gameModelReferenceSites[j], 4);
-        *(DWORD*)g_gameModelReferenceSites[j] = (DWORD)g_gameModelRecords;
+        UnFuck((void*)dwModelReferenceSites[j], 4);
+        *(DWORD*)dwModelReferenceSites[j] = (DWORD)ModelRecords;
     }
 }
 
@@ -314,21 +314,21 @@ void GameRelocateModelRecords()
 void GameRelocateScanList()
 {
     DWORD oldProtection;
-    memset(g_gameScanList, 0, sizeof(g_gameScanList));
-    DWORD* scanList = &g_gameScanList[0];
+    memset(dwScanList, 0, sizeof(dwScanList));
+    DWORD* scanList = &dwScanList[0];
 
     int x = 0;
     while (x != 14)
     {
         if (iGtaVersion == 1)
         {
-            VirtualProtect((void*)g_gameScanDirectUSA[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
-            *(DWORD*)g_gameScanDirectUSA[x] = (DWORD)scanList;
+            VirtualProtect((void*)dwScanDirectUSA[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
+            *(DWORD*)dwScanDirectUSA[x] = (DWORD)scanList;
         }
         else if (iGtaVersion == 2)
         {
-            VirtualProtect((void*)g_gameScanDirectEU[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
-            *(DWORD*)g_gameScanDirectEU[x] = (DWORD)scanList;
+            VirtualProtect((void*)dwScanDirectEU[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
+            *(DWORD*)dwScanDirectEU[x] = (DWORD)scanList;
         }
         x++;
     }
@@ -337,28 +337,28 @@ void GameRelocateScanList()
     {
         if (iGtaVersion == 1)
         {
-            VirtualProtect((void*)g_gameScanOperandUSA[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
-            *(DWORD*)(g_gameScanOperandUSA[x] + 3) = (DWORD)scanList;
+            VirtualProtect((void*)dwScanOperandUSA[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
+            *(DWORD*)(dwScanOperandUSA[x] + 3) = (DWORD)scanList;
         }
         else if (iGtaVersion == 2)
         {
-            VirtualProtect((void*)g_gameScanOperandEU[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
-            *(DWORD*)(g_gameScanOperandEU[x] + 3) = (DWORD)scanList;
+            VirtualProtect((void*)dwScanOperandEU[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
+            *(DWORD*)(dwScanOperandEU[x] + 3) = (DWORD)scanList;
         }
         x++;
     }
     x = 0;
     while (x != 11)
     {
-        VirtualProtect((void*)g_gameScanSecondSites[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
-        *(DWORD*)(g_gameScanSecondSites[x] + 3) = (DWORD)(scanList + 1);
+        VirtualProtect((void*)dwScanSecondSites[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
+        *(DWORD*)(dwScanSecondSites[x] + 3) = (DWORD)(scanList + 1);
         x++;
     }
     x = 0;
     while (x != 4)
     {
-        VirtualProtect((void*)g_gamePedReferenceSites[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
-        *(DWORD*)g_gamePedReferenceSites[x] = (DWORD)(scanList + 40000);
+        VirtualProtect((void*)dwPedReferenceSites[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
+        *(DWORD*)dwPedReferenceSites[x] = (DWORD)(scanList + 40000);
         x++;
     }
     VirtualProtect((void*)0x564dc7, 4, PAGE_EXECUTE_READWRITE, &oldProtection);
@@ -371,7 +371,7 @@ void GameRelocateScanList()
 // 0x000aa800
 void GameApplyManualVehicleControlPatches()
 {
-    if (g_gameVehicleControlPatched)
+    if (dwVehicleControlPatched)
         return;
     DWORD oldProtection;
     // the pages stay writable
@@ -391,28 +391,28 @@ void GameApplyManualVehicleControlPatches()
     memset((void*)0x6e1bd2, 0x90, 7);
     const BYTE branch[] = {0x8a, 0x86, 0x28, 0x04, 0, 0, 0xa8, 0x40, 0x74, 0x28};
     memcpy((void*)0x6e1be5, branch, sizeof(branch));
-    g_gameVehicleControlPatched = 1;
-    g_gameManualVehicleControl = 1;
+    dwVehicleControlPatched = 1;
+    dwManualVehicleControl = 1;
 }
 
 // 0x000aa980
 void GameRelocateModelFlags()
 {
-    memcpy(g_gameModelFlags, g_gameDefaultModelFlags, 1024);
+    memcpy(byteModelFlags, byteDefaultModelFlags, 1024);
     UnFuck((void*)0x44b1c1, 4);
-    *(DWORD*)0x44b1c1 = (DWORD)g_gameModelFlags;
+    *(DWORD*)0x44b1c1 = (DWORD)byteModelFlags;
     UnFuck((void*)0x4c8390, 4);
-    *(DWORD*)0x4c8390 = (DWORD)g_gameModelFlags;
+    *(DWORD*)0x4c8390 = (DWORD)byteModelFlags;
     UnFuck((void*)0x4c8399, 4);
-    *(DWORD*)0x4c8399 = (DWORD)(g_gameModelFlags + 1);
+    *(DWORD*)0x4c8399 = (DWORD)(byteModelFlags + 1);
     UnFuck((void*)0x4c83a3, 4);
-    *(DWORD*)0x4c83a3 = (DWORD)(g_gameModelFlags + 2);
+    *(DWORD*)0x4c83a3 = (DWORD)(byteModelFlags + 2);
     UnFuck((void*)0x5817cc, 4);
-    *(DWORD*)0x5817cc = (DWORD)g_gameModelFlags;
+    *(DWORD*)0x5817cc = (DWORD)byteModelFlags;
     UnFuck((void*)0x582176, 4);
-    *(DWORD*)0x582176 = (DWORD)g_gameModelFlags;
+    *(DWORD*)0x582176 = (DWORD)byteModelFlags;
     UnFuck((void*)0x6a6ffa, 4);
-    *(DWORD*)0x6a6ffa = (DWORD)g_gameModelFlags;
+    *(DWORD*)0x6a6ffa = (DWORD)byteModelFlags;
 }
 
 // 0x000aaa50
@@ -533,7 +533,7 @@ void ApplyInGamePatches()
     memset((void*)0x00609a4e, 0x90, 6);
     UnFuck((void*)0x006f8cf8, 0xc);
     memset((void*)0x006f8cf8, 0x90, 5);
-    memcpy((void*)0x6f8cfd, g_gamePatchStreamBytes, 7);
+    memcpy((void*)0x6f8cfd, pbyteTrainDelrailmentPatch, 7);
     UnFuck((void*)0x0053c1c1, 5);
     memset((void*)0x0053c1c1, 0x90, 5);
     UnFuck((void*)0x00540040, 10);
@@ -601,9 +601,9 @@ void ApplyInGamePatches()
         *(BYTE*)0x00746a00 = 0xc0;
     }
     UnFuck((void*)0x0061e0c2, 4);
-    *(DWORD*)0x0061e0c2 = (DWORD)&g_scaledTimeLimit;
+    *(DWORD*)0x0061e0c2 = (DWORD)&fScaledTimeLimit;
     UnFuck((void*)0x00454cc9, 4);
-    *(DWORD*)0x00454cc9 = (DWORD)&g_pickupVisibleDistanceSq;
+    *(DWORD*)0x00454cc9 = (DWORD)&dwPickupVisibleDistanceSq;
     UnFuck((void*)0x005952a6, 5);
     memset((void*)0x005952a6, 0x90, 5);
     UnFuck((void*)0x006884c4, 6);
@@ -656,13 +656,13 @@ void ApplyInGamePatches()
     *(BYTE*)0x0071a5b6 = 3;
     *(BYTE*)0x0071a3bb = 3;
     UnFuck((void*)0x007361b2, 4);
-    *(DWORD*)0x007361b2 = (DWORD)&g_boundsMin;
+    *(DWORD*)0x007361b2 = (DWORD)&dwBoundsMin;
     UnFuck((void*)0x007361cb, 4);
-    *(DWORD*)0x007361cb = (DWORD)&g_boundsMax;
+    *(DWORD*)0x007361cb = (DWORD)&dwBoundsMax;
     UnFuck((void*)0x007361e0, 4);
-    *(DWORD*)0x007361e0 = (DWORD)&g_boundsMin;
+    *(DWORD*)0x007361e0 = (DWORD)&dwBoundsMin;
     UnFuck((void*)0x007361f5, 4);
-    *(DWORD*)0x007361f5 = (DWORD)&g_boundsMax;
+    *(DWORD*)0x007361f5 = (DWORD)&dwBoundsMax;
     UnFuck((void*)0x00524582, 5);
     memset((void*)0x00524582, 0x90, 5);
     UnFuck((void*)0x00712025, 1);

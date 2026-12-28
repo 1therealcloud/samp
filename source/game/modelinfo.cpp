@@ -10,15 +10,15 @@
 #include <string.h>
 
 // 0x00152ae0
-GameModelInfo** g_gameModelInfoTable = (GameModelInfo**)g_gameCustomModelInfo;
+GameModelInfo** ppModelInfoTable = (GameModelInfo**)ModelBankStorage.info;
 // 0x001a0448
-GameModelBankStorage g_gameModelBankStorage = {0};
+GameModelBankStorage ModelBankStorage = {0};
 // 0x001e0444
-DWORD g_gameUseCustomModelInfo = 0;
+DWORD dwUseCustomModelInfo = 0;
 // 0x001e0448
-DWORD g_gameLoadingCustomModel = 0;
+DWORD dwLoadingCustomModel = 0;
 // 0x00152ae8
-GameModelReferencePatch g_gameModelReferencePatchesUS[707] = {
+GameModelReferencePatch ModelReferencePatchesUS[707] = {
     {0x0040122a, 0x8b}, {0x00403da4, 0x8b}, {0x00403ecc, 0x8b}, {0x00405cdf, 0x8b}, {0x00405e50, 0x8b}, {0x004063f1, 0x8b}, {0x00406b11, 0x8b}, {0x00407b21, 0x8b},
     {0x00407b72, 0x8b}, {0x00407b92, 0x8b}, {0x004080b4, 0x8b}, {0x004082f4, 0x8b}, {0x004083a4, 0x8b}, {0x00408894, 0x8b}, {0x004088a8, 0x8b}, {0x00408903, 0x8b},
     {0x004089cf, 0x8b}, {0x00408cd0, 0x8b}, {0x00408d1d, 0x8b}, {0x00408ec0, 0x8b}, {0x004093f4, 0x8b}, {0x004097b3, 0x8b}, {0x004098a6, 0x8b}, {0x004098fc, 0x8b},
@@ -110,7 +110,7 @@ GameModelReferencePatch g_gameModelReferencePatchesUS[707] = {
     {0x01570310, 0x8b}, {0x01570404, 0x8b}, {0x0157045d, 0x8b},
 };
 // 0x001538b8
-GameModelReferencePatch g_gameModelReferencePatchesEU[707] = {
+GameModelReferencePatch ModelReferencePatchesEU[707] = {
     {0x0040121f, 0x8b}, {0x00403da4, 0x8b}, {0x00403ecc, 0x8b}, {0x00405cdf, 0x8b}, {0x00405e50, 0x8b}, {0x004063f1, 0x8b}, {0x00406b0d, 0x8b}, {0x00407b21, 0x8b},
     {0x00407b72, 0x8b}, {0x00407b92, 0x8b}, {0x004080b4, 0x8b}, {0x004082f4, 0x8b}, {0x004083a4, 0x8b}, {0x00408894, 0x8b}, {0x004088a8, 0x8b}, {0x00408903, 0x8b},
     {0x004089cf, 0x8b}, {0x00408cd0, 0x8b}, {0x00408d1d, 0x8b}, {0x00408ec0, 0x8b}, {0x004093f4, 0x8b}, {0x004097b3, 0x8b}, {0x004098a6, 0x8b}, {0x004098fc, 0x8b},
@@ -211,29 +211,29 @@ BOOL GamePatchModelInfoReferences()
         BYTE opcode;
         if (iGtaVersion == 1)
         {
-            address = (BYTE*)g_gameModelReferencePatchesUS[i].address;
-            opcode = g_gameModelReferencePatchesUS[i].opcode;
+            address = (BYTE*)ModelReferencePatchesUS[i].address;
+            opcode = ModelReferencePatchesUS[i].opcode;
         }
         else
         {
-            address = (BYTE*)g_gameModelReferencePatchesEU[i].address;
-            opcode = g_gameModelReferencePatchesEU[i].opcode;
+            address = (BYTE*)ModelReferencePatchesEU[i].address;
+            opcode = ModelReferencePatchesEU[i].opcode;
         }
         if (opcode == *address)
         {
             if (opcode == 0x8b || opcode == 0x89 || opcode == 0x39)
             {
                 UnFuck(address + 3, 4);
-                *(GameModelInfo***)(address + 3) = g_gameModelInfoTable;
+                *(GameModelInfo***)(address + 3) = ppModelInfoTable;
             }
             else if (opcode == 0xbe || opcode == 0xbf)
             {
                 UnFuck(address + 1, 4);
-                *(GameModelInfo***)(address + 1) = g_gameModelInfoTable;
+                *(GameModelInfo***)(address + 1) = ppModelInfoTable;
             }
         }
     }
-    g_gameUseCustomModelInfo = 1;
+    dwUseCustomModelInfo = 1;
     return TRUE;
 }
 
@@ -241,8 +241,8 @@ BOOL GamePatchModelInfoReferences()
 BOOL GameInitializeCustomModelInfo()
 {
     // one memset clears both arrays, they are adjacent
-    memset(g_gameCustomModelReserved, 0, 0xffff * 4);
-    memcpy(g_gameModelInfoTable, (const void*)0xa9b0c8, 20000 * 4);
+    memset(ModelBankStorage.prefix, 0, 0xffff * 4);
+    memcpy(ppModelInfoTable, (const void*)0xa9b0c8, 20000 * 4);
     GamePatchModelInfoReferences();
     GameInstallModelInfoHook();
     return TRUE;
@@ -251,8 +251,8 @@ BOOL GameInitializeCustomModelInfo()
 // 0x000a7630
 GameModelInfo* __stdcall GameGetModelInfo(int model)
 {
-    if (g_gameUseCustomModelInfo)
-        return g_gameModelInfoTable[model];
+    if (dwUseCustomModelInfo)
+        return ppModelInfoTable[model];
     if (model >= 0 && model <= 20000)
         return ((GameModelInfo**)0xa9b0c8)[model];
     return 0;
@@ -266,7 +266,7 @@ GameModelInfo* GameClonePedModelInfo(int base, int model)
     if (source && GameIsPedModel(base))
     {
         memcpy(copy, source, sizeof(GamePedModelInfo));
-        g_gameModelInfoTable[model] = copy;
+        ppModelInfoTable[model] = copy;
         return copy;
     }
     // leaks when the check fails
@@ -276,7 +276,7 @@ GameModelInfo* GameClonePedModelInfo(int base, int model)
 // 0x000a76c0
 GameModelInfo* GameCloneObjectModelInfo(int base, int model)
 {
-    GameModelInfo* existing = g_gameModelInfoTable[model];
+    GameModelInfo* existing = ppModelInfoTable[model];
     if (existing)
         return existing;
     GameModelInfo* copy = (GameModelInfo*)calloc(sizeof(GameModelInfo), 1);
@@ -284,7 +284,7 @@ GameModelInfo* GameCloneObjectModelInfo(int base, int model)
     if (source && GameIsObjectModelInfo(source))
     {
         memcpy(copy, source, sizeof(GameModelInfo));
-        g_gameModelInfoTable[model] = copy;
+        ppModelInfoTable[model] = copy;
         return copy;
     }
     return 0;
@@ -293,11 +293,11 @@ GameModelInfo* GameCloneObjectModelInfo(int base, int model)
 // 0x000a7720
 void GameFreeModelInfo(int model)
 {
-    GameModelInfo* info = g_gameModelInfoTable[model];
+    GameModelInfo* info = ppModelInfoTable[model];
     if (info)
     {
         free(info);
-        g_gameModelInfoTable[model] = 0;
+        ppModelInfoTable[model] = 0;
     }
 }
 
@@ -341,7 +341,7 @@ BOOL GameRegisterCustomPed(int base, int model, const char* name, const char* df
 // 0x000a7820
 BOOL GameRegisterCustomObject(int base, int model, const char* name, const char* dff, const char* txd)
 {
-    g_gameLoadingCustomModel = model;
+    dwLoadingCustomModel = model;
     if (GameCloneObjectModelInfo(base, model))
     {
         if (GameAttachModelTxd(model, name, txd))
@@ -379,7 +379,7 @@ DWORD __cdecl GameReadCustomCollision(void* stream, DWORD length)
     {
         if (GameLoadCollisionData(data, length, collision))
         {
-            GameSetModelCollision(g_gameLoadingCustomModel, collision);
+            GameSetModelCollision(dwLoadingCustomModel, collision);
             free(data);
             return 1;
         }

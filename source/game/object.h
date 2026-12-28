@@ -176,13 +176,13 @@ STATIC_ASSERT(sizeof(CObject) == 0x119c);
 // 0x00117878
 // 0x001181b0
 // 0x001e04a8
-extern BYTE g_objectRenderFlag;
+extern BYTE byteObjectRenderFlag;
 // 0x001e0450
-extern MATRIX4X4 g_objectAttachmentMatrix;
+extern MATRIX4X4 matObjectAttachment;
 // 0x001e049c
-extern VECTOR g_objectAttachmentZeroSpeed;
+extern VECTOR vecObjectAttachmentZeroSpeed;
 // 0x001e0498
-extern void* g_objectSharedMaterialTexture;
+extern void* pObjectSharedMaterialTexture;
 // 0x000b3830
 ENTITY_TYPE* __stdcall GamePool_Object_GetAt(int handle);
 // 0x000a8b00

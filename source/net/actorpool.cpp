@@ -133,11 +133,11 @@ BOOL CActorPool::New(const ActorCreateInfo* info)
         m_bIsActive[info->id] = 1;
         m_bIsWasted[info->id] = 0;
         UpdateLargestId();
-        if (g_customModels && info->customModel > 20000)
+        if (pCustomModels && info->customModel > 20000)
         {
             if (GameIsPedModel(info->customModel))
                 m_pActors[info->id]->SetModelIndex(info->customModel);
-            else if (g_customModels->DoesExist(info->customModel))
+            else if (pCustomModels->DoesExist(info->customModel))
                 m_pActors[info->id]->SetModelIndex(info->customModel);
         }
         return TRUE;

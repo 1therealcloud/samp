@@ -26,7 +26,7 @@ extern char szStatBuf[16384];
 // 0x00167e78
 extern char szDispBuf[16384];
 // 0x00156ab0
-extern DWORD g_netStatsShotCompMode;
+extern DWORD dwNetStatsShotCompMode;
 // 0x0011b858
 
 #endif // NETSTATS_H

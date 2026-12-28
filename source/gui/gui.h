@@ -33,13 +33,13 @@
 class CDXUTDialog;
 class CDXUTControl;
 // 0x002acab8
-extern CDXUTDialog* g_guiScoreboardDialog;
+extern CDXUTDialog* pScoreBoardUI;
 // 0x002acac0
-extern CDXUTDialog* g_guiServerDialog;
+extern CDXUTDialog* pServerUI;
 // 0x002acac4
-extern CDXUTDialog* g_guiPanelDialog;
+extern CDXUTDialog* pPanelUI;
 // 0x002acac8
-extern CDXUTDialog* g_guiDownloadDialog;
+extern CDXUTDialog* pDownloadUI;
 // 0x000c6af0
 void ClientRefreshGuiFonts();
 // 0x000c6ce0
@@ -61,27 +61,27 @@ class CDXUTDialogResourceManager;
 // 0x002ac9d8
 extern CNewPlayerTags* pNewPlayerTags;
 // 0x0018e538
-extern IUnknown* g_gameLastReleasedResource;
+extern IUnknown* pLastReleasedResource;
 // 0x0018e1d0
-extern HWND g_gameInputCooperativeWindow;
+extern HWND hWndInputCooperativeWindow;
 // 0x002aca20
 extern CSpawnScreen* pSpawnScreen;
 // 0x002ac9ec
 extern CLabel* pLabel;
 // 0x002aca34
-extern CObjectMaterialText* g_deviceMaterialText;
+extern CObjectMaterialText* pObjectMaterialText;
 // 0x002aca18
 extern CDeathWindow* pDeathWindow;
 // 0x002ac9f0
-extern CObjectEdit* g_deviceObjectEdit;
+extern CObjectEdit* pObjectEdit;
 // 0x002ac9dc
 extern CScoreBoard* pScoreBoard;
 // 0x002acab0
 extern CDXUTDialogResourceManager* pDialogResourceManager;
 // 0x002acacc
-extern IDirect3DSurface9* g_deviceCursorSurface;
+extern IDirect3DSurface9* pCursorSurface;
 // 0x0016be80
-extern DWORD g_deviceResetMarker;
+extern DWORD dwResetMarker;
 // 0x000c5620
 void d3d9DestroyDeviceObjects();
 // 0x000c5880
@@ -91,19 +91,19 @@ class CDXUTDialog;
 struct IDirect3DDevice9;
 class CDXUTDialog;
 // 0x002aca1c
-extern CAudioStream* g_renderAudioStream;
+extern CAudioStream* pAudioStream;
 // 0x002aca08
-extern CChatBubble* g_renderChatBubble;
+extern CChatBubble* pChatBubble;
 // 0x002ac9e0
-extern CDialog* g_renderDialog;
+extern CDialog* pDialog;
 // 0x002ac9e4
-extern CRenderPanel* g_renderPanel;
+extern CRenderPanel* pRenderPanel;
 // 0x002ac9e8
-extern CDownloadWindow* g_renderDownloadWindow;
+extern CDownloadWindow* pDownloadWindow;
 // 0x002ac9f4
-extern CObjectSelection* g_renderObjectSelection;
+extern CObjectSelection* pObjectSelection;
 // 0x002ac9f8
-extern CTextDrawSelection* g_renderTextDrawSelection;
+extern CTextDrawSelection* pTextDrawSelection;
 // 0x002ac9fc
 extern CNetStats* pNetStats;
 // 0x002aca00
@@ -113,15 +113,15 @@ extern CHelpDialog* pHelpDialog;
 // 0x002acab4
 extern CDXUTDialog* pGameUI;
 // 0x002acabc
-extern CDXUTDialog* g_renderSecondDialog;
+extern CDXUTDialog* pDialogUI;
 // 0x0016be7c
-extern DWORD g_bTakeScreenshot;
+extern DWORD bTakeScreenshot;
 // 0x002aca48
-extern BYTE g_renderShowVehicleInfo;
+extern BYTE bShowDebugLabels;
 // 0x0017ebe0
-extern BYTE g_renderMenuWasVisible;
+extern BYTE byteMenuWasVisible;
 // 0x0018e538
-extern IUnknown* g_gameLastReleasedResource;
+extern IUnknown* pLastReleasedResource;
 // 0x0018dde8
 extern DWORD iGameDebugType;
 typedef float(__cdecl* GroundHeightFunction)(float x, float y);
@@ -141,7 +141,7 @@ void RenderPlayerTags();
 void ClientDrawLabels();
 
 // 0x0018e1d0
-extern HWND g_gameInputCooperativeWindow;
+extern HWND hWndInputCooperativeWindow;
 // 0x000a02a0
 void GameReacquireInputDevice();
 

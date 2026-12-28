@@ -48,23 +48,23 @@ DWORD iNetModeFiringSendRate = 30;
 // 0x0013c0b4
 DWORD iNetModeSendMultiplier = 2;
 // 0x001569a8
-VECTOR g_localSurfPedTurnSpeed = {0};
+VECTOR vecSurfPedTurnSpeed = {0};
 // 0x001569b8
-MATRIX4X4 g_localSurfPedMatrix = {0};
+MATRIX4X4 matSurfPed = {0};
 // 0x001569f8
-VECTOR g_localSurfEntitySpeed = {0};
+VECTOR vecSurfEntitySpeed = {0};
 // 0x00156a08
-MATRIX4X4 g_localSurfInverseMatrix = {0};
+MATRIX4X4 matSurfInverse = {0};
 // 0x00156a48
-VECTOR g_localSurfPedSpeed = {0};
+VECTOR vecSurfPedSpeed = {0};
 // 0x00156a58
-MATRIX4X4 g_localSurfEntityMatrix = {0};
+MATRIX4X4 matSurfEntity = {0};
 // 0x00156a98
-VECTOR g_localSurfUnusedVector = {0};
+VECTOR vecSurfUnused = {0};
 // 0x00156aa4
-VECTOR g_localSurfEntityTurnSpeed = {0};
+VECTOR vecSurfEntityTurnSpeed = {0};
 // 0x00156ab0
-DWORD g_netStatsShotCompMode = 0;
+DWORD dwNetStatsShotCompMode = 0;
 // 0x00156ab4
 DWORD dwLocalPlayerUnused1 = 0;
 // 0x00156ab8
@@ -149,7 +149,7 @@ void CLocalPlayer::ProcessHead()
         return;
     if (ped->GetStuff())
         return;
-    CObjectEdit* edit = g_deviceObjectEdit;
+    CObjectEdit* edit = pObjectEdit;
     if (edit && edit->IsAvailable() && edit->IsEditing())
         return;
     MATRIX4X4 matrix;
@@ -310,29 +310,29 @@ void CLocalPlayer::ApplySurfingPhysics()
 {
     if (!m_pSurfingEntity)
         return;
-    m_pSurfingEntity->GetMatrix(&g_localSurfEntityMatrix);
-    m_pPlayerPed->GetMatrix(&g_localSurfPedMatrix);
-    m_pSurfingEntity->GetMoveSpeedVector(&g_localSurfEntitySpeed);
-    m_pSurfingEntity->GetTurnSpeedVector(&g_localSurfEntityTurnSpeed);
+    m_pSurfingEntity->GetMatrix(&matSurfEntity);
+    m_pPlayerPed->GetMatrix(&matSurfPed);
+    m_pSurfingEntity->GetMoveSpeedVector(&vecSurfEntitySpeed);
+    m_pSurfingEntity->GetTurnSpeedVector(&vecSurfEntityTurnSpeed);
     WORD leftRight, upDown;
     m_pPlayerPed->GetKeys(&leftRight, &upDown);
     GameGetInternalKeys();
     if (m_bSurfingLocked && !leftRight && !upDown && !m_pPlayerPed->IsJumping())
     {
-        GameTransformPoint(&g_localSurfPedMatrix.pos, &g_localSurfEntityMatrix, &m_vecLockedSurfingOffsets);
-        m_pPlayerPed->ApplyMatrix(g_localSurfPedMatrix);
-        m_pPlayerPed->GetMoveSpeedVector(&g_localSurfPedSpeed);
-        g_localSurfPedSpeed.X = g_localSurfEntitySpeed.X;
-        g_localSurfPedSpeed.Y = g_localSurfEntitySpeed.Y;
-        m_pPlayerPed->SetMoveSpeedVector(g_localSurfPedSpeed);
-        m_pPlayerPed->GetTurnSpeedVector(&g_localSurfPedTurnSpeed);
-        g_localSurfPedTurnSpeed.Z = g_localSurfEntityTurnSpeed.Z;
-        m_pPlayerPed->SetTurnSpeedVector(g_localSurfPedTurnSpeed);
+        GameTransformPoint(&matSurfPed.pos, &matSurfEntity, &m_vecLockedSurfingOffsets);
+        m_pPlayerPed->ApplyMatrix(matSurfPed);
+        m_pPlayerPed->GetMoveSpeedVector(&vecSurfPedSpeed);
+        vecSurfPedSpeed.X = vecSurfEntitySpeed.X;
+        vecSurfPedSpeed.Y = vecSurfEntitySpeed.Y;
+        m_pPlayerPed->SetMoveSpeedVector(vecSurfPedSpeed);
+        m_pPlayerPed->GetTurnSpeedVector(&vecSurfPedTurnSpeed);
+        vecSurfPedTurnSpeed.Z = vecSurfEntityTurnSpeed.Z;
+        m_pPlayerPed->SetTurnSpeedVector(vecSurfPedTurnSpeed);
     }
     else
     {
-        GameInvertRwMatrix(&g_localSurfInverseMatrix, &g_localSurfEntityMatrix);
-        GameTransformPoint(&m_vecLockedSurfingOffsets, &g_localSurfInverseMatrix, &g_localSurfPedMatrix.pos);
+        GameInvertRwMatrix(&matSurfInverse, &matSurfEntity);
+        GameTransformPoint(&m_vecLockedSurfingOffsets, &matSurfInverse, &matSurfPed.pos);
     }
 }
 
@@ -532,8 +532,8 @@ BOOL CLocalPlayer::Spawn()
     if (m_bClassSelectionActive == 1)
     {
         m_bClassSelectionActive = 0;
-        if (g_renderSecondDialog)
-            g_renderSecondDialog->SetVisible(false);
+        if (pDialogUI)
+            pDialogUI->SetVisible(false);
         pGame->SetCursorMode(0, FALSE);
     }
     CCamera* camera = pGame->m_pGameCamera;
@@ -549,11 +549,11 @@ BOOL CLocalPlayer::Spawn()
     if (m_pPlayerPed->IsCuffed())
         m_pPlayerPed->SetCuffed(0);
     m_pPlayerPed->RestartIfWastedAt(&m_SpawnInfo.vecPos, m_SpawnInfo.fRotation);
-    if (g_customModels && m_SpawnInfo.iCustomModel > 20000)
+    if (pCustomModels && m_SpawnInfo.iCustomModel > 20000)
     {
         if (GameIsPedModel(m_SpawnInfo.iCustomModel))
             m_pPlayerPed->SetModelIndex(m_SpawnInfo.iCustomModel);
-        else if (g_customModels->DoesExist(m_SpawnInfo.iCustomModel))
+        else if (pCustomModels->DoesExist(m_SpawnInfo.iCustomModel))
             m_pPlayerPed->SetModelIndex(m_SpawnInfo.iCustomModel);
         else
             m_pPlayerPed->SetModelIndex(0);
@@ -894,7 +894,7 @@ STATIC_ASSERT(HIGH_PRIORITY == 1 && RELIABLE_ORDERED == 9 && RELIABLE_SEQUENCED 
 // 0x00004710
 void CLocalPlayer::DrawCameraTargetLabels()
 {
-    if (!g_commandCameraTargetLabels)
+    if (!byteCameraTargetLabels)
         return;
     char text[257];
     memset(text, 0, sizeof(text));
@@ -908,8 +908,8 @@ void CLocalPlayer::DrawCameraTargetLabels()
         {
             MATRIX4X4 matrix;
             entity->GetMatrix(&matrix);
-            if (g_deviceObjectEdit)
-                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
+            if (pObjectEdit)
+                pObjectEdit->RenderAxes(&matrix, 1.0f);
             VECTOR position = matrix.pos;
             pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -922,8 +922,8 @@ void CLocalPlayer::DrawCameraTargetLabels()
         {
             MATRIX4X4 matrix;
             entity->GetMatrix(&matrix);
-            if (g_deviceObjectEdit)
-                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
+            if (pObjectEdit)
+                pObjectEdit->RenderAxes(&matrix, 1.0f);
             VECTOR position = matrix.pos;
             pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -937,8 +937,8 @@ void CLocalPlayer::DrawCameraTargetLabels()
         {
             MATRIX4X4 matrix;
             entity->GetMatrix(&matrix);
-            if (g_deviceObjectEdit)
-                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
+            if (pObjectEdit)
+                pObjectEdit->RenderAxes(&matrix, 1.0f);
             VECTOR position = matrix.pos;
             pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -951,8 +951,8 @@ void CLocalPlayer::DrawCameraTargetLabels()
         {
             MATRIX4X4 matrix;
             entity->GetMatrix(&matrix);
-            if (g_deviceObjectEdit)
-                g_deviceObjectEdit->RenderAxes(&matrix, 1.0f);
+            if (pObjectEdit)
+                pObjectEdit->RenderAxes(&matrix, 1.0f);
             VECTOR position = matrix.pos;
             pLabel->Draw(&position, text, 0xffd47b75, TRUE, FALSE);
         }
@@ -1344,14 +1344,14 @@ void CLocalPlayer::ProcessClassSelection()
         pGame->DisplayHud(FALSE);
         pGame->SetCursorMode(2, FALSE);
     }
-    if (g_renderDialog && g_renderDialog->IsActive())
+    if (pDialog && pDialog->IsActive())
         return;
     if (!m_bClassSelectionActive)
     {
-        g_renderSecondDialog->SetVisible(true);
+        pDialogUI->SetVisible(true);
         RECT rectangle;
         GetClientRect((HWND)pGame->GetMainWindowHwnd(), &rectangle);
-        g_renderSecondDialog->SetLocation(rectangle.right / 2 - g_renderSecondDialog->GetWidth() / 2, rectangle.bottom - g_renderSecondDialog->GetHeight() - 50);
+        pDialogUI->SetLocation(rectangle.right / 2 - pDialogUI->GetWidth() / 2, rectangle.bottom - pDialogUI->GetHeight() - 50);
         m_bClassSelectionActive = 1;
         RequestClass(m_iSelectedClass);
         return;
@@ -1986,7 +1986,7 @@ BOOL CLocalPlayer::Process()
                 if (now - m_dwLastAimSendTick <= 1000)
                     goto aimDone;
             }
-            else if (g_netStatsShotCompMode == 2)
+            else if (dwNetStatsShotCompMode == 2)
             {
                 if (now - m_dwLastAimSendTick <= iNetModeFiringSendRate)
                     goto aimDone;
@@ -2039,8 +2039,8 @@ BOOL CLocalPlayer::Process()
         if (m_bClassSelectionActive == 1)
         {
             m_bClassSelectionActive = 0;
-            if (g_renderSecondDialog)
-                g_renderSecondDialog->SetVisible(false);
+            if (pDialogUI)
+                pDialogUI->SetVisible(false);
             pGame->SetCursorMode(0, FALSE);
         }
         ProcessSpectating();

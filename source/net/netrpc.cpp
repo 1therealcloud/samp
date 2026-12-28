@@ -135,13 +135,13 @@ void EnterEditObject(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    if (g_renderTextDrawSelection && g_renderTextDrawSelection->IsEnabled())
-        g_renderTextDrawSelection->Disable();
-    CObjectEdit* edit = g_deviceObjectEdit;
+    if (pTextDrawSelection && pTextDrawSelection->IsEnabled())
+        pTextDrawSelection->Disable();
+    CObjectEdit* edit = pObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
-    if (g_renderObjectSelection)
-        g_renderObjectSelection->Enable(TRUE);
+    if (pObjectSelection)
+        pObjectSelection->Enable(TRUE);
 }
 
 // 0x0000e800
@@ -150,11 +150,11 @@ void ScrCancelEdit(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    CObjectEdit* edit = g_deviceObjectEdit;
+    CObjectEdit* edit = pObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
-    if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
-        g_renderObjectSelection->Enable(FALSE);
+    if (pObjectSelection && pObjectSelection->IsEnabled())
+        pObjectSelection->Enable(FALSE);
 }
 
 // 0x0000e8b0
@@ -206,11 +206,11 @@ void ScrCustomModelsReset(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    CCustomModels* models = g_customModels;
+    CCustomModels* models = pCustomModels;
     if (models)
     {
         models->Initialize();
-        g_customModels->DeleteRecord(0);
+        pCustomModels->DeleteRecord(0);
     }
 }
 
@@ -220,8 +220,8 @@ void ScrCustomModelsComplete(RPCParameters* parameters)
     unsigned char* input = parameters->input;
     const int bits = (int)parameters->numberOfBitsOfData;
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
-    if (g_customModels)
-        g_customModels->RequestStop();
+    if (pCustomModels)
+        pCustomModels->RequestStop();
 }
 
 // 0x0000eb60
@@ -512,7 +512,7 @@ void ScrChatBubble(RPCParameters* parameters)
         stream.Read(text, length);
         text[length] = 0;
         if (pool->GetSlotState(player))
-            g_renderChatBubble->Add(player, text, color, distance, lifespan);
+            pChatBubble->Add(player, text, color, distance, lifespan);
     }
 }
 
@@ -542,7 +542,7 @@ void ScrShowDialog(RPCParameters* parameters)
     stream.Read(button2, length);
     StringCompressor::Instance()->DecodeString(text, 4096, &stream, 0);
     if (strlen(title) && strlen(text))
-        g_renderDialog->Show(id, type, title, text, button1, button2, TRUE);
+        pDialog->Show(id, type, title, text, button1, button2, TRUE);
 }
 
 // 0x0000fbb0
@@ -769,11 +769,11 @@ void InitGame(RPCParameters* parameters)
     stream.Read(iNetModeSendMultiplier);
     stream.Read(mode);
     if (mode == 1)
-        g_netStatsShotCompMode = 0;
+        dwNetStatsShotCompMode = 0;
     else if (mode == 2)
-        g_netStatsShotCompMode = 1;
+        dwNetStatsShotCompMode = 1;
     else
-        g_netStatsShotCompMode = 2;
+        dwNetStatsShotCompMode = 2;
     if (mode == 1 || mode == 2)
     {
         GameInstallShotHooks();
@@ -910,7 +910,7 @@ void WorldVehicleRemove(RPCParameters* parameters)
             MATRIX4X4 matrix;
             pGame->FindPlayerPed()->GetMatrix(&matrix);
             pGame->FindPlayerPed()->RemoveFromVehicleAndPutAt(matrix.pos.X, matrix.pos.Y, matrix.pos.Z);
-            g_clientSkipGameFrame = 1;
+            dwSkipGameFrame = 1;
         }
     }
     if (local)
@@ -1122,9 +1122,9 @@ void EditAttachedObject(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     int index = 0;
     stream.Read(index);
-    if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
-        g_renderObjectSelection->Enable(FALSE);
-    g_deviceObjectEdit->EnterEditAttachedObject(index);
+    if (pObjectSelection && pObjectSelection->IsEnabled())
+        pObjectSelection->Enable(FALSE);
+    pObjectEdit->EnterEditAttachedObject(index);
 }
 
 // 0x00011770
@@ -1137,14 +1137,14 @@ void EditObject(RPCParameters* parameters)
     WORD id = 0xffff;
     stream.Read(playerObject);
     stream.Read(id);
-    if (g_renderObjectSelection && g_renderObjectSelection->IsEnabled())
-        g_renderObjectSelection->Enable(FALSE);
-    if (g_renderTextDrawSelection && g_renderTextDrawSelection->IsEnabled())
-        g_renderTextDrawSelection->Disable();
+    if (pObjectSelection && pObjectSelection->IsEnabled())
+        pObjectSelection->Enable(FALSE);
+    if (pTextDrawSelection && pTextDrawSelection->IsEnabled())
+        pTextDrawSelection->Disable();
     if (playerObject)
-        g_deviceObjectEdit->EnterEditObject(id, TRUE);
+        pObjectEdit->EnterEditObject(id, TRUE);
     else
-        g_deviceObjectEdit->EnterEditObject(id, FALSE);
+        pObjectEdit->EnterEditObject(id, FALSE);
 }
 
 // 0x00011860
@@ -1288,12 +1288,12 @@ void ScrCustomModelRecord(RPCParameters* parameters)
     CustomModelRecord record;
     memset(&record, 0, sizeof(record));
     DWORD index = 0, count = 0;
-    if (!g_customModels)
+    if (!pCustomModels)
     {
         CCustomModels* models = new CCustomModels;
-        g_customModels = models;
+        pCustomModels = models;
         models->Initialize();
-        if (!g_customModels)
+        if (!pCustomModels)
             return;
     }
     stream.Read(index);
@@ -1308,8 +1308,8 @@ void ScrCustomModelRecord(RPCParameters* parameters)
     stream.Read(record.txdSize);
     stream.Read(record.firstHour);
     stream.Read(record.lastHour);
-    g_customModels->AddRecord(index, &record);
-    g_customModels->SetExpectedRecordCount(count);
+    pCustomModels->AddRecord(index, &record);
+    pCustomModels->SetExpectedRecordCount(count);
 }
 
 // 0x00011f80
@@ -1331,26 +1331,26 @@ void ScrCustomModelDownload(RPCParameters* parameters)
     stream.Read(status);
     if (status == 0)
     {
-        g_customModels->ResumeReadyWorker();
-        g_customModels->AbortDownload(0, 6001, 0);
+        pCustomModels->ResumeReadyWorker();
+        pCustomModels->AbortDownload(0, 6001, 0);
     }
     else if (status == 2)
-        g_customModels->FinishDownload(0);
+        pCustomModels->FinishDownload(0);
     else if (status == 6)
     {
         stream.Read(type);
         stream.Read(hash);
         stream.Read(urlLength);
         stream.Read(url, (int)urlLength);
-        g_customModels->ResumeReadyWorker();
-        g_customModels->BeginUrlDownload(type, hash, url);
+        pCustomModels->ResumeReadyWorker();
+        pCustomModels->BeginUrlDownload(type, hash, url);
     }
     else if (status == 5)
     {
         stream.Read(type);
         stream.Read(hash);
-        g_customModels->ResumeReadyWorker();
-        g_customModels->BeginDirectDownload(type, hash);
+        pCustomModels->ResumeReadyWorker();
+        pCustomModels->BeginDirectDownload(type, hash);
     }
     else if (status == 1)
     {
@@ -1360,7 +1360,7 @@ void ScrCustomModelDownload(RPCParameters* parameters)
         if (length < 0 || length > 4096)
             return;
         stream.Read((char*)chunk, length);
-        g_customModels->ProcessCompressedChunk(stage, unpackedLength, chunk, (DWORD)length);
+        pCustomModels->ProcessCompressedChunk(stage, unpackedLength, chunk, (DWORD)length);
     }
 }
 // 0x000121c0

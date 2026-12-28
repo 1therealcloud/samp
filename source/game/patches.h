@@ -7,21 +7,21 @@ void GameInstallVehicleDamageFilter();
 // 0x000a6d50
 void GameInstallShotHooks();
 // 0x002a9278
-extern DWORD g_gameVehicleControlPatched;
+extern DWORD dwVehicleControlPatched;
 // 0x002a927c
-extern DWORD g_gameManualVehicleControl;
+extern DWORD dwManualVehicleControl;
 // 0x000aa800
 void GameApplyManualVehicleControlPatches();
 // 0x001546c0
-extern BYTE g_gamePatchStreamBytes[7];
+extern BYTE pbyteTrainDelrailmentPatch[7];
 // 0x001546c8
-extern DWORD g_boundsMax;
+extern DWORD dwBoundsMax;
 // 0x001546cc
-extern DWORD g_boundsMin;
+extern DWORD dwBoundsMin;
 // 0x001546f0
-extern float g_scaledTimeLimit;
+extern float fScaledTimeLimit;
 // 0x001546f4
-extern DWORD g_pickupVisibleDistanceSq;
+extern DWORD dwPickupVisibleDistanceSq;
 // 0x0018f498
 extern DWORD dwFarClipHookAddr;
 // 0x0018f49c
@@ -48,13 +48,13 @@ struct GameModelRecord32
 };
 #pragma pack(pop)
 // 0x001e04b0
-extern DWORD g_gameScanList[40000];
+extern DWORD dwScanList[40000];
 // 0x002075b0
-extern PED_MODEL g_gamePedModels[319];
+extern PED_MODEL PedModels[319];
 // 0x0020ca70
-extern GameModelRecord32 g_gameModelRecords[20000];
+extern GameModelRecord32 ModelRecords[20000];
 // 0x002a8e70
-extern BYTE g_gameModelFlags[1024];
+extern BYTE byteModelFlags[1024];
 // 0x000aa6a0
 void GameRelocateScanList();
 // 0x000aa5e0
@@ -66,25 +66,25 @@ void GameRelocateModelFlags();
 // 0x000aa180
 void GameIncreasePoolLimits();
 // 0x001546b0
-extern BYTE g_gamePoolPatchOne[7];
+extern BYTE pbyteVehiclePoolAllocPatch[7];
 // 0x001546b8
-extern BYTE g_gamePoolPatchTwo[5];
+extern BYTE pbyteCollisionPoolAllocPatch[5];
 // 0x001546f8
-extern DWORD g_gameModelReferenceSites[14];
+extern DWORD dwModelReferenceSites[14];
 // 0x00154730
-extern DWORD g_gameScanDirectUSA[14];
+extern DWORD dwScanDirectUSA[14];
 // 0x00154768
-extern DWORD g_gameScanDirectEU[14];
+extern DWORD dwScanDirectEU[14];
 // 0x001547a0
-extern DWORD g_gameScanOperandUSA[56];
+extern DWORD dwScanOperandUSA[56];
 // 0x00154880
-extern DWORD g_gameScanOperandEU[56];
+extern DWORD dwScanOperandEU[56];
 // 0x00154960
-extern DWORD g_gameScanSecondSites[11];
+extern DWORD dwScanSecondSites[11];
 // 0x0015498c
-extern DWORD g_gamePedReferenceSites[4];
+extern DWORD dwPedReferenceSites[4];
 // 0x001549a0
-extern BYTE g_gameDefaultModelFlags[1024];
+extern BYTE byteDefaultModelFlags[1024];
 
 // 0x000a9d10
 void _patch(DWORD address, BYTE* data, int byteCount);
@@ -95,7 +95,7 @@ void SetIPLs(int iIPLs, int iGtaVersion);
 void SetTimedObjects(int iTimedObjects);
 
 // 0x001546d0
-extern DWORD g_gameCount44OperandSites[7];
+extern DWORD dwCount44OperandSites[7];
 // 0x000aa0d0
 void GamePatchCount44(DWORD count);
 // 0x000aa130

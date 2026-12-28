@@ -290,7 +290,7 @@ STATIC_ASSERT(offsetof(CNetGame, m_byteModelWaitActive) == 0x3d9);
 STATIC_ASSERT(offsetof(CNetGame, m_dwModelWaitTick) == 0x3da);
 STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
 // 0x00156b38
-extern DWORD g_netPlayersInfoTick;
+extern DWORD dwNetPlayersInfoTick;
 // 0x00156b2c
 extern DWORD iVehiclePoolProcessFlag;
 // 0x00156b30

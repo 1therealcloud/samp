@@ -197,7 +197,7 @@ STATIC_ASSERT(offsetof(CPlayerPool, m_bPlayerSlotState) == 0xfd6);
 STATIC_ASSERT(offsetof(CPlayerPool, m_dwSavedCollision) == 0x1f86);
 STATIC_ASSERT(sizeof(CPlayerPool) == 0x2f3e);
 // 0x00156b84
-extern DWORD g_playerPoolProcessCount;
+extern DWORD dwPlayerPoolProcessCount;
 #endif
 
 #ifndef SAMP_CACHED_ACTIVE_PLAYER_COUNT_H

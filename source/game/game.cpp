@@ -26,41 +26,41 @@
 extern IDirect3DDevice9* pD3DDevice;
 extern int iGtaVersion;
 // 0x00151908
-BYTE g_gameUnusedCodeA[5] = {0x90, 0x90, 0x90, 0x6a, 0x00};
+BYTE byteUnusedCodeA[5] = {0x90, 0x90, 0x90, 0x6a, 0x00};
 // 0x00151910
-BYTE g_gameUnusedCodeB[5] = {0x8d, 0x44, 0x24, 0x13, 0x50};
+BYTE byteUnusedCodeB[5] = {0x8d, 0x44, 0x24, 0x13, 0x50};
 // 0x00151918
-BYTE g_gameKeyCall[5] = {0xe8, 0x46, 0xf3, 0xfe, 0xff};
+BYTE byteGetKeyStateFunc[5] = {0xe8, 0x46, 0xf3, 0xfe, 0xff};
 // 0x00151920
-BYTE g_gameMouseCallEU[5] = {0xe8, 0x04, 0x7b, 0x20, 0x00};
+BYTE byteGetMouseStateFuncEU[5] = {0xe8, 0x04, 0x7b, 0x20, 0x00};
 // 0x00151928
-BYTE g_gameMouseCallUS[5] = {0xe8, 0xb4, 0x7a, 0x20, 0x00};
+BYTE byteGetMouseStateFuncUS[5] = {0xe8, 0xb4, 0x7a, 0x20, 0x00};
 // 0x0018de80
 DWORD dwPlayerPedPtrs[210] = {0};
 // 0x0018e1c8
-DWORD g_gameMouseDummy = 0;
+DWORD dwMouseDummy = 0;
 // 0x0018e1cc
 char* szGameTextMessage = 0;
 // 0x0018e1d0
-HWND g_gameInputCooperativeWindow = 0;
+HWND hWndInputCooperativeWindow = 0;
 // 0x0018e1d8
-BOOL g_gameUsedPlayerSlots[210] = {0};
+BOOL bUsedPlayerSlots[210] = {0};
 // 0x0018e520
-BYTE g_frameKeyCycle = 0;
+BYTE byteFrameKeyCycle = 0;
 // 0x0018e524
-DWORD g_frameKeyCycleTick = 0;
+DWORD dwFrameKeyCycleTick = 0;
 // 0x0018e528
-DWORD g_frameSampleCount = 0;
+DWORD dwFrameSampleCount = 0;
 // 0x0018e52c
-DWORD g_frameSampleTick = 0;
+DWORD dwFrameSampleTick = 0;
 // 0x0018e530
-DWORD g_frameSleepTick = 0;
+DWORD dwFrameSleepTick = 0;
 // 0x0018e534
-float g_frameScale = 0;
+float fFrameScale = 0;
 // 0x0018e538
-IUnknown* g_gameLastReleasedResource = 0;
+IUnknown* pLastReleasedResource = 0;
 // 0x0018e53c
-BYTE g_gameTimerOverridden = 0;
+BYTE byteTimerOverridden = 0;
 
 // 0x0011e664
 const SCRIPT_COMMAND request_model = {0x247, "i"};
@@ -121,7 +121,7 @@ const SCRIPT_COMMAND enable_zone_names = {0x9ba, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0,
 // 0x0011eabc
 // 0x0011eac4
 // 0x0011eae4
-extern char g_gameFrameNodeError[];
+extern char szFrameNodeError[];
 extern float fFarClip;
 
 #define CALL_GTA_CLEAR_MOUSE_DELTA() __asm { mov edx, 0x541bd0 } __asm { call edx }
@@ -140,7 +140,7 @@ CGame::CGame()
     m_iInputEnableWaitFrames = 0;
     m_bClockEnabled = FALSE;
     m_byteClockFrozen = 0;
-    memset(g_gameUsedPlayerSlots, 0, sizeof(g_gameUsedPlayerSlots));
+    memset(bUsedPlayerSlots, 0, sizeof(bUsedPlayerSlots));
     memset(m_byteKeepLoadedVehicles, 0, sizeof(m_byteKeepLoadedVehicles));
     m_dwTrackedNameDigestMatches = 0;
     m_bHeadMove = TRUE;
@@ -151,19 +151,19 @@ CGame::CGame()
 void CGame::UpdateKeyCycle()
 {
     DWORD now = RakNet::GetTime();
-    if (!g_frameKeyCycleTick)
+    if (!dwFrameKeyCycleTick)
     {
-        g_frameKeyCycleTick = now;
+        dwFrameKeyCycleTick = now;
         return;
     }
-    if ((LONG)(now - g_frameKeyCycleTick) > 30)
+    if ((LONG)(now - dwFrameKeyCycleTick) > 30)
     {
-        ++g_frameKeyCycle;
-        if (g_frameKeyCycle == 5)
-            g_frameKeyCycle = 0;
-        g_frameKeyCycleTick = now;
+        ++byteFrameKeyCycle;
+        if (byteFrameKeyCycle == 5)
+            byteFrameKeyCycle = 0;
+        dwFrameKeyCycleTick = now;
     }
-    *(BYTE*)0xb7356e = g_frameKeyCycle;
+    *(BYTE*)0xb7356e = byteFrameKeyCycle;
 }
 
 // 0x0009fea0
@@ -171,7 +171,7 @@ void CGame::SetTimeScale(float scale)
 {
     *(float*)0xb7cb5c = scale;
     *(float*)0xb7cb58 = scale;
-    g_scaledTimeLimit = scale * 3.0f;
+    fScaledTimeLimit = scale * 3.0f;
 }
 
 // 0x0009fed0
@@ -190,7 +190,7 @@ inline BYTE CGame::FindFreePlayerSlot()
 {
     for (BYTE player = 2; player != 210; player++)
     {
-        if (g_gameUsedPlayerSlots[player] != 1)
+        if (bUsedPlayerSlots[player] != 1)
             return player;
     }
     return 0;
@@ -200,7 +200,7 @@ inline BYTE CGame::FindFreePlayerSlot()
 BYTE CGame::CountUsedPlayerSlots()
 {
     BYTE count = 0;
-    const BOOL* slot = g_gameUsedPlayerSlots + 2;
+    const BOOL* slot = bUsedPlayerSlots + 2;
     int remaining = 208;
     do
     {
@@ -221,7 +221,7 @@ CPlayerPed* CGame::NewPlayer(int model, float x, float y, float z, float rotatio
     CPlayerPed* ped = new CPlayerPed(slot, model, x, y, z, rotation);
     if (ped && ped->m_pPed)
     {
-        g_gameUsedPlayerSlots[slot] = 1;
+        bUsedPlayerSlots[slot] = 1;
         if (playerFlag)
             GameSetPlayerFlag(slot, 1);
         else
@@ -237,7 +237,7 @@ BOOL CGame::RemovePed(CPlayerPed* ped)
     {
         BYTE player = ped->m_bytePlayerNumber;
         delete ped;
-        g_gameUsedPlayerSlots[player] = FALSE;
+        bUsedPlayerSlots[player] = FALSE;
         return TRUE;
     }
     return FALSE;
@@ -303,7 +303,7 @@ float CGame::FindGroundZForCoord(float x, float y, float z)
 void GameReleaseRenderResource()
 {
     IUnknown* resource = *(IUnknown**)0xc8cfa4;
-    g_gameLastReleasedResource = resource;
+    pLastReleasedResource = resource;
     if (resource)
     {
         resource->Release();
@@ -314,15 +314,15 @@ void GameReleaseRenderResource()
 // 0x000a02a0
 void GameReacquireInputDevice()
 {
-    g_gameLastReleasedResource = *(IUnknown**)0xc8cfa4;
-    g_gameInputCooperativeWindow = *(HWND*)0xc97c1c;
-    if (g_gameLastReleasedResource && g_gameInputCooperativeWindow)
+    pLastReleasedResource = *(IUnknown**)0xc8cfa4;
+    hWndInputCooperativeWindow = *(HWND*)0xc97c1c;
+    if (pLastReleasedResource && hWndInputCooperativeWindow)
     {
-        IUnknown* device = g_gameLastReleasedResource;
+        IUnknown* device = pLastReleasedResource;
         ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[8])(device);
-        device = g_gameLastReleasedResource;
-        ((HRESULT(WINAPI*)(IUnknown*, HWND, DWORD))(*(DWORD**)device)[13])(device, g_gameInputCooperativeWindow, 6);
-        device = g_gameLastReleasedResource;
+        device = pLastReleasedResource;
+        ((HRESULT(WINAPI*)(IUnknown*, HWND, DWORD))(*(DWORD**)device)[13])(device, hWndInputCooperativeWindow, 6);
+        device = pLastReleasedResource;
         ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[7])(device);
     }
 }
@@ -352,9 +352,9 @@ void GameDisableMousePointers()
     UnFuck((void*)0x53f47a, 4);
     UnFuck((void*)0x53f49a, 4);
     UnFuck((void*)0x53f4b3, 4);
-    *(DWORD*)0x53f47a = (DWORD)&g_gameMouseDummy;
-    *(DWORD*)0x53f49a = (DWORD)&g_gameMouseDummy;
-    *(DWORD*)0x53f4b3 = (DWORD)&g_gameMouseDummy;
+    *(DWORD*)0x53f47a = (DWORD)&dwMouseDummy;
+    *(DWORD*)0x53f49a = (DWORD)&dwMouseDummy;
+    *(DWORD*)0x53f4b3 = (DWORD)&dwMouseDummy;
 }
 
 // 0x000a0370
@@ -389,16 +389,16 @@ void CGame::ProcessInputDisabling()
         if (state->m_iInputEnableWaitFrames == 0)
         {
             UnFuck((void*)0x541df5, 5);
-            memcpy((void*)0x541df5, g_gameKeyCall, 5);
+            memcpy((void*)0x541df5, byteGetKeyStateFunc, 5);
             if (iGtaVersion == 1)
             {
                 UnFuck((void*)0x53f417, 5);
-                memcpy((void*)0x53f417, g_gameMouseCallUS, 5);
+                memcpy((void*)0x53f417, byteGetMouseStateFuncUS, 5);
             }
             else
             {
                 UnFuck((void*)0x53f417, 5);
-                memcpy((void*)0x53f417, g_gameMouseCallEU, 5);
+                memcpy((void*)0x53f417, byteGetMouseStateFuncEU, 5);
             }
             GameRestoreMousePointers();
             // only the last four bytes are made writable
@@ -586,9 +586,9 @@ void CGame::RemoveModel(int model, BYTE force)
             ScriptCommand(&release_model, model);
         }
     }
-    else if (g_customModels && g_customModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
+    else if (pCustomModels && pCustomModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
     {
-        g_customModels->ReleaseObjectEntry(model);
+        pCustomModels->ReleaseObjectEntry(model);
     }
 }
 
@@ -1233,8 +1233,8 @@ void CGame::SetRequiredVehicleModels(BYTE* priorities)
             if (model < 20000 && ScriptCommand(&is_model_available, model))
                 ScriptCommand(&release_model, model);
         }
-        else if (g_customModels && g_customModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
-            g_customModels->ReleaseObjectEntry(model);
+        else if (pCustomModels && pCustomModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
+            pCustomModels->ReleaseObjectEntry(model);
     }
     while (++model != 612);
     int models[212];
@@ -1279,7 +1279,7 @@ void CGame::SetTimer(DWORD value)
     if (m_bClockEnabled)
         return;
     *(DWORD*)0xb7cb84 = value & 0x3fffffff;
-    g_gameTimerOverridden = 1;
+    byteTimerOverridden = 1;
 }
 
 // 0x000a1590
@@ -1298,7 +1298,7 @@ DWORD CGame::GetRwObjectCount()
 void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, int model, DWORD color)
 {
     CVehicle* vehicle = 0;
-    memset(g_gamePreviewPed, 0, sizeof(g_gamePreviewPed));
+    memset(dwPreviewPed, 0, sizeof(dwPreviewPed));
     UnFuck((void*)0x4e7529, 39);
     memset((void*)0x4e7529, 0x90, 39);
     PED_TYPE* local = GamePool_FindPlayerPed();
@@ -1307,8 +1307,8 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
         vehicle = new CVehicle(model, 0, 0, 0, 0, 0, 0);
         vehicle->SetColor((int)color, -1);
         vehicle->Remove();
-        g_gamePreviewPed[0x58c / 4] = (DWORD)vehicle->m_pVehicle;
-        g_gamePreviewPed[0x46c / 4] |= 0x100;
+        dwPreviewPed[0x58c / 4] = (DWORD)vehicle->m_pVehicle;
+        dwPreviewPed[0x46c / 4] |= 0x100;
     }
     if (local)
     {
@@ -1422,27 +1422,27 @@ void CGame::DisableAutoAiming()
 void CGame::ProcessFrameLimiter()
 {
     DWORD now = RakNet::GetTime();
-    if (!g_frameSampleTick)
+    if (!dwFrameSampleTick)
     {
         *(DWORD*)0xb7cb5c = 0x3f800000;
         *(DWORD*)0xb7cb58 = 0x3f800000;
-        g_scaledTimeLimit = 3.0f;
-        g_frameSampleTick = RakNet::GetTime();
-        g_frameSleepTick = g_frameSampleTick;
+        fScaledTimeLimit = 3.0f;
+        dwFrameSampleTick = RakNet::GetTime();
+        dwFrameSleepTick = dwFrameSampleTick;
         return;
     }
     UpdateKeyCycle();
-    ++g_frameSampleCount;
-    if ((LONG)(now - g_frameSampleTick) > 250)
+    ++dwFrameSampleCount;
+    if ((LONG)(now - dwFrameSampleTick) > 250)
     {
-        LONG frames = (LONG)(g_frameSampleCount * 4u - 4u);
-        g_frameScale = frames > 16 ? 50.0f / frames : 3.0f;
-        float scale = g_frameScale;
-        *(float*)0xb7cb5c = g_frameScale;
+        LONG frames = (LONG)(dwFrameSampleCount * 4u - 4u);
+        fFrameScale = frames > 16 ? 50.0f / frames : 3.0f;
+        float scale = fFrameScale;
+        *(float*)0xb7cb5c = fFrameScale;
         *(float*)0xb7cb58 = scale;
-        g_scaledTimeLimit = scale * 3.0f;
-        g_frameSampleTick = RakNet::GetTime();
-        g_frameSampleCount = 0;
+        fScaledTimeLimit = scale * 3.0f;
+        dwFrameSampleTick = RakNet::GetTime();
+        dwFrameSampleCount = 0;
     }
     CPlayerPed* ped = FindPlayerPed();
     DWORD elapsed;
@@ -1450,11 +1450,11 @@ void CGame::ProcessFrameLimiter()
     {
         if (*(BYTE*)0xba6794 && (DWORD)m_iFrameLimiter <= 45)
         {
-            Sleep((int)(now - g_frameSleepTick), m_iFrameLimiter);
+            Sleep((int)(now - dwFrameSleepTick), m_iFrameLimiter);
         }
         else
         {
-            elapsed = now - g_frameSleepTick;
+            elapsed = now - dwFrameSleepTick;
             if (elapsed && (LONG)elapsed < 22)
                 ::Sleep(21u - elapsed);
         }
@@ -1463,7 +1463,7 @@ void CGame::ProcessFrameLimiter()
     {
         if (*(BYTE*)0xba6794)
         {
-            elapsed = now - g_frameSleepTick;
+            elapsed = now - dwFrameSleepTick;
             int limit = m_iFrameLimiter;
             if (elapsed && limit)
             {
@@ -1471,19 +1471,19 @@ void CGame::ProcessFrameLimiter()
                 if ((LONG)elapsed < period)
                 {
                     ::Sleep((DWORD)period - elapsed - 1u);
-                    g_frameSleepTick = RakNet::GetTime();
+                    dwFrameSleepTick = RakNet::GetTime();
                     return;
                 }
             }
         }
         else
         {
-            elapsed = now - g_frameSleepTick;
+            elapsed = now - dwFrameSleepTick;
             if (elapsed && (LONG)elapsed < 11)
                 ::Sleep(10u - elapsed);
         }
     }
-    g_frameSleepTick = RakNet::GetTime();
+    dwFrameSleepTick = RakNet::GetTime();
 }
 
 // 0x000a1bd0

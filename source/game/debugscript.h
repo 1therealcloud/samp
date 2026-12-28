@@ -4,11 +4,11 @@
 #include "game/entity.h"
 class CObjectPool;
 // 0x0018de38
-extern VECTOR g_debugScriptCameraPosition;
+extern VECTOR vecDebugScriptCameraPosition;
 // 0x0018de44
-extern CObjectPool* g_debugScriptObjects;
+extern CObjectPool* pDebugScriptObjects;
 // 0x0018de48
-extern WORD g_debugScriptObjectCount;
+extern WORD wDebugScriptObjectCount;
 namespace DebugScript
 {
 // changes the line in place

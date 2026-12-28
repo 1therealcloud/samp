@@ -234,7 +234,7 @@ STATIC_ASSERT(offsetof(CRemotePlayer, m_dwMarkerID) == 0x1f9);
 STATIC_ASSERT(sizeof(CRemotePlayer) == 0x1fd);
 // 0x001181e4
 // 0x0013c4a0
-extern DWORD g_remoteClampTurnSpeed;
+extern DWORD dwRemoteClampTurnSpeed;
 // 0x0013c498
 extern float fOnFootCorrectionMultiplier;
 // 0x0013c49c

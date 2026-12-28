@@ -18,27 +18,27 @@
 #include <stdlib.h>
 #include <string.h>
 // 0x001407b0
-char g_audioStreamAgent[10] = "SA-MP/0.3";
+char szAudioStreamAgent[10] = "SA-MP/0.3";
 // 0x001407ba
-BYTE g_audioStreamStopRequested = 1;
+BYTE byteAudioStreamStopRequested = 1;
 // 0x001407bc
-float g_audioStreamRadius = 50.0f;
+float fAudioStreamRadius = 50.0f;
 // 0x0016c3b0
-char g_audioStreamStation[257] = {0};
+char szAudioStreamStation[257] = {0};
 // 0x0016c4b8
-char g_audioStreamUrl[257] = {0};
+char szAudioStreamUrl[257] = {0};
 // 0x0016c5c0
-char g_audioStreamTitle[257] = {0};
+char szAudioStreamTitle[257] = {0};
 // 0x0016c6c8
-char g_audioStreamStationUrl[257] = {0};
+char szAudioStreamStationUrl[257] = {0};
 // 0x0016c7cc
-DWORD g_audioStreamHandle = 0;
+DWORD dwAudioStreamHandle = 0;
 // 0x0016c7d0
-BYTE g_audioStreamRadioActive = 0;
+BYTE byteAudioStreamRadioActive = 0;
 // 0x0016c7d4
-VECTOR g_audioStreamPosition = {0};
+VECTOR vecAudioStreamPosition = {0};
 // 0x0016c7e0
-BYTE g_audioStreamSpatial = 0;
+BYTE byteAudioStreamSpatial = 0;
 // 0x0016c7e4
 DWORD dwAudioUnused1 = 0;
 // 0x0016c7e8
@@ -58,18 +58,18 @@ CAudioStream* CAudioStream::Self()
 // 0x00065f00
 BOOL CAudioStream::Reset()
 {
-    g_audioStreamHandle = 0;
+    dwAudioStreamHandle = 0;
     BASS_Free();
     if (BASS_Init(-1, 44100, 0, 0, 0))
     {
-        BASS_SetConfigPtr(16, g_audioStreamAgent);
+        BASS_SetConfigPtr(16, szAudioStreamAgent);
         DWORD volume = (DWORD)(__int64)(pGame->m_pAudio->GetRadioVolume() * 7000.0f);
         BASS_SetConfig(5, volume);
         BASS_SetConfig(21, 1);
         BASS_SetConfig(11, 10000);
-        if (!g_pConfig->DoesExist("audioproxyoff"))
-            g_pConfig->WriteIntValue("audioproxyoff", 0, FALSE);
-        if (g_pConfig->GetIntValue("audioproxyoff"))
+        if (!pConfig->DoesExist("audioproxyoff"))
+            pConfig->WriteIntValue("audioproxyoff", 0, FALSE);
+        if (pConfig->GetIntValue("audioproxyoff"))
             BASS_SetConfigPtr(17, 0);
         BASS_SetEAXParameters(-1, 0.0f, -1.0f, -1.0f);
         initialized = 1;
@@ -83,21 +83,21 @@ __declspec(noinline) BOOL CAudioStream::Stop(bool wait)
 {
     if (!initialized)
         return FALSE;
-    if (!g_audioStreamRadioActive)
+    if (!byteAudioStreamRadioActive)
         return FALSE;
-    g_audioStreamStopRequested = 1;
-    while (wait && g_audioStreamRadioActive)
+    byteAudioStreamStopRequested = 1;
+    while (wait && byteAudioStreamRadioActive)
         Sleep(2);
-    BASS_StreamFree(g_audioStreamHandle);
-    g_audioStreamHandle = 0;
+    BASS_StreamFree(dwAudioStreamHandle);
+    dwAudioStreamHandle = 0;
     return TRUE;
 }
 
 // 0x00066040
 void CAudioStream::ReadMetadata()
 {
-    memset(g_audioStreamTitle, 0, 257);
-    const char* tags = BASS_ChannelGetTags(g_audioStreamHandle, 5);
+    memset(szAudioStreamTitle, 0, 257);
+    const char* tags = BASS_ChannelGetTags(dwAudioStreamHandle, 5);
     if (tags)
     {
         const char* title = strstr(tags, "StreamTitle='");
@@ -107,12 +107,12 @@ void CAudioStream::ReadMetadata()
             // expects the closing quote and semicolon to be there
             char* separator = strchr(copy, ';');
             separator[-1] = 0;
-            _snprintf(g_audioStreamTitle, 256, "%s", copy);
+            _snprintf(szAudioStreamTitle, 256, "%s", copy);
             free(copy);
         }
         return;
     }
-    const char* list = BASS_ChannelGetTags(g_audioStreamHandle, 2);
+    const char* list = BASS_ChannelGetTags(dwAudioStreamHandle, 2);
     if (!list)
         return;
     const char *artist = 0, *title = 0;
@@ -124,9 +124,9 @@ void CAudioStream::ReadMetadata()
             title = tag + 6;
     }
     if (artist)
-        _snprintf(g_audioStreamTitle, 256, "%s - %s", artist, title);
+        _snprintf(szAudioStreamTitle, 256, "%s - %s", artist, title);
     else if (title)
-        _snprintf(g_audioStreamTitle, 256, "%s", title);
+        _snprintf(szAudioStreamTitle, 256, "%s", title);
 }
 
 // 0x00066170
@@ -138,49 +138,49 @@ void CALLBACK CAudioStream::MetadataSync(DWORD, DWORD, DWORD, void*)
 // 0x00066180
 void __cdecl CAudioStream::Worker(void*)
 {
-    g_audioStreamRadioActive = 1;
-    if (g_audioStreamHandle)
+    byteAudioStreamRadioActive = 1;
+    if (dwAudioStreamHandle)
     {
-        BASS_ChannelStop(g_audioStreamHandle);
-        g_audioStreamHandle = 0;
+        BASS_ChannelStop(dwAudioStreamHandle);
+        dwAudioStreamHandle = 0;
     }
-    g_audioStreamHandle = BASS_StreamCreateURL(g_audioStreamUrl, 0, 0x940000, 0, 0);
-    BASS_ChannelPlay(g_audioStreamHandle, FALSE);
-    memset(g_audioStreamStation, 0, 257);
-    memset(g_audioStreamStationUrl, 0, 257);
-    const char* tags = BASS_ChannelGetTags(g_audioStreamHandle, 4);
+    dwAudioStreamHandle = BASS_StreamCreateURL(szAudioStreamUrl, 0, 0x940000, 0, 0);
+    BASS_ChannelPlay(dwAudioStreamHandle, FALSE);
+    memset(szAudioStreamStation, 0, 257);
+    memset(szAudioStreamStationUrl, 0, 257);
+    const char* tags = BASS_ChannelGetTags(dwAudioStreamHandle, 4);
     if (!tags)
-        tags = BASS_ChannelGetTags(g_audioStreamHandle, 3);
+        tags = BASS_ChannelGetTags(dwAudioStreamHandle, 3);
     if (tags)
         while (*tags)
         {
             if (!strnicmp(tags, "icy-name:", 9))
-                _snprintf(g_audioStreamStation, 256, "%s", tags + 9);
+                _snprintf(szAudioStreamStation, 256, "%s", tags + 9);
             if (!strnicmp(tags, "icy-url:", 8))
-                _snprintf(g_audioStreamStationUrl, 256, "%s", tags + 8);
+                _snprintf(szAudioStreamStationUrl, 256, "%s", tags + 8);
             tags += strlen(tags) + 1;
         }
     ReadMetadata();
-    BASS_ChannelSetSync(g_audioStreamHandle, 4, 0, MetadataSync, 0);
-    BASS_ChannelSetSync(g_audioStreamHandle, 12, 0, MetadataSync, 0);
-    while (!*(volatile BYTE*)&g_audioStreamStopRequested)
+    BASS_ChannelSetSync(dwAudioStreamHandle, 4, 0, MetadataSync, 0);
+    BASS_ChannelSetSync(dwAudioStreamHandle, 12, 0, MetadataSync, 0);
+    while (!*(volatile BYTE*)&byteAudioStreamStopRequested)
     {
-        BASS_StreamGetFilePosition(g_audioStreamHandle, 4);
+        BASS_StreamGetFilePosition(dwAudioStreamHandle, 4);
         if (!pGame->IsMenuActive())
         {
             HWND window = (*(HWND*)0x00c97c1c);
             if (GetForegroundWindow() == window)
             {
-                if (g_audioStreamSpatial)
+                if (byteAudioStreamSpatial)
                 {
                     int baseVolume = (int)(pGame->m_pAudio->GetRadioVolume() * 8000.0f);
                     int volume = 0;
                     CPlayerPed* ped = pGame->FindPlayerPed();
                     if (ped)
                     {
-                        const float distance = ped->GetDistanceFromPoint(g_audioStreamPosition.X, g_audioStreamPosition.Y, g_audioStreamPosition.Z);
-                        if (distance < g_audioStreamRadius)
-                            volume = (int)(baseVolume * (1.0f - distance / g_audioStreamRadius));
+                        const float distance = ped->GetDistanceFromPoint(vecAudioStreamPosition.X, vecAudioStreamPosition.Y, vecAudioStreamPosition.Z);
+                        if (distance < fAudioStreamRadius)
+                            volume = (int)(baseVolume * (1.0f - distance / fAudioStreamRadius));
                     }
                     BASS_SetConfig(5, (DWORD)volume);
                 }
@@ -196,9 +196,9 @@ void __cdecl CAudioStream::Worker(void*)
             BASS_SetConfig(5, 0);
         Sleep(20);
     }
-    BASS_ChannelStop(g_audioStreamHandle);
-    g_audioStreamHandle = 0;
-    g_audioStreamRadioActive = 0;
+    BASS_ChannelStop(dwAudioStreamHandle);
+    dwAudioStreamHandle = 0;
+    byteAudioStreamRadioActive = 0;
 }
 
 // 0x000663e0
@@ -207,26 +207,26 @@ BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius
     if (!initialized)
         return FALSE;
     Stop(true);
-    if (g_audioStreamHandle)
+    if (dwAudioStreamHandle)
     {
-        BASS_ChannelStop(g_audioStreamHandle);
-        g_audioStreamHandle = 0;
+        BASS_ChannelStop(dwAudioStreamHandle);
+        dwAudioStreamHandle = 0;
     }
     if (pGame->m_pAudio->GetRadioVolume() <= 0.0f)
         return FALSE;
-    memset(g_audioStreamUrl, 0, 257);
-    strncpy(g_audioStreamUrl, url, 256);
-    memset(g_audioStreamTitle, 0, 257);
-    memset(g_audioStreamStation, 0, 257);
-    memset(g_audioStreamStationUrl, 0, 257);
-    memcpy(&g_audioStreamPosition.X, &x, 4);
-    memcpy(&g_audioStreamPosition.Y, &y, 4);
-    memcpy(&g_audioStreamPosition.Z, &z, 4);
-    memcpy(&g_audioStreamRadius, &radius, 4);
-    g_audioStreamSpatial = spatial;
-    if (!g_pConfig->GetIntValue("audiomsgoff"))
-        pChatWindow->AddInfoMessage("Audio stream: %s", g_audioStreamUrl);
-    g_audioStreamStopRequested = 0;
+    memset(szAudioStreamUrl, 0, 257);
+    strncpy(szAudioStreamUrl, url, 256);
+    memset(szAudioStreamTitle, 0, 257);
+    memset(szAudioStreamStation, 0, 257);
+    memset(szAudioStreamStationUrl, 0, 257);
+    memcpy(&vecAudioStreamPosition.X, &x, 4);
+    memcpy(&vecAudioStreamPosition.Y, &y, 4);
+    memcpy(&vecAudioStreamPosition.Z, &z, 4);
+    memcpy(&fAudioStreamRadius, &radius, 4);
+    byteAudioStreamSpatial = spatial;
+    if (!pConfig->GetIntValue("audiomsgoff"))
+        pChatWindow->AddInfoMessage("Audio stream: %s", szAudioStreamUrl);
+    byteAudioStreamStopRequested = 0;
     _beginthread(Worker, 0, 0);
     return TRUE;
 }
@@ -234,7 +234,7 @@ BOOL CAudioStream::Play(const char* url, float x, float y, float z, float radius
 // 0x00066500
 void CAudioStream::ControlGameRadio()
 {
-    if (initialized && g_audioStreamRadioActive)
+    if (initialized && byteAudioStreamRadioActive)
     {
         pGame->m_pAudio->StartRadio(-1);
         pGame->m_pAudio->StopRadio();
@@ -244,13 +244,13 @@ void CAudioStream::ControlGameRadio()
 // 0x00066530
 void CAudioStream::DrawInfo()
 {
-    if (!initialized || !g_audioStreamRadioActive)
+    if (!initialized || !byteAudioStreamRadioActive)
         return;
     char text[257];
     memset(text, 0, sizeof(text));
-    if (!strlen(g_audioStreamTitle) || !strlen(g_audioStreamStation))
+    if (!strlen(szAudioStreamTitle) || !strlen(szAudioStreamStation))
         return;
-    _snprintf(text, 256, "%s - %s", g_audioStreamTitle, g_audioStreamStation);
+    _snprintf(text, 256, "%s - %s", szAudioStreamTitle, szAudioStreamStation);
     DWORD height = pGame->GetScreenHeight(), width = pGame->GetScreenWidth();
     RECT rect;
     rect.left = 15;
@@ -295,7 +295,7 @@ void CAudioStream::Update3D()
         aim[2] = converted;
         AudioStreamSwapYZNegateX(&aim[1], &converted);
         aim[0] = converted;
-        AudioStreamSwapYZNegateX(&g_audioStreamPosition, &converted);
+        AudioStreamSwapYZNegateX(&vecAudioStreamPosition, &converted);
         memset(&velocity, 0, sizeof(velocity));
         if (ped->IsInVehicle())
         {
@@ -315,15 +315,15 @@ void CAudioStream::Update3D()
         }
         BASS_Set3DFactors(1.0f, 1.0f, 2.0f);
         BASS_Set3DPosition(0, (const BASS_3DVECTOR*)&velocity, (const BASS_3DVECTOR*)&aim[2], 0);
-        if (g_audioStreamHandle && g_audioStreamSpatial)
+        if (dwAudioStreamHandle && byteAudioStreamSpatial)
         {
             offset.X = aim[0].X - converted.X;
             offset.Y = aim[0].Y - converted.Y;
             offset.Z = aim[0].Z - converted.Z;
             pChatWindow->AddDebugMessage("BASS_ChannelSet3DAttributes offset: %f %f %f", offset.X, offset.Y, offset.Z);
-            if (!BASS_ChannelSet3DAttributes(g_audioStreamHandle, 1, 10.0f, 100.0f, 360, 360, 1.0f))
+            if (!BASS_ChannelSet3DAttributes(dwAudioStreamHandle, 1, 10.0f, 100.0f, 360, 360, 1.0f))
                 pChatWindow->AddDebugMessage("BASS_ChannelSet3DAttributes Error");
-            if (!BASS_ChannelSet3DPosition(g_audioStreamHandle, (const BASS_3DVECTOR*)&offset, 0, 0))
+            if (!BASS_ChannelSet3DPosition(dwAudioStreamHandle, (const BASS_3DVECTOR*)&offset, 0, 0))
                 pChatWindow->AddDebugMessage("BASS_ChannelSet3DPosition Error");
         }
         BASS_Apply3D();

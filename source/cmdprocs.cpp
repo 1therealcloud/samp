@@ -61,7 +61,7 @@ void cmdTestDeathWindow(char*)
 // 0x00068050
 void cmdCameraTargetLabels(char*)
 {
-    g_commandCameraTargetLabels = g_commandCameraTargetLabels == 0;
+    byteCameraTargetLabels = byteCameraTargetLabels == 0;
 }
 
 // 0x00068060
@@ -76,8 +76,8 @@ void cmdPageSize(char* params)
     }
     if (pChatWindow)
         pChatWindow->SetPageSize(size);
-    if (g_pConfig)
-        g_pConfig->WriteIntValue("pagesize", size, FALSE);
+    if (pConfig)
+        pConfig->WriteIntValue("pagesize", size, FALSE);
 }
 
 // 0x000680e0
@@ -88,8 +88,8 @@ void cmdFontSize(char* params)
         int size = atoi(params);
         if (size >= -3 && size <= 5)
         {
-            if (g_pConfig)
-                g_pConfig->WriteIntValue("fontsize", size, FALSE);
+            if (pConfig)
+                pConfig->WriteIntValue("fontsize", size, FALSE);
             if (pDefaultFont)
                 pDefaultFont->CreateFonts();
             if (pChatWindow)
@@ -123,14 +123,14 @@ void cmdTimestamp(char*)
         if (chat->GetTimestamps())
         {
             chat->SetTimestamps(0);
-            if (g_pConfig)
-                g_pConfig->WriteIntValue("timestamp", 0, FALSE);
+            if (pConfig)
+                pConfig->WriteIntValue("timestamp", 0, FALSE);
         }
         else
         {
             chat->SetTimestamps(1);
-            if (g_pConfig)
-                g_pConfig->WriteIntValue("timestamp", 1, FALSE);
+            if (pConfig)
+                pConfig->WriteIntValue("timestamp", 1, FALSE);
         }
     }
 }
@@ -138,15 +138,15 @@ void cmdTimestamp(char*)
 // 0x00068200
 void cmdAudioMsg(char*)
 {
-    if (g_pConfig->GetIntValue("audiomsgoff") == 1)
+    if (pConfig->GetIntValue("audiomsgoff") == 1)
     {
-        g_pConfig->WriteIntValue("audiomsgoff", 0, FALSE);
+        pConfig->WriteIntValue("audiomsgoff", 0, FALSE);
         if (pChatWindow)
             pChatWindow->AddInfoMessage("Audio messages: On");
     }
     else
     {
-        g_pConfig->WriteIntValue("audiomsgoff", 1, FALSE);
+        pConfig->WriteIntValue("audiomsgoff", 1, FALSE);
         if (pChatWindow)
             pChatWindow->AddInfoMessage("Audio messages: Off");
     }
@@ -155,15 +155,15 @@ void cmdAudioMsg(char*)
 // 0x00068270
 void cmdLogUrls(char*)
 {
-    if (g_pConfig->GetIntValue("logurls") == 1)
+    if (pConfig->GetIntValue("logurls") == 1)
     {
-        g_pConfig->WriteIntValue("logurls", 0, FALSE);
+        pConfig->WriteIntValue("logurls", 0, FALSE);
         if (pChatWindow)
             pChatWindow->AddInfoMessage("URL messages: Off");
     }
     else
     {
-        g_pConfig->WriteIntValue("logurls", 1, FALSE);
+        pConfig->WriteIntValue("logurls", 1, FALSE);
         if (pChatWindow)
             pChatWindow->AddInfoMessage("URL messages: On");
     }
@@ -172,7 +172,7 @@ void cmdLogUrls(char*)
 // 0x000682e0
 void cmdHudScaleFix(char*)
 {
-    g_hookHudAspectFix = g_hookHudAspectFix == 0;
+    byteHudAspectFix = byteHudAspectFix == 0;
 }
 
 // 0x000682f0
@@ -190,8 +190,8 @@ void cmdSetFrameLimit(char* params)
         if (value >= 20 && value <= 90)
         {
             pGame->SetFrameLimiter(value);
-            if (g_pConfig)
-                g_pConfig->WriteIntValue("fpslimit", value, FALSE);
+            if (pConfig)
+                pConfig->WriteIntValue("fpslimit", value, FALSE);
             pChatWindow->AddInfoMessage("-> Frame Limiter: %u", value);
         }
         else
@@ -207,15 +207,15 @@ void cmdHeadMove(char*)
         if (pGame->m_bHeadMove)
         {
             pGame->SetHeadMovement(FALSE);
-            if (g_pConfig)
-                g_pConfig->WriteIntValue("disableheadmove", 1, FALSE);
+            if (pConfig)
+                pConfig->WriteIntValue("disableheadmove", 1, FALSE);
             pChatWindow->AddInfoMessage("-> Head movements disabled");
         }
         else
         {
             pGame->SetHeadMovement(TRUE);
-            if (g_pConfig)
-                g_pConfig->WriteIntValue("disableheadmove", 0, FALSE);
+            if (pConfig)
+                pConfig->WriteIntValue("disableheadmove", 0, FALSE);
             pChatWindow->AddInfoMessage("-> Head movements enabled");
         }
     }
@@ -423,13 +423,13 @@ void cmdShowInterior(char*)
 // 0x00068a40
 void cmdToggleObjectLight(char*)
 {
-    g_commandObjectLighting = g_commandObjectLighting == 0;
+    dwObjectLighting = dwObjectLighting == 0;
 }
 
 // 0x00068a60
 void cmdDebugLabels(char*)
 {
-    g_renderShowVehicleInfo = g_renderShowVehicleInfo == 0;
+    bShowDebugLabels = bShowDebugLabels == 0;
 }
 
 // 0x00068a70

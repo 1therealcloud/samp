@@ -40,19 +40,19 @@ extern const SCRIPT_COMMAND attach_object_to_object = {0x69a, "iiffffff"};
 // 0x0011ee4c
 extern const SCRIPT_COMMAND destroy_object = {0x108, "i"};
 // 0x00154698
-DWORD g_commandObjectLighting = 1;
+DWORD dwObjectLighting = 1;
 // 0x001e0450
-MATRIX4X4 g_objectAttachmentMatrix = {0};
+MATRIX4X4 matObjectAttachment = {0};
 // 0x001e0490
-BOOL g_deviceMaterialOverrideEnabled = 0;
+BOOL bMaterialOverrideEnabled = 0;
 // 0x001e0494
-CObject* g_deviceMaterialOverrides = 0;
+CObject* pMaterialOverrides = 0;
 // 0x001e0498
-void* g_objectSharedMaterialTexture = 0;
+void* pObjectSharedMaterialTexture = 0;
 // 0x001e049c
-VECTOR g_objectAttachmentZeroSpeed = {0, 0, 0};
+VECTOR vecObjectAttachmentZeroSpeed = {0, 0, 0};
 // 0x001e04a8
-BYTE g_objectRenderFlag = 0;
+BYTE byteObjectRenderFlag = 0;
 
 // 0x000a79a0
 void CObject::Add()
@@ -78,16 +78,16 @@ void CObject::UpdateAttachedObjectRotation()
 {
     if (m_wAttachedObject == 0xffff || m_byteAttachmentRotationSync)
         return;
-    GetMatrix(&g_objectAttachmentMatrix);
-    g_objectAttachmentMatrix.right = m_matBase.right;
-    g_objectAttachmentMatrix.up = m_matBase.up;
-    g_objectAttachmentMatrix.at = m_matBase.at;
-    GameRotateRwMatrixOnAxis(&g_objectAttachmentMatrix, 0, m_vecAttachmentRotation.X);
-    GameRotateRwMatrixOnAxis(&g_objectAttachmentMatrix, 1, m_vecAttachmentRotation.Y);
-    GameRotateRwMatrixOnAxis(&g_objectAttachmentMatrix, 2, m_vecAttachmentRotation.Z);
-    SetMatrix(g_objectAttachmentMatrix);
-    SetTurnSpeedVector(g_objectAttachmentZeroSpeed);
-    SetMoveSpeedVector(g_objectAttachmentZeroSpeed);
+    GetMatrix(&matObjectAttachment);
+    matObjectAttachment.right = m_matBase.right;
+    matObjectAttachment.up = m_matBase.up;
+    matObjectAttachment.at = m_matBase.at;
+    GameRotateRwMatrixOnAxis(&matObjectAttachment, 0, m_vecAttachmentRotation.X);
+    GameRotateRwMatrixOnAxis(&matObjectAttachment, 1, m_vecAttachmentRotation.Y);
+    GameRotateRwMatrixOnAxis(&matObjectAttachment, 2, m_vecAttachmentRotation.Z);
+    SetMatrix(matObjectAttachment);
+    SetTurnSpeedVector(vecObjectAttachmentZeroSpeed);
+    SetMoveSpeedVector(vecObjectAttachmentZeroSpeed);
 }
 
 // 0x000a7b40
@@ -330,12 +330,12 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
     }
     else if (model == 0)
     {
-        if (!g_objectSharedMaterialTexture)
+        if (!pObjectSharedMaterialTexture)
         {
             GameLoadTextureDictionary("blanktex", "blanktex", 1);
-            g_objectSharedMaterialTexture = GameLoadDictionaryTexture("blanktex", "blanktex");
+            pObjectSharedMaterialTexture = GameLoadDictionaryTexture("blanktex", "blanktex");
         }
-        m_Materials.textures[index] = g_objectSharedMaterialTexture;
+        m_Materials.textures[index] = pObjectSharedMaterialTexture;
     }
     m_Materials.colors[index] = color;
     m_Materials.types[index] = 1;
@@ -503,8 +503,8 @@ void CObject::ProcessMaterials()
         m_dwMaterialPassState = 0;
         return;
     }
-    g_deviceMaterialOverrideEnabled = 1;
-    g_deviceMaterialOverrides = this;
+    bMaterialOverrideEnabled = 1;
+    pMaterialOverrides = this;
     void* frame = ((GameRwObject*)rw)->frame;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectApplyMaterials, this);
@@ -838,7 +838,7 @@ CObject::~CObject()
         for (int i = 0; i < 16; ++i)
         {
             void** texture = &m_Materials.textures[i];
-            if (*texture && *texture != g_objectSharedMaterialTexture)
+            if (*texture && *texture != pObjectSharedMaterialTexture)
             {
                 GameDestroyTextDrawTexture(*texture);
                 IDirect3DTexture9* raster = m_Materials.dxTextures[i];
@@ -853,10 +853,10 @@ CObject::~CObject()
                 *text = 0;
             }
         }
-        if (g_deviceMaterialOverrides == this)
+        if (pMaterialOverrides == this)
         {
-            g_deviceMaterialOverrides = 0;
-            g_deviceMaterialOverrideEnabled = 0;
+            pMaterialOverrides = 0;
+            bMaterialOverrideEnabled = 0;
         }
     }
 }
@@ -1117,8 +1117,8 @@ void CObject::AfterMaterialRender()
         return;
     if (m_byteLightingPassRequested)
         RemoveLighting();
-    g_deviceMaterialOverrideEnabled = 0;
-    g_deviceMaterialOverrides = 0;
+    bMaterialOverrideEnabled = 0;
+    pMaterialOverrides = 0;
     if (!m_Materials.texturesChanged && !m_Materials.colorsChanged)
         return;
     BYTE* rw = (BYTE*)GetRwObject();
@@ -1141,7 +1141,7 @@ void CObject::ConstructMaterialText()
             if (GetMaterialSize(info.size, &width, &height))
             {
                 m_Materials.renderedText[i] =
-                    g_deviceMaterialText->Create(m_Materials.text[i], info.font, info.fontSize, width, height, info.fontColor, info.backgroundColor, info.bold, info.alignment);
+                    pObjectMaterialText->Create(m_Materials.text[i], info.font, info.fontSize, width, height, info.fontColor, info.backgroundColor, info.bold, info.alignment);
                 // counts the attempt even if Create returned null
                 m_Materials.textProcessed[i] = 1;
             }
@@ -1191,6 +1191,6 @@ void CObject::Draw()
         GameRwRenderObject(GetRwObject());
     if (m_bHasMaterials && m_dwMaterialPassState)
         AfterMaterialRender();
-    g_objectRenderFlag = 0;
+    byteObjectRenderFlag = 0;
     m_dwMaterialPassState = 1;
 }

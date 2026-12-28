@@ -62,6 +62,6 @@ STATIC_ASSERT(offsetof(CMenu, m_byteColumns) == 0x371);
 STATIC_ASSERT(offsetof(CMenu, m_MenuInteraction) == 0x372);
 STATIC_ASSERT(offsetof(CMenu, m_dwPanel) == 0x3b4);
 // 0x0013c0c8
-extern char g_szMenuItems[24][32];
+extern char szMenuItems[24][32];
 
 #endif // MENU_H

@@ -461,9 +461,9 @@ STATIC_ASSERT(sizeof(CPlayerPed) == 0x32d);
 STATIC_ASSERT(offsetof(CPlayerPed, m_pPed) == 0x2a4);
 STATIC_ASSERT(offsetof(CPlayerPed, m_bytePlayerNumber) == 0x2b0);
 // 0x002a9da8
-extern PED_TYPE* g_gamePlayerPeds[210];
+extern PED_TYPE* pPlayerPeds[210];
 // 0x002aa0f0
-extern BYTE g_gamePlayerControllerState[210][16];
+extern BYTE bytePlayerControllerState[210][16];
 // 0x000b3860
 PED_TYPE* __stdcall GamePool_FindPlayerPed();
 // 0x000b3f20
@@ -471,12 +471,12 @@ void __stdcall SetPlayerPedPtrRecord(BYTE player, PED_TYPE* ped);
 // 0x000b3770
 PED_TYPE* __stdcall GamePool_Ped_GetAt(int handle);
 // 0x002a92a0
-extern void* g_pedCommandTaskSnapshot;
+extern void* pCommandTaskSnapshot;
 // 0x0011f258
 // 0x0018f4a4
 extern DWORD bIgnoreNextEntry;
 // 0x002a92a4
-extern DWORD g_pedDrunkVehicleTick;
+extern DWORD dwDrunkVehicleTick;
 // 0x001181c0
 #endif
 
@@ -484,7 +484,7 @@ extern DWORD g_pedDrunkVehicleTick;
 BOOL __stdcall GameIsEntityOnScreen(void* backend);
 
 // 0x002a9a50
-extern DWORD g_gamePlayerFlags[210];
+extern DWORD dwPlayerFlags[210];
 // 0x000b40c0
 void __stdcall GameSetPlayerFlag(BYTE player, DWORD value);
 // 0x0011eea0
@@ -515,12 +515,12 @@ extern const SCRIPT_COMMAND apply_object_animation;
 // 0x0011a928
 
 // 0x002a9280
-extern char g_pedShoppingName[32];
+extern char szShoppingName[32];
 
 // 0x0018f664
-extern CPlayerPed* g_pedFiringContext;
+extern CPlayerPed* pFiringContext;
 // 0x0018f668
-extern PedBulletData* g_pedFiringData;
+extern PedBulletData* pFiringData;
 
 // 0x000b3fd0
 BYTE* __stdcall GameGetPlayerControlFlags(BYTE player);
@@ -540,4 +540,6 @@ BYTE __stdcall GameFindPlayerIndexByClump(void* clump);
 DWORD __stdcall GameGetPlayerFlagsUnchecked(BYTE player);
 
 // 0x002a9d98
-extern DWORD g_rwImageDepthAndWidth[2];
+extern int Depth;
+// 0x002a9d9c
+extern int Width;

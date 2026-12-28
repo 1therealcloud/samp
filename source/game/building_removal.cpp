@@ -16,9 +16,9 @@
 #define GAME_OBJECT_SIZE 0x19c
 
 // 0x00188df8
-BuildingRemovalRecord g_buildingRemovalRecords[1000] = {0};
+BuildingRemovalRecord BuildingRemovalRecords[1000] = {0};
 // 0x0018dc18
-int g_buildingRemovalCount = 0;
+int iBuildingRemovalCount = 0;
 
 // 0x0009ca80
 void GameHideObjectEntity(ENTITY_TYPE* entity)
@@ -45,11 +45,11 @@ void GameHideBuildingEntity(ENTITY_TYPE* entity)
 // 0x0009cae0
 BOOL GameShouldSuppressMarker(int model, float x, float y, float z)
 {
-    for (int i = 0; i != g_buildingRemovalCount; i++)
+    for (int i = 0; i != iBuildingRemovalCount; i++)
     {
-        if (g_buildingRemovalRecords[i].model == -1 || model == g_buildingRemovalRecords[i].model)
+        if (BuildingRemovalRecords[i].model == -1 || model == BuildingRemovalRecords[i].model)
         {
-            if (DistanceBetweenPoints(x, y, z, g_buildingRemovalRecords[i].x, g_buildingRemovalRecords[i].y, g_buildingRemovalRecords[i].z) <= g_buildingRemovalRecords[i].radius)
+            if (DistanceBetweenPoints(x, y, z, BuildingRemovalRecords[i].x, BuildingRemovalRecords[i].y, BuildingRemovalRecords[i].z) <= BuildingRemovalRecords[i].radius)
                 return TRUE;
         }
     }
@@ -149,7 +149,7 @@ void GameHideAllWorldEntities()
     for (int count = 3100; count; --count, cursor += GAME_OBJECT_SIZE)
         if (((ENTITY_TYPE*)cursor)->vtable && ((ENTITY_TYPE*)cursor)->vtable != 0x863c40)
             GameHideObjectEntity((ENTITY_TYPE*)cursor);
-    g_hookSuppressAllMarkers = 1;
+    dwSuppressAllMarkers = 1;
 }
 
 // 0x0009ce60
@@ -222,10 +222,10 @@ void GameQuaternionDoubleToEuler(double x, double y, double z, double w, double*
 // 0x0009d100
 int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 {
-    if (!g_debugPlacementFile)
+    if (!pDebugPlacementFile)
     {
-        g_debugPlacementFile = fopen("c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt", "w");
-        if (!g_debugPlacementFile)
+        pDebugPlacementFile = fopen("c:\\0\\lc2sa_LoadObjectInstance_1_noipllods_Zonly_Q2E.txt", "w");
+        if (!pDebugPlacementFile)
             return 0;
     }
     double roll, pitch, yaw;
@@ -248,7 +248,7 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
     if (record->lodIndex >= 0)
         nonnegative = 1;
     float angle = rot.Z * 57.2957763671875f;
-    fprintf(g_debugPlacementFile, "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n", record->model, record->x, record->y, record->z, rot.X, rot.Y, angle, distance, nonnegative,
+    fprintf(pDebugPlacementFile, "%d,%.7f,%.7f,%.7f,%.5f,%.5f,%.5f,%.2f,%u,%X\n", record->model, record->x, record->y, record->z, rot.X, rot.Y, angle, distance, nonnegative,
             flags);
     return 0;
 }
@@ -257,10 +257,10 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record)
 void GameRemoveBuilding(int model, float x, float y, float z, float radius)
 {
     GameRemoveBuildingsInRange(model, x, y, z, radius);
-    g_buildingRemovalRecords[g_buildingRemovalCount].model = model;
-    g_buildingRemovalRecords[g_buildingRemovalCount].x = x;
-    g_buildingRemovalRecords[g_buildingRemovalCount].y = y;
-    g_buildingRemovalRecords[g_buildingRemovalCount].z = z;
-    g_buildingRemovalRecords[g_buildingRemovalCount].radius = radius;
-    g_buildingRemovalCount++;
+    BuildingRemovalRecords[iBuildingRemovalCount].model = model;
+    BuildingRemovalRecords[iBuildingRemovalCount].x = x;
+    BuildingRemovalRecords[iBuildingRemovalCount].y = y;
+    BuildingRemovalRecords[iBuildingRemovalCount].z = z;
+    BuildingRemovalRecords[iBuildingRemovalCount].radius = radius;
+    iBuildingRemovalCount++;
 }

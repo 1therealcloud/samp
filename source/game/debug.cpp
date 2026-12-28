@@ -18,7 +18,7 @@
 // 0x0011e3d8
 // 0x0011e508
 // 0x001518d0
-DWORD g_debugHeightmapTileEnd = 900;
+DWORD dwDebugHeightmapTileEnd = 900;
 // 0x001518d4
 DWORD iSelection = 400;
 // 0x0018dc48
@@ -28,11 +28,11 @@ GTA_CONTROLSET* pControls = 0;
 // 0x0018dd4c
 CCamera* pCam = 0;
 // 0x0018dd50
-float g_debugHeightmapStartX = 0;
+float fDebugHeightmapStartX = 0;
 // 0x0018dd58
 char* screen_buf[35] = {0};
 // 0x0018dde4
-float g_debugHeightmapStartY = 0;
+float fDebugHeightmapStartY = 0;
 // 0x0018dde8
 DWORD iGameDebugType = 0;
 // 0x0018ddec
@@ -58,29 +58,27 @@ DWORD dwDebugUnused8 = 0;
 // 0x0018de14
 DWORD dwDebugUnused9 = 0;
 // 0x0018de18
-DWORD g_debugHeightmapStage = 0;
+DWORD dwDebugHeightmapStage = 0;
 // 0x0018de1c
-DWORD g_debugHeightmapFinished = 0;
+DWORD dwDebugHeightmapFinished = 0;
 // 0x0018de20
-DWORD g_debugHeightmapTilePrepared = 0;
+DWORD dwDebugHeightmapTilePrepared = 0;
 // 0x0018de24
-DWORD g_debugHeightmapWaitFrames = 0;
+DWORD dwDebugHeightmapWaitFrames = 0;
 // 0x0018de28
-DWORD g_debugHeightmapFlagCopy = 0;
+DWORD dwDebugHeightmapFlagCopy = 0;
 // 0x0018de2c
-FILE* g_debugHeightmapFile = 0;
+FILE* pDebugHeightmapFile = 0;
 // 0x0018de30
 DWORD bSelVehicleInit = 0;
 // 0x0018de34
 CVehicle* pVehicle = 0;
 
-#pragma bss_seg(".pstate$g")
-#pragma bss_seg()
 
 // 0x0009db90
 __declspec(noinline) void GameMarkStartupStage()
 {
-    g_clientStartupMarker = 1;
+    dwStartupMarker = 1;
 }
 
 // 0x0009dba0
@@ -90,17 +88,17 @@ void GameDebugSelectHeightmapBlock(int index)
     if (index > 29)
         row = index / 30;
     int column = index - row * 30;
-    g_debugHeightmapStartX = (float)(column * 200) - 3000.0f;
-    g_debugHeightmapStartY = 3000.0f - (float)(row * 200);
-    pChatWindow->AddDebugMessage("HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f", index, row, column, g_debugHeightmapStartX, g_debugHeightmapStartY);
+    fDebugHeightmapStartX = (float)(column * 200) - 3000.0f;
+    fDebugHeightmapStartY = 3000.0f - (float)(row * 200);
+    pChatWindow->AddDebugMessage("HM Setup Block: %d Row/Col: %d,%d XY: %.2f,%.2f", index, row, column, fDebugHeightmapStartX, fDebugHeightmapStartY);
 }
 
 // 0x0009dc30
 void GameDebugMoveToHeightmapBlock()
 {
-    GameDebugSelectHeightmapBlock((int)g_debugHeightmapFlagCopy);
+    GameDebugSelectHeightmapBlock((int)dwDebugHeightmapFlagCopy);
     CPlayerPed* ped = pGame->FindPlayerPed();
-    ped->TeleportTo(g_debugHeightmapStartX + 100.0f, g_debugHeightmapStartY - 100.0f, 540.0f);
+    ped->TeleportTo(fDebugHeightmapStartX + 100.0f, fDebugHeightmapStartY - 100.0f, 540.0f);
 }
 
 // 0x0009dc80
@@ -120,11 +118,11 @@ float GameDebugGroundHeight(const VECTOR* position)
 // 0x0009dcd0
 void GameDebugWriteHeightmap()
 {
-    float firstX = g_debugHeightmapStartX;
-    if (!g_debugHeightmapFile)
+    float firstX = fDebugHeightmapStartX;
+    if (!pDebugHeightmapFile)
         return;
     VECTOR start;
-    start.Y = g_debugHeightmapStartY;
+    start.Y = fDebugHeightmapStartY;
     start.Z = 530.0f;
     for (int row = 0; row < 200; ++row)
     {
@@ -139,7 +137,7 @@ void GameDebugWriteHeightmap()
             void* entity;
             ProcessLineOfSight(&start, &end, &collision, &entity, 1, 0, 0, 1, 1, 1, 0, 0);
             float height = collision.position.Z;
-            fwrite(&height, 1, 4, g_debugHeightmapFile);
+            fwrite(&height, 1, 4, pDebugHeightmapFile);
             start.X += 1.0f;
         }
         start.Y -= 1.0f;
@@ -149,24 +147,24 @@ void GameDebugWriteHeightmap()
 // 0x0009dda0
 void GameDebugOpenHeightmap()
 {
-    g_debugHeightmapFile = fopen("c:\\blocks\\SA2_bos.hmap", "wb");
-    g_debugHeightmapFlagCopy = dwDebugEntity1;
-    g_debugHeightmapStage = 1;
+    pDebugHeightmapFile = fopen("c:\\blocks\\SA2_bos.hmap", "wb");
+    dwDebugHeightmapFlagCopy = dwDebugEntity1;
+    dwDebugHeightmapStage = 1;
 }
 
 // returns the collision z even when nothing was hit
 // 0x0009ddd0
 void GameDebugProcessHeightmap()
 {
-    if (!g_debugHeightmapStage)
+    if (!dwDebugHeightmapStage)
     {
         GameDebugOpenHeightmap();
         return;
     }
-    if (g_debugHeightmapFinished)
+    if (dwDebugHeightmapFinished)
     {
         pChatWindow->AddDebugMessage("Finished HM");
-        fclose(g_debugHeightmapFile);
+        fclose(pDebugHeightmapFile);
         CPlayerPed* ped = pGame->FindPlayerPed();
         ped->SetCollisionProcessed(TRUE);
         ped->SetCollisionFlag(TRUE);
@@ -175,24 +173,24 @@ void GameDebugProcessHeightmap()
     CPlayerPed* ped = pGame->FindPlayerPed();
     ped->SetCollisionProcessed(FALSE);
     ped->SetCollisionFlag(FALSE);
-    if (!g_debugHeightmapTilePrepared)
+    if (!dwDebugHeightmapTilePrepared)
     {
         GameDebugMoveToHeightmapBlock();
-        g_debugHeightmapTilePrepared = 1;
-        g_debugHeightmapWaitFrames = 110;
+        dwDebugHeightmapTilePrepared = 1;
+        dwDebugHeightmapWaitFrames = 110;
         return;
     }
-    if (!g_debugHeightmapWaitFrames)
+    if (!dwDebugHeightmapWaitFrames)
     {
         GameDebugWriteHeightmap();
-        DWORD next = g_debugHeightmapFlagCopy + 1;
-        g_debugHeightmapTilePrepared = 0;
-        g_debugHeightmapFlagCopy = next;
-        if (next == g_debugHeightmapTileEnd)
-            g_debugHeightmapFinished = 1;
+        DWORD next = dwDebugHeightmapFlagCopy + 1;
+        dwDebugHeightmapTilePrepared = 0;
+        dwDebugHeightmapFlagCopy = next;
+        if (next == dwDebugHeightmapTileEnd)
+            dwDebugHeightmapFinished = 1;
         return;
     }
-    --g_debugHeightmapWaitFrames;
+    --dwDebugHeightmapWaitFrames;
 }
 
 // 0x0009dee0

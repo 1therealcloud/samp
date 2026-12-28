@@ -78,7 +78,7 @@ char* CMenu::GetMenuHeader(BYTE column)
 const char* CMenu::MS(BYTE row, BYTE column)
 {
     int index = column + row * 2;
-    return ((char*)m_charItems)[index * 32] ? ((const char*)g_szMenuItems) + index * 32 : "DUMMY";
+    return ((char*)m_charItems)[index * 32] ? ((const char*)szMenuItems) + index * 32 : "DUMMY";
 }
 
 // 0x000a7300

@@ -53,7 +53,7 @@ public:
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CActor) == 0x56);
 // 0x00181e5c
-extern void* g_actorTaskBackend;
+extern void* pActorTaskBackend;
 // 0x0009bfb0
 DWORD GameClearActorTasks();
 

@@ -36,8 +36,8 @@ public:
 STATIC_ASSERT(sizeof(GANG_ZONE) == 24);
 STATIC_ASSERT(sizeof(CGangZonePool) == 0x2000);
 // 0x001569a0
-extern BYTE g_gangZoneFlashPhase;
+extern BYTE byteGangZoneFlashPhase;
 // 0x001569a4
-extern DWORD g_gangZoneFlashTick;
+extern DWORD dwGangZoneFlashTick;
 
 #endif // GANGZONEPOOL_H

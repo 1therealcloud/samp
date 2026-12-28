@@ -21,7 +21,7 @@ float fOnFootCorrectionMultiplier = 0.1f;
 // 0x0013c49c
 float fInCarCorrectionMultiplier = 0.06f;
 // 0x0013c4a0
-DWORD g_remoteClampTurnSpeed = 1;
+DWORD dwRemoteClampTurnSpeed = 1;
 
 // 0x00014220
 BYTE CRemotePlayer::GetSpecialAction()
@@ -428,7 +428,7 @@ void CRemotePlayer::UpdateIncarRotation()
     CVehicle* vehicle = m_pCurrentVehicle;
     if (!vehicle)
         return;
-    if (g_remoteClampTurnSpeed)
+    if (dwRemoteClampTurnSpeed)
     {
         vehicle->GetTurnSpeedVector(&turnSpeed);
         float* values = (float*)&turnSpeed;
@@ -1127,11 +1127,11 @@ BOOL CRemotePlayer::Spawn(BYTE team, int model, int customModel, const VECTOR* p
     ped = pGame->NewPlayer(model, position->X, position->Y, position->Z, rotation, 1, (BOOL)m_bIsNPC);
     if (ped)
     {
-        if (g_customModels && customModel > 20000)
+        if (pCustomModels && customModel > 20000)
         {
             if (GameIsPedModel(customModel))
                 ped->SetModelIndex(customModel);
-            else if (g_customModels->DoesExist(customModel))
+            else if (pCustomModels->DoesExist(customModel))
                 ped->SetModelIndex(customModel);
         }
         if (color)

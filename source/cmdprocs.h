@@ -59,9 +59,9 @@ void SetupCommands();
 // 0x000c5550
 void QuitGame();
 // 0x00156ac8
-extern BYTE g_commandCameraTargetLabels;
+extern BYTE byteCameraTargetLabels;
 // 0x00154698
-extern DWORD g_commandObjectLighting;
+extern DWORD dwObjectLighting;
 // 0x0011bdd0
 extern const SCRIPT_COMMAND get_car_z_angle;
 // 0x0011bdf8

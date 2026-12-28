@@ -52,17 +52,17 @@ public:
 STATIC_ASSERT(sizeof(CFontWrapper) == 8);
 
 // 0x0017e97c
-extern char* g_fontOriginalText;
+extern char* pFontOriginalText;
 // 0x0017e980
-extern char* g_fontStrippedText;
+extern char* pFontStrippedText;
 // 0x00174d38
-extern wchar_t g_fontWideText[20000];
+extern wchar_t wszFontWideText[20000];
 // 0x00174d30
-extern ID3DXSprite* g_fontRealSprite;
+extern ID3DXSprite* pFontRealSprite;
 // 0x00174d20
-extern D3DCOLOR g_fontGlyphColor;
+extern D3DCOLOR dwFontGlyphColor;
 // 0x00174d34
-extern int g_fontGlyphCursor;
+extern int iFontGlyphCursor;
 // 0x00073440
 void FontAnsiToWide(const char*, wchar_t*, int);
 // 0x000b5980

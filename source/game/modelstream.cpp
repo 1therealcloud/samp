@@ -8,7 +8,7 @@
 #include <string.h>
 
 // 0x00155470
-BYTE g_modelLzmaProperties[5] = {0x5d, 0, 0, 1, 0};
+BYTE byteModelLzmaProperties[5] = {0x5d, 0, 0, 1, 0};
 
 // 0x000bc060
 DWORD CModelFileStream::WriteFileChunks(FILE* file)
@@ -131,7 +131,7 @@ int CModelFileStream::Decompress(DWORD outputLength)
     if (!compressed)
         return -1;
     scratch = (BYTE*)malloc(outputLength);
-    int result = LzmaUncompress(scratch, (size_t*)&outputLength, data, (size_t*)&length, g_modelLzmaProperties, 5);
+    int result = LzmaUncompress(scratch, (size_t*)&outputLength, data, (size_t*)&length, byteModelLzmaProperties, 5);
     if (!result)
     {
         if (owned)

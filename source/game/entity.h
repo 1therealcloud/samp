@@ -156,19 +156,19 @@ void __stdcall WorldRemoveEntity(void* entity);
 #include "game/util.h"
 typedef bool(__cdecl* GameEntityCollisionBackend)(const GameColSphere*, const GameColSphere*, void*);
 // 0x0018de60
-extern GameColSphere g_entityCollisionShapeA;
+extern GameColSphere sphEntityCollisionShapeA;
 // 0x0018de4c
-extern GameColSphere g_entityCollisionShapeB;
+extern GameColSphere sphEntityCollisionShapeB;
 // 0x0018de7c
-extern void* g_entityCollisionEntity;
+extern void* pEntityCollisionEntity;
 // 0x00155404
-extern GameEntityCollisionBackend g_entityCollisionBackend;
+extern GameEntityCollisionBackend EntityCollisionBackend;
 // 0x00155408
-extern void** g_entityCollisionContextSlot;
+extern void** ppEntityCollisionContextSlot;
 // 0x002abe5c
-extern void* g_entityCollisionSavedContext;
+extern void* pEntityCollisionSavedContext;
 // 0x002abe60
-extern BYTE g_entityCollisionResult;
+extern BYTE byteEntityCollisionResult;
 // 0x000b5ea0
 float __cdecl GameGetModelCollisionRadius(int model);
 // 0x000b6070

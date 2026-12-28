@@ -16,7 +16,7 @@ extern CGame* pGame;
 // 0x00140338
 DWORD iCustomHandle = 0xff000001;
 // 0x0014033c
-DWORD g_archiveTrackedNameDigests[3][5] = {{0x11c714fd, 0x0a46694e, 0x7aec2920, 0x2100e2e4, 0x94f7372e},
+DWORD dwArchiveTrackedNameDigests[3][5] = {{0x11c714fd, 0x0a46694e, 0x7aec2920, 0x2100e2e4, 0x94f7372e},
                                            {0x0b85a2ad, 0x344bdae1, 0xa19471d5, 0x7d49d3e9, 0x7dde6cbe},
                                            {0x7c425b89, 0xf67763c0, 0xa2e49f0e, 0x93ebf8d2, 0x0e842901}};
 // 0x0016be98
@@ -354,14 +354,14 @@ char* strtolower(char* name)
 // 0x00062500
 void ArchivePublishNameDigest(const DWORD* digest)
 {
-    if (digest[0] == g_archiveTrackedNameDigests[0][0] && digest[1] == g_archiveTrackedNameDigests[0][1] && digest[2] == g_archiveTrackedNameDigests[0][2] &&
-        digest[3] == g_archiveTrackedNameDigests[0][3] && digest[4] == g_archiveTrackedNameDigests[0][4] && pGame)
+    if (digest[0] == dwArchiveTrackedNameDigests[0][0] && digest[1] == dwArchiveTrackedNameDigests[0][1] && digest[2] == dwArchiveTrackedNameDigests[0][2] &&
+        digest[3] == dwArchiveTrackedNameDigests[0][3] && digest[4] == dwArchiveTrackedNameDigests[0][4] && pGame)
         ++pGame->m_dwTrackedNameDigestMatches;
-    if (digest[0] == g_archiveTrackedNameDigests[1][0] && digest[1] == g_archiveTrackedNameDigests[1][1] && digest[2] == g_archiveTrackedNameDigests[1][2] &&
-        digest[3] == g_archiveTrackedNameDigests[1][3] && digest[4] == g_archiveTrackedNameDigests[1][4] && pGame)
+    if (digest[0] == dwArchiveTrackedNameDigests[1][0] && digest[1] == dwArchiveTrackedNameDigests[1][1] && digest[2] == dwArchiveTrackedNameDigests[1][2] &&
+        digest[3] == dwArchiveTrackedNameDigests[1][3] && digest[4] == dwArchiveTrackedNameDigests[1][4] && pGame)
         ++pGame->m_dwTrackedNameDigestMatches;
-    if (digest[0] == g_archiveTrackedNameDigests[2][0] && digest[1] == g_archiveTrackedNameDigests[2][1] && digest[2] == g_archiveTrackedNameDigests[2][2] &&
-        digest[3] == g_archiveTrackedNameDigests[2][3] && digest[4] == g_archiveTrackedNameDigests[2][4] && pGame)
+    if (digest[0] == dwArchiveTrackedNameDigests[2][0] && digest[1] == dwArchiveTrackedNameDigests[2][1] && digest[2] == dwArchiveTrackedNameDigests[2][2] &&
+        digest[3] == dwArchiveTrackedNameDigests[2][3] && digest[4] == dwArchiveTrackedNameDigests[2][4] && pGame)
         ++pGame->m_dwTrackedNameDigestMatches;
 }
 

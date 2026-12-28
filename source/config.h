@@ -81,7 +81,7 @@ STATIC_ASSERT(offsetof(CConfig, occupied) == 0x7a00);
 STATIC_ASSERT(offsetof(CConfig, filename) == 0x8200);
 STATIC_ASSERT(offsetof(CConfig, upperBound) == 0x8305);
 // 0x002aca0c
-extern CConfig* g_pConfig;
+extern CConfig* pConfig;
 
 #pragma pack(push, 1)
 struct GAME_SETTINGS
@@ -108,16 +108,16 @@ void GetFromQuotes(const char* line, char* output);
 } // namespace Settings
 
 // 0x002ac498
-extern char g_clientConfigFilename[520];
+extern char szConfigFilename[520];
 
 // 0x002ac6a0
-extern char g_clientChatFilename[264];
+extern char szChatFilename[264];
 
 // 0x002ac7a8
-extern char g_clientDataDirectory[261];
+extern char szDataDirectory[261];
 
 // 0x002ac8b0
-extern char g_clientCacheDirectory[261];
+extern char szCacheDirectory[261];
 
 // 0x000c51a0
 const char* ClientGetDataDirectory();

@@ -30,9 +30,9 @@ VECTOR* __stdcall GameBuildAimUpVector(const VECTOR* direction, VECTOR* up);
 
 // no bounds check
 // 0x001553d8
-extern VECTOR g_rwRotationAxes[3];
+extern VECTOR vecRotationAxes[3];
 // 0x002aae14
-extern float g_rwQueryAngle;
+extern float fQueryAngle;
 // 0x000b5320
 void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int combine);
 // 0x000b5370
@@ -59,9 +59,9 @@ VECTOR* GameTransformVectorByTranspose(VECTOR* out, const VECTOR* vector, const 
 typedef VECTOR*(__cdecl* GameRwPointTransformBackend)(VECTOR*, const VECTOR*, int, const MATRIX4X4*);
 typedef void(__cdecl* GameRwAxisRotateBackend)(MATRIX4X4*, const VECTOR*, float, int);
 // 0x001553d4
-extern GameRwPointTransformBackend g_rwPointTransformBackend;
+extern GameRwPointTransformBackend PointTransformBackend;
 // 0x001553fc
-extern GameRwAxisRotateBackend g_rwAxisRotateBackend;
+extern GameRwAxisRotateBackend AxisRotateBackend;
 // 0x0011f58c
 // 0x0011f590
 // 0x000b5210
@@ -160,11 +160,11 @@ bool GamePoolHasObjectModel(int model);
 // 0x000b3a00
 
 // 0x002a9a40
-extern int g_rwImageHeight;
+extern int Height;
 // 0x002aae10
-extern void* g_rwImageScratch;
+extern void* dwRwImage;
 // 0x00155400
-extern void** g_rwSceneCameraSlot;
+extern void** ppSceneCameraSlot;
 // 0x000b57d0
 void GameCreateSceneRasters();
 // 0x000b5860
@@ -173,7 +173,7 @@ void GameRenderWithSceneRasters();
 // 0x002aae18
 extern BYTE byteCollisionBoundingBox[0x1000];
 // 0x0015535c
-extern VECTOR g_rwPreviewAxes[3];
+extern VECTOR vecPreviewAxes[3];
 // 0x000b1700
 void* GameRwCreateLight(int type);
 // 0x000b1770

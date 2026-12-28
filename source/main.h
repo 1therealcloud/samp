@@ -65,7 +65,7 @@ extern CChatWindow* pChatWindow;
 // 0x002aca24
 extern CNetGame* pNetGame;
 // 0x0018dc38
-extern DWORD g_clientStartupMarker;
+extern DWORD dwStartupMarker;
 // 0x0009db90
 void GameMarkStartupStage();
 // 0x000c5150
@@ -82,7 +82,7 @@ void TheGameLoop();
 
 struct IDirect3DDevice9;
 // 0x002abe70
-extern IDirect3DDevice9* g_clientSavedGameDevice;
+extern IDirect3DDevice9* pSavedD3DDevice;
 // 0x002aca40
 extern DWORD bGameInited;
 // 0x002aca44
@@ -106,9 +106,9 @@ BOOL SubclassGameWindow();
 // 0x000610d0
 LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 // 0x0016be84
-extern DWORD g_clientInputOutsideClick;
+extern DWORD dwInputOutsideClick;
 // 0x0016be88
-extern DWORD g_clientScoreboardOutsideClick;
+extern DWORD dwScoreboardOutsideClick;
 // 0x00061010
 BOOL HandleCharacterInput(unsigned int character);
 // 0x00060d90
@@ -117,11 +117,11 @@ void SwitchWindowedMode();
 BOOL HandleKeyPress(unsigned int key);
 
 // 0x002aca60
-extern DWORD g_clientIntegrityFailures;
+extern DWORD dwIntegrityFailures;
 // 0x002aca64
-extern DWORD g_clientIntegrityFailed;
+extern DWORD dwIntegrityFailed;
 // 0x002aca68
-extern DWORD g_clientSkipGameFrame;
+extern DWORD dwSkipGameFrame;
 // 0x002ac9c0
 extern DWORD bQuitGame;
 // 0x002ac9c4

@@ -24,31 +24,31 @@ CDXUTDialogResourceManager* pDialogResourceManager = 0;
 // 0x002acab4
 CDXUTDialog* pGameUI = 0;
 // 0x002acab8
-CDXUTDialog* g_guiScoreboardDialog = 0;
+CDXUTDialog* pScoreBoardUI = 0;
 // 0x002acabc
-CDXUTDialog* g_renderSecondDialog = 0;
+CDXUTDialog* pDialogUI = 0;
 // 0x002acac0
-CDXUTDialog* g_guiServerDialog = 0;
+CDXUTDialog* pServerUI = 0;
 // 0x002acac4
-CDXUTDialog* g_guiPanelDialog = 0;
+CDXUTDialog* pPanelUI = 0;
 // 0x002acac8
-CDXUTDialog* g_guiDownloadDialog = 0;
+CDXUTDialog* pDownloadUI = 0;
 // 0x002acacc
-IDirect3DSurface9* g_deviceCursorSurface = 0;
+IDirect3DSurface9* pCursorSurface = 0;
 
-extern CObjectMaterialText* g_deviceMaterialText;
+extern CObjectMaterialText* pObjectMaterialText;
 extern CSpawnScreen* pSpawnScreen;
-extern CAudioStream* g_renderAudioStream;
+extern CAudioStream* pAudioStream;
 extern CDeathWindow* pDeathWindow;
-extern CObjectEdit* g_deviceObjectEdit;
+extern CObjectEdit* pObjectEdit;
 extern CLabel* pLabel;
 extern CScoreBoard* pScoreBoard;
 extern CNewPlayerTags* pNewPlayerTags;
 STATIC_ASSERT(sizeof(CDXUTDialog) == 0x1ea);
-extern BYTE g_renderMenuWasVisible;
-extern IUnknown* g_gameLastReleasedResource;
+extern BYTE byteMenuWasVisible;
+extern IUnknown* pLastReleasedResource;
 extern DWORD iGameDebugType;
-extern HWND g_gameInputCooperativeWindow;
+extern HWND hWndInputCooperativeWindow;
 
 // 0x000c6950
 int FontGetHeight()
@@ -62,7 +62,7 @@ int FontGetHeight()
         height = 18;
     else
         height = 20;
-    return height + g_pConfig->GetIntValue("fontsize") * 2;
+    return height + pConfig->GetIntValue("fontsize") * 2;
 }
 
 // 0x000c69a0
@@ -71,20 +71,20 @@ int FontGetDeathWindowHeight()
     int base = 14;
     if ((*(int*)0x00c17044) < 1024)
         base = 12;
-    int adjusted = (int)((DWORD)base + (DWORD)g_pConfig->GetIntValue("fontsize") * 2);
+    int adjusted = (int)((DWORD)base + (DWORD)pConfig->GetIntValue("fontsize") * 2);
     return adjusted < base ? base : adjusted;
 }
 
 // 0x000c69e0
 int FontGetDialogHeight()
 {
-    return g_pConfig->GetIntValue("fontsize") * 2 + 20;
+    return pConfig->GetIntValue("fontsize") * 2 + 20;
 }
 
 // 0x000c6a00
 int FontGetWeight()
 {
-    int weight = g_pConfig->GetIntValue("fontweight");
+    int weight = pConfig->GetIntValue("fontweight");
     if (weight == 0)
         return 700;
     return weight == 1 ? 400 : 700;
@@ -102,14 +102,14 @@ STATIC_ASSERT(sizeof(CChatBubble) == 0x44a20);
 
 STATIC_ASSERT(sizeof(CDXUTDialogResourceManager) == 36);
 // 0x001554a0
-char g_guiDefaultFontFace[] = "Arial";
+char szDefaultFontFace[] = "Arial";
 
 // 0x000c6a30
 const char* FontGetFace()
 {
-    if (g_pConfig && g_pConfig->GetStringValue("fontface"))
-        return g_pConfig->GetStringValue("fontface");
-    return g_guiDefaultFontFace;
+    if (pConfig && pConfig->GetStringValue("fontface"))
+        return pConfig->GetStringValue("fontface");
+    return szDefaultFontFace;
 }
 
 // 0x000c6a60
@@ -123,52 +123,52 @@ void ClientInitializeDialogResources()
 // 0x000c6ce0
 void SetupGameUI()
 {
-    if (g_guiScoreboardDialog)
+    if (pScoreBoardUI)
     {
-        delete g_guiScoreboardDialog;
-        g_guiScoreboardDialog = 0;
+        delete pScoreBoardUI;
+        pScoreBoardUI = 0;
     }
     if (pGameUI)
     {
         delete pGameUI;
         pGameUI = 0;
     }
-    if (g_deviceCursorSurface)
+    if (pCursorSurface)
     {
-        g_deviceCursorSurface->Release();
-        g_deviceCursorSurface = 0;
+        pCursorSurface->Release();
+        pCursorSurface = 0;
     }
-    if (g_renderSecondDialog)
+    if (pDialogUI)
     {
-        delete g_renderSecondDialog;
-        g_renderSecondDialog = 0;
+        delete pDialogUI;
+        pDialogUI = 0;
     }
-    if (g_guiServerDialog)
+    if (pServerUI)
     {
-        delete g_guiServerDialog;
-        g_guiServerDialog = 0;
+        delete pServerUI;
+        pServerUI = 0;
     }
-    if (g_guiPanelDialog)
+    if (pPanelUI)
     {
-        delete g_guiPanelDialog;
-        g_guiPanelDialog = 0;
+        delete pPanelUI;
+        pPanelUI = 0;
     }
-    if (g_guiDownloadDialog)
+    if (pDownloadUI)
     {
-        delete g_guiDownloadDialog;
-        g_guiDownloadDialog = 0;
+        delete pDownloadUI;
+        pDownloadUI = 0;
     }
-    g_guiScoreboardDialog = new CDXUTDialog;
-    g_guiScoreboardDialog->Init(pDialogResourceManager);
-    g_guiScoreboardDialog->SetCallback(ClientGuiScoreboardEvent, 0);
-    g_guiScoreboardDialog->SetSize(640, 480);
-    g_guiScoreboardDialog->SetLocation(0, 0);
-    g_guiScoreboardDialog->SetBackgroundColors(0x960a0a0a);
-    g_guiScoreboardDialog->EnableMouseInput(true);
-    g_guiScoreboardDialog->EnableKeyboardInput(true);
-    g_guiScoreboardDialog->SetVisible(false);
+    pScoreBoardUI = new CDXUTDialog;
+    pScoreBoardUI->Init(pDialogResourceManager);
+    pScoreBoardUI->SetCallback(ClientGuiScoreboardEvent, 0);
+    pScoreBoardUI->SetSize(640, 480);
+    pScoreBoardUI->SetLocation(0, 0);
+    pScoreBoardUI->SetBackgroundColors(0x960a0a0a);
+    pScoreBoardUI->EnableMouseInput(true);
+    pScoreBoardUI->EnableKeyboardInput(true);
+    pScoreBoardUI->SetVisible(false);
     if (pScoreBoard)
-        pScoreBoard->ResetDialogControls(g_guiScoreboardDialog);
+        pScoreBoard->ResetDialogControls(pScoreBoardUI);
     pGameUI = new CDXUTDialog;
     pGameUI->Init(pDialogResourceManager);
     pGameUI->SetCallback(ClientGuiInputEvent, 0);
@@ -176,81 +176,81 @@ void SetupGameUI()
     pGameUI->SetSize(*(int*)0xc17044, *(int*)0xc17048);
     pGameUI->EnableMouseInput(true);
     pGameUI->EnableKeyboardInput(true);
-    g_renderSecondDialog = new CDXUTDialog;
-    g_renderSecondDialog->Init(pDialogResourceManager);
-    g_renderSecondDialog->SetCallback(ClientGuiSpawnEvent, 0);
-    g_renderSecondDialog->SetLocation(0, 0);
-    g_renderSecondDialog->SetSize(310, 40);
-    g_renderSecondDialog->SetBackgroundColors(0x960a0a0a);
-    g_renderSecondDialog->EnableMouseInput(true);
-    g_renderSecondDialog->EnableKeyboardInput(false);
-    g_renderSecondDialog->SetVisible(false);
-    g_renderSecondDialog->AddButton(6, "<<", 10, 5, 90, 30, 0, false, 0);
-    g_renderSecondDialog->AddButton(5, ">>", 110, 5, 90, 30, 0, false, 0);
-    g_renderSecondDialog->AddButton(4, "Spawn", 210, 5, 90, 30, 0, false, 0);
+    pDialogUI = new CDXUTDialog;
+    pDialogUI->Init(pDialogResourceManager);
+    pDialogUI->SetCallback(ClientGuiSpawnEvent, 0);
+    pDialogUI->SetLocation(0, 0);
+    pDialogUI->SetSize(310, 40);
+    pDialogUI->SetBackgroundColors(0x960a0a0a);
+    pDialogUI->EnableMouseInput(true);
+    pDialogUI->EnableKeyboardInput(false);
+    pDialogUI->SetVisible(false);
+    pDialogUI->AddButton(6, "<<", 10, 5, 90, 30, 0, false, 0);
+    pDialogUI->AddButton(5, ">>", 110, 5, 90, 30, 0, false, 0);
+    pDialogUI->AddButton(4, "Spawn", 210, 5, 90, 30, 0, false, 0);
     if (pChatWindow)
         pChatWindow->ResetDialogControls(pGameUI);
     if (pCmdWindow)
         pCmdWindow->ResetDialogControls(pGameUI);
-    g_guiServerDialog = new CDXUTDialog;
-    g_guiServerDialog->Init(pDialogResourceManager);
-    g_guiServerDialog->SetCallback(OnGUIEvent, 0);
-    g_guiServerDialog->SetLocation(0, 0);
-    g_guiServerDialog->SetSize(600, 300);
-    g_guiServerDialog->EnableMouseInput(true);
-    g_guiServerDialog->EnableKeyboardInput(true);
-    g_guiServerDialog->SetBackgroundColors(0xdc050505);
-    g_guiServerDialog->SetVisible(false);
-    if (g_renderDialog)
-        g_renderDialog->ResetDialogControls(g_guiServerDialog);
-    g_guiPanelDialog = new CDXUTDialog;
-    g_guiPanelDialog->Init(pDialogResourceManager);
-    g_guiPanelDialog->SetCallback(ClientGuiPanelEvent, 0);
-    g_guiPanelDialog->SetLocation(0, 0);
-    g_guiPanelDialog->SetSize(500, 160);
-    g_guiPanelDialog->EnableMouseInput(true);
-    g_guiPanelDialog->EnableKeyboardInput(true);
-    g_guiPanelDialog->SetBackgroundColors(0xdc050505);
-    g_guiPanelDialog->SetVisible(false);
-    if (g_renderPanel)
-        g_renderPanel->ResetDialogControls(g_guiPanelDialog);
-    g_guiDownloadDialog = new CDXUTDialog;
-    g_guiDownloadDialog->Init(pDialogResourceManager);
-    g_guiDownloadDialog->SetCallback(ClientGuiDownloadEvent, 0);
-    g_guiDownloadDialog->SetLocation(0, 0);
-    g_guiDownloadDialog->SetSize(500, 160);
-    g_guiDownloadDialog->EnableMouseInput(true);
-    g_guiDownloadDialog->EnableKeyboardInput(false);
-    g_guiDownloadDialog->SetBackgroundColors(0xdc050505);
-    g_guiDownloadDialog->SetVisible(false);
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->ResetDialogControls(g_guiDownloadDialog);
-    if (!g_deviceCursorSurface)
+    pServerUI = new CDXUTDialog;
+    pServerUI->Init(pDialogResourceManager);
+    pServerUI->SetCallback(OnGUIEvent, 0);
+    pServerUI->SetLocation(0, 0);
+    pServerUI->SetSize(600, 300);
+    pServerUI->EnableMouseInput(true);
+    pServerUI->EnableKeyboardInput(true);
+    pServerUI->SetBackgroundColors(0xdc050505);
+    pServerUI->SetVisible(false);
+    if (pDialog)
+        pDialog->ResetDialogControls(pServerUI);
+    pPanelUI = new CDXUTDialog;
+    pPanelUI->Init(pDialogResourceManager);
+    pPanelUI->SetCallback(ClientGuiPanelEvent, 0);
+    pPanelUI->SetLocation(0, 0);
+    pPanelUI->SetSize(500, 160);
+    pPanelUI->EnableMouseInput(true);
+    pPanelUI->EnableKeyboardInput(true);
+    pPanelUI->SetBackgroundColors(0xdc050505);
+    pPanelUI->SetVisible(false);
+    if (pRenderPanel)
+        pRenderPanel->ResetDialogControls(pPanelUI);
+    pDownloadUI = new CDXUTDialog;
+    pDownloadUI->Init(pDialogResourceManager);
+    pDownloadUI->SetCallback(ClientGuiDownloadEvent, 0);
+    pDownloadUI->SetLocation(0, 0);
+    pDownloadUI->SetSize(500, 160);
+    pDownloadUI->EnableMouseInput(true);
+    pDownloadUI->EnableKeyboardInput(false);
+    pDownloadUI->SetBackgroundColors(0xdc050505);
+    pDownloadUI->SetVisible(false);
+    if (pDownloadWindow)
+        pDownloadWindow->ResetDialogControls(pDownloadUI);
+    if (!pCursorSurface)
     {
-        pD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &g_deviceCursorSurface, 0);
-        D3DXLoadSurfaceFromFileA(g_deviceCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
-        if (g_deviceCursorSurface)
-            pD3DDevice->SetCursorProperties(0, 0, g_deviceCursorSurface);
+        pD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &pCursorSurface, 0);
+        D3DXLoadSurfaceFromFileA(pCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
+        if (pCursorSurface)
+            pD3DDevice->SetCursorProperties(0, 0, pCursorSurface);
     }
 }
 
 // 0x000c6af0
 void ClientRefreshGuiFonts()
 {
-    if (g_guiScoreboardDialog)
-        g_guiScoreboardDialog->InitFont();
+    if (pScoreBoardUI)
+        pScoreBoardUI->InitFont();
     if (pGameUI)
         pGameUI->InitFont();
-    if (g_renderSecondDialog)
-        g_renderSecondDialog->InitFont();
-    if (g_guiServerDialog)
-        g_guiServerDialog->InitFont();
-    if (g_guiPanelDialog)
-        g_guiPanelDialog->InitFont();
-    if (g_guiDownloadDialog)
-        g_guiDownloadDialog->InitFont();
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->ResetFonts();
+    if (pDialogUI)
+        pDialogUI->InitFont();
+    if (pServerUI)
+        pServerUI->InitFont();
+    if (pPanelUI)
+        pPanelUI->InitFont();
+    if (pDownloadUI)
+        pDownloadUI->InitFont();
+    if (pDownloadWindow)
+        pDownloadWindow->ResetFonts();
 }
 
 // 0x000c6b60
@@ -261,30 +261,30 @@ void CALLBACK OnGUIEvent(UINT event, int id, CDXUTControl* control, void* contex
         case 19:
             if (event == 0x601)
             {
-                if (g_renderDialog && !pCmdWindow->IsActive())
-                    g_renderDialog->Close(1);
+                if (pDialog && !pCmdWindow->IsActive())
+                    pDialog->Close(1);
                 return;
             }
             break;
         case 20:
             if (event == 0x101)
             {
-                if (g_renderDialog)
-                    g_renderDialog->Close(1);
+                if (pDialog)
+                    pDialog->Close(1);
                 return;
             }
             break;
         case 21:
             if (event == 0x101)
             {
-                if (g_renderDialog)
-                    g_renderDialog->Close(0);
+                if (pDialog)
+                    pDialog->Close(0);
                 return;
             }
             break;
     }
-    if (event == 0x701 && g_renderDialog)
-        g_renderDialog->Close(1);
+    if (event == 0x701 && pDialog)
+        pDialog->Close(1);
 }
 
 // 0x000c6bf0
@@ -302,7 +302,7 @@ void CALLBACK ClientGuiInputEvent(UINT event, int id, CDXUTControl* control, voi
 // 0x000c6c30
 void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
-    if (g_guiScoreboardDialog && event == 0x701 && pScoreBoard)
+    if (pScoreBoardUI && event == 0x701 && pScoreBoard)
         pScoreBoard->SendNotification();
 }
 

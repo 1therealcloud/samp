@@ -22,9 +22,9 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
 void GameRemoveBuilding(int model, float x, float y, float z, float radius);
 // no bounds check on the 1000 records
 // 0x00188df8
-extern BuildingRemovalRecord g_buildingRemovalRecords[1000];
+extern BuildingRemovalRecord BuildingRemovalRecords[1000];
 // 0x0018dc18
-extern int g_buildingRemovalCount;
+extern int iBuildingRemovalCount;
 // 0x0009cae0
 BOOL GameShouldSuppressMarker(int model, float x, float y, float z);
 #endif
