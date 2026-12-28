@@ -2093,9 +2093,12 @@ static const void * const amx_opcodelist[] = {
     cip=JUMPABS(code, cip);                     /* jump to the address */
     NEXT(cip);
   op_call_pri:
-    PUSH((unsigned char *)cip-code);
-    cip=(cell *)(code+(int)pri);
-    NEXT(cip);
+    /* not allowed in samp */
+    //PUSH((unsigned char *)cip-code);
+    //cip=(cell *)(code+(int)pri);
+    //NEXT(cip);
+    assert(0);
+    ABORT(amx,AMX_ERR_INVINSTR);
   op_jump:
     /* since the GETPARAM() macro modifies cip, you cannot
      * do GETPARAM(cip) directly */
@@ -2506,8 +2509,11 @@ static const void * const amx_opcodelist[] = {
     SKIPPARAM(1);
     NEXT(cip);
   op_jump_pri:
-    cip=(cell *)(code+(int)pri);
-    NEXT(cip);
+    /* not allowed in samp */
+    //cip=(cell *)(code+(int)pri);
+    //NEXT(cip);
+    assert(0);
+    ABORT(amx,AMX_ERR_INVINSTR);
   op_switch: {
     cell *cptr;
     cptr=JUMPABS(code,cip)+1;   /* +1, to skip the "casetbl" opcode */
@@ -3064,7 +3070,12 @@ int AMXAPI amx_Exec(AMX *amx, cell *retval, int index)
       PUSH(((unsigned char *)cip-code)+sizeof(cell));/* skip address */
       cip=JUMPABS(code, cip);                   /* jump to the address */
       break;
-    case OP_CALL_PRI:  /* not allowed in samp */
+    case OP_CALL_PRI:
+      /* not allowed in samp
+      PUSH((unsigned char *)cip-code);
+      cip=(cell *)(code+(int)pri);
+      break;
+      */
       ABORT(amx,AMX_ERR_INVINSTR);
     case OP_JUMP:
       /* since the GETPARAM() macro modifies cip, you cannot
@@ -3470,7 +3481,11 @@ int AMXAPI amx_Exec(AMX *amx, cell *retval, int index)
     case OP_SYMTAG:
       SKIPPARAM(1);
       break;
-    case OP_JUMP_PRI:  /* not allowed in samp */
+    case OP_JUMP_PRI:
+      /* not allowed in samp
+      cip=(cell *)(code+(int)pri);
+      break;
+      */
       ABORT(amx,AMX_ERR_INVINSTR);
     case OP_SWITCH: {
       cell *cptr;

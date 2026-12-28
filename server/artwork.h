@@ -54,6 +54,8 @@ public:
 	void InitForPlayer(PLAYERID PlayerID);
 	void ProcessRequest(PLAYERID PlayerID, BYTE byteFileType, DWORD dwChecksum);
 	int GetBaseID(int iNewID);
+	int RemoveModel(DWORD dwIndex);
+	void RemoveModelByNewID(int iNewID);
 	DWORD AddModel(BYTE byteType, int iVirtualWorld, int iBaseID, int iNewID, char *szDffName, char *szTxdName, BYTE byteTimeOn, BYTE byteTimeOff);
 
 	ARTWORK_MODEL *FindByDff(DWORD dwChecksum);

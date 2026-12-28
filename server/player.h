@@ -456,12 +456,18 @@ public:
 
 	void SetTime(BYTE byteHour, BYTE byteMinute);
 	void SetClock(BYTE byteClock);
+	int GetPing();
 	void SendIngameTimer();
 	void UpdateMarkers();
 
 	BOOL StartRecording(int iType, char *szName);
 	void StopRecording();
 
+	float GetCameraAspectRatio() { return (float)m_aimSync.byteAspectRatio / 255.0f + 1.0f; };
+	float GetCameraZoom() {
+		float fZoom = (float)m_aimSync.byteCamExtZoom / 63.0f;
+		return (35.0f * fZoom) + 35.0f;
+	};
 	float GetDistance(float x, float y, float z);
 	float GetDistanceSquared3D(float x, float y, float z);
 	float GetDistanceSquared(float x, float y);

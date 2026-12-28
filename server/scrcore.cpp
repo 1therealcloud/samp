@@ -162,3 +162,38 @@ void AMXPrintError(CGameMode* pGameMode, AMX *amx, int error)
 }
 
 //----------------------------------------------------------------------------------
+
+// 0x46fca0
+cell* get_amxaddr(AMX *amx,cell amx_addr)
+{
+  return (cell *)(amx->base + (int)(((AMX_HEADER *)amx->base)->dat + amx_addr));
+}
+
+//----------------------------------------------------------------------------------
+
+// 0x46fcb0
+int set_amxstring(AMX *amx,cell amx_addr,const char *source,int max)
+{
+  cell* dest = (cell *)(amx->base + (int)(((AMX_HEADER *)amx->base)->dat + amx_addr));
+  cell* start = dest;
+  while (max--&&*source)
+    *dest++=(cell)*source++;
+  *dest = 0;
+  return dest-start;
+}
+
+//----------------------------------------------------------------------------------
+
+// 0x46fd00
+char* format_amxstring(AMX *amx, cell *params, int parm, int &len)
+{
+	static char szFormatBuffer[4096];
+	memset(szFormatBuffer,0,sizeof(szFormatBuffer));
+
+	cell *cstr = get_amxaddr(amx, params[parm++]);
+	len = atcprintf(szFormatBuffer, sizeof(szFormatBuffer)-1, cstr, amx, params, &parm);
+
+	return szFormatBuffer;
+}
+
+//----------------------------------------------------------------------------------

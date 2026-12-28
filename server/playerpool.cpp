@@ -260,6 +260,36 @@ void CPlayerPool::InitPlayersForPlayer(PLAYERID PlayerID)
 
 //----------------------------------------------------
 
+BYTE CPlayerPool::GetKillType(PLAYERID WhoKilled, PLAYERID WhoDied)
+{
+	if( WhoKilled != INVALID_PLAYER_ID &&
+		WhoKilled < MAX_PLAYERS &&
+		WhoDied < MAX_PLAYERS ) {
+
+		if(m_bPlayerSlotState[WhoKilled] && m_bPlayerSlotState[WhoDied]) {
+			if(GetAt(WhoKilled)->GetTeam() == NO_TEAM || GetAt(WhoDied)->GetTeam() == NO_TEAM) {
+				return VALID_KILL;
+			}
+			if(GetAt(WhoKilled)->GetTeam() != GetAt(WhoDied)->GetTeam()) {
+				return VALID_KILL;
+			}
+			else {
+				return TEAM_KILL;
+			}
+		}
+		return SELF_KILL;
+	}
+
+	if(WhoKilled == INVALID_PLAYER_ID && WhoDied < MAX_PLAYERS)
+	{
+		return SELF_KILL;
+	}
+	
+	return SELF_KILL;						
+}
+
+//----------------------------------------------------
+
 float CPlayerPool::GetDistanceFromPlayerToPlayer(PLAYERID Player1, PLAYERID Player2)
 {
 	VECTOR	*vecFromPlayer;
@@ -277,6 +307,27 @@ float CPlayerPool::GetDistanceFromPlayerToPlayer(PLAYERID Player1, PLAYERID Play
 	fSZ = (vecThisPlayer->Z - vecFromPlayer->Z) * (vecThisPlayer->Z - vecFromPlayer->Z);
 
 	return (float)sqrt(fSX + fSY + fSZ);	
+}
+
+//----------------------------------------------------
+
+float CPlayerPool::GetDistanceSquaredFromPlayerToPlayer(PLAYERID Player1, PLAYERID Player2)
+{
+	VECTOR	*vecFromPlayer;
+	VECTOR	*vecThisPlayer;
+	float	fSX,fSY,fSZ;
+
+	CPlayer * pPlayer1 = GetAt(Player1);
+	CPlayer * pPlayer2 = GetAt(Player2);
+
+	vecFromPlayer = &pPlayer1->m_vecPos;
+	vecThisPlayer = &pPlayer2->m_vecPos;
+	
+	fSX = (vecThisPlayer->X - vecFromPlayer->X) * (vecThisPlayer->X - vecFromPlayer->X);
+	fSY = (vecThisPlayer->Y - vecFromPlayer->Y) * (vecThisPlayer->Y - vecFromPlayer->Y);
+	fSZ = (vecThisPlayer->Z - vecFromPlayer->Z) * (vecThisPlayer->Z - vecFromPlayer->Z);
+
+	return (float)(fSX + fSY + fSZ);
 }
 
 //----------------------------------------------------
@@ -303,6 +354,18 @@ void CPlayerPool::StreamVehicleOutForAll(VEHICLEID VehicleID)
 	for(PLAYERID i = 0; i <= iLast; i++) {
 		if(m_bPlayerSlotState[i] && m_pPlayers[i]->IsVehicleStreamedIn(VehicleID)) {
 			m_pPlayers[i]->StreamVehicleOut(VehicleID);
+		}
+	}
+}
+
+//----------------------------------------------------
+
+void CPlayerPool::StreamVehicleInForAll(VEHICLEID VehicleID)
+{
+	int iLast = m_iLastPlayerID;
+	for(PLAYERID i = 0; i <= iLast; i++) {
+		if(m_bPlayerSlotState[i] && !m_pPlayers[i]->IsVehicleStreamedIn(i)) {
+			m_pPlayers[i]->StreamVehicleIn(VehicleID,false);
 		}
 	}
 }
@@ -413,8 +476,8 @@ void CPlayerPool::SendIngameTimers()
 
 //----------------------------------------------------
 
-int iUniqueIpCount;
-unsigned int uiUniqueIps[MAX_PLAYERS];
+int iUniqueIpCount = 0;
+unsigned int uiUniqueIps[MAX_PLAYERS] = {0};
 
 void CPlayerPool::UpdateUniqueIpCount()
 {

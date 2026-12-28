@@ -165,7 +165,7 @@ void sha256_final(SHA256_CTX *ctx, uchar hash[])
 //----------------------------------------------------------
 
 // 0x4697a0
-int HexDigit(int iValue)
+char HexDigit(int iValue)
 {
 	iValue += '0';
 	if(iValue > '9') iValue += 7;
@@ -177,11 +177,13 @@ int HexDigit(int iValue)
 // 0x4697b0
 void HashToString(char *szOutput, uchar *pbHash)
 {
-	int x = 0;
+	int x = 0, y = 0;
 	while(x < 64) {
-		szOutput[x++] = HexDigit(*pbHash >> 4);
-		szOutput[x++] = HexDigit(*pbHash & 0xF);
-		pbHash++;
+		szOutput[x] = HexDigit((pbHash[y] & 0xF0) >> 4);
+		x++;
+		szOutput[x] = HexDigit(pbHash[y] & 0xF);
+		x++;
+		y++;
 	}
 	szOutput[x] = 0;
 }

@@ -14,6 +14,7 @@
 #include <Tlhelp32.h>
 
 PCONTEXT pContextRecord;	// 0x4f72f4
+HANDLE	 hInstance;
 CHAR	 szErrorString[16384];	// 0x4f72f8
 
 //----------------------------------------------------

@@ -66,6 +66,10 @@ private:
 	ServerPluginVector m_Plugins;
 
 	BOOL LoadSinglePlugin(char *szPluginPath);
+
+	void ConvertFromHex(unsigned char* pbBuffer, char* szData, unsigned int dwMaxLength);
+	bool VerifyPluginSignature(char* szPluginFilename);
+	bool IsValidForNoSign(char* szFilename);
 	
 
 public:
@@ -73,6 +77,7 @@ public:
 	~CPlugins();
 
 	void LoadPlugins(char *szSearchPath);
+	void LoadPluginsSearch(char *szSearchPath);
 	DWORD GetPluginCount();
 	ServerPlugin_s* GetPlugin(DWORD index);
 

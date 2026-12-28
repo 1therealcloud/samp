@@ -148,6 +148,7 @@ public:
 	void BroadcastRPC(char *szUniqueID, RakNet::BitStream *bitStream, PLAYERID ExcludedPlayer, char orderingStream = 2);
 	void BroadcastPlayerRPC(char *szUniqueID, RakNet::BitStream *bitStream, PLAYERID PlayerID, char orderingStream = 2);
 	void BroadcastVehicleRPC(char *szUniqueID, RakNet::BitStream *bitStream, VEHICLEID VehicleID, PLAYERID ExcludedPlayer, char orderingStream = 2);
+	void SendToAll(RakNet::BitStream *bitStream);
 	void SendData(RakNet::BitStream *bitStream, PLAYERID PlayerID);
 
 	// Packet Handlers
@@ -160,6 +161,7 @@ public:
 	void Packet_DisconnectionNotification(Packet* packet);
 	void Packet_ConnectionLost(Packet* packet);
 	void Packet_ModifiedPacket(Packet* packet);
+	void Packet_RemotePortRefused(Packet* packet);
 	void Packet_InGameRcon(Packet* packet);
 	void Packet_StatsUpdate(Packet *p);
 	void Packet_WeaponsUpdate(Packet *p);

@@ -14,6 +14,10 @@
 /// Software Foundation; either version 2 of the License, or (at your
 /// option) any later version.
 
+#if defined(_MSC_VER) && _MSC_VER < 1299 // VC6 doesn't support template specialization
+#include "BitStream_NoTemplate.cpp"
+#else
+
 #include "BitStream.h"
 #include <stdlib.h>
 #include <memory.h>
@@ -123,6 +127,7 @@ BitStream::BitStream( unsigned char* _data, unsigned int lengthInBytes, bool _co
 BitStream::BitStream( char* _dataC, unsigned int lengthInBytes, bool _copyData )
 {
 	unsigned char* _data = reinterpret_cast<unsigned char*>(_dataC);
+
 	numberOfBitsUsed = lengthInBytes << 3;
 	readOffset = 0;
 	copyData = _copyData;
@@ -152,6 +157,7 @@ BitStream::BitStream( char* _dataC, unsigned int lengthInBytes, bool _copyData )
 	else
 		data = ( unsigned char* ) _data;
 }
+// SAMPSRV end
 
 // Use this if you pass a pointer copy to the constructor (_copyData==false) and want to overallocate to prevent reallocation
 void BitStream::SetNumberOfBitsAllocated( const unsigned int lengthInBits )
@@ -808,3 +814,5 @@ bool BitStream::DoEndianSwap(void) const
 #ifdef _MSC_VER
 #pragma warning( pop )
 #endif
+
+#endif // #if _MSC_VER < 1299 

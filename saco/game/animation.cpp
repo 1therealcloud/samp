@@ -1,4 +1,8 @@
+#ifdef SAMPSRV
+#include <windows.h>
+#else
 #include <NetworkTypes.h>
+#endif
 #include "game/animation.h"
 
 #include "runutil.h"

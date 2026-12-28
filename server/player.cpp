@@ -173,6 +173,14 @@ CPlayer::~CPlayer()
 
 //----------------------------------------------------
 
+int CPlayer::GetPing()
+{
+	PlayerID playerid = pNetGame->GetRakServer()->GetPlayerIDFromIndex(m_PlayerID);
+	return pNetGame->GetRakServer()->GetLastPing(playerid);
+}
+
+//----------------------------------------------------
+
 // 0x483630
 void CPlayer::SetState(BYTE byteNewState)
 {
@@ -1523,6 +1531,19 @@ void CPlayer::ToggleRaceCheckpoint(BOOL bEnabled)
 		pNetGame->SendRPC(RPC_ScrSetRaceCheckpoint, &bsParams, m_PlayerID, 2);
 	} else {
 		pNetGame->SendRPC(RPC_ScrDisableRaceCheckpoint, &bsParams, m_PlayerID, 2);
+	}
+}
+
+//----------------------------------------------------
+
+void CPlayer::SetWeaponSlot(BYTE byteSlot, DWORD dwWeapon, DWORD dwAmmo)
+{
+	if (byteSlot < 13)
+	{
+		//m_WeaponSlots[byteSlot]->dwType = dwWeapon;
+		//m_WeaponSlots[byteSlot]->dwAmmo = dwAmmo;
+		m_byteSlotWeapon[byteSlot] = dwWeapon;
+		m_dwSlotAmmo[byteSlot] = dwAmmo;
 	}
 }
 

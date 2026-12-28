@@ -197,6 +197,49 @@ int CArtwork::GetBaseID(int iNewID)
 }
 
 //----------------------------------------------------
+
+int CArtwork::RemoveModel(DWORD dwIndex)
+{
+	ARTWORK_MODEL *pModel = m_Models.Get(dwIndex);
+	if(!pModel) return -1;
+
+	if(pNetGame)
+	{
+		RakNet::BitStream bsModel;
+
+		bsModel.Write(dwIndex);
+		bsModel.Write(pModel->byteType);
+		bsModel.Write(pModel->iVirtualWorld);
+		bsModel.Write(pModel->iBaseID);
+		bsModel.Write(pModel->iNewID);
+		bsModel.Write(pModel->dwDffChecksum);
+		bsModel.Write(pModel->dwTxdChecksum);
+		bsModel.Write(pModel->dwDffSize);
+		bsModel.Write(pModel->dwTxdSize);
+
+		pNetGame->BroadcastRPC(RPC_ScrCustomModelsReset,&bsModel,INVALID_PLAYER_ID,2);
+	}
+
+	free(pModel);
+	m_Models.Remove(dwIndex);
+	return dwIndex;
+}
+
+//----------------------------------------------------
+
+void CArtwork::RemoveModelByNewID(int iNewID)
+{
+	for(DWORD i = 0; i != m_Models.GetCount(); i++)
+	{
+		ARTWORK_MODEL *pModel = m_Models.Get(i);
+		if(pModel->iNewID == iNewID) {
+			RemoveModel(i);
+			return;
+		}
+	}
+}
+
+//----------------------------------------------------
 // 0x497170
 
 DWORD CArtwork::AddModel(BYTE byteType, int iVirtualWorld, int iBaseID, int iNewID, char *szDffName, char *szTxdName, BYTE byteTimeOn, BYTE byteTimeOff)

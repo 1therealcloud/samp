@@ -143,10 +143,13 @@ public:
 	void DestroyForPlayer(PLAYERID PlayerID, PLAYERID ForPlayerID);
 
 	void StreamVehicleOutForAll(VEHICLEID VehicleID);
+	void StreamVehicleInForAll(VEHICLEID VehicleID);
 	void StreamPlayerOutForAll(PLAYERID PlayerID);
 	void StreamActorOutForAll(WORD wActorID);
 
+	BYTE GetKillType(PLAYERID WhoKilled, PLAYERID WhoDied);
 	float GetDistanceFromPlayerToPlayer(PLAYERID Player1, PLAYERID Player2);
+	float GetDistanceSquaredFromPlayerToPlayer(PLAYERID Player1, PLAYERID Player2);
 	BOOL  IsNickInUse(PCHAR szNick);
 	bool  IsAuthenticated(PLAYERID PlayerID);
 	bool  IsValidID(PLAYERID PlayerID);

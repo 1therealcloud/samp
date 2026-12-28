@@ -7,6 +7,9 @@
 
 #include "main.h"
 #include "plugins.h"
+#include "signer.h"
+#include "jenkinshash.h"
+#include "pluginkey.h"
 #include "console.h"
 
 //---------------------------------------
@@ -164,6 +167,119 @@ CPlugins::~CPlugins()
 }
 
 //---------------------------------------
+
+// not used since 0.2, no code left in the exe
+void CPlugins::ConvertFromHex(unsigned char* pbBuffer, char* szData, unsigned int dwMaxLength)
+{
+	unsigned int i=0, dwTemp=0;
+	char szTemp[4] = {0,0,0,0};
+	while(szData[i]!=0)
+	{
+		if ((i/2) >= dwMaxLength)
+			break;
+		if (szData[i+0]==0 || szData[i+1]==0)
+			break;
+		szTemp[0] = szData[i+0];
+		szTemp[1] = szData[i+1];
+		sscanf(szTemp, "%X", &dwTemp);
+		pbBuffer[i/2] = dwTemp;
+		i+=2;
+	}
+}
+
+//---------------------------------------
+
+bool CPlugins::VerifyPluginSignature(char* szPluginFilename)
+{
+	CSHA1 sha1;
+	sha1.HashFile(szPluginFilename);
+	sha1.Final();
+	BYTE* pbHash = sha1.GetHash();
+
+	CSigner signer;
+	signer.SetPublicKey((unsigned char*)PLUGIN_PUB_KEY);
+
+	CHAR szFilename[MAX_PATH];
+	strcpy(szFilename, szPluginFilename);
+	DWORD dwLength = strlen(szFilename);
+	for(DWORD i=dwLength-1; i>0; i--) 
+	{
+		if (szFilename[i] == '.')
+		{
+			szFilename[i] = 0;
+			break;
+		}
+	}
+	strcat(szFilename, ".sig");
+
+	FILE* pFile = fopen(szFilename, "rt");
+	if (pFile == NULL)
+		return false;
+
+	DWORD dwSignatureStringSize = signer.GetSignatureSize() * 2 + 1;
+	CHAR* szSignature = new CHAR[dwSignatureStringSize];
+	BYTE* pbSignature = new BYTE[signer.GetSignatureSize()];
+	fgets(szSignature, dwSignatureStringSize, pFile);
+	fclose(pFile);
+	ConvertFromHex(pbSignature, szSignature, signer.GetSignatureSize());
+
+	signer.SetSignature(pbSignature);
+	bool bVerified = signer.VerifyHash(pbHash);
+			
+	delete pbSignature;
+	delete szSignature;
+
+	return bVerified;
+}
+
+//---------------------------------------
+
+bool CPlugins::IsValidForNoSign(char* szFilename)
+{
+	char szLCFilename[MAX_PATH];
+
+	int i = 0, j = 0;
+	for(i=strlen(szFilename)-1; i>=0; i--) 
+	{
+		if (szFilename[i] == '.') 
+		{
+			j=i;
+		}
+		if (szFilename[i] == '\\' || szFilename[i] == '/') 
+		{
+			i++;
+			break;
+		}
+	}
+
+	strcpy(szLCFilename, szFilename+i);		// Get part of filename with the \ or / 
+	szLCFilename[j-i] = 0;					// Get rid of extension
+
+	char *szNoSign = pConsole->GetStringVariable("nosign");
+	char *szLCNoSign = new char[strlen(szNoSign)+1];
+	strcpy(szLCNoSign, szNoSign);
+
+	char *szTok = strtok(szLCNoSign, " ");
+	while(szTok)
+	{
+#ifdef LINUX
+		if (strcmp(szTok, szLCFilename)==0) 
+#else
+		if (strcmpi(szTok, szLCFilename)==0) 
+#endif
+		{
+			delete[] szLCNoSign;
+			return true;
+		}
+		szTok = strtok(NULL, " ");
+	}
+
+	delete[] szLCNoSign;
+
+	return false;
+}
+
+//---------------------------------------
 	
 // 0x46a5d0
 BOOL CPlugins::LoadSinglePlugin(char *szPluginPath) 
@@ -288,6 +404,101 @@ void CPlugins::LoadPlugins(char *szSearchPath)
 		szFilename = strtok(NULL, " ");
 	}
 	logprintf(" Loaded %d plugins.\n", GetPluginCount());
+}
+
+// [OBSOLETE: Using the non search defined method]
+
+void CPlugins::LoadPluginsSearch(char *szSearchPath)
+{
+#ifdef LINUX
+	DIR *dir = opendir(szSearchPath);
+	struct dirent *file;
+	char *szFilename = NULL;
+	char *szExt = NULL;
+	int iStrLen;
+	char szPath[255];
+	strcpy(szPath, szSearchPath);
+	if (szPath[strlen(szPath)-1] != '/') strcat(szPath, "/");
+	char szFullPath[255];
+	char *szDlerror = NULL;
+	if (dir) 
+	{
+		logprintf("");
+		logprintf("Server Plugins");
+		logprintf("--------------");
+
+		// Load the plugins
+		while (dir) 
+		{
+			strcpy(szFullPath, szPath);
+			if ((file = readdir(dir)) != NULL) 
+			{
+				szFilename = (char*)file->d_name;
+				iStrLen = strlen(szFilename);
+				if (iStrLen > 3) 
+				{
+					szExt = szFilename+iStrLen-3;
+					if (strcmp(".so", szExt) == 0) 
+					{
+						logprintf(" Loading plugin: %s", szFilename);
+						strcat(szFullPath, szFilename);
+						bool bSuccess = LoadSinglePlugin(szFullPath);
+						if (!bSuccess) 
+						{
+							szDlerror = PLUGIN_GETERROR();
+							if (szDlerror) 
+								logprintf("  Failed (%s)", szDlerror);
+							else 
+								logprintf("  Failed.");
+						}
+					}
+				}
+			} 
+			else 
+			{
+				closedir(dir);
+				dir = NULL;
+			}
+		}
+		logprintf("");
+	}
+#else
+	char szPath[MAX_PATH];
+	char szSearch[MAX_PATH];
+
+	strcpy(szPath, szSearchPath);
+
+	char cLastChar = szPath[strlen(szPath)-1];
+	if (cLastChar != '\\' && cLastChar != '/')
+		strcat(szPath, "\\");
+
+	DWORD szPathLen = strlen(szPath);
+
+	strcpy(szSearch, szPath);
+	strcat(szSearch, "*.dll");
+
+	WIN32_FIND_DATA fdFindData;
+	HANDLE hFindFile = FindFirstFile(szSearch, &fdFindData);
+	if (hFindFile != INVALID_HANDLE_VALUE) 
+	{
+		logprintf("");
+		logprintf("Server Plugins");
+		logprintf("--------------");
+		
+		// Load the plugins
+		while(true) {
+			logprintf(" Loading plugin: %s", fdFindData.cFileName);
+			strcpy(szPath+szPathLen, fdFindData.cFileName);
+			BOOL bSuccess = LoadSinglePlugin(szPath);
+			if (!bSuccess)
+				logprintf("  Failed.");
+			if(!FindNextFile(hFindFile, &fdFindData))
+				break;
+		}
+		logprintf("");
+	}
+	FindClose(hFindFile);
+#endif
 }
 
 //---------------------------------------

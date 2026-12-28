@@ -52,6 +52,7 @@ public:
 	int OnVehicleDeath(cell vehicleid, cell killerid);
 	int OnPlayerText(cell playerid, unsigned char * szText);
 	int OnPlayerCommandText(cell playerid, unsigned char * szCommandText);
+	int OnPlayerInfoChange(cell playerid);
 	int OnPlayerRequestClass(cell playerid, cell classid);
 	int OnPlayerRequestSpawn(cell playerid);
 	int OnPlayerEnterVehicle(cell playerid, cell vehicleid, cell ispassenger);
@@ -99,6 +100,7 @@ public:
 	int OnPlayerSelectObject(cell playerid, cell type, cell objectid, cell modelid, float fX, float fY, float fZ);
 	int OnPlayerClickTextDraw(cell playerid, cell clickedid);
 	int OnPlayerClickPlayerTextDraw(cell playerid, cell playertextid);
+	int OnClientCheckResponse(cell playerid, cell type, cell arg, cell response);
 	int OnPlayerFinishedDownloading(cell playerid, cell virtualworld);
 	int OnScriptCash(cell playerid, cell amount, cell type);
 };

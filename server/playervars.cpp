@@ -12,6 +12,20 @@ Copyright 2004-2017 SA:MP Team
 
 #include "main.h"
 #include "runutil.h"
+
+//----------------------------------------------------
+
+BYTE GetVarNameChecksum(char *szName)
+{
+	BYTE byteSum = 0;
+	while (*szName)
+	{
+		byteSum += *szName & 0xF;
+		szName++;
+	}
+	return byteSum;
+}
+
 //----------------------------------------------------
 
 // 0x488da0

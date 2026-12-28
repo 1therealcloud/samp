@@ -226,6 +226,14 @@ void CFilterScripts::RemoveFilterScript(int iIndex)
 
 //----------------------------------------------------------------------------------
 
+void CFilterScripts::Frame(float fElapsedTime)
+{
+	//if (m_pScriptTimers)
+		//m_pScriptTimers->Process((DWORD)(fElapsedTime * 1000.0f));
+}
+
+//----------------------------------------------------------------------------------
+
 // 0x46ada0
 int CFilterScripts::CallPublic(char* szFuncName)
 {
@@ -491,6 +499,28 @@ int CFilterScripts::OnPlayerCommandText(cell playerid, unsigned char* szCommandT
 				amx_Exec(m_pFilterScripts[i], &ret, idx);
 				amx_Release(m_pFilterScripts[i], amx_addr);
 				if (ret) return 1; // Callback returned 1, so the command was accepted!
+			}
+		}
+	}
+	return (int)ret;
+}
+
+//----------------------------------------------------------------------------------
+
+// forward OnPlayerInfoChange(playerid);
+int CFilterScripts::OnPlayerInfoChange(cell playerid)
+{
+	int idx;
+	cell ret = 0;
+
+	for (int i=0; i<MAX_FILTER_SCRIPTS; i++)
+	{
+		if (m_pFilterScripts[i])
+		{
+			if (!amx_FindPublic(m_pFilterScripts[i], "OnPlayerInfoChange", &idx))
+			{
+				amx_Push(m_pFilterScripts[i], playerid);
+				amx_Exec(m_pFilterScripts[i], &ret, idx);
 			}
 		}
 	}

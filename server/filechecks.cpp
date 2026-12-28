@@ -5,7 +5,8 @@
 //
 //----------------------------------------------------------
 
-#include "main.h"
+#include <windows.h>
+#include <stdio.h>
 #include "filechecks.h"
 
 // 0x4ce738

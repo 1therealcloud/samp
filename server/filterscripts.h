@@ -37,6 +37,7 @@ public:
 
 	int CallPublic(char* szFuncName);
 
+	void Frame(float fElapsedTime);
 	int OnGameModeInit();
 	int OnGameModeExit();
 	int OnPlayerConnect(cell playerid);
@@ -47,6 +48,7 @@ public:
 	int OnVehicleDeath(cell vehicleid, cell killerid);
 	int OnPlayerText(cell playerid, unsigned char * szText);
 	int OnPlayerCommandText(cell playerid, unsigned char * szCommandText);
+	int OnPlayerInfoChange(cell playerid);
 	int OnPlayerRequestClass(cell playerid, cell classid);
 	int OnPlayerRequestSpawn(cell playerid);
 	int OnPlayerEnterVehicle(cell playerid, cell vehicleid, cell ispassenger);

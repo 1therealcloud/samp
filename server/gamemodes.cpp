@@ -382,6 +382,24 @@ int CGameMode::OnPlayerCommandText(cell playerid, unsigned char * szCommandText)
 
 //----------------------------------------------------------------------------------
 
+// forward OnPlayerInfoChange(playerid);
+int CGameMode::OnPlayerInfoChange(cell playerid)
+{
+	CHECK_INIT();
+
+	int idx;
+	cell ret = 0;
+
+	if (!amx_FindPublic(&m_amx, "OnPlayerInfoChange", &idx))
+	{
+		amx_Push(&m_amx, playerid);
+		amx_Exec(&m_amx, &ret, idx);
+	}
+	return (int)ret;
+}
+
+//----------------------------------------------------------------------------------
+
 // forward OnPlayerRequestClass(playerid, classid);
 // 0x46e010
 int CGameMode::OnPlayerRequestClass(cell playerid, cell classid)
@@ -1315,6 +1333,26 @@ int CGameMode::OnPlayerClickPlayerTextDraw(cell playerid, cell playertextid)
 		amx_Push(&m_amx, playertextid);
 		amx_Push(&m_amx, playerid);
 		amx_Exec(&m_amx, &ret, idx);
+	}
+	return (int)ret;
+}
+
+//----------------------------------------------------------------------------------
+
+// forward OnClientCheckResponse(playerid, type, arg, response);
+int CGameMode::OnClientCheckResponse(cell playerid, cell type, cell arg, cell response)
+{
+	int idx;
+	cell ret = 0;
+
+	if (!amx_FindPublic(&m_amx, "OnClientCheckResponse", &idx))
+	{
+		amx_Push(&m_amx, response);
+		amx_Push(&m_amx, arg);
+		amx_Push(&m_amx, type);
+		amx_Push(&m_amx, playerid);
+		amx_Exec(&m_amx, &ret, idx);
+		if (ret) return 1;
 	}
 	return (int)ret;
 }

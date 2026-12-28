@@ -33,11 +33,195 @@ BYTE GetPacketID(Packet *p)
 }
 
 //----------------------------------------------------
+
+BOOL IsPacketTimestamped(Packet *p)
+{
+	if (p==0) return FALSE;
+	return (unsigned char)p->data[0] == ID_TIMESTAMP;
+}
+
+//----------------------------------------------------
 // 0x4933a0
 
 int CNetGame::GetTime()
 {
 	return (int)RakNet::GetTime();
+}
+
+//----------------------------------------------------
+// 0x4946b0
+
+CNetGame::CNetGame()
+{
+	// Init member variables
+	m_pPlayerPool = NULL;
+	m_pVehiclePool = NULL;
+	m_pGameMode = NULL;
+	m_pPickupPool = NULL;
+	m_pObjectPool = NULL;
+	m_pMenuPool = NULL;
+	m_pTextPool = NULL;
+	m_bNameTagLOS = true;
+	m_pGangZonePool = NULL;
+	m_pLabelPool = NULL;
+	m_pActorPool = NULL;
+	m_bLanMode = FALSE;
+	m_bInstagib = true;
+
+	fRestartWaitTime = 0.0f;
+	m_bAllowWeapons = false;
+	m_byteWorldTime = 12;
+	m_byteWeather	= 1;
+	m_bStuntBonus   = true;
+	m_fGravity		= 0.008f;
+	m_iDeathDropMoney = 0;
+	m_bZoneNames = false;
+	m_bVehicleFriendlyFire = FALSE;
+	m_iUnused = 0;
+
+	m_bLimitGlobalChatRadius = false;
+	m_fGlobalChatRadius = 10000.0f;
+	m_bLimitPlayerMarkers = false;
+	m_fPlayerMarkerRadius = 10000.0f;
+	m_fNameTagDrawDistance = 70.0f;
+	m_bDisableEnterExits = false;
+	m_bObjectsNoCameraCol = false;
+
+	m_iCurrentGameModeIndex = 0;
+	m_iCurrentGameModeRepeat = 0;
+	m_bFirstGameModeLoaded = FALSE;
+
+	m_pScriptTimers = new CScriptTimers;
+	m_pHttpRequests = new CHttpRequests;
+
+	if(pConsole->GetIntVariable("maxplayers") > MAX_PLAYERS) {
+		pConsole->SetIntVariable("maxplayers", MAX_PLAYERS);
+	}
+
+	CHAR *szBindAddress = pConsole->GetStringVariable("bind");
+	if (szBindAddress && szBindAddress[0] == 0)
+		szBindAddress = NULL;
+
+	WORD wPort = pConsole->GetIntVariable("port");
+	WORD wMaxPlayers = pConsole->GetIntVariable("maxplayers");
+	BOOL bLanMode = pConsole->GetBoolVariable("lanmode");
+
+	// Setup RakNet
+	m_pRak = RakNetworkFactory::GetRakServerInterface();
+
+	// Register our RPC handlers
+	RegisterRPCs(m_pRak);
+
+	dwStartTick = RakNet::GetTime();
+
+	m_iLastTickCount = GetTime();
+	m_iTickCounter = 0;
+	m_iTicksPerSecond = 0;
+
+	SetDatagramPort(wPort);
+
+	if(!m_pRak->SetMTUSize(iMtuSize)) {
+		logprintf("Can't set the fucking MTU");
+	}
+
+	if (!m_pRak->Start(wMaxPlayers, 0, iSleep, wPort, szBindAddress))
+	{
+		if (szBindAddress)
+			logprintf("Unable to start server on %s:%d. Port in use?", 
+							szBindAddress, wPort);
+		else
+			logprintf("Unable to start server on port: %d. Port in use?", wPort);
+		return;
+	}
+	
+	LoadBanList();
+
+	if(!SetNextScriptFile(NULL)) {
+		logprintf("I couldn't load any gamemode scripts. Please verify your server.cfg");
+		logprintf("It needs a gamemode0 line at the very least.");
+		fcloseall();
+		exit(1);
+	}
+		
+	m_pRak->StartOccasionalPing();
+
+	char* szPass = pConsole->GetStringVariable("password");
+	if ((szPass) && (szPass[0] != 0)) { 
+		m_pRak->SetPassword(szPass);
+	}
+
+	char szTime[256];
+	sprintf(szTime, "%02d:%02d", m_byteWorldTime, 0);
+	pConsole->AddStringVariable("worldtime", CON_VARFLAG_RULE, szTime);
+
+	// Define LAN mode
+	if(bLanMode) {
+		m_bLanMode = TRUE;
+	}
+
+	char szScriptFiles[512];
+	int len;
+
+	#ifdef WIN32
+		GetCurrentDirectory(sizeof(szScriptFiles), szScriptFiles);
+		len = strlen(szScriptFiles);
+		if (szScriptFiles[len-1] != '\\')
+		{
+			szScriptFiles[len] = '\\';
+			szScriptFiles[len+1] = '\0';
+		}
+		strcat(szScriptFiles, "scriptfiles\\");
+		SetEnvironmentVariable("AMXFILE", szScriptFiles);
+	#else
+		getcwd(szScriptFiles, sizeof(szScriptFiles));
+		len = strlen(szScriptFiles);
+		if (szScriptFiles[len-1] != '/')
+		{
+			szScriptFiles[len] = '/';
+			szScriptFiles[len+1] = '\0';
+		}
+		strcat(szScriptFiles, "scriptfiles/");
+		setenv("AMXFILE", szScriptFiles, 1);
+	#endif
+
+	// Filterscripts are now entirely controlled from here, were all done from Gamemode before
+	m_pFilterScripts = new CFilterScripts();
+	
+	if (szBindAddress) {
+		printf( "\nStarted server on %s:%d, with maxplayers: %d lanmode is %s.\n\n",
+			szBindAddress, wPort, wMaxPlayers, bLanMode?"ON":"OFF" );
+	} else {
+		printf( "\nStarted server on port: %d, with maxplayers: %d lanmode is %s.\n\n",
+			wPort, wMaxPlayers, bLanMode?"ON":"OFF" );
+	}
+
+	m_iGameState = GAMESTATE_STOPPED;
+}
+
+//----------------------------------------------------
+// 0x494ab0
+
+CNetGame::~CNetGame()
+{
+	logprintf("--- Server Shutting Down.");
+
+	SAFE_DELETE(m_pGameMode);
+	SAFE_DELETE(m_pFilterScripts);
+	SAFE_DELETE(m_pScriptTimers);
+	SAFE_DELETE(m_pHttpRequests);
+	SAFE_DELETE(m_pLabelPool);
+	SAFE_DELETE(m_pVehiclePool);
+	SAFE_DELETE(m_pPlayerPool);
+	SAFE_DELETE(m_pObjectPool);
+	SAFE_DELETE(m_pPickupPool);
+	SAFE_DELETE(m_pMenuPool);
+	SAFE_DELETE(m_pTextPool);
+	SAFE_DELETE(m_pGangZonePool);
+	SAFE_DELETE(m_pActorPool);
+	
+	m_pRak->Disconnect(100);
+	UnRegisterRPCs(m_pRak);
+	RakNetworkFactory::DestroyRakServerInterface(m_pRak);
 }
 
 //----------------------------------------------------
@@ -247,6 +431,39 @@ void CNetGame::Init(BOOL bFirst)
 }
 
 //----------------------------------------------------
+// 0x494c30
+
+void CNetGame::ShutdownForGameModeRestart()
+{
+	// Let the clients know the world is going down
+	RakNet::BitStream bsParams;
+	BroadcastRPC(RPC_ScrGamemodeRestart,&bsParams,INVALID_PLAYER_ID);
+
+	m_pPlayerPool->DeactivateAll();
+	
+	SAFE_DELETE(m_pGameMode);
+	SAFE_DELETE(m_pVehiclePool);
+	SAFE_DELETE(m_pPickupPool);
+	SAFE_DELETE(m_pObjectPool);
+	SAFE_DELETE(m_pMenuPool);
+	SAFE_DELETE(m_pTextPool);
+	SAFE_DELETE(m_pGangZonePool);
+	SAFE_DELETE(m_pLabelPool);
+	SAFE_DELETE(m_pActorPool);
+
+	fRestartWaitTime = 0.0f;
+	m_bAllowWeapons = false;
+	m_byteWorldTime = 12;
+	m_byteWeather	= 1;
+	m_fGravity		= 0.008f;
+	m_iDeathDropMoney = 0;
+	m_bZoneNames = false;
+	m_bManualVehicleEngineAndLights = false;
+
+	m_iGameState = GAMESTATE_RESTARTING;
+}
+
+//----------------------------------------------------
 // 0x4938c0
 
 void CNetGame::MasterServerAnnounce(float fElapsedTime)
@@ -373,6 +590,13 @@ void CNetGame::SendRPC(char *szUniqueID, RakNet::BitStream *bitStream, PLAYERID 
 }
 
 //----------------------------------------------------
+
+void CNetGame::SendToAll(RakNet::BitStream *bitStream)
+{
+	m_pRak->Send(bitStream,HIGH_PRIORITY,UNRELIABLE_SEQUENCED,1,UNASSIGNED_PLAYER_ID,true);
+}
+
+//----------------------------------------------------
 // 0x493ca0
 
 void CNetGame::SendData(RakNet::BitStream *bitStream, PLAYERID PlayerID)
@@ -494,6 +718,13 @@ void CNetGame::Packet_ModifiedPacket(Packet* packet)
 {
 	logprintf("Packet was modified, sent by id: %d, ip: %s", 
 					(unsigned int)packet->playerIndex, packet->playerId.ToString());
+}
+
+//----------------------------------------------------
+
+void CNetGame::Packet_RemotePortRefused(Packet* packet)
+{
+	logprintf("Remote Port Refused for Player: %u\n", packet->playerIndex);
 }
 
 //----------------------------------------------------
@@ -749,215 +980,6 @@ void CNetGame::UpdateTickRate()
 		m_iTickCounter = 0;
 	}
 	m_iTickCounter++;
-}
-
-//----------------------------------------------------
-// 0x4946b0
-
-CNetGame::CNetGame()
-{
-	// Init member variables
-	m_pPlayerPool = NULL;
-	m_pVehiclePool = NULL;
-	m_pGameMode = NULL;
-	m_pPickupPool = NULL;
-	m_pObjectPool = NULL;
-	m_pMenuPool = NULL;
-	m_pTextPool = NULL;
-	m_bNameTagLOS = true;
-	m_pGangZonePool = NULL;
-	m_pLabelPool = NULL;
-	m_pActorPool = NULL;
-	m_bLanMode = FALSE;
-	m_bInstagib = true;
-
-	fRestartWaitTime = 0.0f;
-	m_bAllowWeapons = false;
-	m_byteWorldTime = 12;
-	m_byteWeather	= 1;
-	m_bStuntBonus   = true;
-	m_fGravity		= 0.008f;
-	m_iDeathDropMoney = 0;
-	m_bZoneNames = false;
-	m_bVehicleFriendlyFire = FALSE;
-	m_iUnused = 0;
-
-	m_bLimitGlobalChatRadius = false;
-	m_fGlobalChatRadius = 10000.0f;
-	m_bLimitPlayerMarkers = false;
-	m_fPlayerMarkerRadius = 10000.0f;
-	m_fNameTagDrawDistance = 70.0f;
-	m_bDisableEnterExits = false;
-	m_bObjectsNoCameraCol = false;
-
-	m_iCurrentGameModeIndex = 0;
-	m_iCurrentGameModeRepeat = 0;
-	m_bFirstGameModeLoaded = FALSE;
-
-	m_pScriptTimers = new CScriptTimers;
-	m_pHttpRequests = new CHttpRequests;
-
-	if(pConsole->GetIntVariable("maxplayers") > MAX_PLAYERS) {
-		pConsole->SetIntVariable("maxplayers", MAX_PLAYERS);
-	}
-
-	CHAR *szBindAddress = pConsole->GetStringVariable("bind");
-	if (szBindAddress && szBindAddress[0] == 0)
-		szBindAddress = NULL;
-
-	WORD wPort = pConsole->GetIntVariable("port");
-	WORD wMaxPlayers = pConsole->GetIntVariable("maxplayers");
-	BOOL bLanMode = pConsole->GetBoolVariable("lanmode");
-
-	// Setup RakNet
-	m_pRak = RakNetworkFactory::GetRakServerInterface();
-
-	// Register our RPC handlers
-	RegisterRPCs(m_pRak);
-
-	dwStartTick = RakNet::GetTime();
-
-	m_iLastTickCount = GetTime();
-	m_iTickCounter = 0;
-	m_iTicksPerSecond = 0;
-
-	SetDatagramPort(wPort);
-
-	if(!m_pRak->SetMTUSize(iMtuSize)) {
-		logprintf("Can't set the fucking MTU");
-	}
-
-	if (!m_pRak->Start(wMaxPlayers, 0, iSleep, wPort, szBindAddress))
-	{
-		if (szBindAddress)
-			logprintf("Unable to start server on %s:%d. Port in use?", 
-							szBindAddress, wPort);
-		else
-			logprintf("Unable to start server on port: %d. Port in use?", wPort);
-		return;
-	}
-	
-	LoadBanList();
-
-	if(!SetNextScriptFile(NULL)) {
-		logprintf("I couldn't load any gamemode scripts. Please verify your server.cfg");
-		logprintf("It needs a gamemode0 line at the very least.");
-		fcloseall();
-		exit(1);
-	}
-		
-	m_pRak->StartOccasionalPing();
-
-	char* szPass = pConsole->GetStringVariable("password");
-	if ((szPass) && (szPass[0] != 0)) { 
-		m_pRak->SetPassword(szPass);
-	}
-
-	char szTime[256];
-	sprintf(szTime, "%02d:%02d", m_byteWorldTime, 0);
-	pConsole->AddStringVariable("worldtime", CON_VARFLAG_RULE, szTime);
-
-	// Define LAN mode
-	if(bLanMode) {
-		m_bLanMode = TRUE;
-	}
-
-	char szScriptFiles[512];
-	int len;
-
-	#ifdef WIN32
-		GetCurrentDirectory(sizeof(szScriptFiles), szScriptFiles);
-		len = strlen(szScriptFiles);
-		if (szScriptFiles[len-1] != '\\')
-		{
-			szScriptFiles[len] = '\\';
-			szScriptFiles[len+1] = '\0';
-		}
-		strcat(szScriptFiles, "scriptfiles\\");
-		SetEnvironmentVariable("AMXFILE", szScriptFiles);
-	#else
-		getcwd(szScriptFiles, sizeof(szScriptFiles));
-		len = strlen(szScriptFiles);
-		if (szScriptFiles[len-1] != '/')
-		{
-			szScriptFiles[len] = '/';
-			szScriptFiles[len+1] = '\0';
-		}
-		strcat(szScriptFiles, "scriptfiles/");
-		setenv("AMXFILE", szScriptFiles, 1);
-	#endif
-
-	// Filterscripts are now entirely controlled from here, were all done from Gamemode before
-	m_pFilterScripts = new CFilterScripts();
-	
-	if (szBindAddress) {
-		printf( "\nStarted server on %s:%d, with maxplayers: %d lanmode is %s.\n\n",
-			szBindAddress, wPort, wMaxPlayers, bLanMode?"ON":"OFF" );
-	} else {
-		printf( "\nStarted server on port: %d, with maxplayers: %d lanmode is %s.\n\n",
-			wPort, wMaxPlayers, bLanMode?"ON":"OFF" );
-	}
-
-	m_iGameState = GAMESTATE_STOPPED;
-}
-
-//----------------------------------------------------
-// 0x494ab0
-
-CNetGame::~CNetGame()
-{
-	logprintf("--- Server Shutting Down.");
-
-	SAFE_DELETE(m_pGameMode);
-	SAFE_DELETE(m_pFilterScripts);
-	SAFE_DELETE(m_pScriptTimers);
-	SAFE_DELETE(m_pHttpRequests);
-	SAFE_DELETE(m_pLabelPool);
-	SAFE_DELETE(m_pVehiclePool);
-	SAFE_DELETE(m_pPlayerPool);
-	SAFE_DELETE(m_pObjectPool);
-	SAFE_DELETE(m_pPickupPool);
-	SAFE_DELETE(m_pMenuPool);
-	SAFE_DELETE(m_pTextPool);
-	SAFE_DELETE(m_pGangZonePool);
-	SAFE_DELETE(m_pActorPool);
-	
-	m_pRak->Disconnect(100);
-	UnRegisterRPCs(m_pRak);
-	RakNetworkFactory::DestroyRakServerInterface(m_pRak);
-}
-
-//----------------------------------------------------
-// 0x494c30
-
-void CNetGame::ShutdownForGameModeRestart()
-{
-	// Let the clients know the world is going down
-	RakNet::BitStream bsParams;
-	BroadcastRPC(RPC_ScrGamemodeRestart,&bsParams,INVALID_PLAYER_ID);
-
-	m_pPlayerPool->DeactivateAll();
-	
-	SAFE_DELETE(m_pGameMode);
-	SAFE_DELETE(m_pVehiclePool);
-	SAFE_DELETE(m_pPickupPool);
-	SAFE_DELETE(m_pObjectPool);
-	SAFE_DELETE(m_pMenuPool);
-	SAFE_DELETE(m_pTextPool);
-	SAFE_DELETE(m_pGangZonePool);
-	SAFE_DELETE(m_pLabelPool);
-	SAFE_DELETE(m_pActorPool);
-
-	fRestartWaitTime = 0.0f;
-	m_bAllowWeapons = false;
-	m_byteWorldTime = 12;
-	m_byteWeather	= 1;
-	m_fGravity		= 0.008f;
-	m_iDeathDropMoney = 0;
-	m_bZoneNames = false;
-	m_bManualVehicleEngineAndLights = false;
-
-	m_iGameState = GAMESTATE_RESTARTING;
 }
 
 //----------------------------------------------------

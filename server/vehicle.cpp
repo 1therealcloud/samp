@@ -322,18 +322,6 @@ void CVehicle::SetHealth(float fHealth)
 
 //----------------------------------------------------------
 
-void CVehicle::SetPosition(PLAYERID ForPlayerID, float fX, float fY, float fZ)
-{
-	RakNet::BitStream bsData;
-	bsData.Write(m_VehicleID);
-	bsData.Write(fX);
-	bsData.Write(fY);
-	bsData.Write(fZ);
-	pNetGame->SendRPC(RPC_ScrSetVehiclePosition, &bsData, ForPlayerID, 2);
-}
-
-//----------------------------------------------------------
-
 void CVehicle::SetNumberPlate(PCHAR Plate)
 {
 	if(!Plate) {
@@ -342,6 +330,47 @@ void CVehicle::SetNumberPlate(PCHAR Plate)
 	}
 	if(strlen(Plate) > 32) return;
 	strcpy(m_szNumberPlate, Plate);
+}
+
+//----------------------------------------------------------
+
+float CVehicle::GetDistance(float fX, float fY, float fZ)
+{
+	float fSX = m_vecPos.X - fX;
+	float fSY = m_vecPos.Y - fY;
+	float fSZ = m_vecPos.Z - fZ;
+	return (float)sqrt(fSX * fSX + fSY * fSY + fSZ * fSZ);
+}
+
+//----------------------------------------------------------
+
+float CVehicle::GetDistanceSquared(float fX, float fY, float fZ)
+{
+	float fSX = m_vecPos.X - fX;
+	float fSY = m_vecPos.Y - fY;
+	float fSZ = m_vecPos.Z - fZ;
+	return fSX * fSX + fSY * fSY + fSZ * fSZ;
+}
+
+//----------------------------------------------------------
+
+float CVehicle::GetDistanceSquared(float fX, float fY)
+{
+	float fSX = m_vecPos.X - fX;
+	float fSY = m_vecPos.Y - fY;
+	return fSX * fSX + fSY * fSY;
+}
+
+//----------------------------------------------------------
+
+void CVehicle::SetPosition(PLAYERID ForPlayerID, float fX, float fY, float fZ)
+{
+	RakNet::BitStream bsData;
+	bsData.Write(m_VehicleID);
+	bsData.Write(fX);
+	bsData.Write(fY);
+	bsData.Write(fZ);
+	pNetGame->SendRPC(RPC_ScrSetVehiclePosition, &bsData, ForPlayerID, 2);
 }
 
 //----------------------------------------------------------
@@ -495,21 +524,27 @@ void CVehicle::SetColor(PLAYERID PlayerID, int iColor1, int iColor2)
 
 //----------------------------------------------------------
 
-float CVehicle::GetDistance(float fX, float fY, float fZ)
+bool CVehicle::IsModified()
 {
-	float fSX = m_vecPos.X - fX;
-	float fSY = m_vecPos.Y - fY;
-	float fSZ = m_vecPos.Z - fZ;
-	return (float)sqrt(fSX * fSX + fSY * fSY + fSZ * fSZ);
+	for(int i = 0; i < 14; i++) {
+		if(((BYTE *)&m_CarModInfo)[i]) return true;
+	}
+	if(m_CarModInfo.bytePaintJob) return true;
+	if(m_CarModInfo.iColor0 >= 0 && m_CarModInfo.iColor0 != m_SpawnInfo.iColor1) return true;
+	if(m_CarModInfo.iColor1 >= 0 && m_CarModInfo.iColor1 != m_SpawnInfo.iColor2) return true;
+	return false;
 }
 
 //----------------------------------------------------------
 
-float CVehicle::GetDistanceSquared(float fX, float fY)
+void CVehicle::SetParams(VEHICLE_PARAMS_EX *pParams)
 {
-	float fSX = m_vecPos.X - fX;
-	float fSY = m_vecPos.Y - fY;
-	return fSX * fSX + fSY * fSY;
+	memcpy(&m_Params, pParams, sizeof(VEHICLE_PARAMS_EX));
+
+	RakNet::BitStream bsData;
+	bsData.Write(m_VehicleID);
+	bsData.Write((char *)&m_Params, sizeof(VEHICLE_PARAMS_EX));
+	pNetGame->BroadcastVehicleRPC(RPC_ScrSetVehicleParamsEx, &bsData, m_VehicleID, INVALID_PLAYER_ID);
 }
 
 //----------------------------------------------------------
@@ -544,18 +579,6 @@ bool CVehicle::HasParams()
 
 //----------------------------------------------------------
 
-void CVehicle::SetParams(VEHICLE_PARAMS_EX *pParams)
-{
-	memcpy(&m_Params, pParams, sizeof(VEHICLE_PARAMS_EX));
-
-	RakNet::BitStream bsData;
-	bsData.Write(m_VehicleID);
-	bsData.Write((char *)&m_Params, sizeof(VEHICLE_PARAMS_EX));
-	pNetGame->BroadcastVehicleRPC(RPC_ScrSetVehicleParamsEx, &bsData, m_VehicleID, INVALID_PLAYER_ID);
-}
-
-//----------------------------------------------------------
-
 void CVehicle::AddSiren()
 {
 	m_byteAddSiren = 1;
@@ -577,6 +600,13 @@ void CVehicle::SetSirenState(PLAYERID PlayerID, BYTE byteSirenState)
 			pGameMode->OnVehicleSirenStateChange(PlayerID, m_VehicleID, m_byteSirenState);
 		}
 	}
+}
+
+//----------------------------------------------------------
+
+BYTE CVehicle::GetSirenState()
+{
+	return m_byteSirenState;
 }
 
 //----------------------------------------------------------

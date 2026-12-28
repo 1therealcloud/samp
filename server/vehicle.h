@@ -154,15 +154,18 @@ public:
 	bool IsATrainLoco();
 
 	float GetDistance(float fX, float fY, float fZ);
+	float GetDistanceSquared(float fX, float fY, float fZ);
 	float GetDistanceSquared(float fX, float fY);
 
 	VEHICLE_PARAMS_EX * GetParams();
 	bool HasParams();
 	void AddSiren();
 	void SetSirenState(PLAYERID PlayerID, BYTE byteSirenState);
+	BYTE GetSirenState();
 	void ResetWindows();
 	void SetPaintjob(PLAYERID PlayerID, BYTE bytePaintjob);
 	void SetColor(PLAYERID PlayerID, int iColor1, int iColor2);
+	bool IsModified();
 	void SetParams(VEHICLE_PARAMS_EX *pParams);
 
 	void Update(PLAYERID PlayerID, MATRIX4X4 * matWorld, float fHealth, VEHICLEID TrailerID, bool bOccupied);

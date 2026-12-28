@@ -30,43 +30,13 @@
 extern BOOL bGameModeFinished;
 extern CNetGame* pNetGame;
 
+cell* get_amxaddr(AMX *amx,cell amx_addr);
+int set_amxstring(AMX *amx,cell amx_addr,const char *source,int max);
+char* format_amxstring(AMX *amx, cell *params, int parm, int &len);
+
 //----------------------------------------------------------------------------------
 
-static char szFormatBuffer[4096];
 static char szEmptyString[1];
-
-// 0x46fca0
-cell* get_amxaddr(AMX *amx,cell amx_addr)
-{
-  return (cell *)(amx->base + (int)(((AMX_HEADER *)amx->base)->dat + amx_addr));
-}
-
-//----------------------------------------------------------------------------------
-
-// 0x46fcb0
-int set_amxstring(AMX *amx,cell amx_addr,const char *source,int max)
-{
-  cell* dest = (cell *)(amx->base + (int)(((AMX_HEADER *)amx->base)->dat + amx_addr));
-  cell* start = dest;
-  while (max--&&*source)
-    *dest++=(cell)*source++;
-  *dest = 0;
-  return dest-start;
-}
-
-//----------------------------------------------------------------------------------
-
-// 0x46fd00
-char* format_amxstring(AMX *amx, cell *params, int parm, int &len)
-{
-	memset(szFormatBuffer,0,sizeof(szFormatBuffer));
-
-	cell *cstr = get_amxaddr(amx, params[parm++]);
-	len = atcprintf(szFormatBuffer, sizeof(szFormatBuffer)-1, cstr, amx, params, &parm);
-
-	return szFormatBuffer;
-}
-
 
 //----------------------------------------------------------------------------------
 
@@ -1649,7 +1619,7 @@ static cell AMX_NATIVE_CALL n_GetPlayerCameraAspectRatio(AMX *amx, cell *params)
 
 	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1])) {
 		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-		if(pPlayer) fAspect = (float)pPlayer->m_aimSync.byteAspectRatio / 255.0f + 1.0f;
+		if(pPlayer) fAspect = pPlayer->GetCameraAspectRatio();
 	}
 	return amx_ftoc(fAspect);
 }
@@ -1665,10 +1635,7 @@ static cell AMX_NATIVE_CALL n_GetPlayerCameraZoom(AMX *amx, cell *params)
 
 	if(pPlayerPool && pPlayerPool->GetSlotState((PLAYERID)params[1])) {
 		CPlayer *pPlayer = pPlayerPool->GetAt((PLAYERID)params[1]);
-		if(pPlayer) {
-			fZoom = (float)pPlayer->m_aimSync.byteCamExtZoom / 63.0f;
-			fZoom = (35.0f * fZoom) + 35.0f;
-		}
+		if(pPlayer) fZoom = pPlayer->GetCameraZoom();
 	}
 	return amx_ftoc(fZoom);
 }
