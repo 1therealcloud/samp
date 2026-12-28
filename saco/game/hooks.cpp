@@ -101,8 +101,6 @@ BYTE g_gameHookJump00151a58[8] = {0xff, 0x25, 0xc6, 0x84, 0x6d, 0x00, 0x90, 0x90
 BYTE g_requestModelHookJump[6] = {0xff, 0x25, 0xd7, 0x87, 0x40, 0x00};
 // 0x00151a68
 BYTE g_verticalLineHookJump[6] = {0xff, 0x25, 0xdb, 0x74, 0x56, 0x00};
-// 0x00151a6e
-BYTE g_hookHudAspectFix = 1;
 float* g_hookHudRadarX = (float*)0x866b74;
 float* g_hookHudRadarY = (float*)0x866b78;
 // 0x00151a70
@@ -157,6 +155,8 @@ float g_hookUnusedScale = 0.02f;
 float g_hookUnusedRange = 60.0f;
 // 0x00151b0c
 WORD g_hookSirenVehicleId = 0xffff;
+// CPools::ms_pColModelPool, never used
+void** g_hookColModelPool = (void**)0xb744a4;
 // 0x0018e540
 DWORD g_hookTargetVectorCamera = 0;
 // 0x0018e544

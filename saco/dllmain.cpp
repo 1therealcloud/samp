@@ -6,6 +6,7 @@
 #include <process.h>
 #include <string.h>
 
+BYTE g_hookHudAspectFix = 1;
 // 0x00155488
 DWORD g_unused155488 = 0xff00ff;
 // 0x0015548c

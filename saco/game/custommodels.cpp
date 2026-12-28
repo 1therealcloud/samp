@@ -414,6 +414,32 @@ void CCustomModels::ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, con
         AbortDownload(0, 5002, 0);
 }
 
+// 0x0000e180
+void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
+{
+    CustomModelDownload download;
+    if (!FillDownloadInfo(type, hash, &download))
+    {
+        if (g_pChat)
+            g_pChat->AddDebugMessage("DownloadRedirect: Can't fill download info!");
+        return;
+    }
+    compressedLength = 0;
+    download.file = fopen(download.temporaryPath, "wb");
+    if (!download.file)
+    {
+        if (g_pChat)
+            g_pChat->AddDebugMessage("DownloadRedirect: Can't open temp file for writing!");
+        return;
+    }
+    QueueUrl(&download, url);
+    if (g_renderDownloadWindow)
+        g_renderDownloadWindow->UpdateRecord(download.type, download.hash, 0, 0, download.total, -1, 0);
+    transferState = 1;
+    if (CountReadyWorkers() > 0)
+        transferState = 2;
+}
+
 // 0x0000d1c0
 BOOL CCustomModels::BeginDirectDownload(BYTE type, DWORD hash)
 {
@@ -1055,30 +1081,4 @@ void CCustomModels::FinishDownload(CustomModelDownload* download)
     if (g_renderDownloadWindow)
         g_renderDownloadWindow->UpdateRecord(download->type, download->hash, 4, download->downloaded, 0, -1, 0);
     transferState = 2;
-}
-
-// 0x0000e180
-void CCustomModels::BeginUrlDownload(BYTE type, DWORD hash, const char* url)
-{
-    CustomModelDownload download;
-    if (!FillDownloadInfo(type, hash, &download))
-    {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("DownloadRedirect: Can't fill download info!");
-        return;
-    }
-    compressedLength = 0;
-    download.file = fopen(download.temporaryPath, "wb");
-    if (!download.file)
-    {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("DownloadRedirect: Can't open temp file for writing!");
-        return;
-    }
-    QueueUrl(&download, url);
-    if (g_renderDownloadWindow)
-        g_renderDownloadWindow->UpdateRecord(download.type, download.hash, 0, 0, download.total, -1, 0);
-    transferState = 1;
-    if (CountReadyWorkers() > 0)
-        transferState = 2;
 }

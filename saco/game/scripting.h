@@ -69,8 +69,6 @@ extern const Scripting::OpcodeInfo g_pedFightingStyleCommand;
 extern const Scripting::OpcodeInfo g_pedCellphoneCommand;
 // 0x0011eef0
 extern const Scripting::OpcodeInfo g_pedDeleteArrowCommand;
-// 0x0011ef18
-extern const Scripting::OpcodeInfo g_pedSpawnInfoCommand;
 // 0x0011f1ac
 extern const Scripting::OpcodeInfo g_pedHandsUpCommand;
 // 0x0011ef7c
