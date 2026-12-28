@@ -57,7 +57,6 @@ CActor::CActor(int model, float x, float y, float z, float heading)
 void CActor::Destroy()
 {
     void* saved = m_pPed;
-    // GTA SA virtual address: excluded backend vtable.
     if (saved && GamePool_Ped_GetAt(m_dwGTAId) && m_pPed->vtable != 0x863c40)
     {
         // clang-format off
@@ -102,7 +101,6 @@ void CActor::PerformAnimation(const char* name, const char* library, float speed
 // 0x0009bfb0
 DWORD GameClearActorTasks()
 {
-    // GTA SA virtual address: task clearing backend, thiscall with argument1.
     // clang-format off
     __asm {
         mov edx,g_actorTaskBackend

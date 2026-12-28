@@ -30,7 +30,7 @@ const SCRIPT_COMMAND g_commandGetInterior = {0x77e, "v"};
 const SCRIPT_COMMAND get_actor_z_angle = {0x172, "iv"};
 
 // 0x001407f0
-DWORD g_unused1407F0 = 1;
+DWORD iCurrentPlayerTest = 1;
 
 // 0x00067f50
 void cmdDefaultCmdProc(char* params)
@@ -178,7 +178,6 @@ void cmdHudScaleFix(char*)
 // 0x000682f0
 void cmdMem(char*)
 {
-    // GTA SA virtual address: 0x008a5a80.
     pChatWindow->AddDebugMessage("Memory: %u", *(DWORD*)0x8a5a80);
 }
 
@@ -228,7 +227,6 @@ void cmdQuit(char*)
     QuitGame();
 }
 
-// Native empty callback, not a substitute for missing behavior.
 // 0x00068430
 void cmdCmpStat(char*) {}
 

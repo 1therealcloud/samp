@@ -17,7 +17,7 @@
 // 0x00156980
 CPlayerPed* pDriverPed = 0;
 // 0x00156984
-DWORD g_unused156984 = 0;
+DWORD dwEventUnused = 0;
 // 0x00156988
 DWORD dwParams[4] = {0};
 // 0x00156998
@@ -89,18 +89,6 @@ void ProcessIncommingEvent(WORD player, DWORD eventType, WORD vehicle, DWORD par
             break;
     }
 }
-#pragma pack(push, 1)
-struct ScmPoolsView
-{
-    BYTE unknown00[0xc];
-    CVehiclePool* vehicles;
-};
-struct ScmNetGameView
-{
-    BYTE unknown00[0x3de];
-    ScmPoolsView* pools;
-};
-#pragma pack(pop)
 // 0x00001d10
 void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD eventType)
 {
@@ -109,7 +97,7 @@ void ProcessOutgoingEvent(DWORD vehicleHandle, DWORD param2, DWORD param3, DWORD
 
     int id;
     CVehicle* vehicle;
-    CVehiclePool* pool = ((ScmNetGameView*)pNetGame)->pools->vehicles;
+    CVehiclePool* pool = pNetGame->m_pPools->m_pVehiclePool;
     RakNet::BitStream stream;
 
     switch (eventType)

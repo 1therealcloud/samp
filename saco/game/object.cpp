@@ -25,59 +25,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Only the observed RenderWare prefixes used by these callbacks are described.
-enum ObjectRwObservedFlags
-{
-    ObjectRwAtomicType = 1,
-    ObjectRwGeometryPrelit = 0x08,
-    ObjectRwGeometryModulateMaterialColor = 0x40
-};
-struct ObjectRwObjectPrefix
-{
-    BYTE type, subType, flags, privateFlags;
-    void* parent;
-};
-struct ObjectRwTexturePrefix
-{
-    void* raster;
-    BYTE unknown04[0x4c];
-    // Whole raw filtering/addressing word; native increments all32 bits.
-    DWORD filterAddressing;
-};
-struct ObjectRwColor
-{
-    BYTE red, green, blue, alpha;
-};
-struct ObjectRwSurface
-{
-    float ambient, specular, diffuse;
-};
-struct ObjectRwMaterialPrefix
-{
-    void* texture;
-    ObjectRwColor color;
-    void* pipeline;
-    ObjectRwSurface surface;
-};
-struct ObjectRwMaterialListPrefix
-{
-    ObjectRwMaterialPrefix** materials;
-    int count;
-};
-struct ObjectRwGeometryPrefix
-{
-    BYTE unknown00[8];
-    unsigned int flags; // RenderWare RwUInt32.
-    BYTE unknown0c[20];
-    ObjectRwMaterialListPrefix materialList;
-};
-struct ObjectRwAtomicPrefix
-{
-    ObjectRwObjectPrefix object;
-    BYTE unknown08[0x10];
-    ObjectRwGeometryPrefix* geometry;
-};
-
 // 0x0011ede8
 extern const SCRIPT_COMMAND g_objectCreateCommand = {0x107, "ifffv"};
 // 0x0011edfc
@@ -108,7 +55,6 @@ BYTE g_objectRenderFlag = 0;
 // 0x000a79a0
 void CObject::Add()
 {
-    // GTA SA virtual address: excluded backend vtable 0x00863c40.
     if (m_pEntity && m_pEntity->vtable != 0x863c40)
         WorldAddEntity(m_pEntity);
 }
@@ -116,14 +62,12 @@ void CObject::Add()
 // 0x000a79c0
 BOOL CObject::IsAdded()
 {
-    // GTA SA virtual address: excluded backend vtable 0x00863c40.
     return m_pEntity && m_pEntity->vtable != 0x863c40 && m_pEntity->pdwRenderWare && m_byteBackendCreationMarker ? TRUE : FALSE;
 }
 
 // 0x000a79f0
 void CObject::Remove()
 {
-    // GTA SA virtual address: excluded backend vtable 0x00863c40.
     if (m_pEntity && m_pEntity->vtable != 0x863c40)
         WorldRemoveEntity(m_pEntity);
 }
@@ -166,7 +110,6 @@ bool CObject::IsTimeVisible()
     return false;
 }
 
-// Keep differences/products in x87 registers through sqrt, returning ST0.
 // 0x000a7bb0
 float CObject::DistanceRemaining(const MATRIX4X4* matrix)
 {
@@ -275,7 +218,6 @@ void CObject::AttachToGameEntity(void* target, const VECTOR* offset, const VECTO
     float ry = rotation->Y * 0.017453292f;
     float rz = rotation->Z * 0.017453292f;
     float x = offset->X, y = offset->Y, z = offset->Z;
-    // GTA SA virtual address54D570: ECX receiver, seven callee-popped words.
     // clang-format off
     __asm {
         push rz
@@ -292,8 +234,6 @@ void CObject::AttachToGameEntity(void* target, const VECTOR* offset, const VECTO
     // clang-format on
 }
 
-// Keep the native x87 trigonometry and float spill boundaries. Only the nine
-// rotation coefficients are written; matrix padding and position are untouched.
 // 0x000a7fb0
 void CObject::Rotate(float x, float y, float z)
 {
@@ -328,7 +268,7 @@ BOOL CObject::IsMoving()
         {
             CNetGamePools* pools = pNetGame->m_pPools;
             CObjectPool* pool = pools->m_pObjectPool;
-            // The original also accepts object ID 2100.
+            // also accepts id 2100
             if (pool && object <= 2100 && pool->m_bObjectSlotState[object])
             {
                 CObject* attached = pool->m_pObjects[object];
@@ -430,7 +370,7 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     *texture = GameRwCreateTexture(GameRwCreateRaster(2, 2, 0, 0));
     if (!*texture)
         return;
-    ++((ObjectRwTexturePrefix*)*texture)->filterAddressing;
+    ++((GameRwTexture*)*texture)->filterAddressing;
     *stored = (char*)calloc(1, strlen(text) + 1);
     strcpy(*stored, text);
     m_Materials.textInfo[index].index = (BYTE)index;
@@ -444,7 +384,7 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
     void* materialTexture = *texture;
     m_Materials.colors[index] = 0;
     m_Materials.types[index] = 2;
-    void* raster = ((ObjectRwTexturePrefix*)materialTexture)->raster;
+    void* raster = ((GameRwTexture*)materialTexture)->raster;
     if (raster)
         m_Materials.dxTextures[index] = (IDirect3DTexture9*)GameRwGetRasterTexture(raster);
     m_bHasMaterials = 1;
@@ -453,31 +393,31 @@ void CObject::SetMaterialText(int index, const char* text, BYTE size, const char
 // 0x000a8430
 void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* rwAtomic = (ObjectRwAtomicPrefix*)atomic;
+    GameRwAtomic* rwAtomic = (GameRwAtomic*)atomic;
     CObject* state = (CObject*)object;
-    if (rwAtomic->object.type != ObjectRwAtomicType)
+    if (rwAtomic->type != RW_ATOMIC)
         return atomic;
     if (rwAtomic->geometry && state)
     {
         int i = 0;
-        int count = rwAtomic->geometry->materialList.count;
+        int count = rwAtomic->geometry->materialCount;
         if (count > 16)
             count = 16;
         for (i = 0; i < count; ++i)
         {
-            ObjectRwMaterialPrefix* material = rwAtomic->geometry->materialList.materials[i];
+            GameRwMaterial* material = rwAtomic->geometry->materials[i];
             if (!material)
                 continue;
             void* texture = state->m_Materials.textures[i];
             if (texture)
             {
-                material->texture = texture;
+                material->texture = (GameRwTexture*)texture;
                 state->m_Materials.texturesChanged = 1;
             }
             if (state->m_Materials.colors[i])
             {
-                rwAtomic->geometry->flags |= ObjectRwGeometryModulateMaterialColor;
-                rwAtomic->geometry->flags &= ~ObjectRwGeometryPrelit;
+                rwAtomic->geometry->flags |= RW_GEOMETRY_MODULATE;
+                rwAtomic->geometry->flags &= ~RW_GEOMETRY_PRELIT;
                 material->surface.ambient = 1.0f;
                 material->surface.specular = 0.0f;
                 material->surface.diffuse = 1.0f;
@@ -492,19 +432,19 @@ void* __cdecl ObjectApplyMaterials(void* atomic, void* object)
 // 0x000a86c0
 void* __cdecl ObjectSaveMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* a = (ObjectRwAtomicPrefix*)atomic;
-    if (a->object.type != ObjectRwAtomicType || !a->geometry)
+    GameRwAtomic* a = (GameRwAtomic*)atomic;
+    if (a->type != RW_ATOMIC || !a->geometry)
         return atomic;
     CObject* state = (CObject*)object;
     if (!state)
         return atomic;
-    int count = a->geometry->materialList.count;
+    int count = a->geometry->materialCount;
     if (count > 16)
         count = 16;
     state->m_Materials.savedGeometryFlags = a->geometry->flags;
     for (int i = 0; i < count; ++i)
     {
-        ObjectRwMaterialPrefix* material = a->geometry->materialList.materials[i];
+        GameRwMaterial* material = a->geometry->materials[i];
         if (!material)
             continue;
         state->m_Materials.savedTextures[i] = material->texture;
@@ -517,22 +457,22 @@ void* __cdecl ObjectSaveMaterials(void* atomic, void* object)
 // 0x000a8740
 void* __cdecl ObjectRestoreMaterials(void* atomic, void* object)
 {
-    ObjectRwAtomicPrefix* a = (ObjectRwAtomicPrefix*)atomic;
-    if (a->object.type != ObjectRwAtomicType || !a->geometry)
+    GameRwAtomic* a = (GameRwAtomic*)atomic;
+    if (a->type != RW_ATOMIC || !a->geometry)
         return atomic;
     CObject* state = (CObject*)object;
     if (!state)
         return atomic;
-    int count = a->geometry->materialList.count;
+    int count = a->geometry->materialCount;
     if (count > 16)
         count = 16;
     for (int i = 0; i < count; ++i)
     {
-        ObjectRwMaterialPrefix* material = a->geometry->materialList.materials[i];
+        GameRwMaterial* material = a->geometry->materials[i];
         if (!material)
             continue;
         if (state->m_Materials.textures[i] && material->texture != state->m_Materials.savedTextures[i])
-            material->texture = state->m_Materials.savedTextures[i];
+            material->texture = (GameRwTexture*)state->m_Materials.savedTextures[i];
         if (state->m_Materials.colorsChanged && state->m_Materials.colors[i])
             memcpy(&material->color, &state->m_Materials.savedColors[i], sizeof(material->color));
     }
@@ -553,7 +493,7 @@ void CObject::ProcessMaterials()
     if (m_Materials.rwObject != rw)
     {
         m_Materials.snapshotValid = 0;
-        void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+        void* frame = ((GameRwObject*)rw)->frame;
         if (!frame)
             return;
         GameRwForAllFrameObjects(frame, ObjectSaveMaterials, this);
@@ -563,7 +503,7 @@ void CObject::ProcessMaterials()
     }
     g_deviceMaterialOverrideEnabled = 1;
     g_deviceMaterialOverrides = this;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((GameRwObject*)rw)->frame;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectApplyMaterials, this);
 }
@@ -661,14 +601,13 @@ void CObject::ProcessFrameObjectsOnce()
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw || m_Materials.frameObjectsProcessed)
         return;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((GameRwObject*)rw)->frame;
     if (!frame)
         return;
     GameRwForAllFrameObjects(frame, ObjectFrameIdentity, this);
     m_Materials.frameObjectsProcessed = 1;
 }
 
-// Name follows the DL API map; original SA-MP spelling unconfirmed.
 // 0x000a8b50
 void CObject::Render()
 {
@@ -679,7 +618,6 @@ void CObject::Render()
         return;
     DWORD table = vtable;
     ENTITY_TYPE* backend = m_pEntity;
-    // GTA PreRender(slot17), then CRenderer::RenderOneNonRoad on the captured backend.
     // clang-format off
     __asm {
         mov eax,table
@@ -707,7 +645,6 @@ void CObject::ClearModelFlag0()
 // 0x000a8bc0
 void CObject::UpdateCachedCentre()
 {
-    // GTA SA virtual address: excluded backend vtable 0x00863c40.
     if (m_pEntity && m_pEntity->vtable != 0x863c40)
     {
         MATRIX4X4 matrix;
@@ -732,7 +669,6 @@ void CObject::SetupLighting()
         m_pEntity->dwProcessingFlags |= 0x10000000;
         DWORD table = m_pEntity->vtable;
         ENTITY_TYPE* backend = m_pEntity;
-        // GTA SetupLighting(slot19); reload backend after publishing bLightObject.
         // clang-format off
         __asm {
             mov eax,table
@@ -740,7 +676,6 @@ void CObject::SetupLighting()
             call dword ptr [eax+0x4c]
         }
         // clang-format on
-        // This marks entering the call, regardless of the GTA boolean result.
         m_byteLightingPassEntered = 1;
     }
 }
@@ -752,7 +687,6 @@ void CObject::RemoveLighting()
     {
         DWORD table = m_pEntity->vtable;
         ENTITY_TYPE* backend = m_pEntity;
-        // GTA RemoveLighting(slot20), with native callee-popped reset word1.
         // clang-format off
         __asm {
             push 1
@@ -773,13 +707,12 @@ bool CObject::HasRwFrameFlag8()
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw)
         return false;
-    // Native follows parent, then requires an atomic (type1), not a frame(type0).
-    // Preserve that unusual path instead of treating the parent as a normal RwFrame.
-    ObjectRwAtomicPrefix* parent = (ObjectRwAtomicPrefix*)((ObjectRwObjectPrefix*)rw)->parent;
-    if (!parent || parent->object.type != ObjectRwAtomicType)
+    // expects an atomic as the parent, not a frame
+    GameRwAtomic* parent = (GameRwAtomic*)((GameRwObject*)rw)->frame;
+    if (!parent || parent->type != RW_ATOMIC)
         return false;
-    ObjectRwGeometryPrefix* geometry = parent->geometry;
-    if (geometry && (geometry->flags & ObjectRwGeometryPrelit))
+    GameRwGeometry* geometry = parent->geometry;
+    if (geometry && (geometry->flags & RW_GEOMETRY_PRELIT))
         return true;
     return false;
 }
@@ -822,7 +755,6 @@ CObject::CObject(int model, float x, float y, float z, VECTOR rotation, float dr
         GameSetModelDrawDistance(info, drawDistance);
     if (model < 0)
     {
-        // GTA SA virtual address: native negative-model create patch.
         UnFuck((void*)0x46977f, 1);
         *(BYTE*)0x46977f = 0x75;
     }
@@ -889,7 +821,7 @@ CObject::CObject(int model, float x, float y, float z, VECTOR rotation, float dr
 CObject::~CObject()
 {
     m_pEntity = GamePool_Object_GetAt(m_dwGTAId);
-    // Native deliberately skips resource cleanup with no valid backend or on quit.
+    // resources are not freed without a game object or on quit
     if (!m_pEntity || m_pEntity->vtable == 0x863c40 || bQuitGame)
         return;
     if (GetRwObject())
@@ -1190,7 +1122,7 @@ void CObject::AfterMaterialRender()
     BYTE* rw = (BYTE*)GetRwObject();
     if (!rw || m_Materials.rwObject != rw)
         return;
-    void* frame = ((ObjectRwObjectPrefix*)rw)->parent;
+    void* frame = ((GameRwObject*)rw)->frame;
     if (frame)
         GameRwForAllFrameObjects(frame, ObjectRestoreMaterials, this);
 }
@@ -1208,18 +1140,16 @@ void CObject::ConstructMaterialText()
             {
                 m_Materials.renderedText[i] =
                     g_deviceMaterialText->Create(m_Materials.text[i], info.font, info.fontSize, width, height, info.fontColor, info.backgroundColor, info.bold, info.alignment);
-                // Native records the attempt even if Create returned NULL.
+                // counts the attempt even if Create returned null
                 m_Materials.textProcessed[i] = 1;
             }
         }
     }
 }
 
-// Name follows the DL API map; original SA-MP spelling unconfirmed.
 // 0x000a9b80
 void CObject::Draw()
 {
-    // GTA SA virtual address: excluded backend vtable.
     if (!m_pEntity || m_pEntity->vtable == 0x863c40 || !GetRwObject())
         return;
     UpdateCachedCentre();
@@ -1230,7 +1160,6 @@ void CObject::Draw()
         return;
     if (m_byteDrawLast)
     {
-        // GTA SA virtual address: native weather/render state gate.
         if (*(DWORD*)0xb72914 || (GameGetModelFlagsByte(m_iModelIndex) & 8))
             CallRwRenderStateSet(30, 0);
         else

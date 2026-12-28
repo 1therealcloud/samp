@@ -28,7 +28,6 @@ WORD CObjectSelection::DefineObject()
         return 0xffff;
     VECTOR origin, end;
     ObjectEditBuildCursorRay(150.0f, &origin, &end);
-    // Reload the network/pool globals after the cursor-ray helper.
     CObjectPool* pool = pNetGame->GetObjectPool();
     return pool->FindInRay(150.0f, &origin, &end);
 }

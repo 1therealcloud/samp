@@ -14,8 +14,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
-// Reconstructed from 0.3.DL-R1 machine code; 0.2x is structural context only.
-// Build with the pinned VC++ 2003 flags. See analysis/chat-build-v51-O2-Ob2.json.
 #include "gui/chatwindow.h"
 extern CGame* pGame;
 
@@ -61,8 +59,6 @@ void CChatWindow::ScrollBarPosFromCurrentPage()
         m_pScrollBar->SetTrackPos(100 - m_iPageSize);
     }
 }
-
-// These declarations do not call back into the original DLL.
 
 // 0x00066d10
 void CChatWindow::SetPageSize(int size)
@@ -141,10 +137,7 @@ void CChatWindow::FilterInvalidChars(char* text)
 // 0x00066ec0
 void CChatWindow::PushBack()
 {
-    // Native quirk: forward REP MOVSD copies 100 entries, reading one entry
-    // past the history, including 180 bytes beyond this object. Do not shorten
-    // to 99. This preserves target behavior, not portable memcpy semantics.
-    // Group the address expressions to preserve VC++ 2003 instruction ordering.
+    // copies one entry too many, past the end of the history
     struct CopyAddresses
     {
         void* destination;
@@ -274,7 +267,6 @@ void CChatWindow::ResetDialogControls(CDXUTDialog* dialog)
 void CChatWindow::Render()
 {
     RECT rect, measure;
-    // Keep the two native cursor slots in order for the VC++ 2003 stack layout.
     struct Cursor
     {
         int line;

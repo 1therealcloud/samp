@@ -13,7 +13,6 @@ extern char g_clientChatFilename[264];
 extern char g_clientConfigFilename[520];
 extern GAME_SETTINGS tSettings;
 
-
 // 0x00065680
 CConfig::~CConfig()
 {
@@ -38,7 +37,7 @@ void CConfig::FindFirstFree()
 // 0x00065710
 int CConfig::GetIndex(const char* name)
 {
-    // Native mutates the supplied key despite the const signature in references.
+    // writes into the key despite const
     strlwr((char*)name);
     for (int i = 0; i < upperBound; ++i)
         if (occupied[i] && !strcmp(name, entries[i].name))
@@ -274,7 +273,7 @@ BOOL CConfig::Load()
     {
         do
         {
-            fgets(line, 256, file); // Native ignores the return value, including at EOF.
+            fgets(line, 256, file);
             char* p = line;
             int nameLength = 0, valueLength = 0;
             while (*p == ' ' || *p == '\t')
@@ -326,7 +325,7 @@ CConfig::CConfig(const char* file)
         occupied[i] = FALSE;
     }
     upperBound = 0;
-    // Native leaves filename untouched when no nonempty filename is supplied.
+    // the name stays as it was when no name is given
     if (file && strlen(file))
     {
         strcpy(filename, file);

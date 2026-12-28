@@ -7,7 +7,7 @@
 #include <string.h>
 
 // 0x00155488
-DWORD g_unused155488 = 0xff00ff;
+DWORD dwDllUnused = 0xff00ff;
 // 0x0015548c
 DWORD g_clientIntegrityFrameMarker = 69;
 

@@ -31,7 +31,7 @@ bool CUniBuffer::SetText(const char* text)
     // the exact declared size is not known.
     wchar_t converted[2048 + 1];
     InputBufferAnsiToWide(text, converted, 2048);
-    SetText(converted); // Native ignores wide SetText's result.
+    SetText(converted);
     return true;
 }
 
@@ -135,7 +135,7 @@ HRESULT CUniBuffer::Analyse()
 
     HRESULT result;
     // SA-MP: masked (password) text is analysed through InputMaskWideText.
-    if( !m_nativeMaskText )
+    if( !m_bMaskText )
         result = _ScriptStringAnalyse( m_pFontNode->pFont ? m_pFontNode->pFont->GetDC() : NULL,
                                        m_pwszBuffer,
                                        lstrlenW( m_pwszBuffer ) + 1,  // NULL is also analyzed.
@@ -180,7 +180,7 @@ CUniBuffer::CUniBuffer( int nInitialSize )
     m_Analysis = NULL;
     m_pFontNode = NULL;
     m_pendingLeadByte = 0;
-    m_nativeMaskText = false;
+    m_bMaskText = false;
     
     if( nInitialSize > 0 )
         SetBufferSize( nInitialSize );
@@ -234,9 +234,7 @@ bool CUniBuffer::OverwriteAnsiChar(int index, char value)
         return false;
     }
     MultiByteToWideChar(CP_ACP, 0, &value, 1, (LPWSTR)&wide, 1);
-    // Native indexes CUniBuffer objects (stride 19) rather than characters: the
-    // character converts implicitly through CUniBuffer(int), and the temporary
-    // is copied over and destroyed.
+    // indexes CUniBuffer objects, not characters
     this[index] = (WCHAR)wide;
     return true;
 }

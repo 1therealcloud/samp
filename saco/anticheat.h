@@ -18,12 +18,10 @@ DWORD* GameIntegrityVehicleArray();
 DWORD* GameIntegrityPedArray();
 // 0x0009d6d0
 DWORD GameIntegrityXor(const DWORD* data, DWORD count);
-// Seven DWORD words are supplied by reviewed callers; native body ignores them.
 // 0x000c5c10
 DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWORD d, DWORD e, DWORD f);
 // 0x0009d6f0
 void GameDeviceIntegrityCycle();
-// Native ST0 result retains its extended precision until the caller stores it.
 // 0x000c5b00
 double __cdecl ClientGetFrameElapsed();
 // 0x000c5d90

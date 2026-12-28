@@ -3,6 +3,8 @@
 
 #include <windows.h>
 
+class CGame;
+
 #pragma pack(push, 1)
 struct ARCH_FILE_RECORD
 {
@@ -49,25 +51,22 @@ int FindUnusedArchRecordIndex();
 int FindArchRecordIndexFromHandle(HANDLE handle);
 // 0x00062070
 HANDLE CreateArchRecord(DWORD index);
-// This native helper removes ONE trailing space in place, despite the const
-// filename type in CreateFileA. Leading separator at byte zero is not skipped.
+// removes one trailing space in place, the string is not really const
 // 0x00062410
 char* FileNameOnly(char* path);
 // 0x000624d0
 char* strtolower(char* name);
-// Additional observed callback; native installer62720 does not install this entry.
 // 0x0016c358
 extern BYTE* g_archiveRealCreateFileAValidation;
-// Three-byte prefix check only: no terminator requirement.
+// compares three bytes only
 // 0x00061df0
 BOOL IsCheckableFile(const char* extension);
-// Signed byte accumulation and arithmetic shifts, not unsigned Jenkins hashing.
 // 0x00061f90
 DWORD GetFileNameHash(const char* name);
-// Removes one trailing space, then finds the last non-leading dot.
+// removes one trailing space, then finds the last dot
 // 0x00062470
 char* ExtensionOnly(char* path);
-// Observed digest comparison has no enforcement or published result.
+// the result of the comparison is not used
 // 0x00061e50
 void CheckFileHash(DWORD hash, HANDLE file);
 // 0x000626b0
@@ -81,8 +80,7 @@ BOOL WINAPI Arch_CloseHandle(HANDLE file);
 // 0x000623a0
 DWORD WINAPI Arch_GetFileType(HANDLE file);
 
-// Takes the receiver in ECX and no stack arguments.
 // 0x00061ff0
-void __fastcall NativeIncrementDword0055(void* object);
+void __fastcall CountTrackedNameDigestMatch(CGame* game);
 
 #endif // FILEHOOKS_H

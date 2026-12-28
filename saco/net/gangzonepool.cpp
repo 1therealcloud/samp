@@ -5,7 +5,7 @@
 
 #include <stdlib.h>
 #include <string.h>
-// Native record allocation is malloc; release calls operator delete.
+// allocated with malloc but freed with delete
 // 0x001569a0
 BYTE g_gangZoneFlashPhase = 0;
 // 0x001569a4

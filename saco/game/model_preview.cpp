@@ -73,7 +73,6 @@ void CModelPreview::RenderTestScene(int model)
     CObject* object = new CObject(model, position.X, position.Y, position.Z, initialRotation, 200.0f, 0, 0, 0);
     object->Add();
     object->TeleportTo(0.0f, 0.0f, 40.0f);
-    // GetMatrix deliberately leaves the four padding/flag words untouched.
     MATRIX4X4 matrix;
     object->GetMatrix(&matrix);
     GameRotateRwMatrixOnAxis(&matrix, 0, 50.0f);
@@ -94,7 +93,7 @@ void* CModelPreview::RenderPed(int model, DWORD background, const VECTOR* rotati
     CPlayerPed* ped = new CPlayerPed(208, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     if (!raster || !result || !ped)
         return 0;
-    // Native special height is DWORD 0x42489999 (the lower neighbour of 50.15f).
+    // the float just below 50.15
     ped->TeleportTo(0, zoom * (-2.25f), model != 162 ? 50.05f : 50.149997711181640625f);
     ped->SetModelIndex(model);
     ped->SetCollisionProcessed(FALSE);

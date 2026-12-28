@@ -1,4 +1,3 @@
-// IDirect3DDevice9Hook.cpp
 
 #include "d3dhook/IDirect3DDevice9Hook.h"
 #include "main.h"
@@ -44,23 +43,23 @@ extern CDownloadWindow* g_renderDownloadWindow;
 extern CRenderPanel* g_renderPanel;
 extern CDialog* g_renderDialog;
 // 0x00140bdc
-GroundHeightFunction FindGroundZForCoord = (GroundHeightFunction)0x569660; // GTA SA virtual address.
+GroundHeightFunction FindGroundZForCoord = (GroundHeightFunction)0x569660;
 // 0x0017e988
-MATRIX4X4 g_nametagVehicleMatrix = {0};
+MATRIX4X4 matPlayer = {0};
 // 0x0017e9c8
 MATRIX4X4 g_nametagUnusedMatrices[5] = {0};
 // 0x0017eb08
-char g_nametagName[128] = {0};
+char szBuffer[128] = {0};
 // 0x0017eb88
-MATRIX4X4 g_nametagLocalMatrix = {0};
+MATRIX4X4 matLocal = {0};
 // 0x0017ebc8
-DWORD g_unused17EBC8 = 0;
+DWORD dwDeviceUnused = 0;
 // 0x0017ebcc
 VECTOR g_nametagBone = {0};
 // 0x0017ebd8
-DWORD g_unused17EBD8 = 0;
+DWORD dwTestPtr = 0;
 // 0x0017ebdc
-DWORD g_unused17EBDC = 0;
+DWORD dwD3DDev = 0;
 // 0x0017ebe0
 BYTE g_renderMenuWasVisible = 0;
 // 0x0017ebe4
@@ -68,7 +67,7 @@ VECTOR g_nametagUnusedVector = {0};
 // 0x0017ebf0
 DWORD g_deviceMaterialIndex = 0;
 // 0x0017ebf4
-VECTOR g_nametagDrawPosition = {0};
+VECTOR PlayerPos = {0};
 // 0x0017ec00
 D3DXMATRIX g_deviceViewMatrix;
 // 0x0017ec40
@@ -146,7 +145,7 @@ void RenderPlayerTags()
         return;
     CNetGamePools* pools = pNetGame->m_pPools;
     CPlayerPool* players = pools->m_pPlayerPool;
-    pGame->FindPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
+    pGame->FindPlayerPed()->GetMatrix(&matLocal);
     pNewPlayerTags->BeginHealthBar();
     int highest = players->GetLargestId();
     for (int i = 0; i <= highest; i++)
@@ -167,8 +166,8 @@ void RenderPlayerTags()
             continue;
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRCVehicle())
         {
-            remote->GetVehicle()->GetMatrix(&g_nametagVehicleMatrix);
-            memcpy(&g_nametagBone, &g_nametagVehicleMatrix.pos, 12);
+            remote->GetVehicle()->GetMatrix(&matPlayer);
+            memcpy(&g_nametagBone, &matPlayer.pos, 12);
         }
         else
         {
@@ -177,19 +176,18 @@ void RenderPlayerTags()
             memset(&g_nametagBone, 0, 12);
             ped->GetBonePosition(8, &g_nametagBone);
         }
-        memcpy(&g_nametagDrawPosition, &g_nametagBone, 12);
+        memcpy(&PlayerPos, &g_nametagBone, 12);
         CAMERA_AIM* aim = GameGetInternalAim();
         DWORD visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.X, g_nametagDrawPosition.Y, g_nametagDrawPosition.Z, aim->source.x, aim->source.y,
-                                    aim->source.z, 1, 0, 0, 1, 0);
+            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
             continue;
         if (remote->m_bIsNPC)
             continue;
         float armour = remote->GetReportedArmour();
         float health = remote->GetReportedHealth();
-        pNewPlayerTags->DrawHealthBar(&g_nametagDrawPosition, health, armour, ped->GetDistanceToCamera());
+        pNewPlayerTags->DrawHealthBar(&PlayerPos, health, armour, ped->GetDistanceToCamera());
     }
     pNewPlayerTags->EndHealthBar();
 }
@@ -989,7 +987,7 @@ void ClientDrawLabels()
     pNewPlayerTags->BeginLabel();
     CNetGamePools* pools = pNetGame->m_pPools;
     CPlayerPool* players = pools->m_pPlayerPool;
-    pGame->FindPlayerPed()->GetMatrix(&g_nametagLocalMatrix);
+    pGame->FindPlayerPed()->GetMatrix(&matLocal);
     int highest = players->GetLargestId();
     for (int i = 0; i <= highest; i++)
     {
@@ -1009,8 +1007,8 @@ void ClientDrawLabels()
             continue;
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRCVehicle())
         {
-            remote->GetVehicle()->GetMatrix(&g_nametagVehicleMatrix);
-            memcpy(&g_nametagBone, &g_nametagVehicleMatrix.pos, 12);
+            remote->GetVehicle()->GetMatrix(&matPlayer);
+            memcpy(&g_nametagBone, &matPlayer.pos, 12);
         }
         else
         {
@@ -1019,26 +1017,23 @@ void ClientDrawLabels()
             memset(&g_nametagBone, 0, 12);
             ped->GetBonePosition(8, &g_nametagBone);
         }
-        g_nametagDrawPosition.X = g_nametagBone.X;
-        g_nametagDrawPosition.Y = g_nametagBone.Y;
-        g_nametagDrawPosition.Z = g_nametagBone.Z;
+        PlayerPos.X = g_nametagBone.X;
+        PlayerPos.Y = g_nametagBone.Y;
+        PlayerPos.Z = g_nametagBone.Z;
         CAMERA_AIM* aim = GameGetInternalAim();
         int visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight)
-            visible = ScriptCommand(&g_nametagLineOfSightCommand, g_nametagDrawPosition.X, g_nametagDrawPosition.Y, g_nametagDrawPosition.Z, aim->source.x, aim->source.y,
-                                    aim->source.z, 1, 0, 0, 1, 0);
+            visible = ScriptCommand(&g_nametagLineOfSightCommand, PlayerPos.X, PlayerPos.Y, PlayerPos.Z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0);
         if (pNetGame->m_pSettings->m_bNameTagLineOfSight && !visible)
             continue;
-        sprintf(g_nametagName, "%s (%d)", players->GetPlayerName(id), i);
+        sprintf(szBuffer, "%s (%d)", players->GetPlayerName(id), i);
         if (remote->m_bIsNPC)
             continue;
-        pNewPlayerTags->DrawLabel(&g_nametagDrawPosition, g_nametagName, remote->GetPlayerColorAsARGB(), ped->GetDistanceToCamera(), pNetGame->m_byteShowNameTagStatus,
-                                  remote->GetStatus());
+        pNewPlayerTags->DrawLabel(&PlayerPos, szBuffer, remote->GetPlayerColorAsARGB(), ped->GetDistanceToCamera(), pNetGame->m_byteShowNameTagStatus, remote->GetStatus());
     }
     pNewPlayerTags->EndLabel();
 }
 
-// 0x00075040
 // 0x00075040
 void ClientCaptureScreenshot()
 {
@@ -1062,10 +1057,9 @@ void ClientCaptureScreenshot()
     }
     else
         pChatWindow->AddDebugMessage("Unable to save screenshot.");
-    // Original does not release surface and does not check create/save HRESULTs.
+    // the surface is never released
 }
 
-// 0x000751b0
 // 0x000751b0
 HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* dest, HWND window, CONST RGNDATA* dirty)
 {

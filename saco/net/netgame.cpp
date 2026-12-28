@@ -49,7 +49,7 @@ DWORD iVehiclePoolProcessFlag = 0;
 // 0x00156b30
 DWORD iPickupPoolProcessFlag = 0;
 // 0x00156b34
-DWORD g_unused156B34 = 0;
+DWORD dwNetGameUnused = 0;
 // 0x00156b38
 DWORD g_netPlayersInfoTick = 0;
 
@@ -65,7 +65,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     m_pRakClient = RakNetworkFactory::GetRakClientInterface();
     InitializePools();
     m_pPools->m_pPlayerPool->SetLocalPlayerName(nickname);
-    // Sets the key of the datagram encoding (RakNet DatagramEncryption.cpp, 0x0001f1d0).
+    // key of the raknet datagram encryption
     SetDatagramPort((unsigned short)port);
 
     RegisterRPCs(m_pRakClient);
@@ -230,7 +230,6 @@ BYTE CNetGame::IsTimestampedPacket(Packet* packet)
 __declspec(naked) __int64 CNetGame::GetCounter()
 {
     // clang-format off
-    // Do not zero-extend a typed32-bit return: native forwards both registers.
     __asm jmp RakNet::GetTime
     // clang-format on
 }
@@ -424,7 +423,6 @@ void CNetGame::ProcessPools()
         }
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s004"))
         {
-            // Native continues to the counter reset after a handled error.
         }
         iVehiclePoolProcessFlag = 0;
     }
@@ -438,7 +436,6 @@ void CNetGame::ProcessPools()
         }
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s005"))
         {
-            // Native continues to the counter reset after a handled error.
         }
         iPickupPoolProcessFlag = 0;
     }
@@ -452,7 +449,6 @@ void CNetGame::ProcessPools()
         }
         __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "s006"))
         {
-            // Native menu handler returns without additional cleanup.
         }
     }
 }
@@ -1056,7 +1052,7 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     output.Write(nameLength);
     output.Write(GetPlayerPool()->GetLocalPlayerName(), nameLength);
     output.Write(challenge);
-    // GTA SA virtual address: 0x00c9236c, original serial seed string.
+    // seed string of the serial
     NetGenerateGpci(serial, (const char*)0xc9236c, 1001);
     BYTE serialLength = (BYTE)strlen(serial);
     output.Write(serialLength);

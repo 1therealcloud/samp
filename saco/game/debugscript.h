@@ -11,7 +11,7 @@ extern CObjectPool* g_debugScriptObjects;
 extern WORD g_debugScriptObjectCount;
 namespace DebugScript
 {
-// Mutates the caller's line; native leaves one old byte before its terminator.
+// changes the line in place
 // 0x0009e2f0
 char* GetCommandParams(char* line);
 // 0x0009e340
@@ -22,12 +22,11 @@ void CreateVehicle(const char* params);
 void SetPlayerCameraPos(const char* params);
 // 0x0009e5d0
 void RemoveBuildingForPlayer(const char* params);
-// Confirmed native RET; ProcessLine still extracts/mutates params first.
 // 0x0009e680
 void SetPlayerCameraLookAt(const char* params);
 // 0x0009e690
 void SetPlayerInterior(const char* params);
-// Input must be writable despite the historical const API spelling.
+// writes into the string despite const
 // 0x0009e6e0
 void ProcessLine(const char* line);
 // 0x0009e7f0

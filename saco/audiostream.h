@@ -11,20 +11,16 @@ public:
     CAudioStream* Self();
     // 0x00065f00
     BOOL Reset();
-    // Descriptive static coordinator; native entry consumes no this pointer.
     // 0x00066650
     static void Update3D();
     // 0x000663e0
     BOOL Play(const char* url, float x, float y, float z, float radius, bool spatial);
-    // CRT _beginthread entry; native ignores its argument and returns normally.
     // 0x00066180
     static void __cdecl Worker(void* argument);
     // 0x00065fe0
     BOOL Stop(bool wait);
-    // Descriptive static helpers; native metadata entry consumes no this pointer.
     // 0x00066040
     static void ReadMetadata();
-    // BASS SYNCPROC ABI; all callback arguments are ignored by the original.
     // 0x00066170
     static void CALLBACK MetadataSync(DWORD handle, DWORD channel, DWORD data, void* user);
     // 0x00066530
@@ -32,12 +28,10 @@ public:
     // 0x00066500
     void ControlGameRadio();
 };
-// Descriptive coordinate adapters; preserve sequential stores when input/output alias.
 // 0x00066610
 void __cdecl AudioStreamSwapYZNegateX(const VECTOR* input, VECTOR* output);
 // 0x00066630
 void __cdecl AudioStreamSwapNegateYZ(const VECTOR* input, VECTOR* output);
-// Proven 257-byte clear regions in native metadata writers.
 // 0x0016c5c0
 extern char g_audioStreamTitle[257];
 // 0x0016c3b0
@@ -46,7 +40,6 @@ extern char g_audioStreamStation[257];
 extern DWORD g_audioStreamHandle;
 // 0x001407b0
 extern char g_audioStreamAgent[10];
-// Observed radio-control gate; stream start/stop writers remain to be recovered.
 // 0x0016c7d0
 extern BYTE g_audioStreamRadioActive;
 // 0x001407ba

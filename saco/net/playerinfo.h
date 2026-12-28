@@ -21,7 +21,6 @@ public:
     {
         return m_dwPlayerPing;
     }
-    // Native VC7 string length is at info+24; no terminator scan.
     // 0x0006e300
     DWORD GetNameLength()
     {

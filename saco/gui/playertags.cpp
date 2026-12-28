@@ -37,7 +37,7 @@ CNewPlayerTags::~CNewPlayerTags()
 {
     if (m_pStates)
         m_pStates->Release();
-    // Original uses scalar delete storage release, not COM Release.
+    // deleted, not released
     if (m_pSprite)
     {
         ::operator delete(m_pSprite);

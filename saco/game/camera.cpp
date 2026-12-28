@@ -68,15 +68,14 @@ void CCamera::SetMatrix(MATRIX4X4 matrix)
 }
 
 // 0x0009d3a0
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value)
+void __stdcall GameSetUnusedDebugFlag(BYTE value)
 {
-    g_nativeDebugFlag18DC20 = value;
+    g_unusedDebugFlag = value;
 }
 
 // 0x0009d3b0
 void CCamera::TakeControl(void* target, int mode, int switchType)
 {
-    // The native adapter forwards complete stack DWORDs to GTA's thiscall.
     // clang-format off
     __asm {
         push 1
@@ -130,11 +129,9 @@ void CCamera::SetBehindPlayer()
     }
 }
 
-// VC7 /O2 keeps these intermediates in x87 and returns the native unspilled result.
 // 0x0009d540
 float CCamera::GetDistanceToPoint(VECTOR* point)
 {
-    // GTA SA camera position VA: 0x00b6f9cc; native read order is Z, Y, X.
     float z = point->Z - *(const float*)0xb6f9d4;
     float y = point->Y - *(const float*)0xb6f9d0;
     float x = point->X - *(const float*)0xb6f9cc;

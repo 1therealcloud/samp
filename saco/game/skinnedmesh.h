@@ -24,7 +24,7 @@ struct SkinMeshContainer : D3DXMESHCONTAINER
     DWORD unknown3c;
 };
 
-// samp.dll vtable RVA: 0x0011f8c8
+// 0x0011f8c8 (vtable)
 class CSkinHierarchyAllocator : public ID3DXAllocateHierarchy
 {
 public:
@@ -32,7 +32,6 @@ public:
     CSkinHierarchyAllocator();
     // 0x000b8ad0
     HRESULT __stdcall CreateFrame(LPCSTR name, D3DXFRAME** out);
-    // Native does not validate mesh type, allocation or mesh/skin API results.
     // 0x000b8800
     HRESULT __stdcall CreateMeshContainer(LPCSTR name, const D3DXMESHDATA* mesh, const D3DXMATERIAL* materials, const D3DXEFFECTINSTANCE* effects, DWORD materialCount,
                                           const DWORD* adjacency, ID3DXSkinInfo* skin, D3DXMESHCONTAINER** out);
@@ -43,8 +42,6 @@ public:
 };
 
 class MATRIX4X4;
-// Descriptive class name. Native has only a virtual scalar destructor slot.
-// samp.dll vtable RVA: 0x0011f8a0
 class CSkinnedMesh
 {
 public:
@@ -60,33 +57,29 @@ public:
     CSkinnedMesh(IDirect3DDevice9* device);
     // 0x000b9510
     virtual ~CSkinnedMesh();
-    // Stores pointers even when FrameFind returns null (native result becomes50).
     // 0x000b8c30
     void SetupBonePointers(SkinFrame* frame, const D3DXMATRIX* parent);
-    // Guard uses controller capacity, not actual registered animation-set count.
     // 0x000b8d10
     void SetAnimation(DWORD index);
-    // Returns1 without device,2 without mesh,0 after drawing.
+    // 0 drawn, 1 no device, 2 no mesh
     // 0x000b8d60
     int Render(const MATRIX4X4* matrix);
     // 0x000b9190
     void DrawFrame(SkinFrame* frame);
-    // Actual native RET12; original parameter meanings/identifier not established.
     // 0x000b9250
-    void NativeNoOp3Words(DWORD first, DWORD second, DWORD third);
+    void Nop(DWORD first, DWORD second, DWORD third);
     // 0x000b9260
     void DumpBones();
     // 0x000b92e0
     void UpdateFrameMatrices(SkinFrame* frame, const D3DXMATRIX* parent);
-    // Failure1/success0. Existing hierarchy/storage is not cleaned before loading.
+    // 1 on failure, 0 on success
     // 0x000b9350
     int Load(const char* filename);
-    // Native ignores its one stack word; it does not advance animation time.
+    // the argument is not used
     // 0x000b9450
     void UpdateSkin(DWORD unused);
 };
 
-// Original development path is retained; no alternate texture search is invented.
 // 0x0011f860
 extern const char g_skinTextureDirectory[];
 // 0x0011f84c

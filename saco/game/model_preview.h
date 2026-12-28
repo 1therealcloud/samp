@@ -13,7 +13,6 @@ public:
     CModelPreview();
     // 0x0006b880
     bool Reset();
-    // Descriptive native test-scene entry; uses the preview's existing render target.
     // 0x0006b9d0
     void RenderTestScene(int model);
     // 0x0006bb80

@@ -10,7 +10,7 @@ extern DWORD g_animationKeys[1812];
 WORD GameFindAnimation(const char* library, const char* name);
 // 0x0009c950
 char* GameGetAnimationName(short index);
-// One-based index; a miss returns 0xffff in AX.
+// index from 1, 0xffff if not found
 // 0x0009ca50
 WORD GameFindAnimationByKey(DWORD key);
 // 0x000b4030

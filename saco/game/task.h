@@ -7,7 +7,7 @@
 class CPlayerPed;
 struct VECTOR;
 #pragma pack(push, 1)
-// samp.dll vtable RVA: 0x0011f434; seven slots, allocated extent 16 bytes.
+// 0x0011f434 (vtable)
 class CTask
 {
 public:
@@ -40,7 +40,7 @@ public:
     virtual BOOL IsSimple();
 };
 #pragma pack(pop)
-// samp.dll vtable RVA: 0x0011f450
+// 0x0011f450 (vtable)
 class CTaskJetpack : public CTask
 {
 public:
@@ -51,33 +51,31 @@ public:
     // 0x000b23b0
     virtual ~CTaskJetpack();
 };
-// samp.dll vtable RVA: 0x0011f46c
+// 0x0011f46c (vtable)
 class CTaskTakeDamageFall : public CTask
 {
 public:
     // 0x000b2410
     CTaskTakeDamageFall(DWORD fallType, DWORD number);
 };
-// samp.dll vtable RVA: 0x0011f488
+// 0x0011f488 (vtable)
 class CTaskUseGoggles : public CTask
 {
 public:
     // 0x000b2460
     CTaskUseGoggles();
 };
-// samp.dll vtable RVA: 0x0011f4a4
+// 0x0011f4a4 (vtable)
 class CTaskGoToPoint : public CTask
 {
 public:
-    // Full native DWORD flag words are forwarded without bool normalization.
     // 0x000b24a0
     CTaskGoToPoint(DWORD moveState, const VECTOR* target, float radius, DWORD moveTowards, DWORD finalFlag);
 };
-// samp.dll vtable RVA: 0x0011f4c0
+// 0x0011f4c0 (vtable)
 class CTaskKillPedOnFootArmed : public CTask
 {
 public:
-    // Wrapper argument order differs from the GTA constructor. Target is opaque GTA ped.
     // 0x000b24f0
     CTaskKillPedOnFootArmed(DWORD competence, DWORD duckTime, DWORD duckChance, DWORD duckingConditions, void* target);
 };

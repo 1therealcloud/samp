@@ -542,7 +542,7 @@ void CRemotePlayer::StoreUnoccupiedSyncData(const void* data)
     if (!vehicles)
         return;
     CVehicle* vehicle = vehicles->GetAt(id);
-    // Native publishes the owner even for an invalid/nonexistent vehicle index.
+    // the owner is set even for a wrong vehicle id
     vehicles->SetUnoccupiedSyncOwner(id, m_PlayerID);
     if (!vehicle || vehicle->HasADriver() || vehicle->GetTractor())
         return;
@@ -751,7 +751,7 @@ void CRemotePlayer::StateChange(BYTE newState, BYTE oldState)
 // 0x00015fd0
 int CRemotePlayer::GetStatus()
 {
-    if (!m_pPlayerPed || !m_pPlayerPed->DoesExist() || m_pPlayerPed->GetVehicleTransitionTaskState() || m_pPlayerPed->HasTaskType704())
+    if (!m_pPlayerPed || !m_pPlayerPed->DoesExist() || m_pPlayerPed->GetVehicleTransitionTaskState() || m_pPlayerPed->IsExitingVehicle())
         return 0;
     return (int)m_dwStatus;
 }
@@ -929,7 +929,7 @@ void CRemotePlayer::Process()
                 m_dwAppliedAnimation = animation;
                 m_dwScriptedAnimation = 0;
             }
-            if (!m_dwScriptedAnimation && !animation && m_pPlayerPed->HasTaskType401())
+            if (!m_dwScriptedAnimation && !animation && m_pPlayerPed->IsPlayingNamedAnim())
                 m_pPlayerPed->ApplyAnimation("crry_prtial", "CARRY", 4.0f, 0, 0, 0, 0, 0);
             m_pCurrentVehicle = 0;
             m_byteUpdateFromNetwork = 0;
@@ -1175,7 +1175,7 @@ void CRemotePlayer::StoreOnFootFullSyncData(const void* data, DWORD timestamp)
     if (m_ofSync.dwAnimation & 0x80000000)
         m_ofSync.dwAnimation = 0;
     CPlayerPed* ped = m_pPlayerPed;
-    if (ped && ped->IsInVehicle() && m_byteSpecialAction != 3 && m_byteSpecialAction != 4 && !m_pPlayerPed->HasTaskType704())
+    if (ped && ped->IsInVehicle() && m_byteSpecialAction != 3 && m_byteSpecialAction != 4 && !m_pPlayerPed->IsExitingVehicle())
         OnExitVehicle();
     if (m_byteState != 17)
         m_byteState = 17;

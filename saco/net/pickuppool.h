@@ -39,7 +39,7 @@ public:
     // 0x00008190
     CPickupPool()
     {
-        // Native deliberately leaves the weapon-owner records untouched.
+        // the owners of the weapons are not cleared
         memset(m_Pickups, 0, sizeof(m_Pickups));
         m_iPickupCount = 0;
         for (int i = 0; i < Capacity; ++i)

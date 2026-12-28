@@ -21,14 +21,14 @@ public:
     CChatBubble();
     // 0x00066880
     ~CChatBubble();
-    // Clearing precedes length validation; color input is RGBA.
+    // color is rgba
     // 0x00066890
     void Add(WORD player, const char* text, DWORD color, float drawDistance, int lifespan);
     // 0x00066950
     void Draw();
 };
 #pragma pack(pop)
-// Mutates the caller buffer; valid length<=512 does not bound resulting length.
+// changes the text in place
 // 0x000171a0
 int FormatChatBubbleText(char* text, int width, int tolerance);
 // 0x0011bcc8

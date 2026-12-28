@@ -17,7 +17,6 @@ const SCRIPT_COMMAND set_panel_row_enable = {0x8d9, "iii"};
 // 0x0011ece0
 const SCRIPT_COMMAND get_panel_active_row = {0x8d7, "iv"};
 
-
 // 0x000a7160
 CMenu::CMenu(const char* title, float x, float y, BYTE columns, float width1, float width2, const void* interaction)
 {
@@ -99,7 +98,7 @@ void CMenu::Show()
                   m_MenuInteraction.bMenu, 1, 1, &m_dwPanel);
     ScriptCommand(&set_panel_column_data, m_dwPanel, 0, m_charHeader[0][0] ? "SAMPRW1" : "DUMMY", MS(0, 0), MS(1, 0), MS(2, 0), MS(3, 0), MS(4, 0), MS(5, 0), MS(6, 0), MS(7, 0),
                   MS(8, 0), MS(9, 0), MS(10, 0), MS(11, 0));
-    // Native uses column-zero width for both columns and VC7's _ftol2 conversion.
+    // the width of column 0 is used for both columns
     ScriptCommand(&set_panel_column_width, m_dwPanel, 0, (int)m_fColWidth[0]);
     if (m_byteColumns == 2)
     {

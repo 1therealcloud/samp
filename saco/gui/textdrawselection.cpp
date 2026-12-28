@@ -26,7 +26,6 @@ void CTextDrawSelection::ResetTextDraws()
 // 0x00070db0
 void CTextDrawSelection::UpdateHovered()
 {
-    // GTA SA VA: 0x00c97c1c (game window handle, outside samp.dll).
     POINT point;
     GetCursorPos(&point);
     ScreenToClient(*(HWND*)0xc97c1c, &point);

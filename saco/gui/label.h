@@ -26,7 +26,6 @@ public:
     // 0x0006b6c0
     void End();
     // 0x0006b6d0
-    // Fifth argument is a byte: callers zero-extend it (xor/mov), the body tests only its low byte.
     void Draw(const VECTOR* position, const char* text, DWORD color, BOOL shadow, BYTE status);
 };
 #pragma pack(pop)

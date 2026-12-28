@@ -171,7 +171,7 @@ void CGame::SetTimeScale(float scale)
 {
     *(float*)0xb7cb5c = scale;
     *(float*)0xb7cb58 = scale;
-    g_gamePatchValue1546f0 = scale * 3.0f;
+    g_scaledTimeLimit = scale * 3.0f;
 }
 
 // 0x0009fed0
@@ -227,7 +227,6 @@ CPlayerPed* CGame::NewPlayer(int model, float x, float y, float z, float rotatio
         else
             GameSetPlayerFlag(slot, 0);
     }
-    // Native returns an allocated wrapper even when its GTA backend is null.
     return ped;
 }
 
@@ -247,12 +246,12 @@ BOOL CGame::RemovePed(CPlayerPed* ped)
 // 0x000a0090
 CVehicle* CGame::NewVehicle(int model, float x, float y, float z, float rotation, BOOL siren)
 {
-    // Native indexes this+model-0x122 without a model-range check.
+    // no check of the model range
     DWORD keepLoaded = 0;
     if (m_bKeepLoadedVehicleModels[model - 400])
         keepLoaded = 1;
     CVehicle* vehicle = new CVehicle(model, x, y, z, rotation, keepLoaded, siren);
-    // Native dereferences even a null allocation; failed backend creation leaks this wrapper.
+    // leaks the wrapper when the game does not create the object
     return vehicle->m_pVehicle ? vehicle : 0;
 }
 
@@ -315,12 +314,10 @@ void GameReleaseRenderResource()
 // 0x000a02a0
 void GameReacquireInputDevice()
 {
-    // GTA SA virtual addresses: DirectInput device slot and main HWND.
     g_gameLastReleasedResource = *(IUnknown**)0xc8cfa4;
     g_gameInputCooperativeWindow = *(HWND*)0xc97c1c;
     if (g_gameLastReleasedResource && g_gameInputCooperativeWindow)
     {
-        // Native COM slots20/34/1C: Unacquire, SetCooperativeLevel, Acquire.
         IUnknown* device = g_gameLastReleasedResource;
         ((HRESULT(WINAPI*)(IUnknown*))(*(DWORD**)device)[8])(device);
         device = g_gameLastReleasedResource;
@@ -404,7 +401,7 @@ void CGame::ProcessInputDisabling()
                 memcpy((void*)0x53f417, g_gameMouseCallEU, 5);
             }
             GameRestoreMousePointers();
-            // Native changes protection at +2, then writes the four-byte instruction.
+            // only the last four bytes are made writable
             UnFuck((void*)0x53f421, 4);
             *(BYTE*)0x53f41f = 0x85;
             *(BYTE*)0x53f420 = 0xc0;
@@ -553,7 +550,7 @@ void CGame::LoadRequestedModels()
     ScriptCommand(&load_requested_models);
 }
 
-// Invalid IDs report TRUE. Preserve the inclusive upper bound and raw result.
+// true for invalid ids
 // 0x000a07b0
 BOOL CGame::IsModelLoaded(int model)
 {
@@ -573,7 +570,6 @@ void CGame::RemoveModel(int model, BYTE force)
         {
             if (ScriptCommand(&is_model_available, model))
             {
-                // GTA SA virtual address: 0x004089a0, cdecl model argument.
                 // clang-format off
                 __asm
                 {
@@ -604,7 +600,6 @@ BOOL CGame::LoadModelNow(int model)
         return TRUE;
     if (ScriptCommand(&is_model_available, model))
         return TRUE;
-    // GTA SA virtual addresses: request/load are direct cdecl backends here.
     // clang-format off
     __asm
     {
@@ -646,13 +641,11 @@ BOOL CGame::LoadModelNow(int model)
 // 0x000a08f0
 void CGame::SetWorldTime(int hour, int minute)
 {
-    // GTA SA virtual addresses: minute 0x00b70152, hour 0x00b70153.
     *(BYTE*)0xb70152 = (BYTE)minute;
     *(BYTE*)0xb70153 = (BYTE)hour;
     ScriptCommand(&set_current_time, hour, minute);
 }
 
-// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
 // 0x000a0920
 void CGame::GetWorldTime(BYTE* hour, BYTE* minute)
 {
@@ -679,7 +672,6 @@ void CGame::ToggleThePassingOfTime(char enabled)
 // 0x000a0980
 void CGame::SetWorldWeather(int weather)
 {
-    // GTA SA virtual addresses: 0x00c81318, 0x00c8131c, 0x00c81320.
     if (m_bClockEnabled)
         *(DWORD*)0xc81318 = weather;
     else
@@ -693,7 +685,6 @@ void CGame::SetWorldWeather(int weather)
 // 0x000a09a0
 DWORD CGame::GetWeather()
 {
-    // GTA SA virtual address: raw weather DWORD.
     return *(DWORD*)0xc81318;
 }
 
@@ -704,21 +695,19 @@ BYTE CGame::IsHudEnabled()
 }
 
 // 0x000a09c0
-void __stdcall GameStub000a09c0(int)
+void __stdcall GameNop(int)
 {
 }
 
 // 0x000a09d0
-BOOL CGame::IsFrontendFlagBA6794Set()
+BOOL CGame::IsFrameLimiterOn()
 {
-    // GTA SA virtual address: frontend flag, normalized to BOOL.
     return *(BYTE*)0xba6794 != 0;
 }
 
 // 0x000a09e0
-void CGame::SetFrontendFlagBA6794()
+void CGame::TurnOnFrameLimiter()
 {
-    // GTA SA virtual address: native writes exactly one byte.
     *(BYTE*)0xba6794 = 1;
 }
 
@@ -780,7 +769,6 @@ void CGame::ReleaseAnimation(const char* name)
 // 0x000a0b00
 void CGame::ToggleRadar(BOOL enabled)
 {
-    // GTA SA virtual address: radar-disable byte.
     *(BYTE*)0xbaa3fb = enabled == 0;
 }
 
@@ -792,7 +780,6 @@ void CGame::DisplayGameText(const char* text, int time, int style)
         ScriptCommand(&text_clear_all);
         *(DWORD*)szGameTextMessage = 0;
         strncpy(szGameTextMessage, text, 512);
-        // GTA SA virtual address: 0x0069f2b0, cdecl.
         // clang-format off
         __asm
         {
@@ -889,7 +876,6 @@ void CGame::AddToLocalMoney(int amount)
     ScriptCommand(&add_to_player_money, 0, amount);
 }
 
-// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
 // 0x000a0db0
 int CGame::GetLocalMoney()
 {
@@ -1047,7 +1033,6 @@ DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
 // 0x000a1190
 IDirect3DDevice9* CGame::GetD3DDevice()
 {
-    // Legacy 0.2x source matches this native body; both RenderWare calls take no stack arguments.
     IDirect3DDevice9* device = 0;
     if (iGtaVersion == 1)
     {
@@ -1068,14 +1053,12 @@ IDirect3DDevice9* CGame::GetD3DDevice()
     return device;
 }
 
-// GTA's mouse routines are also called directly from the cursor handlers.
 // clang-format off
 // clang-format on
 
 // 0x000a11d0
 void CGame::RestartEverything()
 {
-    // GTA SA virtual addresses: restart flags and three no-argument backend calls.
     *(BYTE*)0xba67a5 = 1;
     *(BYTE*)0xba67a6 = 1;
     // clang-format off
@@ -1095,7 +1078,6 @@ void CGame::RestartEverything()
 // 0x000a1200
 void* CGame::GetWeaponInfo(int weapon, int skill)
 {
-    // GTA SA virtual address: 0x00743c60, cdecl; raw backend pointer.
     void* info;
     // clang-format off
     __asm
@@ -1115,12 +1097,10 @@ void* CGame::GetWeaponInfo(int weapon, int skill)
 // 0x000a1220
 void CGame::SetGravity(float gravity)
 {
-    // GTA SA virtual address: 0x00863984; store raw float bits without x87 conversion.
     UnFuck((void*)0x863984, 4);
     *(DWORD*)0x863984 = *(DWORD*)&gravity;
 }
 
-// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
 // 0x000a1240
 void CGame::SetWantedLevel(BYTE level)
 {
@@ -1136,7 +1116,6 @@ void CGame::SetGameTextCount(WORD value)
 // 0x000a1260
 void CGame::DrawGangZone(const float* position, DWORD color)
 {
-    // GTA SA virtual addresses: radar flag0x00ba67a4 and cdecl draw0x005853d0.
     ((void(__cdecl*)(const float*, DWORD*, BYTE))0x5853d0)(position, &color, *(BYTE*)0xba67a4);
 }
 
@@ -1170,7 +1149,6 @@ void CGame::EnableZoneNames(BYTE enabled)
 // 0x000a1360
 void CGame::EnableStuntBonus(BYTE enabled)
 {
-    // GTA SA virtual address: 0x00a4a474.
     UnFuck((void*)0xa4a474, 4);
     *(DWORD*)0xa4a474 = enabled;
 }
@@ -1178,7 +1156,6 @@ void CGame::EnableStuntBonus(BYTE enabled)
 // 0x000a1380
 void CGame::DisableEnterExits()
 {
-    // GTA SA virtual address: 0x0096a7d8; unchecked native array/count prefix.
     DWORD pool = *(DWORD*)0x96a7d8;
     DWORD entries = *(DWORD*)pool;
     int count = 0;
@@ -1209,7 +1186,6 @@ void CGame::DisableEnterExits()
 // 0x000a13d0
 void CGame::LoadScene(const char* name)
 {
-    // GTA SA virtual address: 0x005b8700, cdecl.
     // clang-format off
     __asm
     {
@@ -1221,22 +1197,18 @@ void CGame::LoadScene(const char* name)
     // clang-format on
 }
 
-// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
 // 0x000a13f0
 DWORD CGame::GetUsedMemory()
 {
     return *(DWORD*)0x8e4cb4;
 }
 
-// GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
 // 0x000a1400
 DWORD CGame::GetStreamingMemory()
 {
     return *(DWORD*)0x8a5a80;
 }
 
-// GTA SA virtual addresses: fixed range8E6C10..8E7C8C, stride20 (211 records).
-// Tests the entire DWORD, never substitute a live vehicle-pool count.
 // 0x000a1410
 int CGame::CountLoadedVehicleModels()
 {
@@ -1306,7 +1278,6 @@ void CGame::SetTimer(DWORD value)
 {
     if (m_bClockEnabled)
         return;
-    // GTA SA virtual address: native timer word, upper two bits stripped.
     *(DWORD*)0xb7cb84 = value & 0x3fffffff;
     g_gameTimerOverridden = 1;
 }
@@ -1328,18 +1299,14 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
 {
     CVehicle* vehicle = 0;
     memset(g_gamePreviewPed, 0, sizeof(g_gamePreviewPed));
-    // GTA SA virtual address: native permanent39-byte NOP patch, no restoration.
     UnFuck((void*)0x4e7529, 39);
     memset((void*)0x4e7529, 0x90, 39);
     PED_TYPE* local = GamePool_FindPlayerPed();
     if (useVehicle && model >= 400 && model < 612)
     {
         vehicle = new CVehicle(model, 0, 0, 0, 0, 0, 0);
-        // Native does not handle a failed allocation before this call.
         vehicle->SetColor((int)color, -1);
         vehicle->Remove();
-        // Native aliases within the same preview-ped storage, not new globals.
-        // samp.dll RVAs: vehicle pointer0018f124, flags0018f004.
         g_gamePreviewPed[0x58c / 4] = (DWORD)vehicle->m_pVehicle;
         g_gamePreviewPed[0x46c / 4] |= 0x100;
     }
@@ -1347,7 +1314,6 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
     {
         void* playerData = local->pPlayerInfo;
         // clang-format off
-        // GTA SA virtual address: thiscall backend(receiver,A4,first,second).
         __asm {
             mov ecx,playerData
             mov eax,[ecx]
@@ -1408,7 +1374,6 @@ void CGame::LoadAnimationsAndModels()
 // 0x000a19a0
 void CGame::LoadCollisionFile(const char* name)
 {
-    // GTA SA virtual address: 0x005b4e60, cdecl; native second argument is zero.
     // clang-format off
     __asm
     {
@@ -1425,7 +1390,6 @@ void CGame::LoadCollisionFile(const char* name)
 // 0x000a19c0
 void CGame::LoadCullZone(const char* name)
 {
-    // GTA SA virtual address: 0x005b4b40, cdecl.
     // clang-format off
     __asm
     {
@@ -1446,7 +1410,6 @@ BOOL CGame::UsingGamepad()
 // 0x000a19f0
 void CGame::DisableAutoAiming()
 {
-    // GTA SA virtual addresses: 0x0060dc50 and 0x0060e530..0x0060e532.
     UnFuck((void*)0x60dc50, 1);
     *(BYTE*)0x60dc50 = 0xc3;
     UnFuck((void*)0x60e530, 3);
@@ -1463,7 +1426,7 @@ void CGame::ProcessFrameLimiter()
     {
         *(DWORD*)0xb7cb5c = 0x3f800000;
         *(DWORD*)0xb7cb58 = 0x3f800000;
-        g_gamePatchValue1546f0 = 3.0f;
+        g_scaledTimeLimit = 3.0f;
         g_frameSampleTick = RakNet::GetTime();
         g_frameSleepTick = g_frameSampleTick;
         return;
@@ -1477,13 +1440,13 @@ void CGame::ProcessFrameLimiter()
         float scale = g_frameScale;
         *(float*)0xb7cb5c = g_frameScale;
         *(float*)0xb7cb58 = scale;
-        g_gamePatchValue1546f0 = scale * 3.0f;
+        g_scaledTimeLimit = scale * 3.0f;
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }
     CPlayerPed* ped = FindPlayerPed();
     DWORD elapsed;
-    if (ped && FindPlayerPed()->HasTaskType268())
+    if (ped && FindPlayerPed()->IsInWater())
     {
         if (*(BYTE*)0xba6794 && (DWORD)m_iFrameLimiter <= 45)
         {
@@ -1626,7 +1589,6 @@ void CGame::UpdateCheckpoints()
 // 0x000a1ee0
 void CGame::ResetLocalMoney()
 {
-    // GTA SA virtual address: 0x00b7ce50; native abs/negation also preserves INT_MIN on x86.
     int money = *(int*)0xb7ce50;
     if (money)
     {
@@ -1657,7 +1619,4 @@ void CGame::SetRaceCheckpointInformation(BYTE type, const VECTOR* position, cons
     }
     MakeRaceCheckpoint();
 }
-
-// Eight bytes are read by the native getter; the wrapper also permits8 chars
-// plus the terminating NUL. Longer native-helper overflow adjacency is unproven.
 

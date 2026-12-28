@@ -45,7 +45,7 @@ public:
     int hoveredButton; // -1 none, 10 save
     // 0x00071a30
     const char* GetMaxSizeChar();
-    // Selector is an axis (0..2), not a boolean font selector.
+    // axis, 0..2
     // 0x00071a40
     const char* GetRenderChar(int axis);
     // 0x00071ae0
@@ -60,7 +60,6 @@ public:
     void DrawButton(int processType, RECT rect);
     // 0x000726d0
     BOOL RenderControlsForObject(const MATRIX4X4* matrix, float axisSize);
-    // Native forwarding entry to RenderControlsForObject.
     // 0x00072ca0
     BOOL RenderControls(const MATRIX4X4* matrix, float axisSize);
     // 0x000716c0
@@ -95,7 +94,6 @@ public:
     void Render();
 };
 #pragma pack(pop)
-// Output stores may alias. API failures are ignored.
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, VECTOR* origin, VECTOR* end);
 

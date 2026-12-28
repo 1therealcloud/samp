@@ -1,7 +1,6 @@
 #ifndef CHATWINDOW_H
 #define CHATWINDOW_H
 
-// Native x86 layout. Names come from references; offsets are checked below.
 #include <d3dx9.h>
 
 #include <stddef.h>
@@ -21,7 +20,6 @@ public:
     {
         return m_lChatWindowBottom;
     }
-    // Stores the raw timestamp byte and always requests redraw.
     // 0x00067f20
     void SetTimestamps(BYTE enabled)
     {
@@ -148,7 +146,6 @@ public:
     // 0x00067b60
     void AddDebugMessage(const char*, ...);
 
-    // Rendering is reconstructed too; exact-match status is per method.
     // 0x00066ee0
     void RenderText(const char*, RECT, D3DCOLOR);
     // 0x000673b0

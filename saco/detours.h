@@ -1,11 +1,7 @@
 //////////////////////////////////////////////////////////////////////////////
 //
-//  File:       detours.h
-//  Module:     detours.lib
 //
-//  Detours for binary functions.  Version 1.5 (Build 46)
 //
-//  Copyright 1995-2001, Microsoft Corporation
 //
 
 #pragma once
@@ -52,9 +48,7 @@ extern "C" {
 
 /////////////////////////////////////////////////////////// Trampoline Macros.
 //
-// DETOUR_TRAMPOLINE(trampoline_prototype, target_name)
 //
-// The naked trampoline must be at least DETOUR_TRAMPOLINE_SIZE bytes.
 //
 #define DETOUR_TRAMPOLINE_SIZE          32
 #define DETOUR_SECTION_HEADER_SIGNATURE 0x00727444   // "Dtr\0"

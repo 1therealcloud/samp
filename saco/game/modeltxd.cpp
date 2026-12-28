@@ -122,7 +122,6 @@ DWORD CTxdFile::ReadChildren(CModelFileChunk* parent)
                 SetError(0xd2f2);
                 return 0;
             }
-            // Native retains successful texture chunks without publishing a pointer.
             break;
         default:
             delete chunk;

@@ -2,7 +2,6 @@
 #define SCRIPTING_H
 
 #include <windows.h>
-// Initialize allocates and clears 224 bytes.
 struct GAME_SCRIPT_THREAD
 {
     BYTE unknown00[0x3c];

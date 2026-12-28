@@ -9,7 +9,6 @@ namespace RakNet
 class BitStream;
 }
 class CObject;
-// Reads count material records from an existing borrowed stream.
 // 0x0001aba0
 void ObjectReadMaterials(unsigned char count, CObject* object, RakNet::BitStream* stream);
 // 0x0001ae70
@@ -20,7 +19,6 @@ void ScrSetObjectMaterial(RPCParameters* parameters);
 void ScrAttachObjectToPlayer(RPCParameters* parameters);
 // 0x00018a00
 void ScrSetPlayerAttachedObject(RPCParameters* parameters);
-// Native updates custom-model state; higher-level name remains unestablished.
 // 0x0001d780
 void ScrSetPlayerVirtualWorld(RPCParameters* parameters);
 // 0x00118288
@@ -47,10 +45,10 @@ void ScrPlayCrimeReport(RPCParameters* parameters);
 void ScrSetPlayerDrunkVisuals(RPCParameters* parameters);
 // 0x00018800
 void ScrSetPlayerDrunkHandling(RPCParameters* parameters);
-// The original returns immediately.
+// empty in the original
 // 0x00017bd0
 void ScrRpc125(RPCParameters* parameters);
-// Native consumes and discards a WORD, with stream construction/destruction.
+// reads a word and ignores it
 // 0x0001a230
 void ScrRpc64(RPCParameters* parameters);
 // 0x001182b0

@@ -97,7 +97,7 @@ void __cdecl NetGenerateAuthKey(char* output, const char* challenge)
         for (; i != 20; i++)
             for (int j = 0; j != 100; j++)
                 result[i] = data[j] ^ result[i] ^ 0xdb;
-        // GTA SA virtual address: 0x004d3aa0; native changes protection and leaves it changed.
+        // the page stays writable
         UnFuck((void*)0x4d3aa0, 20);
         BYTE code[40];
         memcpy(code, (const void*)0x4d3aa0, 20);

@@ -6,7 +6,6 @@
 
 #include <string.h>
 
-
 // 0x00069580
 CDeathWindow::~CDeathWindow()
 {
@@ -30,7 +29,7 @@ CDeathWindow::~CDeathWindow()
         m_pSprite->Release();
         m_pSprite = 0;
     }
-    // Auxiliary fonts are deliberately untouched by the native destructor.
+    // the auxiliary fonts are not released
 }
 
 // 0x000695f0
@@ -95,138 +94,95 @@ const char* CDeathWindow::SpriteIDForWeapon(BYTE weapon)
     switch (weapon)
     {
         case 0:
-            // Native glyph literal RVA: 0x00117f68
             return "%";
         case 1:
-            // Native glyph literal RVA: 0x001184c0
             return "B";
         case 2:
-            // Native glyph literal RVA: 0x0011c348
             return ">";
         case 3:
-            // Native glyph literal RVA: 0x00117f58
             return "(";
         case 4:
-            // Native glyph literal RVA: 0x00118388
             return "C";
         case 5:
-            // Native glyph literal RVA: 0x00117f44
             return "?";
         case 6:
-            // Native glyph literal RVA: 0x00117f64
             return "&";
         case 7:
-            // Native glyph literal RVA: 0x00117f8c
             return "\"";
         case 8:
-            // Native glyph literal RVA: 0x00118390
             return "!";
         case 9:
-            // Native glyph literal RVA: 0x0011c344
             return "1";
         case 10:
         case 11:
         case 12:
         case 13:
-            // Native glyph literal RVA: 0x00118370
             return "E";
         case 14:
-            // Native glyph literal RVA: 0x00117f88
             return "$";
         case 15:
-            // Native glyph literal RVA: 0x0011838c
             return "#";
         case 16:
-            // Native glyph literal RVA: 0x0011830c
             return "@";
         case 17:
-            // Native glyph literal RVA: 0x00118374
             return "D";
         case 22:
-            // Native glyph literal RVA: 0x0011c340
             return "6";
         case 23:
-            // Native glyph literal RVA: 0x0011c310
             return "2";
         case 24:
-            // Native glyph literal RVA: 0x0011c33c
             return "3";
         case 25:
-            // Native glyph literal RVA: 0x00117f7c
             return "=";
         case 26:
-            // Native glyph literal RVA: 0x001182d8
             return "0";
         case 27:
-            // Native glyph literal RVA: 0x00118378
             return "+";
         case 28:
-            // Native glyph literal RVA: 0x0011834c
             return "I";
         case 29:
-            // Native glyph literal RVA: 0x001183e0
             return "8";
         case 30:
-            // Native glyph literal RVA: 0x00118350
             return "H";
         case 31:
-            // Native glyph literal RVA: 0x00117950
             return "5";
         case 32:
-            // Native glyph literal RVA: 0x00118304
             return "7";
         case 33:
-            // Native glyph literal RVA: 0x001183bc
             return ".";
         case 34:
-            // Native glyph literal RVA: 0x00118308
             return "A";
         case 35:
-            // Native glyph literal RVA: 0x00117880
             return "4";
         case 36:
-            // Native glyph literal RVA: 0x00118380
             return ")";
         case 37:
-            // Native glyph literal RVA: 0x001183b4
             return "P";
         case 38:
-            // Native glyph literal RVA: 0x00118358
             return "F";
         case 39:
-            // Native glyph literal RVA: 0x00117fa8
             return "<";
         case 40:
-            // Native glyph literal RVA: 0x00117f80
             return ";";
         case 41:
-            // Native glyph literal RVA: 0x00117694
             return "/";
         case 42:
-            // Native glyph literal RVA: 0x001183c4
             return ",";
         case 46:
-            // Native glyph literal RVA: 0x00117f84
             return ":";
         case 49:
-            // Native glyph literal RVA: 0x0011843c
             return "L";
         case 50:
-            // Native glyph literal RVA: 0x001182fc
             return "R";
         case 51:
-            // Native glyph literal RVA: 0x00118300
             return "Q";
         case 53:
             return "J";
         case 54:
-            // Native glyph literal RVA: 0x00118440
             return "K";
         case 200:
         case 201:
-            // Native glyph literal RVA: 0x00118434
             return "N";
-        // Native default glyph literal RVA: 0x00118444
         default:
             return "J";
     }

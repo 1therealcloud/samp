@@ -5,14 +5,12 @@
 #include <windows.h>
 
 #pragma pack(push, 1)
-// Sixteen native DWORDs copied verbatim; only the first thirteen have known uses.
 struct MENU_INT
 {
     DWORD bMenu;
     DWORD bRow[12];
     DWORD bPadding[3];
 };
-// Native layout; unknown00 and unknown3b2 remain untouched by construction.
 class CMenu
 {
 public:

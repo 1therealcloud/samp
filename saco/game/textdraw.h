@@ -5,8 +5,6 @@
 #include <windows.h>
 
 #pragma pack(push, 1)
-// Packed native transmit record; fields are transferred as raw bits by the constructor.
-// The DL record starts with the flags.
 struct TEXT_DRAW_TRANSMIT
 {
     union
@@ -30,8 +28,6 @@ struct TEXT_DRAW_TRANSMIT
         };
     };
 };
-// Native format/preview block cleared as 91 bytes by the constructor.
-// Unknown bytes remain explicit; the 0.2x layout is not used as a DL offset map.
 struct TEXT_DRAW_DATA
 {
     float fLetterWidth, fLetterHeight;
@@ -83,12 +79,10 @@ public:
     ~CTextDraw();
     // 0x000b2b60
     void SetText(const char* text);
-    // Texture-name resolution; descriptive recovered method name.
     // 0x000b28d0
     void LoadTexture();
     // 0x000b3080
     void Draw();
-    // Preview coordinator; actual GTA preview execution remains unverified.
     // 0x000b30a0
     void PrepareModelPreview();
     // 0x000b32b0
@@ -99,10 +93,8 @@ public:
     void DrawString();
 };
 #pragma pack(pop)
-// Shared texture-slot release entry.
 // 0x000b2750
 void GameReleaseTextDrawTexture(int slot);
-// RenderWare rectangle field order.
 struct TextDrawRect
 {
     float left, bottom, right, top;
