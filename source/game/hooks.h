@@ -17,6 +17,7 @@ class CVehiclePool;
 struct GameDamageResponse;
 struct GameObjectInstance;
 struct GameCam;
+struct GameProjectileInfo;
 struct GameEntityCollisionShape;
 // 0x0018f624
 extern CPlayerPool* g_hookDamagePlayerPool;
@@ -490,9 +491,9 @@ extern DWORD g_hookCheatFunction;
 // 0x0018f4b0
 extern GamePed* g_hookCameraPed;
 // 0x0018f540
-extern DWORD g_hookRenderEsi;
+extern DWORD g_hookProjectileObject;
 // 0x0018f544
-extern DWORD g_hookRenderEbx;
+extern GameProjectileInfo* g_hookProjectileInfo;
 // 0x0018f568
 extern DWORD g_hookFreedBuffer;
 // 0x00151ab8

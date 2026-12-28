@@ -49,11 +49,11 @@ class CObjectPool
     // 0x00019b20
     friend void ScrAttachCameraToObject(RPCParameters* parameters);
     friend class CRemotePlayer;
+
+public:
     int largestId;
     DWORD active[2100];
     CObject* objects[2100];
-
-public:
     // 0x00012670
     int GetLargestId()
     {

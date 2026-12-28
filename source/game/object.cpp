@@ -342,11 +342,11 @@ BOOL CObject::IsMoving()
         if (g_pNetGame)
         {
             CNetGamePools* pools = g_pNetGame->pools;
-            BYTE* pool = (BYTE*)pools->objects;
+            CObjectPool* pool = pools->objects;
             // The original also accepts object ID 2100.
-            if (pool && object <= 2100 && *(DWORD*)(pool + 4 + object * 4))
+            if (pool && object <= 2100 && pool->active[object])
             {
-                CObject* attached = *(CObject**)(pool + 0x20d4 + object * 4);
+                CObject* attached = pool->objects[object];
                 if (attached && (attached->motionFlags & 1))
                     return TRUE;
             }

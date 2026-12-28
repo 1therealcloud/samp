@@ -765,9 +765,9 @@ void CVehicle::RemovePassengers()
         int handle = GamePoolPedGetIndex(m_pGameVehicle->driver);
         Scripting::ProcessCommand(&g_vehicleWarpPedCommand, handle, (double)x, (double)y, (double)(z + 2.0f));
     }
-    for (int offset = 0x464; offset < 0x480; offset += 4)
+    for (int i = 0; i < 7; i++)
     {
-        void* ped = *(void**)((BYTE*)m_pGameVehicle + offset);
+        GamePed* ped = m_pGameVehicle->passengers[i];
         if (ped)
         {
             int handle = GamePoolPedGetIndex(ped);

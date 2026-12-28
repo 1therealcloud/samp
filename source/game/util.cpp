@@ -2247,7 +2247,7 @@ BOOL __stdcall GameRwRenderAtomic(void* object)
 {
     if (!object || *(BYTE*)object != 1)
         return FALSE;
-    void* callback = GameRwQueryAtomic48(object);
+    void* callback = GameRwGetRenderCallback(object);
     // clang-format off
     __asm {
         push object

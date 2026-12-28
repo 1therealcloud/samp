@@ -476,9 +476,9 @@ GameDamageResponse* g_hookDamageResponse = 0;
 // 0x0018f53c
 GamePed* g_hookDamagePed = 0;
 // 0x0018f540
-DWORD g_hookRenderEsi = 0;
+DWORD g_hookProjectileObject = 0;
 // 0x0018f544
-DWORD g_hookRenderEbx = 0;
+GameProjectileInfo* g_hookProjectileInfo = 0;
 // 0x0018f548
 DWORD g_hookAnimationGroup = 0;
 // 0x0018f54c
@@ -1976,13 +1976,13 @@ __declspec(naked) void PickUpPickup_Hook()
 // 0x000a3ce0
 __declspec(naked) void CProjectileInfo_Update_Hook()
 {
-    __asm mov g_hookRenderEsi, esi
-    __asm mov g_hookRenderEbx, ebx
+    __asm mov g_hookProjectileObject, esi
+    __asm mov g_hookProjectileInfo, ebx
     __asm pushad
-    if (!*(DWORD*)(g_hookRenderEbx + 4))
+    if (!g_hookProjectileInfo->creator)
     {
         __asm {
-            push g_hookRenderEsi
+            push g_hookProjectileObject
             mov eax, 0x739a40
             call eax
             add esp, 4

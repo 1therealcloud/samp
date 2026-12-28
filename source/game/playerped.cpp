@@ -2430,7 +2430,7 @@ inline void* CPed::GetBoneQuaternion(int bone)
     if (!m_pGamePed->rwObject)
         return 0;
     void* clump = m_pGamePed->rwObject;
-    BYTE* hierarchy = 0;
+    GameAnimHierarchy* hierarchy = 0;
     // GTA SA virtual address: clump animation hierarchy lookup.
     DWORD function = 0x734a40;
     // clang-format off
@@ -2442,8 +2442,8 @@ inline void* CPed::GetBoneQuaternion(int bone)
         mov hierarchy, eax
     }
     // clang-format on
-    BYTE* animation = *(BYTE**)(hierarchy + 0x20);
-    return (void*)((DWORD)animation + 0x4c + *(DWORD*)(animation + 0x24) * (DWORD)bone);
+    GameAnimInterpolator* animation = hierarchy->animation;
+    return &animation->frames[animation->frameSize * bone];
 }
 
 // 0x000ae810
@@ -2507,7 +2507,7 @@ void CPed::ApplyCarryPose()
         if (m_pGamePed && m_pGamePed->vtable != 0x863c40 && m_pGamePed->rwObject)
         {
             void* clump = m_pGamePed->rwObject;
-            BYTE* hierarchy = 0;
+            GameAnimHierarchy* hierarchy = 0;
             // GTA SA virtual address: clump animation hierarchy lookup.
             DWORD function = 0x734a40;
             // clang-format off
@@ -2519,8 +2519,8 @@ void CPed::ApplyCarryPose()
                 mov hierarchy, eax
             }
             // clang-format on
-            BYTE* animation = *(BYTE**)(hierarchy + 0x20);
-            GameQuaternion* rotation = (GameQuaternion*)(animation + 0x4c + *(DWORD*)(animation + 0x24) * bone);
+            GameAnimInterpolator* animation = hierarchy->animation;
+            GameQuaternion* rotation = (GameQuaternion*)&animation->frames[animation->frameSize * bone];
             if (rotation)
                 *rotation = g_pedCarryPose[i].rotation;
         }
@@ -2712,7 +2712,7 @@ void CPed::DrawAnimationFrameIds()
         if (!m_pGamePed || m_pGamePed->vtable == 0x863c40 || !m_pGamePed->rwObject)
             continue;
         void* clump = m_pGamePed->rwObject;
-        BYTE* hierarchy = 0;
+        GameAnimHierarchy* hierarchy = 0;
         DWORD function = 0x734a40;
         // clang-format off
         __asm {
@@ -2723,12 +2723,12 @@ void CPed::DrawAnimationFrameIds()
             mov hierarchy, eax
         }
         // clang-format on
-        hierarchy = *(BYTE**)(hierarchy + 0x20);
-        BYTE* frame = hierarchy + *(DWORD*)(hierarchy + 0x24) * bone + 0x4c;
+        GameAnimInterpolator* animation = hierarchy->animation;
+        GameAnimFrame* frame = (GameAnimFrame*)&animation->frames[animation->frameSize * bone];
         if (!frame)
             continue;
         CVector position;
-        GameTransformPoint(&position, &matrix, (CVector*)(frame + 0x10));
+        GameTransformPoint(&position, &matrix, &frame->translation);
         char text[256];
         {
             CVector labelPosition = position;

@@ -116,7 +116,7 @@ void GameRwSetLightRadius(void* light, float radius);
 // 0x000b1880
 BOOL GameRwDestroyClump(void* clump);
 // 0x000b1030
-void* GameRwQueryAtomic48(const void* object);
+void* GameRwGetRenderCallback(const void* object);
 // 0x000b1130
 void* __stdcall GameRwGetRasterTexture(const void* object);
 // 0x000b14b0

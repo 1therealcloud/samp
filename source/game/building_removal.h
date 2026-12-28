@@ -11,9 +11,9 @@ struct BuildingRemovalRecord
 };
 STATIC_ASSERT(sizeof(BuildingRemovalRecord) == 20);
 // 0x0009ca80
-void GameHideObjectEntity(void* entity);
+void GameHideObjectEntity(GameEntity* entity);
 // 0x0009cab0
-void GameHideBuildingEntity(void* entity);
+void GameHideBuildingEntity(GameEntity* entity);
 // 0x0009cb50
 void GameRemoveLodBuildings(float x, float y, float z, float radius);
 // 0x0009cc10

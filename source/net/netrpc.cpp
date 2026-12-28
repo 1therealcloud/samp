@@ -80,10 +80,17 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
         return;
     VehiclePoolQueueEntry entry;
     memset(&entry, 0, sizeof(entry));
-    BYTE tuning[23];
-    memset(tuning, 0, sizeof(tuning));
+#pragma pack(push, 1)
+    struct
+    {
+        BYTE components[14];
+        BYTE paintjob;
+        int color1, color2;
+    } tuning;
+#pragma pack(pop)
+    memset(&tuning, 0, sizeof(tuning));
     stream.Read((char*)&entry, 40);
-    stream.Read((char*)tuning, 23);
+    stream.Read((char*)&tuning, sizeof(tuning));
     RakNet::GetTimeNS();
     if (entry.model < 400 || entry.model > 611)
         return;
@@ -114,14 +121,13 @@ void ScrWorldVehicleAdd(RPCParameters* parameters)
     if (vehicle->GetSubtype() == 1)
     {
         for (int i = 0; i < 14; ++i)
-            if (tuning[i])
-                vehicle->AddComponent((WORD)(tuning[i] + 999));
-        if (tuning[14])
-            vehicle->SetPaintjob((BYTE)(tuning[14] - 1));
+            if (tuning.components[i])
+                vehicle->AddComponent((WORD)(tuning.components[i] + 999));
+        if (tuning.paintjob)
+            vehicle->SetPaintjob((BYTE)(tuning.paintjob - 1));
     }
-    int first = *(int*)(tuning + 15), second = *(int*)(tuning + 19);
-    if (first != -1 || second != -1)
-        vehicle->SetColor(first, second);
+    if (tuning.color1 != -1 || tuning.color2 != -1)
+        vehicle->SetColor(tuning.color1, tuning.color2);
     RakNet::GetTimeNS();
 }
 

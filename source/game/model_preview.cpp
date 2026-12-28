@@ -269,7 +269,7 @@ void* CModelPreview::RenderObject(int model, DWORD background, const CVector* ro
     distance = (-0.1f - distance) * zoom;
     CVector centre = {0, 0, 0};
     GameGetModelCollisionCentre(model, &centre);
-    void* objectFrame = *(void**)((BYTE*)object + 4);
+    void* objectFrame = ((GameRwObject*)object)->frame;
     if (objectFrame)
     {
         CVector position = {-centre.x, distance, 50.0f - centre.z};

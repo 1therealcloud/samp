@@ -112,6 +112,85 @@ struct GamePedBone
     int id;
 };
 
+// the few RenderWare fields that are read directly
+struct GameRwObject
+{
+    BYTE type;
+    BYTE subType;
+    BYTE flags;
+    BYTE privateFlags;
+    void* frame;
+};
+
+struct GameRwTexture
+{
+    void* raster;
+    BYTE unknown04[12];
+    char name[32];
+};
+
+struct GameRwMaterial
+{
+    GameRwTexture* texture;
+};
+
+struct GameRwGeometry
+{
+    BYTE unknown00[0x20];
+    GameRwMaterial** materials;
+    int materialCount;
+    BYTE unknown28[0x50];
+    // 2d effect plugin
+    void* effects;
+};
+
+struct GameRwAtomic : GameRwObject
+{
+    BYTE unknown08[0x10];
+    GameRwGeometry* geometry;
+    BYTE unknown1c[0x2c];
+    void* renderCallback;
+};
+
+struct GameAnimFrame
+{
+    float rotation[4];
+    CVector translation;
+};
+
+struct GameAnimInterpolator
+{
+    BYTE unknown00[0x24];
+    DWORD frameSize;
+    BYTE unknown28[0x24];
+    BYTE frames[1];
+};
+
+struct GameAnimHierarchy
+{
+    BYTE unknown00[0x20];
+    GameAnimInterpolator* animation;
+};
+
+struct GamePool
+{
+    void* objects;
+    BYTE* flags;
+    int size;
+};
+
+struct GameColPoint
+{
+    CVector position;
+    BYTE unknown0c[40];
+};
+
+struct GameProjectileInfo
+{
+    DWORD weapon;
+    GameEntity* creator;
+};
+
 struct GameDamageResponse
 {
     GameEntity* entity;
@@ -252,6 +331,12 @@ STATIC_ASSERT(sizeof(GamePedModelInfo) == 0x44);
 STATIC_ASSERT(sizeof(GamePedTasks) == 0x30);
 STATIC_ASSERT(offsetof(GameObjectInstance, model) == 0x1c);
 STATIC_ASSERT(offsetof(GameCam, source) == 0x19c);
+STATIC_ASSERT(offsetof(GameRwTexture, name) == 0x10);
+STATIC_ASSERT(offsetof(GameRwGeometry, materialCount) == 0x24);
+STATIC_ASSERT(offsetof(GameRwGeometry, effects) == 0x78);
+STATIC_ASSERT(offsetof(GameRwAtomic, geometry) == 0x18);
+STATIC_ASSERT(offsetof(GameRwAtomic, renderCallback) == 0x48);
+STATIC_ASSERT(offsetof(GameAnimInterpolator, frames) == 0x4c);
 STATIC_ASSERT(sizeof(GameWeaponSlot) == 28);
 STATIC_ASSERT(offsetof(GamePed, stateFlags) == 0x46c);
 STATIC_ASSERT(offsetof(GamePed, tasks) == 0x47c);
