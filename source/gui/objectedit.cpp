@@ -286,7 +286,7 @@ void CObjectEdit::EnterEditObject(WORD id, BOOL playerObject)
     g_pGame->ProcessInputEnabling();
     if (!g_pNetGame)
         return;
-    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (!object)
         return;
     rotation.x = object->GetRotation()->x;
@@ -636,7 +636,7 @@ void CObjectEdit::ApplyObjectChanges(int axis, float difference)
     CVector position = {0, 0, 0};
     CVector delta = {0, 0, 0};
     CObjectPool* pool = g_pNetGame->GetObjectPool();
-    CObject* object = (CObject*)pool->Get(objectId);
+    CObject* object = pool->Get(objectId);
     if (!object)
         return;
     float x, y, z;
@@ -858,7 +858,7 @@ void CObjectEdit::Render()
     }
     else if (entityType == 2)
     {
-        CEntity* object = (CEntity*)g_pGame->GetPlayerPed()->GetAccessory(attachedSlot);
+        CObject* object = g_pGame->GetPlayerPed()->GetAccessory(attachedSlot);
         PedAccessoryState* info = g_pGame->GetPlayerPed()->GetAccessoryInfo(attachedSlot);
         if (object)
         {

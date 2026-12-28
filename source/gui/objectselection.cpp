@@ -41,7 +41,7 @@ void CObjectSelection::DrawLabels()
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     if (!pool->IsActive(objectId))
         return;
-    CObject* object = (CObject*)pool->Get(objectId);
+    CObject* object = pool->Get(objectId);
     if (!object)
         return;
     if (!(object->GetDistanceToCamera() <= 150.0f))
@@ -124,7 +124,7 @@ void CObjectSelection::Draw()
 void CObjectSelection::SendNotification()
 {
     CObjectPool* pool = g_pNetGame->GetObjectPool();
-    CObject* object = (CObject*)pool->Get(objectId);
+    CObject* object = pool->Get(objectId);
     if (!object)
         return;
     CMatrix matrix;

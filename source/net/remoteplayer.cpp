@@ -144,7 +144,7 @@ void CRemotePlayer::ApplySurfingMatrix()
     {
         WORD object = id - 2000;
         if (object <= 2100 && objects->active[object])
-            entity = (CEntity*)objects->objects[object];
+            entity = objects->objects[object];
     }
     if (!entity)
         return;

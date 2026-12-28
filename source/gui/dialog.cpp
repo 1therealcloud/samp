@@ -132,14 +132,14 @@ void CDialog::ResetDialogControls(CDXUTDialog* parent)
     if (!parent)
         return;
     list = new CDXUTListBox(dialog);
-    dialog->AddControl((CDXUTControl*)list);
-    ((CDXUTControl*)list)->SetLocation(10, 10);
-    ((CDXUTControl*)list)->SetSize(width, height - 100);
-    ((CDXUTControl*)list)->OnInit();
-    ((CDXUTControl*)list)->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
+    dialog->AddControl(list);
+    list->SetLocation(10, 10);
+    list->SetSize(width, height - 100);
+    list->OnInit();
+    list->GetElement(0)->TextureColor.Init(0xc8ffffff, 0xc8808080, 0);
     list->m_nColumnCount = 0;
-    ((CDXUTControl*)list)->SetEnabled(false);
-    ((CDXUTControl*)list)->SetVisible(false);
+    list->SetEnabled(false);
+    list->SetVisible(false);
     dialog->AddButton(20, "BUTTON1", 10, 5, buttonWidth, buttonHeight, 0, false, 0);
     dialog->AddButton(21, "BUTTON2", 110, 5, buttonWidth, buttonHeight, 0, false, 0);
     dialog->AddIMEEditBox(19, "", 10, 175, 570, 40, true, &input);
@@ -395,8 +395,8 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             height = dialog->GetCaptionHeight() + textSize.cy + buttonHeight + 25;
             input->SetVisible(false);
             input->SetEnabled(false);
-            ((CDXUTControl*)list)->SetVisible(false);
-            ((CDXUTControl*)list)->SetEnabled(false);
+            list->SetVisible(false);
+            list->SetEnabled(false);
             break;
         case 1:
         {
@@ -407,8 +407,8 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             input->SetEnabled(true);
             input->SetPasswordMode(false);
             input->SetText("", false);
-            ((CDXUTControl*)list)->SetVisible(false);
-            ((CDXUTControl*)list)->SetEnabled(false);
+            list->SetVisible(false);
+            list->SetEnabled(false);
             break;
         }
         case 3:
@@ -420,8 +420,8 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             input->SetEnabled(true);
             input->SetPasswordMode(true);
             input->SetText("", false);
-            ((CDXUTControl*)list)->SetVisible(false);
-            ((CDXUTControl*)list)->SetEnabled(false);
+            list->SetVisible(false);
+            list->SetEnabled(false);
             break;
         }
         case 2:
@@ -440,12 +440,12 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             else if (listHeight > 400)
                 listHeight = 400;
             height = dialog->GetCaptionHeight() + buttonHeight + listHeight + 15;
-            ((CDXUTControl*)list)->SetLocation(5, 5);
-            ((CDXUTControl*)list)->SetSize(width - 10, listHeight);
+            list->SetLocation(5, 5);
+            list->SetSize(width - 10, listHeight);
             input->SetVisible(false);
             input->SetEnabled(false);
-            ((CDXUTControl*)list)->SetVisible(true);
-            ((CDXUTControl*)list)->SetEnabled(true);
+            list->SetVisible(true);
+            list->SetEnabled(true);
             ((DialogControlAccess*)list)->UpdateRects();
             break;
         }
@@ -480,12 +480,12 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
             else if (listHeight > 400)
                 listHeight = 400;
             height = dialog->GetCaptionHeight() + buttonHeight + listHeight + 15;
-            ((CDXUTControl*)list)->SetLocation(5, 5);
-            ((CDXUTControl*)list)->SetSize(width - 10, listHeight);
+            list->SetLocation(5, 5);
+            list->SetSize(width - 10, listHeight);
             input->SetVisible(false);
             input->SetEnabled(false);
-            ((CDXUTControl*)list)->SetVisible(true);
-            ((CDXUTControl*)list)->SetEnabled(true);
+            list->SetVisible(true);
+            list->SetEnabled(true);
             ((DialogControlAccess*)list)->UpdateRects();
             break;
         }
@@ -521,12 +521,12 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
                 listHeight = 400;
             SIZE headerSize = g_deviceFonts->GetLittleTextScreenSize("Y", 0);
             height = dialog->GetCaptionHeight() + buttonHeight + headerSize.cy + listHeight + 15;
-            ((CDXUTControl*)list)->SetLocation(5, headerSize.cy + 5);
-            ((CDXUTControl*)list)->SetSize(width - 10, listHeight);
+            list->SetLocation(5, headerSize.cy + 5);
+            list->SetSize(width - 10, listHeight);
             input->SetVisible(false);
             input->SetEnabled(false);
-            ((CDXUTControl*)list)->SetVisible(true);
-            ((CDXUTControl*)list)->SetEnabled(true);
+            list->SetVisible(true);
+            list->SetEnabled(true);
             ((DialogControlAccess*)list)->UpdateRects();
             break;
         }
@@ -548,7 +548,7 @@ void CDialog::Show(int requestId, int style, const char* caption, const char* va
         dialog->RequestFocus(input);
     if (type == 2 || type == 4 || type == 5)
     {
-        dialog->RequestFocus((CDXUTControl*)list);
+        dialog->RequestFocus(list);
         list->SelectItem(0);
     }
     Recalc();

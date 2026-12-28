@@ -264,7 +264,7 @@ void CObject::AttachToVehicle(CVehicle* vehicle)
 {
     if (!Scripting::ProcessCommand(&g_objectIsAttachedCommand, m_nHandle))
     {
-        Scripting::ProcessCommand(&g_objectAttachVehicleCommand, m_nHandle, ((CEntity*)vehicle)->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y,
+        Scripting::ProcessCommand(&g_objectAttachVehicleCommand, m_nHandle, vehicle->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y,
                                   (double)attachmentOffset.z, (double)attachmentRotation.x, (double)attachmentRotation.y, (double)attachmentRotation.z);
     }
 }
@@ -1005,7 +1005,7 @@ void CObject::Process(float elapsedSeconds)
         if (!pool || vehicle >= 2000 || !pool->m_bNotEmpty[vehicle])
             return;
         CVehicle* attached = pool->m_pObjects[vehicle];
-        if (attached && ((CEntity*)attached)->DoesExist())
+        if (attached && attached->CEntity::DoesExist())
             AttachToVehicle(attached);
         return;
     }
@@ -1018,7 +1018,7 @@ void CObject::Process(float elapsedSeconds)
         CObjectPool* pool = pools->objects;
         if (!pool)
             return;
-        CObject* attached = (CObject*)pool->Get(object);
+        CObject* attached = pool->Get(object);
         if (attached)
             AttachToObject(attached);
         return;

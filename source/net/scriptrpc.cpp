@@ -1224,7 +1224,7 @@ void ScrCreateObject(RPCParameters* parameters)
     stream.Read(materials);
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     pool->Create(id, model, position, rotation, distance);
-    CObject* object = (CObject*)pool->Get(id);
+    CObject* object = pool->Get(id);
     if (vehicle != 0xffff)
     {
         if (object)
@@ -1235,7 +1235,7 @@ void ScrCreateObject(RPCParameters* parameters)
     if (materials > 0)
         ObjectReadMaterials(materials, object, &stream);
     if (object && noCameraCollision)
-        ((CObject*)object)->DisableCameraCollision();
+        object->DisableCameraCollision();
 }
 
 // 0x0001b1d0
@@ -1247,7 +1247,7 @@ void ScrSetObjectMaterial(RPCParameters* parameters)
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     WORD id;
     stream.Read(id);
-    CObject* object = (CObject*)pool->Get(id);
+    CObject* object = pool->Get(id);
     char dictionary[257], texture[257], font[257], text[2049];
     memset(dictionary, 0, sizeof(dictionary));
     memset(texture, 0, sizeof(texture));
@@ -1326,7 +1326,7 @@ void ScrSetObjectRotation(RPCParameters* parameters)
     CObjectPool* pool = g_pNetGame->GetObjectPool();
     if (pool)
     {
-        CObject* object = (CObject*)pool->Get(id);
+        CObject* object = pool->Get(id);
         if (object)
             object->SetRotation(&rotation);
     }
@@ -1412,7 +1412,7 @@ void ScrMoveObject(RPCParameters* parameters)
     CObjectEdit* edit = g_deviceObjectEdit;
     if (edit && edit->editing && edit->GetObjectId() == id)
         return;
-    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (object)
         object->Move(x, y, z, speed, rotationX, rotationY, rotationZ);
 }
@@ -1425,7 +1425,7 @@ void ScrStopObject(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (object)
         object->Stop();
 }
@@ -1438,9 +1438,9 @@ void ScrStopObjectCameraCollision(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     WORD id;
     stream.Read(id);
-    CEntity* object = g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (object)
-        ((CObject*)object)->DisableCameraCollision();
+        object->DisableCameraCollision();
 }
 
 // 0x0001bd60
@@ -1562,7 +1562,7 @@ void ScrAttachObjectToPlayer(RPCParameters* parameters)
     stream.Read(rotationX);
     stream.Read(rotationY);
     stream.Read(rotationZ);
-    CObject* object = (CObject*)g_pNetGame->GetObjectPool()->Get(id);
+    CObject* object = g_pNetGame->GetObjectPool()->Get(id);
     if (!object)
         return;
     if (player == g_pNetGame->GetPlayerPool()->GetLocalId())

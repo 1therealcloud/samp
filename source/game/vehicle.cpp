@@ -270,7 +270,7 @@ BOOL CVehicle::IsTrainPart()
 // 0x000b6fe0
 BOOL CVehicle::HasTurret()
 {
-    int model = ((CEntity*)this)->GetModelIndex();
+    int model = GetModelIndex();
     return model == 0x1b0 || model == 0x234 || model == 0x197 || model == 0x259;
 }
 

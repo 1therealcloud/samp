@@ -2594,7 +2594,7 @@ void CPed::DeleteAccessory(int index)
         return;
     if (m_accessoryObjects[index])
     {
-        delete (CEntity*)m_accessoryObjects[index];
+        delete m_accessoryObjects[index];
         m_accessoryObjects[index] = 0;
     }
     memset(&m_accessoryInfo[index], 0, sizeof(m_accessoryInfo[index]));
@@ -3606,7 +3606,7 @@ void CPed::ProcessAccessories()
     {
         if (i < 0 || i >= 10 || m_accessoryOccupied[i] != 1)
             continue;
-        CEntity* object = (CEntity*)m_accessoryObjects[i];
+        CObject* object = m_accessoryObjects[i];
         if (!object || !object->m_pGameEntity)
             continue;
         if (DoesExist())
@@ -3627,8 +3627,8 @@ void CPed::ProcessAccessories()
                 }
                 bonesUpdated = true;
             }
-            DWORD* vtable = *(DWORD**)((CEntity*)m_accessoryObjects[i])->m_pGameEntity;
-            void* backend = ((CEntity*)m_accessoryObjects[i])->m_pGameEntity;
+            DWORD* vtable = *(DWORD**)m_accessoryObjects[i]->m_pGameEntity;
+            void* backend = m_accessoryObjects[i]->m_pGameEntity;
             // clang-format off
             __asm {
                 mov eax,vtable
@@ -3660,8 +3660,8 @@ void CPed::ProcessAccessories()
             if (m_accessoryInfo[i].rotation.z != 0.0f)
                 GameRotateRwMatrixOnAxis(&matrix, 2, m_accessoryInfo[i].rotation.z);
             GameScaleRwMatrix(&matrix, &m_accessoryInfo[i].scale);
-            ((CEntity*)m_accessoryObjects[i])->SetMatrix(matrix);
-            ((CEntity*)m_accessoryObjects[i])->UpdateRwFrame();
+            m_accessoryObjects[i]->SetMatrix(matrix);
+            m_accessoryObjects[i]->UpdateRwFrame();
             // clang-format off
             __asm {
                 mov eax,vtable
@@ -3671,7 +3671,7 @@ void CPed::ProcessAccessories()
             // clang-format on
         }
         else
-            ((CEntity*)m_accessoryObjects[i])->Teleport(0.0f, 0.0f, 0.0f);
+            m_accessoryObjects[i]->Teleport(0.0f, 0.0f, 0.0f);
     }
 }
 
@@ -3766,7 +3766,7 @@ void CPed::DeleteAllAccessories()
     {
         if (i >= 0 && i < 10 && m_accessoryOccupied[i] == 1)
         {
-            CEntity* object = (CEntity*)m_accessoryObjects[i];
+            CObject* object = m_accessoryObjects[i];
             if (object)
             {
                 delete object;
@@ -3800,8 +3800,8 @@ void CPed::AddAccessory(int index, const PedAccessoryState* info)
     if (info->materialColor1)
         object->SetMaterial(-1, 0, 0, 0, info->materialColor1);
     if (info->materialColor2)
-        ((CObject*)m_accessoryObjects[index])->SetMaterial(-1, 1, 0, 0, info->materialColor2);
-    ((CObject*)m_accessoryObjects[index])->SetCollisionFlag(FALSE);
+        m_accessoryObjects[index]->SetMaterial(-1, 1, 0, 0, info->materialColor2);
+    m_accessoryObjects[index]->SetCollisionFlag(FALSE);
     m_accessoryOccupied[index] = 1;
 }
 

@@ -97,10 +97,10 @@ public:
     // 0x00012910
     int GetId(void* backend);
     // 0x00002e10 (out-of-line copy where it is not inlined)
-    CEntity* Get(WORD id)
+    CObject* Get(WORD id)
     {
         if (id <= 2100 && active[id])
-            return (CEntity*)objects[id];
+            return objects[id];
         return 0;
     }
     // 0x00012950

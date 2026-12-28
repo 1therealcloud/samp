@@ -372,7 +372,7 @@ void CLocalPlayer::ProcessSurfing()
             objectId = objects->GetId(floor);
             if (objectId && objectId != 0xffff)
             {
-                CObject* object = (CObject*)objects->Get(objectId);
+                CObject* object = objects->Get(objectId);
                 if (object && object->IsMoving())
                     mode = 2;
             }

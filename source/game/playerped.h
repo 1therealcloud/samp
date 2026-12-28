@@ -212,7 +212,7 @@ public:
     BOOL m_bUsingCellphone;
     BOOL m_accessoryOccupied[10];
     PedAccessoryState m_accessoryInfo[10];
-    void* m_accessoryObjects[10];
+    CObject* m_accessoryObjects[10];
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
     GamePed* GetGtaActor()
@@ -364,7 +364,7 @@ public:
     // 0x000ad4a0
     void ResetDamageEntity();
     // 0x00013580
-    void* GetAccessory(int index)
+    CObject* GetAccessory(int index)
     {
         if (index < 0 || index >= 10 || !m_accessoryOccupied[index])
             return 0;

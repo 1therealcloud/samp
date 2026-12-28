@@ -329,8 +329,8 @@ struct CModelSkin
 {
     BYTE boneCount, usedBoneCount, maxWeights, unknown3;
     void *usedBones, *indices, *weights, *matrices;
-    DWORD unknown14, unknown18, unknown1c;
-    void *unknown20, *unknown24, *unknown28;
+    DWORD boneLimit, splitMeshCount, splitRunCount;
+    void *splitBoneRemap, *splitRunCounts, *splitRuns;
 };
 struct CModelGeometry
 {
@@ -348,16 +348,16 @@ struct CModelGeometry
     DWORD error, detail;
     WORD flags, textureSets;
     int triangleCount, vertexCount, morphCount;
-    BYTE hasColors, unknown1b;
-    void *colors, *unknown20, *uv, *triangles;
+    BYTE hasColors, hasNightColors;
+    void *colors, *nightColors, *uv, *triangles;
     float sphere[4];
     DWORD hasVertices, hasNormals;
     void *vertices, *normals;
     CModelFileChunk *material, *extension;
     int materialCount;
     CModelMaterialArray materials;
-    BYTE unknown60;
-    DWORD unknown61, unknown65, unknown69;
+    BYTE hasMeshes;
+    DWORD meshFlags, meshCount, meshIndexCount;
     CModelMeshArray meshes;
     union
     {
@@ -394,10 +394,10 @@ struct CModelGeometry
             free(colors);
             colors = 0;
         }
-        if (unknown20)
+        if (nightColors)
         {
-            free(unknown20);
-            unknown20 = 0;
+            free(nightColors);
+            nightColors = 0;
         }
         if (skin.usedBones)
         {
@@ -419,20 +419,20 @@ struct CModelGeometry
             free(skin.matrices);
             skin.matrices = 0;
         }
-        if (skin.unknown20)
+        if (skin.splitBoneRemap)
         {
-            free(skin.unknown20);
-            skin.unknown20 = 0;
+            free(skin.splitBoneRemap);
+            skin.splitBoneRemap = 0;
         }
-        if (skin.unknown24)
+        if (skin.splitRunCounts)
         {
-            free(skin.unknown24);
-            skin.unknown24 = 0;
+            free(skin.splitRunCounts);
+            skin.splitRunCounts = 0;
         }
-        if (skin.unknown28)
+        if (skin.splitRuns)
         {
-            free(skin.unknown28);
-            skin.unknown28 = 0;
+            free(skin.splitRuns);
+            skin.splitRuns = 0;
         }
         DWORD materialCount = materials.GetCount();
         for (DWORD j = 0; j != materialCount; ++j)

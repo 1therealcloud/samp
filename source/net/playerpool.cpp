@@ -169,9 +169,9 @@ CObject* CPlayerPool::FindAccessory(void* backend)
         {
             for (int i = 0; i < 10; i++)
             {
-                CEntity* object = (CEntity*)ped->GetAccessory(i);
+                CObject* object = ped->GetAccessory(i);
                 if (object && object->m_pGameEntity == backend)
-                    return (CObject*)ped->GetAccessory(i);
+                    return ped->GetAccessory(i);
             }
         }
     }
@@ -185,9 +185,9 @@ CObject* CPlayerPool::FindAccessory(void* backend)
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    CEntity* object = (CEntity*)ped->GetAccessory(i);
+                    CObject* object = ped->GetAccessory(i);
                     if (object && object->m_pGameEntity == backend)
-                        return (CObject*)ped->GetAccessory(i);
+                        return ped->GetAccessory(i);
                 }
             }
         }
