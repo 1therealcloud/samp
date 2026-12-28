@@ -171,7 +171,7 @@ void GameCreateSceneRasters();
 void GameRenderWithSceneRasters();
 
 // 0x002aae18
-extern BYTE g_entityCollisionScratch[0x1040];
+extern BYTE byteCollisionBoundingBox[0x1000];
 // 0x0015535c
 extern VECTOR g_rwPreviewAxes[3];
 // 0x000b1700

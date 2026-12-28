@@ -263,38 +263,17 @@ void CAudioStream::DrawInfo()
 // 0x00066610
 void __cdecl AudioStreamSwapYZNegateX(const VECTOR* input, VECTOR* output)
 {
-    // clang-format off
-    __asm {
-        mov eax,input
-        fld dword ptr [eax]
-        mov ecx,output
-        fchs
-        fstp dword ptr [ecx]
-        mov edx,dword ptr [eax+8]
-        mov dword ptr [ecx+4],edx
-        mov eax,dword ptr [eax+4]
-        mov dword ptr [ecx+8],eax
-    }
-    // clang-format on
+    output->X = -input->X;
+    output->Y = input->Z;
+    output->Z = input->Y;
 }
 
 // 0x00066630
 void __cdecl AudioStreamSwapNegateYZ(const VECTOR* input, VECTOR* output)
 {
-    // clang-format off
-    __asm {
-        mov eax,input
-        mov edx,dword ptr [eax]
-        mov ecx,output
-        mov dword ptr [ecx],edx
-        fld dword ptr [eax+8]
-        fchs
-        fstp dword ptr [ecx+4]
-        fld dword ptr [eax+4]
-        fchs
-        fstp dword ptr [ecx+8]
-    }
-    // clang-format on
+    output->X = input->X;
+    output->Y = -input->Z;
+    output->Z = -input->Y;
 }
 
 // 0x00066650

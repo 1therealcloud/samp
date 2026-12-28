@@ -25,19 +25,8 @@ extern CChatWindow* pChatWindow;
 
 extern "C" void __cdecl _CIasin();
 
-#define g_debugRasterSource (*(void**)(g_entityCollisionScratch + 0x1028))
-#define g_debugRasterResult (*(void**)(g_entityCollisionScratch + 0x102c))
-#define g_debugRasterAlternate (*(void**)(g_entityCollisionScratch + 0x1030))
-#define SCENE_SOURCE_RASTER (*(void**)(g_entityCollisionScratch + 0x1028))
-#define SCENE_COLOR_RASTER (*(void**)(g_entityCollisionScratch + 0x1030))
-#define SCENE_DEPTH_RASTER (*(void**)(g_entityCollisionScratch + 0x1034))
-
 // 0x000fd048
 extern "C" double __cdecl _copysign(double magnitude, double sign);
-
-// 0x002abe40
-// 0x002abe44
-// 0x002abe48
 
 STATIC_ASSERT(sizeof(VECTOR) == sizeof(D3DXVECTOR3));
 STATIC_ASSERT(offsetof(VECTOR, X) == offsetof(D3DXVECTOR3, x));
@@ -77,27 +66,33 @@ void* g_rwImageScratch = 0;
 // 0x002aae14
 float g_rwQueryAngle = 0;
 // 0x002aae18
-BYTE g_entityCollisionScratch[0x1040] = {0};
-
-#pragma bss_seg(".pstate$h")
-#pragma bss_seg()
-
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
+BYTE byteCollisionBoundingBox[0x1000] = {0};
+// 0x002abe18
+const MATRIX4X4* pInvertMatrixIn = 0;
+// 0x002abe1c
+MATRIX4X4* pInvertMatrixOut = 0;
+// 0x002abe20
+DWORD dwInvertMatrixFunc = 0;
+// 0x002abe24
+DWORD dwUtilUnused = 0;
+// 0x002abe28
+VECTOR vecQueryCentre = {0};
+// 0x002abe34
+VECTOR vecQueryAxis = {0};
+// 0x002abe40
+void* pSourceRaster = 0;
+// 0x002abe44
+void* volatile pSourceTexture = 0;
+// 0x002abe48
+void* pSceneColorRaster = 0;
+// 0x002abe4c
+void* pSceneDepthRaster = 0;
+// 0x002abe50
+void* pSavedColorRaster = 0;
+// 0x002abe54
+void* pSavedDepthRaster = 0;
 
 // version 2 sets the pointer for good
-#pragma warning(push)
-#pragma warning(disable : 4035)
-#pragma warning(pop)
-
 // 0x000b3710
 __declspec(naked) DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds,
                                                  DWORD objects, DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough)
@@ -1420,11 +1415,9 @@ void GameQuaternionToCMatrix(const GameQuaternion* quaternion, MATRIX4X4* matrix
 }
 
 // 0x000b4fb0
-__declspec(naked) void GameQuaternionToMatrix(const GameQuaternion* quaternion, MATRIX4X4* matrix)
+void GameQuaternionToMatrix(const GameQuaternion* quaternion, MATRIX4X4* matrix)
 {
-    // clang-format off
-    __asm { jmp GameQuaternionToMatrixBody }
-    // clang-format on
+    GameQuaternionToMatrixBody(quaternion, matrix);
 }
 
 // 0x000b4fc0
@@ -1530,9 +1523,9 @@ void GameRepeatRwMatrixInvert()
     // clang-format off
     __asm {
         pushad
-        push dword ptr [g_entityCollisionScratch+0x1000]
-        push dword ptr [g_entityCollisionScratch+0x1004]
-        mov edx, dword ptr [g_entityCollisionScratch+0x1008]
+        push pInvertMatrixIn
+        push pInvertMatrixOut
+        mov edx, dwInvertMatrixFunc
         call edx
         pop edx
         pop edx
@@ -1544,15 +1537,15 @@ void GameRepeatRwMatrixInvert()
 // 0x000b5280
 void GameInvertRwMatrix(MATRIX4X4* out, const MATRIX4X4* matrix)
 {
-    *(DWORD*)(g_entityCollisionScratch + 0x1008) = iGtaVersion == 1 ? 0x7f2070 : 0x7f20b0;
-    *(DWORD*)(g_entityCollisionScratch + 0x1000) = (DWORD)matrix;
-    *(DWORD*)(g_entityCollisionScratch + 0x1004) = (DWORD)out;
+    dwInvertMatrixFunc = iGtaVersion == 1 ? 0x7f2070 : 0x7f20b0;
+    pInvertMatrixIn = matrix;
+    pInvertMatrixOut = out;
     // clang-format off
     __asm {
         pushad
-        push dword ptr [g_entityCollisionScratch+0x1000]
-        push dword ptr [g_entityCollisionScratch+0x1004]
-        mov edx, dword ptr [g_entityCollisionScratch+0x1008]
+        push pInvertMatrixIn
+        push pInvertMatrixOut
+        mov edx, dwInvertMatrixFunc
         call edx
         pop edx
         pop edx
@@ -1606,16 +1599,15 @@ void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int
 // 0x000b5370
 void __cdecl GameQueryRwMatrixAngle(const MATRIX4X4* matrix, int axis, float* angle)
 {
-    VECTOR* queryAxis = (VECTOR*)(g_entityCollisionScratch + 0x101c);
-    *queryAxis = g_rwRotationAxes[axis];
+    vecQueryAxis = g_rwRotationAxes[axis];
     DWORD target = iGtaVersion == 1 ? 0x7f2720 : 0x7f2760;
     // clang-format off
     __asm {
-        lea eax,[g_entityCollisionScratch + 0x1010]
+        lea eax,vecQueryCentre
         push eax
         lea eax,g_rwQueryAngle
         push eax
-        lea eax,[g_entityCollisionScratch + 0x101c]
+        lea eax,vecQueryAxis
         push eax
         push matrix
         mov edx,target
@@ -1756,25 +1748,24 @@ bool IsNumeric(const char* text)
 // 0x000b5610
 void GameDebugBindRasterResult()
 {
-    void* volatile& result = g_debugRasterResult;
     // clang-format off
     __asm {
         mov eax, 0xc402d8
         mov ebx, [eax]
-        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
-        push dword ptr [g_entityCollisionScratch + 0x1028]
+        mov pSourceRaster, ebx
+        push pSourceRaster
         mov edx, 0x7f37c0
         call edx
         pop edx
-        mov dword ptr [g_entityCollisionScratch + 0x102c], eax
+        mov pSourceTexture, eax
     }
     // clang-format on
-    if (!result)
+    if (!pSourceTexture)
         pChatWindow->AddDebugMessage("No texture!");
-    *(void**)0xb4e690 = result;
-    *(void**)0xb4e68c = result;
-    *(void**)0xb4e47c = result;
-    *(void**)0xb4e3ec = result;
+    *(void**)0xb4e690 = pSourceTexture;
+    *(void**)0xb4e68c = pSourceTexture;
+    *(void**)0xb4e47c = pSourceTexture;
+    *(void**)0xb4e3ec = pSourceTexture;
     *(DWORD*)0x8a7780 = 0x40000000;
 }
 
@@ -1823,8 +1814,8 @@ void GameDebugDumpRasterImages()
     __asm {
         mov eax, 0xc402d8
         mov ebx, [eax]
-        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
-        mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
+        mov pSourceRaster, ebx
+        mov esi, pSourceRaster
         mov eax, [esi + 0x14]
         mov dword ptr [g_rwImageDepthAndWidth], eax
         mov eax, [esi + 0x10]
@@ -1833,16 +1824,16 @@ void GameDebugDumpRasterImages()
         mov dword ptr [g_rwImageDepthAndWidth + 4], eax
     }
     // clang-format on
-    if (g_debugRasterSource)
+    if (pSourceRaster)
     {
-        GameDebugWriteRasterImage(g_debugRasterSource, "Raster1.bmp");
+        GameDebugWriteRasterImage(pSourceRaster, "Raster1.bmp");
         pChatWindow->AddDebugMessage("Width %u Height: %u Depth: %u", g_rwImageDepthAndWidth[1], g_rwImageHeight, g_rwImageDepthAndWidth[0]);
     }
-    if (g_debugRasterAlternate)
+    if (pSceneColorRaster)
     {
         // clang-format off
         __asm {
-            mov esi, dword ptr [g_entityCollisionScratch + 0x1030]
+            mov esi, pSceneColorRaster
             mov eax, [esi + 0x14]
             mov dword ptr [g_rwImageDepthAndWidth], eax
             mov eax, [esi + 0x10]
@@ -1851,9 +1842,9 @@ void GameDebugDumpRasterImages()
             mov dword ptr [g_rwImageDepthAndWidth + 4], eax
         }
         // clang-format on
-        if (g_debugRasterAlternate)
+        if (pSceneColorRaster)
         {
-            GameDebugWriteRasterImage(g_debugRasterAlternate, "Raster2.bmp");
+            GameDebugWriteRasterImage(pSceneColorRaster, "Raster2.bmp");
             pChatWindow->AddDebugMessage("Width %u Height: %u Depth: %u", g_rwImageDepthAndWidth[1], g_rwImageHeight, g_rwImageDepthAndWidth[0]);
         }
     }
@@ -1863,14 +1854,14 @@ void GameDebugDumpRasterImages()
 // 0x000b57d0
 void GameCreateSceneRasters()
 {
-    if (SCENE_COLOR_RASTER || SCENE_DEPTH_RASTER)
+    if (pSceneColorRaster || pSceneDepthRaster)
         return;
     // clang-format off
     __asm {
         mov eax, 0xc402d8
         mov ebx, [eax]
-        mov dword ptr [g_entityCollisionScratch + 0x1028], ebx
-        mov esi, dword ptr [g_entityCollisionScratch + 0x1028]
+        mov pSourceRaster, ebx
+        mov esi, pSourceRaster
         mov eax, [esi + 0x14]
         mov dword ptr [g_rwImageDepthAndWidth], eax
         mov eax, [esi + 0x10]
@@ -1883,7 +1874,7 @@ void GameCreateSceneRasters()
         push 0x800
         mov edx, 0x7fb230
         call edx
-        mov dword ptr [g_entityCollisionScratch + 0x1030], eax
+        mov pSceneColorRaster, eax
         add esp, 0x10
         push 1
         push dword ptr [g_rwImageDepthAndWidth]
@@ -1891,7 +1882,7 @@ void GameCreateSceneRasters()
         push 0x800
         mov edx, 0x7fb230
         call edx
-        mov dword ptr [g_entityCollisionScratch + 0x1034], eax
+        mov pSceneDepthRaster, eax
         add esp, 0x10
     }
     // clang-format on
@@ -1910,12 +1901,12 @@ void GameRenderWithSceneRasters()
     __asm {
         mov ebx,camera
         mov edx,dword ptr [ebx + 0x60]
-        mov dword ptr [g_entityCollisionScratch+0x1038],edx
+        mov pSavedColorRaster,edx
         mov edx,dword ptr [ebx + 0x64]
-        mov dword ptr [g_entityCollisionScratch+0x103c],edx
-        mov edx,dword ptr [g_entityCollisionScratch+0x1030]
+        mov pSavedDepthRaster,edx
+        mov edx,pSceneColorRaster
         mov dword ptr [ebx + 0x60],edx
-        mov edx,dword ptr [g_entityCollisionScratch+0x1034]
+        mov edx,pSceneDepthRaster
         mov dword ptr [ebx + 0x64],edx
         mov edx,0x734650
         call edx
@@ -1924,9 +1915,9 @@ void GameRenderWithSceneRasters()
         mov edx,0x732f30
         call edx
         mov ebx,camera
-        mov edx,dword ptr [g_entityCollisionScratch+0x1038]
+        mov edx,pSavedColorRaster
         mov dword ptr [ebx + 0x60],edx
-        mov edx,dword ptr [g_entityCollisionScratch+0x103c]
+        mov edx,pSavedDepthRaster
         mov dword ptr [ebx + 0x64],edx
         popad
     }
@@ -2303,7 +2294,7 @@ bool __stdcall GameEntityCollisionQueryDirect(const GameColSphere* first, const 
 bool __stdcall GameEntityCollisionQueryScoped(const GameColSphere* first, const GameColSphere* second, void* entity)
 {
     *(DWORD*)&g_entityCollisionSavedContext = *(DWORD*)g_entityCollisionContextSlot;
-    *(DWORD*)g_entityCollisionContextSlot = (DWORD)g_entityCollisionScratch;
+    *(DWORD*)g_entityCollisionContextSlot = (DWORD)byteCollisionBoundingBox;
     *(BYTE*)&g_entityCollisionResult = ((bool(__cdecl*)(const void*, const void*, void*))g_entityCollisionBackend)(first, second, entity);
     *(DWORD*)g_entityCollisionContextSlot = *(DWORD*)&g_entityCollisionSavedContext;
     return *(bool*)&g_entityCollisionResult;

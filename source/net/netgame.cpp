@@ -229,11 +229,9 @@ BYTE CNetGame::IsTimestampedPacket(Packet* packet)
 }
 
 // 0x000085d0
-__declspec(naked) __int64 CNetGame::GetCounter()
+unsigned int CNetGame::GetCounter()
 {
-    // clang-format off
-    __asm jmp RakNet::GetTime
-    // clang-format on
+    return RakNet::GetTime();
 }
 
 // 0x000085e0
