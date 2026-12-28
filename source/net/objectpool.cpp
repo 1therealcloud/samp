@@ -66,7 +66,7 @@ BOOL CObjectPool::Delete(WORD id)
     if (!IsActive(id) || !objects[id])
         return FALSE;
     CObject* object = objects[id];
-    CCamera* camera = g_pGame->m_pCamera;
+    CCamera* camera = pGame->m_pCamera;
     if (camera->m_pAttachedTo == object)
         camera->Attach(0);
     object = objects[id];
@@ -78,7 +78,7 @@ BOOL CObjectPool::Delete(WORD id)
 }
 
 // 0x000127d0
-BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation, float drawDistance)
+BOOL CObjectPool::Create(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance)
 {
     if (objects[id])
         Delete(id);
@@ -90,7 +90,7 @@ BOOL CObjectPool::Create(WORD id, int model, CVector position, CVector rotation,
         if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
             model = 18631;
     }
-    CObject* object = g_pGame->NewObject(model, position.x, position.y, position.z, rotation, drawDistance, firstHour, lastHour);
+    CObject* object = pGame->NewObject(model, position.x, position.y, position.z, rotation, drawDistance, firstHour, lastHour);
     objects[id] = object;
     if (object)
     {
@@ -260,11 +260,11 @@ bool CObjectPool::TestCollisionShapes(const GameEntityCollisionShape* first, con
 }
 
 // 0x00012d70
-WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVector* end)
+WORD CObjectPool::FindInRay(float maxDistance, const VECTOR* origin, const VECTOR* end)
 {
     struct RaySphere
     {
-        CVector centre;
+        VECTOR centre;
         float radius;
         DWORD surface; // never set, copied as it is
     };
@@ -300,9 +300,9 @@ WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVec
         }
         else
         {
-            CVector centre;
+            VECTOR centre;
             object->GetBoundCentre(&centre);
-            if (!GameTestEntityLineSphere((const CVector*)&from, (const CVector*)&to, object->m_pGameEntity, &centre, 1.0f, 1))
+            if (!GameTestEntityLineSphere((const VECTOR*)&from, (const VECTOR*)&to, object->m_pGameEntity, &centre, 1.0f, 1))
                 continue;
         }
         closest = distance;
@@ -314,21 +314,21 @@ WORD CObjectPool::FindInRay(float maxDistance, const CVector* origin, const CVec
 // 0x00012f50
 void DrawObjectPoolCollisionDebug()
 {
-    if (!g_deviceLabel)
+    if (!pLabel)
         return;
-    CVector origin, end;
+    VECTOR origin, end;
     memcpy(&origin, &g_objectPoolRayOrigin.position, 12);
     memcpy(&end, &g_objectPoolRayEnd.position, 12);
-    g_deviceLabel->Draw(&origin, "Sphere1", 0xffffffff, TRUE, FALSE);
-    g_deviceLabel->Draw(&end, "Sphere2", 0xffffffff, TRUE, FALSE);
+    pLabel->Draw(&origin, "Sphere1", 0xffffffff, TRUE, FALSE);
+    pLabel->Draw(&end, "Sphere2", 0xffffffff, TRUE, FALSE);
     if (!g_objectPoolRayDebugObject)
     {
-        CVector rotation = {0, 0, 0};
-        g_objectPoolRayDebugObject = g_pGame->NewObject(3065, 0, 0, 0, rotation, 200.0f, 0, 0);
+        VECTOR rotation = {0, 0, 0};
+        g_objectPoolRayDebugObject = pGame->NewObject(3065, 0, 0, 0, rotation, 200.0f, 0, 0);
         g_objectPoolRayDebugObject->SetCollisionFlag(FALSE);
         g_objectPoolRayDebugObject->Add();
     }
-    CVector* position = (CVector*)&g_objectPoolRayEnd;
+    VECTOR* position = (VECTOR*)&g_objectPoolRayEnd;
     g_objectPoolRayDebugObject->Teleport(position->x, position->y, position->z);
 }
 

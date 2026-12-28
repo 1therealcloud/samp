@@ -26,16 +26,16 @@ DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second);
 float __cdecl GameNormalizeAngle(float angle);
 // Output may alias the matrix or input; native stores each component before reading the next.
 // 0x000b4850
-void GameTransformPoint(CVector* out, const CMatrix* matrix, const CVector* delta);
+void GameTransformPoint(VECTOR* out, const MATRIX4X4* matrix, const VECTOR* delta);
 // 0x000b44b0
 float FloatOffset(float first, float second);
 // Descriptive native helper; preserves repeated input reads when output aliases it.
 // 0x000b6440
-CVector* __stdcall GameBuildAimUpVector(const CVector* direction, CVector* up);
+VECTOR* __stdcall GameBuildAimUpVector(const VECTOR* direction, VECTOR* up);
 
 // Native axis table is indexed without a bounds check.
 // 0x001553d8
-extern CVector g_rwRotationAxes[3];
+extern VECTOR g_rwRotationAxes[3];
 // 0x002aae14
 extern float g_rwQueryAngle;
 // Quaternion layout here belongs to the GTA/RenderWare backend; it is opaque.
@@ -43,29 +43,29 @@ extern float g_rwQueryAngle;
 // 0x000b5320
 void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int combine);
 // 0x000b5370
-void __cdecl GameQueryRwMatrixAngle(const CMatrix* matrix, int axis, float* angle);
+void __cdecl GameQueryRwMatrixAngle(const MATRIX4X4* matrix, int axis, float* angle);
 // 0x000b53e0
-void __cdecl GameQueryRwQuaternionAngle(const void* quaternion, CVector* axis, float* angle);
+void __cdecl GameQueryRwQuaternionAngle(const void* quaternion, VECTOR* axis, float* angle);
 // 0x000b5410
-void __cdecl GameRotateRwMatrix(CMatrix* matrix, const CVector* axis, float angle);
+void __cdecl GameRotateRwMatrix(MATRIX4X4* matrix, const VECTOR* axis, float angle);
 // 0x000b5450
-void __cdecl GameOrthoNormalizeRwMatrix(CMatrix* out, const CMatrix* matrix);
+void __cdecl GameOrthoNormalizeRwMatrix(MATRIX4X4* out, const MATRIX4X4* matrix);
 // 0x000b5480
-void __cdecl GameScaleRwMatrix(CMatrix* matrix, const CVector* scale);
+void __cdecl GameScaleRwMatrix(MATRIX4X4* matrix, const VECTOR* scale);
 // Raw backend layout; unlike GameQuaternionFromMatrix, no XYZW/WXYZ reorder.
 // 0x000b4d20
-void GameRwQuaternionFromMatrix(void* quaternion, const CMatrix* matrix);
+void GameRwQuaternionFromMatrix(void* quaternion, const MATRIX4X4* matrix);
 
 // 0x000b4630
-void GameNormalizeVector(CVector* vector);
+void VectorNormalise(VECTOR* vector);
 // 0x000b4750
-CVector* GameVectorCrossProduct(CVector* out, const CVector* left, const CVector* right);
+VECTOR* GameVectorCrossProduct(VECTOR* out, const VECTOR* left, const VECTOR* right);
 // Transposed basis only; no translation.
 // 0x000b4790
-CVector* GameTransformVectorByTranspose(CVector* out, const CVector* vector, const CMatrix* matrix);
+VECTOR* GameTransformVectorByTranspose(VECTOR* out, const VECTOR* vector, const MATRIX4X4* matrix);
 
-typedef CVector*(__cdecl* GameRwPointTransformBackend)(CVector*, const CVector*, int, const CMatrix*);
-typedef void(__cdecl* GameRwAxisRotateBackend)(CMatrix*, const CVector*, float, int);
+typedef VECTOR*(__cdecl* GameRwPointTransformBackend)(VECTOR*, const VECTOR*, int, const MATRIX4X4*);
+typedef void(__cdecl* GameRwAxisRotateBackend)(MATRIX4X4*, const VECTOR*, float, int);
 // 0x001553d4
 extern GameRwPointTransformBackend g_rwPointTransformBackend;
 // 0x001553fc
@@ -73,17 +73,17 @@ extern GameRwAxisRotateBackend g_rwAxisRotateBackend;
 // 0x0011f58c
 // 0x0011f590
 // 0x000b5210
-CVector* GameTransformRwVector(CVector* out, const CVector* vector, const CMatrix* matrix);
+VECTOR* GameTransformRwVector(VECTOR* out, const VECTOR* vector, const MATRIX4X4* matrix);
 // 0x000b5230
-CVector* GameTransformRwPoint(CVector* out, const CVector* point, const CMatrix* matrix);
+VECTOR* GameTransformRwPoint(VECTOR* out, const VECTOR* point, const MATRIX4X4* matrix);
 // 0x000b5260
 void GameRepeatRwMatrixInvert();
 // 0x000b5280
-void GameInvertRwMatrix(CMatrix* out, const CMatrix* matrix);
+void GameInvertRwMatrix(MATRIX4X4* out, const MATRIX4X4* matrix);
 // 0x000b52d0
-void GameRotateRwMatrixOnAxis(CMatrix* matrix, int axis, float angle);
+void GameRotateRwMatrixOnAxis(MATRIX4X4* matrix, int axis, float angle);
 // 0x000b54b0
-float GameHeadingToRadians(float heading);
+float DegToRad(float heading);
 
 // Opaque GTA/RenderWare objects, not SA-MP CEntity/CCamera wrapper pointers.
 typedef void*(__cdecl* GameRwObjectCallback)(void* object, void* data);
@@ -156,9 +156,9 @@ void __stdcall GameRwRenderObject(void* object);
 
 // Opaque GTA backend pointers; these are not SA-MP pool/wrapper objects.
 // 0x000b37a0
-int __stdcall GamePoolPedGetIndex(void* ped);
+int __stdcall GamePool_Ped_GetIndex(void* ped);
 // 0x000b3800
-DWORD __stdcall GamePoolVehicleGetIndex(void* vehicle);
+DWORD __stdcall GamePool_Vehicle_GetIndex(void* vehicle);
 // 0x000b3870
 void* GamePoolBuildingGetArray();
 // 0x000b3890
@@ -187,7 +187,7 @@ void GameRenderWithSceneRasters();
 // 0x002aae18
 extern BYTE g_entityCollisionScratch[0x1040];
 // 0x0015535c
-extern CVector g_rwPreviewAxes[3];
+extern VECTOR g_rwPreviewAxes[3];
 // 0x000b1700
 void* GameRwCreateLight(int type);
 // 0x000b1770
@@ -199,7 +199,7 @@ void* GameRwCreateCamera();
 // 0x000b1390
 void* GameRwCreateFrame();
 // 0x000b18f0
-void GameRwTranslateFrame(void* frame, const CVector* position, int combine);
+void GameRwTranslateFrame(void* frame, const VECTOR* position, int combine);
 // 0x000b1920
 void GameRwRotateFrame(void* frame, int axis, float angle);
 // 0x000b15b0
@@ -217,26 +217,23 @@ void* GameRwCreateTexture(void* raster);
 // Raw native argument words forwarded to GTA CPad::Clear.
 // 0x000b58e0
 void GameClearLocalPad(DWORD first, DWORD second);
-// Opaque GTA backend objects, not maintained CEntity/CPed wrapper instances.
+// Opaque GTA backend objects, not maintained CEntity/CPlayerPed wrapper instances.
 // Flag arguments retain full native DWORD words while the backend consumes bools.
 // 0x000b6020
-bool __stdcall GameWeaponFireInstantHit(void* weapon, void* shooter, const CVector* origin, const CVector* muzzle, void* victim, const CVector* target, const CVector* driveBy,
+bool __stdcall GameWeaponFireInstantHit(void* weapon, void* shooter, const VECTOR* origin, const VECTOR* muzzle, void* victim, const VECTOR* target, const VECTOR* driveBy,
                                         DWORD crossHair, DWORD effects);
 // 0x000b6050
 bool __stdcall GameWeaponFireSniper(void* weapon, void* shooter);
 // 0x00151b20
-extern DWORD g_playerDefaultColors[1000];
+extern DWORD dwHudColors[1000];
 // 0x0018f6c0
-extern DWORD g_playerColors[1000];
-namespace PlayerColors
-{
+extern DWORD dwUseHudColors[1000];
 // 0x000a6fc0
-void Initialize();
+void GameResetRadarColors();
 // 0x000a6f50
-void __stdcall Set(DWORD index, DWORD color);
+void __stdcall SetRadarColor(DWORD index, DWORD color);
 // 0x000a6f70
-DWORD __stdcall Get(DWORD index);
-} // namespace PlayerColors
+DWORD __stdcall TranslateColorCodeToRGBA(DWORD index);
 // The effects parser uses the same23-byte native stream as DFF/TXD parsing.
 // Its single implementation,including borrowed-buffer lifecycle,is in modelfile.
 // 0x000b2790
@@ -284,7 +281,7 @@ void* GameRwCreateHierarchyAnimation(void* hierarchy);
 void* GameRwGetClumpSkin(void* clump);
 
 // 0x000b3e40
-DWORD __stdcall GameTestCameraSphere(const CVector* centre, float radius);
+DWORD __stdcall GameTestCameraSphere(const VECTOR* centre, float radius);
 
 // 0x000b1170
 void __stdcall GameRwSetRasterTexture(void* object, void* replacement);
@@ -313,7 +310,7 @@ float GameApproximateSqrt(float value);
 
 // Opaque GTA entity/clump/hierarchy layout, not SA-MP wrapper pointers.
 // 0x000b62f0
-BOOL GameCopyBoneMatrix(GameEntity* entity, CMatrix* out, int bone);
+BOOL GameCopyBoneMatrix(ENTITY_TYPE* entity, MATRIX4X4* out, int bone);
 
 // Opaque DWORD arguments/results; backend semantics are not established.
 // 0x000b14a0
@@ -326,7 +323,7 @@ void GameReplaceBuildingPoolModels(int model, int replacement);
 
 // Returns the unspilled extended difference.
 // 0x000b44a0
-float GameSubtractFloats(float first, float second);
+float FloatDifference(float first, float second);
 
 // dy squared plus dx squared, no intermediate float spill.
 // 0x000b4510
@@ -334,10 +331,10 @@ float __stdcall GameSquaredDistance2D(float x, float y, float otherX, float othe
 
 // Square root of dy squared plus dx squared.
 // 0x000b4540
-float __stdcall GameDistance2D(float x, float y, float otherX, float otherY);
+float __stdcall DistanceBetweenHorizontalPoints(float x, float y, float otherX, float otherY);
 
 // 0x000b4570
-float __stdcall GameDistanceBetweenPoints(float x, float y, float z, float otherX, float otherY, float otherZ);
+float __stdcall DistanceBetweenPoints(float x, float y, float z, float otherX, float otherY, float otherZ);
 
 // dz squared plus dy squared then dx squared.
 // 0x000b45b0
@@ -345,27 +342,27 @@ float __stdcall GameSquaredDistance3D(float x, float y, float z, float otherX, f
 
 // dx squared plus dy squared then dz squared; RET8.
 // 0x000b45f0
-float __stdcall GameSquaredDistanceVectors(const CVector* first, const CVector* second);
+float __stdcall GameSquaredDistanceVectors(const VECTOR* first, const VECTOR* second);
 
 // x squared plus y squared then z squared.
 // 0x000b4640
-float GameVectorLengthSquared(const CVector* vector);
+float GameVectorLengthSquared(const VECTOR* vector);
 
 // Inclusive signed unit bounds for all components; unordered values rejected.
 // 0x000b4670
-bool GameIsVectorWithinUnitBounds(const CVector* vector);
+bool GameIsVectorWithinUnitBounds(const VECTOR* vector);
 
 // Sequential stores and input reloads preserve native alias behavior.
 // 0x000b47b0
-void GameVectorCrossProductLocal(CVector* out, const CVector* left, const CVector* right);
+void GameVectorCrossProductLocal(VECTOR* out, const VECTOR* left, const VECTOR* right);
 
 // Square root of x squared plus y squared then z squared.
 // 0x000b47f0
-float GameVectorLength(const CVector* vector);
+float GetNormalisation(const VECTOR* vector);
 
 // Separate native entry, same arithmetic as RVA000B4640; original name unknown.
 // 0x000b4820
-float GameVectorLengthSquaredD3dx(const CVector* vector);
+float GameVectorLengthSquaredD3dx(const VECTOR* vector);
 
 // x squared plus y squared then z squared; cdecl.
 // 0x000b4b20
@@ -373,11 +370,11 @@ float GameLengthSquared3D(float x, float y, float z);
 
 // z products plus y products then x products.
 // 0x000b4b40
-float GameVectorDotProduct(const CVector* first, const CVector* second);
+float GameVectorDotProduct(const VECTOR* first, const VECTOR* second);
 
 // Three sequential component stores; native input/output alias behavior.
 // 0x000b4cf0
-void GameScaleVector(CVector* out, const CVector* vector, float scale);
+void GameScaleVector(VECTOR* out, const VECTOR* vector, float scale);
 
 // Native inclusive0..360 gate accepts NaN; preserves branch arithmetic.
 // 0x000b5520
@@ -396,6 +393,6 @@ void GameWriteGlobal9689E0(DWORD value);
 
 // Position12 bytes and float heading; null backend is not checked natively.
 // 0x000b6260
-void GameGetEntityPositionAndHeading(GameEntity* entity, CVector* position, float* heading);
+void GameGetEntityPositionAndHeading(ENTITY_TYPE* entity, VECTOR* position, float* heading);
 
 #endif // UTIL_H

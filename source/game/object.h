@@ -48,22 +48,22 @@ public:
     BYTE usesModelDrawDistance;
     BYTE cameraCollisionDisabled;
     float streamingDistance, collisionRadius;
-    CVector worldCentre;
+    VECTOR worldCentre;
     float cameraDistance;
     BYTE drawLast;
     BYTE unknown6d[0x40];
-    CVector eulerRotation;
+    VECTOR eulerRotation;
     BYTE unknownb9;
     DWORD unknownba;
     WORD attachedVehicle, attachedObject;
-    CVector attachmentOffset, attachmentRotation;
+    VECTOR attachmentOffset, attachmentRotation;
     BYTE attachmentRotationSync;
-    CMatrix targetMatrix, baseMatrix;
+    MATRIX4X4 targetMatrix, baseMatrix;
     float moveDistance;
     DWORD moveStartTick, lastMoveTick;
     GameQuaternion targetQuaternion, interpolatedQuaternion, startQuaternion;
     // Native GetEulerInverted ordering: normalized input y, x, z.
-    CVector targetEuler, angleDelta;
+    VECTOR targetEuler, angleDelta;
     BYTE motionFlags;
     float moveSpeed;
     BYTE unknown1b4, rotationEnabled;
@@ -79,7 +79,7 @@ public:
 
     // Direct pointer to the internal Euler vector; no copy or backend query.
     // 0x000715c0
-    CVector* GetRotation()
+    VECTOR* GetRotation()
     {
         return &eulerRotation;
     }
@@ -90,7 +90,7 @@ public:
     }
     // Native eleven-word entry; lightingRequest retains its raw byte.
     // 0x000a8d00
-    CObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour);
+    CObject(int model, float x, float y, float z, VECTOR rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour);
     // 0x000a9020
     virtual ~CObject();
     // 0x000a79a0
@@ -98,7 +98,7 @@ public:
     // 0x000a79f0
     virtual void Remove();
     // 0x000a7f30
-    void AttachToGameEntity(void* target, const CVector* offset, const CVector* rotation);
+    void AttachToGameEntity(void* target, const VECTOR* offset, const VECTOR* rotation);
     // 0x000a8b10
     void ProcessFrameObjectsOnce();
     // Render/Draw names follow the DL API map; original SA-MP spelling unconfirmed.
@@ -109,9 +109,9 @@ public:
     // 0x000a7a10
     void UpdateAttachedObjectRotation();
     // 0x000a7d00
-    void SetAttachedVehicle(WORD id, const CVector* offset, const CVector* rotation);
+    void SetAttachedVehicle(WORD id, const VECTOR* offset, const VECTOR* rotation);
     // 0x000a7d90
-    void SetAttachedObject(WORD id, const CVector* offset, const CVector* rotation, BYTE flag);
+    void SetAttachedObject(WORD id, const VECTOR* offset, const VECTOR* rotation, BYTE flag);
     // 0x000a80b0
     BOOL IsMoving();
     // 0x000a79c0
@@ -131,7 +131,7 @@ public:
     // 0x000a9150
     void ProcessStreaming();
     // 0x000a7bb0
-    float GetDistanceToTarget(const CMatrix* matrix);
+    float GetDistanceToTarget(const MATRIX4X4* matrix);
     // 0x000a7e30
     void AttachToVehicle(CVehicle* vehicle);
     // 0x000a7eb0
@@ -155,7 +155,7 @@ public:
     // 0x000a8ac0
     void ShutdownMaterialText();
     // 0x000a7c90
-    void SetRotation(const CVector* rotation);
+    void SetRotation(const VECTOR* rotation);
     // 0x000a7c20
     void Stop();
     // Native angle helper ignores this but consumes two float words.
@@ -189,13 +189,13 @@ STATIC_ASSERT(sizeof(CObject) == 0x119c);
 // 0x001e04a8
 extern BYTE g_objectRenderFlag;
 // 0x001e0450
-extern CMatrix g_objectAttachmentMatrix;
+extern MATRIX4X4 g_objectAttachmentMatrix;
 // 0x001e049c
-extern CVector g_objectAttachmentZeroSpeed;
+extern VECTOR g_objectAttachmentZeroSpeed;
 // 0x001e0498
 extern void* g_objectSharedMaterialTexture;
 // 0x000b3830
-GameEntity* __stdcall GamePoolObjectGetAt(int handle);
+ENTITY_TYPE* __stdcall GamePool_Object_GetAt(int handle);
 // 0x000a8b00
 void* __cdecl ObjectFrameIdentity(void* object, void* data);
 // Raw render traversal callbacks return the input atomic pointer.

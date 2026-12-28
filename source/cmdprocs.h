@@ -2,74 +2,71 @@
 #define CMDPROCS_H
 
 #include "game/scripting.h"
-namespace Commands
-{
 // 0x00067f50
-void Default(char* params);
+void cmdDefaultCmdProc(char* params);
 // 0x00067f70
-void TestDeathWindow(char* params);
+void cmdTestDeathWindow(char* params);
 // 0x00068050
-void ToggleCameraTargetLabels(char* params);
+void cmdCameraTargetLabels(char* params);
 // 0x00068060
-void SetChatPageSize(char* params);
+void cmdPageSize(char* params);
 // 0x000680e0
-void SetChatFontSize(char* params);
+void cmdFontSize(char* params);
 // 0x00068190
-void DrawNameTagStatus(char* params);
+void cmdNameTagStatus(char* params);
 // 0x000681a0
-void DrawChatTimestamps(char* params);
+void cmdTimestamp(char* params);
 // 0x00068200
-void ToggleAudioStreamMessages(char* params);
+void cmdAudioMsg(char* params);
 // 0x00068270
-void ToggleURLMessages(char* params);
+void cmdLogUrls(char* params);
 // 0x000682e0
-void ToggleHudScaleFix(char* params);
+void cmdHudScaleFix(char* params);
 // 0x000682f0
-void PrintMemory(char* params);
+void cmdMem(char* params);
 // 0x00068310
-void SetFrameLimiter(char* params);
+void cmdSetFrameLimit(char* params);
 // 0x000683a0
-void ToggleHeadMoves(char* params);
+void cmdHeadMove(char* params);
 // 0x00068420
-void Quit(char* params);
+void cmdQuit(char* params);
 // 0x00068430
-void CmpStat(char* params);
+void cmdCmpStat(char* params);
 // 0x00068440
-void SavePosition(char* params);
+void cmdSavePos(char* params);
 // 0x000685c0
-void SavePositionOnly(char* params);
+void cmdRawSave(char* params);
 // 0x00068740
-void DebugSetPlayerSkin(char* params);
+void cmdPlayerSkin(char* params);
 // 0x000687b0
-void DebugCreateVehicle(char* params);
+void cmdCreateVehicle(char* params);
 // 0x000688f0
-void DebugEnableVehicleSelection(char* params);
+void cmdSelectVehicle(char* params);
 // 0x00068910
-void DebugSetWorldWeather(char* params);
+void cmdSetWeather(char* params);
 // 0x00068960
-void DebugSetWorldTime(char* params);
+void cmdSetTime(char* params);
 // 0x00068a10
-void PrintCurrentInterior(char* params);
+void cmdShowInterior(char* params);
 // 0x00068a40
-void ToggleObjectsLight(char* params);
+void cmdToggleObjectLight(char* params);
 // 0x00068a60
-void ToggleDebugLabels(char* params);
+void cmdDebugLabels(char* params);
 // 0x00068a70
-void SendRconCommand(char* params);
+void cmdRcon(char* params);
 // 0x00068b50
-void Setup();
-} // namespace Commands
+void SetupCommands();
 // 0x000c5550
-void ClientRequestQuit();
+void QuitGame();
 // 0x00156ac8
 extern BYTE g_commandCameraTargetLabels;
 // 0x00154698
 extern DWORD g_commandObjectLighting;
 // 0x0011bde4
-extern const Scripting::OpcodeInfo g_commandGetInterior;
+extern const SCRIPT_COMMAND g_commandGetInterior;
 // 0x0011bdd0
-extern const Scripting::OpcodeInfo g_commandGetVehicleAngle;
+extern const SCRIPT_COMMAND get_car_z_angle;
 // 0x0011bdf8
-extern const Scripting::OpcodeInfo g_commandGetActorAngle;
+extern const SCRIPT_COMMAND get_actor_z_angle;
 
 #endif // CMDPROCS_H

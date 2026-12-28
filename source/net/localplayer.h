@@ -10,24 +10,24 @@
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-struct LocalOnfootSyncData
+struct ONFOOT_SYNC_DATA
 {
     WORD leftRight, upDown, keys;
-    CVector position;
+    VECTOR position;
     GameQuaternion rotation;
     BYTE health, armour;
     BYTE weapon : 6;
     BYTE aim : 2;
     BYTE specialAction;
-    CVector speed, surfingOffset;
+    VECTOR speed, surfingOffset;
     WORD surfingVehicle;
     DWORD animation;
 };
-struct LocalIncarSyncData
+struct INCAR_SYNC_DATA
 {
     WORD vehicle, leftRight, upDown, keys;
     GameQuaternion rotation;
-    CVector position, speed;
+    VECTOR position, speed;
     float health;
     BYTE pedHealth, armour;
     BYTE weapon : 6;
@@ -41,28 +41,28 @@ struct LocalIncarSyncData
     };
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(LocalOnfootSyncData) == 68);
-STATIC_ASSERT(sizeof(LocalIncarSyncData) == 63);
+STATIC_ASSERT(sizeof(ONFOOT_SYNC_DATA) == 68);
+STATIC_ASSERT(sizeof(INCAR_SYNC_DATA) == 63);
 
 #pragma pack(push, 1)
-struct LocalAimSyncData
+struct AIM_SYNC_DATA
 {
     BYTE cameraMode;
-    CVector front;
-    CVector position;
+    VECTOR front;
+    VECTOR position;
     float aimZ;
     BYTE zoom : 6;
     BYTE weaponState : 2;
     BYTE aspect;
 };
-struct LocalTrailerSyncData
+struct TRAILER_SYNC_DATA
 {
     WORD vehicle;
-    CVector position;
+    VECTOR position;
     GameQuaternion rotation;
-    CVector speed, turnSpeed;
+    VECTOR speed, turnSpeed;
 };
-struct LocalPassengerSyncData
+struct PASSENGER_SYNC_DATA
 {
     WORD vehicle;
     BYTE seat : 6;
@@ -72,25 +72,25 @@ struct LocalPassengerSyncData
     BYTE aim : 2;
     BYTE health, armour;
     WORD leftRight, upDown, keys;
-    CVector position;
+    VECTOR position;
 };
-struct LocalSpectatorSyncData
+struct SPECTATOR_SYNC_DATA
 {
     WORD leftRight, upDown, keys;
-    CVector position;
+    VECTOR position;
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(LocalAimSyncData) == 31);
-STATIC_ASSERT(sizeof(LocalSpectatorSyncData) == 18);
-STATIC_ASSERT(sizeof(LocalTrailerSyncData) == 54);
-STATIC_ASSERT(sizeof(LocalPassengerSyncData) == 24);
+STATIC_ASSERT(sizeof(AIM_SYNC_DATA) == 31);
+STATIC_ASSERT(sizeof(SPECTATOR_SYNC_DATA) == 18);
+STATIC_ASSERT(sizeof(TRAILER_SYNC_DATA) == 54);
+STATIC_ASSERT(sizeof(PASSENGER_SYNC_DATA) == 24);
 
 #pragma pack(push, 1)
 struct UnoccupiedSyncData
 {
     WORD vehicle;
     BYTE seat;
-    CVector right, up, position, speed, turnSpeed;
+    VECTOR right, up, position, speed, turnSpeed;
     float health;
 };
 #pragma pack(pop)
@@ -101,82 +101,79 @@ struct BulletSyncData
 {
     BYTE type;
     WORD targetId;
-    CVector origin, target, offset;
+    VECTOR origin, target, offset;
     BYTE weapon;
 };
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(BulletSyncData) == 40);
-STATIC_ASSERT(offsetof(LocalOnfootSyncData, position) == 6);
-STATIC_ASSERT(offsetof(LocalOnfootSyncData, rotation) == 0x12);
-STATIC_ASSERT(offsetof(LocalOnfootSyncData, health) == 0x22);
-STATIC_ASSERT(offsetof(LocalOnfootSyncData, speed) == 0x26);
-STATIC_ASSERT(offsetof(LocalOnfootSyncData, surfingOffset) == 0x32);
-STATIC_ASSERT(offsetof(LocalOnfootSyncData, animation) == 0x40);
-STATIC_ASSERT(offsetof(LocalIncarSyncData, rotation) == 8);
-STATIC_ASSERT(offsetof(LocalIncarSyncData, position) == 0x18);
-STATIC_ASSERT(offsetof(LocalIncarSyncData, speed) == 0x24);
-STATIC_ASSERT(offsetof(LocalIncarSyncData, health) == 0x30);
-STATIC_ASSERT(offsetof(LocalIncarSyncData, pedHealth) == 0x34);
-STATIC_ASSERT(offsetof(LocalIncarSyncData, trailer) == 0x39);
-STATIC_ASSERT(offsetof(LocalIncarSyncData, modelData) == 0x3b);
-STATIC_ASSERT(offsetof(LocalAimSyncData, aimZ) == 25);
-STATIC_ASSERT(offsetof(LocalAimSyncData, aspect) == 30);
-STATIC_ASSERT(offsetof(LocalTrailerSyncData, rotation) == 14);
-STATIC_ASSERT(offsetof(LocalTrailerSyncData, speed) == 30);
-STATIC_ASSERT(offsetof(LocalPassengerSyncData, keys) == 10);
-STATIC_ASSERT(offsetof(LocalPassengerSyncData, position) == 12);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, position) == 6);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, rotation) == 0x12);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, health) == 0x22);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, speed) == 0x26);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, surfingOffset) == 0x32);
+STATIC_ASSERT(offsetof(ONFOOT_SYNC_DATA, animation) == 0x40);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, rotation) == 8);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, position) == 0x18);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, speed) == 0x24);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, health) == 0x30);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, pedHealth) == 0x34);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, trailer) == 0x39);
+STATIC_ASSERT(offsetof(INCAR_SYNC_DATA, modelData) == 0x3b);
+STATIC_ASSERT(offsetof(AIM_SYNC_DATA, aimZ) == 25);
+STATIC_ASSERT(offsetof(AIM_SYNC_DATA, aspect) == 30);
+STATIC_ASSERT(offsetof(TRAILER_SYNC_DATA, rotation) == 14);
+STATIC_ASSERT(offsetof(TRAILER_SYNC_DATA, speed) == 30);
+STATIC_ASSERT(offsetof(PASSENGER_SYNC_DATA, keys) == 10);
+STATIC_ASSERT(offsetof(PASSENGER_SYNC_DATA, position) == 12);
 STATIC_ASSERT(offsetof(UnoccupiedSyncData, position) == 27);
 STATIC_ASSERT(offsetof(UnoccupiedSyncData, health) == 63);
 STATIC_ASSERT(offsetof(BulletSyncData, targetId) == 1);
 STATIC_ASSERT(offsetof(BulletSyncData, origin) == 3);
 STATIC_ASSERT(offsetof(BulletSyncData, weapon) == 39);
 
-class CPed;
+class CPlayerPed;
 class CEntity;
 class CVehicle;
-struct CVector;
+struct VECTOR;
 struct PedBulletData;
-namespace Scripting
-{
-struct OpcodeInfo;
-}
+struct SCRIPT_COMMAND;
 #pragma pack(push, 1)
-struct LocalSpawnInfo
+struct PLAYER_SPAWN_INFO
 {
     BYTE team;
     int model, customModel;
     BYTE unknown09;
-    CVector position;
+    VECTOR position;
     float rotation;
     int weapons[3], ammo[3];
 };
 
 enum
 {
-    LocalSpawnInfoWireSize = sizeof(LocalSpawnInfo)
+    LocalSpawnInfoWireSize = sizeof(PLAYER_SPAWN_INFO)
 };
 
 struct LocalPlayerState
 {
-    CPed* ped;
-    LocalTrailerSyncData trailer;
-    LocalOnfootSyncData onfoot;
-    LocalPassengerSyncData passenger;
-    LocalIncarSyncData incar;
-    LocalAimSyncData aim;
+    CPlayerPed* ped;
+    TRAILER_SYNC_DATA trailer;
+    ONFOOT_SYNC_DATA onfoot;
+    PASSENGER_SYNC_DATA passenger;
+    INCAR_SYNC_DATA incar;
+    AIM_SYNC_DATA aim;
     DWORD active, wasted;
     WORD currentVehicle, lastVehicle;
     DWORD animation, animationSent;
     WORD cameraTargets[4];
     DWORD cameraTargetTick;
-    CVector headDirection;
+    VECTOR headDirection;
     DWORD headUpdateTick, headTaskTick, lastChangedDataTick;
     DWORD spectating;
     BYTE team;
     WORD unknown131;
     DWORD lastSendTick, lastSpectatorSendTick, lastAimSendTick, lastStatsSendTick;
     DWORD spawnPermission, classSelectionTick, initialSelectionTick;
-    LocalSpawnInfo spawnInfo;
+    PLAYER_SPAWN_INFO spawnInfo;
     DWORD hasSpawnInfo;
     DWORD weaponsUpdateTick;
     WORD aimedPlayer, aimedActor;
@@ -190,7 +187,7 @@ struct LocalPlayerState
     DWORD surfingTick;
     CEntity* surfingEntity;
     DWORD surfingLocked, surfingMode;
-    CVector surfingOffset;
+    VECTOR surfingOffset;
     DWORD unknown2f6, rawSurfState2fa;
     DWORD wantsAnotherClass;
     int selectedClass;
@@ -246,10 +243,10 @@ public:
     }
     BYTE GetTeamOutOfLine();
     // 0x00004230
-    BYTE GetAimTargetOffset(WORD* id, CVector* offset);
+    BYTE GetAimTargetOffset(WORD* id, VECTOR* offset);
 
     // 0x00002da0
-    CPed* GetPed()
+    CPlayerPed* GetPed()
     {
         return m_state.ped;
     }
@@ -403,10 +400,10 @@ public:
     void PrevClass();
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(LocalSpawnInfo) == 50);
-STATIC_ASSERT(offsetof(LocalSpawnInfo, position) == 10);
-STATIC_ASSERT(offsetof(LocalSpawnInfo, weapons) == 26);
-STATIC_ASSERT(offsetof(LocalSpawnInfo, ammo) == 38);
+STATIC_ASSERT(sizeof(PLAYER_SPAWN_INFO) == 50);
+STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, position) == 10);
+STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, weapons) == 26);
+STATIC_ASSERT(offsetof(PLAYER_SPAWN_INFO, ammo) == 38);
 STATIC_ASSERT(offsetof(LocalPlayerState, ped) == 0x0);
 STATIC_ASSERT(offsetof(LocalPlayerState, trailer) == 0x4);
 STATIC_ASSERT(offsetof(LocalPlayerState, onfoot) == 0x3a);
@@ -461,7 +458,7 @@ STATIC_ASSERT(offsetof(LocalPlayerState, tiresDamage) == 0x327);
 STATIC_ASSERT(sizeof(LocalPlayerState) == 0x328);
 STATIC_ASSERT(sizeof(CLocalPlayer) == 0x328);
 // 0x00117854
-extern const Scripting::OpcodeInfo g_localPedCameraCommand;
+extern const SCRIPT_COMMAND camera_on_actor;
 // 0x0013c0b0
 extern DWORD g_localAimSendRate;
 // 0x00117980
@@ -470,26 +467,26 @@ extern const char g_localClassSelectionMessage[];
 // 0x0013c0a0
 extern DWORD g_localSkipInitialState;
 // 0x00117840
-extern const Scripting::OpcodeInfo g_localTrainCameraCommand;
+extern const SCRIPT_COMMAND g_localTrainCameraCommand;
 // 0x0013c0a4
 extern DWORD g_localTrainCameraTick;
 
-struct CVector;
-class CMatrix;
+struct VECTOR;
+class MATRIX4X4;
 // 0x001569a8
-extern CVector g_localSurfPedTurnSpeed;
+extern VECTOR g_localSurfPedTurnSpeed;
 // 0x001569b8
-extern CMatrix g_localSurfPedMatrix;
+extern MATRIX4X4 g_localSurfPedMatrix;
 // 0x001569f8
-extern CVector g_localSurfEntitySpeed;
+extern VECTOR g_localSurfEntitySpeed;
 // 0x00156a08
-extern CMatrix g_localSurfInverseMatrix;
+extern MATRIX4X4 g_localSurfInverseMatrix;
 // 0x00156a48
-extern CVector g_localSurfPedSpeed;
+extern VECTOR g_localSurfPedSpeed;
 // 0x00156a58
-extern CMatrix g_localSurfEntityMatrix;
+extern MATRIX4X4 g_localSurfEntityMatrix;
 // 0x00156aa4
-extern CVector g_localSurfEntityTurnSpeed;
+extern VECTOR g_localSurfEntityTurnSpeed;
 
 // 0x0013c0a8
 extern DWORD g_localOnFootSendRate;

@@ -70,7 +70,7 @@ public:
     void UpdateAttachedObjectRotations();
 
     // 0x00012d70
-    WORD FindInRay(float maxDistance, const CVector* origin, const CVector* end);
+    WORD FindInRay(float maxDistance, const VECTOR* origin, const VECTOR* end);
     // 0x00012ce0
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
     // 0x00012a90
@@ -79,7 +79,7 @@ public:
     void DrawLast();
     // Native Create has no ID bounds guard.
     // 0x000127d0
-    BOOL Create(WORD id, int model, CVector position, CVector rotation, float drawDistance);
+    BOOL Create(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance);
     // 0x00012700
     CObjectPool();
     // 0x00013060

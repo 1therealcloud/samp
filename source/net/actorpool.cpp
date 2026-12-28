@@ -50,11 +50,11 @@ void __stdcall ActorPoolUnused(int, int)
 }
 
 // 0x00001770
-WORD CActorPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue)
+WORD CActorPool::FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float rayValue)
 {
     struct RayPoint
     {
-        CVector point;
+        VECTOR point;
         float value;
         DWORD unknown10;
     };
@@ -80,7 +80,7 @@ WORD CActorPool::FindInRay(float maxCameraDistance, const CVector* origin, const
             continue;
         if (!(actor->GetDistanceToCamera() < maxCameraDistance))
             continue;
-        CVector centre;
+        VECTOR centre;
         actor->GetBoundCentre(&centre);
         if (!GameTestEntityLineSphere(&from.point, &to.point, actor->m_pGameEntity, &centre, 1.5f, 1))
             continue;
@@ -125,7 +125,7 @@ BOOL CActorPool::Create(const ActorCreateInfo* info)
     // Native deliberately performs no ID bounds check.
     if (actors[info->id])
     {
-        g_pChat->AddDebugMessage("Warning: actor %u was not deleted", (unsigned)info->id);
+        pChatWindow->AddDebugMessage("Warning: actor %u was not deleted", (unsigned)info->id);
         Delete(info->id);
     }
     actors[info->id] = new CActor(info->model, info->position.x, info->position.y, info->position.z, info->heading);

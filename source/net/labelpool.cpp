@@ -71,13 +71,13 @@ BOOL CLabelPool::Delete(WORD id)
 // 0x00001350
 void CLabelPool::Draw()
 {
-    CPed* local = g_pGame->GetPlayerPed();
-    if (!local || !g_pNetGame)
+    CPlayerPed* local = pGame->GetPlayerPed();
+    if (!local || !pNetGame)
         return;
-    CPlayerPool* players = g_pNetGame->GetPlayerPool();
-    CVehiclePool* vehicles = g_pNetGame->GetVehiclePool();
-    if (g_deviceLabel)
-        g_deviceLabel->Begin();
+    CPlayerPool* players = pNetGame->GetPlayerPool();
+    CVehiclePool* vehicles = pNetGame->GetVehiclePool();
+    if (pLabel)
+        pLabel->Begin();
     for (int id = 0; id < 2048; id++)
     {
         if (!active[id])
@@ -94,14 +94,14 @@ void CLabelPool::Draw()
             // Native calls the predicate before a separate live lookup.
             if (!players->GetPlayer(entry->attachedPlayer)->IsActive())
                 continue;
-            CPed* ped = players->GetPlayer(entry->attachedPlayer)->GetPed();
+            CPlayerPed* ped = players->GetPlayer(entry->attachedPlayer)->GetPed();
             if (!ped)
                 continue;
             // result unused, but the original references it here
             players->GetPlayer(entry->attachedPlayer)->GetVehicle();
             if (!(ped->GetDistanceToLocalPlayer() <= entry->drawDistance))
                 continue;
-            CVector bone;
+            VECTOR bone;
             ped->GetBonePosition(8, &bone);
             position.x = bone.x + entry->position.x;
             position.y = bone.y + entry->position.y;
@@ -118,18 +118,18 @@ void CLabelPool::Draw()
                 continue;
             if (!(object->GetDistanceToLocalPlayer() <= entry->drawDistance))
                 continue;
-            CMatrix matrix;
+            MATRIX4X4 matrix;
             object->GetMatrix(&matrix);
-            CVector offset;
+            VECTOR offset;
             offset.x = entry->position.x;
             offset.y = entry->position.y;
             offset.z = entry->position.z;
-            CVector world;
+            VECTOR world;
             GameTransformPoint(&world, &matrix, &offset);
             position.x = world.x;
             position.y = world.y;
             position.z = world.z;
-            g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
+            pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
             continue;
         }
         else
@@ -139,12 +139,12 @@ void CLabelPool::Draw()
             position.x = entry->position.x;
             position.y = entry->position.y;
             position.z = entry->position.z;
-            g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
+            pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
             continue;
         }
         // Per-label Draw remains unconditional even when Begin was skipped.
-        g_deviceLabel->Draw((CVector*)&position, entry->text, entry->color, shadow, entry->behindWalls);
+        pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
     }
-    if (g_deviceLabel)
-        g_deviceLabel->End();
+    if (pLabel)
+        pLabel->End();
 }

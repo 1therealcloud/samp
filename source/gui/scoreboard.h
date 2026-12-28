@@ -9,7 +9,7 @@
 #include "net/playerpool.h"
 
 #pragma pack(push, 1)
-struct ScoreboardRow
+struct PLAYER_SCORE_INFO
 {
     DWORD color;
     char name[29];
@@ -17,7 +17,7 @@ struct ScoreboardRow
     int score;
     DWORD ping;
 };
-class CScoreboard
+class CScoreBoard
 {
 public:
     BOOL enabled;
@@ -31,7 +31,7 @@ public:
     DWORD unknown3c;
     int sortMode;
     // 0x0006e460
-    CScoreboard(IDirect3DDevice9* device);
+    CScoreBoard(IDirect3DDevice9* device);
     // 0x0006e360
     void Recalc();
     // 0x0006e3c0
@@ -50,9 +50,9 @@ public:
     void Draw();
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(CScoreboard) == 0x44);
-STATIC_ASSERT(sizeof(ScoreboardRow) == 45);
+STATIC_ASSERT(sizeof(CScoreBoard) == 0x44);
+STATIC_ASSERT(sizeof(PLAYER_SCORE_INFO) == 45);
 // 0x0006e310
-void ScoreboardSwapRows(ScoreboardRow* first, ScoreboardRow* second);
+void SwapPlayerInfo(PLAYER_SCORE_INFO* first, PLAYER_SCORE_INFO* second);
 
 #endif // SCOREBOARD_H

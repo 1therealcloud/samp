@@ -11,7 +11,7 @@ extern char g_clientCacheDirectory[261];
 extern char g_clientDataDirectory[261];
 extern char g_clientChatFilename[264];
 extern char g_clientConfigFilename[520];
-extern ClientSettings g_clientSettings;
+extern GAME_SETTINGS tSettings;
 
 
 // 0x00065680

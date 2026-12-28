@@ -27,7 +27,7 @@ DWORD g_gamePatchValue1546f4 = 0x461c4000;
 // 0x001e04b0
 DWORD g_gameScanList[40000] = {0};
 // 0x002075b0
-GamePedModelRecord g_gamePedModels[319] = {0};
+PED_MODEL g_gamePedModels[319] = {0};
 // 0x0020ca70
 GameModelRecord32 g_gameModelRecords[20000] = {0};
 // 0x002a8e70
@@ -209,7 +209,7 @@ void GameIncreasePoolLimits()
 }
 
 // 0x000aa300
-BOOL GameInitializeVersionPatches()
+BOOL ApplyPreGamePatches()
 {
     BYTE* version = (BYTE*)0x747483;
     int count = 0;
@@ -222,17 +222,17 @@ BOOL GameInitializeVersionPatches()
             return FALSE;
     }
     if (*version == 0x89)
-        g_gameVersion = 1;
+        iGtaVersion = 1;
     else if (*version == 0xc8)
-        g_gameVersion = 2;
+        iGtaVersion = 2;
     DWORD oldProtect;
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
     {
         VirtualProtect((void*)0x747483, 6, PAGE_EXECUTE_READWRITE, &oldProtect);
         *(BYTE*)0xc8d4c0 = 5;
         memset((void*)0x747483, 0x90, 6);
     }
-    else if (g_gameVersion == 2)
+    else if (iGtaVersion == 2)
     {
         VirtualProtect((void*)0x7474d3, 6, PAGE_EXECUTE_READWRITE, &oldProtect);
         *(BYTE*)0xc8d4c0 = 5;
@@ -322,12 +322,12 @@ void GameRelocateScanList()
     int x = 0;
     while (x != 14)
     {
-        if (g_gameVersion == 1)
+        if (iGtaVersion == 1)
         {
             VirtualProtect((void*)g_gameScanDirectUSA[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
             *(DWORD*)g_gameScanDirectUSA[x] = (DWORD)scanList;
         }
-        else if (g_gameVersion == 2)
+        else if (iGtaVersion == 2)
         {
             VirtualProtect((void*)g_gameScanDirectEU[x], 4, PAGE_EXECUTE_READWRITE, &oldProtection);
             *(DWORD*)g_gameScanDirectEU[x] = (DWORD)scanList;
@@ -337,12 +337,12 @@ void GameRelocateScanList()
     x = 0;
     while (x != 56)
     {
-        if (g_gameVersion == 1)
+        if (iGtaVersion == 1)
         {
             VirtualProtect((void*)g_gameScanOperandUSA[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
             *(DWORD*)(g_gameScanOperandUSA[x] + 3) = (DWORD)scanList;
         }
-        else if (g_gameVersion == 2)
+        else if (iGtaVersion == 2)
         {
             VirtualProtect((void*)g_gameScanOperandEU[x], 8, PAGE_EXECUTE_READWRITE, &oldProtection);
             *(DWORD*)(g_gameScanOperandEU[x] + 3) = (DWORD)scanList;
@@ -418,7 +418,7 @@ void GameRelocateModelFlags()
 }
 
 // 0x000aaa50
-void GameApplyDebugInitializationPatches()
+void ApplyDebugLevelPatches()
 {
     DWORD ignoredProtection;
     VirtualProtect((void*)0x704e8a, 5, PAGE_EXECUTE_READWRITE, &ignoredProtection);
@@ -432,21 +432,21 @@ void GameApplyDebugInitializationPatches()
     GameRelocateModelRecords();
     GameIncreasePoolLimits();
     VirtualProtect((void*)0x47bf54, 4, PAGE_EXECUTE_READWRITE, &ignoredProtection);
-    GameInstallEventOpcodes();
+    InstallSCMEventsProcessor();
 }
 
 // 0x000aaad0
-void GameApplyInGamePatches()
+void ApplyInGamePatches()
 {
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
     {
-        g_gameSetFarClipAddress = 0x7ee2a0;
-        g_gameSetFarClipReturn = 0x7ee2a9;
+        dwFarClipHookAddr = 0x7ee2a0;
+        dwFarClipReturnAddr = 0x7ee2a9;
     }
     else
     {
-        g_gameSetFarClipAddress = 0x7ee2e0;
-        g_gameSetFarClipReturn = 0x7ee2e9;
+        dwFarClipHookAddr = 0x7ee2e0;
+        dwFarClipReturnAddr = 0x7ee2e9;
     }
     GameRelocateScanList();
     GameRelocatePedModels();
@@ -463,7 +463,7 @@ void GameApplyInGamePatches()
     memset((void*)0x0053c159, 0x90, 5);
     UnFuck((void*)0x0053c136, 5);
     memset((void*)0x0053c136, 0x90, 5);
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
     {
         UnFuck((void*)0x00748063, 5);
         memset((void*)0x00748063, 0x90, 5);
@@ -590,7 +590,7 @@ void GameApplyInGamePatches()
     memset((void*)0x006a8500, 0xc3, 0x77);
     UnFuck((void*)0x00593d7c, 5);
     memset((void*)0x00593d7c, 0x90, 5);
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
     {
         UnFuck((void*)0x007469af, 2);
         *(BYTE*)0x007469af = 0x33;
@@ -677,6 +677,6 @@ void GameApplyInGamePatches()
     UnFuck((void*)0x004c3a5b, 10);
     memset((void*)0x004c3a5b, 0x90, 10);
     UnFuck((void*)0x0047bf54, 4);
-    GameInstallEventOpcodes();
+    InstallSCMEventsProcessor();
     return;
 }

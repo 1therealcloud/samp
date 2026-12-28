@@ -7,7 +7,7 @@
 
 #pragma pack(push, 1)
 // Packed 40-byte record.
-struct VehiclePoolQueueEntry
+struct VEHICLE_SPAWN_INFO
 {
     union
     {
@@ -16,7 +16,7 @@ struct VehiclePoolQueueEntry
         {
             WORD id;
             int model;
-            CVector position;
+            VECTOR position;
             float rotation;
             signed char primaryColor, secondaryColor;
             float health;
@@ -31,16 +31,16 @@ class CVehiclePool
 public:
     // First native stack word unused; endpoints are the second and third words.
     // 0x0001e970
-    WORD FindInLine(DWORD unused, const CVector* origin, const CVector* end);
+    WORD FindInLine(DWORD unused, const VECTOR* origin, const VECTOR* end);
 
     // Fourth raw word is copied into both native ray records.
     // 0x0001e9f0
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius);
+    WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius);
     // 0x0001ee80
     void Process();
     // Native Create indexes the WORD ID without a bounds guard.
     // 0x0001eb40
-    BOOL Create(const VehiclePoolQueueEntry* entry);
+    BOOL Create(const VEHICLE_SPAWN_INFO* entry);
     // Mutates queued train IDs/models in place and clears active even on failure.
     // 0x0001edc0
     void ProcessWaitingList();
@@ -65,7 +65,7 @@ public:
     // 0x0001e730
     int FindNearestToPoint(float x, float y, float z);
     // 0x0001e7d0
-    void Queue(const VehiclePoolQueueEntry* entry);
+    void Queue(const VEHICLE_SPAWN_INFO* entry);
     // Native ID overload has no bounds check.
     // 0x0001e680
     DWORD GetRef(int id);
@@ -76,7 +76,7 @@ public:
     // 0x0001e8e0
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
     int m_nLargestId;
-    VehiclePoolQueueEntry queue[100];
+    VEHICLE_SPAWN_INFO queue[100];
     DWORD queueActive[100];
     CVehicle* m_pObjects[2000];
     BOOL m_bNotEmpty[2000];
@@ -88,7 +88,7 @@ public:
     BOOL isActive[2000];
     BOOL isDestroyed[2000];
     DWORD destroyTick[2000];
-    CVector spawnPosition[2000];
+    VECTOR spawnPosition[2000];
     DWORD licensePlatesReady;
     // 0x00002df0
     void SetUnoccupiedSyncOwner(WORD vehicle, WORD player)
@@ -126,9 +126,9 @@ STATIC_ASSERT(offsetof(CVehiclePool, lastTick) == 0x9dd4);
 STATIC_ASSERT(offsetof(CVehiclePool, isActive) == 0xbd14);
 STATIC_ASSERT(offsetof(CVehiclePool, licensePlatesReady) == 0x17894);
 STATIC_ASSERT(sizeof(CVehiclePool) == 0x17898);
-STATIC_ASSERT(sizeof(VehiclePoolQueueEntry) == 40);
-STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, model) == 2);
-STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, health) == 0x18);
-STATIC_ASSERT(offsetof(VehiclePoolQueueEntry, siren) == 0x27);
+STATIC_ASSERT(sizeof(VEHICLE_SPAWN_INFO) == 40);
+STATIC_ASSERT(offsetof(VEHICLE_SPAWN_INFO, model) == 2);
+STATIC_ASSERT(offsetof(VEHICLE_SPAWN_INFO, health) == 0x18);
+STATIC_ASSERT(offsetof(VEHICLE_SPAWN_INFO, siren) == 0x27);
 
 #endif // VEHICLEPOOL_H

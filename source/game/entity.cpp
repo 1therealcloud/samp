@@ -13,7 +13,7 @@
 #include "net/localplayer.h"
 
 // 0x0011e604
-const Scripting::OpcodeInfo g_entityTeleportCommand = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND put_train_at = {0x7c7, {0x69, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0018de4c
 GameEntityCollisionShape g_entityCollisionShapeB = {0};
 // 0x0018de60
@@ -26,7 +26,7 @@ DWORD g_unused18DE78 = 0;
 void* g_entityCollisionEntity = 0;
 
 // 0x0009e950
-void CEntity::GetMatrix(CMatrix* matrix)
+void CEntity::GetMatrix(MATRIX4X4* matrix)
 {
     if (!m_pGameEntity || !m_pGameEntity->matrix)
         return;
@@ -45,7 +45,7 @@ void CEntity::GetMatrix(CMatrix* matrix)
 }
 
 // 0x0009ea00
-void CEntity::SetMatrix(CMatrix matrix)
+void CEntity::SetMatrix(MATRIX4X4 matrix)
 {
     if (!m_pGameEntity || !m_pGameEntity->matrix)
         return;
@@ -69,8 +69,8 @@ void CEntity::UpdateRwFrame()
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
         void* object = m_pGameEntity->rwObject;
-        CMatrix* matrix = m_pGameEntity->matrix;
-        GameEntity* entity = m_pGameEntity;
+        MATRIX4X4* matrix = m_pGameEntity->matrix;
+        ENTITY_TYPE* entity = m_pGameEntity;
         if (!entity || !object || !matrix)
             return;
         // GTA SA virtual addresses: matrix copy and backend frame update.
@@ -92,7 +92,7 @@ void CEntity::UpdateRwFrame()
 }
 
 // 0x0009eb20
-void CEntity::GetSpeed(CVector* speed)
+void CEntity::GetSpeed(VECTOR* speed)
 {
     speed->x = m_pGameEntity->speed.x;
     speed->y = m_pGameEntity->speed.y;
@@ -100,7 +100,7 @@ void CEntity::GetSpeed(CVector* speed)
 }
 
 // 0x0009eb50
-void CEntity::SetSpeed(CVector speed)
+void CEntity::SetSpeed(VECTOR speed)
 {
     m_pGameEntity->speed.x = speed.x;
     m_pGameEntity->speed.y = speed.y;
@@ -110,7 +110,7 @@ void CEntity::SetSpeed(CVector speed)
 // Native x87 precision/spill boundaries and repeated backend loads are significant.
 // History moves from last toward first in place: overlapping copies deliberately cascade.
 // 0x0009eb80
-void CEntity::SetAveragedSpeed(CVector speed)
+void CEntity::SetAveragedSpeed(VECTOR speed)
 {
     int i;
     for (i = 4; i; i--)
@@ -138,7 +138,7 @@ void CEntity::SetAveragedSpeed(CVector speed)
 }
 
 // 0x0009ec70
-void CEntity::GetTurnSpeed(CVector* speed)
+void CEntity::GetTurnSpeed(VECTOR* speed)
 {
     speed->x = m_pGameEntity->turnSpeed.x;
     speed->y = m_pGameEntity->turnSpeed.y;
@@ -146,7 +146,7 @@ void CEntity::GetTurnSpeed(CVector* speed)
 }
 
 // 0x0009eca0
-void CEntity::SetTurnSpeed(CVector speed)
+void CEntity::SetTurnSpeed(VECTOR speed)
 {
     m_pGameEntity->turnSpeed.x = speed.x;
     m_pGameEntity->turnSpeed.y = speed.y;
@@ -156,7 +156,7 @@ void CEntity::SetTurnSpeed(CVector speed)
 // 0x0009ecd0
 void CEntity::ApplyTurnSpeed()
 {
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     if (!entity)
         return;
     // GTA SA virtual address: ECX thiscall backend.
@@ -173,7 +173,7 @@ void CEntity::ApplyTurnSpeed()
 // 0x0009ecf0
 float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 {
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     float distance = 0.0f;
     if (!entity)
         return 0.0f;
@@ -190,9 +190,9 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 }
 
 // 0x0009ed30
-void CEntity::GetBoundCentre(CVector* centre)
+void CEntity::GetBoundCentre(VECTOR* centre)
 {
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     if (!entity)
         return;
     // GTA SA virtual address: ECX entity, one callee-popped pointer.
@@ -210,7 +210,7 @@ void CEntity::GetBoundCentre(CVector* centre)
 // 0x0009ed60
 void CEntity::GetBoundRect(DWORD argument)
 {
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     if (!entity)
         return;
     // clang-format off
@@ -231,23 +231,23 @@ BOOL CEntity::SetModelIndex(int model)
         return FALSE;
     BOOL loaded = FALSE;
     int polls = 0;
-    if (!g_pGame->IsModelAvailable(model) && !GameGetModelData1c(model))
+    if (!pGame->IsModelAvailable(model) && !GameGetModelData1c(model))
     {
-        g_pGame->RequestModel(model, 2);
-        g_pGame->LoadRequestedModels();
-        while (!g_pGame->IsModelAvailable(model))
+        pGame->RequestModel(model, 2);
+        pGame->LoadRequestedModels();
+        while (!pGame->IsModelAvailable(model))
         {
             Sleep(1);
             if (++polls > 200)
             {
-                if (g_pChat)
-                    g_pChat->AddDebugMessage("Warning: Model %u wouldn't load in time!", model);
+                if (pChatWindow)
+                    pChatWindow->AddDebugMessage("Warning: Model %u wouldn't load in time!", model);
                 return FALSE;
             }
         }
         loaded = TRUE;
     }
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     // GTA SA virtual slots8/5. Native retains the entity and model through both.
     // clang-format off
     __asm {
@@ -276,12 +276,12 @@ int CEntity::GetModelIndex()
 // 0x0009ee80
 void CEntity::Teleport(float x, float y, float z)
 {
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     if (entity && entity->vtable != 0x863c40)
     {
         short model = entity->model;
         if (model == 0x21a || model == 0x219 || model == 0x1c1)
-            Scripting::ProcessCommand(&g_entityTeleportCommand, m_nHandle, (double)x, (double)y, (double)z);
+            ScriptCommand(&put_train_at, m_nHandle, (double)x, (double)y, (double)z);
         else
         {
             // clang-format off
@@ -303,16 +303,16 @@ void CEntity::Teleport(float x, float y, float z)
 // 0x0009ef00
 float CEntity::GetDistanceToLocalPlayer()
 {
-    CMatrix matrix, from;
-    CPed* playerPed = g_pGame->GetPlayerPed();
+    MATRIX4X4 matrix, from;
+    CPlayerPed* playerPed = pGame->GetPlayerPed();
     if (!playerPed)
         return 100000.0f;
     GetMatrix(&matrix);
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        CLocalPlayer* player = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
+        CLocalPlayer* player = pNetGame->GetPlayerPool()->GetLocalPlayer();
         if (player && (player->IsSpectating() || player->GetRCModeState()))
-            g_pGame->GetCamera()->GetMatrix(&from);
+            pGame->GetCamera()->GetMatrix(&from);
         else
             playerPed->GetMatrix(&from);
     }
@@ -330,7 +330,7 @@ float CEntity::GetDistanceToCamera()
 {
     if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40)
         return 100000.0f;
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     GetMatrix(&matrix);
     // GTA SA camera position; native reads Z, Y, X.
     float z = matrix.position.z - *(const float*)0xb6f9d4;
@@ -343,16 +343,16 @@ float CEntity::GetDistanceToCamera()
 // 0x0009f030
 float CEntity::GetDistanceToLocalPlayerNoHeight()
 {
-    CMatrix matrix, from;
-    CPed* playerPed = g_pGame->GetPlayerPed();
+    MATRIX4X4 matrix, from;
+    CPlayerPed* playerPed = pGame->GetPlayerPed();
     if (!playerPed)
         return 100000.0f;
     GetMatrix(&matrix);
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        CLocalPlayer* player = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
+        CLocalPlayer* player = pNetGame->GetPlayerPool()->GetLocalPlayer();
         if (player && (player->IsSpectating() || player->GetRCModeState()))
-            g_pGame->GetCamera()->GetMatrix(&from);
+            pGame->GetCamera()->GetMatrix(&from);
         else
             playerPed->GetMatrix(&from);
     }
@@ -367,7 +367,7 @@ float CEntity::GetDistanceToLocalPlayerNoHeight()
 // 0x0009f0f0
 float CEntity::GetDistanceToPoint(float x, float y, float z)
 {
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     GetMatrix(&matrix);
     float dz = matrix.position.z - z;
     float dy = matrix.position.y - y;
@@ -380,11 +380,11 @@ void CEntity::Add()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40 && !m_pGameEntity->movingList)
     {
-        CVector zero = {0.0f, 0.0f, 0.0f};
+        VECTOR zero = {0.0f, 0.0f, 0.0f};
         SetSpeed(zero);
         SetTurnSpeed(zero);
-        GameWorldAdd(m_pGameEntity);
-        CMatrix matrix;
+        WorldAddEntity(m_pGameEntity);
+        MATRIX4X4 matrix;
         GetMatrix(&matrix);
         Teleport(matrix.position.x, matrix.position.y, matrix.position.z);
     }
@@ -400,7 +400,7 @@ BOOL CEntity::DoesExist()
 void CEntity::Remove()
 {
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40 && m_pGameEntity->movingList)
-        GameWorldRemove(m_pGameEntity);
+        WorldRemoveEntity(m_pGameEntity);
 }
 
 // 0x0009f260
@@ -408,8 +408,8 @@ BOOL CEntity::EnforceWorldBoundries(float positiveX, float negativeX, float posi
 {
     if (!m_pGameEntity)
         return FALSE;
-    CMatrix matrix;
-    CVector speed;
+    MATRIX4X4 matrix;
+    VECTOR speed;
     GetMatrix(&matrix);
     GetSpeed(&speed);
     if (matrix.position.x > positiveX)
@@ -468,7 +468,7 @@ BOOL CEntity::HasExceededWorldBoundries(float positiveX, float negativeX, float 
 {
     if (!m_pGameEntity)
         return FALSE;
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     GetMatrix(&matrix);
     if (matrix.position.x > positiveX)
         return TRUE;
@@ -578,7 +578,7 @@ void CEntity::SetClumpAlpha(DWORD argument)
 {
     if (!m_pGameEntity || !m_pGameEntity->rwObject || m_pGameEntity->vtable == 0x863c40)
         return;
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     // GTA SA virtual addresses: 0x00863C40 sentinel; 0x00732B00 cdecl backend.
     // Native reloads the render pointer after its presence/sentinel checks.
     // clang-format off
@@ -598,7 +598,7 @@ void CEntity::SetClumpAlpha(DWORD argument)
 // 0x0009f610
 DWORD CEntity::GetRwObjectWord38()
 {
-    GameEntity* backend = m_pGameEntity;
+    ENTITY_TYPE* backend = m_pGameEntity;
     if (!backend)
         return 0;
     DWORD* object = backend->rwObject;
@@ -667,7 +667,7 @@ void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
 {
     if (!m_pGameEntity)
         return;
-    CMatrix* matrix = m_pGameEntity->matrix;
+    MATRIX4X4* matrix = m_pGameEntity->matrix;
     if (!matrix)
         return;
     float angle = 0;
@@ -683,7 +683,7 @@ void CEntity::GetRwMatrixAngles(float* x, float* y, float* z)
 // 0x0009f810
 void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, DWORD a6)
 {
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     if (!entity)
         return;
     // clang-format off
@@ -706,7 +706,7 @@ void CEntity::ApplyTurnForce(DWORD a1, DWORD a2, DWORD a3, DWORD a4, DWORD a5, D
 // 0x0009f840
 void CEntity::AddVehicleAudioEvent(DWORD argument)
 {
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     if (!entity)
         return;
     // GTA SA virtual address: ECX subobject, two callee-popped words.
@@ -844,7 +844,7 @@ void CEntity::DeleteRwObject()
 {
     if (m_pGameEntity && m_pGameEntity->rwObject)
     {
-        GameEntity* entity = m_pGameEntity;
+        ENTITY_TYPE* entity = m_pGameEntity;
         // GTA SA vtable slot8, ECX entity.
         // clang-format off
         __asm {
@@ -861,7 +861,7 @@ void CEntity::DeleteRwObject()
 void CEntity::ProcessControl()
 {
     DWORD vtable = m_pGameEntity->vtable;
-    GameEntity* entity = m_pGameEntity;
+    ENTITY_TYPE* entity = m_pGameEntity;
     // GTA SA vtable slot10; no null check in native.
     // clang-format off
     __asm {
@@ -902,7 +902,7 @@ bool CEntity::IsIgnored()
 }
 
 // 0x0009fb40
-void CEntity::ApplyMatrix(CMatrix matrix)
+void CEntity::ApplyMatrix(MATRIX4X4 matrix)
 {
     if (m_pGameEntity && m_pGameEntity->matrix)
     {
@@ -939,7 +939,7 @@ void CEntity::ApplyLinearSpeed()
     {
         // GTA SA timestep VA. Capture before GetMatrix, as in native.
         float timeStep = *(const float*)0xb7cb5c;
-        CMatrix matrix;
+        MATRIX4X4 matrix;
         GetMatrix(&matrix);
         matrix.position.x += timeStep * m_pGameEntity->speed.x;
         matrix.position.y += timeStep * m_pGameEntity->speed.y;

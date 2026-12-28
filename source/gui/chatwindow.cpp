@@ -17,10 +17,10 @@
 // Reconstructed from 0.3.DL-R1 machine code; 0.2x is structural context only.
 // Build with the pinned VC++ 2003 flags. See analysis/chat-build-v51-O2-Ob2.json.
 #include "gui/chatwindow.h"
-extern CGame* g_pGame;
+extern CGame* pGame;
 
 // 0x00066b90
-void CChat::RecalcFontSize()
+void CChatWindow::RecalcFontSize()
 {
     RECT rect;
     m_pFontRenderer->m_pFont->DrawTextA(0, "Y", -1, &rect, DT_CALCRECT | DT_SINGLELINE, 0xff000000);
@@ -30,7 +30,7 @@ void CChat::RecalcFontSize()
 }
 
 // 0x00066c10
-void CChat::OnLostDevice()
+void CChatWindow::OnLostDevice()
 {
     if (m_pSurface)
     {
@@ -50,7 +50,7 @@ void CChat::OnLostDevice()
 }
 
 // 0x00066c70
-void CChat::UpdateScrollbar()
+void CChatWindow::UpdateScrollbar()
 {
     if (m_pScrollbar)
     {
@@ -65,7 +65,7 @@ void CChat::UpdateScrollbar()
 // These declarations do not call back into the original DLL.
 
 // 0x00066d10
-void CChat::SetPageSize(int size)
+void CChatWindow::SetPageSize(int size)
 {
     if (size >= 10 && size <= 100)
     {
@@ -76,9 +76,9 @@ void CChat::SetPageSize(int size)
 }
 
 // 0x00066d40
-void CChat::PageUp()
+void CChatWindow::PageUp()
 {
-    if (m_nMode && m_pScrollbar && !g_pGame->IsMenuVisible() && !g_pInput->IsActive())
+    if (m_nMode && m_pScrollbar && !pGame->IsMenuVisible() && !pCmdWindow->IsActive())
     {
         int pos = m_pScrollbar->GetTrackPos() - m_nPageSize;
         if (pos < 1)
@@ -88,9 +88,9 @@ void CChat::PageUp()
 }
 
 // 0x00066da0
-void CChat::PageDown()
+void CChatWindow::PageDown()
 {
-    if (m_nMode && m_pScrollbar && !g_pGame->IsMenuVisible() && !g_pInput->IsActive())
+    if (m_nMode && m_pScrollbar && !pGame->IsMenuVisible() && !pCmdWindow->IsActive())
     {
         int pos = m_pScrollbar->GetTrackPos();
         if (pos == 1)
@@ -104,14 +104,14 @@ void CChat::PageDown()
 }
 
 // 0x00066e00
-void CChat::ScrollToBottom()
+void CChatWindow::ScrollToBottom()
 {
     if (m_pScrollbar)
         m_pScrollbar->SetTrackPos(90);
 }
 
 // 0x00066e30
-void CChat::Scroll(int delta)
+void CChatWindow::Scroll(int delta)
 {
     if (m_nMode && m_pScrollbar)
     {
@@ -122,13 +122,13 @@ void CChat::Scroll(int delta)
 }
 
 // 0x00066e80
-void CChat::OnDestroyDevice()
+void CChatWindow::OnDestroyDevice()
 {
     OnLostDevice();
 }
 
 // 0x00066e90
-void CChat::FilterOutInvalidChars(char* text)
+void CChatWindow::FilterOutInvalidChars(char* text)
 {
     while (*text)
     {
@@ -139,7 +139,7 @@ void CChat::FilterOutInvalidChars(char* text)
 }
 
 // 0x00066ec0
-void CChat::PushBack()
+void CChatWindow::PushBack()
 {
     // Native quirk: forward REP MOVSD copies 100 entries, reading one entry
     // past the history, including 180 bytes beyond this object. Do not shorten
@@ -154,7 +154,7 @@ void CChat::PushBack()
 }
 
 // 0x00066ee0
-void CChat::RenderEntry(const char* text, RECT rect, D3DCOLOR color)
+void CChatWindow::RenderEntry(const char* text, RECT rect, D3DCOLOR color)
 {
     ID3DXFont* shadow = m_pFontRenderer->m_pShadow;
     ID3DXFont* font = m_pFontRenderer->m_pFont;
@@ -231,7 +231,7 @@ void CChat::RenderEntry(const char* text, RECT rect, D3DCOLOR color)
 }
 
 // 0x00067240
-void CChat::Log(int type, const char* text, const char* prefix)
+void CChatWindow::Log(int type, const char* text, const char* prefix)
 {
     time_t now = time(0);
     char stamp[65];
@@ -257,7 +257,7 @@ void CChat::Log(int type, const char* text, const char* prefix)
 }
 
 // 0x00067310
-void CChat::ResetDialogControls(CDXUTDialog* dialog)
+void CChatWindow::ResetDialogControls(CDXUTDialog* dialog)
 {
     m_pGameUi = dialog;
     if (dialog)
@@ -271,7 +271,7 @@ void CChat::ResetDialogControls(CDXUTDialog* dialog)
 }
 
 // 0x000673b0
-void CChat::Render()
+void CChatWindow::Render()
 {
     RECT rect, measure;
     // Keep the two native cursor slots in order for the VC++ 2003 stack layout.
@@ -294,7 +294,7 @@ void CChat::Render()
         pos = 1;
     while (cursor.line != m_nPageSize)
     {
-        ChatEntry& entry = m_entry[pos];
+        CHAT_WINDOW_ENTRY& entry = m_entry[pos];
         if (m_bTimestamps)
         {
             tm* timeInfo = localtime(&entry.timestamp);
@@ -339,13 +339,13 @@ void CChat::Render()
 }
 
 // 0x00067650
-void CChat::AddEntry(int type, const char* text, const char* prefix, D3DCOLOR color, D3DCOLOR prefixColor)
+void CChatWindow::AddEntry(int type, const char* text, const char* prefix, D3DCOLOR color, D3DCOLOR prefixColor)
 {
     int split = 0;
     PushBack();
     if (prefix && strlen(prefix) > 24)
         return;
-    ChatEntry& entry = m_entry[99];
+    CHAT_WINDOW_ENTRY& entry = m_entry[99];
     entry.type = type;
     entry.textColor = color;
     entry.prefixColor = prefixColor;
@@ -395,11 +395,11 @@ void CChat::AddEntry(int type, const char* text, const char* prefix, D3DCOLOR co
 }
 
 // 0x00067870
-void CChat::Draw()
+void CChatWindow::Draw()
 {
     if (m_pScrollbar)
     {
-        if (m_nMode == 0 || (m_pScrollbar->GetTrackPos() == 100 - m_nPageSize && !g_pInput->m_bEnabled))
+        if (m_nMode == 0 || (m_pScrollbar->GetTrackPos() == 100 - m_nPageSize && !pCmdWindow->m_bEnabled))
             m_pScrollbar->SetVisible(false);
         else
             m_pScrollbar->SetVisible(true);
@@ -420,11 +420,11 @@ void CChat::Draw()
 }
 
 // 0x00067940
-void CChat::RenderToSurface()
+void CChatWindow::RenderToSurface()
 {
     if (m_bRenderToSurface && m_pDevice && m_pRenderToSurface && m_pTexture && m_pSurface && m_pFontRenderer->m_pFont)
     {
-        if (g_pGame->IsMenuVisible())
+        if (pGame->IsMenuVisible())
         {
             m_bSurfaceValid = FALSE;
             m_bRedraw = TRUE;
@@ -448,14 +448,14 @@ void CChat::RenderToSurface()
 }
 
 // 0x00067a90
-void CChat::AddChatMessage(const char* prefix, D3DCOLOR prefixColor, char* text)
+void CChatWindow::AddChatMessage(const char* prefix, D3DCOLOR prefixColor, char* text)
 {
     FilterOutInvalidChars(text);
     AddEntry(ENTRY_TYPE_CHAT, text, prefix, m_textColor, prefixColor);
 }
 
 // 0x00067ae0
-void CChat::AddInfoMessage(const char* format, ...)
+void CChatWindow::AddInfoMessage(const char* format, ...)
 {
     char text[512];
     memset(text, 0, sizeof(text));
@@ -468,7 +468,7 @@ void CChat::AddInfoMessage(const char* format, ...)
 }
 
 // 0x00067b60
-void CChat::AddDebugMessage(const char* format, ...)
+void CChatWindow::AddDebugMessage(const char* format, ...)
 {
     char text[512];
     memset(text, 0, sizeof(text));
@@ -481,7 +481,7 @@ void CChat::AddDebugMessage(const char* format, ...)
 }
 
 // 0x00067be0
-void CChat::AddMessage(D3DCOLOR color, char* text)
+void CChatWindow::AddMessage(D3DCOLOR color, char* text)
 {
     if (strlen(text) <= MAX_MESSAGE_LENGTH)
     {
@@ -492,7 +492,7 @@ void CChat::AddMessage(D3DCOLOR color, char* text)
 }
 
 // 0x00067c40
-void CChat::OnResetDevice()
+void CChatWindow::OnResetDevice()
 {
     m_bRenderToSurface = TRUE;
     if (m_pSurface)
@@ -546,7 +546,7 @@ void CChat::OnResetDevice()
 }
 
 // 0x00067df0
-CChat::CChat(IDirect3DDevice9* device, CFonts* fonts, const char* path)
+CChatWindow::CChatWindow(IDirect3DDevice9* device, CFontRender* fonts, const char* path)
 {
     m_pDevice = device;
     m_pFontRenderer = fonts;

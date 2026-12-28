@@ -31,7 +31,7 @@ public:
     // 0x0001e2b0
     void Delete(WORD id);
     // 0x0001e3d0
-    CTextDraw* Create(WORD id, const TextDrawTransmit* info, const char* text);
+    CTextDraw* Create(WORD id, const TEXT_DRAW_TRANSMIT* info, const char* text);
     // 0x0001e2f0
     void Draw();
     // 0x0001e330

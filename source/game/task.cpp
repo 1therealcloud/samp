@@ -112,12 +112,12 @@ __declspec(noinline) void CTask::Destroy()
 // GTA SA virtual address: 0x00681AF0, task-manager thiscall, three arguments.
 // Existing shared player-context pointer at RVA 151960 is reloaded on reset.
 // 0x000b2260
-void CTask::ApplyToPed(CPed* ped)
+void CTask::ApplyToPed(CPlayerPed* ped)
 {
     m_pPlayerPed = ped;
-    GamePedTasks* manager = ped->m_pGamePed->tasks;
+    PED_TASKS_TYPE* manager = ped->m_pGamePed->tasks;
     BYTE* task = m_pTaskType;
-    *g_clientCrashPedContext = ped->m_nPlayerNumber;
+    *pbyteCurrentPlayer = ped->m_nPlayerNumber;
     // clang-format off
     __asm {
         push ecx
@@ -131,7 +131,7 @@ void CTask::ApplyToPed(CPed* ped)
         pop ecx
     }
     // clang-format on
-    *g_clientCrashPedContext = 0;
+    *pbyteCurrentPlayer = 0;
 }
 
 // 0x000b22c0
@@ -213,7 +213,7 @@ CTaskJetpack::~CTaskJetpack()
 {
     if (m_pPlayerPed)
     {
-        GamePedTasks* manager = m_pPlayerPed->m_pGamePed->tasks;
+        PED_TASKS_TYPE* manager = m_pPlayerPed->m_pGamePed->tasks;
         manager->jumpJetpack = 0;
     }
     CTask::Destroy();
@@ -256,7 +256,7 @@ CTaskUseGoggles::CTaskUseGoggles()
 }
 // GTA SA virtual address: 0x00667CD0; backend extent48.
 // 0x000b24a0
-CTaskGoToPoint::CTaskGoToPoint(DWORD moveState, const CVector* target, float radius, DWORD moveTowards, DWORD finalFlag)
+CTaskGoToPoint::CTaskGoToPoint(DWORD moveState, const VECTOR* target, float radius, DWORD moveTowards, DWORD finalFlag)
 {
     m_pPlayerPed = 0;
     Create(48);

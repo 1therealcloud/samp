@@ -23,7 +23,7 @@ struct InputRect : RECT
     }
 };
 #pragma pack(push, 1)
-class CInput
+class CCmdWindow
 {
 public:
     // Returns the raw DWORD; distinct from the AL bool getter IsActive.
@@ -43,7 +43,7 @@ public:
     int m_nCurrentRecall, m_nTotalRecall;
     InputCommand m_pDefaultCommand;
     // 0x00068e10
-    CInput(IDirect3DDevice9*);
+    CCmdWindow(IDirect3DDevice9*);
     // 0x00068e80
     InputRect* GetRect(InputRect*);
     // 0x00068ec0
@@ -76,8 +76,8 @@ public:
     bool IsActive();
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(CInput) == 0x1afc);
-STATIC_ASSERT(offsetof(CInput, m_bEnabled) == 0x14e0);
-STATIC_ASSERT(offsetof(CInput, m_szRecallBuffer) == 0x1565);
+STATIC_ASSERT(sizeof(CCmdWindow) == 0x1afc);
+STATIC_ASSERT(offsetof(CCmdWindow, m_bEnabled) == 0x14e0);
+STATIC_ASSERT(offsetof(CCmdWindow, m_szRecallBuffer) == 0x1565);
 
 #endif // CMDWINDOW_H

@@ -11,36 +11,36 @@
 #include <ctype.h>
 #include <string.h>
 
-extern CGame* g_pGame;
+extern CGame* pGame;
 
 // 0x00140338
-DWORD g_archiveNextHandle = 0xff000001;
+DWORD iCustomHandle = 0xff000001;
 // 0x0014033c
 DWORD g_archiveTrackedNameDigests[3][5] = {{0x11c714fd, 0x0a46694e, 0x7aec2920, 0x2100e2e4, 0x94f7372e},
                                            {0x0b85a2ad, 0x344bdae1, 0xa19471d5, 0x7d49d3e9, 0x7dde6cbe},
                                            {0x7c425b89, 0xf67763c0, 0xa2e49f0e, 0x93ebf8d2, 0x0e842901}};
 // 0x0016be98
-BOOL g_archiveRecordUsed[50] = {0};
+BOOL bArchRecordSlotState[50] = {0};
 // 0x0016bf60
-ArchiveFileRecord g_archiveOpenRecords[50] = {0};
+ARCH_FILE_RECORD OpenArchRecords[50] = {0};
 // 0x0016c348
 DWORD g_unused16C348 = 0;
 // 0x0016c34c
-BYTE* g_archiveRealGetFileSize = 0;
+BYTE* Real_GetFileSize = 0;
 // 0x0016c350
-BYTE* g_archiveRealSetFilePointer = 0;
+BYTE* Real_SetFilePointer = 0;
 // 0x0016c354
-BYTE* g_archiveRealCreateFileA = 0;
+BYTE* Real_CreateFileA = 0;
 // 0x0016c358
 BYTE* g_archiveRealCreateFileAValidation = 0;
 // 0x0016c35c
-BYTE* g_archiveRealReadFile = 0;
+BYTE* Real_ReadFile = 0;
 // 0x0016c360
-BYTE* g_archiveRealCloseHandle = 0;
+BYTE* Real_CloseHandle = 0;
 // 0x0016c364
-BYTE* g_archiveRealGetFileType = 0;
+BYTE* Real_GetFileType = 0;
 // 0x0016c368
-BYTE* g_archiveRealShowCursor = 0;
+BYTE* Real_ShowCursor = 0;
 // 0x0016c36c
 DWORD g_unused16C36C = 0;
 // 0x0016c370
@@ -48,10 +48,10 @@ DWORD g_unused16C370 = 0;
 // 0x0016c374
 DWORD g_unused16C374 = 0;
 // 0x0016c378
-BOOL g_archiveHooksInstalled = 0;
+BOOL bFileHooksInstalled = 0;
 
 // 0x00061df0
-BOOL ArchiveIsIdeOrIplExtension(const char* extension)
+BOOL IsCheckableFile(const char* extension)
 {
     if ((*extension++ & 0xdf) != 'I')
         return FALSE;
@@ -71,14 +71,14 @@ BOOL ArchiveIsIdeOrIplExtension(const char* extension)
 }
 
 // 0x00061e50
-void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
+void CheckFileHash(DWORD hash, HANDLE file)
 {
     BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD read, LPOVERLAPPED overlapped);
     DWORD WINAPI Arch_SetFilePointer(HANDLE file, LONG distance, PLONG high, DWORD method);
-    DWORD index = g_pArchive->GetFileIndex((DWORD)0xa848b69a);
+    DWORD index = pFileSystem->GetFileIndex((DWORD)0xa848b69a);
     if (index == 0xffffffff)
         return;
-    BYTE* data = g_pArchive->GetFileData(index);
+    BYTE* data = pFileSystem->GetFileData(index);
     BYTE count = *data++;
     BYTE node = 0;
     BYTE* record;
@@ -120,7 +120,7 @@ void ArchiveCheckFileDigest(DWORD hash, HANDLE file)
 }
 
 // 0x00061f90
-DWORD ArchiveHashLowercaseName(const char* name)
+DWORD GetFileNameHash(const char* name)
 {
     DWORD hash = 0;
     const char* end = name + strlen(name);
@@ -144,43 +144,43 @@ void __fastcall NativeIncrementDword0055(void* object)
 }
 
 // 0x00062000
-BOOL ArchiveIsCustomHandle(DWORD handle)
+BOOL IsCustomFileHandle(DWORD handle)
 {
     return handle >= 0xff000001 && handle < 0xff000101;
 }
 
 // 0x00062020
-int ArchiveFindUnusedRecord()
+int FindUnusedArchRecordIndex()
 {
     for (int i = 0; i != 50; i++)
-        if (g_archiveRecordUsed[i] == FALSE)
+        if (bArchRecordSlotState[i] == FALSE)
             return i;
     return -1;
 }
 
 // 0x00062040
-int ArchiveFindRecord(HANDLE handle)
+int FindArchRecordIndexFromHandle(HANDLE handle)
 {
     for (int i = 0; i != 50; i++)
-        if (g_archiveRecordUsed[i] == TRUE && g_archiveOpenRecords[i].handle == handle)
+        if (bArchRecordSlotState[i] == TRUE && OpenArchRecords[i].handle == handle)
             return i;
     return -1;
 }
 
 // 0x00062070
-HANDLE ArchiveCreateRecord(DWORD index)
+HANDLE CreateArchRecord(DWORD index)
 {
-    int slot = ArchiveFindUnusedRecord();
+    int slot = FindUnusedArchRecordIndex();
     if (slot == -1)
         return 0;
-    g_archiveRecordUsed[slot] = TRUE;
-    g_archiveOpenRecords[slot].handle = (HANDLE)g_archiveNextHandle;
-    g_archiveNextHandle += 2;
-    g_archiveOpenRecords[slot].position = 0;
-    g_archiveOpenRecords[slot].size = g_pArchive->GetFileSize(index);
-    g_archiveOpenRecords[slot].start = g_pArchive->GetFileData(index);
-    g_archiveOpenRecords[slot].current = g_archiveOpenRecords[slot].start;
-    return g_archiveOpenRecords[slot].handle;
+    bArchRecordSlotState[slot] = TRUE;
+    OpenArchRecords[slot].handle = (HANDLE)iCustomHandle;
+    iCustomHandle += 2;
+    OpenArchRecords[slot].position = 0;
+    OpenArchRecords[slot].size = pFileSystem->GetFileSize(index);
+    OpenArchRecords[slot].start = pFileSystem->GetFileData(index);
+    OpenArchRecords[slot].current = OpenArchRecords[slot].start;
+    return OpenArchRecords[slot].handle;
 }
 
 // 0x000620f0
@@ -188,16 +188,16 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
 {
     HANDLE event = 0;
     int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    if (IsCustomFileHandle((DWORD)file) && (slot = FindArchRecordIndexFromHandle(file)) != -1)
     {
-        DWORD size = g_archiveOpenRecords[slot].size;
+        DWORD size = OpenArchRecords[slot].size;
         if (overlapped)
         {
-            g_archiveOpenRecords[slot].position = overlapped->Offset;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + overlapped->Offset);
+            OpenArchRecords[slot].position = overlapped->Offset;
+            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].start + overlapped->Offset);
             event = overlapped->hEvent;
         }
-        if (g_archiveOpenRecords[slot].position >= size)
+        if (OpenArchRecords[slot].position >= size)
         {
             if (read)
                 *read = 0;
@@ -206,13 +206,13 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
             SetLastError(ERROR_HANDLE_EOF);
             return TRUE;
         }
-        DWORD end = g_archiveOpenRecords[slot].position + requested;
+        DWORD end = OpenArchRecords[slot].position + requested;
         if (end >= size)
         {
             DWORD count = requested - (end - size);
-            memcpy(buffer, g_archiveOpenRecords[slot].current, count);
-            g_archiveOpenRecords[slot].current += count;
-            g_archiveOpenRecords[slot].position += count;
+            memcpy(buffer, OpenArchRecords[slot].current, count);
+            OpenArchRecords[slot].current += count;
+            OpenArchRecords[slot].position += count;
             if (read)
                 *read = count;
             if (event)
@@ -220,9 +220,9 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
             SetLastError(ERROR_HANDLE_EOF);
             return TRUE;
         }
-        memcpy(buffer, g_archiveOpenRecords[slot].current, requested);
-        g_archiveOpenRecords[slot].current += requested;
-        g_archiveOpenRecords[slot].position += requested;
+        memcpy(buffer, OpenArchRecords[slot].current, requested);
+        OpenArchRecords[slot].current += requested;
+        OpenArchRecords[slot].position += requested;
         if (read)
             *read = requested;
         if (event)
@@ -230,71 +230,71 @@ BOOL WINAPI Arch_ReadFile(HANDLE file, LPVOID buffer, DWORD requested, LPDWORD r
         return TRUE;
     }
     typedef BOOL(WINAPI * Original)(HANDLE, LPVOID, DWORD, LPDWORD, LPOVERLAPPED);
-    return ((Original)g_archiveRealReadFile)(file, buffer, requested, read, overlapped);
+    return ((Original)Real_ReadFile)(file, buffer, requested, read, overlapped);
 }
 
 // 0x00062270
 DWORD WINAPI Arch_GetFileSize(HANDLE file, PDWORD high)
 {
     int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    if (IsCustomFileHandle((DWORD)file) && (slot = FindArchRecordIndexFromHandle(file)) != -1)
     {
         if (high)
             *high = 0;
-        return g_archiveOpenRecords[slot].size;
+        return OpenArchRecords[slot].size;
     }
     typedef DWORD(WINAPI * Original)(HANDLE, PDWORD);
-    return ((Original)g_archiveRealGetFileSize)(file, high);
+    return ((Original)Real_GetFileSize)(file, high);
 }
 
 // 0x000622c0
 DWORD WINAPI Arch_SetFilePointer(HANDLE file, LONG distance, PLONG high, DWORD method)
 {
     int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    if (IsCustomFileHandle((DWORD)file) && (slot = FindArchRecordIndexFromHandle(file)) != -1)
     {
         if (method == FILE_BEGIN)
         {
-            g_archiveOpenRecords[slot].position = distance;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + (DWORD)distance);
+            OpenArchRecords[slot].position = distance;
+            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].start + (DWORD)distance);
         }
         else if (method == FILE_CURRENT)
         {
-            g_archiveOpenRecords[slot].position += distance;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].current + (DWORD)distance);
+            OpenArchRecords[slot].position += distance;
+            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].current + (DWORD)distance);
         }
         else if (method == FILE_END)
         {
-            g_archiveOpenRecords[slot].position = g_archiveOpenRecords[slot].size;
-            g_archiveOpenRecords[slot].current = (BYTE*)((DWORD)g_archiveOpenRecords[slot].start + g_archiveOpenRecords[slot].size);
+            OpenArchRecords[slot].position = OpenArchRecords[slot].size;
+            OpenArchRecords[slot].current = (BYTE*)((DWORD)OpenArchRecords[slot].start + OpenArchRecords[slot].size);
         }
-        return g_archiveOpenRecords[slot].position;
+        return OpenArchRecords[slot].position;
     }
     typedef DWORD(WINAPI * Original)(HANDLE, LONG, PLONG, DWORD);
-    return ((Original)g_archiveRealSetFilePointer)(file, distance, high, method);
+    return ((Original)Real_SetFilePointer)(file, distance, high, method);
 }
 
 // 0x00062360
 BOOL WINAPI Arch_CloseHandle(HANDLE file)
 {
     int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    if (IsCustomFileHandle((DWORD)file) && (slot = FindArchRecordIndexFromHandle(file)) != -1)
     {
-        g_archiveRecordUsed[slot] = FALSE;
+        bArchRecordSlotState[slot] = FALSE;
         return TRUE;
     }
     typedef BOOL(WINAPI * Original)(HANDLE);
-    return ((Original)g_archiveRealCloseHandle)(file);
+    return ((Original)Real_CloseHandle)(file);
 }
 
 // 0x000623a0
 DWORD WINAPI Arch_GetFileType(HANDLE file)
 {
     int slot;
-    if (ArchiveIsCustomHandle((DWORD)file) && (slot = ArchiveFindRecord(file)) != -1)
+    if (IsCustomFileHandle((DWORD)file) && (slot = FindArchRecordIndexFromHandle(file)) != -1)
         return FILE_TYPE_DISK;
     typedef DWORD(WINAPI * Original)(HANDLE);
-    return ((Original)g_archiveRealGetFileType)(file);
+    return ((Original)Real_GetFileType)(file);
 }
 
 // 0x000623e0
@@ -306,11 +306,11 @@ int WINAPI Arch_ShowCursor(BOOL visible)
 // 0x000623f0
 void ArchiveInstallCursorHook()
 {
-    g_archiveRealShowCursor = DetourFunction(DetourFindFunction("user32.dll", "ShowCursor"), (BYTE*)Arch_ShowCursor);
+    Real_ShowCursor = DetourFunction(DetourFindFunction("user32.dll", "ShowCursor"), (BYTE*)Arch_ShowCursor);
 }
 
 // 0x00062410
-char* ArchiveFileNameOnly(char* path)
+char* FileNameOnly(char* path)
 {
     if (path[strlen(path) - 1] == ' ')
         path[strlen(path) - 1] = 0;
@@ -325,7 +325,7 @@ char* ArchiveFileNameOnly(char* path)
 }
 
 // 0x00062470
-char* ArchiveFileExtension(char* path)
+char* ExtensionOnly(char* path)
 {
     if (path[strlen(path) - 1] == ' ')
         path[strlen(path) - 1] = 0;
@@ -340,7 +340,7 @@ char* ArchiveFileExtension(char* path)
 }
 
 // 0x000624d0
-char* ArchiveLowercaseName(char* name)
+char* strtolower(char* name)
 {
     char* start = name;
     while (*name)
@@ -354,31 +354,31 @@ char* ArchiveLowercaseName(char* name)
 // 0x00062500
 void ArchivePublishNameDigest(const DWORD* digest)
 {
-    if (digest[0] == g_archiveTrackedNameDigests[0][0] && digest[1] == g_archiveTrackedNameDigests[0][1] && digest[2] == g_archiveTrackedNameDigests[0][2] && digest[3] == g_archiveTrackedNameDigests[0][3] && digest[4] == g_archiveTrackedNameDigests[0][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
-    if (digest[0] == g_archiveTrackedNameDigests[1][0] && digest[1] == g_archiveTrackedNameDigests[1][1] && digest[2] == g_archiveTrackedNameDigests[1][2] && digest[3] == g_archiveTrackedNameDigests[1][3] && digest[4] == g_archiveTrackedNameDigests[1][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
-    if (digest[0] == g_archiveTrackedNameDigests[2][0] && digest[1] == g_archiveTrackedNameDigests[2][1] && digest[2] == g_archiveTrackedNameDigests[2][2] && digest[3] == g_archiveTrackedNameDigests[2][3] && digest[4] == g_archiveTrackedNameDigests[2][4] && g_pGame)
-        ++g_pGame->m_nTrackedNameDigestMatches;
+    if (digest[0] == g_archiveTrackedNameDigests[0][0] && digest[1] == g_archiveTrackedNameDigests[0][1] && digest[2] == g_archiveTrackedNameDigests[0][2] && digest[3] == g_archiveTrackedNameDigests[0][3] && digest[4] == g_archiveTrackedNameDigests[0][4] && pGame)
+        ++pGame->m_nTrackedNameDigestMatches;
+    if (digest[0] == g_archiveTrackedNameDigests[1][0] && digest[1] == g_archiveTrackedNameDigests[1][1] && digest[2] == g_archiveTrackedNameDigests[1][2] && digest[3] == g_archiveTrackedNameDigests[1][3] && digest[4] == g_archiveTrackedNameDigests[1][4] && pGame)
+        ++pGame->m_nTrackedNameDigestMatches;
+    if (digest[0] == g_archiveTrackedNameDigests[2][0] && digest[1] == g_archiveTrackedNameDigests[2][1] && digest[2] == g_archiveTrackedNameDigests[2][2] && digest[3] == g_archiveTrackedNameDigests[2][3] && digest[4] == g_archiveTrackedNameDigests[2][4] && pGame)
+        ++pGame->m_nTrackedNameDigestMatches;
 }
 
 // 0x000625d0
 HANDLE WINAPI Arch_CreateFileA(LPCSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE templateFile)
 {
-    DWORD index = g_pArchive->GetFileIndex(ArchiveFileNameOnly((char*)name));
+    DWORD index = pFileSystem->GetFileIndex(FileNameOnly((char*)name));
     if (index != 0xffffffff)
     {
-        HANDLE handle = ArchiveCreateRecord(index);
+        HANDLE handle = CreateArchRecord(index);
         char fileName[264];
         DWORD digest[5];
-        strcpy(fileName, ArchiveFileNameOnly((char*)name));
-        ArchiveLowercaseName(fileName);
+        strcpy(fileName, FileNameOnly((char*)name));
+        strtolower(fileName);
         ArchiveComputeNameDigest(fileName, strlen(fileName), digest);
         ArchivePublishNameDigest(digest);
         return handle;
     }
     typedef HANDLE(WINAPI * Original)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
-    return ((Original)g_archiveRealCreateFileA)(name, access, share, security, disposition, flags, templateFile);
+    return ((Original)Real_CreateFileA)(name, access, share, security, disposition, flags, templateFile);
 }
 
 // 0x000626b0
@@ -386,38 +386,38 @@ HANDLE WINAPI Arch_CreateFileAWithValidation(LPCSTR name, DWORD access, DWORD sh
 {
     typedef HANDLE(WINAPI * Original)(LPCSTR, DWORD, DWORD, LPSECURITY_ATTRIBUTES, DWORD, DWORD, HANDLE);
     HANDLE file = ((Original)g_archiveRealCreateFileAValidation)(name, access, share, security, disposition, flags, templateFile);
-    if (ArchiveIsIdeOrIplExtension(ArchiveFileExtension((char*)name)))
-        ArchiveCheckFileDigest(ArchiveHashLowercaseName(ArchiveLowercaseName(ArchiveFileNameOnly((char*)name))), file);
+    if (IsCheckableFile(ExtensionOnly((char*)name)))
+        CheckFileHash(GetFileNameHash(strtolower(FileNameOnly((char*)name))), file);
     return file;
 }
 
 // 0x00062720
-void ArchiveInstallFileHooks()
+void InstallFileSystemHooks()
 {
-    if (g_archiveHooksInstalled)
+    if (bFileHooksInstalled)
         return;
-    memset(g_archiveOpenRecords, 0, 1000);
-    memset(g_archiveRecordUsed, 0, 200);
-    g_archiveRealCreateFileA = DetourFunction(DetourFindFunction("kernel32.dll", "CreateFileA"), (BYTE*)Arch_CreateFileA);
-    g_archiveRealReadFile = DetourFunction(DetourFindFunction("kernel32.dll", "ReadFile"), (BYTE*)Arch_ReadFile);
-    g_archiveRealGetFileSize = DetourFunction(DetourFindFunction("kernel32.dll", "GetFileSize"), (BYTE*)Arch_GetFileSize);
-    g_archiveRealSetFilePointer = DetourFunction(DetourFindFunction("kernel32.dll", "SetFilePointer"), (BYTE*)Arch_SetFilePointer);
-    g_archiveRealCloseHandle = DetourFunction(DetourFindFunction("kernel32.dll", "CloseHandle"), (BYTE*)Arch_CloseHandle);
-    g_archiveRealGetFileType = DetourFunction(DetourFindFunction("kernel32.dll", "GetFileType"), (BYTE*)Arch_GetFileType);
-    g_archiveHooksInstalled = TRUE;
+    memset(OpenArchRecords, 0, 1000);
+    memset(bArchRecordSlotState, 0, 200);
+    Real_CreateFileA = DetourFunction(DetourFindFunction("kernel32.dll", "CreateFileA"), (BYTE*)Arch_CreateFileA);
+    Real_ReadFile = DetourFunction(DetourFindFunction("kernel32.dll", "ReadFile"), (BYTE*)Arch_ReadFile);
+    Real_GetFileSize = DetourFunction(DetourFindFunction("kernel32.dll", "GetFileSize"), (BYTE*)Arch_GetFileSize);
+    Real_SetFilePointer = DetourFunction(DetourFindFunction("kernel32.dll", "SetFilePointer"), (BYTE*)Arch_SetFilePointer);
+    Real_CloseHandle = DetourFunction(DetourFindFunction("kernel32.dll", "CloseHandle"), (BYTE*)Arch_CloseHandle);
+    Real_GetFileType = DetourFunction(DetourFindFunction("kernel32.dll", "GetFileType"), (BYTE*)Arch_GetFileType);
+    bFileHooksInstalled = TRUE;
 }
 
 // 0x00062810
-void ArchiveRemoveHooks()
+void UninstallFileSystemHooks()
 {
-    if (!g_archiveHooksInstalled)
+    if (!bFileHooksInstalled)
         return;
-    DetourRemove(g_archiveRealCreateFileA, (BYTE*)Arch_CreateFileA);
-    DetourRemove(g_archiveRealReadFile, (BYTE*)Arch_ReadFile);
-    DetourRemove(g_archiveRealGetFileSize, (BYTE*)Arch_GetFileSize);
-    DetourRemove(g_archiveRealSetFilePointer, (BYTE*)Arch_SetFilePointer);
-    DetourRemove(g_archiveRealCloseHandle, (BYTE*)Arch_CloseHandle);
-    DetourRemove(g_archiveRealGetFileType, (BYTE*)Arch_GetFileType);
-    DetourRemove(g_archiveRealShowCursor, (BYTE*)Arch_ShowCursor);
-    g_archiveHooksInstalled = FALSE;
+    DetourRemove(Real_CreateFileA, (BYTE*)Arch_CreateFileA);
+    DetourRemove(Real_ReadFile, (BYTE*)Arch_ReadFile);
+    DetourRemove(Real_GetFileSize, (BYTE*)Arch_GetFileSize);
+    DetourRemove(Real_SetFilePointer, (BYTE*)Arch_SetFilePointer);
+    DetourRemove(Real_CloseHandle, (BYTE*)Arch_CloseHandle);
+    DetourRemove(Real_GetFileType, (BYTE*)Arch_GetFileType);
+    DetourRemove(Real_ShowCursor, (BYTE*)Arch_ShowCursor);
+    bFileHooksInstalled = FALSE;
 }

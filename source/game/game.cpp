@@ -23,8 +23,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-extern IDirect3DDevice9* g_gameD3DDevice;
-extern int g_gameVersion;
+extern IDirect3DDevice9* pD3DDevice;
+extern int iGtaVersion;
 // 0x00151908
 BYTE g_gameUnusedCodeA[5] = {0x90, 0x90, 0x90, 0x6a, 0x00};
 // 0x00151910
@@ -40,7 +40,7 @@ DWORD dwPlayerPedPtrs[210] = {0};
 // 0x0018e1c8
 DWORD g_gameMouseDummy = 0;
 // 0x0018e1cc
-char* g_gameTextBuffer = 0;
+char* szGameTextMessage = 0;
 // 0x0018e1d0
 HWND g_gameInputCooperativeWindow = 0;
 // 0x0018e1d8
@@ -63,66 +63,66 @@ IUnknown* g_gameLastReleasedResource = 0;
 BYTE g_gameTimerOverridden = 0;
 
 // 0x0011e664
-const Scripting::OpcodeInfo g_gameRequestModelCommand = {0x247, "i"};
+const SCRIPT_COMMAND request_model = {0x247, "i"};
 // 0x0011e678
-const Scripting::OpcodeInfo g_gameLoadModelsCommand = {0x38b, ""};
+const SCRIPT_COMMAND load_requested_models = {0x38b, ""};
 // 0x0011e68c
-const Scripting::OpcodeInfo g_gameSetWorldTime = {0xc0, "ii"};
+const SCRIPT_COMMAND set_current_time = {0xc0, "ii"};
 // 0x0011e6a0
-const Scripting::OpcodeInfo g_gameModelAvailableCommand = {0x248, "i"};
+const SCRIPT_COMMAND is_model_available = {0x248, "i"};
 // 0x0011e6b4
-const Scripting::OpcodeInfo g_gameDeleteMarkerCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_gameDeleteMarkerCommand = {0x164, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e6c8
-const Scripting::OpcodeInfo g_gameMarkerColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_gameMarkerColorCommand = {0x165, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e6dc
-const Scripting::OpcodeInfo g_gameCreateMarkerCommand = {0x4ce, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND create_radar_marker_without_sphere = {0x4ce, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e6f0
-const Scripting::OpcodeInfo g_gameMarkerModeCommand = {0x168, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_gameMarkerModeCommand = {0x168, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e704
-const Scripting::OpcodeInfo g_gameCreateMarkerType3Command = {0x2a7, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND create_icon_marker_sphere = {0x2a7, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e718
-const Scripting::OpcodeInfo g_gameCreateMarkerType1Command = {0x2a8, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_gameCreateMarkerType1Command = {0x2a8, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e72c
-const Scripting::OpcodeInfo g_gameLocateCheckpointCommand = {0xfe, {0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND is_actor_near_point_3d = {0xfe, {0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e740
-const Scripting::OpcodeInfo g_gameIncreaseMoneyCommand = {0x109, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND add_to_player_money = {0x109, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e754
-const Scripting::OpcodeInfo g_gameFindGroundZCommand = {0x2ce, {0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND get_ground_z = {0x2ce, {0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e768
-const Scripting::OpcodeInfo g_gameCreateRacingCheckpointCommand = {0x6d5, {0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND create_racing_checkpoint = {0x6d5, {0x69, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e77c
-const Scripting::OpcodeInfo g_gameDeleteRacingCheckpointCommand = {0x6d6, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND destroy_racing_checkpoint = {0x6d6, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e790
-const Scripting::OpcodeInfo g_gameDisableTrainTrafficCommand = {0x6d7, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND enable_train_traffic = {0x6d7, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e7a4
-const Scripting::OpcodeInfo g_gameReleaseModelCommand = {0x249, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND release_model = {0x249, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e7b8
-const Scripting::OpcodeInfo g_gameCurrentInteriorCommand = {0x77e, "v"};
+const SCRIPT_COMMAND g_gameCurrentInteriorCommand = {0x77e, "v"};
 // 0x0011e7cc
-const Scripting::OpcodeInfo g_gameRefreshRendererCommand = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_gameRefreshRendererCommand = {0x4e4, {0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e7e0
-const Scripting::OpcodeInfo g_gameRequestAnimationCommand = {0x4ed, {0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND request_animation = {0x4ed, {0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e7f4
-const Scripting::OpcodeInfo g_gameIsAnimationLoadedCommand = {0x4ee, {0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND is_animation_loaded = {0x4ee, {0x73, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e808
-const Scripting::OpcodeInfo g_gameReleaseAnimationCommand = {0x4ef, "s"};
+const SCRIPT_COMMAND release_animation = {0x4ef, "s"};
 // 0x0011e81c
-const Scripting::OpcodeInfo g_gameClearTextCommand = {0xbe, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND text_clear_all = {0xbe, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e830
-const Scripting::OpcodeInfo g_gameCreatePickupCommand = {0x213, {0x69, 0x69, 0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND create_pickup = {0x213, {0x69, 0x69, 0x66, 0x66, 0x66, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e844
-const Scripting::OpcodeInfo g_gameCreateWeaponPickupCommand = {0x32b, "iiifffv"};
+const SCRIPT_COMMAND create_pickup_with_ammo = {0x32b, "iiifffv"};
 // 0x0011e858
-const Scripting::OpcodeInfo g_gameCreateMarkerType2Command = {0x570, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND create_radar_marker_icon = {0x570, {0x66, 0x66, 0x66, 0x69, 0x76, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e86c
-const Scripting::OpcodeInfo g_gameZoneDisplayCommand = {0x9ba, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND enable_zone_names = {0x9ba, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011eaac
 // 0x0011eab4
 // 0x0011eabc
 // 0x0011eac4
 // 0x0011eae4
 extern char g_gameFrameNodeError[];
-extern float g_gameFarClipDistance;
+extern float fFarClip;
 
 #define CALL_GTA_CLEAR_MOUSE_DELTA() __asm { mov edx, 0x541bd0 } __asm { call edx }
 #define CALL_GTA_UPDATE_MOUSE() __asm { mov edx, 0x541dd0 } __asm { call edx }
@@ -213,12 +213,12 @@ BYTE CGame::CountUsedPlayerSlots()
 }
 
 // 0x0009ff50
-CPed* CGame::CreatePed(int model, float x, float y, float z, float rotation, DWORD, BOOL playerFlag)
+CPlayerPed* CGame::CreatePed(int model, float x, float y, float z, float rotation, DWORD, BOOL playerFlag)
 {
     BYTE slot = FindFreePlayerSlot();
     if (!slot)
         return 0;
-    CPed* ped = new CPed(slot, model, x, y, z, rotation);
+    CPlayerPed* ped = new CPlayerPed(slot, model, x, y, z, rotation);
     if (ped && ped->m_pGamePed)
     {
         g_gameUsedPlayerSlots[slot] = 1;
@@ -232,7 +232,7 @@ CPed* CGame::CreatePed(int model, float x, float y, float z, float rotation, DWO
 }
 
 // 0x000a0050
-BOOL CGame::RemovePed(CPed* ped)
+BOOL CGame::RemovePed(CPlayerPed* ped)
 {
     if (ped)
     {
@@ -275,7 +275,7 @@ BOOL CGame::DeleteEntity(CEntity* entity)
 }
 
 // 0x000a0170
-CObject* CGame::NewObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE firstHour, BYTE lastHour)
+CObject* CGame::NewObject(int model, float x, float y, float z, VECTOR rotation, float drawDistance, BYTE firstHour, BYTE lastHour)
 {
     return new CObject(model, x, y, z, rotation, drawDistance, 0, firstHour, lastHour);
 }
@@ -283,20 +283,20 @@ CObject* CGame::NewObject(int model, float x, float y, float z, CVector rotation
 // 0x000a0210
 int CGame::GetWeaponModel(int weapon)
 {
-    return GameGetWeaponModel(weapon);
+    return GameGetWeaponModelIDFromWeaponID(weapon);
 }
 
 // 0x000a0220
 BOOL CGame::IsKeyPressed(int key)
 {
-    KeyPad* keys = KeyStuff::GetInternalKeys();
+    GTA_CONTROLSET* keys = GameGetInternalKeys();
     return *((WORD*)keys + key) != 0;
 }
 
 // 0x000a0240
 float CGame::FindGroundZ(float x, float y, float z)
 {
-    Scripting::ProcessCommand(&g_gameFindGroundZCommand, (double)x, (double)y, (double)z, &z);
+    ScriptCommand(&get_ground_z, (double)x, (double)y, (double)z, &z);
     return z;
 }
 
@@ -393,7 +393,7 @@ void CGame::ProcessInputEnabling()
         {
             UnFuck((void*)0x541df5, 5);
             memcpy((void*)0x541df5, g_gameKeyCall, 5);
-            if (g_gameVersion == 1)
+            if (iGtaVersion == 1)
             {
                 UnFuck((void*)0x53f417, 5);
                 memcpy((void*)0x53f417, g_gameMouseCallUS, 5);
@@ -423,7 +423,7 @@ void CGame::ProcessInputEnabling()
             // clang-format on
             UnFuck((void*)0x6194a0, 1);
             *(BYTE*)0x6194a0 = 0xe9;
-            g_gameD3DDevice->ShowCursor(FALSE);
+            pD3DDevice->ShowCursor(FALSE);
             --state->m_nInputEnableWaitFrames;
         }
         else if (state->m_nInputEnableWaitFrames > 0)
@@ -448,7 +448,7 @@ void CGame::SetCursorMode(int mode, BOOL immediately)
         // clang-format on
         UnFuck((void*)0x6194a0, 1);
         *(BYTE*)0x6194a0 = 0xc3;
-        g_gameD3DDevice->ShowCursor(TRUE);
+        pD3DDevice->ShowCursor(TRUE);
         state->m_nCursorMode = 2;
     }
     else if (mode == 1)
@@ -473,7 +473,7 @@ void CGame::SetCursorMode(int mode, BOOL immediately)
             // clang-format on
             UnFuck((void*)0x6194a0, 1);
             *(BYTE*)0x6194a0 = 0xc3;
-            g_gameD3DDevice->ShowCursor(TRUE);
+            pD3DDevice->ShowCursor(TRUE);
             state->m_nCursorMode = 3;
         }
     }
@@ -496,7 +496,7 @@ void CGame::SetCursorMode(int mode, BOOL immediately)
     else if (mode == 0 && state->m_nCursorMode != 0)
     {
         state->m_nInputEnableWaitFrames = immediately ? 0 : 10;
-        g_gameD3DDevice->ShowCursor(FALSE);
+        pD3DDevice->ShowCursor(FALSE);
         state->m_nCursorMode = 0;
     }
 }
@@ -504,11 +504,11 @@ void CGame::SetCursorMode(int mode, BOOL immediately)
 // 0x000a06d0
 void CGame::InitGame()
 {
-    g_gameTextBuffer = (char*)calloc(1, 513);
-    KeyStuff::Initialize();
-    AimStuff::Initialize();
-    PlayerColors::Initialize();
-    if (!GameInitializeVersionPatches())
+    szGameTextMessage = (char*)calloc(1, 513);
+    GameKeyStatesInit();
+    GameAimSyncInit();
+    GameResetRadarColors();
+    if (!ApplyPreGamePatches())
     {
         MessageBoxA(0, "I can't determine your GTA version.\r\nSA-MP only supports GTA:SA v1.0 USA/EU", "Version Error", MB_ICONWARNING);
         ExitProcess(1);
@@ -518,9 +518,9 @@ void CGame::InitGame()
 // 0x000a0720
 void CGame::StartGame()
 {
-    GameApplyInGamePatches();
+    ApplyInGamePatches();
     GameInstallHooks();
-    Scripting::Initialize();
+    InitScripting();
     GameInitializeAnimationKeys();
     *(DWORD*)0xc8d4c0 = 8;
     *(BYTE*)0xba6831 = 1;
@@ -544,13 +544,13 @@ BOOL CGame::IsStarted()
 void CGame::RequestModel(int model, int loadingStream)
 {
     (void)loadingStream;
-    Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
+    ScriptCommand(&request_model, model);
 }
 
 // 0x000a07a0
 void CGame::LoadRequestedModels()
 {
-    Scripting::ProcessCommand(&g_gameLoadModelsCommand);
+    ScriptCommand(&load_requested_models);
 }
 
 // Invalid IDs report TRUE. Preserve the inclusive upper bound and raw result.
@@ -558,7 +558,7 @@ void CGame::LoadRequestedModels()
 BOOL CGame::IsModelAvailable(int model)
 {
     if (model <= 20000 && model >= 0)
-        return Scripting::ProcessCommand(&g_gameModelAvailableCommand, model);
+        return ScriptCommand(&is_model_available, model);
     return TRUE;
 }
 
@@ -571,7 +571,7 @@ void CGame::ReleaseModel(int model, BYTE force)
             return;
         if (force)
         {
-            if (Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
+            if (ScriptCommand(&is_model_available, model))
             {
                 // GTA SA virtual address: 0x004089a0, cdecl model argument.
                 // clang-format off
@@ -585,9 +585,9 @@ void CGame::ReleaseModel(int model, BYTE force)
                 // clang-format on
             }
         }
-        else if (Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
+        else if (ScriptCommand(&is_model_available, model))
         {
-            Scripting::ProcessCommand(&g_gameReleaseModelCommand, model);
+            ScriptCommand(&release_model, model);
         }
     }
     else if (g_customModels && g_customModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
@@ -602,7 +602,7 @@ BOOL CGame::LoadModelNow(int model)
     DWORD offset = (DWORD)model * 20;
     if (model > 20000 || model < 0)
         return TRUE;
-    if (Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
+    if (ScriptCommand(&is_model_available, model))
         return TRUE;
     // GTA SA virtual addresses: request/load are direct cdecl backends here.
     // clang-format off
@@ -649,7 +649,7 @@ void CGame::SetWorldTime(int hour, int minute)
     // GTA SA virtual addresses: minute 0x00b70152, hour 0x00b70153.
     *(BYTE*)0xb70152 = (BYTE)minute;
     *(BYTE*)0xb70153 = (BYTE)hour;
-    Scripting::ProcessCommand(&g_gameSetWorldTime, hour, minute);
+    ScriptCommand(&set_current_time, hour, minute);
 }
 
 // GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
@@ -749,32 +749,32 @@ void CGame::SetMaxStats()
 // 0x000a0a50
 void CGame::DisableTrainTraffic()
 {
-    Scripting::ProcessCommand(&g_gameDisableTrainTrafficCommand, 0);
+    ScriptCommand(&enable_train_traffic, 0);
 }
 
 // 0x000a0a60
 void CGame::RefreshRenderer(float x, float y)
 {
-    Scripting::ProcessCommand(&g_gameRefreshRendererCommand, (double)x, (double)y);
+    ScriptCommand(&g_gameRefreshRendererCommand, (double)x, (double)y);
 }
 
 // 0x000a0a90
 void CGame::RequestAnimation(const char* name)
 {
-    Scripting::ProcessCommand(&g_gameRequestAnimationCommand, name);
+    ScriptCommand(&request_animation, name);
 }
 
 // 0x000a0ab0
 DWORD CGame::IsAnimationLoaded(const char* name)
 {
-    return Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, name);
+    return ScriptCommand(&is_animation_loaded, name);
 }
 
 // 0x000a0ad0
 void CGame::ReleaseAnimation(const char* name)
 {
-    if (Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, name))
-        Scripting::ProcessCommand(&g_gameReleaseAnimationCommand, name);
+    if (ScriptCommand(&is_animation_loaded, name))
+        ScriptCommand(&release_animation, name);
 }
 
 // 0x000a0b00
@@ -789,16 +789,16 @@ void CGame::DisplayGameText(const char* text, int time, int style)
 {
     if (style <= 200)
     {
-        Scripting::ProcessCommand(&g_gameClearTextCommand);
-        *(DWORD*)g_gameTextBuffer = 0;
-        strncpy(g_gameTextBuffer, text, 512);
+        ScriptCommand(&text_clear_all);
+        *(DWORD*)szGameTextMessage = 0;
+        strncpy(szGameTextMessage, text, 512);
         // GTA SA virtual address: 0x0069f2b0, cdecl.
         // clang-format off
         __asm
         {
             push style
             push time
-            push g_gameTextBuffer
+            push szGameTextMessage
             mov eax, 0x69f2b0
             call eax
             add esp, 12
@@ -812,7 +812,7 @@ void CGame::DeleteRacingCheckpoint()
 {
     if (m_checkpoints.raceCheckpoint)
     {
-        Scripting::ProcessCommand(&g_gameDeleteRacingCheckpointCommand, m_checkpoints.raceCheckpoint);
+        ScriptCommand(&destroy_racing_checkpoint, m_checkpoints.raceCheckpoint);
         m_checkpoints.raceCheckpoint = 0;
     }
     m_checkpoints.raceEnabled = 0;
@@ -823,26 +823,26 @@ DWORD CGame::CreateMarker(int icon, float x, float y, float z, DWORD color, int 
 {
     DWORD marker = 0;
     if (type == 0)
-        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)x, (double)y, (double)z, icon, &marker);
+        ScriptCommand(&create_radar_marker_without_sphere, (double)x, (double)y, (double)z, icon, &marker);
     else if (type == 1)
-        Scripting::ProcessCommand(&g_gameCreateMarkerType1Command, (double)x, (double)y, (double)z, icon, &marker);
+        ScriptCommand(&g_gameCreateMarkerType1Command, (double)x, (double)y, (double)z, icon, &marker);
     else if (type == 2)
-        Scripting::ProcessCommand(&g_gameCreateMarkerType2Command, (double)x, (double)y, (double)z, icon, &marker);
+        ScriptCommand(&create_radar_marker_icon, (double)x, (double)y, (double)z, icon, &marker);
     else if (type == 3)
-        Scripting::ProcessCommand(&g_gameCreateMarkerType3Command, (double)x, (double)y, (double)z, icon, &marker);
+        ScriptCommand(&create_icon_marker_sphere, (double)x, (double)y, (double)z, icon, &marker);
     else
-        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)x, (double)y, (double)z, icon, &marker);
+        ScriptCommand(&create_radar_marker_without_sphere, (double)x, (double)y, (double)z, icon, &marker);
     if (icon == 0)
     {
         if (color < 1004u)
         {
-            Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, color);
-            Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 2);
+            ScriptCommand(&g_gameMarkerColorCommand, marker, color);
+            ScriptCommand(&g_gameMarkerModeCommand, marker, 2);
         }
         else
         {
-            Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, color);
-            Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+            ScriptCommand(&g_gameMarkerColorCommand, marker, color);
+            ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
         }
     }
     return marker;
@@ -851,42 +851,42 @@ DWORD CGame::CreateMarker(int icon, float x, float y, float z, DWORD color, int 
 // 0x000a0ce0
 void CGame::DeleteMarker(DWORD marker)
 {
-    Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, marker);
+    ScriptCommand(&g_gameDeleteMarkerCommand, marker);
 }
 
 // 0x000a0d00
 BYTE CGame::GetCurrentInterior()
 {
     DWORD interior;
-    Scripting::ProcessCommand(&g_gameCurrentInteriorCommand, &interior);
+    ScriptCommand(&g_gameCurrentInteriorCommand, &interior);
     return (BYTE)interior;
 }
 
 // 0x000a0d20
 void CGame::UpdateFarClippingPlane()
 {
-    GameEntity* ped = (GameEntity*)GameFindLocalPed();
+    ENTITY_TYPE* ped = (ENTITY_TYPE*)GamePool_FindPlayerPed();
     if (ped)
     {
         DWORD interior;
-        Scripting::ProcessCommand(&g_gameCurrentInteriorCommand, &interior);
+        ScriptCommand(&g_gameCurrentInteriorCommand, &interior);
         if ((BYTE)interior == 0)
         {
-            g_gameFarClipDistance = 1250.0f - ped->matrix->position.z * 2.0f;
-            if (g_gameFarClipDistance < 700.0f)
-                g_gameFarClipDistance = 700.0f;
+            fFarClip = 1250.0f - ped->matrix->position.z * 2.0f;
+            if (fFarClip < 700.0f)
+                fFarClip = 700.0f;
         }
         else
-            g_gameFarClipDistance = 400.0f;
+            fFarClip = 400.0f;
     }
     else
-        g_gameFarClipDistance = 1250.0f;
+        fFarClip = 1250.0f;
 }
 
 // 0x000a0d90
 void CGame::IncreasePlayerMoney(int amount)
 {
-    Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, amount);
+    ScriptCommand(&add_to_player_money, 0, amount);
 }
 
 // GTA SA virtual addresses: direct original game storage; no SA-MP-owned alias.
@@ -1005,7 +1005,7 @@ const char* CGame::GetWeaponName(int weapon)
 
 // inlined counterpart of CGame::IsModelAvailable
 #define GameIsModelLoaded(model) \
-    ((model) <= 20000 && (model) >= 0 ? Scripting::ProcessCommand(&g_gameModelAvailableCommand, (model)) : TRUE)
+    ((model) <= 20000 && (model) >= 0 ? ScriptCommand(&is_model_available, (model)) : TRUE)
 
 // 0x000a1010
 DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD* index)
@@ -1015,12 +1015,12 @@ DWORD CGame::CreatePickup(int model, int type, float x, float y, float z, DWORD*
         model = 18631;
     if (!GameIsModelLoaded(model))
     {
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
-        Scripting::ProcessCommand(&g_gameLoadModelsCommand);
+        ScriptCommand(&request_model, model);
+        ScriptCommand(&load_requested_models);
         while (!GameIsModelLoaded(model))
             ::Sleep(1);
     }
-    Scripting::ProcessCommand(&g_gameCreatePickupCommand, model, type, (double)x, (double)y, (double)z, &handle);
+    ScriptCommand(&create_pickup, model, type, (double)x, (double)y, (double)z, &handle);
     int pickupOffset = (handle & 0xffff) * 32;
     if (pickupOffset)
         pickupOffset /= 32;
@@ -1035,12 +1035,12 @@ DWORD CGame::CreateWeaponPickup(int model, int ammo, float x, float y, float z)
     DWORD handle;
     if (!GameIsModelLoaded(model))
     {
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
-        Scripting::ProcessCommand(&g_gameLoadModelsCommand);
+        ScriptCommand(&request_model, model);
+        ScriptCommand(&load_requested_models);
         while (!GameIsModelLoaded(model))
             ::Sleep(5);
     }
-    Scripting::ProcessCommand(&g_gameCreateWeaponPickupCommand, model, 4, ammo, (double)x, (double)y, (double)z, &handle);
+    ScriptCommand(&create_pickup_with_ammo, model, 4, ammo, (double)x, (double)y, (double)z, &handle);
     return handle;
 }
 
@@ -1049,7 +1049,7 @@ IDirect3DDevice9* CGame::GetDevice()
 {
     // Legacy 0.2x source matches this native body; both RenderWare calls take no stack arguments.
     IDirect3DDevice9* device = 0;
-    if (g_gameVersion == 1)
+    if (iGtaVersion == 1)
     {
         // clang-format off
         __asm mov edx,0x7f9d50
@@ -1057,7 +1057,7 @@ IDirect3DDevice9* CGame::GetDevice()
         __asm mov device,eax
         // clang-format on
     }
-    else if (g_gameVersion == 2)
+    else if (iGtaVersion == 2)
     {
         // clang-format off
         __asm mov edx,0x7f9d90
@@ -1164,7 +1164,7 @@ void CGame::EnableClock(bool enable)
 // 0x000a1340
 void CGame::EnableZoneDisplaying(BYTE enabled)
 {
-    Scripting::ProcessCommand(&g_gameZoneDisplayCommand, (DWORD)enabled);
+    ScriptCommand(&enable_zone_names, (DWORD)enabled);
 }
 
 // 0x000a1360
@@ -1258,8 +1258,8 @@ void CGame::SetRequiredVehicleModels(BYTE* priorities)
     {
         if (model >= 0)
         {
-            if (model < 20000 && Scripting::ProcessCommand(&g_gameModelAvailableCommand, model))
-                Scripting::ProcessCommand(&g_gameReleaseModelCommand, model);
+            if (model < 20000 && ScriptCommand(&is_model_available, model))
+                ScriptCommand(&release_model, model);
         }
         else if (g_customModels && g_customModels->IsObjectEntry(model) && !GamePoolHasObjectModel(model))
             g_customModels->ReleaseObjectEntry(model);
@@ -1293,8 +1293,8 @@ void CGame::SetRequiredVehicleModels(BYTE* priorities)
         if (priorities[i] > 0)
         {
             int model = models[i];
-            Scripting::ProcessCommand(&g_gameRequestModelCommand, model);
-            Scripting::ProcessCommand(&g_gameLoadModelsCommand);
+            ScriptCommand(&request_model, model);
+            ScriptCommand(&load_requested_models);
             m_aKeepLoadedVehicleModels[model - 400] = true;
         }
     }
@@ -1331,7 +1331,7 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
     // GTA SA virtual address: native permanent39-byte NOP patch, no restoration.
     UnFuck((void*)0x4e7529, 39);
     memset((void*)0x4e7529, 0x90, 39);
-    GamePed* local = GameFindLocalPed();
+    PED_TYPE* local = GamePool_FindPlayerPed();
     if (useVehicle && model >= 400 && model < 612)
     {
         vehicle = new CVehicle(model, 0, 0, 0, 0, 0, 0);
@@ -1367,42 +1367,42 @@ void CGame::ApplyPreviewAnimation(DWORD first, DWORD second, BOOL useVehicle, in
 // 0x000a16c0
 void CGame::LoadAnimationsAndModels()
 {
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "PARACHUTE"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "PARACHUTE");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "BAR"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "BAR");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "GANGS"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "GANGS");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "PAULNMAC"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "PAULNMAC");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "VENDING"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "VENDING");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_B"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_B");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_C"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_C");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_D"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_D");
-    if (!Scripting::ProcessCommand(&g_gameIsAnimationLoadedCommand, "FIGHT_E"))
-        Scripting::ProcessCommand(&g_gameRequestAnimationCommand, "FIGHT_E");
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 3131))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 3131);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1485))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1485);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1486))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1486);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1543))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1543);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 1546))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 1546);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 343))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 343);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 342))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 342);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 344))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 344);
-    if (!Scripting::ProcessCommand(&g_gameModelAvailableCommand, 330))
-        Scripting::ProcessCommand(&g_gameRequestModelCommand, 330);
+    if (!ScriptCommand(&is_animation_loaded, "PARACHUTE"))
+        ScriptCommand(&request_animation, "PARACHUTE");
+    if (!ScriptCommand(&is_animation_loaded, "BAR"))
+        ScriptCommand(&request_animation, "BAR");
+    if (!ScriptCommand(&is_animation_loaded, "GANGS"))
+        ScriptCommand(&request_animation, "GANGS");
+    if (!ScriptCommand(&is_animation_loaded, "PAULNMAC"))
+        ScriptCommand(&request_animation, "PAULNMAC");
+    if (!ScriptCommand(&is_animation_loaded, "VENDING"))
+        ScriptCommand(&request_animation, "VENDING");
+    if (!ScriptCommand(&is_animation_loaded, "FIGHT_B"))
+        ScriptCommand(&request_animation, "FIGHT_B");
+    if (!ScriptCommand(&is_animation_loaded, "FIGHT_C"))
+        ScriptCommand(&request_animation, "FIGHT_C");
+    if (!ScriptCommand(&is_animation_loaded, "FIGHT_D"))
+        ScriptCommand(&request_animation, "FIGHT_D");
+    if (!ScriptCommand(&is_animation_loaded, "FIGHT_E"))
+        ScriptCommand(&request_animation, "FIGHT_E");
+    if (!ScriptCommand(&is_model_available, 3131))
+        ScriptCommand(&request_model, 3131);
+    if (!ScriptCommand(&is_model_available, 1485))
+        ScriptCommand(&request_model, 1485);
+    if (!ScriptCommand(&is_model_available, 1486))
+        ScriptCommand(&request_model, 1486);
+    if (!ScriptCommand(&is_model_available, 1543))
+        ScriptCommand(&request_model, 1543);
+    if (!ScriptCommand(&is_model_available, 1546))
+        ScriptCommand(&request_model, 1546);
+    if (!ScriptCommand(&is_model_available, 343))
+        ScriptCommand(&request_model, 343);
+    if (!ScriptCommand(&is_model_available, 342))
+        ScriptCommand(&request_model, 342);
+    if (!ScriptCommand(&is_model_available, 344))
+        ScriptCommand(&request_model, 344);
+    if (!ScriptCommand(&is_model_available, 330))
+        ScriptCommand(&request_model, 330);
 }
 
 // 0x000a19a0
@@ -1481,7 +1481,7 @@ void CGame::ProcessFrameLimiter()
         g_frameSampleTick = RakNet::GetTime();
         g_frameSampleCount = 0;
     }
-    CPed* ped = GetPlayerPed();
+    CPlayerPed* ped = GetPlayerPed();
     DWORD elapsed;
     if (ped && GetPlayerPed()->HasTaskType268())
     {
@@ -1539,19 +1539,19 @@ void CGame::EnableHUD(BOOL enabled)
 }
 
 // 0x000a1c00
-void CGame::SetCheckpoint(const CVector* position, const CVector* size)
+void CGame::SetCheckpoint(const VECTOR* position, const VECTOR* size)
 {
     GameCheckpointState* s = &m_checkpoints;
     s->position = *position;
     s->size = *size;
     if (s->marker)
     {
-        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, s->marker);
+        ScriptCommand(&g_gameDeleteMarkerCommand, s->marker);
         s->marker = 0;
         DWORD marker = 0;
-        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
-        Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
-        Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+        ScriptCommand(&create_radar_marker_without_sphere, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
+        ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
+        ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
         s->marker = marker;
     }
 }
@@ -1562,11 +1562,11 @@ void CGame::CreateRacingCheckpoint()
     GameCheckpointState* s = &m_checkpoints;
     if (s->raceCheckpoint)
     {
-        Scripting::ProcessCommand(&g_gameDeleteRacingCheckpointCommand, s->raceCheckpoint);
+        ScriptCommand(&destroy_racing_checkpoint, s->raceCheckpoint);
         s->raceCheckpoint = 0;
     }
     s->raceEnabled = 0;
-    Scripting::ProcessCommand(&g_gameCreateRacingCheckpointCommand, (DWORD)s->raceType, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z,
+    ScriptCommand(&create_racing_checkpoint, (DWORD)s->raceType, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z,
                               (double)s->raceNext.x, (double)s->raceNext.y, (double)s->raceNext.z, (double)s->raceSize, &s->raceCheckpoint);
     s->raceEnabled = 1;
 }
@@ -1577,24 +1577,24 @@ void CGame::ProcessCheckpoints()
     GameCheckpointState* s = &m_checkpoints;
     if (s->enabled)
     {
-        CPed* ped = GetPlayerPed();
+        CPlayerPed* ped = GetPlayerPed();
         if (ped)
         {
-            Scripting::ProcessCommand(&g_gameLocateCheckpointCommand, ped->m_nHandle, (double)s->position.x, (double)s->position.y, (double)s->position.z, (double)s->size.x,
+            ScriptCommand(&is_actor_near_point_3d, ped->m_nHandle, (double)s->position.x, (double)s->position.y, (double)s->position.z, (double)s->size.x,
                                       (double)s->size.y, (double)s->size.z, 1);
             if (!s->marker)
             {
                 DWORD marker = 0;
-                Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
-                Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
-                Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+                ScriptCommand(&create_radar_marker_without_sphere, (double)s->position.x, (double)s->position.y, (double)s->position.z, 0, &marker);
+                ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
+                ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
                 s->marker = marker;
             }
         }
     }
     else if (s->marker)
     {
-        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, s->marker);
+        ScriptCommand(&g_gameDeleteMarkerCommand, s->marker);
         s->marker = 0;
     }
     if (s->raceEnabled)
@@ -1602,18 +1602,18 @@ void CGame::ProcessCheckpoints()
         if (GetPlayerPed() && !s->raceMarker)
         {
             DWORD marker = 0;
-            Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z, 0, &marker);
-            Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
-            Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+            ScriptCommand(&create_radar_marker_without_sphere, (double)s->racePosition.x, (double)s->racePosition.y, (double)s->racePosition.z, 0, &marker);
+            ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
+            ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
             s->raceMarker = marker;
         }
     }
     else if (s->raceMarker)
     {
-        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, s->raceMarker);
+        ScriptCommand(&g_gameDeleteMarkerCommand, s->raceMarker);
         if (s->raceCheckpoint)
         {
-            Scripting::ProcessCommand(&g_gameDeleteRacingCheckpointCommand, s->raceCheckpoint);
+            ScriptCommand(&destroy_racing_checkpoint, s->raceCheckpoint);
             s->raceCheckpoint = 0;
         }
         s->raceEnabled = 0;
@@ -1629,14 +1629,14 @@ void CGame::ResetMoney()
     if (money)
     {
         if (money < 0)
-            Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, abs(money));
+            ScriptCommand(&add_to_player_money, 0, abs(money));
         else
-            Scripting::ProcessCommand(&g_gameIncreaseMoneyCommand, 0, -money);
+            ScriptCommand(&add_to_player_money, 0, -money);
     }
 }
 
 // 0x000a1f20
-void CGame::SetRacingCheckpoint(BYTE type, const CVector* position, const CVector* next, float size)
+void CGame::SetRacingCheckpoint(BYTE type, const VECTOR* position, const VECTOR* next, float size)
 {
     m_checkpoints.racePosition = *position;
     m_checkpoints.raceNext = *next;
@@ -1644,13 +1644,13 @@ void CGame::SetRacingCheckpoint(BYTE type, const CVector* position, const CVecto
     m_checkpoints.raceType = type;
     if (m_checkpoints.raceMarker)
     {
-        Scripting::ProcessCommand(&g_gameDeleteMarkerCommand, m_checkpoints.raceMarker);
+        ScriptCommand(&g_gameDeleteMarkerCommand, m_checkpoints.raceMarker);
         m_checkpoints.raceMarker = 0;
         DWORD marker = 0;
-        Scripting::ProcessCommand(&g_gameCreateMarkerCommand, (double)m_checkpoints.racePosition.x, (double)m_checkpoints.racePosition.y, (double)m_checkpoints.racePosition.z, 0,
+        ScriptCommand(&create_radar_marker_without_sphere, (double)m_checkpoints.racePosition.x, (double)m_checkpoints.racePosition.y, (double)m_checkpoints.racePosition.z, 0,
                                   &marker);
-        Scripting::ProcessCommand(&g_gameMarkerColorCommand, marker, 1005);
-        Scripting::ProcessCommand(&g_gameMarkerModeCommand, marker, 3);
+        ScriptCommand(&g_gameMarkerColorCommand, marker, 1005);
+        ScriptCommand(&g_gameMarkerModeCommand, marker, 3);
         m_checkpoints.raceMarker = marker;
     }
     CreateRacingCheckpoint();

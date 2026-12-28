@@ -40,7 +40,7 @@ void CGangZonePool::Create(WORD id, float minX, float minY, float maxX, float ma
         zones[id] = 0;
         active[id] = 0;
     }
-    GangZone* zone = (GangZone*)malloc(24);
+    GANG_ZONE* zone = (GANG_ZONE*)malloc(24);
     if (!zone)
         return;
     memcpy(zone->rectangle, &minX, 4);
@@ -90,7 +90,7 @@ void CGangZonePool::Draw()
     for (WORD i = 0; i < 1024; ++i)
         if (active[i])
         {
-            GangZone* zone = zones[i];
-            g_pGame->DrawGangZone(zone->rectangle, g_gangZoneFlashPhase ? zone->flashColor : zone->color);
+            GANG_ZONE* zone = zones[i];
+            pGame->DrawGangZone(zone->rectangle, g_gangZoneFlashPhase ? zone->flashColor : zone->color);
         }
 }

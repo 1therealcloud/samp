@@ -15,9 +15,9 @@
 #include <static_assert.h>
 
 // 0x00118144
-const Scripting::OpcodeInfo g_pickupCollectedCommand = {0x214, "i"};
+const SCRIPT_COMMAND is_pickup_picked_up = {0x214, "i"};
 // 0x00118158
-const Scripting::OpcodeInfo g_pickupDestroyCommand = {0x215, "i"};
+const SCRIPT_COMMAND destroy_pickup = {0x215, "i"};
 
 // 0x00013080
 void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, WORD owner)
@@ -34,7 +34,7 @@ void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, W
     pickups[id].x = x;
     pickups[id].y = y;
     pickups[id].z = z;
-    handles[id] = g_pGame->CreateWeaponPickup(model, ammo, x, y, z);
+    handles[id] = pGame->CreateWeaponPickup(model, ammo, x, y, z);
     weapons[id].enabled = 1;
     weapons[id].owner = owner;
     cooldown[id] = 0;
@@ -43,16 +43,16 @@ void CPickupPool::CreateWeapon(int model, float x, float y, float z, int ammo, W
 }
 
 // 0x00013170
-void CPickupPool::Create(const Pickup* pickup, int id)
+void CPickupPool::Create(const PICKUP* pickup, int id)
 {
     if (count >= Capacity || id < 0 || id >= Capacity)
         return;
     if (handles[id])
-        Scripting::ProcessCommand(&g_pickupDestroyCommand, handles[id]);
-    memcpy(&pickups[id], pickup, sizeof(Pickup));
+        ScriptCommand(&destroy_pickup, handles[id]);
+    memcpy(&pickups[id], pickup, sizeof(PICKUP));
     weapons[id].enabled = 0;
     DWORD index;
-    DWORD handle = g_pGame->CreatePickup(pickup->model, pickup->type, pickup->x, pickup->y, pickup->z, &index);
+    DWORD handle = pGame->CreatePickup(pickup->model, pickup->type, pickup->x, pickup->y, pickup->z, &index);
     handles[id] = handle;
     indices[id] = (int)index;
     ++count;
@@ -63,7 +63,7 @@ void CPickupPool::Delete(int id)
 {
     if (count <= 0 || id < 0 || id >= Capacity || !handles[id])
         return;
-    Scripting::ProcessCommand(&g_pickupDestroyCommand, handles[id]);
+    ScriptCommand(&destroy_pickup, handles[id]);
     handles[id] = 0;
     cooldown[id] = 0;
     indices[id] = -1;
@@ -77,7 +77,7 @@ void CPickupPool::DeleteWeapon(WORD owner)
     {
         if (handles[i] && weapons[i].enabled && weapons[i].owner == owner)
         {
-            Scripting::ProcessCommand(&g_pickupDestroyCommand, handles[i]);
+            ScriptCommand(&destroy_pickup, handles[i]);
             handles[i] = 0;
             cooldown[i] = 0;
             --count;
@@ -101,7 +101,7 @@ CPickupPool::~CPickupPool()
     for (int i = 0; i < Capacity; ++i)
     {
         if (handles[i])
-            Scripting::ProcessCommand(&g_pickupDestroyCommand, handles[i]);
+            ScriptCommand(&destroy_pickup, handles[i]);
     }
 }
 
@@ -113,7 +113,7 @@ void CPickupPool::SendNotification(int index)
         return;
     RakNet::BitStream stream;
     stream.Write(id);
-    g_pNetGame->rakClient->RPC(RPC_PickupCollected, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    pNetGame->rakClient->RPC(RPC_PickupCollected, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
     cooldown[id] = 15;
 }
 
@@ -130,24 +130,24 @@ void CPickupPool::Process()
                 --cooldown[i];
             continue;
         }
-        if (!Scripting::ProcessCommand(&g_pickupCollectedCommand, handles[i]))
+        if (!ScriptCommand(&is_pickup_picked_up, handles[i]))
             continue;
         RakNet::BitStream stream;
         if (weapons[i].enabled)
         {
             stream.Write(weapons[i].owner);
-            g_pNetGame->rakClient->RPC(RPC_WeaponPickupCollected, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            pNetGame->rakClient->RPC(RPC_WeaponPickupCollected, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
         else
         {
             stream.Write(i);
-            g_pNetGame->rakClient->RPC(RPC_PickupCollected, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+            pNetGame->rakClient->RPC(RPC_PickupCollected, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
         }
     }
 }
 
 // the original emits the gta actor getter here, unreferenced
-void* CPed::GetGtaActorOutOfLine()
+void* CPlayerPed::GetGtaActorOutOfLine()
 {
     if (sizeof(m_pGamePed) == 0)
         ((RakNet::BitStream*)0)->Write((WORD)0);

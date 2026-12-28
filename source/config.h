@@ -84,18 +84,18 @@ STATIC_ASSERT(offsetof(CConfig, upperBound) == 0x8305);
 extern CConfig* g_pConfig;
 
 #pragma pack(push, 1)
-struct ClientSettings
+struct GAME_SETTINGS
 {
     BOOL debug, online;
     DWORD unknown08;
     char password[257], host[257], port[257], nickname[257], debugScript[257];
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(ClientSettings) == 1297);
-STATIC_ASSERT(offsetof(ClientSettings, host) == 0x10d);
-STATIC_ASSERT(offsetof(ClientSettings, debugScript) == 0x410);
+STATIC_ASSERT(sizeof(GAME_SETTINGS) == 1297);
+STATIC_ASSERT(offsetof(GAME_SETTINGS, host) == 0x10d);
+STATIC_ASSERT(offsetof(GAME_SETTINGS, debugScript) == 0x410);
 // 0x002abe78
-extern ClientSettings g_clientSettings;
+extern GAME_SETTINGS tSettings;
 
 namespace Settings
 {

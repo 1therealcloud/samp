@@ -51,7 +51,7 @@ void CLicensePlate::OnResetDevice()
 // 0x0006d2c0
 IDirect3DTexture9* CLicensePlate::Create(const char* text)
 {
-    if (!device || !g_deviceFonts || !renderer || !texture || !surface)
+    if (!device || !pDefaultFont || !renderer || !texture || !surface)
         return 0;
     IDirect3DTexture9* created;
     if (FAILED(D3DXCreateTexture(device, 64, 32, 1, 0, mode.Format, D3DPOOL_DEFAULT, &created)))
@@ -63,7 +63,7 @@ IDirect3DTexture9* CLicensePlate::Create(const char* text)
     rect.right = 128;
     rect.bottom = 32;
     rect.top = 3;
-    g_deviceFonts->DrawLicensePlateText(text, rect, 0xee444470);
+    pDefaultFont->DrawLicensePlateText(text, rect, 0xee444470);
     renderer->EndScene(0);
     created->SetAutoGenFilterType(D3DTEXF_LINEAR);
     IDirect3DSurface9* copy;

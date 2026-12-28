@@ -42,14 +42,14 @@ void CChatBubble::Add(WORD player, const char* text, DWORD color, float drawDist
 // 0x00066950
 void CChatBubble::Draw()
 {
-    if (!g_pGame->GetPlayerPed())
+    if (!pGame->GetPlayerPed())
         return;
-    if (!g_pNetGame)
+    if (!pNetGame)
         return;
-    CPlayerPool* players = g_pNetGame->GetPlayerPool();
+    CPlayerPool* players = pNetGame->GetPlayerPool();
     DWORD now = GetTickCount();
-    if (g_deviceLabel)
-        g_deviceLabel->Begin();
+    if (pLabel)
+        pLabel->Begin();
     for (int player = 0; player < 1004; player++)
     {
         ChatBubbleEntry* entry = &entries[player];
@@ -65,7 +65,7 @@ void CChatBubble::Draw()
             continue;
         CRemotePlayer* remote = players->GetPlayer((WORD)player);
         // Preserve inconsistent-record/null remote dereference before validation.
-        CPed* ped = remote->GetPed();
+        CPlayerPed* ped = remote->GetPed();
         if (!ped || !remote->GetState())
             continue;
         remote = players->GetPlayer((WORD)player);
@@ -74,15 +74,15 @@ void CChatBubble::Draw()
             continue;
         if (ped->GetDistanceToLocalPlayer() <= entry->drawDistance)
         {
-            CVector bone;
+            VECTOR bone;
             ped->GetBonePosition(8, &bone);
-            CVector position = bone;
+            VECTOR position = bone;
             float padding = (int)(entry->rows - 1) * 0.02f;
             float factor = (int)(entry->rows - 1) * 0.0125f;
             position.z = (ped->GetDistanceToCamera() * (factor + 0.065f) + padding) + position.z + 0.2f;
-            g_deviceLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
+            pLabel->Draw(&position, entry->text, entry->color, TRUE, FALSE);
         }
     }
-    if (g_deviceLabel)
-        g_deviceLabel->End();
+    if (pLabel)
+        pLabel->End();
 }

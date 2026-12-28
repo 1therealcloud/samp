@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 // 0x0018de38
-CVector g_debugScriptCameraPosition = {0};
+VECTOR g_debugScriptCameraPosition = {0};
 // 0x0018de44
 CObjectPool* g_debugScriptObjects = 0;
 // 0x0018de48
@@ -38,7 +38,7 @@ void DebugScript::CreateObject(const char* params)
     if (!params)
         return;
     int model = atoi(strtok((char*)params, ","));
-    CVector position, rotation;
+    VECTOR position, rotation;
     position.x = (float)atof(strtok(0, ","));
     position.y = (float)atof(strtok(0, ","));
     position.z = (float)atof(strtok(0, ","));
@@ -100,7 +100,7 @@ void DebugScript::SetPlayerInterior(const char* params)
         return;
     strtok((char*)params, ",");
     int interior = atoi(strtok(0, ","));
-    CPed* ped = g_pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->GetPlayerPed();
     if (ped)
         ped->LinkToInterior((BYTE)interior, TRUE);
 }
@@ -125,13 +125,13 @@ void DebugScript::ProcessLine(const char* line)
 // 0x0009e7f0
 void DebugScript::Initialize(const char* filename)
 {
-    g_pGame->SetWorldTime(12, 0);
-    g_pChat->AddDebugMessage("DEBUGSCRIPT: Loading %s", filename);
+    pGame->SetWorldTime(12, 0);
+    pChatWindow->AddDebugMessage("DEBUGSCRIPT: Loading %s", filename);
     g_debugScriptObjects = new CObjectPool;
     FILE* file = fopen(filename, "r");
     if (!file)
     {
-        g_pChat->AddDebugMessage("DEBUGSCRIPT: I can't open %s", filename);
+        pChatWindow->AddDebugMessage("DEBUGSCRIPT: I can't open %s", filename);
         return;
     }
     char line[MAX_PATH];
@@ -142,7 +142,7 @@ void DebugScript::Initialize(const char* filename)
         ProcessLine(line);
     }
     fclose(file);
-    CPed* ped = g_pGame->GetPlayerPed();
+    CPlayerPed* ped = pGame->GetPlayerPed();
     if (ped)
         ped->Teleport(g_debugScriptCameraPosition.x, g_debugScriptCameraPosition.y, g_debugScriptCameraPosition.z);
 }

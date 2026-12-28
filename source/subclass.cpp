@@ -15,9 +15,9 @@
 #undef GetSystemMetrics
 #endif
 // 0x0016be78
-WNDPROC g_clientPreviousWindowProcedure = 0;
+WNDPROC hOldProc = 0;
 // 0x0016be7c
-DWORD g_renderScreenshotRequested = 0;
+DWORD g_bTakeScreenshot = 0;
 // 0x0016be80
 DWORD g_deviceResetMarker = 0;
 // 0x0016be84
@@ -32,41 +32,41 @@ DWORD g_unused16BE90 = 0;
 DWORD g_unused16BE94 = 0;
 
 // 0x000610d0
-LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
+LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
 {
     if (g_clientIntegrityFailures > 10)
         return 0;
-    if (message == WM_ACTIVATEAPP && wparam == 1 && g_pGame && g_gameD3DDevice && !g_pGame->IsMenuVisible() && !g_pGame->GetCursorMode())
-        g_gameD3DDevice->ShowCursor(FALSE);
-    if (g_pInput)
-        g_pInput->MsgProc(message, wparam, lparam);
+    if (message == WM_ACTIVATEAPP && wparam == 1 && pGame && pD3DDevice && !pGame->IsMenuVisible() && !pGame->GetCursorMode())
+        pD3DDevice->ShowCursor(FALSE);
+    if (pCmdWindow)
+        pCmdWindow->MsgProc(message, wparam, lparam);
     if (g_renderDialog)
         g_renderDialog->MsgProc(message, wparam, lparam);
-    if (g_renderFirstDialog && g_pInput && g_pInput->m_bEnabled && !g_pGame->IsMenuVisible())
+    if (pGameUI && pCmdWindow && pCmdWindow->m_bEnabled && !pGame->IsMenuVisible())
     {
-        if (g_renderFirstDialog->MsgProc(window, message, wparam, lparam))
+        if (pGameUI->MsgProc(window, message, wparam, lparam))
             return 0;
         if ((message == WM_KEYUP || message == WM_KEYDOWN) && wparam == VK_RETURN)
             return 0;
         if (message == WM_CHAR && wparam == 10)
             return 0;
     }
-    else if (g_deviceScoreboard && g_guiScoreboardDialog)
+    else if (pScoreBoard && g_guiScoreboardDialog)
     {
-        if (!g_pGame->IsMenuVisible() && message == WM_KEYUP && wparam == VK_TAB)
+        if (!pGame->IsMenuVisible() && message == WM_KEYUP && wparam == VK_TAB)
         {
-            if (g_deviceScoreboard->enabled)
-                g_deviceScoreboard->Close(true);
+            if (pScoreBoard->enabled)
+                pScoreBoard->Close(true);
             else if (!g_renderPanel->IsShown())
-                g_deviceScoreboard->Enable();
+                pScoreBoard->Enable();
         }
-        if (g_deviceScoreboard->enabled && !g_pGame->IsMenuVisible())
+        if (pScoreBoard->enabled && !pGame->IsMenuVisible())
             g_guiScoreboardDialog->MsgProc(window, message, wparam, lparam);
     }
-    if (g_renderSecondDialog && g_renderSecondDialog->GetVisible() && !g_pGame->IsMenuVisible())
+    if (g_renderSecondDialog && g_renderSecondDialog->GetVisible() && !pGame->IsMenuVisible())
         g_renderSecondDialog->MsgProc(window, message, wparam, lparam);
-    if (g_renderDialog && g_guiServerDialog && g_renderDialog->active && !g_deviceScoreboard->enabled && !g_pInput->m_bEnabled &&
-        !g_pGame->IsMenuVisible() && g_guiServerDialog->MsgProc(window, message, wparam, lparam))
+    if (g_renderDialog && g_guiServerDialog && g_renderDialog->active && !pScoreBoard->enabled && !pCmdWindow->m_bEnabled &&
+        !pGame->IsMenuVisible() && g_guiServerDialog->MsgProc(window, message, wparam, lparam))
     {
         if (message == WM_CHAR && wparam == VK_ESCAPE && !g_renderDialog->IsInputHidden())
             g_renderDialog->Close(0);
@@ -102,12 +102,12 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             return 0;
         }
     }
-    if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !g_deviceScoreboard->enabled && !g_pInput->m_bEnabled && !g_pGame->IsMenuVisible() &&
+    if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !pScoreBoard->enabled && !pCmdWindow->m_bEnabled && !pGame->IsMenuVisible() &&
         g_guiPanelDialog->MsgProc(window, message, wparam, lparam))
         return 0;
     // Native snapshots these five pointers before its message switch.
-    CInput* input = g_pInput;
-    CScoreboard* scoreboard = g_deviceScoreboard;
+    CCmdWindow* input = pCmdWindow;
+    CScoreBoard* scoreboard = pScoreBoard;
     CObjectEdit* edit = g_deviceObjectEdit;
     CObjectSelection* selection = g_renderObjectSelection;
     CTextDrawSelection* text = g_renderTextDrawSelection;
@@ -136,7 +136,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             break;
         // 0x00060de0
         case WM_KEYUP:
-            ClientHandleKeyRelease(wparam);
+            HandleKeyPress(wparam);
             break;
         case WM_SETCURSOR:
             if (!g_deviceResetMarker)
@@ -148,15 +148,15 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
         case WM_KILLFOCUS:
             if (scoreboard && scoreboard->enabled)
                 scoreboard->Close(true);
-            if (g_pInput && g_pInput->m_bEnabled)
-                g_pInput->Close();
+            if (pCmdWindow && pCmdWindow->m_bEnabled)
+                pCmdWindow->Close();
             if (g_renderSecondDialog && g_renderSecondDialog->GetVisible())
-                g_pGame->SetCursorMode(0, TRUE);
-            g_pGame->ProcessInputEnabling();
+                pGame->SetCursorMode(0, TRUE);
+            pGame->ProcessInputEnabling();
             break;
         // 0x00061010
         case WM_CHAR:
-            ClientHandleCharacter(wparam);
+            HandleCharacterInput(wparam);
             break;
         case WM_LBUTTONDOWN:
         {
@@ -185,7 +185,7 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
         }
         case WM_SYSKEYUP:
             if (wparam == VK_RETURN)
-                ClientToggleWindowedMode();
+                SwitchWindowedMode();
             break;
         case WM_LBUTTONUP:
             if (g_clientInputOutsideClick)
@@ -204,18 +204,18 @@ LRESULT CALLBACK ClientWindowProcedure(HWND window, UINT message, WPARAM wparam,
             }
             break;
         case WM_MOUSEWHEEL:
-            if (input->m_bEnabled && g_pChat->GetMode())
+            if (input->m_bEnabled && pChatWindow->GetMode())
             {
-                g_pChat->Scroll((short)HIWORD(wparam) / 120);
+                pChatWindow->Scroll((short)HIWORD(wparam) / 120);
                 return 0;
             }
             break;
     }
-    return CallWindowProcA(g_clientPreviousWindowProcedure, window, message, wparam, lparam);
+    return CallWindowProcA(hOldProc, window, message, wparam, lparam);
 }
 
 // 0x00060d90
-void ClientToggleWindowedMode()
+void SwitchWindowedMode()
 {
     // GTA SA virtual addresses: current mode C97C18, mode table C97C48, change-mode 745C70.
     int* current = (int*)0xc97c18;
@@ -235,7 +235,7 @@ void ClientToggleWindowedMode()
 }
 
 // 0x00061cf0
-int ClientFindScreenshotFilename(std::string* path)
+int GetScreenshotFileName(std::string* path)
 {
     path->assign(ClientGetDataDirectory());
     char candidate[260] = {0};
@@ -260,14 +260,14 @@ void ClientRefreshWindowProcedure()
     HWND window = (*(HWND*)0x00c97c1c);
     if (window)
     {
-        g_clientPreviousWindowProcedure = (WNDPROC)GetWindowLongA(window, GWL_WNDPROC);
-        if (g_clientPreviousWindowProcedure != ClientWindowProcedure)
-            SetWindowLongA(window, GWL_WNDPROC, (LONG)ClientWindowProcedure);
+        hOldProc = (WNDPROC)GetWindowLongA(window, GWL_WNDPROC);
+        if (hOldProc != NewWndProc)
+            SetWindowLongA(window, GWL_WNDPROC, (LONG)NewWndProc);
     }
 }
 
 // 0x00061970
-BOOL ClientInstallWindowProcedure()
+BOOL SubclassGameWindow()
 {
     HWND window = (*(HWND*)0x00c97c1c);
     if (window)
@@ -276,9 +276,9 @@ BOOL ClientInstallWindowProcedure()
         HWND current = (*(HWND*)0x00c97c1c);
         if (current)
         {
-            g_clientPreviousWindowProcedure = (WNDPROC)GetWindowLongA(current, GWL_WNDPROC);
-            if (g_clientPreviousWindowProcedure != ClientWindowProcedure)
-                SetWindowLongA(current, GWL_WNDPROC, (LONG)ClientWindowProcedure);
+            hOldProc = (WNDPROC)GetWindowLongA(current, GWL_WNDPROC);
+            if (hOldProc != NewWndProc)
+                SetWindowLongA(current, GWL_WNDPROC, (LONG)NewWndProc);
         }
         SetWindowTextA(window, "GTA:SA:MP");
         IsWindowUnicode(window);
@@ -288,7 +288,7 @@ BOOL ClientInstallWindowProcedure()
 }
 
 // 0x00060de0
-BOOL ClientHandleKeyRelease(unsigned int key)
+BOOL HandleKeyPress(unsigned int key)
 {
     switch (key)
     {
@@ -300,80 +300,80 @@ BOOL ClientHandleKeyRelease(unsigned int key)
             }
             break;
         case VK_F6:
-            if (!g_pInput->m_bEnabled)
-                g_pInput->Open();
+            if (!pCmdWindow->m_bEnabled)
+                pCmdWindow->Open();
             else
-                g_pInput->Close();
+                pCmdWindow->Close();
             return FALSE;
         case VK_F7:
-            g_pChat->SwitchMode();
+            pChatWindow->SwitchMode();
             return FALSE;
         // 0x0016be7c
         case VK_F8:
-            g_renderScreenshotRequested = 1;
+            g_bTakeScreenshot = 1;
             return FALSE;
         case VK_F9:
-            g_deviceDeathWindow->ToggleEnabled();
+            pDeathWindow->ToggleEnabled();
             return FALSE;
         case VK_PRIOR:
-            if (g_pNetGame && g_pChat && !g_pInput->IsActive())
+            if (pNetGame && pChatWindow && !pCmdWindow->IsActive())
             {
-                g_pChat->PageUp();
+                pChatWindow->PageUp();
                 return FALSE;
             }
             break;
         case VK_NEXT:
-            if (g_pNetGame && g_pChat && !g_pInput->IsActive())
+            if (pNetGame && pChatWindow && !pCmdWindow->IsActive())
             {
-                g_pChat->PageDown();
+                pChatWindow->PageDown();
                 return FALSE;
             }
             break;
         case VK_SUBTRACT:
-            if (g_clientSettings.debug)
+            if (tSettings.debug)
             {
-                Commands::SavePositionOnly("");
+                cmdRawSave("");
                 return FALSE;
             }
             break;
         case VK_ESCAPE:
-            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
+            if (pCmdWindow->m_bEnabled && !pCmdWindow->IsActive())
             {
-                g_pInput->Close();
+                pCmdWindow->Close();
                 return FALSE;
             }
             break;
         case VK_UP:
-            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
+            if (pCmdWindow->m_bEnabled && !pCmdWindow->IsActive())
             {
-                g_pInput->RecallUp();
+                pCmdWindow->RecallUp();
                 return FALSE;
             }
             break;
         case VK_DOWN:
-            if (g_pInput->m_bEnabled && !g_pInput->IsActive())
-                g_pInput->RecallDown();
+            if (pCmdWindow->m_bEnabled && !pCmdWindow->IsActive())
+                pCmdWindow->RecallDown();
             break;
     }
     return FALSE;
 }
 
 // 0x00061010
-BOOL ClientHandleCharacter(unsigned int character)
+BOOL HandleCharacterInput(unsigned int character)
 {
-    if (g_pInput && g_pInput->m_bEnabled)
+    if (pCmdWindow && pCmdWindow->m_bEnabled)
     {
         if (character == 27)
         {
-            g_pInput->Close();
+            pCmdWindow->Close();
             return TRUE;
         }
     }
-    else if (g_deviceScoreboard && g_deviceScoreboard->enabled)
+    else if (pScoreBoard && pScoreBoard->enabled)
     {
         if (character == 27)
         {
-            g_deviceScoreboard->Close(true);
+            pScoreBoard->Close(true);
             return TRUE;
         }
     }
@@ -385,10 +385,10 @@ BOOL ClientHandleCharacter(unsigned int character)
             return TRUE;
         }
     }
-    else if ((character == 'T' || character == '`' || character == 't') && g_pInput && (!g_renderDialog || !g_renderDialog->active) &&
-             !g_pGame->IsMenuVisible())
+    else if ((character == 'T' || character == '`' || character == 't') && pCmdWindow && (!g_renderDialog || !g_renderDialog->active) &&
+             !pGame->IsMenuVisible())
     {
-        g_pInput->Open();
+        pCmdWindow->Open();
         return TRUE;
     }
     return FALSE;

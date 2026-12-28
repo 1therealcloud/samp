@@ -91,7 +91,7 @@ void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color)
 {
     if (texture)
     {
-        ClientSetRenderState(9, 2);
+        CallRwRenderStateSet(9, 2);
         // GTA SA virtual address; raw handle remains the this argument.
         // clang-format off
         __asm {
@@ -219,8 +219,8 @@ void CTextDraw::SetText(const char* text)
 void CTextDraw::DrawSprite()
 {
     // GTA SA virtual address: 640x448 scale 0x00859520
-    float scaleX = g_pGame->GetScreenWidth() * g_pGame->GetHudHorizScale();
-    float scaleY = g_pGame->GetScreenHeight() * g_pGame->GetHudVertScale();
+    float scaleX = pGame->GetScreenWidth() * pGame->GetHudHorizScale();
+    float scaleY = pGame->GetScreenHeight() * pGame->GetHudVertScale();
     TextDrawRect rect;
     float x = data.format.x;
     float y = data.format.y;
@@ -254,10 +254,10 @@ void CTextDraw::DrawString()
     strcpy(data.processedText, data.text);
     char* buffer = data.processedText;
     // GTA SA virtual address: 640x448 scale 0x00859520
-    int screenW = g_pGame->GetScreenWidth();
-    int screenH = g_pGame->GetScreenHeight();
-    float hudY = g_pGame->GetHudVertScale();
-    float hudX = g_pGame->GetHudHorizScale();
+    int screenW = pGame->GetScreenWidth();
+    int screenH = pGame->GetScreenHeight();
+    float hudY = pGame->GetHudVertScale();
+    float hudX = pGame->GetHudHorizScale();
     Font_SetScale(screenW * data.format.letterWidth * hudX, screenH * data.format.letterHeight * hudY * 0.5f);
     if (data.hovered)
         Font_SetColor(data.hoverColor);
@@ -347,18 +347,18 @@ void CTextDraw::PrepareModelPreview()
     {
         if (!GameHasModelInfo(*model))
             *model = 0;
-        created = g_modelPreview->RenderPed(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
+        created = g_modelPreview->RenderPed(*model, data.format.backgroundColor, (VECTOR*)data.format.rotation, data.format.zoom);
     }
     else if (*model >= 400 && *model <= 611)
     {
-        created = g_modelPreview->RenderVehicle(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom, data.format.vehicleColor1,
+        created = g_modelPreview->RenderVehicle(*model, data.format.backgroundColor, (VECTOR*)data.format.rotation, data.format.zoom, data.format.vehicleColor1,
                                                 data.format.vehicleColor2);
     }
     else if ((*model > 320 && *model <= 373) || *model >= 615)
     {
         if (!GameHasModelInfo(*model))
             *model = 0x48c7;
-        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
+        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (VECTOR*)data.format.rotation, data.format.zoom);
     }
     else
     {
@@ -366,7 +366,7 @@ void CTextDraw::PrepareModelPreview()
             return;
         if (!GameIsModelInfoValid(*model))
             *model = 0x48c7;
-        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (CVector*)data.format.rotation, data.format.zoom);
+        created = g_modelPreview->RenderObject(*model, data.format.backgroundColor, (VECTOR*)data.format.rotation, data.format.zoom);
     }
     if (created)
     {
@@ -388,7 +388,7 @@ void CTextDraw::OnLostDevice()
 }
 
 // 0x000b32e0
-CTextDraw::CTextDraw(const TextDrawTransmit* info, const char* text)
+CTextDraw::CTextDraw(const TEXT_DRAW_TRANSMIT* info, const char* text)
 {
     memset(&data.format, 0, sizeof(data.format));
     *(DWORD*)&data.format.letterWidth = *(const DWORD*)&info->letterWidth;

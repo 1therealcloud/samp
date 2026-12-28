@@ -127,11 +127,11 @@ HRESULT __stdcall CSkinHierarchyAllocator::CreateMeshContainer(LPCSTR name, cons
             if (FAILED(result))
             {
                 container->textures[i] = 0;
-                if (g_pChat)
-                    g_pChat->AddDebugMessage("FAILED texture: %s", materials[i].pTextureFilename);
+                if (pChatWindow)
+                    pChatWindow->AddDebugMessage("FAILED texture: %s", materials[i].pTextureFilename);
             }
-            else if (g_pChat)
-                g_pChat->AddDebugMessage("LOADED texture: %s", materials[i].pTextureFilename);
+            else if (pChatWindow)
+                pChatWindow->AddDebugMessage("LOADED texture: %s", materials[i].pTextureFilename);
         }
     }
     if (device)

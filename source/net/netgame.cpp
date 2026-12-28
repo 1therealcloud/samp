@@ -43,13 +43,13 @@
 #include <static_assert.h>
 
 // 0x001179c8
-const Scripting::OpcodeInfo g_netRemoveMapIconCommand = {0x164, "i"};
+const SCRIPT_COMMAND g_netRemoveMapIconCommand = {0x164, "i"};
 // 0x00117a39
 
 // 0x00156b2c
-DWORD g_netVehicleProcessCounter = 0;
+DWORD iVehiclePoolProcessFlag = 0;
 // 0x00156b30
-DWORD g_netPickupProcessCounter = 0;
+DWORD iPickupPoolProcessFlag = 0;
 // 0x00156b34
 DWORD g_unused156B34 = 0;
 // 0x00156b38
@@ -75,8 +75,8 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     rakClient->SetPassword(password);
     for (int i = 0; i < 100; i++)
         mapIcons[i] = 0;
-    g_pGame->EnableClock(false);
-    g_pGame->EnableZoneDisplaying(0);
+    pGame->EnableClock(false);
+    pGame->EnableZoneDisplaying(0);
     settings->deathDropMoney = 0;
     settings->spawnsAvailable = 0;
     settings->nameTagLineOfSight = 1;
@@ -100,8 +100,8 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     SetGameState(StateWaitingToConnect);
     lanMode = 0;
     modelWaitActive = 0;
-    if (g_pChat)
-        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
 }
 
 // 0x00008230
@@ -131,8 +131,8 @@ void CNetGame::InitializePools()
 // 0x00008450
 void CNetGame::InitialNotification()
 {
-    if (g_pChat)
-        g_pChat->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("{FFFFFF}SA-MP {B9C9BF}0.3.DL-R1 {FFFFFF}Started");
 }
 
 // 0x00009570
@@ -256,8 +256,8 @@ void CNetGame::Process()
     UpdateNetwork();
     CNetGameSettings* settings = this->settings;
     if (settings->holdWorldTime)
-        g_pGame->SetWorldTime(settings->worldHour, settings->worldMinute);
-    g_pGame->LoadAnimationsAndModels();
+        pGame->SetWorldTime(settings->worldHour, settings->worldMinute);
+    pGame->LoadAnimationsAndModels();
     if (gameState == StateConnected)
     {
         if (g_customModels && !g_customModels->GetStopFlag())
@@ -357,8 +357,8 @@ void CNetGame::Connect()
     DWORD(WINAPI * tick)() = GetTickCount;
     if (tick() - lastConnectAttempt > 3000)
     {
-        if (g_pChat)
-            g_pChat->AddDebugMessage("Connecting to %s:%d...", hostOrIp, serverPort);
+        if (pChatWindow)
+            pChatWindow->AddDebugMessage("Connecting to %s:%d...", hostOrIp, serverPort);
         rakClient->Connect(hostOrIp, (WORD)serverPort, 0, 0, 2);
         lastConnectAttempt = tick();
         SetGameState(StateConnecting);
@@ -368,14 +368,14 @@ void CNetGame::Connect()
 // 0x000086a0
 void CNetGame::SpawnScreen()
 {
-    if (g_pGame->GetPlayerPed()->IsInVehicle())
-        g_pGame->GetPlayerPed()->WarpFromVehicle(1093.4000244140625f, -2036.5f, 82.710601806640625f);
+    if (pGame->GetPlayerPed()->IsInVehicle())
+        pGame->GetPlayerPed()->WarpFromVehicle(1093.4000244140625f, -2036.5f, 82.710601806640625f);
     else
-        g_pGame->GetPlayerPed()->Teleport(1133.0504150390625f, -2038.4034423828125f, 69.09999847412109375f);
-    g_pGame->GetCamera()->SetPosition(1093.0f, -2036.0f, 90.0f, 0.0f, 0.0f, 0.0f);
-    g_pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
-    g_pGame->SetWorldWeather(1);
-    g_pGame->EnableHUD(FALSE);
+        pGame->GetPlayerPed()->Teleport(1133.0504150390625f, -2038.4034423828125f, 69.09999847412109375f);
+    pGame->GetCamera()->SetPosition(1093.0f, -2036.0f, 90.0f, 0.0f, 0.0f, 0.0f);
+    pGame->GetCamera()->LookAtPoint(384.0f, -1557.0f, 20.0f, 2);
+    pGame->SetWorldWeather(1);
+    pGame->EnableHUD(FALSE);
 }
 
 // 0x00008750
@@ -384,12 +384,12 @@ void CNetGame::ProcessCustomModelWait()
     if (g_customModels && !modelWaitActive && pools->players->GetLocalPlayer()->GetActiveState() && g_customModels->GetActiveVirtualWorld() && g_customModels->MarkResourceRequests() > 0)
     {
         modelWaitActive = 1;
-        g_pGame->GetPlayerPed()->SetControllable(FALSE);
-        g_pGame->GetPlayerPed()->SetCollisionFlag(FALSE);
-        g_pGame->GetPlayerPed()->SetCollisionProcessed(FALSE);
-        g_pGame->m_pCamera->Restore();
+        pGame->GetPlayerPed()->SetControllable(FALSE);
+        pGame->GetPlayerPed()->SetCollisionFlag(FALSE);
+        pGame->GetPlayerPed()->SetCollisionProcessed(FALSE);
+        pGame->m_pCamera->Restore();
     }
-    g_pGame->EnableHUD(FALSE);
+    pGame->EnableHUD(FALSE);
     if (modelWaitActive)
         modelWaitTick = (DWORD)RakNet::GetTime();
 }
@@ -404,20 +404,20 @@ void CNetGame::ProcessPools()
         modelWaitActive = 0;
         if (GetPlayerPool()->GetLocalPlayer()->m_state.active)
         {
-            g_pGame->GetPlayerPed()->SetControllable(TRUE);
-            g_pGame->GetPlayerPed()->SetCollisionFlag(TRUE);
-            g_pGame->GetPlayerPed()->SetCollisionProcessed(TRUE);
+            pGame->GetPlayerPed()->SetControllable(TRUE);
+            pGame->GetPlayerPed()->SetCollisionFlag(TRUE);
+            pGame->GetPlayerPed()->SetCollisionProcessed(TRUE);
         }
     }
     if (settings->disableEnterExits)
     {
-        CPed* ped = g_pGame->GetPlayerPed();
+        CPlayerPed* ped = pGame->GetPlayerPed();
         if (ped && !ped->GetShoppingName() && strlen(ped->GetLoadedShoppingDataSubsection()))
             ped->LoadShoppingDataSubsection("");
     }
     if (GetPlayerPool())
         GetPlayerPool()->Process();
-    if (GetVehiclePool() && (LONG)g_netVehicleProcessCounter > 2)
+    if (GetVehiclePool() && (LONG)iVehiclePoolProcessFlag > 2)
     {
         __try
         {
@@ -427,11 +427,11 @@ void CNetGame::ProcessPools()
         {
             // Native continues to the counter reset after a handled error.
         }
-        g_netVehicleProcessCounter = 0;
+        iVehiclePoolProcessFlag = 0;
     }
     else
-        ++g_netVehicleProcessCounter;
-    if (GetPickupPool() && (LONG)g_netPickupProcessCounter > 5)
+        ++iVehiclePoolProcessFlag;
+    if (GetPickupPool() && (LONG)iPickupPoolProcessFlag > 5)
     {
         __try
         {
@@ -441,10 +441,10 @@ void CNetGame::ProcessPools()
         {
             // Native continues to the counter reset after a handled error.
         }
-        g_netPickupProcessCounter = 0;
+        iPickupPoolProcessFlag = 0;
     }
     else
-        ++g_netPickupProcessCounter;
+        ++iPickupPoolProcessFlag;
     if (GetMenuPool())
     {
         __try
@@ -462,27 +462,27 @@ void CNetGame::ProcessPools()
 inline void CNetGame::Packet_RSAPublicKeyMismatch(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage("Failed to initialize encryption.");
+    pChatWindow->AddDebugMessage("Failed to initialize encryption.");
 }
 
 // 0x00008a60
 inline void CNetGame::Packet_ConnectionBanned(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage("You are banned from this server.");
+    pChatWindow->AddDebugMessage("You are banned from this server.");
 }
 
 // 0x00008a80
 void CNetGame::Packet_ConnectionRequestAccepted(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage("Server has accepted the connection.");
+    pChatWindow->AddDebugMessage("Server has accepted the connection.");
 }
 // 0x00008aa0
 inline void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage("The server is full. Retrying...");
+    pChatWindow->AddDebugMessage("The server is full. Retrying...");
     SetGameState(StateWaitingToConnect);
 }
 
@@ -490,7 +490,7 @@ inline void CNetGame::Packet_NoFreeIncomingConnections(Packet* packet)
 void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage("Server closed the connection.");
+    pChatWindow->AddDebugMessage("Server closed the connection.");
     if (g_renderAudioStream)
         g_renderAudioStream->Stop(true);
     rakClient->Disconnect(2000, 0);
@@ -502,7 +502,7 @@ STATIC_ASSERT(offsetof(Packet, data) == 16);
 inline void CNetGame::Packet_InvalidPassword(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage("Wrong server password.");
+    pChatWindow->AddDebugMessage("Wrong server password.");
     rakClient->Disconnect(0, 0);
 }
 
@@ -515,7 +515,7 @@ void CNetGame::Packet_ModifiedPacket(Packet* packet)
 inline void CNetGame::Packet_ConnectionAttemptFailed(Packet* packet)
 {
     (void)packet;
-    g_pChat->AddDebugMessage("The server didn't respond. Retrying..");
+    pChatWindow->AddDebugMessage("The server didn't respond. Retrying..");
     SetGameState(StateWaitingToConnect);
 }
 
@@ -524,14 +524,14 @@ void CNetGame::ToggleNameTagStatus()
 {
     if (!showNameTagStatus)
     {
-        g_pChat->AddInfoMessage("NameTag Player Status: ON");
+        pChatWindow->AddInfoMessage("NameTag Player Status: ON");
         if (g_pConfig)
             g_pConfig->WriteIntValue("nonametagstatus", 0, FALSE);
         showNameTagStatus = 1;
     }
     else
     {
-        g_pChat->AddInfoMessage("NameTag Player Status: OFF");
+        pChatWindow->AddInfoMessage("NameTag Player Status: OFF");
         if (g_pConfig)
             g_pConfig->WriteIntValue("nonametagstatus", 1, FALSE);
         showNameTagStatus = 0;
@@ -595,7 +595,7 @@ void CNetGame::Packet_AimSync(Packet* packet)
     if (gameState != StateConnected)
         return;
     WORD player;
-    LocalAimSyncData data;
+    AIM_SYNC_DATA data;
     stream.Read(packetId);
     stream.Read(player);
     stream.Read((char*)&data, 31);
@@ -612,7 +612,7 @@ void CNetGame::Packet_PassengerSync(Packet* packet)
     if (gameState != StateConnected)
         return;
     WORD player;
-    LocalPassengerSyncData data;
+    PASSENGER_SYNC_DATA data;
     stream.Read(packetId);
     stream.Read(player);
     stream.Read((char*)&data, 24);
@@ -628,7 +628,7 @@ void CNetGame::Packet_TrailerSync(Packet* packet)
     if (gameState != StateConnected)
         return;
     BYTE packetId = 0;
-    LocalTrailerSyncData data;
+    TRAILER_SYNC_DATA data;
     WORD player;
     stream.Read(packetId);
     stream.Read(player);
@@ -666,7 +666,7 @@ void CNetGame::ShutdownForRestart()
     }
     pools->players->GetLocalPlayer()->ResetData();
     pools->players->GetLocalPlayer()->ToggleSpectating(FALSE);
-    AimStuff::ResetLocalSkills();
+    GameResetLocalPlayerSkills();
     SetGameState(StateRestarting);
     pools->players->Deactivate();
     pools->players->Process();
@@ -689,19 +689,19 @@ void CNetGame::ShutdownForRestart()
     settings->useCJWalk = 0;
     *(DWORD*)&settings->gravity = 0x3c03126f;
     settings->deathDropMoney = 0;
-    g_pGame->SetCheckpointEnabled(0);
-    g_pGame->SetRacingCheckpointEnabled(0);
-    g_pGame->GetPlayerPed()->LinkToInterior(0, TRUE);
-    g_pGame->ResetMoney();
-    g_pGame->GetPlayerPed()->Kill();
-    g_pGame->GetPlayerPed()->SetArmour(0.0f);
-    g_pGame->EnableZoneDisplaying(0);
+    pGame->SetCheckpointEnabled(0);
+    pGame->SetRacingCheckpointEnabled(0);
+    pGame->GetPlayerPed()->LinkToInterior(0, TRUE);
+    pGame->ResetMoney();
+    pGame->GetPlayerPed()->Kill();
+    pGame->GetPlayerPed()->SetArmour(0.0f);
+    pGame->EnableZoneDisplaying(0);
     settings->zoneNames = 0;
-    PlayerColors::Initialize();
-    g_pGame->SetWorldGravity(settings->gravity);
-    g_pGame->SetWantedLevel(0);
-    g_pGame->EnableClock(false);
-    g_pChat->AddInfoMessage("The server is restarting..");
+    GameResetRadarColors();
+    pGame->SetWorldGravity(settings->gravity);
+    pGame->SetWantedLevel(0);
+    pGame->EnableClock(false);
+    pChatWindow->AddInfoMessage("The server is restarting..");
 }
 
 // 0x0000a420
@@ -712,8 +712,8 @@ void CNetGame::Packet_OnfootSync(Packet* packet)
     bool surfing = false, animation = false;
     if (gameState != StateConnected)
         return;
-    LocalOnfootSyncData data;
-    memset(&data, 0, sizeof(LocalOnfootSyncData));
+    ONFOOT_SYNC_DATA data;
+    memset(&data, 0, sizeof(ONFOOT_SYNC_DATA));
     long timestamp = 0;
     WORD player;
     bool hasLeftRight, hasUpDown;
@@ -778,8 +778,8 @@ void CNetGame::Packet_IncarSync(Packet* packet)
     BYTE packetId = 0;
     if (gameState != StateConnected)
         return;
-    LocalIncarSyncData data;
-    memset(&data, 0, sizeof(LocalIncarSyncData));
+    INCAR_SYNC_DATA data;
+    memset(&data, 0, sizeof(INCAR_SYNC_DATA));
     long timestamp = 0;
     WORD player, vehicleHealth;
     BYTE health;
@@ -909,7 +909,7 @@ void CNetGame::CreateMapIcon(BYTE index, float x, float y, float z, BYTE icon, D
         return;
     if (mapIcons[index])
         RemoveMapIcon(index);
-    mapIcons[index] = g_pGame->CreateMarker(icon, x, y, z, color, type);
+    mapIcons[index] = pGame->CreateMarker(icon, x, y, z, color, type);
 }
 
 // 0x00008ca0
@@ -917,7 +917,7 @@ inline void CNetGame::RemoveMapIcon(BYTE index)
 {
     if (index < 100)
     {
-        Scripting::ProcessCommand(&g_netRemoveMapIconCommand, mapIcons[index]);
+        ScriptCommand(&g_netRemoveMapIconCommand, mapIcons[index]);
         mapIcons[index] = 0;
     }
 }
@@ -1017,7 +1017,7 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
     RakClientInterface* client = rakClient;
     if (client)
         client->Disconnect(0, 0);
-    g_pChat->AddDebugMessage("Lost connection to the server. Reconnecting..");
+    pChatWindow->AddDebugMessage("Lost connection to the server. Reconnecting..");
     ShutdownForRestart();
     if (pools->players)
         for (DWORD i = 0; i != 1004; ++i)
@@ -1047,8 +1047,8 @@ void CNetGame::Packet_ConnectionSucceeded(Packet* packet)
     input.Read(player);
     input.Read(challenge);
     challenge ^= 4062; // 0xfde
-    if (g_pChat)
-        g_pChat->AddDebugMessage("Connected. Joining the game...");
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("Connected. Joining the game...");
     SetGameState(StateAwaitingInit);
     int version = 4062; // 0xfde
     BYTE mod = 1;

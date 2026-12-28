@@ -9,7 +9,7 @@
 #pragma pack(push, 1)
 // Packed native transmit record; fields are transferred as raw bits by the constructor.
 // The DL record starts with the flags.
-struct TextDrawTransmit
+struct TEXT_DRAW_TRANSMIT
 {
     union
     {
@@ -34,7 +34,7 @@ struct TextDrawTransmit
 };
 // Native format/preview block cleared as 91 bytes by the constructor.
 // Unknown bytes remain explicit; the 0.2x layout is not used as a DL offset map.
-struct TextDrawData
+struct TEXT_DRAW_DATA
 {
     float letterWidth, letterHeight;
     DWORD letterColor;
@@ -61,7 +61,7 @@ struct TextDrawState
     char text[801];
     char processedText[801];
     BYTE unknown642[801];
-    TextDrawData format;
+    TEXT_DRAW_DATA format;
     BYTE unknown9be;
     BYTE hasSelectableRect, hasKeyCodes;
     RECT selectableRect;
@@ -74,7 +74,7 @@ class CTextDraw
 
 public:
     // 0x000b32e0
-    CTextDraw(const TextDrawTransmit* info, const char* text);
+    CTextDraw(const TEXT_DRAW_TRANSMIT* info, const char* text);
     // 0x00070d10
     RECT* GetSelectableRect()
     {
@@ -106,21 +106,21 @@ public:
     void DrawString();
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(TextDrawTransmit) == 63);
-STATIC_ASSERT(offsetof(TextDrawTransmit, letterWidth) == 1);
-STATIC_ASSERT(offsetof(TextDrawTransmit, shadow) == 0x19);
-STATIC_ASSERT(offsetof(TextDrawTransmit, style) == 0x1f);
-STATIC_ASSERT(offsetof(TextDrawTransmit, x) == 0x21);
-STATIC_ASSERT(offsetof(TextDrawTransmit, model) == 0x29);
-STATIC_ASSERT(offsetof(TextDrawTransmit, rotation) == 0x2b);
-STATIC_ASSERT(offsetof(TextDrawTransmit, zoom) == 0x37);
-STATIC_ASSERT(offsetof(TextDrawTransmit, vehicleColor1) == 0x3b);
-STATIC_ASSERT(sizeof(TextDrawData) == 91);
-STATIC_ASSERT(offsetof(TextDrawData, lineWidth) == 0x0f);
-STATIC_ASSERT(offsetof(TextDrawData, backgroundColor) == 0x1c);
-STATIC_ASSERT(offsetof(TextDrawData, style) == 0x24);
-STATIC_ASSERT(offsetof(TextDrawData, textureSlot) == 0x40);
-STATIC_ASSERT(offsetof(TextDrawData, model) == 0x45);
+STATIC_ASSERT(sizeof(TEXT_DRAW_TRANSMIT) == 63);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, letterWidth) == 1);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, shadow) == 0x19);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, style) == 0x1f);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, x) == 0x21);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, model) == 0x29);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, rotation) == 0x2b);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, zoom) == 0x37);
+STATIC_ASSERT(offsetof(TEXT_DRAW_TRANSMIT, vehicleColor1) == 0x3b);
+STATIC_ASSERT(sizeof(TEXT_DRAW_DATA) == 91);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, lineWidth) == 0x0f);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, backgroundColor) == 0x1c);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, style) == 0x24);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, textureSlot) == 0x40);
+STATIC_ASSERT(offsetof(TEXT_DRAW_DATA, model) == 0x45);
 STATIC_ASSERT(offsetof(TextDrawState, processedText) == 0x321);
 STATIC_ASSERT(offsetof(TextDrawState, format) == 0x963);
 STATIC_ASSERT(offsetof(TextDrawState, hasSelectableRect) == 0x9bf);

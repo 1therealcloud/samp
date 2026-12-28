@@ -15,7 +15,7 @@ class CDXUTScrollBar;
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-class CChat
+class CChatWindow
 {
 public:
     // 0x00068e00
@@ -54,7 +54,7 @@ public:
         MAX_LINE_LENGTH = 72,
         MAX_MESSAGE_LENGTH = 144
     };
-    struct ChatEntry
+    struct CHAT_WINDOW_ENTRY
     {
         long timestamp;
         char prefix[28];
@@ -74,8 +74,8 @@ public:
     CDXUTScrollBar* m_pScrollbar;
     D3DCOLOR m_textColor, m_infoColor, m_debugColor;
     long m_nWindowBottom;
-    ChatEntry m_entry[MAX_MESSAGES];
-    CFonts* m_pFontRenderer;
+    CHAT_WINDOW_ENTRY m_entry[MAX_MESSAGES];
+    CFontRender* m_pFontRenderer;
     ID3DXSprite *m_pTextSprite, *m_pSprite;
     IDirect3DDevice9* m_pDevice;
     BOOL m_bRenderToSurface;
@@ -89,7 +89,7 @@ public:
     long m_nScrollbarPos, m_nCharHeight, m_nTimestampWidth;
 
     // 0x00067df0
-    CChat(IDirect3DDevice9*, CFonts*, const char*);
+    CChatWindow(IDirect3DDevice9*, CFontRender*, const char*);
     // 0x00060d30
     int GetMode()
     {
@@ -165,36 +165,36 @@ public:
 #pragma pack(pop)
 
 STATIC_ASSERT(sizeof(void*) == 4);
-STATIC_ASSERT(sizeof(CChat::ChatEntry) == 0xfc);
-STATIC_ASSERT(sizeof(CChat) == 0x63ea);
-STATIC_ASSERT(offsetof(CChat, m_nMode) == 8);
-STATIC_ASSERT(offsetof(CChat, m_bTimestamps) == 0xc);
-STATIC_ASSERT(offsetof(CChat, m_bDoesLogExist) == 0xd);
-STATIC_ASSERT(offsetof(CChat, m_szLogPath) == 0x11);
-STATIC_ASSERT(offsetof(CChat, m_pGameUi) == 0x116);
-STATIC_ASSERT(offsetof(CChat, m_pScrollbar) == 0x11e);
-STATIC_ASSERT(offsetof(CChat, m_textColor) == 0x122);
-STATIC_ASSERT(offsetof(CChat, m_infoColor) == 0x126);
-STATIC_ASSERT(offsetof(CChat, m_debugColor) == 0x12a);
-STATIC_ASSERT(offsetof(CChat, m_nWindowBottom) == 0x12e);
-STATIC_ASSERT(offsetof(CChat, m_entry) == 0x132);
-STATIC_ASSERT(offsetof(CChat::ChatEntry, text) == 0x20);
-STATIC_ASSERT(offsetof(CChat::ChatEntry, type) == 0xf0);
-STATIC_ASSERT(offsetof(CChat, m_pFontRenderer) == 0x63a2);
-STATIC_ASSERT(offsetof(CChat, m_pTextSprite) == 0x63a6);
-STATIC_ASSERT(offsetof(CChat, m_pSprite) == 0x63aa);
-STATIC_ASSERT(offsetof(CChat, m_pDevice) == 0x63ae);
-STATIC_ASSERT(offsetof(CChat, m_bRenderToSurface) == 0x63b2);
-STATIC_ASSERT(offsetof(CChat, m_pRenderToSurface) == 0x63b6);
-STATIC_ASSERT(offsetof(CChat, m_pTexture) == 0x63ba);
-STATIC_ASSERT(offsetof(CChat, m_pSurface) == 0x63be);
-STATIC_ASSERT(offsetof(CChat, m_displayMode) == 0x63c2);
-STATIC_ASSERT(offsetof(CChat, m_lastSurfaceUpdate) == 0x63d2);
-STATIC_ASSERT(offsetof(CChat, m_bSurfaceValid) == 0x63d6);
-STATIC_ASSERT(offsetof(CChat, m_bRedraw) == 0x63da);
-STATIC_ASSERT(offsetof(CChat, m_nScrollbarPos) == 0x63de);
-STATIC_ASSERT(offsetof(CChat, m_nCharHeight) == 0x63e2);
-STATIC_ASSERT(offsetof(CChat, m_nTimestampWidth) == 0x63e6);
+STATIC_ASSERT(sizeof(CChatWindow::CHAT_WINDOW_ENTRY) == 0xfc);
+STATIC_ASSERT(sizeof(CChatWindow) == 0x63ea);
+STATIC_ASSERT(offsetof(CChatWindow, m_nMode) == 8);
+STATIC_ASSERT(offsetof(CChatWindow, m_bTimestamps) == 0xc);
+STATIC_ASSERT(offsetof(CChatWindow, m_bDoesLogExist) == 0xd);
+STATIC_ASSERT(offsetof(CChatWindow, m_szLogPath) == 0x11);
+STATIC_ASSERT(offsetof(CChatWindow, m_pGameUi) == 0x116);
+STATIC_ASSERT(offsetof(CChatWindow, m_pScrollbar) == 0x11e);
+STATIC_ASSERT(offsetof(CChatWindow, m_textColor) == 0x122);
+STATIC_ASSERT(offsetof(CChatWindow, m_infoColor) == 0x126);
+STATIC_ASSERT(offsetof(CChatWindow, m_debugColor) == 0x12a);
+STATIC_ASSERT(offsetof(CChatWindow, m_nWindowBottom) == 0x12e);
+STATIC_ASSERT(offsetof(CChatWindow, m_entry) == 0x132);
+STATIC_ASSERT(offsetof(CChatWindow::CHAT_WINDOW_ENTRY, text) == 0x20);
+STATIC_ASSERT(offsetof(CChatWindow::CHAT_WINDOW_ENTRY, type) == 0xf0);
+STATIC_ASSERT(offsetof(CChatWindow, m_pFontRenderer) == 0x63a2);
+STATIC_ASSERT(offsetof(CChatWindow, m_pTextSprite) == 0x63a6);
+STATIC_ASSERT(offsetof(CChatWindow, m_pSprite) == 0x63aa);
+STATIC_ASSERT(offsetof(CChatWindow, m_pDevice) == 0x63ae);
+STATIC_ASSERT(offsetof(CChatWindow, m_bRenderToSurface) == 0x63b2);
+STATIC_ASSERT(offsetof(CChatWindow, m_pRenderToSurface) == 0x63b6);
+STATIC_ASSERT(offsetof(CChatWindow, m_pTexture) == 0x63ba);
+STATIC_ASSERT(offsetof(CChatWindow, m_pSurface) == 0x63be);
+STATIC_ASSERT(offsetof(CChatWindow, m_displayMode) == 0x63c2);
+STATIC_ASSERT(offsetof(CChatWindow, m_lastSurfaceUpdate) == 0x63d2);
+STATIC_ASSERT(offsetof(CChatWindow, m_bSurfaceValid) == 0x63d6);
+STATIC_ASSERT(offsetof(CChatWindow, m_bRedraw) == 0x63da);
+STATIC_ASSERT(offsetof(CChatWindow, m_nScrollbarPos) == 0x63de);
+STATIC_ASSERT(offsetof(CChatWindow, m_nCharHeight) == 0x63e2);
+STATIC_ASSERT(offsetof(CChatWindow, m_nTimestampWidth) == 0x63e6);
 
 // 0x000b5950
 int ChatIsHexDigit(char value);

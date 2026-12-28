@@ -21,9 +21,9 @@ class CTextDrawPool;
 class RakClientInterface;
 
 // 0x001179c8
-extern const Scripting::OpcodeInfo g_netRemoveMapIconCommand;
+extern const SCRIPT_COMMAND g_netRemoveMapIconCommand;
 struct Packet;
-struct CVector;
+struct VECTOR;
 #pragma pack(push, 1)
 // Native settings allocation is 0x3a bytes. Names describe established users;
 // fields without established semantics retain their native offsets explicitly.
@@ -308,8 +308,8 @@ STATIC_ASSERT(sizeof(CNetGame) == 0x3e2);
 // 0x00156b38
 extern DWORD g_netPlayersInfoTick;
 // 0x00156b2c
-extern DWORD g_netVehicleProcessCounter;
+extern DWORD iVehiclePoolProcessFlag;
 // 0x00156b30
-extern DWORD g_netPickupProcessCounter;
+extern DWORD iPickupPoolProcessFlag;
 
 #endif // NETGAME_H

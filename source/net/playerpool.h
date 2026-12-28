@@ -13,7 +13,7 @@
 class CRemotePlayer;
 class CLocalPlayer;
 class CObject;
-struct CVector;
+struct VECTOR;
 #pragma pack(push, 1)
 class CPlayerPool
 {
@@ -109,7 +109,7 @@ public:
     BOOL Process();
     // Fourth raw word is copied into both native ray records.
     // 0x00013c50
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius);
+    WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius);
     WORD localId;
     std::string localName;
     CLocalPlayer* local;
@@ -210,9 +210,9 @@ extern DWORD g_playerPoolProcessCount;
 #ifndef SAMP_CACHED_ACTIVE_PLAYER_COUNT_H
 #define SAMP_CACHED_ACTIVE_PLAYER_COUNT_H
 // 0x00156ac0
-extern DWORD g_cachedActivePlayerCount;
+extern DWORD iNumPlayersInRange;
 // 0x00156ac4
-extern DWORD g_activePlayerCountCountdown;
+extern DWORD iCyclesUntilNextCount;
 // No this pointer consumed; original class ownership not established.
 // 0x00003ff0
 DWORD GetCachedActivePlayerCount();

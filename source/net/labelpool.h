@@ -12,7 +12,7 @@ struct TextLabel
 {
     char* text;
     DWORD color;
-    CVector position;
+    VECTOR position;
     float drawDistance;
     BYTE behindWalls;
     WORD attachedPlayer, attachedVehicle;

@@ -27,10 +27,10 @@ public:
     void End();
     // 0x0006b6d0
     // Fifth argument is a byte: callers zero-extend it (xor/mov), the body tests only its low byte.
-    void Draw(const CVector* position, const char* text, DWORD color, BOOL shadow, BYTE status);
+    void Draw(const VECTOR* position, const char* text, DWORD color, BOOL shadow, BYTE status);
 };
 #pragma pack(pop)
 // 0x0011c640
-extern const Scripting::OpcodeInfo g_labelLineOfSightCommand;
+extern const SCRIPT_COMMAND g_labelLineOfSightCommand;
 
 #endif // LABEL_H

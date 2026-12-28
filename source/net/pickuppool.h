@@ -8,12 +8,12 @@
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-struct Pickup
+struct PICKUP
 {
     int model, type;
     float x, y, z;
 };
-struct WeaponPickupState
+struct DROPPED_WEAPON
 {
     BYTE enabled;
     WORD owner;
@@ -28,8 +28,8 @@ class CPickupPool
     DWORD handles[Capacity];
     int indices[Capacity];
     DWORD cooldown[Capacity];
-    WeaponPickupState weapons[Capacity];
-    Pickup pickups[Capacity];
+    DROPPED_WEAPON weapons[Capacity];
+    PICKUP pickups[Capacity];
 
 public:
     // 0x00013080
@@ -60,7 +60,7 @@ public:
     // 0x00013310
     ~CPickupPool();
     // 0x00013170
-    void Create(const Pickup* pickup, int id);
+    void Create(const PICKUP* pickup, int id);
     // 0x00013220
     void Delete(int id);
     // 0x00013280
@@ -69,8 +69,8 @@ public:
     int GetIndex(int index);
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(Pickup) == 20);
-STATIC_ASSERT(sizeof(WeaponPickupState) == 3);
+STATIC_ASSERT(sizeof(PICKUP) == 20);
+STATIC_ASSERT(sizeof(DROPPED_WEAPON) == 3);
 STATIC_ASSERT(sizeof(CPickupPool) == 0x23004);
 
 #endif // PICKUPPOOL_H

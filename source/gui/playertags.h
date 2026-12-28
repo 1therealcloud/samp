@@ -5,20 +5,20 @@
 #include "game/scripting.h"
 
 #include <d3dx9.h>
-struct PlayerTagVertex
+struct HealthBarVertices1_s
 {
     float x, y, z, rhw;
     DWORD color;
 };
-class CPlayerTags
+class CNewPlayerTags
 {
 public:
     // 0x0006cae0
-    void DrawHealthBar(const CVector* position, float health, float armour, float distance);
+    void DrawHealthBar(const VECTOR* position, float health, float armour, float distance);
     // 0x0006d0f0
     void BeginHealthBar();
     // 0x0006c760
-    ~CPlayerTags();
+    ~CNewPlayerTags();
     // 0x0006c790
     void EndHealthBar();
     // 0x0006c7c0
@@ -27,9 +27,9 @@ public:
     void EndLabel();
     // Raw status byte and integer words are retained.
     // 0x0006c7e0
-    void DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status);
+    void DrawLabel(const VECTOR* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status);
     // 0x0006c730
-    CPlayerTags(IDirect3DDevice9* device);
+    CNewPlayerTags(IDirect3DDevice9* device);
     IDirect3DDevice9* device;
     IDirect3DStateBlock9* state;
     ID3DXSprite* sprite;
@@ -40,25 +40,25 @@ public:
 };
 // 0x0011c670
 // 0x0017e988
-extern CMatrix g_nametagVehicleMatrix;
+extern MATRIX4X4 g_nametagVehicleMatrix;
 // 0x0017eb08
 extern char g_nametagName[128];
 // 0x0017eb88
-extern CMatrix g_nametagLocalMatrix;
+extern MATRIX4X4 g_nametagLocalMatrix;
 // 0x0017ebcc
-extern CVector g_nametagBone;
+extern VECTOR g_nametagBone;
 // 0x0017ebf4
-extern CVector g_nametagDrawPosition;
+extern VECTOR g_nametagDrawPosition;
 // 0x0011c7a4
-extern const Scripting::OpcodeInfo g_nametagLineOfSightCommand;
+extern const SCRIPT_COMMAND g_nametagLineOfSightCommand;
 // 0x0011c7b8
 // 0x00074dc0
 void ClientDrawLabels();
 // 0x00073cb0
-void ClientDrawPlayerTags();
+void RenderPlayerTags();
 // Border, background and fill: four vertices each, sharing native mutable storage.
 // 0x00140878
-extern PlayerTagVertex g_playerTagVertices[12];
+extern HealthBarVertices1_s g_playerTagVertices[12];
 // 0x0011c674
 // 0x0011c678
 // 0x0011c67c
@@ -72,7 +72,7 @@ extern PlayerTagVertex g_playerTagVertices[12];
 #ifndef SAMP_LEGACY_PLAYER_TAGS_H
 #define SAMP_LEGACY_PLAYER_TAGS_H
 // Separate original legacy renderer; descriptive name distinguishes current tags.
-class CLegacyPlayerTags
+class CPlayerTags
 {
 private:
     struct NameTextVertex_s
@@ -94,9 +94,9 @@ private:
 
 public:
     // 0x0006d8e0
-    CLegacyPlayerTags(IDirect3DDevice9* pDevice);
+    CPlayerTags(IDirect3DDevice9* pDevice);
     // 0x0006d910
-    ~CLegacyPlayerTags();
+    ~CPlayerTags();
 
     // 0x0006df10
     void Begin();

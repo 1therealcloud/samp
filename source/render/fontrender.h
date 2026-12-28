@@ -14,7 +14,7 @@ DWORD __stdcall FontDarkenColor(DWORD color, BYTE amount);
 // Saturates each RGB channel at255, retaining alpha.
 // 0x0006b270
 DWORD __stdcall FontLightenColor(DWORD color, BYTE amount);
-class CFonts
+class CFontRender
 {
 public:
     ID3DXFont *m_pFont, *m_pLittleFont, *m_pShadow, *m_pLittleShadow;
@@ -24,9 +24,9 @@ public:
     char* m_szTempBuffer;
     int m_nFontHeight, m_nLittleFontHeight;
     // 0x0006b530
-    CFonts(IDirect3DDevice9*);
+    CFontRender(IDirect3DDevice9*);
     // 0x0006ab40
-    ~CFonts();
+    ~CFontRender();
     // 0x0006abc0
     void OnLostDevice();
     // 0x0006ac00
@@ -49,12 +49,12 @@ public:
         return m_nLittleFontHeight;
     }
 };
-STATIC_ASSERT(sizeof(CFonts) == 40);
-STATIC_ASSERT(offsetof(CFonts, m_szTempBuffer) == 28);
+STATIC_ASSERT(sizeof(CFontRender) == 40);
+STATIC_ASSERT(offsetof(CFontRender, m_szTempBuffer) == 28);
 
 // 0x00118400
 // 0x002aca2c
-extern CFonts* g_deviceFonts;
+extern CFontRender* pDefaultFont;
 
 // 0x000c6950
 int FontGetHeight();

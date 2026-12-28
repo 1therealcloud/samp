@@ -265,10 +265,10 @@ extern D3DXMATRIX g_deviceProjectionMatrix;
 extern D3DXMATRIX g_deviceWorldMatrix;
 // Implemented in gui/gui.cpp; downstream UI/pool dependencies remain.
 // 0x000c5620
-void ClientDeviceObjectsLost();
+void d3d9DestroyDeviceObjects();
 // Implemented in gui/gui.cpp; downstream UI dependencies remain.
 // 0x000c5880
-void ClientDeviceObjectsReset();
+void d3d9RestoreDeviceObjects();
 // Implemented in anticheat.cpp.
 // 0x0009d6f0
 void GameDeviceIntegrityCycle();
@@ -286,6 +286,6 @@ extern class CLicensePlate* g_devicePlateManager;
 // 0x000a41d0
 void* GameGetVehiclePlateTexture();
 // 0x000c54f0
-void ClientSetRenderState(DWORD state, DWORD value);
+void CallRwRenderStateSet(DWORD state, DWORD value);
 
 #endif // IDIRECT3DDEVICE9HOOK_H

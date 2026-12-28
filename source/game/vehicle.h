@@ -43,7 +43,7 @@ public:
     BOOL IsWrecked();
 
     CVehicle* m_pTrailer;
-    GameVehicle* m_pGameVehicle;
+    VEHICLE_TYPE* m_pGameVehicle;
     DWORD m_dwEngineState, m_dwLightsState;
     DWORD m_dwInvulnerable, m_dwUnknown5c, m_dwLocked;
     BYTE m_byteObjective;
@@ -222,25 +222,25 @@ STATIC_ASSERT(offsetof(CVehicle, m_pLicensePlateTexture) == 0x8f);
 STATIC_ASSERT(offsetof(CVehicle, m_szLicensePlateText) == 0x93);
 STATIC_ASSERT(offsetof(CVehicle, m_dwMarker) == 0xb4);
 // 0x000b37d0
-GameVehicle* __stdcall GamePoolVehicleGetAt(int handle);
+VEHICLE_TYPE* __stdcall GamePool_Vehicle_GetAt(int handle);
 // GTA SA vtable classification helper; values are native 0..7 tags.
 // 0x000b5d20
-int GameGetVehicleSubtype(GameEntity* vehicle);
+int GameGetVehicleSubtype(ENTITY_TYPE* vehicle);
 // 0x0018f5dc
 extern DWORD g_vehicleDetachingTrailer;
 // 0x001181a0
 // 0x001181a4
 // 0x0011812c
 // 0x000b3eb0
-void __stdcall GameRemoveDriverByState598(GameVehicle* vehicle);
+void __stdcall GameRemoveDriverByState598(VEHICLE_TYPE* vehicle);
 // 0x002abe64
-extern GameVehicle* g_vehicleTrainCursor;
+extern VEHICLE_TYPE* g_vehicleTrainCursor;
 // 0x002abe68
-extern DWORD g_vehicleLastCreatedHandle;
+extern DWORD dwLastCreatedVehicleID;
 // 0x0011e33c
 #endif
 
 // 0x0011f704
-extern const Scripting::OpcodeInfo g_vehicleLockedCommand;
+extern const SCRIPT_COMMAND lock_car;
 // 0x0011f68c
-extern const Scripting::OpcodeInfo g_vehicleWreckedCommand;
+extern const SCRIPT_COMMAND is_car_wrecked;

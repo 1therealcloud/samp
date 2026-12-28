@@ -75,7 +75,7 @@ void CSkinnedMesh::SetAnimation(DWORD index)
 }
 
 // 0x000b8d60
-int CSkinnedMesh::Render(const CMatrix* matrix)
+int CSkinnedMesh::Render(const MATRIX4X4* matrix)
 {
     SkinMeshContainer* container = mesh;
     if (!device)
@@ -84,10 +84,10 @@ int CSkinnedMesh::Render(const CMatrix* matrix)
         return 2;
     DWORD oldRenderState = 0;
     GameRwInvokeEngineSlot24(30, (DWORD)&oldRenderState);
-    ClientSetRenderState(6, 1);
-    ClientSetRenderState(8, 1);
-    ClientSetRenderState(7, 2);
-    ClientSetRenderState(20, 0);
+    CallRwRenderStateSet(6, 1);
+    CallRwRenderStateSet(8, 1);
+    CallRwRenderStateSet(7, 2);
+    CallRwRenderStateSet(20, 0);
     float angle = (float)atan2(-matrix->up.x, matrix->up.y) * 57.295776f;
     if (angle < 0.0f)
         angle += 360.0f;
@@ -131,7 +131,7 @@ int CSkinnedMesh::Render(const CMatrix* matrix)
     }
     while (container);
     device->SetTransform(D3DTS_WORLD, &oldWorld);
-    ClientSetRenderState(30, oldRenderState);
+    CallRwRenderStateSet(30, oldRenderState);
     return 0;
 }
 
@@ -169,13 +169,13 @@ void CSkinnedMesh::DumpBones()
         return;
     SkinMeshContainer* container = mesh;
     DWORD count = container->pSkinInfo->GetNumBones();
-    if (g_pChat)
-        g_pChat->AddDebugMessage("Num bones: %u", count);
+    if (pChatWindow)
+        pChatWindow->AddDebugMessage("Num bones: %u", count);
     for (DWORD i = 0; i < count; ++i)
-        if (g_pChat)
+        if (pChatWindow)
         {
             const char* name = container->pSkinInfo->GetBoneName(i);
-            g_pChat->AddDebugMessage("Bone(%u) name: %s", i, name);
+            pChatWindow->AddDebugMessage("Bone(%u) name: %s", i, name);
         }
 }
 

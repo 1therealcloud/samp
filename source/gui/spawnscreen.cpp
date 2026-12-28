@@ -41,8 +41,8 @@ CSpawnScreen::~CSpawnScreen()
         ::operator delete(text);
     if (texture || states[1] || states[0])
         OnLostDevice();
-    CFonts* ownedFonts = fonts;
-    if (ownedFonts != g_deviceFonts && ownedFonts)
+    CFontRender* ownedFonts = fonts;
+    if (ownedFonts != pDefaultFont && ownedFonts)
     {
         delete ownedFonts;
         fonts = 0;
@@ -57,7 +57,7 @@ void CSpawnScreen::Draw()
         SIZE size = fonts->GetTextScreenSize(text, 0);
 
         RECT rect;
-        rect.bottom = g_pGame->GetScreenHeight() - 30;
+        rect.bottom = pGame->GetScreenHeight() - 30;
         rect.top = rect.bottom - size.cy;
         rect.left = 20;
         rect.right = rect.left + size.cx;
@@ -128,11 +128,11 @@ void CSpawnScreen::OnResetDevice()
     {
         if (texture)
             texture->Release();
-        DWORD index = g_pArchive->GetFileIndex(0xbaddea6b);
+        DWORD index = pFileSystem->GetFileIndex(0xbaddea6b);
         if (index != 0xffffffff)
         {
-            BYTE* data = g_pArchive->GetFileData(index);
-            DWORD size = g_pArchive->GetFileSize(index);
+            BYTE* data = pFileSystem->GetFileData(index);
+            DWORD size = pFileSystem->GetFileSize(index);
             D3DXCreateTextureFromFileInMemory(device, data, size, &texture);
         }
         for (int i = 0; i < 2; i++)
@@ -173,7 +173,7 @@ void CSpawnScreen::OnResetDevice()
                 device->EndStateBlock(&states[1]);
         }
     }
-    if (fonts && fonts != g_deviceFonts)
+    if (fonts && fonts != pDefaultFont)
         fonts->OnResetDevice();
 }
 
@@ -189,7 +189,7 @@ void CSpawnScreen::OnLostDevice()
     texture = 0;
     states[0] = 0;
     states[1] = 0;
-    if (fonts && fonts != g_deviceFonts)
+    if (fonts && fonts != pDefaultFont)
     {
         fonts->OnLostDevice();
         fonts = 0;
@@ -205,6 +205,6 @@ CSpawnScreen::CSpawnScreen(IDirect3DDevice9* value)
     states[1] = 0;
     states[0] = 0;
     if (device)
-        fonts = g_deviceFonts;
+        fonts = pDefaultFont;
     OnResetDevice();
 }

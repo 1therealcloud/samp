@@ -5,34 +5,31 @@
 
 #include <static_assert.h>
 
-struct CameraAim;
-namespace AimStuff
-{
-BYTE __stdcall GetCameraMode();
-BYTE __stdcall GetPlayerCameraMode(BYTE player);
-void __stdcall SetPlayerCamera(BYTE player, float zoom, float aspect);
-void __stdcall SetPlayerCameraMode(BYTE mode, BYTE player);
-}
+struct CAMERA_AIM;
+BYTE __stdcall GameGetLocalPlayerCameraMode();
+BYTE __stdcall GameGetPlayerCameraMode(BYTE player);
+void __stdcall GameSetPlayerCameraExtZoom(BYTE player, float zoom, float aspect);
+void __stdcall GameSetPlayerCameraMode(BYTE mode, BYTE player);
 class CObject;
 
 #pragma pack(push, 1)
-// Observed firing-data extent; the first DWORD is not copied by CPed::SetBulletData.
+// Observed firing-data extent; the first DWORD is not copied by CPlayerPed::SetBulletData.
 struct PedBulletData
 {
     DWORD unknown0;
-    CVector origin, target, offset;
-    GameEntity* entity;
+    VECTOR origin, target, offset;
+    ENTITY_TYPE* entity;
 };
 STATIC_ASSERT(sizeof(PedBulletData) == 44);
 struct PedAccessoryState
 {
     int model, bone;
-    CVector offset, rotation, scale;
+    VECTOR offset, rotation, scale;
     DWORD materialColor1, materialColor2;
 };
 STATIC_ASSERT(sizeof(PedAccessoryState) == 52);
 // samp.dll vtable RVA: 0x0011f24c
-class CPed : public CEntity
+class CPlayerPed : public CEntity
 {
 public:
     // 0x000ab670
@@ -62,11 +59,11 @@ public:
     void EnableGoggles();
     // Returns the raw GTA hit entity; the output stays untouched on a miss.
     // 0x000af490
-    void* GetAimHit(CVector* position);
+    void* GetAimHit(VECTOR* position);
     // 0x000af870
-    void GetCameraAimRay(CVector* origin, CVector* target);
+    void GetCameraAimRay(VECTOR* origin, VECTOR* target);
     // 0x000b0ce0
-    void* GetCameraAimHit(CVector* position);
+    void* GetCameraAimHit(VECTOR* position);
     // Preserves native publication/clearing of shared firing context; always returns TRUE.
     // 0x000af670
     BOOL FireWeapon();
@@ -106,10 +103,10 @@ public:
     // 0x000adf80
     void SetShoppingName(const char* name);
     // 0x000aeae0
-    void GetAimOffsetMatrix(CMatrix* matrix);
+    void GetAimOffsetMatrix(MATRIX4X4* matrix);
     // Native always returns TRUE; invalid output/backend paths are not repaired.
     // 0x000af5c0
-    BOOL GetWeaponAimOffsets(BOOL alternate, CVector* position, CVector* weaponOffsetOut);
+    BOOL GetWeaponAimOffsets(BOOL alternate, VECTOR* position, VECTOR* weaponOffsetOut);
     // Descriptive task-state name; original numeric return categories retained.
     // 0x000ac1f0
     int GetVehicleTransitionTaskState();
@@ -164,11 +161,11 @@ public:
     // 0x000ae5e0
     int GetBoneCount();
     // 0x000ae630
-    CMatrix* GetBoneMatrices();
+    MATRIX4X4* GetBoneMatrices();
     // 0x000ae710
-    void SetBoneMatrixById(const CMatrix* matrix, int bone);
+    void SetBoneMatrixById(const MATRIX4X4* matrix, int bone);
     // 0x000ae850
-    void SetBoneMatrix(const CMatrix* matrix, int bone);
+    void SetBoneMatrix(const MATRIX4X4* matrix, int bone);
     // 0x000aee20
     float GetRootPoseFactor();
     // 0x000afcb0
@@ -194,19 +191,19 @@ public:
     // 0x000141e0
     void SetCameraMode(BYTE mode)
     {
-        AimStuff::SetPlayerCameraMode(mode, m_nPlayerNumber);
+        GameSetPlayerCameraMode(mode, m_nPlayerNumber);
     }
     // 0x00014200
     void SetCameraExtZoomAndAspectRatio(float zoom, float aspect)
     {
-        AimStuff::SetPlayerCamera(m_nPlayerNumber, zoom, aspect);
+        GameSetPlayerCameraExtZoom(m_nPlayerNumber, zoom, aspect);
     }
     // 0x00002d00
     BYTE GetCameraMode()
     {
         if (!m_nPlayerNumber)
-            return AimStuff::GetCameraMode();
-        return AimStuff::GetPlayerCameraMode(m_nPlayerNumber);
+            return GameGetLocalPlayerCameraMode();
+        return GameGetPlayerCameraMode(m_nPlayerNumber);
     }
 
     BOOL m_bUsingCellphone;
@@ -215,12 +212,12 @@ public:
     CObject* m_accessoryObjects[10];
     // Raw backend accessor; name follows0.2x; class binding inferred from verified2A4 layout and adjacent accessory entry.
     // 0x00013570
-    GamePed* GetGtaActor()
+    PED_TYPE* GetGtaActor()
     {
         return m_pGamePed;
     }
     void* GetGtaActorOutOfLine();
-    GamePed* m_pGamePed;
+    PED_TYPE* m_pGamePed;
     DWORD unknown2a8, unknown2ac;
     BYTE m_nPlayerNumber;
     BYTE unknown2b1[8];
@@ -239,9 +236,9 @@ public:
     PedBulletData m_bulletData;
     BOOL m_bHasBulletData;
     // 0x000ab690
-    CPed();
+    CPlayerPed();
     // 0x000b08e0
-    CPed(BYTE player, int model, float x, float y, float z, float rotation);
+    CPlayerPed(BYTE player, int model, float x, float y, float z, float rotation);
     // 0x000ad9f0
     void ProcessDrunk();
     // 0x000aef40
@@ -311,7 +308,7 @@ public:
     // 0x000adc20
     void DestroyCommandTask();
     // 0x000adbd0
-    void ApplyCommandTask(const char* name, int p1, int p2, int p3, const CVector* p4, int p5, float p6, int p7, int p8, int p9);
+    void ApplyCommandTask(const char* name, int p1, int p2, int p3, const VECTOR* p4, int p5, float p6, int p7, int p8, int p9);
     // 0x000ad550
     void SetAimZ(float value);
     // 0x000ac7e0
@@ -325,7 +322,7 @@ public:
     // 0x000abc30
     void ClearWeapons();
     // 0x000ae080
-    DWORD GetBonePosition(int bone, CVector* position);
+    DWORD GetBonePosition(int bone, VECTOR* position);
     // 0x000ad4d0
     void RemoveWeaponModel(int weapon);
     // 0x000abd80
@@ -342,15 +339,15 @@ public:
     BYTE GetAim();
     // Native forwarding entry to the existing internal camera-aim accessor.
     // 0x000ab840
-    CameraAim* GetCameraAim();
+    CAMERA_AIM* GetCameraAim();
     // 0x000afc80
     void SetWeaponAmmo(BYTE weapon, WORD ammo);
     // 0x000acdb0
-    GameWeaponSlot* GetWeaponSlot(DWORD weapon);
+    WEAPON_SLOT_TYPE* GetWeaponSlot(DWORD weapon);
     // 0x000aba30
     BOOL IsDead();
     // 0x000ac370
-    void SetSpawnInfo(const CVector* position, float rotation);
+    void SetSpawnInfo(const VECTOR* position, float rotation);
     // 0x000adf00
     void LoadShoppingDataSubsection(const char* name);
     // 0x000ab8d0
@@ -378,10 +375,10 @@ public:
         return &m_accessoryInfo[index];
     }
     // 0x000ae680
-    void GetBoneMatrixById(CMatrix* out, int bone);
+    void GetBoneMatrixById(MATRIX4X4* out, int bone);
     // Accesses the backend bone table without bounds/null checks before forwarding.
     // 0x000ae810
-    void GetBoneMatrix(CMatrix* out, int bone);
+    void GetBoneMatrix(MATRIX4X4* out, int bone);
     // Raw animation-frame quaternion; the bone index is unchecked.
     // 0x000ae7b0
     void* GetBoneQuaternion(int bone);
@@ -402,9 +399,9 @@ public:
     // 0x000ab7f0
     void SetInitialState();
     // 0x000ab850
-    void SetAim(const CameraAim* aim);
+    void SetAim(const CAMERA_AIM* aim);
     // 0x000abd60
-    GameWeaponSlot* GetCurrentWeaponSlot();
+    WEAPON_SLOT_TYPE* GetCurrentWeaponSlot();
     // 0x000ad480
     BOOL IsOnGround();
     // 0x000aba70
@@ -430,7 +427,7 @@ public:
     // 0x000adbb0
     void SetDrunkLevel(DWORD level);
     // 0x000abc20
-    GameVehicle* GetVehicle();
+    VEHICLE_TYPE* GetVehicle();
     // 0x000aba60
     BYTE GetState();
     // 0x000ade60
@@ -440,7 +437,7 @@ public:
     // 0x000adca0
     BOOL UsingCellphone();
     // 0x000b0ea0
-    virtual ~CPed();
+    virtual ~CPlayerPed();
     // 0x000b0ba0
     void Destroy();
     // 0x000aea30
@@ -470,19 +467,19 @@ public:
     void SetArmedWeapon(DWORD weapon, BYTE direct);
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(CPed) == 0x32d);
-STATIC_ASSERT(offsetof(CPed, m_pGamePed) == 0x2a4);
-STATIC_ASSERT(offsetof(CPed, m_nPlayerNumber) == 0x2b0);
+STATIC_ASSERT(sizeof(CPlayerPed) == 0x32d);
+STATIC_ASSERT(offsetof(CPlayerPed, m_pGamePed) == 0x2a4);
+STATIC_ASSERT(offsetof(CPlayerPed, m_nPlayerNumber) == 0x2b0);
 // 0x002a9da8
-extern GamePed* g_gamePlayerPeds[210];
+extern PED_TYPE* g_gamePlayerPeds[210];
 // 0x002aa0f0
 extern BYTE g_gamePlayerControllerState[210][16];
 // 0x000b3860
-GamePed* __stdcall GameFindLocalPed();
+PED_TYPE* __stdcall GamePool_FindPlayerPed();
 // 0x000b3f20
-void __stdcall GameAssignPlayerPed(BYTE player, GamePed* ped);
+void __stdcall SetPlayerPedPtrRecord(BYTE player, PED_TYPE* ped);
 // 0x000b3770
-GamePed* __stdcall GamePoolPedGetAt(int handle);
+PED_TYPE* __stdcall GamePool_Ped_GetAt(int handle);
 // 0x002a92a0
 extern void* g_pedCommandTaskSnapshot;
 // 0x0011f258
@@ -503,35 +500,35 @@ extern DWORD g_gamePlayerFlags[210];
 // 0x000b40c0
 void __stdcall GameSetPlayerFlag(BYTE player, DWORD value);
 // 0x0011eea0
-extern const Scripting::OpcodeInfo g_pedCreatePlayerCommand;
+extern const SCRIPT_COMMAND create_player;
 // 0x0011eeb4
-extern const Scripting::OpcodeInfo g_pedGetPlayerHandleCommand;
+extern const SCRIPT_COMMAND create_actor_from_player;
 // 0x0011f0e4
-extern const Scripting::OpcodeInfo g_pedCommand03fe;
+extern const SCRIPT_COMMAND set_actor_money;
 
 // 0x0011f094
-extern const Scripting::OpcodeInfo g_pedBehaviorWalkStyleCommand;
+extern const SCRIPT_COMMAND set_actor_animation_set;
 
 // 0x0011f030
-extern const Scripting::OpcodeInfo g_pedBehaviorDrivebyCommand;
+extern const SCRIPT_COMMAND enter_passenger_driveby;
 
 // 0x0011efa4
-extern const Scripting::OpcodeInfo g_pedBehaviorCreateObjectCommand;
+extern const SCRIPT_COMMAND g_pedBehaviorCreateObjectCommand;
 
 // 0x0011f120
-extern const Scripting::OpcodeInfo g_pedBehaviorAttachCommand;
+extern const SCRIPT_COMMAND g_pedBehaviorAttachCommand;
 
 // 0x0011f134
-extern const Scripting::OpcodeInfo g_pedBehaviorObjectFlagCommand;
+extern const SCRIPT_COMMAND set_object_visible;
 
 // 0x0011f170
-extern const Scripting::OpcodeInfo g_pedBehaviorObjectScalarCommand;
+extern const SCRIPT_COMMAND set_object_scaling;
 
 // 0x0011f10c
-extern const Scripting::OpcodeInfo g_pedBehaviorObjectAnimationCommand;
+extern const SCRIPT_COMMAND apply_object_animation;
 
 // 0x0011efb8
-extern const Scripting::OpcodeInfo g_pedBehaviorEffectCommand;
+extern const SCRIPT_COMMAND g_pedBehaviorEffectCommand;
 
 // 0x0011a928
 
@@ -539,20 +536,20 @@ extern const Scripting::OpcodeInfo g_pedBehaviorEffectCommand;
 extern char g_pedShoppingName[32];
 
 // 0x0018f664
-extern CPed* g_pedFiringContext;
+extern CPlayerPed* g_pedFiringContext;
 // 0x0018f668
 extern PedBulletData* g_pedFiringData;
 
 // 0x000b3fd0
 BYTE* __stdcall GameGetPlayerControlFlags(BYTE player);
 // 0x000b3a20
-int __stdcall GameGetWeaponModel(int weapon);
+int __stdcall GameGetWeaponModelIDFromWeaponID(int weapon);
 
 // 0x000b3f00
-void GameInitializePlayerPedTables();
+void InitPlayerPedPtrRecords();
 // Native has no bound check;210..255 reaches adjacent controller state.
 // 0x000b3f50
-GamePed* __stdcall GameGetPlayerPedUnchecked(BYTE player);
+PED_TYPE* __stdcall GameGetPlayerPedUnchecked(BYTE player);
 // 0x000b3f90
 void __stdcall GameSetPlayerControllerWords(BYTE player, DWORD first, DWORD second, DWORD third, DWORD fourth);
 // 0x000b3ff0

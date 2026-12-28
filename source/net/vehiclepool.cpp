@@ -91,13 +91,13 @@ WORD CVehiclePool::Find(void* gameObject)
 // 0x0001e680
 DWORD CVehiclePool::GetRef(int id)
 {
-    return m_pGameObjects[id] ? GamePoolVehicleGetIndex(m_pGameObjects[id]) : 0xffff;
+    return m_pGameObjects[id] ? GamePool_Vehicle_GetIndex(m_pGameObjects[id]) : 0xffff;
 }
 
 // 0x0001e6a0
 DWORD CVehiclePool::GetRef(void* backend)
 {
-    return backend ? GamePoolVehicleGetIndex(backend) : 0xffff;
+    return backend ? GamePool_Vehicle_GetIndex(backend) : 0xffff;
 }
 
 // 0x0001e6c0
@@ -151,7 +151,7 @@ int CVehiclePool::FindNearestToPoint(float x, float y, float z)
 }
 
 // 0x0001e7d0
-void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
+void CVehiclePool::Queue(const VEHICLE_SPAWN_INFO* entry)
 {
     int slot = 0;
     do
@@ -162,7 +162,7 @@ void CVehiclePool::Queue(const VehiclePoolQueueEntry* entry)
     while (++slot != 100);
     if (slot == 100)
     {
-        g_pChat->AddDebugMessage("All vehicle waiting slots are consumed!");
+        pChatWindow->AddDebugMessage("All vehicle waiting slots are consumed!");
         return;
     }
     queueActive[slot] = 1;
@@ -226,22 +226,22 @@ bool CVehiclePool::TestCollisionShapes(const GameEntityCollisionShape* first, co
 }
 
 // 0x0001e970
-WORD CVehiclePool::FindInLine(DWORD unused, const CVector* origin, const CVector* end)
+WORD CVehiclePool::FindInLine(DWORD unused, const VECTOR* origin, const VECTOR* end)
 {
     BYTE collision[52];
     void* entity = 0;
-    GameProcessLineOfSightRaw(origin, end, collision, &entity, 0, 1, 0, 0, 0, 0, 0, 0);
+    ProcessLineOfSight(origin, end, collision, &entity, 0, 1, 0, 0, 0, 0, 0, 0);
     if (!entity)
         return 0xffff;
     return Find(entity);
 }
 
 // 0x0001e9f0
-WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius)
+WORD CVehiclePool::FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius)
 {
     struct RaySphere
     {
-        CVector centre;
+        VECTOR centre;
         float radius;
         DWORD surface; // never set
     };
@@ -265,7 +265,7 @@ WORD CVehiclePool::FindInRay(float maxCameraDistance, const CVector* origin, con
             continue;
         if (!(vehicle->GetDistanceToCamera() < maxCameraDistance) || vehicle->HasPlayerPed())
             continue;
-        CVector centre;
+        VECTOR centre;
         vehicle->GetBoundCentre(&centre);
         if (!GameTestEntityLineSphere(&from.centre, &to.centre, vehicle->m_pGameEntity, &centre, 1.0f, 1))
             continue;
@@ -287,14 +287,14 @@ CVehiclePool::~CVehiclePool()
 }
 
 // 0x0001eb40
-BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
+BOOL CVehiclePool::Create(const VEHICLE_SPAWN_INFO* entry)
 {
     if (m_pObjects[entry->id])
     {
-        g_pChat->AddDebugMessage("Warning: vehicle %u was not deleted", (unsigned)entry->id);
+        pChatWindow->AddDebugMessage("Warning: vehicle %u was not deleted", (unsigned)entry->id);
         Delete(entry->id);
     }
-    m_pObjects[entry->id] = g_pGame->CreateVehicle(entry->model, entry->position.x, entry->position.y, entry->position.z, entry->rotation, entry->siren);
+    m_pObjects[entry->id] = pGame->CreateVehicle(entry->model, entry->position.x, entry->position.y, entry->position.z, entry->rotation, entry->siren);
     if (m_pObjects[entry->id])
     {
         if (entry->primaryColor != -1 || entry->secondaryColor != -1)
@@ -322,14 +322,14 @@ BOOL CVehiclePool::Create(const VehiclePoolQueueEntry* entry)
 // 0x0001ecf0
 void CVehiclePool::SendDestroyNotification(WORD id)
 {
-    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* local = pNetGame->GetPlayerPool()->GetLocalPlayer();
     if (local->m_state.lastVehicle == id)
     {
         RakNet::BitStream stream;
         WORD vehicleId = id;
         stream.WriteBits((const BYTE*)&vehicleId, 16, true);
-        g_pNetGame->GetRakClient()->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
-        local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
+        pNetGame->GetRakClient()->RPC(RPC_VehicleDestroyed, &stream, HIGH_PRIORITY, RELIABLE_SEQUENCED, 0, false);
+        local = pNetGame->GetPlayerPool()->GetLocalPlayer();
         local->m_state.lastVehicle = 0xffff;
     }
 }
@@ -338,9 +338,9 @@ void CVehiclePool::SendDestroyNotification(WORD id)
 void CVehiclePool::ProcessWaitingList()
 {
     for (int i = 0; i < 100; ++i)
-        if (queueActive[i] && g_pGame->IsModelAvailable(queue[i].model))
+        if (queueActive[i] && pGame->IsModelAvailable(queue[i].model))
         {
-            VehiclePoolQueueEntry* entry = queue + i;
+            VEHICLE_SPAWN_INFO* entry = queue + i;
             Create(entry);
             if (entry->model == 537)
             {
@@ -371,7 +371,7 @@ void CVehiclePool::Process()
 {
     DWORD now = GetTickCount();
     int sent = 0;
-    CLocalPlayer* local = g_pNetGame->GetPlayerPool()->GetLocalPlayer();
+    CLocalPlayer* local = pNetGame->GetPlayerPool()->GetLocalPlayer();
     for (WORD id = 0; id <= m_nLargestId; ++id)
     {
         if (id < 2000 && m_bNotEmpty[id] == 1)
@@ -412,7 +412,7 @@ void CVehiclePool::Process()
                         ++sent;
                     }
                 }
-                CNetGameSettings* settings = g_pNetGame->settings;
+                CNetGameSettings* settings = pNetGame->settings;
                 if (!settings->manualVehicleControl)
                 {
                     if (vehicle->GetEngineState() == 0xffffffff)

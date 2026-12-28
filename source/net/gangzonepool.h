@@ -6,14 +6,14 @@
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-struct GangZone
+struct GANG_ZONE
 {
     float rectangle[4];
     DWORD color, flashColor;
 };
 class CGangZonePool
 {
-    GangZone* zones[1024];
+    GANG_ZONE* zones[1024];
     DWORD active[1024];
 
 public:
@@ -33,7 +33,7 @@ public:
     void Draw();
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(GangZone) == 24);
+STATIC_ASSERT(sizeof(GANG_ZONE) == 24);
 STATIC_ASSERT(sizeof(CGangZonePool) == 0x2000);
 // 0x001569a0
 extern BYTE g_gangZoneFlashPhase;

@@ -21,7 +21,7 @@ public:
     void Draw();
     BOOL enabled;
     char* text;
-    CFonts* fonts;
+    CFontRender* fonts;
     IDirect3DDevice9* device;
     IDirect3DTexture9* texture;
     IDirect3DStateBlock9* states[2];

@@ -2,7 +2,7 @@
 #define AUDIOSTREAM_H
 
 #include <windows.h>
-struct CVector;
+struct VECTOR;
 class CAudioStream
 {
 public:
@@ -34,9 +34,9 @@ public:
 };
 // Descriptive coordinate adapters; preserve sequential stores when input/output alias.
 // 0x00066610
-void __cdecl AudioStreamSwapYZNegateX(const CVector* input, CVector* output);
+void __cdecl AudioStreamSwapYZNegateX(const VECTOR* input, VECTOR* output);
 // 0x00066630
-void __cdecl AudioStreamSwapNegateYZ(const CVector* input, CVector* output);
+void __cdecl AudioStreamSwapNegateYZ(const VECTOR* input, VECTOR* output);
 // Proven 257-byte clear regions in native metadata writers.
 // 0x0016c5c0
 extern char g_audioStreamTitle[257];
@@ -56,7 +56,7 @@ extern char g_audioStreamUrl[257];
 // 0x0016c6c8
 extern char g_audioStreamStationUrl[257];
 // 0x0016c7d4
-extern CVector g_audioStreamPosition;
+extern VECTOR g_audioStreamPosition;
 // 0x0016c7e0
 extern BYTE g_audioStreamSpatial;
 // 0x001407bc

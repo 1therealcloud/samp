@@ -29,7 +29,7 @@ CTextDrawPool::~CTextDrawPool()
 }
 
 // 0x0001e3d0
-CTextDraw* CTextDrawPool::Create(WORD id, const TextDrawTransmit* info, const char* text)
+CTextDraw* CTextDrawPool::Create(WORD id, const TEXT_DRAW_TRANSMIT* info, const char* text)
 {
     DWORD index = id;
     if (draws[index])
@@ -59,7 +59,7 @@ void CTextDrawPool::Delete(WORD id)
 void CTextDrawPool::Draw()
 {
     int i = 0;
-    if (!g_deviceScoreboard || !g_deviceScoreboard->enabled)
+    if (!pScoreBoard || !pScoreBoard->enabled)
     {
         do
         {

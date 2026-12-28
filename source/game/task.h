@@ -6,15 +6,15 @@
 
 #include <static_assert.h>
 
-class CPed;
-struct CVector;
+class CPlayerPed;
+struct VECTOR;
 #pragma pack(push, 1)
 // samp.dll vtable RVA: 0x0011f434; seven slots, allocated extent 16 bytes.
 class CTask
 {
 public:
     BOOL m_bSelfCreated;
-    CPed* m_pPlayerPed;
+    CPlayerPed* m_pPlayerPed;
     BYTE* m_pTaskType;
     // 0x000b2180
     CTask();
@@ -33,7 +33,7 @@ public:
     // 0x000b2200
     virtual void Destroy();
     // 0x000b2260
-    virtual void ApplyToPed(CPed* ped);
+    virtual void ApplyToPed(CPlayerPed* ped);
     // 0x000b22c0
     virtual DWORD GetID();
     // 0x000b22e0
@@ -78,7 +78,7 @@ class CTaskGoToPoint : public CTask
 public:
     // Full native DWORD flag words are forwarded without bool normalization.
     // 0x000b24a0
-    CTaskGoToPoint(DWORD moveState, const CVector* target, float radius, DWORD moveTowards, DWORD finalFlag);
+    CTaskGoToPoint(DWORD moveState, const VECTOR* target, float radius, DWORD moveTowards, DWORD finalFlag);
 };
 // samp.dll vtable RVA: 0x0011f4c0
 class CTaskKillPedOnFootArmed : public CTask

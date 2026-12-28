@@ -10,9 +10,9 @@
 // 0x00070d50
 void CTextDrawSelection::ResetTextDraws()
 {
-    if (!g_pNetGame)
+    if (!pNetGame)
         return;
-    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
+    CTextDrawPool* pool = pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     for (int i = 0; i != 2304; ++i)
@@ -30,9 +30,9 @@ void CTextDrawSelection::UpdateHovered()
     POINT point;
     GetCursorPos(&point);
     ScreenToClient(*(HWND*)0xc97c1c, &point);
-    if (!g_pNetGame)
+    if (!pNetGame)
         return;
-    CTextDrawPool* pool = g_pNetGame->GetTextDrawPool();
+    CTextDrawPool* pool = pNetGame->GetTextDrawPool();
     if (!pool)
         return;
     int i = 0;
@@ -58,8 +58,8 @@ void CTextDrawSelection::Process()
 {
     if (!enabled)
         return;
-    g_pGame->SetCursorMode(2, FALSE);
-    g_pGame->EnableHUD(FALSE);
+    pGame->SetCursorMode(2, FALSE);
+    pGame->EnableHUD(FALSE);
     UpdateHovered();
 }
 
@@ -76,18 +76,18 @@ void CTextDrawSelection::SendNotification()
 {
     RakNet::BitStream stream;
     stream.Write(unknown08);
-    g_pNetGame->GetRakClient()->RPC(RPC_ClickTextDraw, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
+    pNetGame->GetRakClient()->RPC(RPC_ClickTextDraw, &stream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, false);
 }
 
 // 0x00070fc0
 void CTextDrawSelection::Disable()
 {
     enabled = 0;
-    g_pGame->SetCursorMode(0, FALSE);
-    if (g_pInput->m_bEnabled)
+    pGame->SetCursorMode(0, FALSE);
+    if (pCmdWindow->m_bEnabled)
     {
-        g_pInput->Close();
-        g_pInput->Open();
+        pCmdWindow->Close();
+        pCmdWindow->Open();
     }
     unknown08 = 0xffff;
     SendNotification();

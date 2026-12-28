@@ -6,33 +6,33 @@
 
 #include <static_assert.h>
 
-struct CVector
+struct VECTOR
 {
     float x, y, z;
 };
 
-class CMatrix
+class MATRIX4X4
 {
 public:
-    CVector right;
+    VECTOR right;
     DWORD flags;
-    CVector up;
+    VECTOR up;
     DWORD pad1;
-    CVector at;
+    VECTOR at;
     DWORD pad2;
-    CVector position;
+    VECTOR position;
     DWORD pad3;
 };
 
 // objects of the game itself, only the fields the client uses have names
 #pragma pack(push, 1)
-struct GameEntity
+struct ENTITY_TYPE
 {
     DWORD vtable;
     // used when there is no matrix
-    CVector position;
+    VECTOR position;
     float heading;
-    CMatrix* matrix;
+    MATRIX4X4* matrix;
     DWORD* rwObject;
     DWORD flags;
     BYTE unknown20[2];
@@ -44,8 +44,8 @@ struct GameEntity
     BYTE entityType;
     BYTE unknown37[9];
     DWORD physicalFlags;
-    CVector speed;
-    CVector turnSpeed;
+    VECTOR speed;
+    VECTOR turnSpeed;
     BYTE unknown5c[88];
     // set while the entity is in the world
     DWORD movingList;
@@ -53,8 +53,8 @@ struct GameEntity
 
 struct GameCollision
 {
-    CVector minimum, maximum;
-    CVector centre;
+    VECTOR minimum, maximum;
+    VECTOR centre;
     float radius;
     BYTE unknown28[4];
     void* data;
@@ -78,12 +78,12 @@ struct GamePedModelInfo : GameModelInfo
     BYTE unknown20[36];
 };
 
-struct GamePed;
-struct GameVehicle;
+struct PED_TYPE;
+struct VEHICLE_TYPE;
 
-struct GamePedTasks
+struct PED_TASKS_TYPE
 {
-    GamePed* ped;
+    PED_TYPE* ped;
     DWORD* damage;
     DWORD* fallEnterExit;
     DWORD* swimWasted;
@@ -97,7 +97,7 @@ struct GamePedTasks
     DWORD* ik;
 };
 
-struct GameWeaponSlot
+struct WEAPON_SLOT_TYPE
 {
     DWORD type;
     DWORD state;
@@ -155,7 +155,7 @@ struct GameRwAtomic : GameRwObject
 struct GameAnimFrame
 {
     float rotation[4];
-    CVector translation;
+    VECTOR translation;
 };
 
 struct GameAnimInterpolator
@@ -181,20 +181,20 @@ struct GamePool
 
 struct GameColPoint
 {
-    CVector position;
+    VECTOR position;
     BYTE unknown0c[40];
 };
 
 struct GameProjectileInfo
 {
     DWORD weapon;
-    GameEntity* creator;
+    ENTITY_TYPE* creator;
 };
 
 // 2d effects of a custom model
 struct GameLightEffect
 {
-    CVector position;
+    VECTOR position;
     DWORD type;
     DWORD color;
     float coronaFarClip;
@@ -215,15 +215,15 @@ struct GameLightEffect
 
 struct GameEscalatorEffect
 {
-    CVector position;
+    VECTOR position;
     DWORD type;
-    CVector bottom, top, end;
+    VECTOR bottom, top, end;
     BYTE goingUp;
 };
 
 struct GameDamageResponse
 {
-    GameEntity* entity;
+    ENTITY_TYPE* entity;
     float damage;
     DWORD bodyPart;
     DWORD weapon;
@@ -232,7 +232,7 @@ struct GameDamageResponse
 // one object line of an ipl file
 struct GameObjectInstance
 {
-    CVector position;
+    VECTOR position;
     float rotation[4];
     int model;
 };
@@ -240,17 +240,17 @@ struct GameObjectInstance
 struct GameCam
 {
     BYTE unknown000[0x19c];
-    CVector source;
+    VECTOR source;
 };
 
-struct GamePed : GameEntity
+struct PED_TYPE : ENTITY_TYPE
 {
     BYTE unknownb8[948];
     // 0x100 is set in a vehicle
     DWORD stateFlags;
     DWORD immunityFlags;
     BYTE unknown474[8];
-    GamePedTasks* tasks;
+    PED_TASKS_TYPE* tasks;
     void* playerData;
     BYTE unknown484[12];
     GamePedBone* bones[19];
@@ -266,27 +266,27 @@ struct GamePed : GameEntity
     float rotation;
     float targetRotation;
     BYTE unknown560[8];
-    GameVehicle* contactVehicle;
+    VEHICLE_TYPE* contactVehicle;
     BYTE unknown56c[24];
-    GameEntity* contactEntity;
+    ENTITY_TYPE* contactEntity;
     BYTE unknown588[4];
-    GameVehicle* vehicle;
+    VEHICLE_TYPE* vehicle;
     BYTE unknown590[8];
     DWORD type;
     BYTE unknown59c[4];
-    GameWeaponSlot weapons[13];
+    WEAPON_SLOT_TYPE weapons[13];
     BYTE unknown70c[12];
     BYTE currentWeaponSlot;
     BYTE unknown719[23];
     void* fire;
     BYTE unknown734[44];
     DWORD damageWeapon;
-    GameEntity* damageEntity;
+    ENTITY_TYPE* damageEntity;
     BYTE unknown768[52];
-    GamePed* target;
+    PED_TYPE* target;
 };
 
-struct GameVehicle : GameEntity
+struct VEHICLE_TYPE : ENTITY_TYPE
 {
     BYTE unknownb8[318];
     BYTE horn;
@@ -298,8 +298,8 @@ struct GameVehicle : GameEntity
     BYTE unknown436[38];
     WORD alarmState;
     BYTE unknown45e[2];
-    GamePed* driver;
-    GamePed* passengers[8];
+    PED_TYPE* driver;
+    PED_TYPE* passengers[8];
     BYTE unknown484[4];
     BYTE maxPassengers;
     BYTE unknown489[7];
@@ -310,8 +310,8 @@ struct GameVehicle : GameEntity
     float dirtLevel;
     BYTE unknown4b4[12];
     float health;
-    GameVehicle* tractor;
-    GameVehicle* trailer;
+    VEHICLE_TYPE* tractor;
+    VEHICLE_TYPE* trailer;
     BYTE unknown4cc[44];
     DWORD doorsLocked;
     BYTE unknown4fc[24];
@@ -331,7 +331,7 @@ struct GameVehicle : GameEntity
     DWORD lightsDamage;
     DWORD panelsDamage;
     BYTE unknown5b8[28];
-    GameVehicle* nextCarriage;
+    VEHICLE_TYPE* nextCarriage;
     BYTE unknown5d8[112];
     float bikeLean;
     float bikeLeanTarget;
@@ -345,20 +345,20 @@ struct GameVehicle : GameEntity
 };
 #pragma pack(pop)
 
-STATIC_ASSERT(offsetof(GameEntity, matrix) == 0x14);
-STATIC_ASSERT(offsetof(GameEntity, model) == 0x22);
-STATIC_ASSERT(offsetof(GameEntity, interior) == 0x2f);
-STATIC_ASSERT(offsetof(GameEntity, entityType) == 0x36);
-STATIC_ASSERT(offsetof(GameEntity, physicalFlags) == 0x40);
-STATIC_ASSERT(offsetof(GameEntity, speed) == 0x44);
-STATIC_ASSERT(offsetof(GameEntity, movingList) == 0xb4);
-STATIC_ASSERT(sizeof(GameEntity) == 0xb8);
+STATIC_ASSERT(offsetof(ENTITY_TYPE, matrix) == 0x14);
+STATIC_ASSERT(offsetof(ENTITY_TYPE, model) == 0x22);
+STATIC_ASSERT(offsetof(ENTITY_TYPE, interior) == 0x2f);
+STATIC_ASSERT(offsetof(ENTITY_TYPE, entityType) == 0x36);
+STATIC_ASSERT(offsetof(ENTITY_TYPE, physicalFlags) == 0x40);
+STATIC_ASSERT(offsetof(ENTITY_TYPE, speed) == 0x44);
+STATIC_ASSERT(offsetof(ENTITY_TYPE, movingList) == 0xb4);
+STATIC_ASSERT(sizeof(ENTITY_TYPE) == 0xb8);
 STATIC_ASSERT(offsetof(GameCollision, data) == 0x2c);
 STATIC_ASSERT(offsetof(GameModelInfo, flags) == 0x12);
 STATIC_ASSERT(offsetof(GameModelInfo, drawDistance) == 0x18);
 STATIC_ASSERT(sizeof(GameModelInfo) == 0x20);
 STATIC_ASSERT(sizeof(GamePedModelInfo) == 0x44);
-STATIC_ASSERT(sizeof(GamePedTasks) == 0x30);
+STATIC_ASSERT(sizeof(PED_TASKS_TYPE) == 0x30);
 STATIC_ASSERT(offsetof(GameObjectInstance, model) == 0x1c);
 STATIC_ASSERT(offsetof(GameCam, source) == 0x19c);
 STATIC_ASSERT(offsetof(GameRwTexture, name) == 0x10);
@@ -369,42 +369,42 @@ STATIC_ASSERT(offsetof(GameRwAtomic, renderCallback) == 0x48);
 STATIC_ASSERT(offsetof(GameAnimInterpolator, frames) == 0x4c);
 STATIC_ASSERT(sizeof(GameLightEffect) == 56);
 STATIC_ASSERT(sizeof(GameEscalatorEffect) == 53);
-STATIC_ASSERT(sizeof(GameWeaponSlot) == 28);
-STATIC_ASSERT(offsetof(GamePed, stateFlags) == 0x46c);
-STATIC_ASSERT(offsetof(GamePed, tasks) == 0x47c);
-STATIC_ASSERT(offsetof(GamePed, bones) == 0x490);
-STATIC_ASSERT(offsetof(GamePed, goggles) == 0x500);
-STATIC_ASSERT(offsetof(GamePed, state) == 0x530);
-STATIC_ASSERT(offsetof(GamePed, health) == 0x540);
-STATIC_ASSERT(offsetof(GamePed, rotation) == 0x558);
-STATIC_ASSERT(offsetof(GamePed, contactVehicle) == 0x568);
-STATIC_ASSERT(offsetof(GamePed, contactEntity) == 0x584);
-STATIC_ASSERT(offsetof(GamePed, vehicle) == 0x58c);
-STATIC_ASSERT(offsetof(GamePed, type) == 0x598);
-STATIC_ASSERT(offsetof(GamePed, weapons) == 0x5a0);
-STATIC_ASSERT(offsetof(GamePed, currentWeaponSlot) == 0x718);
-STATIC_ASSERT(offsetof(GamePed, fire) == 0x730);
-STATIC_ASSERT(offsetof(GamePed, damageWeapon) == 0x760);
-STATIC_ASSERT(offsetof(GamePed, target) == 0x79c);
-STATIC_ASSERT(offsetof(GameVehicle, horn) == 0x1f6);
-STATIC_ASSERT(offsetof(GameVehicle, vehicleFlags) == 0x428);
-STATIC_ASSERT(offsetof(GameVehicle, color1) == 0x434);
-STATIC_ASSERT(offsetof(GameVehicle, alarmState) == 0x45c);
-STATIC_ASSERT(offsetof(GameVehicle, driver) == 0x460);
-STATIC_ASSERT(offsetof(GameVehicle, maxPassengers) == 0x488);
-STATIC_ASSERT(offsetof(GameVehicle, fire) == 0x490);
-STATIC_ASSERT(offsetof(GameVehicle, lightFlags) == 0x4a8);
-STATIC_ASSERT(offsetof(GameVehicle, dirtLevel) == 0x4b0);
-STATIC_ASSERT(offsetof(GameVehicle, health) == 0x4c0);
-STATIC_ASSERT(offsetof(GameVehicle, doorsLocked) == 0x4f8);
-STATIC_ASSERT(offsetof(GameVehicle, horn2) == 0x514);
-STATIC_ASSERT(offsetof(GameVehicle, trainSpeed) == 0x5a4);
-STATIC_ASSERT(offsetof(GameVehicle, doorsDamage) == 0x5a9);
-STATIC_ASSERT(offsetof(GameVehicle, lightsDamage) == 0x5b0);
-STATIC_ASSERT(offsetof(GameVehicle, nextCarriage) == 0x5d4);
-STATIC_ASSERT(offsetof(GameVehicle, bikeLean) == 0x648);
-STATIC_ASSERT(offsetof(GameVehicle, bikeWheelPopped) == 0x65c);
-STATIC_ASSERT(offsetof(GameVehicle, hydraThrusters) == 0x86c);
-STATIC_ASSERT(offsetof(GameVehicle, tankRotationX) == 0x94c);
+STATIC_ASSERT(sizeof(WEAPON_SLOT_TYPE) == 28);
+STATIC_ASSERT(offsetof(PED_TYPE, stateFlags) == 0x46c);
+STATIC_ASSERT(offsetof(PED_TYPE, tasks) == 0x47c);
+STATIC_ASSERT(offsetof(PED_TYPE, bones) == 0x490);
+STATIC_ASSERT(offsetof(PED_TYPE, goggles) == 0x500);
+STATIC_ASSERT(offsetof(PED_TYPE, state) == 0x530);
+STATIC_ASSERT(offsetof(PED_TYPE, health) == 0x540);
+STATIC_ASSERT(offsetof(PED_TYPE, rotation) == 0x558);
+STATIC_ASSERT(offsetof(PED_TYPE, contactVehicle) == 0x568);
+STATIC_ASSERT(offsetof(PED_TYPE, contactEntity) == 0x584);
+STATIC_ASSERT(offsetof(PED_TYPE, vehicle) == 0x58c);
+STATIC_ASSERT(offsetof(PED_TYPE, type) == 0x598);
+STATIC_ASSERT(offsetof(PED_TYPE, weapons) == 0x5a0);
+STATIC_ASSERT(offsetof(PED_TYPE, currentWeaponSlot) == 0x718);
+STATIC_ASSERT(offsetof(PED_TYPE, fire) == 0x730);
+STATIC_ASSERT(offsetof(PED_TYPE, damageWeapon) == 0x760);
+STATIC_ASSERT(offsetof(PED_TYPE, target) == 0x79c);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, horn) == 0x1f6);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, vehicleFlags) == 0x428);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, color1) == 0x434);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, alarmState) == 0x45c);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, driver) == 0x460);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, maxPassengers) == 0x488);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, fire) == 0x490);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, lightFlags) == 0x4a8);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, dirtLevel) == 0x4b0);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, health) == 0x4c0);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, doorsLocked) == 0x4f8);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, horn2) == 0x514);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, trainSpeed) == 0x5a4);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, doorsDamage) == 0x5a9);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, lightsDamage) == 0x5b0);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, nextCarriage) == 0x5d4);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, bikeLean) == 0x648);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, bikeWheelPopped) == 0x65c);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, hydraThrusters) == 0x86c);
+STATIC_ASSERT(offsetof(VEHICLE_TYPE, tankRotationX) == 0x94c);
 
 #endif // COMMON_H

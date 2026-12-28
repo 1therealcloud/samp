@@ -13,7 +13,7 @@ struct ActorCreateInfo
 {
     WORD id;
     int model, customModel;
-    CVector position;
+    VECTOR position;
     float heading, health;
     BYTE invulnerable;
 };
@@ -46,7 +46,7 @@ public:
     }
     // Copies the fourth float directly into the ray records.
     // 0x00001770
-    WORD FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float rayValue);
+    WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float rayValue);
     // 0x00001900
     BOOL Create(const ActorCreateInfo* info);
     // 0x000016c0

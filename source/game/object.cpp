@@ -94,21 +94,21 @@ STATIC_ASSERT(offsetof(ObjectRwGeometryPrefix, flags) == 8 && offsetof(ObjectRwG
 STATIC_ASSERT(offsetof(ObjectRwAtomicPrefix, geometry) == 0x18);
 
 // 0x0011ede8
-extern const Scripting::OpcodeInfo g_objectCreateCommand = {0x107, "ifffv"};
+extern const SCRIPT_COMMAND g_objectCreateCommand = {0x107, "ifffv"};
 // 0x0011edfc
-const Scripting::OpcodeInfo g_objectSetRotationCommand = {0x453, "ifff"};
+const SCRIPT_COMMAND set_object_rotation = {0x453, "ifff"};
 // 0x0011ee10
-extern const Scripting::OpcodeInfo g_objectAttachVehicleCommand = {0x681, "iiffffff"};
+extern const SCRIPT_COMMAND g_objectAttachVehicleCommand = {0x681, "iiffffff"};
 // 0x0011ee24
-extern const Scripting::OpcodeInfo g_objectIsAttachedCommand = {0x685, "i"};
+extern const SCRIPT_COMMAND g_objectIsAttachedCommand = {0x685, "i"};
 // 0x0011ee38
-extern const Scripting::OpcodeInfo g_objectAttachObjectCommand = {0x69a, "iiffffff"};
+extern const SCRIPT_COMMAND g_objectAttachObjectCommand = {0x69a, "iiffffff"};
 // 0x0011ee4c
-extern const Scripting::OpcodeInfo g_objectDestroyCommand = {0x108, "i"};
+extern const SCRIPT_COMMAND g_objectDestroyCommand = {0x108, "i"};
 // 0x00154698
 DWORD g_commandObjectLighting = 1;
 // 0x001e0450
-CMatrix g_objectAttachmentMatrix = {0};
+MATRIX4X4 g_objectAttachmentMatrix = {0};
 // 0x001e0490
 BOOL g_deviceMaterialOverrideEnabled = 0;
 // 0x001e0494
@@ -116,7 +116,7 @@ CObject* g_deviceMaterialOverrides = 0;
 // 0x001e0498
 void* g_objectSharedMaterialTexture = 0;
 // 0x001e049c
-CVector g_objectAttachmentZeroSpeed = {0, 0, 0};
+VECTOR g_objectAttachmentZeroSpeed = {0, 0, 0};
 // 0x001e04a8
 BYTE g_objectRenderFlag = 0;
 
@@ -125,7 +125,7 @@ void CObject::Add()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
-        GameWorldAdd(m_pGameEntity);
+        WorldAddEntity(m_pGameEntity);
 }
 
 // 0x000a79c0
@@ -140,7 +140,7 @@ void CObject::Remove()
 {
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
-        GameWorldRemove(m_pGameEntity);
+        WorldRemoveEntity(m_pGameEntity);
 }
 // 0x000a7a10
 void CObject::UpdateAttachedObjectRotation()
@@ -165,8 +165,8 @@ bool CObject::IsTimeVisible()
     BYTE hour = 0, minute = 0;
     if (timeVisibilityEnabled)
     {
-        if (g_pGame)
-            g_pGame->GetWorldTime(&hour, &minute);
+        if (pGame)
+            pGame->GetWorldTime(&hour, &minute);
         if (visibilityEndHour > visibilityStartHour)
         {
             if (hour >= visibilityStartHour && hour < visibilityEndHour)
@@ -183,7 +183,7 @@ bool CObject::IsTimeVisible()
 
 // Keep differences/products in x87 registers through sqrt, returning ST0.
 // 0x000a7bb0
-float CObject::GetDistanceToTarget(const CMatrix* matrix)
+float CObject::GetDistanceToTarget(const MATRIX4X4* matrix)
 {
     float z = matrix->position.z - targetMatrix.position.z;
     float y = matrix->position.y - targetMatrix.position.y;
@@ -202,18 +202,18 @@ float CObject::GetAngleDifference(float from, float to)
 // 0x000a7c20
 void CObject::Stop()
 {
-    CVector zero = {0, 0, 0};
+    VECTOR zero = {0, 0, 0};
     SetSpeed(zero);
     SetTurnSpeed(zero);
     motionFlags &= 0xfe;
 }
 
 // 0x000a7c90
-void CObject::SetRotation(const CVector* rotation)
+void CObject::SetRotation(const VECTOR* rotation)
 {
-    if (m_pGameEntity && GamePoolObjectGetAt(m_nHandle))
+    if (m_pGameEntity && GamePool_Object_GetAt(m_nHandle))
     {
-        Scripting::ProcessCommand(&g_objectSetRotationCommand, m_nHandle, (double)rotation->x, (double)rotation->y, (double)rotation->z);
+        ScriptCommand(&set_object_rotation, m_nHandle, (double)rotation->x, (double)rotation->y, (double)rotation->z);
         memcpy(&eulerRotation.x, &rotation->x, 4);
         memcpy(&eulerRotation.y, &rotation->y, 4);
         memcpy(&eulerRotation.z, &rotation->z, 4);
@@ -221,7 +221,7 @@ void CObject::SetRotation(const CVector* rotation)
 }
 
 // 0x000a7d00
-void CObject::SetAttachedVehicle(WORD id, const CVector* offset, const CVector* rotation)
+void CObject::SetAttachedVehicle(WORD id, const VECTOR* offset, const VECTOR* rotation)
 {
     if (id == 0xffff)
     {
@@ -238,7 +238,7 @@ void CObject::SetAttachedVehicle(WORD id, const CVector* offset, const CVector* 
 }
 
 // 0x000a7d90
-void CObject::SetAttachedObject(WORD id, const CVector* offset, const CVector* rotation, BYTE flag)
+void CObject::SetAttachedObject(WORD id, const VECTOR* offset, const VECTOR* rotation, BYTE flag)
 {
     if (id == 0xffff)
     {
@@ -262,9 +262,9 @@ void CObject::SetAttachedObject(WORD id, const CVector* offset, const CVector* r
 // 0x000a7e30
 void CObject::AttachToVehicle(CVehicle* vehicle)
 {
-    if (!Scripting::ProcessCommand(&g_objectIsAttachedCommand, m_nHandle))
+    if (!ScriptCommand(&g_objectIsAttachedCommand, m_nHandle))
     {
-        Scripting::ProcessCommand(&g_objectAttachVehicleCommand, m_nHandle, vehicle->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y,
+        ScriptCommand(&g_objectAttachVehicleCommand, m_nHandle, vehicle->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y,
                                   (double)attachmentOffset.z, (double)attachmentRotation.x, (double)attachmentRotation.y, (double)attachmentRotation.z);
     }
 }
@@ -272,15 +272,15 @@ void CObject::AttachToVehicle(CVehicle* vehicle)
 // 0x000a7eb0
 void CObject::AttachToObject(CObject* object)
 {
-    if (!Scripting::ProcessCommand(&g_objectIsAttachedCommand, m_nHandle))
+    if (!ScriptCommand(&g_objectIsAttachedCommand, m_nHandle))
     {
-        Scripting::ProcessCommand(&g_objectAttachObjectCommand, m_nHandle, object->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y, (double)attachmentOffset.z,
+        ScriptCommand(&g_objectAttachObjectCommand, m_nHandle, object->m_nHandle, (double)attachmentOffset.x, (double)attachmentOffset.y, (double)attachmentOffset.z,
                                   (double)attachmentRotation.x, (double)attachmentRotation.y, (double)attachmentRotation.z);
     }
 }
 
 // 0x000a7f30
-void CObject::AttachToGameEntity(void* target, const CVector* offset, const CVector* rotation)
+void CObject::AttachToGameEntity(void* target, const VECTOR* offset, const VECTOR* rotation)
 {
     DWORD entity = (DWORD)m_pGameEntity;
     DWORD other = (DWORD)target;
@@ -339,9 +339,9 @@ BOOL CObject::IsMoving()
     WORD object = attachedObject;
     if (object != 0xffff)
     {
-        if (g_pNetGame)
+        if (pNetGame)
         {
-            CNetGamePools* pools = g_pNetGame->pools;
+            CNetGamePools* pools = pNetGame->pools;
             CObjectPool* pool = pools->objects;
             // The original also accepts object ID 2100.
             if (pool && object <= 2100 && pool->active[object])
@@ -377,16 +377,16 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
     }
     if (model > 0)
     {
-        if (g_pGame->IsModelAvailable(model))
+        if (pGame->IsModelAvailable(model))
         {
             materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
         }
         else
         {
-            g_pGame->RequestModel(model, 2);
-            g_pGame->LoadRequestedModels();
+            pGame->RequestModel(model, 2);
+            pGame->LoadRequestedModels();
             int waits = 0;
-            while (!g_pGame->IsModelAvailable(model))
+            while (!pGame->IsModelAvailable(model))
             {
                 if (++waits > 250)
                 {
@@ -398,8 +398,8 @@ void CObject::SetMaterial(int model, int index, const char* dictionary, const ch
             materials.textures[index] = GameLoadDictionaryTexture(dictionary, texture);
         }
     releaseModel:
-        if (!GameGetModelReferenceCount(model) && g_pGame->IsModelAvailable(model))
-            g_pGame->ReleaseModel(model, 0);
+        if (!GameGetModelReferenceCount(model) && pGame->IsModelAvailable(model))
+            pGame->ReleaseModel(model, 0);
     }
     else if (model == 0)
     {
@@ -693,7 +693,7 @@ void CObject::Render()
     if (vtable == 0x863c40)
         return;
     DWORD table = vtable;
-    GameEntity* backend = m_pGameEntity;
+    ENTITY_TYPE* backend = m_pGameEntity;
     // GTA PreRender(slot17), then CRenderer::RenderOneNonRoad on the captured backend.
     // clang-format off
     __asm {
@@ -725,9 +725,9 @@ void CObject::UpdateCachedCentre()
     // GTA SA virtual address: excluded backend vtable 0x00863c40.
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40)
     {
-        CMatrix matrix;
+        MATRIX4X4 matrix;
         GetMatrix(&matrix);
-        CVector centre;
+        VECTOR centre;
         if (GameGetModelCollisionCentre(modelIndex, &centre))
             GameTransformPoint(&worldCentre, &matrix, &centre);
         else
@@ -746,7 +746,7 @@ void CObject::SetupLighting()
     {
         m_pGameEntity->flags |= 0x10000000;
         DWORD table = m_pGameEntity->vtable;
-        GameEntity* backend = m_pGameEntity;
+        ENTITY_TYPE* backend = m_pGameEntity;
         // GTA SetupLighting(slot19); reload backend after publishing bLightObject.
         // clang-format off
         __asm {
@@ -766,7 +766,7 @@ void CObject::RemoveLighting()
     if (m_pGameEntity && m_pGameEntity->vtable != 0x863c40 && lightingPassEntered)
     {
         DWORD table = m_pGameEntity->vtable;
-        GameEntity* backend = m_pGameEntity;
+        ENTITY_TYPE* backend = m_pGameEntity;
         // GTA RemoveLighting(slot20), with native callee-popped reset word1.
         // clang-format off
         __asm {
@@ -800,7 +800,7 @@ bool CObject::HasRwFrameFlag8()
 }
 
 // 0x000a8d00
-CObject::CObject(int model, float x, float y, float z, CVector rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour) : CEntity()
+CObject::CObject(int model, float x, float y, float z, VECTOR rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour) : CEntity()
 {
     DWORD handle = 0;
     attachedVehicle = 0xffff;
@@ -841,12 +841,12 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
         UnFuck((void*)0x46977f, 1);
         *(BYTE*)0x46977f = 0x75;
     }
-    Scripting::ProcessCommand(&g_objectCreateCommand, model, (double)x, (double)y, (double)z, &handle);
+    ScriptCommand(&g_objectCreateCommand, model, (double)x, (double)y, (double)z, &handle);
     if (model < 0)
         *(BYTE*)0x46977f = 0x7d;
-    if (handle && GamePoolObjectGetAt(handle))
+    if (handle && GamePool_Object_GetAt(handle))
     {
-        m_pGameEntity = GamePoolObjectGetAt(handle);
+        m_pGameEntity = GamePool_Object_GetAt(handle);
         m_nHandle = handle;
         backendCreationMarker = 1;
         motionFlags = 0;
@@ -903,16 +903,16 @@ CObject::CObject(int model, float x, float y, float z, CVector rotation, float d
 // 0x000a9020
 CObject::~CObject()
 {
-    m_pGameEntity = GamePoolObjectGetAt(m_nHandle);
+    m_pGameEntity = GamePool_Object_GetAt(m_nHandle);
     // Native deliberately skips resource cleanup with no valid backend or on quit.
-    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || g_clientQuitRequested)
+    if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || bQuitGame)
         return;
     if (GetRwObject())
         DeleteRwObject();
-    Scripting::ProcessCommand(&g_objectDestroyCommand, m_nHandle);
+    ScriptCommand(&g_objectDestroyCommand, m_nHandle);
     int model = modelIndex;
     if (model < 0 || !GameGetModelReferenceCount(model))
-        g_pGame->ReleaseModel(modelIndex, 0);
+        pGame->ReleaseModel(modelIndex, 0);
     if (hasMaterials)
     {
         ShutdownMaterialText();
@@ -954,9 +954,9 @@ void CObject::ProcessStreaming()
     {
         if (!GetRwObject())
         {
-            if (!g_pGame->IsModelAvailable(modelIndex))
+            if (!pGame->IsModelAvailable(modelIndex))
             {
-                g_pGame->RequestModel(modelIndex, 2);
+                pGame->RequestModel(modelIndex, 2);
                 return;
             }
             SetModelIndex(modelIndex);
@@ -977,7 +977,7 @@ void CObject::ProcessStreaming()
             streamingHideCount = 0;
             int model = modelIndex;
             if (model > 0 && !GameGetModelReferenceCount(model))
-                g_pGame->ReleaseModel(modelIndex, 0);
+                pGame->ReleaseModel(modelIndex, 0);
         }
     }
 }
@@ -987,10 +987,10 @@ void CObject::Process(float elapsedSeconds)
 {
     if (!hasMaterials && !(streamingDistance > 300.0f) && !timeVisibilityEnabled)
     {
-        if (!GetRwObject() && g_pGame->GetPlayerPed()->IsInVehicle())
+        if (!GetRwObject() && pGame->GetPlayerPed()->IsInVehicle())
         {
-            if (GetDistanceToCamera() < streamingDistance - 30.0f && !g_pGame->IsModelAvailable(modelIndex))
-                g_pGame->RequestModel(modelIndex, 2);
+            if (GetDistanceToCamera() < streamingDistance - 30.0f && !pGame->IsModelAvailable(modelIndex))
+                pGame->RequestModel(modelIndex, 2);
         }
     }
     else
@@ -998,9 +998,9 @@ void CObject::Process(float elapsedSeconds)
     WORD vehicle = attachedVehicle;
     if (vehicle != 0xffff)
     {
-        if (!g_pNetGame)
+        if (!pNetGame)
             return;
-        CNetGamePools* pools = g_pNetGame->pools;
+        CNetGamePools* pools = pNetGame->pools;
         CVehiclePool* pool = pools->vehicles;
         if (!pool || vehicle >= 2000 || !pool->m_bNotEmpty[vehicle])
             return;
@@ -1012,9 +1012,9 @@ void CObject::Process(float elapsedSeconds)
     WORD object = attachedObject;
     if (object != 0xffff)
     {
-        if (!g_pNetGame)
+        if (!pNetGame)
             return;
-        CNetGamePools* pools = g_pNetGame->pools;
+        CNetGamePools* pools = pNetGame->pools;
         CObjectPool* pool = pools->objects;
         if (!pool)
             return;
@@ -1025,11 +1025,11 @@ void CObject::Process(float elapsedSeconds)
     }
     if (!(motionFlags & 1))
         return;
-    CMatrix matrix;
-    CVector old;
+    MATRIX4X4 matrix;
+    VECTOR old;
     float step, remaining, clockDistance, travelled;
     {
-        CVector zero = {0, 0, 0};
+        VECTOR zero = {0, 0, 0};
         GetMatrix(&matrix);
         step = elapsedSeconds * moveSpeed;
         remaining = GetDistanceToTarget(&matrix);
@@ -1057,7 +1057,7 @@ void CObject::Process(float elapsedSeconds)
         return;
     float reciprocal = 1.0f / (remaining / step);
     {
-        CVector delta;
+        VECTOR delta;
         delta.x = (targetMatrix.position.x - matrix.position.x) * reciprocal;
         delta.y = (targetMatrix.position.y - matrix.position.y) * reciprocal;
         delta.z = (targetMatrix.position.z - matrix.position.z) * reciprocal;
@@ -1070,7 +1070,7 @@ void CObject::Process(float elapsedSeconds)
     }
     float progress = 1.0f - remaining / moveDistance;
     float remainingFraction = remaining / moveDistance;
-    CVector speed;
+    VECTOR speed;
     float inverseElapsed = 1.0f / elapsedSeconds;
     speed.x = (matrix.position.x - old.x) * inverseElapsed;
     speed.y = (matrix.position.y - old.y) * inverseElapsed;
@@ -1097,13 +1097,13 @@ void CObject::Process(float elapsedSeconds)
     }
     SetSpeed(speed);
     ApplyLinearSpeed();
-    CMatrix current;
+    MATRIX4X4 current;
     if (rotationEnabled)
     {
         float x, y, z;
         GetEulerInverted(&x, &y, &z);
         float desired = targetEuler.z - remainingFraction * angleDelta.z;
-        CVector turn;
+        VECTOR turn;
         turn.z = GetAngleDifference(z, desired) * 0.01f;
         turn.x = 0;
         turn.y = 0;
@@ -1128,7 +1128,7 @@ void CObject::Process(float elapsedSeconds)
 // 0x000a97c0
 void CObject::Move(float x, float y, float z, float speed, float rotationX, float rotationY, float rotationZ)
 {
-    CMatrix matrix;
+    MATRIX4X4 matrix;
     GetMatrix(&matrix);
     if (motionFlags & 1)
     {
@@ -1159,7 +1159,7 @@ void CObject::Move(float x, float y, float z, float speed, float rotationX, floa
         angleDelta.y = GetAngleDifference(currentY, targetEuler.y);
         angleDelta.z = GetAngleDifference(currentZ, targetEuler.z);
         Rotate(rotationX, rotationY, rotationZ);
-        CMatrix rotated;
+        MATRIX4X4 rotated;
         GetMatrix(&rotated);
         GameQuaternionFromMatrix(&rotated, &startQuaternion);
         GameQuaternionFromMatrix(&targetMatrix, &targetQuaternion);
@@ -1169,9 +1169,9 @@ void CObject::Move(float x, float y, float z, float speed, float rotationX, floa
     else
         rotationEnabled = 0;
     moveDistance = GetDistanceToPoint(targetMatrix.position.x, targetMatrix.position.y, targetMatrix.position.z);
-    if (g_pNetGame)
+    if (pNetGame)
     {
-        CNetGamePools* pools = g_pNetGame->pools;
+        CNetGamePools* pools = pNetGame->pools;
         CPlayerPool* players = pools->players;
         if (players)
             players->GetLocalPlayer()->ProcessSurfing();
@@ -1238,8 +1238,8 @@ void CObject::Draw()
     if (!m_pGameEntity || m_pGameEntity->vtable == 0x863c40 || !GetRwObject())
         return;
     UpdateCachedCentre();
-    CCamera* camera = *(CCamera**)((BYTE*)g_pGame + 4);
-    CVector* centre = &worldCentre;
+    CCamera* camera = *(CCamera**)((BYTE*)pGame + 4);
+    VECTOR* centre = &worldCentre;
     float* radius = &collisionRadius;
     if (!(camera->GetDistanceToPoint(centre) < *radius) && !GameTestCameraSphere(centre, *radius))
         return;
@@ -1247,17 +1247,17 @@ void CObject::Draw()
     {
         // GTA SA virtual address: native weather/render state gate.
         if (*(DWORD*)0xb72914 || (GameGetModelFlagsByte(modelIndex) & 8))
-            ClientSetRenderState(30, 0);
+            CallRwRenderStateSet(30, 0);
         else
-            ClientSetRenderState(30, 100);
+            CallRwRenderStateSet(30, 100);
     }
     if (GameGetModelFlagsByte(modelIndex) & 0x40)
-        ClientSetRenderState(20, 2);
+        CallRwRenderStateSet(20, 2);
     else
-        ClientSetRenderState(20, 1);
+        CallRwRenderStateSet(20, 1);
     if (hasMaterials && materialPassState)
         ProcessMaterials();
-    GameSetupD3DFog(1);
+    SetupD3DFog(1);
     if (hasMaterials && materials.colorsChanged)
     {
         if (cameraDistance < 600.0f)

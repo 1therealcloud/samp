@@ -3,10 +3,7 @@
 
 class RakClientInterface;
 struct RPCParameters;
-namespace Scripting
-{
-struct OpcodeInfo;
-}
+struct SCRIPT_COMMAND;
 namespace RakNet
 {
 class BitStream;
@@ -27,7 +24,7 @@ void ScrSetPlayerAttachedObject(RPCParameters* parameters);
 // 0x0001d780
 void ScrSetPlayerVirtualWorld(RPCParameters* parameters);
 // 0x00118288
-extern const Scripting::OpcodeInfo g_rpcAttachObjectToPlayerCommand;
+extern const SCRIPT_COMMAND g_rpcAttachObjectToPlayerCommand;
 // 0x0001da90
 void ScrSetPlayerName(RPCParameters* parameters);
 // 0x000188b0
@@ -57,15 +54,15 @@ void ScrRpc125(RPCParameters* parameters);
 // 0x0001a230
 void ScrRpc64(RPCParameters* parameters);
 // 0x001182b0
-extern const Scripting::OpcodeInfo g_rpcDrunkVisualsCommand;
+extern const SCRIPT_COMMAND g_rpcDrunkVisualsCommand;
 // 0x001182c4
-extern const Scripting::OpcodeInfo g_rpcDrunkHandlingCommand;
+extern const SCRIPT_COMMAND g_rpcDrunkHandlingCommand;
 // 0x00017a60
 void ScrSetSpawnInfo(RPCParameters* parameters);
 // 0x00018250
 void ScrSetPlayerFightingStyle(RPCParameters* parameters);
 // 0x0001a740
-void ScrSetPlayerAmmo(RPCParameters* parameters);
+void ScrSetWeaponAmmo(RPCParameters* parameters);
 // 0x00019240
 void ScrSetPlayerTeam(RPCParameters* parameters);
 // 0x00018c80
@@ -75,17 +72,17 @@ void ScrApplyAnimation(RPCParameters* parameters);
 // 0x00018090
 void ScrClearAnimations(RPCParameters* parameters);
 // 0x0001c0f0
-void ScrMoveVehicleComponent(RPCParameters* parameters);
+void ScrRemoveComponent(RPCParameters* parameters);
 // 0x000185c0
 void ScrSetPlayerWidescreen(RPCParameters* parameters);
 // 0x00018670
 void ScrSetVehicleTires(RPCParameters* parameters);
 // 0x00118274
-extern const Scripting::OpcodeInfo g_rpcWidescreenCommand;
+extern const SCRIPT_COMMAND toggle_widescreen;
 // 0x0011829c
-extern const Scripting::OpcodeInfo g_rpcExplosionCommand;
+extern const SCRIPT_COMMAND create_explosion_with_radius;
 // 0x0001b540
-void ScrSetObjectPosition(RPCParameters* parameters);
+void ScrSetObjectPos(RPCParameters* parameters);
 // 0x0001b650
 void ScrSetObjectRotation(RPCParameters* parameters);
 // 0x0001b750
@@ -105,21 +102,21 @@ void ScrSetActorPosition(RPCParameters* parameters);
 // 0x0001d6a0
 void ScrSetActorHealth(RPCParameters* parameters);
 // 0x0001a2c0
-void ScrSetPlayerMapIcon(RPCParameters* parameters);
+void ScrSetMapIcon(RPCParameters* parameters);
 // 0x0001a3e0
-void ScrRemovePlayerMapIcon(RPCParameters* parameters);
+void ScrDisableMapIcon(RPCParameters* parameters);
 // 0x0001b840
 void ScrCreateExplosion(RPCParameters* parameters);
 // 0x0001b950
-void ScrShowPlayerNametagForPlayer(RPCParameters* parameters);
+void ScrShowNameTag(RPCParameters* parameters);
 // 0x000197a0
-void ScrSetVehiclePosition(RPCParameters* parameters);
+void ScrSetVehiclePos(RPCParameters* parameters);
 // 0x000198b0
 void ScrSetVehicleZAngle(RPCParameters* parameters);
 // 0x00019990
-void ScrSetVehicleParamsForPlayer(RPCParameters* parameters);
+void ScrVehicleParams(RPCParameters* parameters);
 // 0x00019a60
-void ScrLinkVehicleToInterior(RPCParameters* parameters);
+void ScrLinkVehicle(RPCParameters* parameters);
 // 0x0001a8a0
 void ScrSetVehicleHealth(RPCParameters* parameters);
 // 0x0001a980
@@ -129,7 +126,7 @@ void ScrDetachTrailerFromVehicle(RPCParameters* parameters);
 // 0x00018450
 void ScrSetVehicleVelocity(RPCParameters* parameters);
 // 0x0001bd60
-void ScrSetNumberPlate(RPCParameters* parameters);
+void ScrNumberPlate(RPCParameters* parameters);
 // 0x0001be80
 void ScrTogglePlayerSpectating(RPCParameters* parameters);
 // 0x0001bf30
@@ -141,7 +138,7 @@ void ScrPutPlayerInVehicle(RPCParameters* parameters);
 // 0x00017b00
 void ScrRemovePlayerFromVehicle(RPCParameters* parameters);
 // 0x00019420
-void ScrDisplayGametext(RPCParameters* parameters);
+void ScrDisplayGameText(RPCParameters* parameters);
 // 0x00017960
 void ScrSetPlayerShopName(RPCParameters* parameters);
 // 0x00019330
@@ -157,9 +154,9 @@ void ScrHideMenu(RPCParameters* parameters);
 // 0x0001c850
 void ScrShowTextDraw(RPCParameters* parameters);
 // 0x0001c980
-void ScrHideTextDrawForPlayer(RPCParameters* parameters);
+void ScrHideTextDraw(RPCParameters* parameters);
 // 0x0001ca30
-void ScrTextDrawSetString(RPCParameters* parameters);
+void ScrEditTextDraw(RPCParameters* parameters);
 // 0x00019e60
 void ScrPlaySound(RPCParameters* parameters);
 // 0x0001ce80
@@ -167,37 +164,37 @@ void ScrPlayAudioStream(RPCParameters* parameters);
 // 0x00017c00
 void ScrStopAudioStream(RPCParameters* parameters);
 // 0x000195d0
-void ScrSetPlayerCameraPosition(RPCParameters* parameters);
+void ScrSetCameraPos(RPCParameters* parameters);
 // 0x000196a0
-void ScrSetPlayerCameraLookAt(RPCParameters* parameters);
+void ScrSetCameraLookAt(RPCParameters* parameters);
 // 0x00017b90
 void ScrSetCameraBehindPlayer(RPCParameters* parameters);
 // 0x00018e50
-void ScrSetPlayerPosition(RPCParameters* parameters);
+void ScrSetPlayerPos(RPCParameters* parameters);
 // 0x00018f70
-void ScrSetPlayerPositionFindZ(RPCParameters* parameters);
+void ScrSetPlayerPosFindZ(RPCParameters* parameters);
 // 0x00018350
 void ScrSetPlayerVelocity(RPCParameters* parameters);
 // 0x00019f40
-void ScrSetPlayerWorldBounds(RPCParameters* parameters);
+void ScrSetWorldBounds(RPCParameters* parameters);
 // 0x0001a0d0
 void ScrSetPlayerFacingAngle(RPCParameters* parameters);
 // 0x00017860
-void ScrEnableStuntBonusForPlayer(RPCParameters* parameters);
+void ScrEnableStuntBonus(RPCParameters* parameters);
 // 0x00017be0
-void ScrForceClassSelection(RPCParameters* parameters);
+void ScrForceSpawnSelection(RPCParameters* parameters);
 // 0x00017bb0
 void ScrResetPlayerWeapons(RPCParameters* parameters);
 // 0x0001a170
 void ScrGivePlayerWeapon(RPCParameters* parameters);
 // 0x0001cb40
-void ScrGangZoneCreate(RPCParameters* parameters);
+void ScrAddGangZone(RPCParameters* parameters);
 // 0x0001cc60
-void ScrGangZoneDestroy(RPCParameters* parameters);
+void ScrRemoveGangZone(RPCParameters* parameters);
 // 0x0001cd10
-void ScrGangZoneFlash(RPCParameters* parameters);
+void ScrFlashGangZone(RPCParameters* parameters);
 // 0x0001cdd0
-void ScrGangZoneStopFlash(RPCParameters* parameters);
+void ScrStopFlashGangZone(RPCParameters* parameters);
 // 0x000178f0
 void ScrDisableVehicleCollisions(RPCParameters* parameters);
 // 0x0001a800
@@ -207,15 +204,15 @@ void ScrSetPlayerWantedLevel(RPCParameters* parameters);
 // 0x00019080
 void ScrSetPlayerHealth(RPCParameters* parameters);
 // 0x0001a690
-void ScrSetPlayerArmor(RPCParameters* parameters);
+void ScrSetPlayerArmour(RPCParameters* parameters);
 // 0x00019530
-void ScrSetPlayerInterior(RPCParameters* parameters);
+void ScrSetInterior(RPCParameters* parameters);
 // 0x0001a030
-void ScrGivePlayerMoney(RPCParameters* parameters);
+void ScrHaveSomeMoney(RPCParameters* parameters);
 // 0x00017ba0
-void ScrResetPlayerMoney(RPCParameters* parameters);
+void ScrResetMoney(RPCParameters* parameters);
 // 0x000181a0
-void ScrSetPlayerSpecialAction(RPCParameters* parameters);
+void ScrSetSpecialAction(RPCParameters* parameters);
 // 0x00019dc0
 void ScrTogglePlayerControllable(RPCParameters* parameters);
 // 0x0001dbf0

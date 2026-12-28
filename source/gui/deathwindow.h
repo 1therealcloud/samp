@@ -8,7 +8,7 @@
 #include <static_assert.h>
 
 #pragma pack(push, 1)
-struct DeathWindowEntry
+struct DEATH_WINDOW_ENTRY
 {
     char killer[25], victim[25];
     DWORD killerColor, victimColor;
@@ -28,7 +28,7 @@ public:
     // 0x000695f0
     void CreateAuxiliaryFonts();
     BOOL enabled;
-    DeathWindowEntry entries[5];
+    DEATH_WINDOW_ENTRY entries[5];
     int longestNickWidth, weaponWidth, weaponHeight;
     ID3DXFont *font, *weaponFont, *weaponBackgroundFont;
     ID3DXSprite* sprite;
@@ -63,7 +63,7 @@ public:
     void Draw();
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(DeathWindowEntry) == 59);
+STATIC_ASSERT(sizeof(DEATH_WINDOW_ENTRY) == 59);
 STATIC_ASSERT(sizeof(CDeathWindow) == 0x157);
 STATIC_ASSERT(offsetof(CDeathWindow, font) == 0x137);
 

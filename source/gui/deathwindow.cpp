@@ -44,7 +44,7 @@ void CDeathWindow::CreateAuxiliaryFonts()
 // 0x00069660
 void CDeathWindow::PushBack()
 {
-    for (size_t i = 0; i < 4 * sizeof(DeathWindowEntry); ++i)
+    for (size_t i = 0; i < 4 * sizeof(DEATH_WINDOW_ENTRY); ++i)
         ((BYTE*)entries)[i] = ((BYTE*)(entries + 1))[i];
 }
 

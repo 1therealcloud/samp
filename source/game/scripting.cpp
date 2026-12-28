@@ -6,51 +6,51 @@
 #include <stdarg.h>
 #include <string.h>
 // 0x00155390
-FARPROC g_scriptProcessOneCommand = (FARPROC)0x469eb0;
+FARPROC ProcessOneCommand = (FARPROC)0x469eb0;
 // 0x002a92a8
-DWORD* g_scriptVariables[18] = {0};
+DWORD* pdwParamVars[18] = {0};
 // 0x002a92f0
-BYTE g_scriptBuffer[256] = {0};
+BYTE ScriptBuf[256] = {0};
 // 0x002a93f0
-CRunningScript* g_scriptThread = 0;
+GAME_SCRIPT_THREAD* gst = 0;
 // 0x002a93f4
-DWORD g_scriptLastOpcode = 0;
+DWORD dwScmOpcodeDebug = 0;
 // 0x002a93f8
-BOOL g_scriptLocalDebug = 0;
+BOOL bScmLocalDebug = 0;
 
 
 // 0x000b1ed0
-DWORD Scripting::ExecBuffer()
+DWORD ExecuteScriptBuf()
 {
-    g_scriptLocalDebug = TRUE;
+    bScmLocalDebug = TRUE;
     // clang-format off
     __asm
     {
-        mov eax, OFFSET g_scriptBuffer
-        mov ecx, g_scriptThread
+        mov eax, OFFSET ScriptBuf
+        mov ecx, gst
         mov [ecx + 0x14], eax
-        call g_scriptProcessOneCommand
-        mov ecx, g_scriptThread
+        call ProcessOneCommand
+        mov ecx, gst
         mov eax, [ecx + 0xC5] // the thread's condition flag
     }
     // clang-format on
-    g_scriptLocalDebug = FALSE;
+    bScmLocalDebug = FALSE;
 }
 
 // 0x000b1f10
-DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
+DWORD __cdecl ScriptCommand(const SCRIPT_COMMAND* command, ...)
 {
     va_list args;
-    const char* p = command->parameters;
+    const char* p = command->Params;
     va_start(args, command);
-    memcpy(g_scriptBuffer, &command->opcode, 2);
+    memcpy(ScriptBuf, &command->OpCode, 2);
     int position = 2;
     WORD variables = 0;
 
     for (int i = 0; i < 18; i++)
-        g_scriptThread->localVars[i] = 0;
+        gst->localVars[i] = 0;
 
-    g_scriptLastOpcode = command->opcode;
+    dwScmOpcodeDebug = command->OpCode;
 
     while (*p)
     {
@@ -59,29 +59,29 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
             case 'i':
             {
                 int i = va_arg(args, int);
-                g_scriptBuffer[position] = 1;
+                ScriptBuf[position] = 1;
                 position++;
-                memcpy(&g_scriptBuffer[position], &i, 4);
+                memcpy(&ScriptBuf[position], &i, 4);
                 position += 4;
                 break;
             }
             case 'f':
             {
                 float f = (float)va_arg(args, double);
-                g_scriptBuffer[position] = 6;
+                ScriptBuf[position] = 6;
                 position++;
-                memcpy(&g_scriptBuffer[position], &f, 4);
+                memcpy(&ScriptBuf[position], &f, 4);
                 position += 4;
                 break;
             }
             case 'v':
             {
                 DWORD* v = va_arg(args, DWORD*);
-                g_scriptBuffer[position] = 3;
+                ScriptBuf[position] = 3;
                 position++;
-                g_scriptVariables[variables] = v;
-                g_scriptThread->localVars[variables] = *v;
-                memcpy(&g_scriptBuffer[position], &variables, 2);
+                pdwParamVars[variables] = v;
+                gst->localVars[variables] = *v;
+                memcpy(&ScriptBuf[position], &variables, 2);
                 position += 2;
                 variables++;
                 break;
@@ -90,17 +90,17 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
             {
                 char* sz = va_arg(args, char*);
                 unsigned char length = strlen(sz);
-                g_scriptBuffer[position] = 14;
+                ScriptBuf[position] = 14;
                 position++;
-                g_scriptBuffer[position] = length;
+                ScriptBuf[position] = length;
                 position++;
-                memcpy(&g_scriptBuffer[position], sz, length);
+                memcpy(&ScriptBuf[position], sz, length);
                 position += length;
                 break;
             }
             case 'z':
             {
-                g_scriptBuffer[position] = 0;
+                ScriptBuf[position] = 0;
                 position++;
                 break;
             }
@@ -117,11 +117,11 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
 
     __try
     {
-        result = ExecBuffer();
+        result = ExecuteScriptBuf();
         if (variables)
         {
             for (int i = 0; i < variables; i++)
-                *g_scriptVariables[i] = g_scriptThread->localVars[i];
+                *pdwParamVars[i] = gst->localVars[i];
         }
     }
     __except (GameExceptionFilter(GetExceptionCode(), GetExceptionInformation(), "opcode")) {}
@@ -130,8 +130,8 @@ DWORD __cdecl Scripting::ProcessCommand(const OpcodeInfo* command, ...)
 }
 
 // 0x000b2150
-void Scripting::Initialize()
+void InitScripting()
 {
-    g_scriptThread = (CRunningScript*)operator new(224);
-    memset(g_scriptThread, 0, 224);
+    gst = (GAME_SCRIPT_THREAD*)operator new(224);
+    memset(gst, 0, 224);
 }

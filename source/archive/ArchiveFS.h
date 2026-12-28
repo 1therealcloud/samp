@@ -192,4 +192,4 @@ public:
 };
 
 // 0x002ac9d4
-extern CArchiveFS* g_pArchive;
+extern CArchiveFS* pFileSystem;

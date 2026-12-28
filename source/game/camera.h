@@ -10,32 +10,32 @@ class CCamera
 {
 public:
     CEntity* m_pAttachedTo;
-    CMatrix* m_pMatrix;
+    MATRIX4X4* m_pMatrix;
     // 0x0009fda0
     CCamera()
     {
-        m_pMatrix = (CMatrix*)0xb6f99c;
+        m_pMatrix = (MATRIX4X4*)0xb6f99c;
         m_pAttachedTo = 0;
     }
     // 0x0009d280
     void Fade(BOOL in);
     // 0x0009d2a0
-    void GetMatrix(CMatrix* matrix);
+    void GetMatrix(MATRIX4X4* matrix);
     // 0x0009d320
-    void SetMatrix(CMatrix matrix);
+    void SetMatrix(MATRIX4X4 matrix);
     // Target is a GTA entity pointer, not a recovered CEntity wrapper.
     // 0x0009d3b0
     void TakeControl(void* target, int mode, int switchType);
     // 0x0009d3d0
-    void SetMoveVector(CVector* from, CVector* to, int time, BYTE mode);
+    void SetMoveVector(VECTOR* from, VECTOR* to, int time, BYTE mode);
     // 0x0009d440
-    void SetTrackVector(CVector* from, CVector* to, int time, BYTE mode);
+    void SetTrackVector(VECTOR* from, VECTOR* to, int time, BYTE mode);
     // 0x0009d4a0
     void Attach(CEntity* owner);
     // 0x0009d4f0
     void SetToOwner();
     // 0x0009d540
-    float GetDistanceToPoint(CVector* point);
+    float GetDistanceToPoint(VECTOR* point);
     // 0x0009d580
     void Restore();
     // 0x0009d5c0
@@ -48,6 +48,6 @@ public:
 #pragma pack(pop)
 STATIC_ASSERT(sizeof(CCamera) == 8);
 // 0x000b46e0
-BYTE __cdecl GameIsCameraPointValid(const CVector* point);
+BYTE __cdecl GameIsCameraPointValid(const VECTOR* point);
 
 #endif // CAMERA_H

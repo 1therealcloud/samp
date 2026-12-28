@@ -8,7 +8,7 @@
 
 #pragma pack(push, 1)
 // Sixteen native DWORDs copied verbatim; only the first thirteen have known uses.
-struct CMenuInteraction
+struct MENU_INT
 {
     DWORD enabled;
     DWORD rows[12];
@@ -24,7 +24,7 @@ public:
     char columnTitles[2][32];
     float x, y, widths[2];
     BYTE columns;
-    CMenuInteraction interaction;
+    MENU_INT interaction;
     BYTE unknown3b2[2];
     DWORD handle;
     // 0x000a7260
@@ -53,7 +53,7 @@ public:
     char* GetColumnTitle(BYTE column);
 };
 #pragma pack(pop)
-STATIC_ASSERT(sizeof(CMenuInteraction) == 64);
+STATIC_ASSERT(sizeof(MENU_INT) == 64);
 STATIC_ASSERT(sizeof(CMenu) == 0x3b8);
 STATIC_ASSERT(offsetof(CMenu, title) == 1);
 STATIC_ASSERT(offsetof(CMenu, items) == 0x21);
@@ -64,6 +64,6 @@ STATIC_ASSERT(offsetof(CMenu, columns) == 0x371);
 STATIC_ASSERT(offsetof(CMenu, interaction) == 0x372);
 STATIC_ASSERT(offsetof(CMenu, handle) == 0x3b4);
 // 0x0013c0c8
-extern char g_menuItemKeys[24][32];
+extern char g_szMenuItems[24][32];
 
 #endif // MENU_H

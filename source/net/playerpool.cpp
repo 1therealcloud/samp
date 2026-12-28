@@ -11,7 +11,7 @@
 
 #include <string.h>
 // 0x0013c428
-char g_playerQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
+char szQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
 
 // 0x00156b84
 DWORD g_playerPoolProcessCount = 0;
@@ -79,7 +79,7 @@ BOOL CPlayerPool::Process()
 // 0x000137c0
 WORD CPlayerPool::Find(void* ped)
 {
-    CPed* playerPed;
+    CPlayerPed* playerPed;
 
     for (WORD player = 0; player <= largestId; player++)
     {
@@ -89,7 +89,7 @@ WORD CPlayerPool::Find(void* ped)
 
             if (playerPed)
             {
-                GamePed* testActor = playerPed->m_pGamePed;
+                PED_TYPE* testActor = playerPed->m_pGamePed;
                 if (testActor && ped == testActor)
                     return GetPlayer(player)->GetId();
             }
@@ -161,7 +161,7 @@ void CPlayerPool::Deactivate()
 // 0x00013a40
 CObject* CPlayerPool::FindAccessory(void* backend)
 {
-    CPed* ped;
+    CPlayerPed* ped;
     if (local)
     {
         ped = local->GetPed();
@@ -204,7 +204,7 @@ void CPlayerPool::ForceCollision()
         if (id >= 1004 || connected[id] != 1)
             continue;
         CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->GetPed();
+        CPlayerPed* ped = remote->GetPed();
         if (ped && !ped->IsInVehicle())
         {
             savedCollision[id] = ped->GetCollisionFlag();
@@ -222,7 +222,7 @@ void CPlayerPool::RestoreCollision()
         if (id >= 1004 || connected[id] != 1)
             continue;
         CRemotePlayer* remote = players[id] ? players[id]->remote : 0;
-        CPed* ped = remote->GetPed();
+        CPlayerPed* ped = remote->GetPed();
         if (ped && !ped->IsInVehicle())
         {
             if (savedCollision[id])
@@ -234,11 +234,11 @@ void CPlayerPool::RestoreCollision()
 }
 
 // 0x00013c50
-WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, const CVector* end, float radius)
+WORD CPlayerPool::FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius)
 {
     struct RaySphere
     {
-        CVector centre;
+        VECTOR centre;
         float radius;
         DWORD surface; // never set
     };
@@ -258,12 +258,12 @@ WORD CPlayerPool::FindInRay(float maxCameraDistance, const CVector* origin, cons
         if (!connected[i])
             continue;
         CRemotePlayer* remote = GetPlayer((WORD)i);
-        CPed* ped = remote->GetPed();
+        CPlayerPed* ped = remote->GetPed();
         if (!ped || !ped->DoesExist())
             continue;
         if (!(ped->GetDistanceToCamera() < maxCameraDistance))
             continue;
-        CVector centre;
+        VECTOR centre;
         ped->GetBoundCentre(&centre);
         if (!GameTestEntityLineSphere(&from.centre, &to.centre, ped->m_pGameEntity, &centre, 1.5f, 1))
             continue;

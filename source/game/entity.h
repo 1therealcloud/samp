@@ -12,7 +12,7 @@
 // Five DWORDs passed to the collision adapter.
 struct GameEntityCollisionShape
 {
-    CVector position;
+    VECTOR position;
     DWORD unknown0C, unknown10;
 };
 // 0x000b3990
@@ -27,7 +27,7 @@ class CEntity
 public:
     // Five history vectors occupy existing bytes04..3F; in-place shift order retained.
     // 0x0009eb80
-    void SetAveragedSpeed(CVector speed);
+    void SetAveragedSpeed(VECTOR speed);
     // Native x87 sine/cosine; writes nine coefficients, preserving matrix padding/position.
     // 0x0009f630
     void SetEulerRotation(float x, float y, float z);
@@ -50,11 +50,11 @@ public:
 
     union
     {
-        CVector m_aSpeedHistory[5];
+        VECTOR m_aSpeedHistory[5];
         // Raw view retained for historical native fixtures.
         BYTE unknown04[60];
     };
-    GameEntity* m_pGameEntity;
+    ENTITY_TYPE* m_pGameEntity;
     DWORD m_nHandle;
     // 0x0009bce0
     CEntity()
@@ -73,27 +73,27 @@ public:
     // 0x0009f5c0
     void ClearCollidable();
     // 0x0009e950
-    void GetMatrix(CMatrix* matrix);
+    void GetMatrix(MATRIX4X4* matrix);
     // 0x0009fb40
-    void ApplyMatrix(CMatrix matrix);
+    void ApplyMatrix(MATRIX4X4 matrix);
     // 0x0009f0f0
     float GetDistanceToPoint(float x, float y, float z);
     // 0x0009ea00
-    void SetMatrix(CMatrix matrix);
+    void SetMatrix(MATRIX4X4 matrix);
     // 0x0009eb20
-    void GetSpeed(CVector* speed);
+    void GetSpeed(VECTOR* speed);
     // 0x0009eb50
-    void SetSpeed(CVector speed);
+    void SetSpeed(VECTOR speed);
     // 0x0009ec70
-    void GetTurnSpeed(CVector* speed);
+    void GetTurnSpeed(VECTOR* speed);
     // 0x0009eca0
-    void SetTurnSpeed(CVector speed);
+    void SetTurnSpeed(VECTOR speed);
     // 0x0009ecd0
     void ApplyTurnSpeed();
     // 0x0009ecf0
     float GetDistanceFromCentreOfMassToBaseOfModel();
     // 0x0009ed30
-    void GetBoundCentre(CVector* centre);
+    void GetBoundCentre(VECTOR* centre);
     // 0x0009ee70
     int GetModelIndex();
     // Uses camera position for the two observed local-player mode flags.
@@ -159,9 +159,9 @@ STATIC_ASSERT(sizeof(CEntity) == 72);
 STATIC_ASSERT(offsetof(CEntity, m_aSpeedHistory) == 4);
 STATIC_ASSERT(offsetof(CEntity, m_pGameEntity) == 0x40);
 // 0x000b3720
-void __stdcall GameWorldAdd(void* entity);
+void __stdcall WorldAddEntity(void* entity);
 // 0x000b3740
-void __stdcall GameWorldRemove(void* entity);
+void __stdcall WorldRemoveEntity(void* entity);
 // 0x001181b8
 // 0x0011c660
 // 0x0011e644
@@ -196,7 +196,7 @@ bool __stdcall GameEntityCollisionQueryScoped(const GameEntityCollisionShape* fi
 // Only the four-float sphere prefix is read by this GTA query.
 struct GameCollisionSphere
 {
-    CVector centre;
+    VECTOR centre;
     float radius;
 };
 // 0x000b60e0
@@ -206,7 +206,7 @@ BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollis
 BYTE GameHasCollisionLoaded(const void* data);
 // Raw native flag words are forwarded without bool normalization; result is AL.
 // 0x000b3710
-DWORD GameProcessLineOfSightRaw(const CVector* origin, const CVector* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
+DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects,
                                DWORD dummies, DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
 #endif
 

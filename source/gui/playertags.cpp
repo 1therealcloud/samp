@@ -20,11 +20,11 @@
 #include <stdio.h>
 #include <string.h>
 // 0x00140878
-PlayerTagVertex g_playerTagVertices[12] = {{0, 0, 0, 1, 0xff000000}, {0, 25, 0, 1, 0xff000000}, {100, 25, 0, 1, 0xff000000}, {100, 0, 0, 1, 0xff000000},
+HealthBarVertices1_s g_playerTagVertices[12] = {{0, 0, 0, 1, 0xff000000}, {0, 25, 0, 1, 0xff000000}, {100, 25, 0, 1, 0xff000000}, {100, 0, 0, 1, 0xff000000},
                                            {2, 2, 0, 1, 0xff4b0b14}, {2, 18, 0, 1, 0xff4b0b14}, {96, 18, 0, 1, 0xff4b0b14},  {96, 2, 0, 1, 0xff4b0b14},
                                            {2, 2, 0, 1, 0xffb92228}, {2, 18, 0, 1, 0xffb92228}, {96, 18, 0, 1, 0xffb92228},  {96, 2, 0, 1, 0xffb92228}};
 // 0x0006c730
-CPlayerTags::CPlayerTags(IDirect3DDevice9* value)
+CNewPlayerTags::CNewPlayerTags(IDirect3DDevice9* value)
 {
     device = value;
     state = 0;
@@ -33,7 +33,7 @@ CPlayerTags::CPlayerTags(IDirect3DDevice9* value)
 }
 
 // 0x0006c760
-CPlayerTags::~CPlayerTags()
+CNewPlayerTags::~CNewPlayerTags()
 {
     if (state)
         state->Release();
@@ -46,7 +46,7 @@ CPlayerTags::~CPlayerTags()
 }
 
 // 0x0006c790
-void CPlayerTags::EndHealthBar()
+void CNewPlayerTags::EndHealthBar()
 {
     if (sprite)
         sprite->End();
@@ -55,23 +55,23 @@ void CPlayerTags::EndHealthBar()
 }
 
 // 0x0006c7c0
-void CPlayerTags::BeginLabel()
+void CNewPlayerTags::BeginLabel()
 {
     if (sprite)
         sprite->Begin(0x10);
 }
 
 // 0x0006c7d0
-void CPlayerTags::EndLabel()
+void CNewPlayerTags::EndLabel()
 {
     if (sprite)
         sprite->End();
 }
 
 // 0x0006c7e0
-void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
+void CNewPlayerTags::DrawLabel(const VECTOR* position, const char* text, DWORD color, float distance, BYTE drawStatus, int status)
 {
-    CVector point;
+    VECTOR point;
     memcpy(&point, position, 12);
     float lift = distance * 0.0475f;
     point.z = lift + point.z + 0.2f;
@@ -85,20 +85,20 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
         return;
     RECT badge = {(int)projected.x, (int)projected.y, (int)projected.x, (int)projected.y};
     RECT rect = badge;
-    SIZE size = g_deviceFonts->GetLittleTextScreenSize(text, 0);
+    SIZE size = pDefaultFont->GetLittleTextScreenSize(text, 0);
     rect.left -= size.cx / 2;
     rect.right += size.cx / 2;
     rect.top += 17 - size.cy;
-    g_deviceFonts->DrawLittleText(sprite, text, rect, 0x100, color, TRUE);
+    pDefaultFont->DrawLittleText(sprite, text, rect, 0x100, color, TRUE);
     if (!drawStatus)
         return;
-    CDeathWindow* window = g_deviceDeathWindow;
+    CDeathWindow* window = pDeathWindow;
     if (!window)
         return;
     if (!window->AreAuxiliaryFontsInitialized())
     {
         window->CreateAuxiliaryFonts();
-        window = g_deviceDeathWindow;
+        window = pDeathWindow;
     }
     ID3DXFont* front = window->auxiliaryFont;
     ID3DXFont* back = window->auxiliaryBackgroundFont;
@@ -121,9 +121,9 @@ void CPlayerTags::DrawLabel(const CVector* position, const char* text, DWORD col
 }
 
 // 0x0006cae0
-void CPlayerTags::DrawHealthBar(const CVector* position, float health, float armour, float distance)
+void CNewPlayerTags::DrawHealthBar(const VECTOR* position, float health, float armour, float distance)
 {
-    CVector point;
+    VECTOR point;
     memcpy(&point, position, 12);
     float lift = distance * 0.0475f;
     point.z = lift + point.z + 0.2f;
@@ -139,7 +139,7 @@ void CPlayerTags::DrawHealthBar(const CVector* position, float health, float arm
     projected.y = (float)(int)projected.y;
     float& x = projected.x;
     float& y = projected.y;
-    PlayerTagVertex *border = g_playerTagVertices, *background = border + 4, *fill = border + 8;
+    HealthBarVertices1_s *border = g_playerTagVertices, *background = border + 4, *fill = border + 8;
     fill[0].color = fill[1].color = fill[2].color = fill[3].color = 0xffb92228;
     background[0].color = background[1].color = background[2].color = background[3].color = 0xff4b0b14;
     border[0].x = x - 20.0f;
@@ -171,9 +171,9 @@ void CPlayerTags::DrawHealthBar(const CVector* position, float health, float arm
         }
     }
     device->SetFVF(0x44);
-    device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, border, sizeof(PlayerTagVertex));
-    device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, background, sizeof(PlayerTagVertex));
-    device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fill, sizeof(PlayerTagVertex));
+    device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, border, sizeof(HealthBarVertices1_s));
+    device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, background, sizeof(HealthBarVertices1_s));
+    device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fill, sizeof(HealthBarVertices1_s));
     if (armour > 0.0f)
     {
         fill[0].color = fill[1].color = fill[2].color = fill[3].color = 0xffc8c8c8;
@@ -188,14 +188,14 @@ void CPlayerTags::DrawHealthBar(const CVector* position, float health, float arm
             armour = 100.0f;
         fill[3].x = fill[2].x = armour * 0.3846154f - 19.0f + x;
         device->SetFVF(0x44);
-        device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, border, sizeof(PlayerTagVertex));
-        device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, background, sizeof(PlayerTagVertex));
-        device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fill, sizeof(PlayerTagVertex));
+        device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, border, sizeof(HealthBarVertices1_s));
+        device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, background, sizeof(HealthBarVertices1_s));
+        device->DrawPrimitiveUP(D3DPT_TRIANGLEFAN, 2, fill, sizeof(HealthBarVertices1_s));
     }
 }
 
 // 0x0006d090
-void CPlayerTags::OnLostDevice()
+void CNewPlayerTags::OnLostDevice()
 {
     if (state)
     {
@@ -207,7 +207,7 @@ void CPlayerTags::OnLostDevice()
 }
 
 // 0x0006d0c0
-void CPlayerTags::OnResetDevice()
+void CNewPlayerTags::OnResetDevice()
 {
     if (sprite)
         sprite->OnResetDevice();
@@ -216,7 +216,7 @@ void CPlayerTags::OnResetDevice()
 }
 
 // 0x0006d0f0
-void CPlayerTags::BeginHealthBar()
+void CNewPlayerTags::BeginHealthBar()
 {
     if (!state)
         OnResetDevice();

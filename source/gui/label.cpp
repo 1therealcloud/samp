@@ -8,7 +8,7 @@
 #include "gui/gui.h"
 
 // 0x0011c640
-const Scripting::OpcodeInfo g_labelLineOfSightCommand = {0x6bd, "ffffffiiiii"};
+const SCRIPT_COMMAND g_labelLineOfSightCommand = {0x6bd, "ffffffiiiii"};
 
 // 0x0006b5f0
 CLabel::CLabel(IDirect3DDevice9* value)
@@ -44,8 +44,8 @@ void CLabel::OnResetDevice()
 // 0x0006b650
 BOOL CLabel::HasLineOfSight(float x, float y, float z)
 {
-    CameraAim* aim = AimStuff::GetInternalAim();
-    if (aim && Scripting::ProcessCommand(&g_labelLineOfSightCommand, x, y, z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0))
+    CAMERA_AIM* aim = GameGetInternalAim();
+    if (aim && ScriptCommand(&g_labelLineOfSightCommand, x, y, z, aim->source.x, aim->source.y, aim->source.z, 1, 0, 0, 1, 0))
         return TRUE;
     return FALSE;
 }
@@ -65,7 +65,7 @@ void CLabel::End()
 }
 
 // 0x0006b6d0
-void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL shadow, BYTE status)
+void CLabel::Draw(const VECTOR* position, const char* text, DWORD color, BOOL shadow, BYTE status)
 {
     if (!device)
         return;
@@ -81,7 +81,7 @@ void CLabel::Draw(const CVector* position, const char* text, DWORD color, BOOL s
         return;
     int x = (int)projected.x, y = (int)projected.y;
     RECT rect = {x, y, x + 1, y + 1};
-    g_deviceFonts->DrawLittleText(sprite, text, rect, 0x101, color, shadow);
+    pDefaultFont->DrawLittleText(sprite, text, rect, 0x101, color, shadow);
 }
 
 // the original emits these two here, unreferenced

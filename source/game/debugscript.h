@@ -4,7 +4,7 @@
 #include "game/entity.h"
 class CObjectPool;
 // 0x0018de38
-extern CVector g_debugScriptCameraPosition;
+extern VECTOR g_debugScriptCameraPosition;
 // 0x0018de44
 extern CObjectPool* g_debugScriptObjects;
 // 0x0018de48

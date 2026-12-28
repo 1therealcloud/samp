@@ -7,34 +7,34 @@
 #include <string.h>
 
 // 0x0011e410
-const Scripting::OpcodeInfo g_cameraFade = {0x16a, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND fade = {0x16a, {0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e424
-const Scripting::OpcodeInfo g_cameraRestoreJumpcut = {0x373, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_camera_behind_player = {0x373, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e438
-const Scripting::OpcodeInfo g_cameraPointAt = {0x160, {0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND point_camera = {0x160, {0x66, 0x66, 0x66, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e44c
-const Scripting::OpcodeInfo g_cameraRestore = {0x2eb, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND restore_camera_jumpcut = {0x2eb, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e460
-const Scripting::OpcodeInfo g_cameraSet = {0x15f, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND set_camera_position = {0x15f, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e474
-const Scripting::OpcodeInfo g_cameraStop = {0x925, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_cameraStop = {0x925, {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e488
-const Scripting::OpcodeInfo g_cameraMove = {0x936, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_cameraMove = {0x936, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e49c
-const Scripting::OpcodeInfo g_cameraTrack = {0x920, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_cameraTrack = {0x920, {0x66, 0x66, 0x66, 0x66, 0x66, 0x66, 0x69, 0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e4b0
-const Scripting::OpcodeInfo g_cameraPersistTrack = {0x92f, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_cameraPersistTrack = {0x92f, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 // 0x0011e4c4
-const Scripting::OpcodeInfo g_cameraPersistPosition = {0x930, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
+const SCRIPT_COMMAND g_cameraPersistPosition = {0x930, {0x69, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0}};
 
 // 0x0009d280
 void CCamera::Fade(BOOL in)
 {
-    Scripting::ProcessCommand(&g_cameraFade, 500, in);
+    ScriptCommand(&fade, 500, in);
 }
 
 // 0x0009d2a0
-void CCamera::GetMatrix(CMatrix* matrix)
+void CCamera::GetMatrix(MATRIX4X4* matrix)
 {
     matrix->right.x = m_pMatrix->right.x;
     matrix->right.y = m_pMatrix->right.y;
@@ -51,7 +51,7 @@ void CCamera::GetMatrix(CMatrix* matrix)
 }
 
 // 0x0009d320
-void CCamera::SetMatrix(CMatrix matrix)
+void CCamera::SetMatrix(MATRIX4X4 matrix)
 {
     m_pMatrix->right.x = matrix.right.x;
     m_pMatrix->right.y = matrix.right.y;
@@ -91,18 +91,18 @@ void CCamera::TakeControl(void* target, int mode, int switchType)
 }
 
 // 0x0009d3d0
-void CCamera::SetMoveVector(CVector* from, CVector* to, int time, BYTE mode)
+void CCamera::SetMoveVector(VECTOR* from, VECTOR* to, int time, BYTE mode)
 {
-    Scripting::ProcessCommand(&g_cameraStop);
-    Scripting::ProcessCommand(&g_cameraPersistPosition, 1);
-    Scripting::ProcessCommand(&g_cameraMove, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
+    ScriptCommand(&g_cameraStop);
+    ScriptCommand(&g_cameraPersistPosition, 1);
+    ScriptCommand(&g_cameraMove, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
 }
 
 // 0x0009d440
-void CCamera::SetTrackVector(CVector* from, CVector* to, int time, BYTE mode)
+void CCamera::SetTrackVector(VECTOR* from, VECTOR* to, int time, BYTE mode)
 {
-    Scripting::ProcessCommand(&g_cameraPersistTrack, 1);
-    Scripting::ProcessCommand(&g_cameraTrack, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
+    ScriptCommand(&g_cameraPersistTrack, 1);
+    ScriptCommand(&g_cameraTrack, (double)from->x, (double)from->y, (double)from->z, (double)to->x, (double)to->y, (double)to->z, time, (int)mode);
 }
 
 // 0x0009d4a0
@@ -111,7 +111,7 @@ void CCamera::Attach(CEntity* owner)
     m_pAttachedTo = owner;
     if (owner)
     {
-        CMatrix matrix;
+        MATRIX4X4 matrix;
         owner->GetMatrix(&matrix);
         if (GameIsCameraPointValid(&matrix.position))
             SetMoveVector(&matrix.position, &matrix.position, 100, true);
@@ -123,7 +123,7 @@ void CCamera::SetToOwner()
 {
     if (m_pAttachedTo && m_pAttachedTo->m_pGameEntity)
     {
-        CMatrix matrix;
+        MATRIX4X4 matrix;
         m_pAttachedTo->GetMatrix(&matrix);
         if (GameIsCameraPointValid(&matrix.position))
             SetMoveVector(&matrix.position, &matrix.position, 100, true);
@@ -132,7 +132,7 @@ void CCamera::SetToOwner()
 
 // VC7 /O2 keeps these intermediates in x87 and returns the native unspilled result.
 // 0x0009d540
-float CCamera::GetDistanceToPoint(CVector* point)
+float CCamera::GetDistanceToPoint(VECTOR* point)
 {
     // GTA SA camera position VA: 0x00b6f9cc; native read order is Z, Y, X.
     float z = point->z - *(const float*)0xb6f9d4;
@@ -144,32 +144,32 @@ float CCamera::GetDistanceToPoint(CVector* point)
 // 0x0009d580
 void CCamera::Restore()
 {
-    Scripting::ProcessCommand(&g_cameraPersistPosition, 0);
-    Scripting::ProcessCommand(&g_cameraStop);
+    ScriptCommand(&g_cameraPersistPosition, 0);
+    ScriptCommand(&g_cameraStop);
     m_pAttachedTo = 0;
-    Scripting::ProcessCommand(&g_cameraRestoreJumpcut);
-    Scripting::ProcessCommand(&g_cameraRestore);
+    ScriptCommand(&set_camera_behind_player);
+    ScriptCommand(&restore_camera_jumpcut);
 }
 
 // 0x0009d5c0
 void CCamera::SetPosition(float x, float y, float z, float rotationX, float rotationY, float rotationZ)
 {
-    Scripting::ProcessCommand(&g_cameraStop);
+    ScriptCommand(&g_cameraStop);
     m_pAttachedTo = 0;
-    Scripting::ProcessCommand(&g_cameraSet, (double)x, (double)y, (double)z, (double)rotationX, (double)rotationY, (double)rotationZ);
+    ScriptCommand(&set_camera_position, (double)x, (double)y, (double)z, (double)rotationX, (double)rotationY, (double)rotationZ);
 }
 
 // 0x0009d620
 void CCamera::LookAtPoint(float x, float y, float z, int type)
 {
-    Scripting::ProcessCommand(&g_cameraStop);
+    ScriptCommand(&g_cameraStop);
     m_pAttachedTo = 0;
-    Scripting::ProcessCommand(&g_cameraPointAt, (double)x, (double)y, (double)z, type);
+    ScriptCommand(&point_camera, (double)x, (double)y, (double)z, type);
 }
 
 // 0x0009d670
 void CCamera::Detach()
 {
     m_pAttachedTo = 0;
-    Scripting::ProcessCommand(&g_cameraRestore);
+    ScriptCommand(&restore_camera_jumpcut);
 }

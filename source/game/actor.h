@@ -13,7 +13,7 @@
 class CActor : public CEntity
 {
     friend class CActorPool;
-    GamePed* m_pGamePed;
+    PED_TYPE* m_pGamePed;
     BYTE unknown4c[9];
     BYTE invulnerable;
 

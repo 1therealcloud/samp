@@ -21,11 +21,11 @@ STATIC_ASSERT(sizeof(CNetStats) == 24);
 STATIC_ASSERT(offsetof(CNetStats, lastUpdateTick) == 8);
 // Native buffers have unsafe writes/concatenations; overflow adjacency is unproven.
 // 0x00163a78
-extern char g_netStatsLine[1024];
+extern char szDrawLine[1024];
 // 0x00163e78
-extern char g_netStatsScratch[16384];
+extern char szStatBuf[16384];
 // 0x00167e78
-extern char g_netStatsDisplay[16384];
+extern char szDispBuf[16384];
 // 0x00156ab0
 extern DWORD g_netStatsShotCompMode;
 // 0x0011b858

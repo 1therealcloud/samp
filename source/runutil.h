@@ -13,7 +13,7 @@
 #include <stddef.h>
 
 // 0x0013c4b4
-extern const char* g_base64Encoding;
+extern const char* Base64Encoding;
 
 // 0x00017510
 int Util_strnicmp(const char* first, const char* second, size_t count);
@@ -42,7 +42,7 @@ char* K_DecodeString(unsigned char* szInput);
 // legacy
 
 // 0x000b55e0
-bool Util_IsDecimal(const char* text);
+bool IsNumeric(const char* text);
 // 0x000b5920
 void Util_SanitizeAscii(char* text);
 

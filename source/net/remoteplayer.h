@@ -8,31 +8,31 @@
 
 #include <static_assert.h>
 
-struct CVector;
-class CMatrix;
+struct VECTOR;
+class MATRIX4X4;
 #pragma pack(push, 1)
-class CPed;
+class CPlayerPed;
 class CVehicle;
 // Packed observed storage, not a separately constructed native object.
 // Unused cache regions retain offset names rather than inferred meanings.
 struct RemotePlayerState
 {
     WORD id, vehicleId;
-    CPed* ped;
+    CPlayerPed* ped;
     CVehicle* vehicle;
     DWORD unknown0c, showNameTag, jetpackState;
     BYTE specialAction, team, playerState, seat;
     DWORD isNpc, passengerDriveby;
-    LocalPassengerSyncData passenger;
-    LocalOnfootSyncData onfoot;
-    LocalIncarSyncData incar;
+    PASSENGER_SYNC_DATA passenger;
+    ONFOOT_SYNC_DATA onfoot;
+    INCAR_SYNC_DATA incar;
     BYTE unknownbf[54];
     BYTE unknownf5[31];
     BYTE unknown114[12];
-    CVector onfootTargetPosition, onfootTargetSpeed;
-    CVector incarTargetPosition, incarTargetSpeed;
+    VECTOR onfootTargetPosition, onfootTargetSpeed;
+    VECTOR incarTargetPosition, incarTargetSpeed;
     BYTE unknown150[0x40];
-    CVector positionInaccuracy;
+    VECTOR positionInaccuracy;
     GameQuaternion incarTargetRotation;
     float reportedArmour, reportedHealth;
     BYTE unknown1b4[12];
@@ -42,7 +42,7 @@ struct RemotePlayerState
     // Script ApplyAnimation/ClearAnimations RPC flag, stored even without a ped.
     DWORD scriptedAnimation;
     DWORD status;
-    CVector headDirection;
+    VECTOR headDirection;
     DWORD lastHeadUpdateTick, lastHeadTaskTick;
     DWORD markerEnabled;
     int markerX, markerY, markerZ;
@@ -76,7 +76,7 @@ public:
     // 0x000a21e0
     BYTE GetTeam();
     // 0x00001070
-    CPed* GetPed()
+    CPlayerPed* GetPed()
     {
         return m_state.ped;
     }
@@ -158,14 +158,14 @@ public:
     // 0x000151c0
     void UpdateIncarRotation();
     // 0x000153a0
-    void UpdateTrain(const CMatrix* matrix, const CVector* speed, float trainSpeed);
+    void UpdateTrain(const MATRIX4X4* matrix, const VECTOR* speed, float trainSpeed);
     // 0x00014e50
-    void SetOnfootTarget(const CVector* position, const CVector* speed);
+    void SetOnfootTarget(const VECTOR* position, const VECTOR* speed);
     // 0x00015330
-    void SetIncarTarget(const CMatrix* matrix, const CVector* position, const CVector* speed);
+    void SetIncarTarget(const MATRIX4X4* matrix, const VECTOR* position, const VECTOR* speed);
     // Team argument is consumed by ABI but not read by this native body.
     // 0x00016c50
-    BOOL Spawn(BYTE team, int model, int customModel, const CVector* position, float rotation, DWORD color, BYTE fightingStyle);
+    BOOL Spawn(BYTE team, int model, int customModel, const VECTOR* position, float rotation, DWORD color, BYTE fightingStyle);
     // 0x00016da0
     void UpdateOnfoot(const void* data, DWORD timestamp);
     // 0x00016e70
@@ -250,9 +250,9 @@ STATIC_ASSERT(sizeof(CRemotePlayer) == 0x1fd);
 extern DWORD g_remoteClampTurnSpeed;
 // Raw correction coefficients; native default values, other writers unreviewed.
 // 0x0013c498
-extern float g_remoteOnfootCorrection;
+extern float fOnFootCorrectionMultiplier;
 // 0x0013c49c
-extern float g_remoteIncarCorrection;
+extern float fInCarCorrectionMultiplier;
 // 0x0011797c
 // 0x00117868
 // 0x001181fc
