@@ -21,7 +21,7 @@ struct PedBulletData
 {
     DWORD unknown0;
     CVector origin, target, offset;
-    void* entity;
+    GameEntity* entity;
 };
 STATIC_ASSERT(sizeof(PedBulletData) == 44);
 struct PedAccessoryState

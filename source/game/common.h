@@ -112,6 +112,28 @@ struct GamePedBone
     int id;
 };
 
+struct GameDamageResponse
+{
+    GameEntity* entity;
+    float damage;
+    DWORD bodyPart;
+    DWORD weapon;
+};
+
+// one object line of an ipl file
+struct GameObjectInstance
+{
+    CVector position;
+    float rotation[4];
+    int model;
+};
+
+struct GameCam
+{
+    BYTE unknown000[0x19c];
+    CVector source;
+};
+
 struct GamePed : GameEntity
 {
     BYTE unknownb8[948];
@@ -228,6 +250,8 @@ STATIC_ASSERT(offsetof(GameModelInfo, drawDistance) == 0x18);
 STATIC_ASSERT(sizeof(GameModelInfo) == 0x20);
 STATIC_ASSERT(sizeof(GamePedModelInfo) == 0x44);
 STATIC_ASSERT(sizeof(GamePedTasks) == 0x30);
+STATIC_ASSERT(offsetof(GameObjectInstance, model) == 0x1c);
+STATIC_ASSERT(offsetof(GameCam, source) == 0x19c);
 STATIC_ASSERT(sizeof(GameWeaponSlot) == 28);
 STATIC_ASSERT(offsetof(GamePed, stateFlags) == 0x46c);
 STATIC_ASSERT(offsetof(GamePed, tasks) == 0x47c);
