@@ -2,7 +2,9 @@
 #define MODELARRAY_H
 
 #include <stdlib.h>
+#ifdef _WIN32
 #include <windows.h>
+#endif
 
 // the array template behind the model arrays, the names are ours
 template <class T>
@@ -61,7 +63,7 @@ DWORD CModelArray<T>::Insert(T value)
         {
             if (!*slot)
             {
-                if ((LONG)index >= 0)
+                if ((int)index >= 0)
                 {
                     entries[index] = value;
                     return index;

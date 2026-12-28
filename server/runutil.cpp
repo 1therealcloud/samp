@@ -7,7 +7,11 @@
 // 
 //----------------------------------------------------
 
+#ifdef WIN32
 #include <windows.h>
+#else
+#include "system.h"
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

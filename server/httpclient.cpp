@@ -26,9 +26,9 @@
 # include <netdb.h>
 #endif
 
+#include "system.h"
 #include "httpclient.h"
 #include "runutil.h"
-#include "system.h"
 
 //----------------------------------------------------
 

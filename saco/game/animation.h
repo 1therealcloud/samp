@@ -1,7 +1,12 @@
 #ifndef ANIMATION_H
 #define ANIMATION_H
 
+#ifdef _WIN32
 #include <windows.h>
+#else
+#include "../../server/system.h"
+#define __stdcall
+#endif
 // 0x001419d0
 extern char szAnimationNames[1812][36];
 // 0x001871a8

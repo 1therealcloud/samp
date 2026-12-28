@@ -1,5 +1,7 @@
 #ifdef SAMPSRV
+#ifdef _WIN32
 #include <windows.h>
+#endif
 #else
 #include <NetworkTypes.h>
 #endif

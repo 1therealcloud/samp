@@ -140,7 +140,11 @@ void AddFloat(char *buf, int maxlen, double fval, int width, int prec, int zerop
 
 	if (maxlen >= 3)
 	{
+#ifdef WIN32
 		if (_isnan(fval))
+#else
+		if (isnan(fval))
+#endif
 		{
 			*(DWORD*)p = 0x4E614E; // "NaN"
 			return;

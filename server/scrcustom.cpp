@@ -5075,7 +5075,15 @@ static cell AMX_NATIVE_CALL n_ConnectNPC(AMX *amx, cell *params)
 		strcat(szParams, szPassword);
 	}
 
+#ifdef WIN32
 	ShellExecute(NULL, "open", "samp-npc.exe", szParams, NULL, SW_HIDE);
+#else
+	char szDir[512];
+	char szCommand[512];
+	getcwd(szDir, MAX_PATH + 1);
+	sprintf(szCommand, "%s/samp-npc %s &", szDir, szParams);
+	system(szCommand);
+#endif
 
 	return 1;
 }
