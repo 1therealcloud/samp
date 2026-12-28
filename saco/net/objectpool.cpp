@@ -9,13 +9,13 @@
 
 #include <string.h>
 // 0x00156b48
-GameColSphere g_objectPoolRayEnd = {0};
+GameColSphere sphObjectPoolRayEnd = {0};
 // 0x00156b5c
-GameColSphere g_objectPoolRayOrigin = {0};
+GameColSphere sphObjectPoolRayOrigin = {0};
 // 0x00156b70
-CObject* g_objectPoolRayDebugObject = 0;
+CObject* pObjectPoolRayDebugObject = 0;
 // 0x00156b74
-DWORD g_objectPoolLastTick = 0;
+DWORD dwObjectPoolLastTick = 0;
 // 0x00156b78
 DWORD dwObjectPoolUnused1 = 0;
 // 0x00156b7c
@@ -83,11 +83,11 @@ BOOL CObjectPool::New(WORD id, int model, VECTOR position, VECTOR rotation, floa
     if (m_pObjects[id])
         Delete(id);
     BYTE firstHour = 0, lastHour = 0;
-    if (model < 0 && g_customModels && g_customModels->IsObjectEntry(model))
+    if (model < 0 && pCustomModels && pCustomModels->IsObjectEntry(model))
     {
-        firstHour = g_customModels->GetObjectFirstHour(model);
-        lastHour = g_customModels->GetObjectLastHour(model);
-        if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
+        firstHour = pCustomModels->GetObjectFirstHour(model);
+        lastHour = pCustomModels->GetObjectLastHour(model);
+        if (!pCustomModels->GetLoadedFlag(model) && !pCustomModels->LoadObjectEntry(model))
             model = 18631;
     }
     CObject* object = pGame->NewObject(model, position.X, position.Y, position.Z, rotation, drawDistance, firstHour, lastHour);
@@ -124,10 +124,10 @@ int CObjectPool::FindIDFromGtaPtr(void* backend)
 // 0x00012950
 void CObjectPool::Process()
 {
-    if (!g_objectPoolLastTick)
-        g_objectPoolLastTick = RakNet::GetTime();
+    if (!dwObjectPoolLastTick)
+        dwObjectPoolLastTick = RakNet::GetTime();
     DWORD now = RakNet::GetTime();
-    LONG delta = (LONG)(now - g_objectPoolLastTick);
+    LONG delta = (LONG)(now - dwObjectPoolLastTick);
     float seconds = (float)delta * 0.001f;
     DWORD i = 0;
     if ((LONG)i <= m_iLargestID)
@@ -139,7 +139,7 @@ void CObjectPool::Process()
         }
         while ((LONG)++i <= m_iLargestID);
     }
-    g_objectPoolLastTick = now;
+    dwObjectPoolLastTick = now;
 }
 
 // 0x000129d0
@@ -277,8 +277,8 @@ WORD CObjectPool::FindInRay(float maxDistance, const VECTOR* origin, const VECTO
     to.centre.Y = end->Y;
     to.centre.Z = end->Z;
     to.radius = 0.25f;
-    *(RaySphere*)&g_objectPoolRayOrigin = from;
-    *(RaySphere*)&g_objectPoolRayEnd = to;
+    *(RaySphere*)&sphObjectPoolRayOrigin = from;
+    *(RaySphere*)&sphObjectPoolRayEnd = to;
     WORD selected = 0xffff;
     float closest = maxDistance;
     for (int i = 0; i <= GetLargestId(); i++)
@@ -317,19 +317,19 @@ void DrawObjectPoolCollisionDebug()
     if (!pLabel)
         return;
     VECTOR origin, end;
-    memcpy(&origin, &g_objectPoolRayOrigin.centre, 12);
-    memcpy(&end, &g_objectPoolRayEnd.centre, 12);
+    memcpy(&origin, &sphObjectPoolRayOrigin.centre, 12);
+    memcpy(&end, &sphObjectPoolRayEnd.centre, 12);
     pLabel->Draw(&origin, "Sphere1", 0xffffffff, TRUE, FALSE);
     pLabel->Draw(&end, "Sphere2", 0xffffffff, TRUE, FALSE);
-    if (!g_objectPoolRayDebugObject)
+    if (!pObjectPoolRayDebugObject)
     {
         VECTOR rotation = {0, 0, 0};
-        g_objectPoolRayDebugObject = pGame->NewObject(3065, 0, 0, 0, rotation, 200.0f, 0, 0);
-        g_objectPoolRayDebugObject->SetCollisionFlag(FALSE);
-        g_objectPoolRayDebugObject->Add();
+        pObjectPoolRayDebugObject = pGame->NewObject(3065, 0, 0, 0, rotation, 200.0f, 0, 0);
+        pObjectPoolRayDebugObject->SetCollisionFlag(FALSE);
+        pObjectPoolRayDebugObject->Add();
     }
-    VECTOR* position = (VECTOR*)&g_objectPoolRayEnd;
-    g_objectPoolRayDebugObject->TeleportTo(position->X, position->Y, position->Z);
+    VECTOR* position = (VECTOR*)&sphObjectPoolRayEnd;
+    pObjectPoolRayDebugObject->TeleportTo(position->X, position->Y, position->Z);
 }
 
 // 0x00013060

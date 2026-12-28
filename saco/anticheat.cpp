@@ -7,25 +7,25 @@
 #include <stdlib.h>
 #include <tlhelp32.h> // CheckDuplicateD3D9Dlls (legacy)
 
-extern DWORD g_clientIntegrityFrameCounter;
-extern DWORD g_clientIntegrityFrameFirst;
-extern DWORD g_clientIntegrityFramePrevious;
+extern DWORD dwIntegrityFrameCounter;
+extern DWORD dwIntegrityFrameFirst;
+extern DWORD dwIntegrityFramePrevious;
 // 0x0018dc1c
-FILE* g_debugPlacementFile = 0;
+FILE* pDebugPlacementFile = 0;
 // 0x0018dc20
-BYTE g_unusedDebugFlag = 0;
+BYTE byteUnusedDebugFlag = 0;
 // 0x0018dc24
-DWORD g_integrityVehicleChecksum = 0;
+DWORD dwIntegrityVehicleChecksum = 0;
 // 0x0018dc28
-DWORD g_integrityPedChecksum = 0;
+DWORD dwIntegrityPedChecksum = 0;
 // 0x0018dc2c
-DWORD g_integrityComparisons = 0;
+DWORD dwIntegrityComparisons = 0;
 // 0x0018dc30
-DWORD g_integrityPending = 0;
+DWORD dwIntegrityPending = 0;
 // 0x0018dc34
-BYTE g_integritySuppressCount = 0;
+BYTE byteIntegritySuppressCount = 0;
 // 0x0018dc38
-DWORD g_clientStartupMarker = 0;
+DWORD dwStartupMarker = 0;
 // 0x0018dc3c
 unsigned long dwD3D9DllBaseAddr = 0; // CheckDuplicateD3D9Dlls (legacy)
 // 0x0018dc40
@@ -75,13 +75,13 @@ void GameDeviceIntegrityCycle()
 {
     DWORD vehicles = 0, peds = 0;
     DWORD* data;
-    if (!g_integrityPending)
+    if (!dwIntegrityPending)
     {
         data = GameIntegrityVehicleArray();
-        g_integrityVehicleChecksum = data ? GameIntegrityXor(data, 2000) : 0;
+        dwIntegrityVehicleChecksum = data ? GameIntegrityXor(data, 2000) : 0;
         data = GameIntegrityPedArray();
-        g_integrityPedChecksum = data ? GameIntegrityXor(data, 500) : 0;
-        g_integrityPending = 1;
+        dwIntegrityPedChecksum = data ? GameIntegrityXor(data, 500) : 0;
+        dwIntegrityPending = 1;
     }
     else
     {
@@ -91,29 +91,29 @@ void GameDeviceIntegrityCycle()
         data = GameIntegrityPedArray();
         if (data)
             peds = GameIntegrityXor(data, 500);
-        if (g_integrityVehicleChecksum)
+        if (dwIntegrityVehicleChecksum)
         {
-            if (g_integrityVehicleChecksum != vehicles)
+            if (dwIntegrityVehicleChecksum != vehicles)
             {
-                ++g_clientIntegrityFailures;
+                ++dwIntegrityFailures;
                 if (GameIntegrityMismatch(12, 1, 6, 12, 17, 2, 50) != 69)
                     exit(0);
             }
-            if (!g_integritySuppressCount)
-                ++g_integrityComparisons;
+            if (!byteIntegritySuppressCount)
+                ++dwIntegrityComparisons;
         }
-        if (g_integrityPedChecksum)
+        if (dwIntegrityPedChecksum)
         {
-            if (g_integrityPedChecksum != peds)
+            if (dwIntegrityPedChecksum != peds)
             {
-                ++g_clientIntegrityFailures;
+                ++dwIntegrityFailures;
                 if (GameIntegrityMismatch(11, 1, 6, 12, 17, 2, 50) != 69)
                     exit(0);
             }
-            if (!g_integritySuppressCount)
-                ++g_integrityComparisons;
+            if (!byteIntegritySuppressCount)
+                ++dwIntegrityComparisons;
         }
-        g_integrityPending = 0;
+        dwIntegrityPending = 0;
     }
 }
 

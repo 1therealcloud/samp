@@ -214,9 +214,9 @@ public:
 };
 #pragma pack(pop)
 // 0x002aca28
-extern CCustomModels* g_customModels;
+extern CCustomModels* pCustomModels;
 // 0x00156b44
-extern CCustomModels* g_customDownloadManager;
+extern CCustomModels* pCustomDownloadManager;
 // 0x0000bcd0
 DWORD __cdecl CustomModelDownloadWrite(void* data, DWORD size, DWORD count, void* download);
 // 0x0000df90
@@ -262,6 +262,6 @@ void __stdcall GameSetModelReferenceCount(int model, WORD value);
 // 0x000b40e0
 BOOL __stdcall GameIsObjectModelInfo(GameModelInfo* info);
 // 0x001e0448
-extern DWORD g_gameLoadingCustomModel;
+extern DWORD dwLoadingCustomModel;
 
 #endif // CUSTOMMODELS_H

@@ -14,7 +14,7 @@
 char szQuitReasons[3][32] = {"Timeout", "Leaving", "Kicked"};
 
 // 0x00156b84
-DWORD g_playerPoolProcessCount = 0;
+DWORD dwPlayerPoolProcessCount = 0;
 // 0x00156b88
 int iExceptPlayerMessageDisplayed = 0;
 // 0x00156b8c
@@ -50,7 +50,7 @@ CPlayerPool::~CPlayerPool()
 // 0x000136c0
 BOOL CPlayerPool::Process()
 {
-    ++g_playerPoolProcessCount;
+    ++dwPlayerPoolProcessCount;
     for (WORD id = 0; id < 1004; ++id)
         if (m_bPlayerSlotState[id] == 1)
         {

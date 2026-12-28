@@ -160,8 +160,8 @@ void ScrForceSpawnSelection(RPCParameters* parameters)
 void ScrStopAudioStream(RPCParameters* parameters)
 {
     (void)parameters;
-    if (g_renderAudioStream)
-        g_renderAudioStream->Stop(false);
+    if (pAudioStream)
+        pAudioStream->Stop(false);
 }
 
 // 0x00017c20
@@ -546,7 +546,7 @@ void ScrSetPlayerSkin(RPCParameters* parameters)
     stream.Read(model);
     stream.Read(customModel);
     int skin = model;
-    if (customModel > 20000 && (GameIsPedModel(customModel) || (g_customModels && g_customModels->DoesExist(customModel))))
+    if (customModel > 20000 && (GameIsPedModel(customModel) || (pCustomModels && pCustomModels->DoesExist(customModel))))
         skin = customModel;
     if (!GameIsPedModel(skin))
     {
@@ -1398,7 +1398,7 @@ void ScrMoveObject(RPCParameters* parameters)
     stream.Read(rotationX);
     stream.Read(rotationY);
     stream.Read(rotationZ);
-    CObjectEdit* edit = g_deviceObjectEdit;
+    CObjectEdit* edit = pObjectEdit;
     if (edit && edit->editing && edit->GetObjectId() == id)
         return;
     CObject* object = pNetGame->GetObjectPool()->GetAt(id);
@@ -1827,8 +1827,8 @@ void ScrPlayAudioStream(RPCParameters* parameters)
     stream.Read(position.Z);
     stream.Read(radius);
     stream.ReadBits((BYTE*)&spatial, 8, true);
-    if (g_renderAudioStream)
-        g_renderAudioStream->Play(url, position.X, position.Y, position.Z, radius, spatial);
+    if (pAudioStream)
+        pAudioStream->Play(url, position.X, position.Y, position.Z, radius, spatial);
 }
 
 // 0x0001cff0
@@ -1857,18 +1857,18 @@ void ClickTextDraw(RPCParameters* parameters)
     DWORD color = 0;
     stream.Read(enabled);
     stream.Read(color);
-    if (g_renderObjectSelection && g_renderObjectSelection->enabled)
-        g_renderObjectSelection->Enable(FALSE);
-    CObjectEdit* edit = g_deviceObjectEdit;
+    if (pObjectSelection && pObjectSelection->enabled)
+        pObjectSelection->Enable(FALSE);
+    CObjectEdit* edit = pObjectEdit;
     if (edit && edit->editing)
         edit->Disable(FALSE);
     if (enabled)
     {
-        if (g_renderTextDrawSelection)
-            g_renderTextDrawSelection->Enable(color);
+        if (pTextDrawSelection)
+            pTextDrawSelection->Enable(color);
     }
-    else if (g_renderTextDrawSelection)
-        g_renderTextDrawSelection->Disable();
+    else if (pTextDrawSelection)
+        pTextDrawSelection->Disable();
 }
 
 // 0x0001d210
@@ -1993,8 +1993,8 @@ void ScrSetPlayerVirtualWorld(RPCParameters* parameters)
     RakNet::BitStream stream((char*)input, bits / 8 + 1, false);
     DWORD value = 0;
     stream.Read(value);
-    if (g_customModels)
-        g_customModels->SetActiveVirtualWorld(value);
+    if (pCustomModels)
+        pCustomModels->SetActiveVirtualWorld(value);
 }
 
 // 0x0001d830

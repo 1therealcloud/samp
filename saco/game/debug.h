@@ -53,17 +53,17 @@ DWORD __stdcall GameCountUnusedModelSlots();
 #endif
 
 // 0x0018dc20
-extern BYTE g_unusedDebugFlag;
+extern BYTE byteUnusedDebugFlag;
 // 0x0018dd50
-extern float g_debugHeightmapStartX;
+extern float fDebugHeightmapStartX;
 // 0x0018dde4
-extern float g_debugHeightmapStartY;
+extern float fDebugHeightmapStartY;
 // 0x0018de18
-extern DWORD g_debugHeightmapStage;
+extern DWORD dwDebugHeightmapStage;
 // 0x0018de28
-extern DWORD g_debugHeightmapFlagCopy;
+extern DWORD dwDebugHeightmapFlagCopy;
 // 0x0018de2c
-extern FILE* g_debugHeightmapFile;
+extern FILE* pDebugHeightmapFile;
 // 0x00117d30
 // 0x0009dc80
 float GameDebugGroundHeight(const VECTOR* position);
@@ -86,11 +86,11 @@ struct GameDebugPlacementRecord
 };
 #pragma pack(pop)
 // 0x0018dc1c
-extern FILE* g_debugPlacementFile;
+extern FILE* pDebugPlacementFile;
 // 0x0011e3d8
-extern const char g_debugPlacementFilename[];
+extern const char szDebugPlacementFilename[];
 // 0x0011e3a8
-extern const char g_debugPlacementFormat[];
+extern const char szDebugPlacementFormat[];
 // 0x0011e340
 // 0x0011d7c0
 // 0x0011e36c
@@ -103,13 +103,13 @@ int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record);
 #endif
 
 // 0x001518d0
-extern DWORD g_debugHeightmapTileEnd;
+extern DWORD dwDebugHeightmapTileEnd;
 // 0x0018de1c
-extern DWORD g_debugHeightmapFinished;
+extern DWORD dwDebugHeightmapFinished;
 // 0x0018de20
-extern DWORD g_debugHeightmapTilePrepared;
+extern DWORD dwDebugHeightmapTilePrepared;
 // 0x0018de24
-extern DWORD g_debugHeightmapWaitFrames;
+extern DWORD dwDebugHeightmapWaitFrames;
 // 0x0009dba0
 void GameDebugSelectHeightmapBlock(int index);
 // 0x0009dc30

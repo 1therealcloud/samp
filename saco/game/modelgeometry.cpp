@@ -10,7 +10,6 @@
 #include <new>
 #include <stdlib.h>
 #include <string.h>
-extern "C" __int64 __cdecl _ftol2();
 
 // 0x000bc510
 DWORD CModelGeometry::SetRepeatedVertexColors(const BYTE* first, const BYTE* second)

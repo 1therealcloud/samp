@@ -12,11 +12,11 @@
 #include <stdlib.h>
 #include <string.h>
 // 0x0018de38
-VECTOR g_debugScriptCameraPosition = {0};
+VECTOR vecDebugScriptCameraPosition = {0};
 // 0x0018de44
-CObjectPool* g_debugScriptObjects = 0;
+CObjectPool* pDebugScriptObjects = 0;
 // 0x0018de48
-WORD g_debugScriptObjectCount = 0;
+WORD wDebugScriptObjectCount = 0;
 
 // 0x0009e2f0
 char* DebugScript::GetCommandParams(char* line)
@@ -45,10 +45,10 @@ void DebugScript::CreateObject(const char* params)
     rotation.X = (float)atof(strtok(0, ","));
     rotation.Y = (float)atof(strtok(0, ","));
     rotation.Z = (float)atof(strtok(0, ","));
-    if (g_debugScriptObjects)
+    if (pDebugScriptObjects)
     {
-        g_debugScriptObjects->New(g_debugScriptObjectCount, model, position, rotation, 599.0f);
-        g_debugScriptObjectCount++;
+        pDebugScriptObjects->New(wDebugScriptObjectCount, model, position, rotation, 599.0f);
+        wDebugScriptObjectCount++;
     }
 }
 
@@ -73,9 +73,9 @@ void DebugScript::SetPlayerCameraPos(const char* params)
         return;
     strtok((char*)params, ",");
     float x = (float)atof(strtok(0, ",")), y = (float)atof(strtok(0, ","));
-    g_debugScriptCameraPosition.Z = (float)atof(strtok(0, ","));
-    g_debugScriptCameraPosition.X = x;
-    g_debugScriptCameraPosition.Y = y;
+    vecDebugScriptCameraPosition.Z = (float)atof(strtok(0, ","));
+    vecDebugScriptCameraPosition.X = x;
+    vecDebugScriptCameraPosition.Y = y;
 }
 
 // 0x0009e5d0
@@ -127,7 +127,7 @@ void DebugScript::Initialize(const char* filename)
 {
     pGame->SetWorldTime(12, 0);
     pChatWindow->AddDebugMessage("DEBUGSCRIPT: Loading %s", filename);
-    g_debugScriptObjects = new CObjectPool;
+    pDebugScriptObjects = new CObjectPool;
     FILE* file = fopen(filename, "r");
     if (!file)
     {
@@ -144,5 +144,5 @@ void DebugScript::Initialize(const char* filename)
     fclose(file);
     CPlayerPed* ped = pGame->FindPlayerPed();
     if (ped)
-        ped->TeleportTo(g_debugScriptCameraPosition.X, g_debugScriptCameraPosition.Y, g_debugScriptCameraPosition.Z);
+        ped->TeleportTo(vecDebugScriptCameraPosition.X, vecDebugScriptCameraPosition.Y, vecDebugScriptCameraPosition.Z);
 }

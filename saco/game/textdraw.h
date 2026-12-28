@@ -99,9 +99,9 @@ struct TextDrawRect
     float left, bottom, right, top;
 };
 // 0x002a9400
-extern void* g_textDrawTextures[200];
+extern void* pTextDrawTextures[200];
 // 0x002a9720
-extern DWORD g_textDrawTextureUsed[200];
+extern DWORD dwTextDrawTextureUsed[200];
 // 0x00117884
 // 0x000b2720
 int GameAllocateTextDrawTexture();

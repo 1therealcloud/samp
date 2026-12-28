@@ -293,7 +293,6 @@ DWORD CDffFile::VerifyFrameExtension(CModelFileChunk* chunk)
     return 1;
 }
 
-extern "C" __int64 __cdecl _ftol2();
 // 0x000bbb30
 DWORD CDffFile::ReadFrames()
 {

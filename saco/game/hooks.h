@@ -20,33 +20,33 @@ struct GameCam;
 struct GameProjectileInfo;
 struct GameColSphere;
 // 0x0018f624
-extern CPlayerPool* g_hookDamagePlayerPool;
+extern CPlayerPool* pDamagePlayerPool;
 // 0x00151afc
-extern WORD g_hookDamagePlayerId;
+extern WORD wDamagePlayerId;
 // 0x0018f628
-extern ENTITY_TYPE* g_hookVehicleDamageAttacker;
+extern ENTITY_TYPE* pVehicleDamageAttacker;
 // 0x0018f62c
-extern VEHICLE_TYPE* g_hookVehicleDamageReceiver;
+extern VEHICLE_TYPE* pVehicleDamageReceiver;
 // 0x0018f630
-extern DWORD g_hookVehicleDamageWord;
+extern DWORD dwVehicleDamageWord;
 // 0x0018f634
-extern DWORD g_hookVehicleDamageBlocked;
+extern DWORD dwVehicleDamageBlocked;
 // 0x0018f638
-extern DWORD g_hookVehicleDamageReturn;
+extern DWORD dwVehicleDamageReturn;
 // 0x0018f644
-extern ENTITY_TYPE* g_hookBulletHitEntity;
+extern ENTITY_TYPE* pBulletHitEntity;
 // 0x0018e590
-extern PedBulletData g_hookBulletHitData;
+extern PedBulletData BulletHitData;
 // 0x0018e828
-extern MATRIX4X4 g_hookBulletInverseMatrix;
+extern MATRIX4X4 matBulletInverse;
 // 0x0018ea60
-extern MATRIX4X4 g_hookBulletOrthoMatrix;
+extern MATRIX4X4 matBulletOrtho;
 // 0x0018f66c
-extern DWORD g_hookShotArguments[8];
+extern DWORD dwShotArguments[8];
 // 0x0018eb7c
-extern VECTOR g_hookAdjustedShotPoint;
+extern VECTOR vecAdjustedShotPoint;
 // 0x0018f648
-extern DWORD g_hookShotLineResult;
+extern DWORD dwShotLineResult;
 // 0x000a4fa0
 BOOL GameShouldBlockVehicleDamage(VEHICLE_TYPE* vehicle, ENTITY_TYPE* attacker, DWORD unused);
 // 0x000a5170
@@ -65,11 +65,11 @@ void CBulletInfo_AddBullet_Hook(DWORD creator, DWORD weapon, float x, float y, f
 // 0x002ac9cc
 extern DWORD dwGameLoop;
 // 0x0018f56c
-extern DWORD g_gameRasterDestroyReturn;
+extern DWORD dwRasterDestroyReturn;
 // 0x00151a10
-extern BYTE g_addAnimationHookJump[10];
+extern BYTE AddAnimation_HookJmpCode[10];
 // 0x00151a1c
-extern BYTE g_blendAnimationHookJump[7];
+extern BYTE BlendAnimation_HookJmpCode[7];
 // 0x0015197c
 extern BYTE TaskEnterVehicleDriver_HookJmpCode[7];
 // 0x00151984
@@ -89,15 +89,15 @@ extern BYTE CWeapon__Satchel__Activate_HookJmpCode[6];
 // 0x001519d4
 extern BYTE GetText_HookJmpCode[9];
 // 0x00151a34
-extern BYTE g_rasterDestroyHookJump[6];
+extern BYTE RasterDestroy_HookJmpCode[6];
 // 0x00151a3c
-extern BYTE g_loadObjectHookJump[7];
+extern BYTE LoadObject_HookJmpCode[7];
 // 0x00151a44
-extern BYTE g_renderListHookJump[9];
+extern BYTE RenderList_HookJmpCode[9];
 // 0x00151a50
-extern BYTE g_damageAffectsPedHookJump[6];
+extern BYTE DamageAffectsPed_HookJmpCode[6];
 // 0x00151a68
-extern BYTE g_verticalLineHookJump[6];
+extern BYTE VerticalLine_HookJmpCode[6];
 // the hooks are naked, void() is only there to take the address:
 // do not call them from C++
 // 0x000a2200
@@ -231,7 +231,7 @@ void CStreaming_RequestModel_Hook();
 // 0x000a6d30
 void GameInstallModelInfoHook();
 // 0x00151a60
-extern BYTE g_requestModelHookJump[6];
+extern BYTE RequestModel_HookJmpCode[6];
 
 // 0x000a4200
 void GameReleaseCachedRasterBuffer();
@@ -279,110 +279,110 @@ void CObject_Destructor_Hook();
 // 0x0018f4d0
 extern DWORD bAllowVehicleCreation;
 // 0x0018eb2c
-extern DWORD g_hookRandomReturn;
+extern DWORD dwRandomReturn;
 // 0x0018e8b8
-extern DWORD g_hookSetClumpReturn;
+extern DWORD dwSetClumpReturn;
 // 0x0018f5c8
-extern DWORD g_hookDestroyedObject;
+extern DWORD dwDestroyedObject;
 
 // 0x0011ebe4
-extern const char g_hookPedSayFormat[];
+extern const char szPedSayFormat[];
 // 0x0011ec04
-extern const char g_hookGamepadAimFormat[];
+extern const char szGamepadAimFormat[];
 // 0x00151aac
-extern DWORD g_hookAnimationContinueC;
+extern DWORD dwAnimationContinueC;
 // 0x00151ab0
-extern DWORD g_hookAnimationContinueD;
+extern DWORD dwAnimationContinueD;
 // 0x00151ab4
-extern WORD g_hookAnimationIndex;
+extern WORD wAnimationIndex;
 // 0x00151ac4
-extern WORD g_hookLightsVehicleId;
+extern WORD wLightsVehicleId;
 // 0x0018e540
-extern DWORD g_hookTargetVectorCamera;
+extern DWORD dwTargetVectorCamera;
 // 0x0018e544
 extern DWORD dwSayParam5;
 // 0x0018e564
-extern DWORD g_hookFirePosition;
+extern DWORD dwFirePosition;
 // 0x0018e588
-extern DWORD g_hookUseGunSavedValue;
+extern DWORD dwUseGunSavedValue;
 // 0x0018e58c
-extern DWORD g_hookEventType;
+extern DWORD dwEventType;
 // 0x0018e5c4
-extern DWORD g_hookOpenDoorIndex;
+extern DWORD dwOpenDoorIndex;
 // 0x0018e5d8
-extern DWORD g_hookOpenDoorRatio;
+extern DWORD dwOpenDoorRatio;
 // 0x0018e800
-extern VECTOR g_hookAimRayTarget;
+extern VECTOR vecAimRayTarget;
 // 0x0018e814
-extern DWORD g_hookFireMuzzle;
+extern DWORD dwFireMuzzle;
 // 0x0018e818
-extern DWORD g_hookTargetVectorSource;
+extern DWORD dwTargetVectorSource;
 // 0x0018e86c
-extern DWORD g_hookFireOrigin;
+extern DWORD dwFireOrigin;
 // 0x0018e874
-extern DWORD g_hookTargetVectorOriginY;
+extern DWORD dwTargetVectorOriginY;
 // 0x0018e8c8
 extern DWORD dwSayParam1;
 // 0x0018e8d4
-extern DWORD g_hookFireTargetEntity;
+extern DWORD dwFireTargetEntity;
 // 0x0018e924
-extern DWORD g_hookTargetVectorTarget;
+extern DWORD dwTargetVectorTarget;
 // 0x0018e928
 extern DWORD dwSayParam6;
 // 0x0018ea40
-extern VECTOR g_hookAimRayOrigin;
+extern VECTOR vecAimRayOrigin;
 // 0x0018eaa0
-extern DWORD g_hookTargetVectorOriginX;
+extern DWORD dwTargetVectorOriginX;
 // 0x0018eaa4
 extern float fSayParam3;
 // 0x0018eaa8
-extern DWORD g_hookOpenDoorReturn;
+extern DWORD dwOpenDoorReturn;
 // 0x0018eab0
 extern DWORD dwMat;
 // 0x0018eb1c
-extern DWORD g_hookAnimationHierarchy;
+extern DWORD dwAnimationHierarchy;
 // 0x0018eb70
-extern DWORD g_hookTargetVectorOriginZ;
+extern DWORD dwTargetVectorOriginZ;
 // 0x0018eb78
-extern DWORD g_hookOpenDoorComponent;
+extern DWORD dwOpenDoorComponent;
 // 0x0018eb8c
-extern DWORD g_hookEventHandler;
+extern DWORD dwEventHandler;
 // 0x0018f33c
 extern DWORD dwSayParam4;
 // 0x0018f340
 extern DWORD dwSayParam2;
 // 0x0018f34c
-extern DWORD g_hookFireTarget;
+extern DWORD dwFireTarget;
 // 0x0018f350
 extern DWORD dwDataParam;
 // 0x0018f354
-extern DWORD g_hookOpenDoorPlaySound;
+extern DWORD dwOpenDoorPlaySound;
 // 0x0018f360
-extern DWORD g_hookTargetVectorRange;
+extern DWORD dwTargetVectorRange;
 // 0x0018f368
-extern DWORD g_hookFireFlag;
+extern DWORD dwFireFlag;
 // 0x0018f37c
-extern DWORD g_hookUseGunResult;
+extern DWORD dwUseGunResult;
 // 0x0018f558
-extern DWORD g_hookAnimationAssociation;
+extern DWORD dwAnimationAssociation;
 // 0x0018f55c
-extern DWORD g_hookAnimationKey;
+extern DWORD dwAnimationKey;
 // 0x0018f594
-extern PED_TYPE* g_hookOpenDoorPed;
+extern PED_TYPE* pOpenDoorPed;
 // 0x0018f598
-extern VEHICLE_TYPE* g_hookLightsBackend;
+extern VEHICLE_TYPE* pLightsBackend;
 // 0x0018f59c
-extern CVehiclePool* g_hookLightsVehiclePool;
+extern CVehiclePool* pLightsVehiclePool;
 // 0x0018f5a0
-extern CVehicle* g_hookLightsVehicle;
+extern CVehicle* pLightsVehicle;
 // 0x0018f5e4
-extern DWORD g_hookFireEntity;
+extern DWORD dwFireEntity;
 // 0x0018f658
-extern DWORD g_hookLockOnPed;
+extern DWORD dwLockOnPed;
 // 0x0018f65c
-extern VECTOR* g_hookAimingTarget;
+extern VECTOR* pAimingTarget;
 // 0x0018f660
-extern DWORD g_hookAimingCamera;
+extern DWORD dwAimingCamera;
 // 0x000a2cd0
 void TaskUseGun_ProcessPed_Hook();
 // 0x000a3b60
@@ -411,53 +411,53 @@ void CPlayerPed_FindWeaponLockOnTarget_Hook();
 void CCamera_UpdateAimingCoors_Hook();
 
 // 0x0018e878
-extern MATRIX4X4 g_hookAimOffsetMatrix;
+extern MATRIX4X4 matAimOffset;
 // 0x0018ead8
-extern MATRIX4X4 g_hookMountedMatrix;
+extern MATRIX4X4 matMounted;
 // 0x00151ad4
-extern DWORD g_hookVisibilityCamera[3];
+extern DWORD dwVisibilityCamera[3];
 // 0x00151ae0
-extern BYTE g_hookRenderListRestoreA[22];
+extern BYTE byteRenderListRestoreA[22];
 // 0x00151af8
-extern WORD g_hookRenderListRestoreB;
+extern WORD wRenderListRestoreB;
 // 0x0018e548
-extern DWORD g_hookOnFootAbortPriority;
+extern DWORD dwOnFootAbortPriority;
 // 0x0018e54c
-extern DWORD g_hookAimOrientation;
+extern DWORD dwAimOrientation;
 // 0x0018e7e4
-extern DWORD g_hookSavedRendererCamera[3];
+extern DWORD dwSavedRendererCamera[3];
 // 0x0018e80c
-extern GameCam* g_hookAimCam;
+extern GameCam* pAimCam;
 // 0x0018e92c
-extern DWORD g_hookAimSpeed;
+extern DWORD dwAimSpeed;
 // 0x0018eaac
-extern DWORD g_hookConvertBuffer;
+extern DWORD dwConvertBuffer;
 // 0x0018eb74
-extern CAMERA_AIM* g_hookAimCameraAim;
+extern CAMERA_AIM* pAimCameraAim;
 // 0x0018f338
-extern DWORD g_hookAimSpeedWanted;
+extern DWORD dwAimSpeedWanted;
 // 0x0018f344
-extern DWORD g_hookConvertStream;
+extern DWORD dwConvertStream;
 // 0x0018f348
-extern DWORD g_hookVisibilityDistance;
+extern DWORD dwVisibilityDistance;
 // 0x0018f358
-extern DWORD g_hookAimTarget;
+extern DWORD dwAimTarget;
 // 0x0018f35c
-extern DWORD g_hookAimReturn;
+extern DWORD dwAimReturn;
 // 0x0018f364
-extern DWORD g_hookOnFootAbortEvent;
+extern DWORD dwOnFootAbortEvent;
 // 0x0018f380
-extern VEHICLE_TYPE* g_hookAimVehicle;
+extern VEHICLE_TYPE* pAimVehicle;
 // 0x0018f48c
-extern DWORD g_hookOnFootTask;
+extern DWORD dwOnFootTask;
 // 0x0018f490
-extern DWORD g_hookConvertModel;
+extern DWORD dwConvertModel;
 // 0x0018f608
-extern DWORD g_hookVisibilityWatchedEntity;
+extern DWORD dwVisibilityWatchedEntity;
 // 0x0018f60c
-extern DWORD g_hookVisibilityEntity;
+extern DWORD dwVisibilityEntity;
 // 0x0018f610
-extern DWORD g_hookVisibilityResult;
+extern DWORD dwVisibilityResult;
 // 0x000a2d30
 void TaskPlayerOnFoot_MakeAbortable_Hook();
 // 0x000a2de0
@@ -480,34 +480,34 @@ extern DWORD dwProjectile;
 // 0x0018f544
 extern GameProjectileInfo* dwProjectile_Pool_Entry;
 // 0x0018f568
-extern DWORD g_hookFreedBuffer;
+extern DWORD dwFreedBuffer;
 // 0x00151ab8
-extern DWORD g_hookKeepBuffer;
+extern DWORD dwKeepBuffer;
 // 0x0018f560
-extern DWORD g_hookCachedBuffer;
+extern DWORD dwCachedBuffer;
 // 0x00151abc
-extern DWORD g_hookAllocateFunction;
+extern DWORD dwAllocateFunction;
 // 0x0018f570
-extern DWORD g_hookSavedEsi;
+extern DWORD dwSavedEsi;
 // 0x0018f5c4
-extern DWORD g_hookRenderReturn;
+extern DWORD dwRenderReturn;
 // 0x00151ac8
-extern BYTE g_hookRenderRestore[3];
+extern BYTE byteRenderRestore[3];
 // 0x0018f5d4
-extern DWORD g_hookSavedFontA;
+extern DWORD dwSavedFontA;
 // 0x0018f5d8
-extern DWORD g_hookSavedFontB;
+extern DWORD dwSavedFontB;
 
 // 0x0018f504
-extern DWORD g_hookHudScaleX;
+extern DWORD dwHudScaleX;
 // 0x0018f508
-extern DWORD g_hookHudScaleY;
+extern DWORD dwHudScaleY;
 // 0x0018f50c
-extern float g_hookHudWidth;
+extern float fHudWidth;
 // 0x0018f510
-extern float g_hookHudHeight;
+extern float fHudHeight;
 // 0x00151a6e
-extern BYTE g_hookHudAspectFix;
+extern BYTE byteHudAspectFix;
 // 0x0011c728
 // 0x002aca6c
 extern DWORD dwFogEnabled;
@@ -516,9 +516,9 @@ extern DWORD gDisableAllFog;
 // 0x0018e560
 extern PED_TYPE* _pPlayer;
 // 0x0018e8e0
-extern MATRIX4X4 g_hookSavedMatrix;
+extern MATRIX4X4 matSaved;
 // 0x0018eab4
-extern VECTOR g_hookSavedSpeed;
+extern VECTOR vecSavedSpeed;
 // 0x0018f52c
 extern DWORD _dwVehicleParams;
 // 0x0018f530
@@ -530,52 +530,52 @@ extern BYTE _byteSavedControlFlags;
 // 0x0018f4c4
 extern DWORD dwRetAddr;
 // 0x0018e584
-extern DWORD* g_hookAnimationClump;
+extern DWORD* pAnimationClump;
 // 0x0018f548
-extern DWORD g_hookAnimationGroup;
+extern DWORD dwAnimationGroup;
 // 0x0018f54c
-extern DWORD g_hookAnimationId;
+extern DWORD dwAnimationId;
 // 0x0018f550
-extern DWORD g_hookAnimationBlend;
+extern DWORD dwAnimationBlend;
 // 0x0018eb90
-extern PED_TYPE* g_hookAnimationPed;
+extern PED_TYPE* pAnimationPed;
 // 0x0018eb88
-extern DWORD* g_hookAnimationLocalClump;
+extern DWORD* pAnimationLocalClump;
 // 0x0018f4ec
-extern DWORD g_hookAnimationType;
+extern DWORD dwAnimationType;
 // 0x0018f4f0
-extern DWORD g_hookQueuedAnimationGroup;
+extern DWORD dwQueuedAnimationGroup;
 // 0x0018f4f4
-extern DWORD g_hookQueuedAnimationId;
+extern DWORD dwQueuedAnimationId;
 // 0x0018f4f8
-extern DWORD g_hookQueuedAnimationBlend;
+extern DWORD dwQueuedAnimationBlend;
 // 0x00151aa4
-extern DWORD g_hookAnimationContinueA;
+extern DWORD dwAnimationContinueA;
 // 0x00151aa8
-extern DWORD g_hookAnimationContinueB;
+extern DWORD dwAnimationContinueB;
 // 0x0018f5cc
-extern ENTITY_TYPE* g_hookRenderObject;
+extern ENTITY_TYPE* pRenderObject;
 // 0x00151acc
-extern BYTE g_hookObjectRestore[5];
+extern BYTE byteObjectRestore[5];
 // 0x0018f5b4
-extern GameObjectInstance* g_hookMarker;
+extern GameObjectInstance* pMarker;
 // 0x0018f5b8
-extern DWORD g_hookMarkerArgument;
+extern DWORD dwMarkerArgument;
 // 0x0018f5bc
-extern DWORD g_hookSuppressAllMarkers;
+extern DWORD dwSuppressAllMarkers;
 // 0x000a2220
 void GamePrepareHudDraw();
 // 0x000c5400
 void SetupD3DFog(DWORD enabled);
 
 // 0x0018f514
-extern BYTE g_hookCameraHudPrepared;
+extern BYTE byteCameraHudPrepared;
 // 0x0018f6a8
-extern DWORD g_hookAudioSavedState;
+extern DWORD dwAudioSavedState;
 // 0x0018f6ac
-extern DWORD g_hookAudioArgument0;
+extern DWORD dwAudioArgument0;
 // 0x0018f6b0
-extern DWORD g_hookAudioArgument1;
+extern DWORD dwAudioArgument1;
 
 // 0x00151964
 extern WORD* wCameraMode2;
@@ -586,13 +586,13 @@ extern BYTE byteCurPlayer;
 // 0x0018f4c0
 extern DWORD dwSavedEcx;
 // 0x0018f51c
-extern DWORD g_hookWeaponResult;
+extern DWORD dwWeaponResult;
 // 0x0018f520
-extern DWORD g_hookRestoreSkills;
+extern DWORD dwRestoreSkills;
 // 0x0018f524
-extern DWORD g_hookLocalPedControl;
+extern DWORD dwLocalPedControl;
 // 0x0018f528
-extern DWORD g_hookRestoreKeys;
+extern DWORD dwRestoreKeys;
 // 0x0018ea58
 extern BYTE byteSavedCameraMode;
 // 0x0018e5c8
@@ -608,19 +608,19 @@ extern GTA_CONTROLSET* pGcsKeys;
 // 0x0018e938
 extern BYTE byteSaveControlFlags;
 // 0x0018eb20
-extern float g_hookVehicleLean;
+extern float fVehicleLean;
 // 0x0018e8cc
-extern float g_hookVehicleLeanTarget;
+extern float fVehicleLeanTarget;
 // 0x002a9a44
-extern int g_gameVehicleModel;
+extern int iVehicleModel;
 // 0x002a9a48
-extern VEHICLE_TYPE* g_gameLinkedVehicle;
+extern VEHICLE_TYPE* pLinkedVehicle;
 // 0x002a9a4c
-extern float g_gameVehicleDistanceSquared;
+extern float fVehicleDistanceSquared;
 // 0x002a9da0
-extern MATRIX4X4* g_gameLocalPedMatrix;
+extern MATRIX4X4* pLocalPedMatrix;
 // 0x002a9da4
-extern MATRIX4X4* g_gameVehicleMatrix;
+extern MATRIX4X4* pVehicleMatrix;
 // 0x0011f5dc
 // 0x000b3f60
 BYTE __stdcall FindPlayerNumFromPedPtr(PED_TYPE* ped);
@@ -633,7 +633,7 @@ BOOL __stdcall GameIsVehicleInStreamingArea(ENTITY_TYPE* vehicle);
 
 class CObjectPool;
 // 0x0018de44
-extern CObjectPool* g_debugScriptObjects;
+extern CObjectPool* pDebugScriptObjects;
 class CVehicle;
 class CVehiclePool;
 class CObject;
@@ -643,68 +643,68 @@ extern DWORD dwParam1;
 // 0x0018e5cc
 extern const char* szGotText;
 // 0x0018f5a8
-extern VECTOR g_hookPassengerCameraPosition;
+extern VECTOR vecPassengerCameraPosition;
 // 0x0018e580
-extern VEHICLE_TYPE* g_hookTrailerBackend;
+extern VEHICLE_TYPE* pTrailerBackend;
 // 0x0018e7fc
-extern CVehiclePool* g_hookTrailerPool;
+extern CVehiclePool* pTrailerPool;
 // 0x0018e7f0
-extern WORD g_hookTrailerId;
+extern WORD wTrailerId;
 // 0x0018f5e0
-extern CVehicle* g_hookTrailerVehicle;
+extern CVehicle* pTrailerVehicle;
 // 0x0018f600
-extern DWORD g_hookObjectSavedStack;
+extern DWORD dwObjectSavedStack;
 // 0x0018f5f8
-extern ENTITY_TYPE* g_hookObjectBackend;
+extern ENTITY_TYPE* pObjectBackend;
 // 0x0018f604
-extern DWORD g_hookObjectResult;
+extern DWORD dwObjectResult;
 // 0x0018f5fc
-extern CObject* g_hookObjectRotationWrapper;
+extern CObject* pObjectRotationWrapper;
 // 0x0018f614
-extern CObjectPool* g_hookObjectDrawPool;
+extern CObjectPool* pObjectDrawPool;
 // 0x0018f618
-extern ENTITY_TYPE* g_hookObjectDrawBackend;
+extern ENTITY_TYPE* pObjectDrawBackend;
 // 0x0018f578
-extern CObject* g_hookObjectDrawWrapper;
+extern CObject* pObjectDrawWrapper;
 class CPlayerPool;
 class CRemotePlayer;
 struct GameColSphere;
 // 0x0018f580
-extern DWORD g_hookMaterialReturn;
+extern DWORD dwMaterialReturn;
 // 0x0018f574
-extern ENTITY_TYPE* g_hookMaterialBackend;
+extern ENTITY_TYPE* pMaterialBackend;
 // 0x0018f57c
-extern CPlayerPool* g_hookMaterialPlayerPool;
+extern CPlayerPool* pMaterialPlayerPool;
 // 0x0018f5a4
-extern DWORD g_hookSurfingIndex;
+extern DWORD dwSurfingIndex;
 // 0x0018e7f4
-extern CRemotePlayer* g_hookSurfingRemote;
+extern CRemotePlayer* pSurfingRemote;
 // 0x0018eac0
-extern GameColSphere g_hookCollisionFirst;
+extern GameColSphere sphCollisionFirst;
 // 0x0018e56c
-extern GameColSphere g_hookCollisionSecond;
+extern GameColSphere sphCollisionSecond;
 // 0x0018f68c
-extern BYTE g_hookCollisionResult;
+extern BYTE byteCollisionResult;
 // 0x0011ec3c
 
 // 0x0018f690
-extern VEHICLE_TYPE* g_hookContactThis;
+extern VEHICLE_TYPE* pContactThis;
 // 0x0018f694
-extern VEHICLE_TYPE* g_hookContactOther;
+extern VEHICLE_TYPE* pContactOther;
 // 0x0018f698
-extern DWORD g_hookContactReturn;
+extern DWORD dwContactReturn;
 // 0x0018f69c
-extern VEHICLE_TYPE* g_hookSirenVehicle;
+extern VEHICLE_TYPE* pSirenVehicle;
 // 0x0018f6a0
-extern BYTE g_hookSirenResult;
+extern BYTE byteSirenResult;
 // 0x0018f6a4
-extern DWORD g_hookSirenOnce;
+extern DWORD dwSirenOnce;
 // 0x00151b0c
-extern WORD g_hookSirenVehicleId;
+extern WORD wSirenVehicleId;
 // 0x0018f63c
-extern DWORD g_hookDamageEvent;
+extern DWORD dwDamageEvent;
 // 0x0018f640
-extern PED_TYPE* g_hookDamageEventPed;
+extern PED_TYPE* pDamageEventPed;
 
 // 0x002aca50
 extern DWORD dwOrgRwSetState;
@@ -734,11 +734,11 @@ extern WORD wTempPlayerID;
 // 0x0018e824
 extern CRemotePlayer* pTempRemotePlayer;
 // 0x00151a70
-extern BYTE g_hookPedRestoreA[8];
+extern BYTE bytePatchPedRot[6];
 // 0x00151a88
-extern BYTE g_hookPedRestoreB[8];
+extern BYTE bytePatchPedRot4[6];
 // 0x00151a90
-extern BYTE g_hookPedRemoteRestore[8];
+extern BYTE bytePatchRemotePed[5];
 // 0x000a2530
 void GameRunPedControlBackend();
 // 0x000a3430
@@ -754,20 +754,20 @@ extern CVehiclePool* pVehiclePool;
 // 0x0018e568
 extern WORD VehicleID;
 // 0x0018e868
-extern CVehicle* g_hookExitVehicle;
+extern CVehicle* pExitVehicle;
 // 0x0018eb18
 extern CLocalPlayer* pLocalPlayer;
 // 0x0018eb30
-extern MATRIX4X4 g_hookExitMatrix;
+extern MATRIX4X4 matExit;
 // 0x00151aa0
-extern DWORD g_hookExitTaskArgument;
+extern DWORD dwExitTaskArgument;
 // 0x0011c65c
 // 0x0018e5bc
 extern DWORD dwShutDownTick;
 // 0x0018f538
-extern GameDamageResponse* g_hookDamageResponse;
+extern GameDamageResponse* pDamageResponse;
 // 0x0018f53c
-extern PED_TYPE* g_hookDamagePed;
+extern PED_TYPE* pDamagePed;
 // 0x000a3840
 WORD GameResolveDamagePlayer(void* entity);
 // 0x000a38e0

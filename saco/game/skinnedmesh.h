@@ -81,10 +81,10 @@ public:
 };
 
 // 0x0011f860
-extern const char g_skinTextureDirectory[];
+extern const char szSkinTextureDirectory[];
 // 0x0011f84c
-extern const char g_skinTextureFailed[];
+extern const char szSkinTextureFailed[];
 // 0x0011f838
-extern const char g_skinTextureLoaded[];
+extern const char szSkinTextureLoaded[];
 
 #endif // SKINNEDMESH_H

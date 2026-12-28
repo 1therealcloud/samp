@@ -503,7 +503,7 @@ void CChatWindow::RestoreDeviceObjects()
         m_pRenderToSurface = 0;
     }
     m_pD3DDevice->GetDisplayMode(0, &m_DisplayMode);
-    if (g_pConfig->GetIntValue("directmode"))
+    if (pConfig->GetIntValue("directmode"))
     {
         AddDebugMessage("ChatWindow: Using direct drawing mode.");
         RecalcFontSize();

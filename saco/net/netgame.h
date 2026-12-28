@@ -210,7 +210,7 @@ public:
         return m_pPools->m_pPickupPool;
     }
     // 0x000085d0
-    __int64 GetCounter();
+    unsigned int GetCounter();
     // 0x00008c00
     void UpdatePlayerScoresAndPings();
     // 0x000081e0
@@ -260,7 +260,7 @@ public:
 };
 #pragma pack(pop)
 // 0x00156b38
-extern DWORD g_netPlayersInfoTick;
+extern DWORD dwNetPlayersInfoTick;
 // 0x00156b2c
 extern DWORD iVehiclePoolProcessFlag;
 // 0x00156b30

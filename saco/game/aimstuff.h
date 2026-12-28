@@ -13,9 +13,9 @@ struct CAMERA_AIM
 // 0x001419b0
 extern CAMERA_AIM* pcaInternalAim;
 // 0x001419b4
-extern float* g_aimInternalStats;
+extern float* pfStats;
 // 0x001419b8
-extern float* g_aimInternalAspect;
+extern float* pfAspectRatio;
 // 0x001419bc
 extern float* pfCameraExtZoom;
 // 0x0015195c
@@ -27,17 +27,17 @@ extern CAMERA_AIM caRemotePlayerAim[210];
 // 0x00181e60
 extern float fLocalCameraExtZoom;
 // 0x00184a18
-extern float g_aimLocalAspect;
+extern float fLocalAspectRatio;
 // 0x00181f40
 extern float fCameraExtZoom[210];
 // 0x00184a48
-extern float g_aimPlayerAspect[210];
+extern float fAspectRatio[210];
 // 0x00181e68
 extern BYTE byteCameraMode[210];
 // 0x00184a1c
-extern float g_aimLocalSkills[11];
+extern float fLocalWeaponSkills[11];
 // 0x00184d90
-extern float g_aimPlayerSkills[210][11];
+extern float fWeaponSkills[210][11];
 // 0x0009c240
 void __stdcall GameStoreLocalPlayerCameraExtZoom();
 // 0x0009c260

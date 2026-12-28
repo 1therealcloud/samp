@@ -9,9 +9,9 @@
 // 0x001419b0
 CAMERA_AIM* pcaInternalAim = (CAMERA_AIM*)0xb6f32c;
 // 0x001419b4
-float* g_aimInternalStats = (float*)0xb79380;
+float* pfStats = (float*)0xb79380;
 // 0x001419b8
-float* g_aimInternalAspect = (float*)0xc3efa4;
+float* pfAspectRatio = (float*)0xc3efa4;
 // 0x001419bc
 float* pfCameraExtZoom = (float*)0xb6f250;
 // 0x00181e60
@@ -25,38 +25,38 @@ CAMERA_AIM caLocalPlayerAim = {0};
 // 0x001822b8
 CAMERA_AIM caRemotePlayerAim[210] = {0};
 // 0x00184a18
-float g_aimLocalAspect = 0;
+float fLocalAspectRatio = 0;
 // 0x00184a1c
-float g_aimLocalSkills[11] = {0};
+float fLocalWeaponSkills[11] = {0};
 // 0x00184a48
-float g_aimPlayerAspect[210] = {0};
+float fAspectRatio[210] = {0};
 // 0x00184d90
-float g_aimPlayerSkills[210][11] = {0};
+float fWeaponSkills[210][11] = {0};
 // 0x0009c240
 void __stdcall GameStoreLocalPlayerCameraExtZoom()
 {
     memcpy(&fLocalCameraExtZoom, pfCameraExtZoom, 4);
-    memcpy(&g_aimLocalAspect, g_aimInternalAspect, 4);
+    memcpy(&fLocalAspectRatio, pfAspectRatio, 4);
 }
 
 // 0x0009c260
 void __stdcall GameSetLocalPlayerCameraExtZoom()
 {
     *pfCameraExtZoom = fLocalCameraExtZoom;
-    *g_aimInternalAspect = g_aimLocalAspect;
+    *pfAspectRatio = fLocalAspectRatio;
 }
 
 // 0x0009c280
 void __stdcall GameSetPlayerCameraExtZoom(BYTE player, float zoom, float aspect)
 {
     memcpy(&fCameraExtZoom[player], &zoom, 4);
-    memcpy(&g_aimPlayerAspect[player], &aspect, 4);
+    memcpy(&fAspectRatio[player], &aspect, 4);
 }
 
 // 0x0009c2a0
 float __stdcall GameGetLocalPlayerCameraAspectRatio()
 {
-    return *g_aimInternalAspect - 1.0f;
+    return *pfAspectRatio - 1.0f;
 }
 
 // 0x0009c2b0
@@ -70,7 +70,7 @@ void __stdcall GameSetRemotePlayerCameraExtZoom(BYTE player)
 {
     float zoom = fCameraExtZoom[player] * 35.0f;
     *pfCameraExtZoom = zoom + 35.0f;
-    *g_aimInternalAspect = g_aimPlayerAspect[player] + 1.0f;
+    *pfAspectRatio = fAspectRatio[player] + 1.0f;
 }
 
 // 0x0009c310
@@ -100,10 +100,10 @@ void __stdcall GameAimSyncInit()
     for (int i = 0; i < 210; i++)
     {
         for (int skill = 0; skill < 11; skill++)
-            g_aimPlayerSkills[i][skill] = 999.0f;
+            fWeaponSkills[i][skill] = 999.0f;
     }
     for (int p = 0; p < 210; p++)
-        g_aimPlayerAspect[p] = 0.333333f;
+        fAspectRatio[p] = 0.333333f;
     for (int n = 0; n < 210; n++)
         fCameraExtZoom[n] = 1.0f;
 }
@@ -148,7 +148,7 @@ CAMERA_AIM* __stdcall GameGetRemotePlayerAim(int player)
 void __stdcall GameSetRemotePlayerSkillLevel(int player, int skill, WORD value)
 {
     if (skill < 11 && player < 210)
-        g_aimPlayerSkills[player][skill] = (float)value;
+        fWeaponSkills[player][skill] = (float)value;
 }
 
 // 0x0009c4c0
@@ -157,8 +157,8 @@ void __stdcall GameSetLocalPlayerSkillLevel(int skill, WORD value)
     if (skill < 11)
     {
         float converted = (float)value;
-        g_aimLocalSkills[skill] = converted;
-        g_aimInternalStats[69 + skill] = converted;
+        fLocalWeaponSkills[skill] = converted;
+        pfStats[69 + skill] = converted;
     }
 }
 
@@ -185,64 +185,64 @@ void GameAimLookAtPartial(CAMERA_AIM* aim, float x, float y, float z)
 // 0x0009c5b0
 void __stdcall GameStoreLocalPlayerSkills()
 {
-    g_aimLocalSkills[0] = g_aimInternalStats[69];
-    g_aimLocalSkills[1] = g_aimInternalStats[70];
-    g_aimLocalSkills[2] = g_aimInternalStats[71];
-    g_aimLocalSkills[3] = g_aimInternalStats[72];
-    g_aimLocalSkills[4] = g_aimInternalStats[73];
-    g_aimLocalSkills[5] = g_aimInternalStats[74];
-    g_aimLocalSkills[6] = g_aimInternalStats[75];
-    g_aimLocalSkills[7] = g_aimInternalStats[76];
-    g_aimLocalSkills[8] = g_aimInternalStats[77];
-    g_aimLocalSkills[9] = g_aimInternalStats[78];
-    g_aimLocalSkills[10] = g_aimInternalStats[79];
+    fLocalWeaponSkills[0] = pfStats[69];
+    fLocalWeaponSkills[1] = pfStats[70];
+    fLocalWeaponSkills[2] = pfStats[71];
+    fLocalWeaponSkills[3] = pfStats[72];
+    fLocalWeaponSkills[4] = pfStats[73];
+    fLocalWeaponSkills[5] = pfStats[74];
+    fLocalWeaponSkills[6] = pfStats[75];
+    fLocalWeaponSkills[7] = pfStats[76];
+    fLocalWeaponSkills[8] = pfStats[77];
+    fLocalWeaponSkills[9] = pfStats[78];
+    fLocalWeaponSkills[10] = pfStats[79];
 }
 
 // 0x0009c640
 void __stdcall GameSetLocalPlayerSkills()
 {
-    g_aimInternalStats[69] = g_aimLocalSkills[0];
-    g_aimInternalStats[70] = g_aimLocalSkills[1];
-    g_aimInternalStats[71] = g_aimLocalSkills[2];
-    g_aimInternalStats[72] = g_aimLocalSkills[3];
-    g_aimInternalStats[73] = g_aimLocalSkills[4];
-    g_aimInternalStats[74] = g_aimLocalSkills[5];
-    g_aimInternalStats[75] = g_aimLocalSkills[6];
-    g_aimInternalStats[76] = g_aimLocalSkills[7];
-    g_aimInternalStats[77] = g_aimLocalSkills[8];
-    g_aimInternalStats[78] = g_aimLocalSkills[9];
-    g_aimInternalStats[79] = g_aimLocalSkills[10];
+    pfStats[69] = fLocalWeaponSkills[0];
+    pfStats[70] = fLocalWeaponSkills[1];
+    pfStats[71] = fLocalWeaponSkills[2];
+    pfStats[72] = fLocalWeaponSkills[3];
+    pfStats[73] = fLocalWeaponSkills[4];
+    pfStats[74] = fLocalWeaponSkills[5];
+    pfStats[75] = fLocalWeaponSkills[6];
+    pfStats[76] = fLocalWeaponSkills[7];
+    pfStats[77] = fLocalWeaponSkills[8];
+    pfStats[78] = fLocalWeaponSkills[9];
+    pfStats[79] = fLocalWeaponSkills[10];
 }
 
 // 0x0009c710
 void __stdcall GameResetLocalPlayerSkills()
 {
-    g_aimInternalStats[69] = 999.0f;
-    g_aimInternalStats[70] = 999.0f;
-    g_aimInternalStats[71] = 999.0f;
-    g_aimInternalStats[72] = 999.0f;
-    g_aimInternalStats[73] = 999.0f;
-    g_aimInternalStats[74] = 999.0f;
-    g_aimInternalStats[75] = 999.0f;
-    g_aimInternalStats[76] = 999.0f;
-    g_aimInternalStats[77] = 999.0f;
-    g_aimInternalStats[78] = 999.0f;
-    g_aimInternalStats[79] = 999.0f;
+    pfStats[69] = 999.0f;
+    pfStats[70] = 999.0f;
+    pfStats[71] = 999.0f;
+    pfStats[72] = 999.0f;
+    pfStats[73] = 999.0f;
+    pfStats[74] = 999.0f;
+    pfStats[75] = 999.0f;
+    pfStats[76] = 999.0f;
+    pfStats[77] = 999.0f;
+    pfStats[78] = 999.0f;
+    pfStats[79] = 999.0f;
     GameStoreLocalPlayerSkills();
 }
 
 // 0x0009c7a0
 void __stdcall GameSetRemotePlayerSkills(int player)
 {
-    g_aimInternalStats[69] = g_aimPlayerSkills[player][0];
-    g_aimInternalStats[70] = g_aimPlayerSkills[player][1];
-    g_aimInternalStats[71] = g_aimPlayerSkills[player][2];
-    g_aimInternalStats[72] = g_aimPlayerSkills[player][3];
-    g_aimInternalStats[73] = g_aimPlayerSkills[player][4];
-    g_aimInternalStats[74] = g_aimPlayerSkills[player][5];
-    g_aimInternalStats[75] = g_aimPlayerSkills[player][6];
-    g_aimInternalStats[76] = g_aimPlayerSkills[player][7];
-    g_aimInternalStats[77] = g_aimPlayerSkills[player][8];
-    g_aimInternalStats[78] = g_aimPlayerSkills[player][9];
-    g_aimInternalStats[79] = g_aimPlayerSkills[player][10];
+    pfStats[69] = fWeaponSkills[player][0];
+    pfStats[70] = fWeaponSkills[player][1];
+    pfStats[71] = fWeaponSkills[player][2];
+    pfStats[72] = fWeaponSkills[player][3];
+    pfStats[73] = fWeaponSkills[player][4];
+    pfStats[74] = fWeaponSkills[player][5];
+    pfStats[75] = fWeaponSkills[player][6];
+    pfStats[76] = fWeaponSkills[player][7];
+    pfStats[77] = fWeaponSkills[player][8];
+    pfStats[78] = fWeaponSkills[player][9];
+    pfStats[79] = fWeaponSkills[player][10];
 }

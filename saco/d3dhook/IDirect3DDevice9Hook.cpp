@@ -30,24 +30,24 @@
 #undef GetSystemMetrics
 #endif
 
-extern CDXUTDialog* g_guiScoreboardDialog;
-extern BYTE g_renderShowVehicleInfo;
-extern CLicensePlate* g_devicePlateManager;
-extern CChatBubble* g_renderChatBubble;
+extern CDXUTDialog* pScoreBoardUI;
+extern BYTE bShowDebugLabels;
+extern CLicensePlate* pLicensePlate;
+extern CChatBubble* pChatBubble;
 extern CHelpDialog* pHelpDialog;
 extern CSvrNetStats* pSvrNetStats;
 extern CNetStats* pNetStats;
-extern CTextDrawSelection* g_renderTextDrawSelection;
-extern CObjectSelection* g_renderObjectSelection;
-extern CDownloadWindow* g_renderDownloadWindow;
-extern CRenderPanel* g_renderPanel;
-extern CDialog* g_renderDialog;
+extern CTextDrawSelection* pTextDrawSelection;
+extern CObjectSelection* pObjectSelection;
+extern CDownloadWindow* pDownloadWindow;
+extern CRenderPanel* pRenderPanel;
+extern CDialog* pDialog;
 // 0x00140bdc
 GroundHeightFunction FindGroundZForCoord = (GroundHeightFunction)0x569660;
 // 0x0017e988
 MATRIX4X4 matPlayer = {0};
 // 0x0017e9c8
-MATRIX4X4 g_nametagUnusedMatrices[5] = {0};
+MATRIX4X4 matUnused[5] = {0};
 // 0x0017eb08
 char szBuffer[128] = {0};
 // 0x0017eb88
@@ -55,31 +55,31 @@ MATRIX4X4 matLocal = {0};
 // 0x0017ebc8
 DWORD dwDeviceUnused = 0;
 // 0x0017ebcc
-VECTOR g_nametagBone = {0};
+VECTOR vecNametagBone = {0};
 // 0x0017ebd8
 DWORD dwTestPtr = 0;
 // 0x0017ebdc
 DWORD dwD3DDev = 0;
 // 0x0017ebe0
-BYTE g_renderMenuWasVisible = 0;
+BYTE byteMenuWasVisible = 0;
 // 0x0017ebe4
-VECTOR g_nametagUnusedVector = {0};
+VECTOR vecUnused = {0};
 // 0x0017ebf0
-DWORD g_deviceMaterialIndex = 0;
+DWORD dwMaterialIndex = 0;
 // 0x0017ebf4
 VECTOR PlayerPos = {0};
 // 0x0017ec00
-D3DXMATRIX g_deviceViewMatrix;
+D3DXMATRIX matD3DView;
 // 0x0017ec40
-D3DXMATRIX g_deviceProjectionMatrix;
+D3DXMATRIX matD3DProj;
 // 0x0017ec80
-D3DXMATRIX g_deviceWorldMatrix;
+D3DXMATRIX matWorld;
 // 0x0011c7a4
 const SCRIPT_COMMAND get_line_of_sight = {0x6bd, "ffffffiiiii"};
-extern void* g_devicePlateTexture;
-extern CAudioStream* g_renderAudioStream;
+extern void* pPlateTexture;
+extern CAudioStream* pAudioStream;
 extern CDXUTDialog* pGameUI;
-extern CDXUTDialog* g_renderSecondDialog;
+extern CDXUTDialog* pDialogUI;
 
 // 0x000739e0
 void __cdecl ObjectEditBuildCursorRay(float rayLength, VECTOR* origin, VECTOR* end)
@@ -92,12 +92,12 @@ void __cdecl ObjectEditBuildCursorRay(float rayLength, VECTOR* origin, VECTOR* e
     POINT point;
     GetCursorPos(&point);
     ScreenToClient((*(HWND*)0x00c97c1c), &point);
-    const D3DXMATRIX* projection = &g_deviceProjectionMatrix;
+    const D3DXMATRIX* projection = &matD3DProj;
     D3DXVECTOR3 v;
     v.x = (((2.0f * point.x) / description.Width) - 1) / projection->_11;
     v.y = -(((2.0f * point.y) / description.Height) - 1) / projection->_22;
     v.z = 1.0f;
-    D3DXMATRIX worldView = g_deviceWorldMatrix * g_deviceViewMatrix;
+    D3DXMATRIX worldView = matWorld * matD3DView;
     D3DXMATRIX m;
     D3DXMatrixInverse(&m, 0, &worldView);
     end->X = v.x * m._11 + v.y * m._21 + v.z * m._31;
@@ -167,16 +167,16 @@ void RenderPlayerTags()
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRCVehicle())
         {
             remote->GetVehicle()->GetMatrix(&matPlayer);
-            memcpy(&g_nametagBone, &matPlayer.pos, 12);
+            memcpy(&vecNametagBone, &matPlayer.pos, 12);
         }
         else
         {
             if (!ped->DoesExist())
                 continue;
-            memset(&g_nametagBone, 0, 12);
-            ped->GetBonePosition(8, &g_nametagBone);
+            memset(&vecNametagBone, 0, 12);
+            ped->GetBonePosition(8, &vecNametagBone);
         }
-        memcpy(&PlayerPos, &g_nametagBone, 12);
+        memcpy(&PlayerPos, &vecNametagBone, 12);
         CAMERA_AIM* aim = GameGetInternalAim();
         DWORD visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLOS)
@@ -197,15 +197,15 @@ void ClientProcessMenuTransition()
 {
     if (pGame)
     {
-        if (pGame->IsMenuActive() && !g_renderMenuWasVisible)
+        if (pGame->IsMenuActive() && !byteMenuWasVisible)
         {
-            g_renderMenuWasVisible = 1;
+            byteMenuWasVisible = 1;
             GameReleaseRenderResource();
             return;
         }
-        if (!pGame->IsMenuActive() && g_renderMenuWasVisible)
+        if (!pGame->IsMenuActive() && byteMenuWasVisible)
         {
-            g_renderMenuWasVisible = 0;
+            byteMenuWasVisible = 0;
             GameReleaseRenderResource();
         }
     }
@@ -488,13 +488,13 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTransform(D3DTRANSFORMSTATETYPE State
     switch (State)
     {
     case D3DTS_VIEW:
-        g_deviceViewMatrix = *mat;
+        matD3DView = *mat;
         break;
     case D3DTS_PROJECTION:
-        g_deviceProjectionMatrix = *mat;
+        matD3DProj = *mat;
         break;
     case D3DTS_WORLD:
-        g_deviceWorldMatrix = *mat;
+        matWorld = *mat;
         break;
     }
     return pD3DDevice->SetTransform(State, mat);
@@ -625,13 +625,13 @@ HRESULT __stdcall IDirect3DDevice9Hook::GetTexture(DWORD Stage, IDirect3DBaseTex
 #pragma inline_depth(0)
 HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTexture9* pTexture)
 {
-    if (g_deviceMaterialOverrideEnabled && g_deviceMaterialOverrides)
+    if (bMaterialOverrideEnabled && pMaterialOverrides)
     {
-        for (g_deviceMaterialIndex = 0; g_deviceMaterialIndex != 16; ++g_deviceMaterialIndex)
+        for (dwMaterialIndex = 0; dwMaterialIndex != 16; ++dwMaterialIndex)
         {
-            DWORD index = g_deviceMaterialIndex;
-            if (g_deviceMaterialOverrides->m_Materials.dxTextures[index] == pTexture && g_deviceMaterialOverrides->m_Materials.renderedText[index])
-                return pD3DDevice->SetTexture(Stage, g_deviceMaterialOverrides->m_Materials.renderedText[index]);
+            DWORD index = dwMaterialIndex;
+            if (pMaterialOverrides->m_Materials.dxTextures[index] == pTexture && pMaterialOverrides->m_Materials.renderedText[index])
+                return pD3DDevice->SetTexture(Stage, pMaterialOverrides->m_Materials.renderedText[index]);
         }
     }
     void* plate = GameGetVehiclePlateTexture();
@@ -640,16 +640,16 @@ HRESULT __stdcall IDirect3DDevice9Hook::SetTexture(DWORD Stage, IDirect3DBaseTex
         CVehiclePool* pool = pNetGame->m_pPools->m_pVehiclePool;
         if (pool)
         {
-            CVehicle* vehicle = pool->GetAt(pool->FindIDFromGtaPtr((void*)g_hookSavedEsi));
+            CVehicle* vehicle = pool->GetAt(pool->FindIDFromGtaPtr((void*)dwSavedEsi));
             if (vehicle && vehicle->m_pLicensePlateTexture)
             {
                 CallRwRenderStateSet(9, 2);
                 return pD3DDevice->SetTexture(Stage, vehicle->m_pLicensePlateTexture);
             }
-            if (g_devicePlateManager->defaultTexture)
+            if (pLicensePlate->defaultTexture)
             {
                 CallRwRenderStateSet(9, 2);
-                return pD3DDevice->SetTexture(Stage, g_devicePlateManager->defaultTexture);
+                return pD3DDevice->SetTexture(Stage, pLicensePlate->defaultTexture);
             }
         }
     }
@@ -1008,18 +1008,18 @@ void ClientDrawLabels()
         if (remote->GetState() == 0x13 && remote->GetVehicle() && remote->GetVehicle()->IsRCVehicle())
         {
             remote->GetVehicle()->GetMatrix(&matPlayer);
-            memcpy(&g_nametagBone, &matPlayer.pos, 12);
+            memcpy(&vecNametagBone, &matPlayer.pos, 12);
         }
         else
         {
             if (!ped->DoesExist())
                 continue;
-            memset(&g_nametagBone, 0, 12);
-            ped->GetBonePosition(8, &g_nametagBone);
+            memset(&vecNametagBone, 0, 12);
+            ped->GetBonePosition(8, &vecNametagBone);
         }
-        PlayerPos.X = g_nametagBone.X;
-        PlayerPos.Y = g_nametagBone.Y;
-        PlayerPos.Z = g_nametagBone.Z;
+        PlayerPos.X = vecNametagBone.X;
+        PlayerPos.Y = vecNametagBone.Y;
+        PlayerPos.Z = vecNametagBone.Z;
         CAMERA_AIM* aim = GameGetInternalAim();
         int visible = 0;
         if (pNetGame->m_pSettings->m_bNameTagLOS)
@@ -1037,7 +1037,7 @@ void ClientDrawLabels()
 // 0x00075040
 void ClientCaptureScreenshot()
 {
-    g_bTakeScreenshot = 0;
+    bTakeScreenshot = 0;
     std::string path;
     int index = GetScreenshotFileName(&path);
     IDirect3DSurface9* surface;
@@ -1063,7 +1063,7 @@ void ClientCaptureScreenshot()
 // 0x000751b0
 HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* dest, HWND window, CONST RGNDATA* dirty)
 {
-    if (g_bTakeScreenshot)
+    if (bTakeScreenshot)
         ClientCaptureScreenshot();
     ClientProcessMenuTransition();
     if (!pGame->IsMenuActive())
@@ -1073,9 +1073,9 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             CVehiclePool* vehicles = pNetGame->GetVehiclePool();
             RenderPlayerTags();
             ClientDrawLabels();
-            if (g_renderAudioStream)
-                g_renderAudioStream->DrawInfo();
-            if (g_renderShowVehicleInfo)
+            if (pAudioStream)
+                pAudioStream->DrawInfo();
+            if (bShowDebugLabels)
             {
                 if (pLabel)
                     pLabel->Begin();
@@ -1140,8 +1140,8 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             pGame->DisplayHud(FALSE);
         if (pGame && pGame->FindPlayerPed() && (int)pGame->FindPlayerPed()->GetDrunkLevel() > 5000)
             pGame->DisplayHud(FALSE);
-        if (g_renderChatBubble)
-            g_renderChatBubble->Draw();
+        if (pChatBubble)
+            pChatBubble->Draw();
         if (pNetGame && pNetGame->GetLabelPool())
             pNetGame->GetLabelPool()->Draw();
         if (pChatWindow)
@@ -1152,26 +1152,26 @@ HRESULT __stdcall IDirect3DDevice9Hook::Present(CONST RECT* source, CONST RECT* 
             pDeathWindow->Draw();
         if (pNetGame)
         {
-            if (g_renderDialog)
-                g_renderDialog->Draw();
+            if (pDialog)
+                pDialog->Draw();
             if (pNetGame)
             {
-                if (g_renderPanel)
-                    g_renderPanel->Draw();
-                if (pNetGame && g_renderDownloadWindow)
-                    g_renderDownloadWindow->Draw();
+                if (pRenderPanel)
+                    pRenderPanel->Draw();
+                if (pNetGame && pDownloadWindow)
+                    pDownloadWindow->Draw();
             }
         }
         if (pGameUI)
             pGameUI->OnRender(10.0f);
-        if (g_renderSecondDialog)
-            g_renderSecondDialog->OnRender(10.0f);
-        if (g_deviceObjectEdit)
-            g_deviceObjectEdit->Render();
-        if (g_renderObjectSelection)
-            g_renderObjectSelection->Draw();
-        if (g_renderTextDrawSelection)
-            g_renderTextDrawSelection->Process();
+        if (pDialogUI)
+            pDialogUI->OnRender(10.0f);
+        if (pObjectEdit)
+            pObjectEdit->Render();
+        if (pObjectSelection)
+            pObjectSelection->Draw();
+        if (pTextDrawSelection)
+            pTextDrawSelection->Process();
     }
     else if (pGame->IsMenuActive() && pNetGame && *(DWORD*)0xba6774 && (GetAsyncKeyState(VK_RBUTTON) & 1) && !*(BYTE*)0xba8298)
     {

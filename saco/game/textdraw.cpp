@@ -13,15 +13,15 @@
 #include <string.h>
 
 // 0x002a9400
-void* g_textDrawTextures[200] = {0};
+void* pTextDrawTextures[200] = {0};
 // 0x002a9720
-DWORD g_textDrawTextureUsed[200] = {0};
+DWORD dwTextDrawTextureUsed[200] = {0};
 
 // 0x000b26f0
 BOOL GameInitializeTextDrawTextures()
 {
-    memset(g_textDrawTextureUsed, 0, sizeof(g_textDrawTextureUsed));
-    memset(g_textDrawTextures, 0, sizeof(g_textDrawTextures));
+    memset(dwTextDrawTextureUsed, 0, sizeof(dwTextDrawTextureUsed));
+    memset(pTextDrawTextures, 0, sizeof(pTextDrawTextures));
     return TRUE;
 }
 
@@ -29,9 +29,9 @@ BOOL GameInitializeTextDrawTextures()
 int GameAllocateTextDrawTexture()
 {
     for (int i = 0; i != 200; i++)
-        if (!g_textDrawTextureUsed[i])
+        if (!dwTextDrawTextureUsed[i])
         {
-            g_textDrawTextureUsed[i] = 1;
+            dwTextDrawTextureUsed[i] = 1;
             return i;
         }
     return -1;
@@ -42,10 +42,10 @@ __declspec(noinline) void GameReleaseTextDrawTexture(int slot)
 {
     if (slot >= 0 && slot < 200)
     {
-        g_textDrawTextureUsed[slot] = 0;
-        if (g_textDrawTextures[slot])
-            GameDestroyTextDrawTexture(g_textDrawTextures[slot]);
-        g_textDrawTextures[slot] = 0;
+        dwTextDrawTextureUsed[slot] = 0;
+        if (pTextDrawTextures[slot])
+            GameDestroyTextDrawTexture(pTextDrawTextures[slot]);
+        pTextDrawTextures[slot] = 0;
     }
 }
 
@@ -133,14 +133,14 @@ void CTextDraw::LoadTexture()
         if (!GameLoadTextureDictionary(selected, "vehicles128", 1))
             return;
     }
-    else if (g_customModels && strlen(dictionary) < 10 && !strncmp(dictionary, "mdl", 3))
+    else if (pCustomModels && strlen(dictionary) < 10 && !strncmp(dictionary, "mdl", 3))
     {
         int model = atoi(dictionary + 3);
-        if (!g_customModels->IsObjectEntry(model))
+        if (!pCustomModels->IsObjectEntry(model))
             return;
-        if (!g_customModels->GetLoadedFlag(model) && !g_customModels->LoadObjectEntry(model))
+        if (!pCustomModels->GetLoadedFlag(model) && !pCustomModels->LoadObjectEntry(model))
             return;
-        DWORD hash = g_customModels->GetObjectTextureHash(model);
+        DWORD hash = pCustomModels->GetObjectTextureHash(model);
         if (!hash)
             return;
         sprintf(selected, "%X", hash);
@@ -152,7 +152,7 @@ void CTextDraw::LoadTexture()
             return;
     }
     void* loaded = GameLoadDictionaryTexture(selected, texture);
-    g_textDrawTextures[m_TextDrawData.iTextureSlot] = loaded;
+    pTextDrawTextures[m_TextDrawData.iTextureSlot] = loaded;
 }
 
 // 0x000b2b50
@@ -224,9 +224,9 @@ void CTextDraw::DrawSprite()
     rect.right = (x + m_TextDrawData.fLineWidth) * scaleX;
     rect.bottom = (y + m_TextDrawData.fLineHeight) * scaleY;
     if (m_byteHovered)
-        GameDrawTextDrawTexture(g_textDrawTextures[m_TextDrawData.iTextureSlot], &rect, &m_dwHoverColor);
+        GameDrawTextDrawTexture(pTextDrawTextures[m_TextDrawData.iTextureSlot], &rect, &m_dwHoverColor);
     else
-        GameDrawTextDrawTexture(g_textDrawTextures[m_TextDrawData.iTextureSlot], &rect, &m_TextDrawData.dwLetterColor);
+        GameDrawTextDrawTexture(pTextDrawTextures[m_TextDrawData.iTextureSlot], &rect, &m_TextDrawData.dwLetterColor);
     int left = (int)rect.left;
     float width = scaleX * m_TextDrawData.fLineWidth;
     m_rcSelectable.left = left;
@@ -324,14 +324,14 @@ void CTextDraw::PrepareModelPreview()
     if (m_TextDrawData.dwStyle != 5 || m_TextDrawData.iTextureSlot != -1)
         return;
     short* model = &m_TextDrawData.sModel;
-    if (g_customModels)
+    if (pCustomModels)
     {
-        if (g_customModels->IsPedEntry(*model))
+        if (pCustomModels->IsPedEntry(*model))
         {
-            if (!GameIsPedModel(*model) && !g_customModels->DoesExist(*model))
+            if (!GameIsPedModel(*model) && !pCustomModels->DoesExist(*model))
                 *model = 0;
         }
-        else if (g_customModels->IsObjectEntry(*model) && !g_customModels->GetLoadedFlag(*model) && !g_customModels->LoadObjectEntry(*model))
+        else if (pCustomModels->IsObjectEntry(*model) && !pCustomModels->GetLoadedFlag(*model) && !pCustomModels->LoadObjectEntry(*model))
         {
             *model = 0x48c7;
         }
@@ -341,18 +341,18 @@ void CTextDraw::PrepareModelPreview()
     {
         if (!GameHasModelInfo(*model))
             *model = 0;
-        created = g_modelPreview->RenderPed(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
+        created = pModelPreview->RenderPed(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
     }
     else if (*model >= 400 && *model <= 611)
     {
-        created = g_modelPreview->RenderVehicle(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom, m_TextDrawData.sVehicleColor1,
+        created = pModelPreview->RenderVehicle(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom, m_TextDrawData.sVehicleColor1,
                                                 m_TextDrawData.sVehicleColor2);
     }
     else if ((*model > 320 && *model <= 373) || *model >= 615)
     {
         if (!GameHasModelInfo(*model))
             *model = 0x48c7;
-        created = g_modelPreview->RenderObject(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
+        created = pModelPreview->RenderObject(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
     }
     else
     {
@@ -360,14 +360,14 @@ void CTextDraw::PrepareModelPreview()
             return;
         if (!GameIsModelInfoValid(*model))
             *model = 0x48c7;
-        created = g_modelPreview->RenderObject(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
+        created = pModelPreview->RenderObject(*model, m_TextDrawData.dwBackgroundColor, (VECTOR*)m_TextDrawData.fRotation, m_TextDrawData.fZoom);
     }
     if (created)
     {
         int slot = GameAllocateTextDrawTexture();
         m_TextDrawData.iTextureSlot = slot;
         // stored even when it is -1
-        g_textDrawTextures[slot] = created;
+        pTextDrawTextures[slot] = created;
     }
 }
 

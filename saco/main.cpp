@@ -24,19 +24,19 @@
 #include <string.h>
 
 // 0x002abe70
-IDirect3DDevice9* g_clientSavedGameDevice = 0;
+IDirect3DDevice9* pSavedD3DDevice = 0;
 // 0x002abe78
 GAME_SETTINGS tSettings = {0};
 // 0x002ac390
-char g_customProxy[261] = {0};
+char szCustomProxy[261] = {0};
 // 0x002ac498
-char g_clientConfigFilename[520] = {0};
+char szConfigFilename[520] = {0};
 // 0x002ac6a0
-char g_clientChatFilename[264] = {0};
+char szChatFilename[264] = {0};
 // 0x002ac7a8
-char g_clientDataDirectory[261] = {0};
+char szDataDirectory[261] = {0};
 // 0x002ac8b0
-char g_clientCacheDirectory[261] = {0};
+char szCacheDirectory[261] = {0};
 // 0x002ac9b8
 int iGtaVersion = 0;
 // 0x002ac9bc
@@ -58,19 +58,19 @@ CNewPlayerTags* pNewPlayerTags = 0;
 // 0x002ac9dc
 CScoreBoard* pScoreBoard = 0;
 // 0x002ac9e0
-CDialog* g_renderDialog = 0;
+CDialog* pDialog = 0;
 // 0x002ac9e4
-CRenderPanel* g_renderPanel = 0;
+CRenderPanel* pRenderPanel = 0;
 // 0x002ac9e8
-CDownloadWindow* g_renderDownloadWindow = 0;
+CDownloadWindow* pDownloadWindow = 0;
 // 0x002ac9ec
 CLabel* pLabel = 0;
 // 0x002ac9f0
-CObjectEdit* g_deviceObjectEdit = 0;
+CObjectEdit* pObjectEdit = 0;
 // 0x002ac9f4
-CObjectSelection* g_renderObjectSelection = 0;
+CObjectSelection* pObjectSelection = 0;
 // 0x002ac9f8
-CTextDrawSelection* g_renderTextDrawSelection = 0;
+CTextDrawSelection* pTextDrawSelection = 0;
 // 0x002ac9fc
 CNetStats* pNetStats = 0;
 // 0x002aca00
@@ -78,9 +78,9 @@ CSvrNetStats* pSvrNetStats = 0;
 // 0x002aca04
 CHelpDialog* pHelpDialog = 0;
 // 0x002aca08
-CChatBubble* g_renderChatBubble = 0;
+CChatBubble* pChatBubble = 0;
 // 0x002aca0c
-CConfig* g_pConfig = 0;
+CConfig* pConfig = 0;
 // 0x002aca10
 CChatWindow* pChatWindow = 0;
 // 0x002aca14
@@ -88,21 +88,21 @@ CCmdWindow* pCmdWindow = 0;
 // 0x002aca18
 CDeathWindow* pDeathWindow = 0;
 // 0x002aca1c
-CAudioStream* g_renderAudioStream = 0;
+CAudioStream* pAudioStream = 0;
 // 0x002aca20
 CSpawnScreen* pSpawnScreen = 0;
 // 0x002aca24
 CNetGame* pNetGame = 0;
 // 0x002aca28
-CCustomModels* g_customModels = 0;
+CCustomModels* pCustomModels = 0;
 // 0x002aca2c
 CFontRender* pDefaultFont = 0;
 // 0x002aca30
-CLicensePlate* g_devicePlateManager = 0;
+CLicensePlate* pLicensePlate = 0;
 // 0x002aca34
-CObjectMaterialText* g_deviceMaterialText = 0;
+CObjectMaterialText* pObjectMaterialText = 0;
 // 0x002aca38
-CModelPreview* g_modelPreview = 0;
+CModelPreview* pModelPreview = 0;
 // 0x002aca3c
 CGame* pGame = 0;
 // 0x002aca40
@@ -110,7 +110,7 @@ DWORD bGameInited = 0;
 // 0x002aca44
 DWORD bNetworkInited = 0;
 // 0x002aca48
-BYTE g_renderShowVehicleInfo = 0;
+BYTE bShowDebugLabels = 0;
 // 0x002aca4c
 DWORD uiCounter = 0;
 // 0x002aca50
@@ -122,11 +122,11 @@ DWORD dwSetStateOption = 0;
 // 0x002aca5c
 DWORD dwSetStateParam = 0;
 // 0x002aca60
-DWORD g_clientIntegrityFailures = 0;
+DWORD dwIntegrityFailures = 0;
 // 0x002aca64
-DWORD g_clientIntegrityFailed = 0;
+DWORD dwIntegrityFailed = 0;
 // 0x002aca68
-DWORD g_clientSkipGameFrame = 0;
+DWORD dwSkipGameFrame = 0;
 // 0x002aca6c
 DWORD dwFogEnabled = 0;
 // 0x002aca70
@@ -134,11 +134,11 @@ DWORD gDisableAllFog = 0;
 // 0x002aca74
 DWORD dwLastFrameRateCheck = 0;
 // 0x002aca78
-DWORD g_clientIntegrityFramePrevious = 0;
+DWORD dwIntegrityFramePrevious = 0;
 // 0x002aca7c
-DWORD g_clientIntegrityFrameFirst = 0;
+DWORD dwIntegrityFrameFirst = 0;
 // 0x002aca80
-DWORD g_clientIntegrityFrameCounter = 0;
+DWORD dwIntegrityFrameCounter = 0;
 
 // 0x000c5150
 void __cdecl LaunchMonitor(void* argument)
@@ -156,33 +156,33 @@ void __cdecl LaunchMonitor(void* argument)
 // 0x000c51a0
 const char* ClientGetDataDirectory()
 {
-    return g_clientDataDirectory;
+    return szDataDirectory;
 }
 
 // 0x000c51b0
 const char* ClientGetCacheDirectory()
 {
-    return g_clientCacheDirectory;
+    return szCacheDirectory;
 }
 
 // 0x000c51c0
 void ClientInitializeCacheDirectory()
 {
-    memset(g_clientCacheDirectory, 0, 261);
+    memset(szCacheDirectory, 0, 261);
     DWORD length = 260, type;
     BYTE configured[261];
     memset(configured, 0, sizeof(configured));
     HKEY key;
-    sprintf(g_clientCacheDirectory, "%s\\cache", g_clientDataDirectory);
+    sprintf(szCacheDirectory, "%s\\cache", szDataDirectory);
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\SAMP", 0, KEY_READ, &key) == ERROR_SUCCESS)
     {
         if (RegQueryValueExA(key, "model_cache", 0, &type, configured, &length) == ERROR_SUCCESS)
-            strncpy(g_clientCacheDirectory, (const char*)configured, 261);
+            strncpy(szCacheDirectory, (const char*)configured, 261);
     }
-    if (!GameFileExists(g_clientCacheDirectory))
-        CreateDirectoryA(g_clientCacheDirectory, 0);
+    if (!GameFileExists(szCacheDirectory))
+        CreateDirectoryA(szCacheDirectory, 0);
     char local[264];
-    sprintf(local, "%s\\local", g_clientCacheDirectory);
+    sprintf(local, "%s\\local", szCacheDirectory);
     if (!GameFileExists(local))
         CreateDirectoryA(local, 0);
 }
@@ -190,12 +190,12 @@ void ClientInitializeCacheDirectory()
 // 0x000c52d0
 const char* CustomModelGetProxy()
 {
-    memset(g_customProxy, 0, 261);
+    memset(szCustomProxy, 0, 261);
     HKEY key;
     DWORD length = 260, type;
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\SAMP", 0, 0x20019, &key) == ERROR_SUCCESS)
     {
-        return RegQueryValueExA(key, "artwork_proxy", 0, &type, (BYTE*)g_customProxy, &length) == ERROR_SUCCESS ? g_customProxy : 0;
+        return RegQueryValueExA(key, "artwork_proxy", 0, &type, (BYTE*)szCustomProxy, &length) == ERROR_SUCCESS ? szCustomProxy : 0;
     }
     return 0;
 }
@@ -203,18 +203,18 @@ const char* CustomModelGetProxy()
 // 0x000c5340
 void ClientInitializePaths()
 {
-    memset(g_clientDataDirectory, 0, 261);
+    memset(szDataDirectory, 0, 261);
     const char* documents = (const char*)0xc92368;
     if (!strlen(documents))
     {
-        GetCurrentDirectoryA(261, g_clientDataDirectory);
+        GetCurrentDirectoryA(261, szDataDirectory);
         return;
     }
-    sprintf(g_clientDataDirectory, "%s\\SAMP", documents);
-    if (!GameFileExists(g_clientDataDirectory))
-        CreateDirectoryA(g_clientDataDirectory, 0);
+    sprintf(szDataDirectory, "%s\\SAMP", documents);
+    if (!GameFileExists(szDataDirectory))
+        CreateDirectoryA(szDataDirectory, 0);
     char screens[264];
-    sprintf(screens, "%s\\screens", g_clientDataDirectory);
+    sprintf(screens, "%s\\screens", szDataDirectory);
     if (!GameFileExists(screens))
         CreateDirectoryA(screens, 0);
     ClientInitializeCacheDirectory();
@@ -320,14 +320,14 @@ void TheGameLoop()
     __asm pushad
     TheGraphicsLoop();
     __asm popad
-    if (!g_clientSkipGameFrame)
+    if (!dwSkipGameFrame)
     {
         __asm mov edx, 0x53e230
         __asm call edx
     }
     // clang-format on
-    if (g_clientSkipGameFrame)
-        g_clientSkipGameFrame = 0;
+    if (dwSkipGameFrame)
+        dwSkipGameFrame = 0;
     // clang-format off
     __asm pushad
     // clang-format on
@@ -352,8 +352,8 @@ void TheGameLoop()
     }
     if (pGame)
         pGame->ProcessInputDisabling();
-    if (g_clientIntegrityFailures > 10)
-        g_clientIntegrityFailed = 1;
+    if (dwIntegrityFailures > 10)
+        dwIntegrityFailed = 1;
     // clang-format off
     __asm popad
     // clang-format on
@@ -401,10 +401,10 @@ void d3d9DestroyDeviceObjects()
         pSpawnScreen->DeleteDeviceObjects();
     if (pLabel)
         pLabel->DeleteDeviceObjects();
-    if (g_devicePlateManager)
-        g_devicePlateManager->OnLostDevice();
-    if (g_deviceMaterialText)
-        g_deviceMaterialText->OnLostDevice();
+    if (pLicensePlate)
+        pLicensePlate->OnLostDevice();
+    if (pObjectMaterialText)
+        pObjectMaterialText->OnLostDevice();
     if (pNetGame && pNetGame->GetObjectPool())
         pNetGame->GetObjectPool()->ShutdownMaterials();
     if (pDeathWindow && pDeathWindow->m_pD3DFont)
@@ -419,12 +419,12 @@ void d3d9DestroyDeviceObjects()
         pDeathWindow->m_pAuxiliaryBackgroundFont->OnLostDevice();
     if (pDeathWindow && pDeathWindow->m_pSprite)
         pDeathWindow->m_pSprite->OnLostDevice();
-    if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
-        g_deviceObjectEdit->smallFont->OnLostDevice();
-    if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
-        g_deviceObjectEdit->largeFont->OnLostDevice();
-    if (g_deviceObjectEdit && g_deviceObjectEdit->line)
-        g_deviceObjectEdit->line->OnLostDevice();
+    if (pObjectEdit && pObjectEdit->smallFont)
+        pObjectEdit->smallFont->OnLostDevice();
+    if (pObjectEdit && pObjectEdit->largeFont)
+        pObjectEdit->largeFont->OnLostDevice();
+    if (pObjectEdit && pObjectEdit->line)
+        pObjectEdit->line->OnLostDevice();
     if (pChatWindow)
         pChatWindow->DeleteDeviceObjects();
     if (pChatWindow && pChatWindow->m_pChatTextSprite)
@@ -437,13 +437,13 @@ void d3d9DestroyDeviceObjects()
         pScoreBoard->Disable(true);
     if (pDialogResourceManager)
         pDialogResourceManager->OnLostDevice();
-    if (g_deviceCursorSurface)
+    if (pCursorSurface)
     {
-        g_deviceCursorSurface->Release();
-        g_deviceCursorSurface = 0;
+        pCursorSurface->Release();
+        pCursorSurface = 0;
     }
-    g_deviceResetMarker = 0;
-    g_hookKeepBuffer = 0;
+    dwResetMarker = 0;
+    dwKeepBuffer = 0;
     if (pNetGame)
     {
         CVehiclePool* pool = pNetGame->GetVehiclePool();
@@ -471,10 +471,10 @@ void d3d9RestoreDeviceObjects()
         pSpawnScreen->RestoreDeviceObjects();
     if (pLabel)
         pLabel->RestoreDeviceObjects();
-    if (g_devicePlateManager)
-        g_devicePlateManager->OnResetDevice();
-    if (g_deviceMaterialText)
-        g_deviceMaterialText->OnResetDevice();
+    if (pLicensePlate)
+        pLicensePlate->OnResetDevice();
+    if (pObjectMaterialText)
+        pObjectMaterialText->OnResetDevice();
     if (pDeathWindow && pDeathWindow->m_pD3DFont)
         pDeathWindow->m_pD3DFont->OnResetDevice();
     if (pDeathWindow && pDeathWindow->m_pWeaponFont)
@@ -487,22 +487,22 @@ void d3d9RestoreDeviceObjects()
         pDeathWindow->m_pAuxiliaryBackgroundFont->OnResetDevice();
     if (pDeathWindow && pDeathWindow->m_pSprite)
         pDeathWindow->m_pSprite->OnResetDevice();
-    if (g_deviceObjectEdit && g_deviceObjectEdit->smallFont)
-        g_deviceObjectEdit->smallFont->OnResetDevice();
-    if (g_deviceObjectEdit && g_deviceObjectEdit->largeFont)
-        g_deviceObjectEdit->largeFont->OnResetDevice();
-    if (g_deviceObjectEdit && g_deviceObjectEdit->line)
-        g_deviceObjectEdit->line->OnResetDevice();
+    if (pObjectEdit && pObjectEdit->smallFont)
+        pObjectEdit->smallFont->OnResetDevice();
+    if (pObjectEdit && pObjectEdit->largeFont)
+        pObjectEdit->largeFont->OnResetDevice();
+    if (pObjectEdit && pObjectEdit->line)
+        pObjectEdit->line->OnResetDevice();
     if (pChatWindow)
         pChatWindow->RestoreDeviceObjects();
     if (pChatWindow && pChatWindow->m_pChatTextSprite)
         pChatWindow->m_pChatTextSprite->OnResetDevice();
     if (pChatWindow && pChatWindow->m_pSprite)
         pChatWindow->m_pSprite->OnResetDevice();
-    pD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &g_deviceCursorSurface, 0);
-    D3DXLoadSurfaceFromFileA(g_deviceCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
-    if (g_deviceCursorSurface)
-        pD3DDevice->SetCursorProperties(0, 0, g_deviceCursorSurface);
+    pD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &pCursorSurface, 0);
+    D3DXLoadSurfaceFromFileA(pCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
+    if (pCursorSurface)
+        pD3DDevice->SetCursorProperties(0, 0, pCursorSurface);
     if (pScoreBoard)
         pScoreBoard->Recalc();
     if (!pGame->IsMenuActive())
@@ -511,7 +511,7 @@ void d3d9RestoreDeviceObjects()
         pGame->SetCursorMode(0, TRUE);
         pGame->ProcessInputDisabling();
     }
-    g_hookKeepBuffer = 1;
+    dwKeepBuffer = 1;
     if (pNetGame)
     {
         CVehiclePool* pool = pNetGame->GetVehiclePool();
@@ -568,7 +568,7 @@ DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWO
         GameUpdateMouse();
         UnFuck((void*)0x6194a0, 1);
         *(BYTE*)0x6194a0 = 0xc3;
-        ++g_clientIntegrityFailures;
+        ++dwIntegrityFailures;
     }
     return 69;
 }
@@ -580,29 +580,29 @@ void DoInitStuff()
     if (!bGameInited)
     {
         ClientInitializePaths();
-        sprintf(g_clientConfigFilename, "%s\\sa-mp.cfg", g_clientDataDirectory);
-        sprintf(g_clientChatFilename, "%s\\chatlog.txt", g_clientDataDirectory);
-        g_pConfig = new CConfig(g_clientConfigFilename);
+        sprintf(szConfigFilename, "%s\\sa-mp.cfg", szDataDirectory);
+        sprintf(szChatFilename, "%s\\chatlog.txt", szDataDirectory);
+        pConfig = new CConfig(szConfigFilename);
         timeBeginPeriod(1);
         GameMarkStartupStage();
         SubclassGameWindow();
-        g_clientSavedGameDevice = GameGetCurrentD3DDevice();
+        pSavedD3DDevice = GameGetCurrentD3DDevice();
         pD3DDevice = pGame->GetD3DDevice();
         *(IDirect3DDevice9**)0xc97c28 = new IDirect3DDevice9Hook;
         pD3DDevice->ShowCursor(FALSE);
         pDefaultFont = new CFontRender(pD3DDevice);
-        pChatWindow = new CChatWindow(pD3DDevice, pDefaultFont, g_clientChatFilename);
+        pChatWindow = new CChatWindow(pD3DDevice, pDefaultFont, szChatFilename);
         pCmdWindow = new CCmdWindow(pD3DDevice);
-        g_fontOriginalText = (char*)calloc(1, 100001);
-        g_fontStrippedText = (char*)calloc(1, 100001);
-        if (g_pConfig->GetIntValue("timestamp"))
+        pFontOriginalText = (char*)calloc(1, 100001);
+        pFontStrippedText = (char*)calloc(1, 100001);
+        if (pConfig->GetIntValue("timestamp"))
         {
             CChatWindow* chat = pChatWindow;
             chat->m_bTimestamps = true;
             chat->m_bRedraw = TRUE;
         }
-        if (g_pConfig->GetIntValue("pagesize"))
-            pChatWindow->SetPageSize(g_pConfig->GetIntValue("pagesize"));
+        if (pConfig->GetIntValue("pagesize"))
+            pChatWindow->SetPageSize(pConfig->GetIntValue("pagesize"));
         ClientInitializeDialogResources();
         if (tSettings.bPlayOnline)
         {
@@ -610,21 +610,21 @@ void DoInitStuff()
             pSpawnScreen = new CSpawnScreen(pD3DDevice);
             pNewPlayerTags = new CNewPlayerTags(pD3DDevice);
             pScoreBoard = new CScoreBoard(pD3DDevice);
-            g_renderDialog = new CDialog(pD3DDevice);
-            g_renderPanel = new CRenderPanel(pD3DDevice);
-            g_renderDownloadWindow = new CDownloadWindow(pD3DDevice);
+            pDialog = new CDialog(pD3DDevice);
+            pRenderPanel = new CRenderPanel(pD3DDevice);
+            pDownloadWindow = new CDownloadWindow(pD3DDevice);
             pNetStats = new CNetStats(pD3DDevice);
             pSvrNetStats = new CSvrNetStats(pD3DDevice);
             pHelpDialog = new CHelpDialog(pD3DDevice);
-            g_renderChatBubble = new CChatBubble;
+            pChatBubble = new CChatBubble;
         }
         pLabel = new CLabel(pD3DDevice);
-        g_deviceObjectEdit = new CObjectEdit(pD3DDevice);
-        g_renderObjectSelection = new CObjectSelection;
-        g_renderTextDrawSelection = new CTextDrawSelection;
-        g_devicePlateManager = new CLicensePlate(pD3DDevice);
-        g_deviceMaterialText = new CObjectMaterialText(pD3DDevice);
-        g_modelPreview = new CModelPreview;
+        pObjectEdit = new CObjectEdit(pD3DDevice);
+        pObjectSelection = new CObjectSelection;
+        pTextDrawSelection = new CTextDrawSelection;
+        pLicensePlate = new CLicensePlate(pD3DDevice);
+        pObjectMaterialText = new CObjectMaterialText(pD3DDevice);
+        pModelPreview = new CModelPreview;
         SetupGameUI();
         SetupCommands();
         HookRwRenderStateSet();
@@ -640,21 +640,21 @@ void DoInitStuff()
             if (strlen(tSettings.szDebugScript))
                 DebugScript::Initialize(tSettings.szDebugScript);
         }
-        int limit = g_pConfig->GetIntValue("fpslimit");
+        int limit = pConfig->GetIntValue("fpslimit");
         if (!limit)
         {
-            g_pConfig->WriteIntValue("fpslimit", 48, FALSE);
+            pConfig->WriteIntValue("fpslimit", 48, FALSE);
             limit = 48;
         }
         if (limit >= 20 && limit <= 90)
             pGame->SetFrameLimiter(limit);
-        if (!g_pConfig->DoesExist("multicore"))
-            g_pConfig->WriteIntValue("multicore", 1, FALSE);
-        if (!g_pConfig->GetIntValue("multicore"))
+        if (!pConfig->DoesExist("multicore"))
+            pConfig->WriteIntValue("multicore", 1, FALSE);
+        if (!pConfig->GetIntValue("multicore"))
             SetProcessAffinityMask(GetCurrentProcess(), 1);
-        g_renderAudioStream = new CAudioStream;
-        g_renderAudioStream->Reset();
-        pGame->m_bHeadMove = g_pConfig->GetIntValue("disableheadmove") == 0;
+        pAudioStream = new CAudioStream;
+        pAudioStream->Reset();
+        pGame->m_bHeadMove = pConfig->GetIntValue("disableheadmove") == 0;
         bGameInited = 1;
     }
     else if (!bNetworkInited && tSettings.bPlayOnline)
@@ -708,24 +708,24 @@ void Settings::Initialize()
 // 0x000c5d90
 DWORD __cdecl ClientIntegrityFrame(BYTE check)
 {
-    if (g_clientIntegrityFrameMarker == 69)
+    if (dwIntegrityFrameMarker == 69)
     {
-        g_clientIntegrityFrameFirst = g_integrityComparisons;
-        g_clientIntegrityFramePrevious = g_integrityComparisons;
-        g_clientIntegrityFrameMarker = 70;
-        return ++g_clientIntegrityFrameCounter;
+        dwIntegrityFrameFirst = dwIntegrityComparisons;
+        dwIntegrityFramePrevious = dwIntegrityComparisons;
+        dwIntegrityFrameMarker = 70;
+        return ++dwIntegrityFrameCounter;
     }
     if (check)
     {
-        if (g_integrityComparisons <= g_clientIntegrityFrameFirst && GameIntegrityMismatch(0x3b, 1, 6, 12, 17, 2, 50) != 69)
+        if (dwIntegrityComparisons <= dwIntegrityFrameFirst && GameIntegrityMismatch(0x3b, 1, 6, 12, 17, 2, 50) != 69)
             exit(0);
-        if (g_clientIntegrityFramePrevious >= g_integrityComparisons && GameIntegrityMismatch(0x3c, 1, 6, 12, 17, 2, 50) != 69)
+        if (dwIntegrityFramePrevious >= dwIntegrityComparisons && GameIntegrityMismatch(0x3c, 1, 6, 12, 17, 2, 50) != 69)
             exit(0);
-        g_clientIntegrityFramePrevious = g_integrityComparisons;
+        dwIntegrityFramePrevious = dwIntegrityComparisons;
     }
-    if (g_clientIntegrityFailures > 5 && GameIntegrityMismatch(0x41, 1, 6, 12, 17, 2, 50) != 69)
+    if (dwIntegrityFailures > 5 && GameIntegrityMismatch(0x41, 1, 6, 12, 17, 2, 50) != 69)
         exit(0);
-    return ++g_clientIntegrityFrameCounter;
+    return ++dwIntegrityFrameCounter;
 }
 
 // 0x000c6630
@@ -743,8 +743,8 @@ void TheGraphicsLoop()
     }
     if (pNetGame)
         pNetGame->Process();
-    if (g_renderAudioStream)
-        g_renderAudioStream->ControlGameRadio();
+    if (pAudioStream)
+        pAudioStream->ControlGameRadio();
     if (pGame)
         pGame->m_pAudio->Process();
 }

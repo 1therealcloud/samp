@@ -7,9 +7,9 @@
 #include <string.h>
 // allocated with malloc but freed with delete
 // 0x001569a0
-BYTE g_gangZoneFlashPhase = 0;
+BYTE byteGangZoneFlashPhase = 0;
 // 0x001569a4
-DWORD g_gangZoneFlashTick = 0;
+DWORD dwGangZoneFlashTick = 0;
 // 0x00002150
 CGangZonePool::CGangZonePool()
 {
@@ -82,15 +82,15 @@ void CGangZonePool::Delete(WORD id)
 void CGangZonePool::Draw()
 {
     DWORD now = GetTickCount();
-    if ((LONG)(now - g_gangZoneFlashTick) >= 500)
+    if ((LONG)(now - dwGangZoneFlashTick) >= 500)
     {
-        g_gangZoneFlashPhase = (BYTE)~g_gangZoneFlashPhase;
-        g_gangZoneFlashTick = now;
+        byteGangZoneFlashPhase = (BYTE)~byteGangZoneFlashPhase;
+        dwGangZoneFlashTick = now;
     }
     for (WORD i = 0; i < 1024; ++i)
         if (m_bSlotState[i])
         {
             GANG_ZONE* zone = m_pGangZone[i];
-            pGame->DrawGangZone(zone->fPos, g_gangZoneFlashPhase ? zone->dwAltColor : zone->dwColor);
+            pGame->DrawGangZone(zone->fPos, byteGangZoneFlashPhase ? zone->dwAltColor : zone->dwColor);
         }
 }

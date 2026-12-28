@@ -253,11 +253,11 @@ public:
 };
 
 // 0x0017ec00
-extern D3DXMATRIX g_deviceViewMatrix;
+extern D3DXMATRIX matD3DView;
 // 0x0017ec40
-extern D3DXMATRIX g_deviceProjectionMatrix;
+extern D3DXMATRIX matD3DProj;
 // 0x0017ec80
-extern D3DXMATRIX g_deviceWorldMatrix;
+extern D3DXMATRIX matWorld;
 // 0x000c5620
 void d3d9DestroyDeviceObjects();
 // 0x000c5880
@@ -266,15 +266,15 @@ void d3d9RestoreDeviceObjects();
 void GameDeviceIntegrityCycle();
 
 // 0x001e0490
-extern BOOL g_deviceMaterialOverrideEnabled;
+extern BOOL bMaterialOverrideEnabled;
 // 0x001e0494
-extern class CObject* g_deviceMaterialOverrides;
+extern class CObject* pMaterialOverrides;
 // 0x0017ebf0
-extern DWORD g_deviceMaterialIndex;
+extern DWORD dwMaterialIndex;
 // 0x0018f564
-extern void* g_devicePlateTexture;
+extern void* pPlateTexture;
 // 0x002aca30
-extern class CLicensePlate* g_devicePlateManager;
+extern class CLicensePlate* pLicensePlate;
 // 0x000a41d0
 void* GameGetVehiclePlateTexture();
 // 0x000c54f0

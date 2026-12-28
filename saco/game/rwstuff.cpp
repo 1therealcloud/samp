@@ -5,7 +5,7 @@
 #include <string.h>
 
 // 0x0015535c
-VECTOR g_rwPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+VECTOR vecPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
 // 0x000b0ff0
 DWORD GameRwInvokeEngineSlot20(DWORD first, DWORD second)
 {
@@ -783,7 +783,7 @@ void GameRwTranslateFrame(void* frame, const VECTOR* position, int combine)
 // 0x000b1920
 void GameRwRotateFrame(void* frame, int axis, float angle)
 {
-    const VECTOR* direction = g_rwPreviewAxes + axis;
+    const VECTOR* direction = vecPreviewAxes + axis;
     DWORD target = iGtaVersion == 1 ? 0x7f1010 : 0x7f1050;
     // clang-format off
     __asm {
@@ -952,18 +952,18 @@ void* GameLoadPedDff(const char* path)
         return 0;
     UnFuck((BYTE*)0x41b1d0, 1);
     *(BYTE*)0x41b1d0 = 0xc3;
-    g_gameCustomStreamRead = true;
+    bCustomStreamRead = true;
     if (GameRwFindChunk(stream, 0x10, 0, 0))
     {
         void* clump = GameRwReadClump(stream);
         GameRwStreamClose(stream, 0);
         *(BYTE*)0x41b1d0 = 0x64;
-        g_gameCustomStreamRead = false;
+        bCustomStreamRead = false;
         return clump;
     }
     GameRwStreamClose(stream, 0);
     *(BYTE*)0x41b1d0 = 0x64;
-    g_gameCustomStreamRead = false;
+    bCustomStreamRead = false;
     return 0;
 }
 
@@ -994,18 +994,18 @@ BOOL GameLoadObjectDff(const char* path, int model)
         return FALSE;
     UnFuck((BYTE*)0x41b1d0, 1);
     *(BYTE*)0x41b1d0 = 0xc3;
-    g_gameCustomStreamRead = true;
+    bCustomStreamRead = true;
     if (!GameLoadAtomicStream(stream, model))
     {
         // the stream stays open on failure
         *(BYTE*)0x41b1d0 = 0x64;
-        g_gameCustomStreamRead = false;
+        bCustomStreamRead = false;
         return FALSE;
     }
     GameRwStreamClose(stream, 0);
     GameSetModelReferenceCount(model, 0);
     *(BYTE*)0x41b1d0 = 0x64;
-    g_gameCustomStreamRead = false;
+    bCustomStreamRead = false;
     return TRUE;
 }
 

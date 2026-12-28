@@ -12,9 +12,9 @@
 #include <wchar.h>
 
 // 0x00140bd8
-static CFontColorSprite g_fontColorSprite;
+static CFontColorSprite FontColorSprite;
 // 0x00174d20
-D3DCOLOR g_fontGlyphColor = 0;
+D3DCOLOR dwFontGlyphColor = 0;
 // 0x00174d24
 DWORD dwFontUnused1 = 0;
 // 0x00174d28
@@ -22,17 +22,17 @@ DWORD dwFontUnused2 = 0;
 // 0x00174d2c
 DWORD dwFontUnused3 = 0;
 // 0x00174d30
-ID3DXSprite* g_fontRealSprite = 0;
+ID3DXSprite* pFontRealSprite = 0;
 // 0x00174d34
-int g_fontGlyphCursor = 0;
+int iFontGlyphCursor = 0;
 // 0x00174d38
-wchar_t g_fontWideText[20000] = {0};
+wchar_t wszFontWideText[20000] = {0};
 // 0x0017e978
 DWORD dwFontUnused4 = 0;
 // 0x0017e97c
-char* g_fontOriginalText = 0;
+char* pFontOriginalText = 0;
 // 0x0017e980
-char* g_fontStrippedText = 0;
+char* pFontStrippedText = 0;
 
 // 0x00073960
 
@@ -48,55 +48,55 @@ void FontAnsiToWide(const char* text, wchar_t* output, int capacity)
 // 0x000734b0
 void FontNextAnsiGlyphColor()
 {
-    char ch = g_fontOriginalText[g_fontGlyphCursor];
+    char ch = pFontOriginalText[iFontGlyphCursor];
     while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
-        ch = g_fontOriginalText[++g_fontGlyphCursor];
-    unsigned long color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
+        ch = pFontOriginalText[++iFontGlyphCursor];
+    unsigned long color = ChatParseColorTag(pFontOriginalText + iFontGlyphCursor);
     while (color != 0xffffffff)
     {
-        g_fontGlyphColor = color | 0xff000000;
-        g_fontGlyphCursor += 8;
-        ch = g_fontOriginalText[g_fontGlyphCursor];
+        dwFontGlyphColor = color | 0xff000000;
+        iFontGlyphCursor += 8;
+        ch = pFontOriginalText[iFontGlyphCursor];
         while (ch && (ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'))
-            ch = g_fontOriginalText[++g_fontGlyphCursor];
-        color = ChatParseColorTag(g_fontOriginalText + g_fontGlyphCursor);
+            ch = pFontOriginalText[++iFontGlyphCursor];
+        color = ChatParseColorTag(pFontOriginalText + iFontGlyphCursor);
     }
-    if (g_fontOriginalText[g_fontGlyphCursor])
+    if (pFontOriginalText[iFontGlyphCursor])
     {
-        int length = mblen(g_fontOriginalText + g_fontGlyphCursor, MB_CUR_MAX);
+        int length = mblen(pFontOriginalText + iFontGlyphCursor, MB_CUR_MAX);
         if (length < 0)
-            ++g_fontGlyphCursor;
+            ++iFontGlyphCursor;
         else
-            g_fontGlyphCursor += length;
+            iFontGlyphCursor += length;
     }
 }
 
 // 0x00073580
 void FontNextGlyphColor()
 {
-    wchar_t ch = g_fontWideText[g_fontGlyphCursor];
+    wchar_t ch = wszFontWideText[iFontGlyphCursor];
     while (ch && (ch == L' ' || ch == L'\t' || ch == L'\n' || ch == L'\r'))
-        ch = g_fontWideText[++g_fontGlyphCursor];
-    unsigned long color = FontParseWideColorTag(g_fontWideText + g_fontGlyphCursor);
+        ch = wszFontWideText[++iFontGlyphCursor];
+    unsigned long color = FontParseWideColorTag(wszFontWideText + iFontGlyphCursor);
     while (color != 0xffffffff)
     {
-        g_fontGlyphColor = color | 0xff000000;
-        g_fontGlyphCursor += 8;
-        ch = g_fontWideText[g_fontGlyphCursor];
+        dwFontGlyphColor = color | 0xff000000;
+        iFontGlyphCursor += 8;
+        ch = wszFontWideText[iFontGlyphCursor];
         while (ch && (ch == L' ' || ch == L'\t' || ch == L'\n' || ch == L'\r'))
-            ch = g_fontWideText[++g_fontGlyphCursor];
-        color = FontParseWideColorTag(g_fontWideText + g_fontGlyphCursor);
+            ch = wszFontWideText[++iFontGlyphCursor];
+        color = FontParseWideColorTag(wszFontWideText + iFontGlyphCursor);
     }
     // the ansi buffer is checked with the utf-16 index
-    if (g_fontOriginalText[g_fontGlyphCursor])
-        ++g_fontGlyphCursor;
+    if (pFontOriginalText[iFontGlyphCursor])
+        ++iFontGlyphCursor;
 }
 
 // 0x00073660
 HRESULT STDMETHODCALLTYPE CFontColorSprite::Draw(IDirect3DTexture9* texture, const RECT* rect, const D3DXVECTOR3* center, const D3DXVECTOR3* position, D3DCOLOR color)
 {
     FontNextGlyphColor();
-    return g_fontRealSprite->Draw(texture, rect, center, position, g_fontGlyphColor);
+    return pFontRealSprite->Draw(texture, rect, center, position, dwFontGlyphColor);
 }
 
 // 0x00073680
@@ -104,16 +104,16 @@ INT STDMETHODCALLTYPE CFontWrapper::DrawTextA(ID3DXSprite* sprite, const char* t
 {
     if (sprite)
     {
-        g_fontRealSprite = sprite;
-        g_fontGlyphColor = color;
-        g_fontGlyphCursor = 0;
+        pFontRealSprite = sprite;
+        dwFontGlyphColor = color;
+        iFontGlyphCursor = 0;
         if (strlen(text) > 100000)
             return 0;
-        strcpy(g_fontOriginalText, text);
-        strcpy(g_fontStrippedText, text);
-        FontAnsiToWide(g_fontOriginalText, g_fontWideText, 20000);
-        ChatStripColorTags(g_fontStrippedText);
-        return font->DrawTextA(&g_fontColorSprite, g_fontStrippedText, (INT)strlen(g_fontStrippedText), rect, format, color);
+        strcpy(pFontOriginalText, text);
+        strcpy(pFontStrippedText, text);
+        FontAnsiToWide(pFontOriginalText, wszFontWideText, 20000);
+        ChatStripColorTags(pFontStrippedText);
+        return font->DrawTextA(&FontColorSprite, pFontStrippedText, (INT)strlen(pFontStrippedText), rect, format, color);
     }
     return font->DrawTextA(0, text, count, rect, format, color);
 }
@@ -223,77 +223,77 @@ HRESULT STDMETHODCALLTYPE CFontWrapper::OnResetDevice()
 // 0x00073880
 HRESULT STDMETHODCALLTYPE CFontColorSprite::QueryInterface(REFIID iid, void** output)
 {
-    return g_fontRealSprite->QueryInterface(iid, output);
+    return pFontRealSprite->QueryInterface(iid, output);
 }
 
 // 0x00073890
 ULONG STDMETHODCALLTYPE CFontColorSprite::AddRef()
 {
-    return g_fontRealSprite->AddRef();
+    return pFontRealSprite->AddRef();
 }
 
 // 0x000738a0
 ULONG STDMETHODCALLTYPE CFontColorSprite::Release()
 {
-    return g_fontRealSprite->Release();
+    return pFontRealSprite->Release();
 }
 
 // 0x000738b0
 HRESULT STDMETHODCALLTYPE CFontColorSprite::GetDevice(IDirect3DDevice9** device)
 {
-    return g_fontRealSprite->GetDevice(device);
+    return pFontRealSprite->GetDevice(device);
 }
 
 // 0x000738c0
 HRESULT STDMETHODCALLTYPE CFontColorSprite::GetTransform(D3DXMATRIX* transform)
 {
-    return g_fontRealSprite->GetTransform(transform);
+    return pFontRealSprite->GetTransform(transform);
 }
 
 // 0x000738d0
 HRESULT STDMETHODCALLTYPE CFontColorSprite::SetTransform(const D3DXMATRIX* transform)
 {
-    return g_fontRealSprite->SetTransform(transform);
+    return pFontRealSprite->SetTransform(transform);
 }
 
 // 0x000738e0
 HRESULT STDMETHODCALLTYPE CFontColorSprite::SetWorldViewRH(const D3DXMATRIX* world, const D3DXMATRIX* view)
 {
-    return g_fontRealSprite->SetWorldViewRH(world, view);
+    return pFontRealSprite->SetWorldViewRH(world, view);
 }
 
 // 0x000738f0
 HRESULT STDMETHODCALLTYPE CFontColorSprite::SetWorldViewLH(const D3DXMATRIX* world, const D3DXMATRIX* view)
 {
-    return g_fontRealSprite->SetWorldViewLH(world, view);
+    return pFontRealSprite->SetWorldViewLH(world, view);
 }
 
 // 0x00073900
 HRESULT STDMETHODCALLTYPE CFontColorSprite::Begin(DWORD flags)
 {
-    return g_fontRealSprite->Begin(flags);
+    return pFontRealSprite->Begin(flags);
 }
 
 // 0x00073910
 HRESULT STDMETHODCALLTYPE CFontColorSprite::Flush()
 {
-    return g_fontRealSprite->Flush();
+    return pFontRealSprite->Flush();
 }
 
 // 0x00073920
 HRESULT STDMETHODCALLTYPE CFontColorSprite::End()
 {
-    return g_fontRealSprite->End();
+    return pFontRealSprite->End();
 }
 
 // 0x00073930
 HRESULT STDMETHODCALLTYPE CFontColorSprite::OnLostDevice()
 {
-    return g_fontRealSprite->OnLostDevice();
+    return pFontRealSprite->OnLostDevice();
 }
 
 // 0x00073940
 HRESULT STDMETHODCALLTYPE CFontColorSprite::OnResetDevice()
 {
-    return g_fontRealSprite->OnResetDevice();
+    return pFontRealSprite->OnResetDevice();
 }

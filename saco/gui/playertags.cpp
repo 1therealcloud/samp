@@ -20,9 +20,11 @@
 #include <stdio.h>
 #include <string.h>
 // 0x00140878
-HealthBarVertices1_s g_playerTagVertices[12] = {{0, 0, 0, 1, 0xff000000}, {0, 25, 0, 1, 0xff000000}, {100, 25, 0, 1, 0xff000000}, {100, 0, 0, 1, 0xff000000},
-                                           {2, 2, 0, 1, 0xff4b0b14}, {2, 18, 0, 1, 0xff4b0b14}, {96, 18, 0, 1, 0xff4b0b14},  {96, 2, 0, 1, 0xff4b0b14},
-                                           {2, 2, 0, 1, 0xffb92228}, {2, 18, 0, 1, 0xffb92228}, {96, 18, 0, 1, 0xffb92228},  {96, 2, 0, 1, 0xffb92228}};
+HealthBarVertices1_s HealthBarBDRVertices1[4] = {{0, 0, 0, 1, 0xff000000}, {0, 25, 0, 1, 0xff000000}, {100, 25, 0, 1, 0xff000000}, {100, 0, 0, 1, 0xff000000}};
+// 0x001408c8
+HealthBarVertices1_s HealthBarBGVertices1[4] = {{2, 2, 0, 1, 0xff4b0b14}, {2, 18, 0, 1, 0xff4b0b14}, {96, 18, 0, 1, 0xff4b0b14}, {96, 2, 0, 1, 0xff4b0b14}};
+// 0x00140918
+HealthBarVertices1_s HealthBarVertices1[4] = {{2, 2, 0, 1, 0xffb92228}, {2, 18, 0, 1, 0xffb92228}, {96, 18, 0, 1, 0xffb92228}, {96, 2, 0, 1, 0xffb92228}};
 // 0x0006c730
 CNewPlayerTags::CNewPlayerTags(IDirect3DDevice9* value)
 {
@@ -80,7 +82,7 @@ void CNewPlayerTags::DrawLabel(const VECTOR* position, const char* text, DWORD c
     D3DXMATRIX identity;
     D3DXMatrixIdentity(&identity);
     D3DXVECTOR3 projected;
-    D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&g_deviceProjectionMatrix, (D3DXMATRIX*)&g_deviceViewMatrix, &identity);
+    D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&matD3DProj, (D3DXMATRIX*)&matD3DView, &identity);
     if (projected.z > 1.0f)
         return;
     RECT badge = {(int)projected.x, (int)projected.y, (int)projected.x, (int)projected.y};
@@ -132,14 +134,14 @@ void CNewPlayerTags::DrawHealthBar(const VECTOR* position, float health, float a
     D3DXMATRIX identity;
     D3DXMatrixIdentity(&identity);
     D3DXVECTOR3 projected;
-    D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&g_deviceProjectionMatrix, (D3DXMATRIX*)&g_deviceViewMatrix, &identity);
+    D3DXVec3Project(&projected, (D3DXVECTOR3*)&point, &viewport, (D3DXMATRIX*)&matD3DProj, (D3DXMATRIX*)&matD3DView, &identity);
     if (projected.z > 1.0f) return;
     if (health < 0.0f) return;
     projected.x = (float)(int)projected.x;
     projected.y = (float)(int)projected.y;
     float& x = projected.x;
     float& y = projected.y;
-    HealthBarVertices1_s *border = g_playerTagVertices, *background = border + 4, *fill = border + 8;
+    HealthBarVertices1_s *border = HealthBarBDRVertices1, *background = HealthBarBGVertices1, *fill = HealthBarVertices1;
     fill[0].c = fill[1].c = fill[2].c = fill[3].c = 0xffb92228;
     background[0].c = background[1].c = background[2].c = background[3].c = 0xff4b0b14;
     border[0].x = x - 20.0f;

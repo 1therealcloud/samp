@@ -3,15 +3,15 @@
 
 #include <windows.h>
 // 0x0018dc24
-extern DWORD g_integrityVehicleChecksum;
+extern DWORD dwIntegrityVehicleChecksum;
 // 0x0018dc28
-extern DWORD g_integrityPedChecksum;
+extern DWORD dwIntegrityPedChecksum;
 // 0x0018dc2c
-extern DWORD g_integrityComparisons;
+extern DWORD dwIntegrityComparisons;
 // 0x0018dc30
-extern DWORD g_integrityPending;
+extern DWORD dwIntegrityPending;
 // 0x0018dc34
-extern BYTE g_integritySuppressCount;
+extern BYTE byteIntegritySuppressCount;
 // 0x0009d690
 DWORD* GameIntegrityVehicleArray();
 // 0x0009d6b0
@@ -27,12 +27,12 @@ double __cdecl ClientGetFrameElapsed();
 // 0x000c5d90
 DWORD __cdecl ClientIntegrityFrame(BYTE check);
 // 0x0015548c
-extern DWORD g_clientIntegrityFrameMarker;
+extern DWORD dwIntegrityFrameMarker;
 // 0x002aca78
-extern DWORD g_clientIntegrityFramePrevious;
+extern DWORD dwIntegrityFramePrevious;
 // 0x002aca7c
-extern DWORD g_clientIntegrityFrameFirst;
+extern DWORD dwIntegrityFrameFirst;
 // 0x002aca80
-extern DWORD g_clientIntegrityFrameCounter;
+extern DWORD dwIntegrityFrameCounter;
 
 #endif // ANTICHEAT_H

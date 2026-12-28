@@ -184,7 +184,7 @@ void CCmdWindow::ResetDialogControls(CDXUTDialog* dialog)
     if (dialog)
     {
         dialog->AddIMEEditBox(1, "", 10, 175, 570, 40, true, (CDXUTIMEEditBox**)&m_pEditControl);
-        if (g_pConfig->GetIntValue("ime"))
+        if (pConfig->GetIntValue("ime"))
         {
             CDXUTIMEEditBox::EnableImeSystem(true);
             CDXUTIMEEditBox::StaticOnCreateDevice();

@@ -33,32 +33,32 @@ void __cdecl AudioStreamSwapYZNegateX(const VECTOR* input, VECTOR* output);
 // 0x00066630
 void __cdecl AudioStreamSwapNegateYZ(const VECTOR* input, VECTOR* output);
 // 0x0016c5c0
-extern char g_audioStreamTitle[257];
+extern char szAudioStreamTitle[257];
 // 0x0016c3b0
-extern char g_audioStreamStation[257];
+extern char szAudioStreamStation[257];
 // 0x0016c7cc
-extern DWORD g_audioStreamHandle;
+extern DWORD dwAudioStreamHandle;
 // 0x001407b0
-extern char g_audioStreamAgent[10];
+extern char szAudioStreamAgent[10];
 // 0x0016c7d0
-extern BYTE g_audioStreamRadioActive;
+extern BYTE byteAudioStreamRadioActive;
 // 0x001407ba
-extern BYTE g_audioStreamStopRequested;
+extern BYTE byteAudioStreamStopRequested;
 // 0x0016c4b8
-extern char g_audioStreamUrl[257];
+extern char szAudioStreamUrl[257];
 // 0x0016c6c8
-extern char g_audioStreamStationUrl[257];
+extern char szAudioStreamStationUrl[257];
 // 0x0016c7d4
-extern VECTOR g_audioStreamPosition;
+extern VECTOR vecAudioStreamPosition;
 // 0x0016c7e0
-extern BYTE g_audioStreamSpatial;
+extern BYTE byteAudioStreamSpatial;
 // 0x001407bc
-extern float g_audioStreamRadius;
+extern float fAudioStreamRadius;
 // 0x0011bc98
-extern const char g_audioStreamOffsetFormat[45];
+extern const char szAudioStreamOffsetFormat[45];
 // 0x0011bc74
-extern const char g_audioStreamAttributesError[34];
+extern const char szAudioStreamAttributesError[34];
 // 0x0011bc54
-extern const char g_audioStreamPositionError[32];
+extern const char szAudioStreamPositionError[32];
 
 #endif // AUDIOSTREAM_H

@@ -49,7 +49,7 @@ float CObjectEdit::WorldToScreen(const VECTOR* position, float* screen)
     D3DXMATRIX identity;
     D3DXMatrixIdentity(&identity);
     D3DXVECTOR3 projected;
-    D3DXVec3Project(&projected, (const D3DXVECTOR3*)&point, &viewport, (const D3DXMATRIX*)&g_deviceProjectionMatrix, (const D3DXMATRIX*)&g_deviceViewMatrix, &identity);
+    D3DXVec3Project(&projected, (const D3DXVECTOR3*)&point, &viewport, (const D3DXMATRIX*)&matD3DProj, (const D3DXMATRIX*)&matD3DView, &identity);
     D3DXVECTOR2 out;
     out.x = projected.x;
     out.y = projected.y;

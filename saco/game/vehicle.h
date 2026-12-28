@@ -196,14 +196,14 @@ VEHICLE_TYPE* __stdcall GamePool_Vehicle_GetAt(int handle);
 // 0x000b5d20
 int GameGetVehicleSubtype(ENTITY_TYPE* vehicle);
 // 0x0018f5dc
-extern DWORD g_vehicleDetachingTrailer;
+extern DWORD dwVehicleDetachingTrailer;
 // 0x001181a0
 // 0x001181a4
 // 0x0011812c
 // 0x000b3eb0
 void __stdcall GameRemoveNpcDriver(VEHICLE_TYPE* vehicle);
 // 0x002abe64
-extern VEHICLE_TYPE* g_vehicleTrainCursor;
+extern VEHICLE_TYPE* pLastVehicle;
 // 0x002abe68
 extern DWORD dwLastCreatedVehicleID;
 // 0x0011e33c

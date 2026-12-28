@@ -3,9 +3,9 @@
 
 #include <windows.h>
 // 0x001419d0
-extern char g_animationNames[1812][36];
+extern char szAnimationNames[1812][36];
 // 0x001871a8
-extern DWORD g_animationKeys[1812];
+extern DWORD dwAnimationKeys[1812];
 // 0x0009c870
 WORD GameFindAnimation(const char* library, const char* name);
 // 0x0009c950

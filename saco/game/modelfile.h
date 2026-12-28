@@ -751,7 +751,7 @@ struct CModelCollisionNode
 #pragma pack(pop)
 
 // 0x00155470
-extern BYTE g_modelLzmaProperties[5];
+extern BYTE byteModelLzmaProperties[5];
 // 0x000bb5a0
 DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filename);
 // 0x000b6610

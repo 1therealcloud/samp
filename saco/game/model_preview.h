@@ -28,7 +28,7 @@ public:
 };
 #pragma pack(pop)
 // 0x002aca38
-extern CModelPreview* g_modelPreview;
+extern CModelPreview* pModelPreview;
 // 0x0011c668
 // 0x0011c66c
 

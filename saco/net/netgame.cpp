@@ -51,7 +51,7 @@ DWORD iPickupPoolProcessFlag = 0;
 // 0x00156b34
 DWORD pPacketLogger = 0;
 // 0x00156b38
-DWORD g_netPlayersInfoTick = 0;
+DWORD dwNetPlayersInfoTick = 0;
 
 // 0x0000b610
 CNetGame::CNetGame(const char* host, int port, const char* nickname, const char* password)
@@ -90,7 +90,7 @@ CNetGame::CNetGame(const char* host, int port, const char* nickname, const char*
     m_pSettings->m_byteWeather = 1;
     *(DWORD*)&m_pSettings->m_fGravity = 0x3c03126f;
     m_byteShowNameTagStatus = 1;
-    if (g_pConfig && g_pConfig->GetIntValue("nonametagstatus"))
+    if (pConfig && pConfig->GetIntValue("nonametagstatus"))
         m_byteShowNameTagStatus = 0;
     m_byteDisableVehicleCollisions = 0;
     m_byteUpdateCameraTarget = 0;
@@ -227,11 +227,9 @@ BYTE CNetGame::IsTimestampedPacket(Packet* packet)
 }
 
 // 0x000085d0
-__declspec(naked) __int64 CNetGame::GetCounter()
+unsigned int CNetGame::GetCounter()
 {
-    // clang-format off
-    __asm jmp RakNet::GetTime
-    // clang-format on
+    return RakNet::GetTime();
 }
 
 // 0x000085e0
@@ -257,15 +255,15 @@ void CNetGame::Process()
     pGame->LoadAnimationsAndModels();
     if (m_iGameState == StateConnected)
     {
-        if (g_customModels && !g_customModels->GetStopFlag())
+        if (pCustomModels && !pCustomModels->GetStopFlag())
         {
-            g_customModels->Process();
+            pCustomModels->Process();
             ProcessCustomModelWait();
         }
         else
         {
-            if (g_renderDownloadWindow && g_renderDownloadWindow->IsShown())
-                g_renderDownloadWindow->Hide();
+            if (pDownloadWindow && pDownloadWindow->IsShown())
+                pDownloadWindow->Hide();
             ProcessPools();
         }
     }
@@ -275,7 +273,7 @@ void CNetGame::Process()
         Connect();
     if ((int)(ClientIntegrityFrame(0) - start) < 1 && GameIntegrityMismatch(69, 1, 6, 12, 17, 2, 50) != 69)
         exit(0);
-    if (g_clientIntegrityFrameMarker == 69 && GameIntegrityMismatch(77, 1, 6, 12, 17, 2, 50) != 69)
+    if (dwIntegrityFrameMarker == 69 && GameIntegrityMismatch(77, 1, 6, 12, 17, 2, 50) != 69)
         exit(0);
 }
 
@@ -378,8 +376,8 @@ void CNetGame::SpawnScreen()
 // 0x00008750
 void CNetGame::ProcessCustomModelWait()
 {
-    if (g_customModels && !m_byteModelWaitActive && m_pPools->m_pPlayerPool->GetLocalPlayer()->IsActive() && g_customModels->GetActiveVirtualWorld() &&
-        g_customModels->MarkResourceRequests() > 0)
+    if (pCustomModels && !m_byteModelWaitActive && m_pPools->m_pPlayerPool->GetLocalPlayer()->IsActive() && pCustomModels->GetActiveVirtualWorld() &&
+        pCustomModels->MarkResourceRequests() > 0)
     {
         m_byteModelWaitActive = 1;
         pGame->FindPlayerPed()->TogglePlayerControllable(FALSE);
@@ -486,8 +484,8 @@ void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 {
     (void)packet;
     pChatWindow->AddDebugMessage("Server closed the connection.");
-    if (g_renderAudioStream)
-        g_renderAudioStream->Stop(true);
+    if (pAudioStream)
+        pAudioStream->Stop(true);
     m_pRakClient->Disconnect(2000, 0);
 }
 
@@ -518,15 +516,15 @@ void CNetGame::ToggleNameTagStatus()
     if (!m_byteShowNameTagStatus)
     {
         pChatWindow->AddInfoMessage("NameTag Player Status: ON");
-        if (g_pConfig)
-            g_pConfig->WriteIntValue("nonametagstatus", 0, FALSE);
+        if (pConfig)
+            pConfig->WriteIntValue("nonametagstatus", 0, FALSE);
         m_byteShowNameTagStatus = 1;
     }
     else
     {
         pChatWindow->AddInfoMessage("NameTag Player Status: OFF");
-        if (g_pConfig)
-            g_pConfig->WriteIntValue("nonametagstatus", 1, FALSE);
+        if (pConfig)
+            pConfig->WriteIntValue("nonametagstatus", 1, FALSE);
         m_byteShowNameTagStatus = 0;
     }
 }
@@ -534,9 +532,9 @@ void CNetGame::ToggleNameTagStatus()
 // 0x00008c00
 void CNetGame::UpdatePlayerScoresAndPings()
 {
-    if (GetTickCount() - g_netPlayersInfoTick > 3000)
+    if (GetTickCount() - dwNetPlayersInfoTick > 3000)
     {
-        g_netPlayersInfoTick = GetTickCount();
+        dwNetPlayersInfoTick = GetTickCount();
         RakNet::BitStream stream;
         if (m_pRakClient)
             m_pRakClient->RPC(RPC_UpdateScoresPingsIPs, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
@@ -1018,8 +1016,8 @@ void CNetGame::Packet_ConnectionLost(Packet* packet)
             if (GetPlayerPool()->GetSlotState((WORD)i))
                 GetPlayerPool()->Delete((WORD)i, 0);
         }
-    if (g_renderAudioStream)
-        g_renderAudioStream->Stop(true);
+    if (pAudioStream)
+        pAudioStream->Stop(true);
     SetGameState(StateWaitingToConnect);
 }
 

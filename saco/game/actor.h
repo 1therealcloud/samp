@@ -50,7 +50,7 @@ public:
 };
 #pragma pack(pop)
 // 0x00181e5c
-extern void* g_actorTaskBackend;
+extern void* pActorTaskBackend;
 // 0x0009bfb0
 DWORD GameClearActorTasks();
 
