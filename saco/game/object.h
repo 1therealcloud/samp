@@ -4,12 +4,9 @@
 #include "game/entity.h"
 #include "game/quaternion.h"
 
-// Native allocation extent is established; observed pool flags are named below.
-// Remaining storage and its untouched bytes stay explicitly unknown.
 class CVehicle;
 struct IDirect3DTexture9;
 #pragma pack(push, 1)
-// Observed contiguous native records; unknown bytes retain their original storage.
 struct ObjectMaterialTextInfo
 {
     BYTE unknown00, index;
@@ -31,14 +28,12 @@ struct ObjectMaterialState
     DWORD textProcessed[16];
     ObjectMaterialTextInfo textInfo[16];
     char* text[16];
-    // Non-owning pointer view copied from the RenderWare raster's +0x34 slot.
     IDirect3DTexture9* dxTextures[16];
     IDirect3DTexture9* renderedText[16];
 };
 class CObject : public CEntity
 {
 public:
-    // Set after successful backend lookup; IsAdded tests this raw byte.
     BYTE m_byteBackendCreationMarker;
     BYTE m_byteRenderReady;
     DWORD m_dwStreamingHideCount;
@@ -60,22 +55,19 @@ public:
     float m_fMoveDistance;
     DWORD m_dwMoveStartTick, m_dwLastMoveTick;
     GameQuaternion m_quatTargetQuaternion, m_quatInterpolatedQuaternion, m_quatStartQuaternion;
-    // Native GetEulerInverted ordering: normalized input y, x, z.
+    // input order is y, x, z
     VECTOR m_vecTargetEuler, m_vecAngleDelta;
     BYTE m_byteMoving;
     float m_fMoveSpeed;
     BYTE unknown1b4, m_byteRotationEnabled;
     BYTE unknown1b6[0x0d];
     ObjectMaterialState m_Materials;
-    // Native raw DWORD gate shared by ordinary and text materials.
     BOOL m_bHasMaterials;
     DWORD m_dwMaterialPassState;
-    // Raw lighting request and call-entry marker; original names remain unknown.
     BYTE m_byteLightingPassRequested, m_byteLightingPassEntered;
     DWORD unknown1195;
     BYTE m_byteTimeVisibilityEnabled, m_byteVisibilityStartHour, m_byteVisibilityEndHour;
 
-    // Direct pointer to the internal Euler vector; no copy or backend query.
     // 0x000715c0
     VECTOR* GetRotation()
     {
@@ -86,7 +78,6 @@ public:
     {
         m_byteCameraCollisionDisabled = 1;
     }
-    // Native eleven-word entry; lightingRequest retains its raw byte.
     // 0x000a8d00
     CObject(int model, float x, float y, float z, VECTOR rotation, float drawDistance, BYTE lightingRequest, BYTE firstHour, BYTE lastHour);
     // 0x000a9020
@@ -99,7 +90,6 @@ public:
     void AttachToGameEntity(void* target, const VECTOR* offset, const VECTOR* rotation);
     // 0x000a8b10
     void ProcessFrameObjectsOnce();
-    // Render/Draw names follow the DL API map; original SA-MP spelling unconfirmed.
     // 0x000a8b50
     void Render();
     // 0x000a9b80
@@ -156,19 +146,16 @@ public:
     void InstantRotate(const VECTOR* rotation);
     // 0x000a7c20
     void Stop();
-    // Native angle helper ignores this but consumes two float words.
     // 0x000a7bf0
     float GetAngleDifference(float from, float to);
     // 0x000a7fb0
     void Rotate(float x, float y, float z);
-    // Original consumes seven float words.
     // 0x000a97c0
     void MoveTo(float x, float y, float z, float speed, float rotationX, float rotationY, float rotationZ);
 };
 #pragma pack(pop)
 // 0x00118200
 // 0x00117878
-// Shared native0.01 constant, also used by remote movement gates.
 // 0x001181b0
 // 0x001e04a8
 extern BYTE g_objectRenderFlag;
@@ -182,7 +169,6 @@ extern void* g_objectSharedMaterialTexture;
 ENTITY_TYPE* __stdcall GamePool_Object_GetAt(int handle);
 // 0x000a8b00
 void* __cdecl ObjectFrameIdentity(void* object, void* data);
-// Raw render traversal callbacks return the input atomic pointer.
 // 0x000a8430
 void* __cdecl ObjectApplyMaterials(void* atomic, void* object);
 // 0x000a86c0

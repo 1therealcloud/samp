@@ -65,7 +65,7 @@ WORD CActorPool::FindInRay(float maxCameraDistance, const VECTOR* origin, const 
     to.point.Y = end->Y;
     to.point.Z = end->Z;
     to.value = rayValue;
-    // Neither unknown10 word is initialized by native code.
+    // unknown10 is not initialized
     float closest = 100000.0f;
     DWORD selected = 0xffff;
     for (int i = 0; i <= m_iLargestID; ++i)
@@ -105,7 +105,6 @@ WORD CActorPool::FindIDFromGtaPtr(void* ped)
         }
         while ((LONG)++actor <= limit);
     }
-    // Native OR AX,FFFF preserves the high half of the terminating counter.
     return 0xffff;
 }
 
@@ -119,7 +118,7 @@ CActorPool::~CActorPool()
 // 0x00001900
 BOOL CActorPool::New(const ActorCreateInfo* info)
 {
-    // Native deliberately performs no ID bounds check.
+    // no bounds check
     if (m_pActors[info->id])
     {
         pChatWindow->AddDebugMessage("Warning: actor %u was not deleted", (unsigned)info->id);
@@ -128,7 +127,6 @@ BOOL CActorPool::New(const ActorCreateInfo* info)
     m_pActors[info->id] = new CActor(info->model, info->position.X, info->position.Y, info->position.Z, info->heading);
     if (m_pActors[info->id])
     {
-        // Actor backend is distinct from the base CEntity pointer.
         m_pGTAActors[info->id] = m_pActors[info->id]->m_pPed;
         m_bActorSlotState[info->id] = 1;
         m_pActors[info->id]->SetHealth(info->health);
@@ -136,8 +134,8 @@ BOOL CActorPool::New(const ActorCreateInfo* info)
             m_pActors[info->id]->SetInvulnerable(1);
         else
             m_pActors[info->id]->SetInvulnerable(0);
-        m_bState2ee4[info->id] = 1;
-        m_bState3e84[info->id] = 0;
+        m_bState1[info->id] = 1;
+        m_bState2[info->id] = 0;
         UpdateLargestId();
         return TRUE;
     }

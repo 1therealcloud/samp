@@ -4,45 +4,34 @@
 #include "game/vehicle.h"
 
 #pragma pack(push, 1)
-// Packed 40-byte record.
 struct VEHICLE_SPAWN_INFO
 {
-    union
-    {
-        DWORD dwWords[10];
-        struct
-        {
-            WORD VehicleID;
-            int iVehicleType;
-            VECTOR vecPos;
-            float fRotation;
-            signed char cColor1, cColor2;
-            float fHealth;
-            BYTE byteInterior;
-            DWORD dwDoors, dwPanels;
-            BYTE byteLights, byteTires, byteSiren;
-        };
-    };
+    WORD VehicleID;
+    int iVehicleType;
+    VECTOR vecPos;
+    float fRotation;
+    signed char cColor1, cColor2;
+    float fHealth;
+    BYTE byteInterior;
+    DWORD dwDoors, dwPanels;
+    BYTE byteLights, byteTires, byteSiren;
 };
 class CVehiclePool
 {
 public:
-    // First native stack word unused; endpoints are the second and third words.
     // 0x0001e970
     WORD FindInLine(DWORD unused, const VECTOR* origin, const VECTOR* end);
 
-    // Fourth raw word is copied into both native ray records.
     // 0x0001e9f0
     WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius);
     // 0x0001ee80
     void Process();
-    // Native Create indexes the WORD ID without a bounds guard.
+    // no bounds check
     // 0x0001eb40
     BOOL New(const VEHICLE_SPAWN_INFO* entry);
-    // Mutates queued train IDs/models in place and clears active even on failure.
+    // clears the flag even on failure
     // 0x0001edc0
     void ProcessWaitingList();
-    // Does not consume this; original stack argument is a WORD vehicle ID.
     // 0x0001ecf0
     void NotifyVehicleDeath(WORD id);
     // 0x0001e470
@@ -53,7 +42,7 @@ public:
     ~CVehiclePool();
     // 0x0001e540
     BOOL Delete(WORD id);
-    // Native unchecked WORD index.
+    // no bounds check
     // 0x0001e5c0
     void LinkToInterior(WORD id, int interior);
     // 0x0001e5f0
@@ -64,13 +53,11 @@ public:
     int FindNearestToPoint(float x, float y, float z);
     // 0x0001e7d0
     void Queue(const VEHICLE_SPAWN_INFO* entry);
-    // Native ID overload has no bounds check.
+    // no bounds check
     // 0x0001e680
     DWORD GetRef(int id);
-    // No this data is consumed by the backend overload.
     // 0x0001e6a0
     DWORD GetRef(void* backend);
-    // Native unbounded live-largest-ID scan; returns bool in AL.
     // 0x0001e8e0
     bool TestCollisionShapes(const GameEntityCollisionShape* first, const GameEntityCollisionShape* second);
     int m_iLargestID;
@@ -107,10 +94,8 @@ public:
     }
     // 0x0001e650
     WORD FindIDFromGtaPtr(void* gameObject);
-    // Native unbounded largest-ID loop; complete pool extent remains open.
     // 0x0001e8a0
     void ShutdownLicensePlates();
-    // Native readiness gate and largest-ID loop.
     // 0x0001e830
     void ConstructLicensePlates();
 };

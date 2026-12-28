@@ -4,8 +4,7 @@
 #include <stdlib.h>
 #include <windows.h>
 
-// One pointer-array template behind the model arrays: each instantiation has
-// its own Resize/Insert copy in the original (the names are ours).
+// the array template behind the model arrays, the names are ours
 template <class T>
 struct CModelArray
 {
@@ -15,14 +14,12 @@ struct CModelArray
         items = 0;
         count = 0;
     }
-    // inline
     T Get(DWORD index)
     {
         if (index >= count)
             return 0;
         return items[index];
     }
-    // inline
     DWORD GetCount()
     {
         return count;

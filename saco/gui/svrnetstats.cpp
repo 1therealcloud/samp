@@ -22,6 +22,6 @@ CSvrNetStats::CSvrNetStats(IDirect3DDevice9* device)
     memset(RakServerStats, 0, sizeof(RakServerStats));
 }
 
-// The original returns without drawing.
+// empty in the original
 // 0x00070d00
 void CSvrNetStats::Draw() {}

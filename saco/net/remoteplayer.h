@@ -11,18 +11,14 @@ class MATRIX4X4;
 #pragma pack(push, 1)
 class CPlayerPed;
 class CVehicle;
-// Packed observed storage, not a separately constructed native object.
-// Unused cache regions retain offset names rather than inferred meanings.
 class CRemotePlayer
 {
 public:
-    // Any nonzero input byte becomes DWORD1; this is not a raw BOOL copy.
     // 0x00017790
     void ShowNameTag(BYTE show)
     {
         m_bShowNameTag = show != 0;
     }
-    // Synchronization caches, not queries to the GTA ped backend.
     // 0x000739c0
     float GetReportedHealth()
     {
@@ -45,7 +41,6 @@ public:
     {
         return m_pPlayerPed;
     }
-    // Requires a ped pointer and nonzero native state byte.
     // 0x00001080
     BOOL IsActive()
     {
@@ -101,7 +96,7 @@ public:
     DWORD m_dwAppliedAnimation;
     BYTE m_byteUpdateFromNetwork;
     DWORD m_dwLastUpdateTick, m_dwLastNetworkTimestamp;
-    // Script ApplyAnimation/ClearAnimations RPC flag, stored even without a ped.
+    // set by the animation rpc even without a ped
     DWORD m_dwScriptedAnimation;
     DWORD m_dwStatus;
     VECTOR m_vecHeadDirection;
@@ -125,7 +120,6 @@ public:
     void Process();
     // 0x00014240
     void ProcessHead();
-    // Raw DWORD state is retained, not normalized to bool.
     // 0x00014390
     void SetMarkerState(BOOL enabled);
     // 0x000143d0
@@ -152,7 +146,7 @@ public:
     void UpdateOnfootTargetPosition(const VECTOR* position, const VECTOR* speed);
     // 0x00015330
     void UpdateIncarTargetPosition(const MATRIX4X4* matrix, const VECTOR* position, const VECTOR* speed);
-    // Team argument is consumed by ABI but not read by this native body.
+    // the team is not used
     // 0x00016c50
     BOOL Spawn(BYTE team, int model, int customModel, const VECTOR* position, float rotation, DWORD color, BYTE fightingStyle);
     // 0x00016da0
@@ -175,7 +169,6 @@ public:
     ~CRemotePlayer();
     // 0x00015c60
     void ResetAllSyncAttributes();
-    // Native distance returns extended ST0; the other ped has no extra null guard.
     // 0x00015d50
     float GetDistanceFromRemotePlayer(CRemotePlayer* other);
     // 0x00015dd0
@@ -196,7 +189,6 @@ public:
     DWORD GetPlayerColorAsARGB();
     // 0x00015fd0
     int GetStatus();
-    // Native on-foot attachment/surfing matrix pass.
     // 0x000144d0
     void ApplySurfingMatrix();
     // 0x00017040
@@ -204,10 +196,8 @@ public:
 };
 #pragma pack(pop)
 // 0x001181e4
-// Raw native switch, default1. Other native writers remain unreviewed.
 // 0x0013c4a0
 extern DWORD g_remoteClampTurnSpeed;
-// Raw correction coefficients; native default values, other writers unreviewed.
 // 0x0013c498
 extern float fOnFootCorrectionMultiplier;
 // 0x0013c49c

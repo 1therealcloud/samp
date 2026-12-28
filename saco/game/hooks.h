@@ -41,7 +41,6 @@ extern PedBulletData g_hookBulletHitData;
 extern MATRIX4X4 g_hookBulletInverseMatrix;
 // 0x0018ea60
 extern MATRIX4X4 g_hookBulletOrthoMatrix;
-// Shared native DWORD slots at18F66C..18F688; the three-argument hook reuses slot0.
 // 0x0018f66c
 extern DWORD g_hookShotArguments[8];
 // 0x0018eb7c
@@ -50,14 +49,11 @@ extern VECTOR g_hookAdjustedShotPoint;
 extern DWORD g_hookShotLineResult;
 // 0x000a4fa0
 BOOL GameShouldBlockVehicleDamage(VEHICLE_TYPE* vehicle, ENTITY_TYPE* attacker, DWORD unused);
-// Second pointer is deliberately unused; native RET16.
 // 0x000a5170
 void __stdcall GameRecordBulletHit(const VECTOR* origin, const VECTOR* target, const VECTOR* collision, void** entity);
-// Raw cdecl GTA adapter retains the full backend EAX result.
 // 0x000a5360
 DWORD GameProcessShotLineOfSight(const VECTOR* origin, VECTOR* target, void* collision, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects, DWORD dummies,
                                  DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
-// Raw GTA callback ABIs; address-only declarations, never ordinary void() calls.
 // 0x000a5090
 void CVehicle_InflictDamage_Hook();
 // 0x000a5540
@@ -102,9 +98,8 @@ extern BYTE g_renderListHookJump[9];
 extern BYTE g_damageAffectsPedHookJump[6];
 // 0x00151a68
 extern BYTE g_verticalLineHookJump[6];
-// Raw callback declarations for installing addresses. Recovered bodies and exact
-// entry ABIs are tracked in the callback review; remaining bodies stay open.
-// Do not call these through the provisional void() types from ordinary C++.
+// the hooks are naked, void() is only there to take the address:
+// do not call them from C++
 // 0x000a2200
 void CTimer_GetCurrentTimeInCycles_Hook();
 // 0x000a22c0
@@ -165,8 +160,6 @@ void RemoveDetonatorProjectiles_Hook();
 void CText_Get_Hook();
 // 0x000a3e50
 void CPlayerPed_ProcessCollision_Hook();
-// Raw installed ABI: no arguments, returns the preview backing pointer in EAX.
-// The void() declaration is an installation-address type, not a calling prototype.
 // 0x000a3ec0
 void AddPoliceAudioEvent_Hook();
 // 0x000a3f30
@@ -233,7 +226,6 @@ void InstallHook(DWORD address, DWORD function, DWORD storage, const BYTE* jumpC
 void GamePrepareHooks();
 // 0x000a6020
 void GameInstallHooks();
-// Raw GTA callback; not an ordinary void() call interface.
 // 0x000a5bf0
 void CStreaming_RequestModel_Hook();
 // 0x000a6d30
@@ -254,8 +246,6 @@ void GameWriteProtectedDword(DWORD address, DWORD value);
 // 0x000a5df0
 void InstallCallHook(DWORD address, DWORD function, BYTE code = 0xe8);
 
-// Raw GameHook_* declarations below are installation addresses, not ordinary
-// C++ call interfaces: native register inputs, stack prologues and tail jumps.
 // 0x000a22a0
 void GameRestoreHudDraw();
 // 0x000a2630
@@ -295,7 +285,6 @@ extern DWORD g_hookSetClumpReturn;
 // 0x0018f5c8
 extern DWORD g_hookDestroyedObject;
 
-// Additional raw hook entries: address-only declarations, not C++ call interfaces.
 // 0x0011ebe4
 extern const char g_hookPedSayFormat[];
 // 0x0011ec04
@@ -421,7 +410,6 @@ void CPlayerPed_FindWeaponLockOnTarget_Hook();
 // 0x000a52d0
 void CCamera_UpdateAimingCoors_Hook();
 
-// Raw installation-only entries; register/stack ABI is documented in analysis.
 // 0x0018e878
 extern MATRIX4X4 g_hookAimOffsetMatrix;
 // 0x0018ead8
@@ -429,9 +417,9 @@ extern MATRIX4X4 g_hookMountedMatrix;
 // 0x00151ad4
 extern DWORD g_hookVisibilityCamera[3];
 // 0x00151ae0
-extern BYTE g_hookRestore5543C0[22];
+extern BYTE g_hookRenderListRestoreA[22];
 // 0x00151af8
-extern WORD g_hookRestore5543DC;
+extern WORD g_hookRenderListRestoreB;
 // 0x0018e548
 extern DWORD g_hookOnFootAbortPriority;
 // 0x0018e54c
@@ -481,9 +469,6 @@ void CStreaming_ConvertBufferToObject_Hook();
 // 0x000a4cc0
 void CRenderer_SetupEntityVisibility_Hook();
 
-// Raw ABI entries are declared in hooks.h for address installation only.
-// Recovered bodies are naked because callers supply registers or an in-flight
-// GTA stack frame, and some paths tail-jump into the original game function.
 // 0x0018f4c8
 extern DWORD iRadarColor1;
 // 0x0018f4cc
@@ -543,7 +528,7 @@ extern VEHICLE_TYPE* _pHornVehicle;
 // 0x0018f534
 extern BYTE _byteSavedControlFlags;
 // 0x0018f4c4
-extern DWORD g_hookAnimationReturn;
+extern DWORD dwRetAddr;
 // 0x0018e584
 extern DWORD* g_hookAnimationClump;
 // 0x0018f548
@@ -599,7 +584,7 @@ extern BYTE byteInternalPlayer;
 // 0x0018f4b4
 extern BYTE byteCurPlayer;
 // 0x0018f4c0
-extern DWORD g_hookPedControlThis;
+extern DWORD dwSavedEcx;
 // 0x0018f51c
 extern DWORD g_hookWeaponResult;
 // 0x0018f520
@@ -613,13 +598,13 @@ extern BYTE byteSavedCameraMode;
 // 0x0018e5c8
 extern WORD wSavedCameraMode2;
 // 0x0018e810
-extern DWORD g_hookVehicleProcess;
+extern DWORD call_addr;
 // 0x0018e8d0
 extern VEHICLE_TYPE* _pVehicle;
 // 0x0018ea54
 extern DWORD vtbl;
 // 0x0018e934
-extern GTA_CONTROLSET* g_hookVehicleKeys;
+extern GTA_CONTROLSET* pGcsKeys;
 // 0x0018e938
 extern BYTE g_hookVehicleStatus;
 // 0x0018eb20
@@ -654,7 +639,7 @@ class CVehiclePool;
 class CObject;
 struct VECTOR;
 // 0x0018e7f8
-extern DWORD g_hookPickupBackend;
+extern DWORD dwParam1;
 // 0x0018e5cc
 extern const char* szGotText;
 // 0x0018f5a8
@@ -733,17 +718,15 @@ extern DWORD dwSetStateOption;
 // 0x002aca5c
 extern DWORD dwSetStateParam;
 
-// Installs the recovered callback into the current RenderWare engine table.
 // 0x000c54c0
 void HookRwRenderStateSet();
 
-// Naked two-word GTA render-state callback; tail-jumps through original target.
 // 0x000c5450
 void ClientRenderStateHook();
 
 class CLocalPlayer;
 // 0x0018e8c0
-extern float g_hookPedHealth;
+extern float fHealth;
 // 0x0018f378
 extern CPlayerPool* g_hookFaultPlayerPool;
 // 0x00151970
@@ -758,7 +741,6 @@ extern BYTE g_hookPedRestoreB[8];
 extern BYTE g_hookPedRemoteRestore[8];
 // 0x000a2530
 void GameRunPedControlBackend();
-// Native policy helpers; their protocol send methods remain separate dependencies.
 // 0x000a3430
 BOOL NotifyEnterVehicle();
 // 0x000a3910
@@ -768,13 +750,13 @@ extern DWORD bIgnoreNextExit;
 // 0x0018e550
 extern DWORD TaskPtr;
 // 0x0018e5d4
-extern CVehiclePool* g_hookEventVehiclePool;
+extern CVehiclePool* pVehiclePool;
 // 0x0018e568
-extern WORD g_hookEventVehicleId;
+extern WORD VehicleID;
 // 0x0018e868
 extern CVehicle* g_hookExitVehicle;
 // 0x0018eb18
-extern CLocalPlayer* g_hookEventLocalPlayer;
+extern CLocalPlayer* pLocalPlayer;
 // 0x0018eb30
 extern MATRIX4X4 g_hookExitMatrix;
 // 0x00151aa0
@@ -791,7 +773,7 @@ WORD GameResolveDamagePlayer(void* entity);
 // 0x000a38e0
 WORD GameResolveDamageActor(void* entity);
 // 0x0018e81c
-extern CVehicle* g_hookEnterVehicle;
+extern CVehicle* pVehicleClass;
 
 // 0x000a5b80
 void GameUpdateWeather();

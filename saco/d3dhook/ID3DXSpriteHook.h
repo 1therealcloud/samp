@@ -1,10 +1,8 @@
-// ID3DXSpriteHook
 #ifndef ID3DXSPRITEHOOK_H
 #define ID3DXSPRITEHOOK_H
 
 #include <d3dx9.h>
 
-// Native vtable RVA 0x0011c76c. State is shared, as in the DLL.
 class CFontColorSprite : public ID3DXSprite
 {
 public:

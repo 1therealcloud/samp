@@ -17,7 +17,7 @@
 // 0x00156980
 CPlayerPed* pDriverPed = 0;
 // 0x00156984
-DWORD g_unused156984 = 0;
+DWORD dwEventUnused = 0;
 // 0x00156988
 DWORD dwParams[4] = {0};
 // 0x00156998

@@ -15,7 +15,6 @@ struct DEATH_WINDOW_ENTRY
 class CDeathWindow
 {
 public:
-    // Raw initialization DWORD, without normalization.
     // 0x0006c720
     BOOL AreAuxiliaryFontsInitialized()
     {
@@ -44,7 +43,6 @@ public:
     void RenderText(const char* text, RECT rect, DWORD color, int format);
     // 0x00069780
     void RenderWeaponSprite(const char* glyph, RECT rect, DWORD color);
-    // Native returns the caller-provided output pointer in EAX.
     // 0x00069810
     SIZE GetWeaponSpriteRectSize();
     // 0x00069890

@@ -16,7 +16,7 @@ struct VECTOR;
 #pragma pack(push, 1)
 struct CModelFileStream
 {
-    // Borrowed buffer; scratch/compression fields start cleared.
+    // the buffer is not owned
     // 0x000b3630
     CModelFileStream(BYTE* buffer, DWORD size)
     {
@@ -45,7 +45,6 @@ struct CModelFileStream
     }
 
     // 0x000bb040
-    // Returns the size.
     DWORD SetBuffer(BYTE* buffer, DWORD size)
     {
         data = buffer;
@@ -122,7 +121,6 @@ struct CModelFileStream
     DWORD Read(void* output, DWORD count);
     // 0x000bc390
     DWORD LoadFile(const char* filename);
-    // Equivalent native forwarding entry at RVA 0x000b9590; original duplicate identity unknown.
     // 0x000bc450
     DWORD WriteDword(DWORD value)
     {
@@ -180,7 +178,6 @@ struct CModelFileStream
         position = 0;
         ended = 0;
     }
-    // Returns the raw BYTE EOF flag.
     // 0x000b3700
     BYTE HasEnded()
     {
@@ -208,7 +205,6 @@ struct CModelFileChunk
     // 0x0000b850
     ~CModelFileChunk()
     {
-        // The stream member performs the native owned-buffer cleanup.
     }
     // not in the binary, but its delete is what places the deleting destructor
     void Release()
@@ -358,11 +354,7 @@ struct CModelGeometry
     BYTE hasMeshes;
     DWORD meshFlags, meshCount, meshIndexCount;
     CModelMeshArray meshes;
-    union
-    {
-        BYTE opaque75[44];
-        CModelSkin skin;
-    };
+    CModelSkin skin;
     // 0x000bbe80
     CModelGeometry();
     // 0x0000d620
@@ -464,7 +456,6 @@ struct CModelGeometry
             delete extension;
             extension = 0;
         }
-        // Member destructors clear meshes, then materials, matching native order.
     }
     // 0x000bb110
     bool IsModified()
@@ -620,7 +611,6 @@ struct CDffFile
         }
         geometries.Clear();
     }
-    // Native dereferences every indexed geometry without a null check.
     // 0x000bbc80
     bool IsModified();
     // 0x000bb170
@@ -648,7 +638,7 @@ struct CDffFile
     // 0x000bbf00
     DWORD ReadGeometries();
 };
-// Collision conversion records; coordinates are signed fixed-point /128.
+// coordinates are fixed point, 1/128
 struct ModelCollisionVertex
 {
     SHORT values[3];
@@ -705,22 +695,18 @@ public:
     ~CModelCollisionFile()
     {
     }
-    // Returns1 even if the final file save fails; secondary API results ignored.
+    // returns 1 even if the file was not saved
     // 0x000b9d50
     DWORD SaveFile(const char* filename, const char* modelName);
-    // Not implemented yet in this version, face groups came with 0.3.DL.
     DWORD BuildFaceGroups();
-    // Pointer publication only; no copy, validation or cleanup on insert failure.
     // 0x000ba190
     DWORD AddSphere(ModelCollisionSphere* sphere);
     // 0x000ba1a0
     DWORD AddBox(ModelCollisionBox* box);
-    // Creates one28-byte box from bounds; ignores bounds/insert failure results.
     // 0x000ba240
     DWORD BuildBoxFromGeometry(const CModelGeometry* geometry);
     // 0x000b95d0
     DWORD SetInitialHeaderSize();
-    // Native entry does not consume this. Writes sentinel bounds before checking vertices.
     // 0x000b95e0
     DWORD CalculateGeometryBounds(const CModelGeometry* geometry, float* minimum, float* maximum);
     // 0x000b96e0
@@ -729,7 +715,7 @@ public:
     DWORD BuildGeometry(const CModelGeometry* geometry);
     // 0x000b98a0
     bool ContainsVertex(const ModelCollisionVertex* vertex, const ModelCollisionBounds* bounds);
-    // Tests any vertex inside, not full triangle/box intersection.
+    // tests the vertices only, not the whole triangle
     // 0x000b9950
     bool TriangleHasVertexInBounds(const ModelCollisionTriangle* triangle, const ModelCollisionBounds* bounds);
     // 0x000b99c0
@@ -737,16 +723,12 @@ public:
     // 0x000b9a00
     void MaxVertex(ModelCollisionVertex* target, const ModelCollisionVertex* value);
 };
-// Native tail adapters establish boxes at78 and spheres at80. Original template
-// identifiers and owning lifecycle remain unestablished; both arrays hold pointers.
 #pragma pack(pop)
 
 // 0x00155470
 extern BYTE g_modelLzmaProperties[5];
-// Does not use incoming ECX.
 // 0x000bb5a0
 DWORD __stdcall ModelSaveChunk(const CModelFileChunk* chunk, const char* filename);
-// Other model editing/writing paths remain under recovery.
 // 0x000b6610
 void GameParseStreamData(const void* data, DWORD length, void* destination);
 

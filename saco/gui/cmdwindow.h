@@ -9,7 +9,6 @@
 class CDXUTDialog;
 class CDXUTEditBox;
 typedef void(__cdecl* InputCommand)(char*);
-// inline
 struct InputRect : RECT
 {
     InputRect()
@@ -24,7 +23,6 @@ struct InputRect : RECT
 class CCmdWindow
 {
 public:
-    // Returns the raw DWORD; distinct from the AL bool getter IsActive.
     // 0x00002e80
     DWORD isEnabled()
     {

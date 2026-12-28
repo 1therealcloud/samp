@@ -5,18 +5,17 @@
 
 struct RPCParameters;
 #pragma pack(push, 1)
-// Native allocation is0x402 bytes; current-menu sentinel is128.
+// 128 means no menu
 class CMenuPool
 {
     // 0x0001c390
     friend void ScrInitMenu(RPCParameters* parameters);
     CMenu* m_pMenus[128];
     DWORD m_bMenuSlotState[128];
-    // pendingClose is intentionally untouched by native construction.
     BYTE m_byteCurrentMenu, m_byteExited;
 
 public:
-    // Native includes ID128, reading a DWORD at400 across the allocation edge.
+    // the loop includes 128, one past the array
     // 0x000177b0
     DWORD GetSlotState(BYTE id)
     {

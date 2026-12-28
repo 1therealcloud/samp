@@ -18,7 +18,6 @@ struct TextLabel
 class CLabelPool
 {
 public:
-    // Returns the raw activity DWORD; out-of-range IDs return zero.
     // 0x0000e3c0
     DWORD GetSlotState(WORD id)
     {
@@ -32,7 +31,7 @@ public:
     CLabelPool();
     // 0x000015e0
     ~CLabelPool();
-    // Native color input is RGBA; attachment flags/IDs are stored raw.
+    // color is rgba
     // 0x000011d0
     void New(WORD id, const char* text, DWORD color, float x, float y, float z, float drawDistance, BYTE behindWalls, WORD player, WORD vehicle);
     // 0x000012e0

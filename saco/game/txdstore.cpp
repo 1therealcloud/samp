@@ -7,7 +7,6 @@
 int GameTxdFind(const char* name)
 {
     int result;
-    // Native GTA adapter: preserve the EDX call target and caller cleanup.
     // clang-format off
     __asm {
         push name
@@ -40,7 +39,6 @@ int GameTxdAdd(const char* name)
 DWORD GameTxdLoad(int index, const char* path)
 {
     BYTE result = 0;
-    // Native supplies EAX=0 and takes only the backend AL result.
     // clang-format off
     __asm {
         xor eax,eax
@@ -56,8 +54,6 @@ DWORD GameTxdLoad(int index, const char* path)
     return result;
 }
 
-// Texture dictionary reference/slot adapters. Only the native -1 gates are
-// applied; other indices pass through unchanged to their GTA backends.
 // 0x000b34f0
 void GameTxdAddRef(int index)
 {
@@ -122,7 +118,6 @@ void GameTxdSetCurrent(int index)
 // 0x000b3540
 void* GameTxdReadTexture(const char* name)
 {
-    // Native constructs a one-pointer CSprite2d on the stack; this is an out-object, not the EAX result.
     void* texture = 0;
     // clang-format off
     __asm push name
@@ -137,7 +132,6 @@ void* GameTxdReadTexture(const char* name)
 __declspec(noinline) void GameDestroyTextDrawTexture(void* texture)
 {
     void* spriteTexture = texture;
-    // GTA CSprite2d deletion receives the address of a one-pointer local.
     // clang-format off
     __asm {
         lea ecx,spriteTexture
@@ -147,7 +141,6 @@ __declspec(noinline) void GameDestroyTextDrawTexture(void* texture)
     // clang-format on
 }
 
-// Native performs name lookup, then removes the slot only when it is not -1.
 // 0x000b3580
 void GameTxdRemoveSlotByName(const char* name)
 {

@@ -112,7 +112,7 @@ DWORD bNetworkInited = 0;
 // 0x002aca48
 BYTE g_renderShowVehicleInfo = 0;
 // 0x002aca4c
-DWORD g_unused2ACA4C = 0;
+DWORD uiCounter = 0;
 // 0x002aca50
 DWORD dwOrgRwSetState = 0;
 // 0x002aca54
@@ -132,15 +132,13 @@ DWORD dwFogEnabled = 0;
 // 0x002aca70
 DWORD gDisableAllFog = 0;
 // 0x002aca74
-DWORD g_unused2ACA74 = 0;
+DWORD dwMainUnused = 0;
 // 0x002aca78
 DWORD g_clientIntegrityFramePrevious = 0;
 // 0x002aca7c
 DWORD g_clientIntegrityFrameFirst = 0;
 // 0x002aca80
 DWORD g_clientIntegrityFrameCounter = 0;
-
-// Client runtime globals, initialization and frame coordination.
 
 // 0x000c5150
 void __cdecl LaunchMonitor(void* argument)
@@ -181,7 +179,6 @@ void ClientInitializeCacheDirectory()
         if (RegQueryValueExA(key, "model_cache", 0, &type, configured, &length) == ERROR_SUCCESS)
             strncpy(g_clientCacheDirectory, (const char*)configured, 261);
     }
-    // Native does not close key and does not validate value type or copied termination.
     if (!GameFileExists(g_clientCacheDirectory))
         CreateDirectoryA(g_clientCacheDirectory, 0);
     char local[264];
@@ -198,7 +195,6 @@ const char* CustomModelGetProxy()
     DWORD length = 260, type;
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\SAMP", 0, 0x20019, &key) == ERROR_SUCCESS)
     {
-        // native never closes the opened key
         return RegQueryValueExA(key, "artwork_proxy", 0, &type, (BYTE*)g_customProxy, &length) == ERROR_SUCCESS ? g_customProxy : 0;
     }
     return 0;
@@ -208,7 +204,7 @@ const char* CustomModelGetProxy()
 void ClientInitializePaths()
 {
     memset(g_clientDataDirectory, 0, 261);
-    const char* documents = (const char*)0xc92368; // GTA SA virtual address.
+    const char* documents = (const char*)0xc92368;
     if (!strlen(documents))
     {
         GetCurrentDirectoryA(261, g_clientDataDirectory);
@@ -290,7 +286,6 @@ inline void HookRwRenderStateSet()
 // 0x000c54f0
 void CallRwRenderStateSet(DWORD state, DWORD value)
 {
-    // GTA SA virtual address: RenderWare engine pointer, outside samp.dll.
     // clang-format off
     __asm {
         push value
@@ -373,8 +368,7 @@ void QuitGame()
     dwStartQuitTick = GetTickCount();
 }
 
-// Native parsers have no destination bound; missing opening quotes also have
-// no terminator guard. Retain that behavior instead of silently truncating.
+// no length checks, as in the original
 // 0x000c5590
 void Settings::GetFromCommandLine(const char* line, char* output)
 {
@@ -526,7 +520,6 @@ void d3d9RestoreDeviceObjects()
     }
 }
 
-// Native clock initialization, QPC delta and multimedia fallback; preserve ST0.
 // 0x000c5b00
 double __cdecl ClientGetFrameElapsed()
 {
@@ -580,8 +573,7 @@ DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWO
     return 69;
 }
 
-// The scanner keeps walking through argument values, including quoted paths.
-// Later -c/-d occurrences overwrite earlier debug/online selection.
+// later -c/-d override the earlier ones
 // 0x000c5e70
 void DoInitStuff()
 {
@@ -776,7 +768,7 @@ BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
             while (archivePath[end] != '\\')
                 --end;
             memcpy(archivePath + end + 1, "samp.saa", 9);
-            // Native computes archivePath but opens the relative name below.
+            // archivePath is not used, the relative name is opened
             pFileSystem = new CArchiveFS;
             if (!pFileSystem->Load("samp.saa"))
             {

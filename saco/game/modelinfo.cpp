@@ -201,7 +201,6 @@ GameModelReferencePatch g_gameModelReferencePatchesEU[707] = {
     {0x0156d0c9, 0x8b}, {0x0156d0f6, 0x8b}, {0x0156d126, 0x8b}, {0x015702d8, 0x8b}, {0x01570300, 0x8b}, {0x01570328, 0x8b}, {0x01570350, 0x8b}, {0x01570378, 0x8b},
     {0x015703a0, 0x8b}, {0x01570494, 0x8b}, {0x015704ed, 0x8b},
 };
-// Original owning type/name unconfirmed; preserve this distinct native entry.
 
 // 0x000a7560
 BOOL GamePatchModelInfoReferences()
@@ -241,9 +240,8 @@ BOOL GamePatchModelInfoReferences()
 // 0x000a75f0
 BOOL GameInitializeCustomModelInfo()
 {
-    // native clears both banks with one memset over the adjacent arrays
-    memset(g_gameCustomModelPrefix, 0, 0xffff * 4);
-    // GTA SA virtual address: original model-info array 0x00a9b0c8, exactly 20000 entries
+    // one memset clears both arrays, they are adjacent
+    memset(g_gameCustomModelReserved, 0, 0xffff * 4);
     memcpy(g_gameModelInfoTable, (const void*)0xa9b0c8, 20000 * 4);
     GamePatchModelInfoReferences();
     GameInstallModelInfoHook();
@@ -271,7 +269,7 @@ GameModelInfo* GameClonePedModelInfo(int base, int model)
         g_gameModelInfoTable[model] = copy;
         return copy;
     }
-    // Native validation failure leaks the allocation.
+    // leaks when the check fails
     return 0;
 }
 

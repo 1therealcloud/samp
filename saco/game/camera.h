@@ -21,7 +21,6 @@ public:
     void GetMatrix(MATRIX4X4* matrix);
     // 0x0009d320
     void SetMatrix(MATRIX4X4 matrix);
-    // Target is a GTA entity pointer, not a recovered CEntity wrapper.
     // 0x0009d3b0
     void TakeControl(void* target, int mode, int switchType);
     // 0x0009d3d0

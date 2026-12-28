@@ -275,8 +275,7 @@ void UnRegisterRPCs(RakClientInterface* client)
     client->UnregisterAsRemoteProcedureCall(RPC_ScrDestroyActor);
 }
 
-// The original handlers use signed bits/8+1, including an extra byte for aligned data.
-// Read failures are deliberately ignored; uninitialized native output locals stay so.
+// reads a byte too many when the size is aligned, read errors are ignored
 // 0x0000edc0
 void WorldTime(RPCParameters* parameters)
 {

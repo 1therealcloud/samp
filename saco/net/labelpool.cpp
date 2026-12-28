@@ -5,7 +5,6 @@
 #include <DXUTgui.h>
 
 #include <stdlib.h>
-// Native label text uses the CRT calloc/free entries.
 #include <string.h>
 
 // 0x00001190
@@ -91,7 +90,6 @@ void CLabelPool::Draw()
         {
             if (!players->GetSlotState(entry->attachedPlayer))
                 continue;
-            // Native calls the predicate before a separate live lookup.
             if (!players->GetAt(entry->attachedPlayer)->IsActive())
                 continue;
             CPlayerPed* ped = players->GetAt(entry->attachedPlayer)->GetPlayerPed();
@@ -140,7 +138,7 @@ void CLabelPool::Draw()
             pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
             continue;
         }
-        // Per-label Draw remains unconditional even when Begin was skipped.
+        // Draw is called even when Begin was skipped
         pLabel->Draw((VECTOR*)&position, entry->text, entry->color, shadow, entry->behindWalls);
     }
     if (pLabel)

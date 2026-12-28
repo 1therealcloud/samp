@@ -70,7 +70,6 @@ extern CSpawnScreen* pSpawnScreen;
 extern CLabel* pLabel;
 // 0x002aca34
 extern CObjectMaterialText* g_deviceMaterialText;
-// These unresolved UI prefixes are used for the established resource slots only.
 // 0x002aca18
 extern CDeathWindow* pDeathWindow;
 // 0x002ac9f0

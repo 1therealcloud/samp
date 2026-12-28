@@ -103,28 +103,28 @@ FARPROC xCryptGetFunction(CHAR* name)
 
 #define CRYPT(n) xCryptCall##n
 
-// Native cache xCryptOffsAcquireContext: samp.dll RVA: 0x0016c388
+// 0x0016c388
 // 0x00065170
 CRYPT_IMPL_FN(AcquireContext, BOOL, (HCRYPTPROV * phProv, LPCSTR pszContainer, LPCSTR pszProvider, DWORD dwProvType, DWORD dwFlags))
-// Native cache xCryptOffsReleaseContext: samp.dll RVA: 0x0016c38c
+// 0x0016c38c
 // 0x000651a0
 CRYPT_IMPL_FN(ReleaseContext, BOOL, (HCRYPTPROV hProv, DWORD dwFlags))
-// Native cache xCryptOffsCreateHash: samp.dll RVA: 0x0016c390
+// 0x0016c390
 // 0x000651d0
 CRYPT_IMPL_FN(CreateHash, BOOL, (HCRYPTPROV hProv, ALG_ID Algid, HCRYPTKEY hKey, DWORD dwFlags, HCRYPTHASH* phHash))
-// Native cache xCryptOffsDestroyHash: samp.dll RVA: 0x0016c394
+// 0x0016c394
 // 0x00065200
 CRYPT_IMPL_FN(DestroyHash, BOOL, (HCRYPTHASH hHash))
-// Native cache xCryptOffsHashData: samp.dll RVA: 0x0016c398
+// 0x0016c398
 // 0x00065230
 CRYPT_IMPL_FN(HashData, BOOL, (HCRYPTHASH hHash, BYTE* pbData, DWORD dwDataLen, DWORD dwFlags))
-// Native cache xCryptOffsDestroyKey: samp.dll RVA: 0x0016c39c
+// 0x0016c39c
 // 0x00065260
 CRYPT_IMPL_FN(DestroyKey, BOOL, (HCRYPTKEY hKey))
-// Native cache xCryptOffsImportKey: samp.dll RVA: 0x0016c3a0
+// 0x0016c3a0
 // 0x00065290
 CRYPT_IMPL_FN(ImportKey, BOOL, (HCRYPTPROV hProv, BYTE* pbData, DWORD dwDataLen, HCRYPTKEY hPubKey, DWORD dwFlags, HCRYPTKEY* phKey))
-// Native cache xCryptOffsVerifySignature: samp.dll RVA: 0x0016c3a4
+// 0x0016c3a4
 // 0x000652c0
 CRYPT_IMPL_FN(VerifySignature, BOOL, (HCRYPTHASH hHash, BYTE* pbSignature, DWORD dwSigLen, HCRYPTKEY hPubKey, LPCSTR sDescription, DWORD dwFlags))
 

@@ -25,11 +25,11 @@ DWORD g_clientInputOutsideClick = 0;
 // 0x0016be88
 DWORD g_clientScoreboardOutsideClick = 0;
 // 0x0016be8c
-DWORD g_unused16BE8C = 0;
+DWORD dwSubclassUnused1 = 0;
 // 0x0016be90
-DWORD g_unused16BE90 = 0;
+DWORD dwSubclassUnused2 = 0;
 // 0x0016be94
-DWORD g_unused16BE94 = 0;
+DWORD dwSubclassUnused3 = 0;
 
 // 0x000610d0
 LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam)
@@ -105,7 +105,6 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
     if (g_renderPanel && g_guiPanelDialog && g_renderPanel->IsShown() && !pScoreBoard->m_bEnabled && !pCmdWindow->m_bEnabled && !pGame->IsMenuActive() &&
         g_guiPanelDialog->MsgProc(window, message, wparam, lparam))
         return 0;
-    // Native snapshots these five pointers before its message switch.
     CCmdWindow* input = pCmdWindow;
     CScoreBoard* scoreboard = pScoreBoard;
     CObjectEdit* edit = g_deviceObjectEdit;
@@ -217,7 +216,6 @@ LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lpa
 // 0x00060d90
 void SwitchWindowedMode()
 {
-    // GTA SA virtual addresses: current mode C97C18, mode table C97C48, change-mode 745C70.
     int* current = (int*)0xc97c18;
     int mode = *current;
     DWORD* entry = (DWORD*)(*(DWORD*)0xc97c48 + mode * 20);
@@ -250,7 +248,7 @@ int GetScreenshotFileName(std::string* path)
         FindClose(found);
     }
     path->assign(candidate);
-    // If all names exist, native reports1000 but retains the final999 filename.
+    // if all names exist it reports 1000 but keeps 999 in the name
     return index;
 }
 

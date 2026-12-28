@@ -59,7 +59,6 @@ BOOL GameShouldSuppressMarker(int model, float x, float y, float z)
 // 0x0009cb50
 void GameRemoveLodBuildings(float x, float y, float z, float radius)
 {
-    // GTA SA virtual addresses: count 0x00c73f98, inline 18-byte records 0x00c73fa0
     int count = *(int*)0xc73f98;
     short* record = (short*)0xc73fa0;
     for (int i = 0; i < count; i++, record += 9)
@@ -86,7 +85,6 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
     {
         ENTITY_TYPE* entity = (ENTITY_TYPE*)(pool + i * GAME_BUILDING_SIZE);
         DWORD vtable = entity->vtable;
-        // GTA SA virtual address: skipped backend type
         if (vtable && vtable != 0x863c40 && (entity->nModelIndex == model || model == -1))
         {
             MATRIX4X4* matrix = entity->mat;
@@ -105,7 +103,6 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
     {
         ENTITY_TYPE* entity = (ENTITY_TYPE*)(pool + i * GAME_BUILDING_SIZE);
         DWORD vtable = entity->vtable;
-        // GTA SA virtual address: skipped backend type
         if (vtable && vtable != 0x863c40 && (entity->nModelIndex == model || model == -1))
         {
             MATRIX4X4* matrix = entity->mat;
@@ -124,7 +121,6 @@ void GameRemoveBuildingsInRange(int model, float x, float y, float z, float radi
     {
         ENTITY_TYPE* entity = (ENTITY_TYPE*)(pool + i * GAME_OBJECT_SIZE);
         DWORD vtable = entity->vtable;
-        // GTA SA virtual address: skipped backend type
         if (vtable && vtable != 0x863c40 && (entity->nModelIndex == model || model == -1))
         {
             MATRIX4X4* matrix = entity->mat;
@@ -156,7 +152,6 @@ void GameHideAllWorldEntities()
     g_hookSuppressAllMarkers = 1;
 }
 
-// CRT helper uses x87 ST0 for its argument/result, rather than a C stack argument.
 // 0x000fce60
 extern "C" void __cdecl _CIasin();
 

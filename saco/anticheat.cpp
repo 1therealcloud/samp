@@ -11,7 +11,7 @@ extern DWORD g_clientIntegrityFrameCounter;
 extern DWORD g_clientIntegrityFrameFirst;
 extern DWORD g_clientIntegrityFramePrevious;
 // 0x0018dc20
-BYTE g_nativeDebugFlag18DC20 = 0;
+BYTE g_unusedDebugFlag = 0;
 // 0x0018dc24
 DWORD g_integrityVehicleChecksum = 0;
 // 0x0018dc28
@@ -28,8 +28,6 @@ DWORD g_clientStartupMarker = 0;
 unsigned long dwD3D9DllBaseAddr = 0; // CheckDuplicateD3D9Dlls (legacy)
 // 0x0018dc40
 unsigned long dwD3D9DllSize = 0; // CheckDuplicateD3D9Dlls (legacy)
-
-
 
 // 0x0009d690
 DWORD* GameIntegrityVehicleArray()
@@ -189,7 +187,6 @@ unsigned long CheckDuplicateD3D9Dlls() // legacy
     }
     do
     {
-        // Native keeps this unbounded intermediate copy before its exact strcmp.
         strcpy(moduleName, entry.szModule);
         if (!strcmp(d3d9Name, moduleName))
         {

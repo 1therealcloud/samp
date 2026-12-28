@@ -1,13 +1,8 @@
 #ifndef MAIN_H
 #define MAIN_H
 
-// Include order follows 0.2x main.h. Inline members are emitted as COMDATs in
-// the textual order of their definitions, and the linker keeps the copy from the
-// first object, so this order is visible in the binary (see tools/pe-match).
-// Verified from the original layout: dxstdafx.h (forced include) < game.h <
-// BitStream.h < localplayer < remoteplayer < playerpool < vehiclepool <
-// objectpool < netgame < custommodels / cmdwindow. Entries for headers that
-// 0.2x lacks are placed by analogy and remain unverified.
+// the include order is from 0.2x and is visible in the binary: inline functions
+// come out in the order of their definitions
 // clang-format off
 #include <stdio.h>
 #include <windows.h>
@@ -69,13 +64,10 @@ extern CCmdWindow* pCmdWindow;
 extern CChatWindow* pChatWindow;
 // 0x002aca24
 extern CNetGame* pNetGame;
-// Opaque native startup marker; callers and write are established, broader
-// meaning is not assigned from the address alone.
 // 0x0018dc38
 extern DWORD g_clientStartupMarker;
 // 0x0009db90
 void GameMarkStartupStage();
-// CRT _beginthread callback. Native termination is ExitThread, not _endthread.
 // 0x000c5150
 void __cdecl LaunchMonitor(void* argument);
 
@@ -83,10 +75,8 @@ void __cdecl LaunchMonitor(void* argument);
 extern HMODULE hInstance;
 // 0x000c6780
 BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved);
-// Crash diagnostics are declared in exceptions.h.
 // 0x00060430
 LONG WINAPI exc_handler(EXCEPTION_POINTERS* exception);
-// Native frame callback.
 // 0x000c66b0
 void TheGameLoop();
 
@@ -104,7 +94,7 @@ void DoInitStuff();
 int GetScreenshotFileName(std::string* path);
 // 0x00075040
 void ClientCaptureScreenshot();
-// Render-target capture; returns 1..4 for surface-operation failure, otherwise 0.
+// 0 if all went well, 1..4 if a surface call failed
 // 0x00073b80
 int ClientSaveRenderTarget(IDirect3DDevice9* device, const char* filename);
 // 0x0016be78
@@ -113,7 +103,6 @@ extern WNDPROC hOldProc;
 void ClientRefreshWindowProcedure();
 // 0x00061970
 BOOL SubclassGameWindow();
-// Native message routing; downstream input/UI dependencies remain explicit.
 // 0x000610d0
 LRESULT CALLBACK NewWndProc(HWND window, UINT message, WPARAM wparam, LPARAM lparam);
 // 0x0016be84
@@ -124,7 +113,6 @@ extern DWORD g_clientScoreboardOutsideClick;
 BOOL HandleCharacterInput(unsigned int character);
 // 0x00060d90
 void SwitchWindowedMode();
-// Keyboard release dispatcher remains a dependency.
 // 0x00060de0
 BOOL HandleKeyPress(unsigned int key);
 

@@ -111,6 +111,13 @@ struct GamePedBone
 };
 
 // the few RenderWare fields that are read directly
+enum
+{
+    RW_ATOMIC = 1,
+    RW_GEOMETRY_PRELIT = 8,
+    RW_GEOMETRY_MODULATE = 0x40
+};
+
 struct GameRwObject
 {
     BYTE type;
@@ -125,16 +132,33 @@ struct GameRwTexture
     void* raster;
     BYTE unknown04[12];
     char name[32];
+    BYTE unknown30[32];
+    DWORD filterAddressing;
+};
+
+struct GameRwColor
+{
+    BYTE red, green, blue, alpha;
+};
+
+struct GameRwSurface
+{
+    float ambient, specular, diffuse;
 };
 
 struct GameRwMaterial
 {
     GameRwTexture* texture;
+    GameRwColor color;
+    void* pipeline;
+    GameRwSurface surface;
 };
 
 struct GameRwGeometry
 {
-    BYTE unknown00[0x20];
+    BYTE unknown00[8];
+    DWORD flags;
+    BYTE unknown0c[20];
     GameRwMaterial** materials;
     int materialCount;
     BYTE unknown28[0x50];

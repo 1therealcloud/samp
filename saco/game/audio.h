@@ -9,13 +9,11 @@ class CAudio
 public:
     BOOL m_bSoundLoaded;
     bool m_bOutdoorAmbienceTrackDisabled;
-    // inline
     CAudio() : m_bSoundLoaded(FALSE), m_bOutdoorAmbienceTrackDisabled(false) {}
     // 0x000a2030
     int GetRadioStation();
     // 0x000a2060
     void StartRadio(int station);
-    // Native wrapper at A2080; external A2260 anchor points into HUD code.
     // 0x000a2080
     void StopRadio();
     // 0x000a20a0

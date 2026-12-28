@@ -2,14 +2,23 @@
 #define SAMP_GAME_DEBUG_H
 #include <stdio.h>
 #include <windows.h>
-// Names follow the 0.2x task helper family; DL name lookup is disabled natively.
-// The unused task parameter follows that reference; DL consumes no argument.
 // 0x000b3cf0
 const char* GetTaskNameFromTask(void* task);
+// task types of the game
+enum
+{
+    TASK_COMPLEX_FALL_AND_GET_UP = 208,
+    TASK_COMPLEX_JUMP = 211,
+    TASK_COMPLEX_IN_WATER = 268,
+    TASK_SIMPLE_NAMED_ANIM = 401,
+    TASK_COMPLEX_LEAVE_CAR = 704,
+    TASK_SIMPLE_SLIDE_TO_COORD = 934,
+    TASK_SIMPLE_FIGHT = 1016,
+    TASK_SIMPLE_GANG_DRIVEBY = 1022,
+};
 // 0x0011f56c
 // 0x000b3ca0
 DWORD GetTaskTypeFromTask(void* task);
-// Validates the raw GTA vtable range before calling virtual slot +8.
 // 0x000b3c50
 void* GetNextTaskFromTask(void* task);
 struct VECTOR;
@@ -37,16 +46,14 @@ extern DWORD g_debugSelectionFlagB;
 // 0x0011c198
 // 0x0009df10
 void GameBuildRecreateVehicle();
-// Historical public name; the body is the native vehicle selector.
 // 0x0009df50
 void GameDrawDebugEntities();
 // 0x000b3a00
 DWORD __stdcall GameCountUnusedModelSlots();
 #endif
 
-// Raw original debug export state; broader flag semantics remain unresolved.
 // 0x0018dc20
-extern BYTE g_nativeDebugFlag18DC20;
+extern BYTE g_unusedDebugFlag;
 // 0x0018dd50
 extern float g_debugHeightmapStartX;
 // 0x0018dde4
@@ -57,7 +64,6 @@ extern DWORD g_debugHeightmapStage;
 extern DWORD g_debugHeightmapFlagCopy;
 // 0x0018de2c
 extern FILE* g_debugHeightmapFile;
-// Existing shared mode storage in custommodels.cpp.
 // 0x00117d30
 // 0x0009dc80
 float GameDebugGroundHeight(const VECTOR* position);
@@ -66,7 +72,7 @@ void GameDebugWriteHeightmap();
 // 0x0009dda0
 void GameDebugOpenHeightmap();
 // 0x0009d3a0
-void __stdcall GameSetNativeDebugFlag18DC20(BYTE value);
+void __stdcall GameSetUnusedDebugFlag(BYTE value);
 
 #ifndef SAMP_GAME_DEBUG_PLACEMENT_H
 #define SAMP_GAME_DEBUG_PLACEMENT_H

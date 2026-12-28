@@ -7,7 +7,6 @@
 
 #include "playerinfo.h"
 
-// Packed native pool; inclusive ID1004 accesses retain observed adjacent storage behavior.
 class CRemotePlayer;
 class CLocalPlayer;
 class CObject;
@@ -16,7 +15,6 @@ struct VECTOR;
 class CPlayerPool
 {
 public:
-    // Raw player-info DWORD +4; broader flag semantics not established.
     // 0x0000e300
     DWORD GetPlayerInfoFlag(WORD player)
     {
@@ -65,7 +63,6 @@ public:
         return m_wLocalPlayerID;
     }
 
-    // Returns the raw slot DWORD, not a normalized bool.
     // 0x000010b0
     DWORD GetSlotState(WORD player)
     {
@@ -73,7 +70,7 @@ public:
             return 0;
         return m_bPlayerSlotState[player];
     }
-    // Native accepts adjacent ID1004 without checking connected state.
+    // also accepts id 1004, connected or not
     // 0x000010d0
     CPlayerInfo* GetPlayerInfo(WORD player)
     {
@@ -81,7 +78,7 @@ public:
             return m_pPlayers[player];
         return 0;
     }
-    // The original also accepts player ID 1004.
+    // also accepts id 1004
     // 0x000010f0
     CRemotePlayer* GetAt(WORD player)
     {
@@ -100,12 +97,10 @@ public:
     {
         m_strLocalPlayerName = text;
     }
-    // Raw slot write, including adjacent ID1004; no ownership/connected-state change.
     // 0x00013630
     void SetAt(WORD player, CPlayerInfo* info);
     // 0x000136c0
     BOOL Process();
-    // Fourth raw word is copied into both native ray records.
     // 0x00013c50
     WORD FindInRay(float maxCameraDistance, const VECTOR* origin, const VECTOR* end, float radius);
     int m_iLocalPlayerScore;
@@ -117,10 +112,9 @@ public:
     DWORD m_dwSavedCollision[1004];
     CPlayerInfo* m_pPlayers[1004];
     int m_iLargestID;
-    // Connected slots must equal1, not merely be nonzero.
+    // connected means exactly 1
     // 0x000139f0
     void DeactivateAll();
-    // Native admits adjacent ID1004, without a connected-state requirement.
     // 0x0001da50
     void SetPlayerName(WORD player, const char* text)
     {
@@ -131,10 +125,9 @@ public:
     CPlayerPool();
     // 0x00013fd0
     ~CPlayerPool();
-    // Native constructs the info before validating the inclusive ID1004.
+    // the info is created before the id is checked
     // 0x00014100
     BOOL New(WORD id, const char* name, DWORD npc);
-    // Native reason word is ignored; this entry pops eight bytes.
     // 0x00013f40
     BOOL Delete(WORD id, BYTE reason);
     // 0x00013650
@@ -171,7 +164,6 @@ public:
     {
         return m_dwLocalPlayerPing;
     }
-    // MSVC small-string storage; native accepts the adjacent ID1004 as well.
     // 0x000170d0
     const char* GetPlayerName(WORD player)
     {
@@ -182,13 +174,11 @@ public:
             return 0;
         return info->GetName();
     }
-    // Local accessories first, then connected remote-player accessories.
+    // local accessories first, then the remote ones
     // 0x00013a40
     CObject* FindAccessory(void* backend);
-    // Local pose/accessories first, then remote slots whose connected DWORD equals1.
     // 0x00013840
     void ProcessPedAttachments();
-    // Matches the GTA ped backend and retains live pool reloads after backend calls.
     // 0x000137c0
     WORD FindRemotePlayerIDFromGtaPtr(void* ped);
     // 0x00001a80 (out-of-line copy, called from the naked hooks)
@@ -208,7 +198,6 @@ extern DWORD g_playerPoolProcessCount;
 extern DWORD iNumPlayersInRange;
 // 0x00156ac4
 extern DWORD iCyclesUntilNextCount;
-// No this pointer consumed; original class ownership not established.
 // 0x00003ff0
 DWORD GetCachedActivePlayerCount();
 

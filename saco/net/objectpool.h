@@ -40,7 +40,7 @@ public:
     void Draw();
     // 0x00012ad0
     void DrawLast();
-    // Native Create has no ID bounds guard.
+    // no bounds check
     // 0x000127d0
     BOOL New(WORD id, int model, VECTOR position, VECTOR rotation, float drawDistance);
     // 0x00012700
@@ -51,10 +51,10 @@ public:
     void UpdateLargestId();
     // 0x00012730
     int GetCount();
-    // The original also accepts object ID 1000.
+    // also accepts id 2100
     // 0x00012750
     BOOL Delete(WORD id);
-    // Starts at slot1, snapshots largest ID and ignores active flags.
+    // starts at 1, does not look at the active flags
     // 0x000128d0
     CObject* GetFromGtaPtr(void* backend);
     // 0x00012910
@@ -74,14 +74,13 @@ public:
     void ShutdownMaterials();
 };
 #pragma pack(pop)
-// Native copies all five words; the fifth is intentionally uninitialized stack data.
+// the fifth word is not initialized
 // 0x00156b5c
 extern GameEntityCollisionShape g_objectPoolRayOrigin;
 // 0x00156b48
 extern GameEntityCollisionShape g_objectPoolRayEnd;
 // 0x00156b70
 extern CObject* g_objectPoolRayDebugObject;
-// No this pointer is consumed; class ownership and callers are not established.
 // 0x00012f50
 void DrawObjectPoolCollisionDebug();
 // 0x00156b74

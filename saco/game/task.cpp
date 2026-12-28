@@ -3,7 +3,7 @@
 
 #include "exceptions.h"
 #include "game/playerped.h"
-// The default constructor deliberately leaves m_bSelfCreated untouched.
+// m_bSelfCreated is not set here
 // 0x000b2180
 __declspec(noinline) CTask::CTask()
 {
@@ -27,11 +27,10 @@ __declspec(noinline) CTask::CTask(BYTE* task)
     Create(task);
 }
 
-// Native destruction only resets the vptr; Destroy is a separate operation.
+// the task itself is removed by Destroy
 // 0x000b21a0
 __declspec(noinline) CTask::~CTask() {}
 
-// GTA SA virtual address: 0x0061A5A0, backend task allocation.
 // 0x000b21b0
 void CTask::Create(DWORD bytes)
 {
@@ -73,7 +72,7 @@ CTask* CTask::CreateCopy()
     return new CTask(task);
 }
 
-// Native self-created tasks use deletion flag 0; attached tasks use flag 1.
+// self-created tasks are deleted with flag 0, attached ones with 1
 // 0x000b2200
 __declspec(noinline) void CTask::Destroy()
 {
@@ -109,8 +108,6 @@ __declspec(noinline) void CTask::Destroy()
     m_pTaskType = 0;
     m_pPlayerPed = 0;
 }
-// GTA SA virtual address: 0x00681AF0, task-manager thiscall, three arguments.
-// Existing shared player-context pointer at RVA 151960 is reloaded on reset.
 // 0x000b2260
 void CTask::ApplyToPed(CPlayerPed* ped)
 {
@@ -152,7 +149,6 @@ DWORD CTask::GetID()
     return result;
 }
 
-// GTA SA virtual vtable address: 0x0086D48C, backend base-task sentinel.
 // 0x000b22e0
 BOOL CTask::IsDestroyed()
 {
@@ -160,7 +156,6 @@ BOOL CTask::IsDestroyed()
         return TRUE;
     return *(DWORD*)m_pTaskType == 0x86d48c;
 }
-// Native widens AL without normalizing it to a C++ bool.
 // 0x000b2300
 BOOL CTask::IsSimple()
 {
@@ -180,7 +175,6 @@ BOOL CTask::IsSimple()
     return result;
 }
 
-// GTA SA virtual address: 0x0067B4E0. Wrapper remains 16 bytes; backend is 112.
 // 0x000b2330
 CTaskJetpack::CTaskJetpack()
 {
@@ -206,8 +200,7 @@ CTaskJetpack::CTaskJetpack(BYTE* task)
     m_pPlayerPed = 0;
     Create(task);
 }
-// Clear the attached ped's jetpack task slot before the explicit Destroy call.
-// No backend/manager null guards beyond the native wrapper-ped check.
+// clear the jetpack slot of the ped first
 // 0x000b23b0
 CTaskJetpack::~CTaskJetpack()
 {
@@ -218,7 +211,6 @@ CTaskJetpack::~CTaskJetpack()
     }
     CTask::Destroy();
 }
-// GTA SA virtual address: 0x006786C0. Backend args: fallType, zero, number.
 // 0x000b2410
 CTaskTakeDamageFall::CTaskTakeDamageFall(DWORD fallType, DWORD number)
 {
@@ -237,7 +229,6 @@ CTaskTakeDamageFall::CTaskTakeDamageFall(DWORD fallType, DWORD number)
     // clang-format on
 }
 
-// GTA SA virtual address: 0x00634EF0; no stack arguments, backend extent12.
 // 0x000b2460
 CTaskUseGoggles::CTaskUseGoggles()
 {
@@ -254,7 +245,6 @@ CTaskUseGoggles::CTaskUseGoggles()
     }
     // clang-format on
 }
-// GTA SA virtual address: 0x00667CD0; backend extent48.
 // 0x000b24a0
 CTaskGoToPoint::CTaskGoToPoint(DWORD moveState, const VECTOR* target, float radius, DWORD moveTowards, DWORD finalFlag)
 {
@@ -275,8 +265,6 @@ CTaskGoToPoint::CTaskGoToPoint(DWORD moveState, const VECTOR* target, float radi
     // clang-format on
 }
 
-// GTA SA virtual address: 0x00621190; backend extent92. Native argument order:
-// target, duckingConditions, duckTime, duckChance, competence (full raw words).
 // 0x000b24f0
 CTaskKillPedOnFootArmed::CTaskKillPedOnFootArmed(DWORD competence, DWORD duckTime, DWORD duckChance, DWORD duckingConditions, void* target)
 {

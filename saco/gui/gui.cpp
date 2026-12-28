@@ -295,7 +295,6 @@ void CALLBACK ClientGuiScoreboardEvent(UINT event, int id, CDXUTControl* control
 // 0x000c6c60
 void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, void* context)
 {
-    // Native resolves these pointers even for events that do not dispatch a command.
     CNetGamePools* pools = pNetGame->m_pPools;
     CPlayerPool* players = pools->m_pPlayerPool;
     CLocalPlayer* local = players->m_pLocalPlayer;
@@ -316,7 +315,6 @@ void CALLBACK ClientGuiSpawnEvent(UINT event, int id, CDXUTControl* control, voi
     }
 }
 
-// Both empty callbacks are confirmed native RET 16 bodies.
 // 0x000c6cc0
 void CALLBACK ClientGuiPanelEvent(UINT event, int id, CDXUTControl* control, void* context) {}
 

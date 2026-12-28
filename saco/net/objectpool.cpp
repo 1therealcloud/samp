@@ -17,11 +17,11 @@ CObject* g_objectPoolRayDebugObject = 0;
 // 0x00156b74
 DWORD g_objectPoolLastTick = 0;
 // 0x00156b78
-DWORD g_unused156B78 = 0;
+DWORD dwObjectPoolUnused1 = 0;
 // 0x00156b7c
-DWORD g_unused156B7C = 0;
+DWORD dwObjectPoolUnused2 = 0;
 // 0x00156b80
-DWORD g_unused156B80 = 0;
+DWORD dwObjectPoolUnused3 = 0;
 
 // 0x000126a0
 void CObjectPool::UpdateLargestId()

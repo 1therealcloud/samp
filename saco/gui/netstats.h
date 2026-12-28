@@ -15,7 +15,6 @@ public:
     // 0x000607f0
     void Draw();
 };
-// Native buffers have unsafe writes/concatenations; overflow adjacency is unproven.
 // 0x00163a78
 extern char szDrawLine[1024];
 // 0x00163e78
