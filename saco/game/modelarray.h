@@ -54,26 +54,20 @@ struct CModelArray
 template <class T>
 DWORD CModelArray<T>::Insert(T value)
 {
-    DWORD previous = count, index = 0;
-    if (previous)
+    DWORD previous = GetCount();
+    int index = -1;
+    for (DWORD i = 0; i != GetCount(); i++)
     {
-        T* entries = items;
-        T* slot = entries;
-        do
+        if (!items[i])
         {
-            if (!*slot)
-            {
-                if ((int)index >= 0)
-                {
-                    entries[index] = value;
-                    return index;
-                }
-                break;
-            }
-            ++index;
-            ++slot;
+            index = i;
+            break;
         }
-        while (index != previous);
+    }
+    if (index >= 0)
+    {
+        items[index] = value;
+        return index;
     }
     if (!Resize(previous + 1))
         return 0xffffffff;
@@ -94,18 +88,14 @@ bool CModelArray<T>::Resize(DWORD size)
         count = 0;
         return true;
     }
-    T* replacement = (T*)realloc(items, size * 4);
+    T* replacement = (T*)realloc(items, size * sizeof(T));
     if (!replacement)
         return false;
     items = replacement;
-    DWORD i = count;
-    if (i < size)
+    if (count < size)
     {
-        do
-        {
+        for (DWORD i = count; i != size; i++)
             items[i] = 0;
-        }
-        while (++i != size);
     }
     count = size;
     return true;
@@ -114,20 +104,12 @@ bool CModelArray<T>::Resize(DWORD size)
 template <class T>
 void CModelArray<T>::Trim()
 {
-    DWORD size = GetCount();
     DWORD i = 0;
     DWORD last = 0xffffffff;
-    if (size)
+    for (; i != GetCount(); i++)
     {
-        T* item = items;
-        do
-        {
-            if (*item)
-                last = i;
-            ++i;
-            ++item;
-        }
-        while (i != size);
+        if (items[i])
+            last = i;
     }
     if (last == 0xffffffff)
         Resize(0);

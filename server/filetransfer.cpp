@@ -23,50 +23,23 @@ CFileTransfer::CFileTransfer()
 {
 	m_pFile = NULL;
 	m_dwStartTick = RakNet::GetTime();
+	m_PlayerID = INVALID_PLAYER_ID;
 	m_byteState = TRANSFER_STATE_NONE;
 	m_dwSent = 0;
 	m_byteUnused = 0;
-	m_PlayerID = INVALID_PLAYER_ID;
 }
 
 //----------------------------------------------------
 
 // 0x4880d0
 
-void CFileTransfer::Close()
+CFileTransfer::~CFileTransfer()
 {
 	if (m_pFile)
 	{
 		fclose(m_pFile);
 		m_pFile = NULL;
 	}
-}
-
-//----------------------------------------------------
-
-// 0x4880f0
-
-int CFileTransfer::ReadChunk()
-{
-	BYTE byteProps[LZMA_PROPS_SIZE];
-	BYTE byteRaw[TRANSFER_CHUNK_SIZE];
-	size_t uiPropsSize = LZMA_PROPS_SIZE;
-
-	if (feof(m_pFile))
-	{
-		fclose(m_pFile);
-		m_pFile = NULL;
-		return -1;
-	}
-
-	m_uiRawSize = fread(byteRaw, 1, TRANSFER_CHUNK_SIZE, m_pFile);
-	m_uiCompressedSize = TRANSFER_CHUNK_SIZE;
-	int iRet = LzmaCompress(m_byteCompressed, &m_uiCompressedSize, byteRaw, m_uiRawSize, byteProps, &uiPropsSize, 1, 0x10000, 3, 0, 2, 32, 1);
-	if (iRet != SZ_OK) logprintf("Compress error: %d", iRet);
-
-	m_byteState = TRANSFER_STATE_SENDING;
-	m_dwSent = 0;
-	return m_uiCompressedSize;
 }
 
 //----------------------------------------------------
@@ -129,6 +102,34 @@ void CFileTransfer::Start(BYTE byteFileType, DWORD dwChecksum, char *szFileName,
 	m_uiCompressedSize = 0;
 	m_dwChunk = 0;
 	m_dwChunkCount = dwFileSize / TRANSFER_CHUNK_SIZE;
+}
+
+//----------------------------------------------------
+
+// 0x4880f0
+
+int CFileTransfer::ReadChunk()
+{
+	BYTE byteProps[LZMA_PROPS_SIZE];
+	BYTE byteRaw[TRANSFER_CHUNK_SIZE];
+	size_t uiPropsSize = LZMA_PROPS_SIZE;
+
+	if (feof(m_pFile))
+	{
+		fclose(m_pFile);
+		m_pFile = NULL;
+		return -1;
+	}
+
+	size_t uiRead = fread(byteRaw, 1, TRANSFER_CHUNK_SIZE, m_pFile);
+	m_uiRawSize = uiRead;
+	m_uiCompressedSize = TRANSFER_CHUNK_SIZE;
+	int iRet = LzmaCompress(m_byteCompressed, &m_uiCompressedSize, byteRaw, uiRead, byteProps, &uiPropsSize, 1, 0x10000, 3, 0, 2, 32, 1);
+	if (iRet != SZ_OK) logprintf("Compress error: %d", iRet);
+
+	m_byteState = TRANSFER_STATE_SENDING;
+	m_dwSent = 0;
+	return m_uiCompressedSize;
 }
 
 //----------------------------------------------------

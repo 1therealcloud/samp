@@ -1065,7 +1065,7 @@ int CGameMode::OnPlayerClickPlayer(cell playerid, cell clickedplayerid, cell sou
 	cell ret = 0;
 
 	if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)playerid))
-		return (int)ret;
+		return 0;
 
 	if (!amx_FindPublic(&m_amx, "OnPlayerClickPlayer", &idx))
 	{
@@ -1085,12 +1085,13 @@ int CGameMode::OnPlayerTakeDamage(cell playerid, cell issuerid, float fAmount, c
 {
 	int idx;
 	cell ret = 0;
+	cell cAmount = amx_ftoc(fAmount);
 
 	if (!amx_FindPublic(&m_amx, "OnPlayerTakeDamage", &idx))
 	{
 		amx_Push(&m_amx, bodypart);
 		amx_Push(&m_amx, weaponid);
-		amx_Push(&m_amx, amx_ftoc(fAmount));
+		amx_Push(&m_amx, cAmount);
 		amx_Push(&m_amx, issuerid);
 		amx_Push(&m_amx, playerid);
 		amx_Exec(&m_amx, &ret, idx);
@@ -1106,12 +1107,13 @@ int CGameMode::OnPlayerGiveDamage(cell playerid, cell damagedid, float fAmount, 
 {
 	int idx;
 	cell ret = 0;
+	cell cAmount = amx_ftoc(fAmount);
 
 	if (!amx_FindPublic(&m_amx, "OnPlayerGiveDamage", &idx))
 	{
 		amx_Push(&m_amx, bodypart);
 		amx_Push(&m_amx, weaponid);
-		amx_Push(&m_amx, amx_ftoc(fAmount));
+		amx_Push(&m_amx, cAmount);
 		amx_Push(&m_amx, damagedid);
 		amx_Push(&m_amx, playerid);
 		amx_Exec(&m_amx, &ret, idx);
@@ -1127,12 +1129,13 @@ int CGameMode::OnPlayerGiveDamageActor(cell playerid, cell actorid, float fAmoun
 {
 	int idx;
 	cell ret = 0;
+	cell cAmount = amx_ftoc(fAmount);
 
 	if (!amx_FindPublic(&m_amx, "OnPlayerGiveDamageActor", &idx))
 	{
 		amx_Push(&m_amx, bodypart);
 		amx_Push(&m_amx, weaponid);
-		amx_Push(&m_amx, amx_ftoc(fAmount));
+		amx_Push(&m_amx, cAmount);
 		amx_Push(&m_amx, actorid);
 		amx_Push(&m_amx, playerid);
 		amx_Exec(&m_amx, &ret, idx);
@@ -1201,12 +1204,15 @@ int CGameMode::OnPlayerClickMap(cell playerid, float fX, float fY, float fZ)
 {
 	int idx;
 	cell ret = 0;
+	cell cX = amx_ftoc(fX);
+	cell cY = amx_ftoc(fY);
+	cell cZ = amx_ftoc(fZ);
 
 	if (!amx_FindPublic(&m_amx, "OnPlayerClickMap", &idx))
 	{
-		amx_Push(&m_amx, amx_ftoc(fZ));
-		amx_Push(&m_amx, amx_ftoc(fY));
-		amx_Push(&m_amx, amx_ftoc(fX));
+		amx_Push(&m_amx, cZ);
+		amx_Push(&m_amx, cY);
+		amx_Push(&m_amx, cX);
 		amx_Push(&m_amx, playerid);
 		amx_Exec(&m_amx, &ret, idx);
 	}
@@ -1260,15 +1266,21 @@ int CGameMode::OnPlayerEditObject(cell playerid, cell playerobject, cell objecti
 {
 	int idx;
 	cell ret = 0;
+	cell cX = amx_ftoc(fX);
+	cell cY = amx_ftoc(fY);
+	cell cZ = amx_ftoc(fZ);
+	cell cRotX = amx_ftoc(fRotX);
+	cell cRotY = amx_ftoc(fRotY);
+	cell cRotZ = amx_ftoc(fRotZ);
 
 	if (!amx_FindPublic(&m_amx, "OnPlayerEditObject", &idx))
 	{
-		amx_Push(&m_amx, amx_ftoc(fRotZ));
-		amx_Push(&m_amx, amx_ftoc(fRotY));
-		amx_Push(&m_amx, amx_ftoc(fRotX));
-		amx_Push(&m_amx, amx_ftoc(fZ));
-		amx_Push(&m_amx, amx_ftoc(fY));
-		amx_Push(&m_amx, amx_ftoc(fX));
+		amx_Push(&m_amx, cRotZ);
+		amx_Push(&m_amx, cRotY);
+		amx_Push(&m_amx, cRotX);
+		amx_Push(&m_amx, cZ);
+		amx_Push(&m_amx, cY);
+		amx_Push(&m_amx, cX);
 		amx_Push(&m_amx, response);
 		amx_Push(&m_amx, objectid);
 		amx_Push(&m_amx, playerobject);
@@ -1286,12 +1298,15 @@ int CGameMode::OnPlayerSelectObject(cell playerid, cell type, cell objectid, cel
 {
 	int idx;
 	cell ret = 0;
+	cell cX = amx_ftoc(fX);
+	cell cY = amx_ftoc(fY);
+	cell cZ = amx_ftoc(fZ);
 
 	if (!amx_FindPublic(&m_amx, "OnPlayerSelectObject", &idx))
 	{
-		amx_Push(&m_amx, amx_ftoc(fZ));
-		amx_Push(&m_amx, amx_ftoc(fY));
-		amx_Push(&m_amx, amx_ftoc(fX));
+		amx_Push(&m_amx, cZ);
+		amx_Push(&m_amx, cY);
+		amx_Push(&m_amx, cX);
 		amx_Push(&m_amx, modelid);
 		amx_Push(&m_amx, objectid);
 		amx_Push(&m_amx, type);

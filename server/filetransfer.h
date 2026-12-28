@@ -44,11 +44,10 @@ public:
 	BYTE		m_byteFileType;
 
 	CFileTransfer();
-	~CFileTransfer() { Close(); };
+	~CFileTransfer();
 
 	void SetID(PLAYERID PlayerID) { m_PlayerID = PlayerID; };
 
-	void Close();
 	int ReadChunk();
 	void SendError();
 	void SendUrl(char *szUrl);

@@ -20,23 +20,23 @@ char szAnimationNames[1812][36] = {
 DWORD dwAnimationKeys[1812] = {0};
 #endif
 // 0x0009c870
-WORD GameFindAnimation(const char* library, const char* name)
+short GameFindAnimation(const char* library, const char* name)
 {
     char combined[40];
     int i = 0;
     if (!library || !name)
-        return 0xffff;
+        return -1;
     if (strlen(library) + strlen(name) > 36)
-        return 0xffff;
+        return -1;
     sprintf(combined, "%s:%s", library, name);
     Util_strupr(combined);
     while (i != 1812)
     {
         if (!strcmp(combined, szAnimationNames[i]))
-            return (WORD)(i + 1);
+            return (short)(i + 1);
         i++;
     }
-    return 0xffff;
+    return -1;
 }
 
 // 0x0009c950

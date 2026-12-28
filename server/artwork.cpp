@@ -14,68 +14,12 @@ Copyright 2004-2017 SA:MP Team
 #include "filechecks.h"
 
 //----------------------------------------------------
-// 0x496b70
+// 0x497480
 
-void CArtwork::SendFile(BYTE byteFileType, DWORD dwChecksum, char *szFileName, DWORD dwFileSize, PLAYERID PlayerID)
+CArtwork::CArtwork(char *szPath)
 {
-	if(pNetGame && pNetGame->GetPlayerPool())
-	{
-		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
-		if(pPlayer) pPlayer->m_pFileTransfer->Start(byteFileType,dwChecksum,szFileName,dwFileSize);
-	}
-}
-
-//----------------------------------------------------
-// 0x496bc0
-
-int CArtwork::CheckFile(char *szFileName, DWORD *pdwChecksum)
-{
-	char szPath[261];
-	sprintf(szPath,"%s/%s",m_szPath,szFileName);
-	return FileCheckSum(szPath,pdwChecksum);
-}
-
-//----------------------------------------------------
-// 0x496c00
-
-DWORD CArtwork::GetNameChecksum(char *szName)
-{
-	return CheckSum(0,szName,strlen(szName));
-}
-
-//----------------------------------------------------
-// 0x496c30
-
-int CArtwork::FilterFileName(char *szOut, int iMaxLen, char *szIn)
-{
-	int iLen = strlen(szIn);
-	int i = 0;
-	int iOut = 0;
-
-	while(i != iLen)
-	{
-		if(szIn[i] >= '-' && szIn[i] <= 'z') {
-			szOut[iOut] = szIn[i];
-			iOut++;
-		}
-		i++;
-	}
-	szOut[iOut] = '\0';
-	return iOut;
-}
-
-//----------------------------------------------------
-// 0x496c90
-
-char *CArtwork::GetLineParams(char *szLine)
-{
-	char *szStart = strchr(szLine,'(');
-	char *szEnd = strchr(szLine,')');
-	if(!szStart || !szEnd) return NULL;
-
-	strncpy(szLine,szStart+1,szEnd-szStart-1);
-	szLine[szEnd-szStart-1] = '\0';
-	return szLine;
+	memset(m_szPath,0,sizeof(m_szPath));
+	strncpy(m_szPath,szPath,MAX_PATH);
 }
 
 //----------------------------------------------------
@@ -134,6 +78,18 @@ ARTWORK_MODEL *CArtwork::FindByTxd(DWORD dwChecksum)
 }
 
 //----------------------------------------------------
+// 0x496b70
+
+void CArtwork::SendFile(BYTE byteFileType, DWORD dwChecksum, char *szFileName, DWORD dwFileSize, PLAYERID PlayerID)
+{
+	if(pNetGame && pNetGame->GetPlayerPool())
+	{
+		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
+		if(pPlayer) pPlayer->m_pFileTransfer->Start(byteFileType,dwChecksum,szFileName,dwFileSize);
+	}
+}
+
+//----------------------------------------------------
 // 0x496f60
 
 void CArtwork::ProcessRequest(PLAYERID PlayerID, BYTE byteFileType, DWORD dwChecksum)
@@ -184,6 +140,59 @@ void CArtwork::ProcessRequest(PLAYERID PlayerID, BYTE byteFileType, DWORD dwChec
 }
 
 //----------------------------------------------------
+// 0x496bc0
+
+int CArtwork::CheckFile(char *szFileName, DWORD *pdwChecksum)
+{
+	char szPath[261];
+	sprintf(szPath,"%s/%s",m_szPath,szFileName);
+	return FileCheckSum(szPath,pdwChecksum);
+}
+
+//----------------------------------------------------
+// 0x496c00
+
+DWORD CArtwork::GetNameChecksum(char *szName)
+{
+	return CheckSum(0,szName,strlen(szName));
+}
+
+//----------------------------------------------------
+// 0x496c30
+
+int CArtwork::FilterFileName(char *szOut, int iMaxLen, char *szIn)
+{
+	int iLen = strlen(szIn);
+	int i = 0;
+	int iOut = 0;
+
+	while(i != iLen)
+	{
+		if(szIn[i] >= '-' && szIn[i] <= 'z') {
+			szOut[iOut] = szIn[i];
+			iOut++;
+		}
+		i++;
+	}
+	szOut[iOut] = '\0';
+	return iOut;
+}
+
+//----------------------------------------------------
+// 0x496c90
+
+char *CArtwork::GetLineParams(char *szLine)
+{
+	char *szStart = strchr(szLine,'(');
+	char *szEnd = strchr(szLine,')');
+	if(!szStart || !szEnd) return NULL;
+
+	strncpy(szLine,szStart+1,szEnd-szStart-1);
+	szLine[szEnd-szStart-1] = '\0';
+	return szLine;
+}
+
+//----------------------------------------------------
 // 0x497120
 
 int CArtwork::GetBaseID(int iNewID)
@@ -194,49 +203,6 @@ int CArtwork::GetBaseID(int iNewID)
 		if(pModel->iNewID == iNewID) return pModel->iBaseID;
 	}
 	return -1;
-}
-
-//----------------------------------------------------
-
-int CArtwork::RemoveModel(DWORD dwIndex)
-{
-	ARTWORK_MODEL *pModel = m_Models.Get(dwIndex);
-	if(!pModel) return -1;
-
-	if(pNetGame)
-	{
-		RakNet::BitStream bsModel;
-
-		bsModel.Write(dwIndex);
-		bsModel.Write(pModel->byteType);
-		bsModel.Write(pModel->iVirtualWorld);
-		bsModel.Write(pModel->iBaseID);
-		bsModel.Write(pModel->iNewID);
-		bsModel.Write(pModel->dwDffChecksum);
-		bsModel.Write(pModel->dwTxdChecksum);
-		bsModel.Write(pModel->dwDffSize);
-		bsModel.Write(pModel->dwTxdSize);
-
-		pNetGame->BroadcastRPC(RPC_ScrCustomModelsReset,&bsModel,INVALID_PLAYER_ID,2);
-	}
-
-	free(pModel);
-	m_Models.Remove(dwIndex);
-	return dwIndex;
-}
-
-//----------------------------------------------------
-
-void CArtwork::RemoveModelByNewID(int iNewID)
-{
-	for(DWORD i = 0; i != m_Models.GetCount(); i++)
-	{
-		ARTWORK_MODEL *pModel = m_Models.Get(i);
-		if(pModel->iNewID == iNewID) {
-			RemoveModel(i);
-			return;
-		}
-	}
 }
 
 //----------------------------------------------------
@@ -298,15 +264,6 @@ DWORD CArtwork::AddModel(BYTE byteType, int iVirtualWorld, int iBaseID, int iNew
 }
 
 //----------------------------------------------------
-// 0x497480
-
-CArtwork::CArtwork(char *szPath)
-{
-	memset(m_szPath,0,sizeof(m_szPath));
-	strncpy(m_szPath,szPath,MAX_PATH);
-}
-
-//----------------------------------------------------
 // 0x4974c0
 
 void CArtwork::AddSimpleModel(char *szParams)
@@ -353,6 +310,49 @@ void CArtwork::ProcessLine(char *szLine)
 	}
 	else if(!strncmp(szLine,"AddSimpleModel",14)) {
 		AddSimpleModel(GetLineParams(szLine));
+	}
+}
+
+//----------------------------------------------------
+
+int CArtwork::RemoveModel(DWORD dwIndex)
+{
+	ARTWORK_MODEL *pModel = m_Models.Get(dwIndex);
+	if(!pModel) return -1;
+
+	if(pNetGame)
+	{
+		RakNet::BitStream bsModel;
+
+		bsModel.Write(dwIndex);
+		bsModel.Write(pModel->byteType);
+		bsModel.Write(pModel->iVirtualWorld);
+		bsModel.Write(pModel->iBaseID);
+		bsModel.Write(pModel->iNewID);
+		bsModel.Write(pModel->dwDffChecksum);
+		bsModel.Write(pModel->dwTxdChecksum);
+		bsModel.Write(pModel->dwDffSize);
+		bsModel.Write(pModel->dwTxdSize);
+
+		pNetGame->BroadcastRPC(RPC_ScrCustomModelsReset,&bsModel,INVALID_PLAYER_ID,2);
+	}
+
+	free(pModel);
+	m_Models.Remove(dwIndex);
+	return dwIndex;
+}
+
+//----------------------------------------------------
+
+void CArtwork::RemoveModelByNewID(int iNewID)
+{
+	for(DWORD i = 0; i != m_Models.GetCount(); i++)
+	{
+		ARTWORK_MODEL *pModel = m_Models.Get(i);
+		if(pModel->iNewID == iNewID) {
+			RemoveModel(i);
+			return;
+		}
 	}
 }
 

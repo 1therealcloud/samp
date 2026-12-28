@@ -44,10 +44,7 @@ bool IsValidVelocity(VECTOR *vec)
 
 float VectorMagnitude(VECTOR *vec)
 {
-	float fZ = vec->Z;
-	float fY = vec->Y;
-	float fX = vec->X;
-	return (float)sqrt(fX * fX + fY * fY + fZ * fZ);
+	return (float)sqrt(vec->X * vec->X + vec->Y * vec->Y + vec->Z * vec->Z);
 }
 
 //----------------------------------------------------
@@ -58,7 +55,7 @@ void MatrixToQuat(float m00, float m01, float m02, float m10, float m11, float m
 	double qw, qx, qy, qz;
 	float fTmp;
 
-	fTmp = m00 + m11 + m22 + 1.0f;
+	fTmp = 1.0f + m00 + m11 + m22;
 	if (fTmp < 0.0f) fTmp = 0.0f;
 	qw = sqrt(fTmp) * 0.5f;
 	fTmp = 1.0f + m00 - m11 - m22;
@@ -91,27 +88,27 @@ void MatrixToQuat(float m00, float m01, float m02, float m10, float m11, float m
 
 void QuatToMatrix(float w, float x, float y, float z, float *m00, float *m01, float *m02, float *m10, float *m11, float *m12, float *m20, float *m21, float *m22)
 {
-	double sqw = (float)((double)w * w);
-	double sqx = (float)((double)x * x);
-	double sqy = (float)((double)y * y);
-	double sqz = (float)((double)z * z);
+	double sqw = (double)w * w;
+	double sqx = (double)x * x;
+	double sqy = (double)y * y;
+	double sqz = (double)z * z;
 	*m00 = (float)(sqx - sqy - sqz + sqw);
 	*m11 = (float)(-sqx + sqy - sqz + sqw);
 	*m22 = (float)(-sqx - sqy + sqz + sqw);
 
-	float tmp1 = x * y;
-	float tmp2 = z * w;
-	*m10 = 2.0f * (tmp1 + tmp2);
-	*m01 = 2.0f * (tmp1 - tmp2);
+	double tmp1 = (double)x * y;
+	double tmp2 = (double)z * w;
+	*m10 = (float)(2.0 * (tmp1 + tmp2));
+	*m01 = (float)(2.0 * (tmp1 - tmp2));
 
-	tmp1 = x * z;
-	tmp2 = y * w;
-	*m20 = 2.0f * (tmp1 - tmp2);
-	*m02 = 2.0f * (tmp1 + tmp2);
-	tmp1 = y * z;
-	tmp2 = x * w;
-	*m21 = 2.0f * (tmp1 + tmp2);
-	*m12 = 2.0f * (tmp1 - tmp2);
+	tmp1 = (double)x * z;
+	tmp2 = (double)y * w;
+	*m20 = (float)(2.0 * (tmp1 - tmp2));
+	*m02 = (float)(2.0 * (tmp1 + tmp2));
+	tmp1 = (double)y * z;
+	tmp2 = (double)x * w;
+	*m21 = (float)(2.0 * (tmp1 + tmp2));
+	*m12 = (float)(2.0 * (tmp1 - tmp2));
 }
 
 //----------------------------------------------------
@@ -141,8 +138,5 @@ void QuaternionToMatrix(QUATERNION *quat, MATRIX4X4 *mat)
 
 float VectorSquareMagnitude(VECTOR *vec)
 {
-	float fZ = vec->Z;
-	float fY = vec->Y;
-	float fX = vec->X;
-	return fX * fX + fY * fY + fZ * fZ;
+	return vec->X * vec->X + vec->Y * vec->Y + vec->Z * vec->Z;
 }

@@ -120,17 +120,17 @@ int PlayerIDAndIndexComp( const PlayerID &key, const PlayerIDAndIndex &data )
 
 static const unsigned int SYN_COOKIE_OLD_RANDOM_NUMBER_DURATION = 5000;
 
+RakNetStatisticsStruct statisticsSum;
 
 #ifndef SAMPSRV
 unsigned short openConnectionCookie = 0;
 #endif
 // the connection request limits, only used by the server
-static unsigned int lastIgnoredConnectionAddress = 0;
-static RakNetTime lastConnectionRequestTime = 0;
-static RakNetTime lastAcceptedConnectionTime = 0;
-static unsigned int lastAcceptedConnectionAddress = 0;
-static RakNetTime lastConnectionWarningTime = 0;
-static char localIpList[ 10 ][ 16 ] = {0};
+unsigned int lastIgnoredConnectionAddress = 0;
+RakNetTime lastConnectionRequestTime = 0;
+RakNetTime lastAcceptedConnectionTime = 0;
+unsigned int lastAcceptedConnectionAddress = 0;
+RakNetTime lastConnectionWarningTime = 0;
 unsigned short OPEN_CONNECTION_COOKIE_XOR = 0x6969;
 #ifdef SAMPSRV
 // for samp compatibility: the 0.3DL server's connection request limits.
@@ -1967,7 +1967,7 @@ const char* RakPeer::PlayerIDToDottedIP( const PlayerID playerId ) const
 const char* RakPeer::GetLocalIP( unsigned int index )
 {
 #if !defined(_COMPATIBILITY_1)
-	char (&ipList)[ 10 ][ 16 ] = localIpList;
+	static char ipList[ 10 ][ 16 ];
 
 	if ( index >= 10 )
 		index = 9;
@@ -2384,7 +2384,6 @@ RakNetStatisticsStruct * const RakPeer::GetStatistics( const PlayerID playerId )
 	if (playerId==UNASSIGNED_PLAYER_ID)
 	{
 		bool firstWrite=true;
-		static RakNetStatisticsStruct sum;
 		RakNetStatisticsStruct *systemStats;
 		// Return a crude sum
 		for ( unsigned short i = 0; i < maximumNumberOfPeers; i++ )
@@ -2395,14 +2394,14 @@ RakNetStatisticsStruct * const RakPeer::GetStatistics( const PlayerID playerId )
 				
 				if (firstWrite==true)
 				{
-					memcpy(&sum, systemStats, sizeof(RakNetStatisticsStruct));
+					memcpy(&statisticsSum, systemStats, sizeof(RakNetStatisticsStruct));
 					firstWrite=false;
 				}
 				else
-					sum+=*systemStats;
+					statisticsSum+=*systemStats;
 			}
 		}
-		return &sum;
+		return &statisticsSum;
 	}
 	else
 	{

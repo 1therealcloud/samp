@@ -12,7 +12,7 @@ extern char szAnimationNames[1812][36];
 // 0x001871a8
 extern DWORD dwAnimationKeys[1812];
 // 0x0009c870
-WORD GameFindAnimation(const char* library, const char* name);
+short GameFindAnimation(const char* library, const char* name);
 // 0x0009c950
 char* GameGetAnimationName(short index);
 // index from 1, 0xffff if not found

@@ -58,8 +58,7 @@ DWORD CheckSum(DWORD dwSeed, const void *pData, DWORD dwLength)
 	DWORD dwCheckSum = ~dwSeed;
 
 	while(dwLength--) {
-		dwCheckSum = (dwCheckSum >> 8) ^ dwCheckSumTable[(*pbData ^ dwCheckSum) & 0xFF];
-		pbData++;
+		dwCheckSum = dwCheckSumTable[(*pbData++ ^ dwCheckSum) & 0xFF] ^ (dwCheckSum >> 8);
 	}
 
 	return ~dwCheckSum;

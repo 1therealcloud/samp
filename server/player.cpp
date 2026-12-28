@@ -1707,10 +1707,10 @@ void CPlayer::CheckKeyUpdatesForScript()
 float CPlayer::GetDistance(float x, float y, float z)
 {
 	float	fSX,fSY,fSZ;
-	fSX = (m_vecPos.X - x) * (m_vecPos.X - x);
-	fSY = (m_vecPos.Y - y) * (m_vecPos.Y - y);
-	fSZ = (m_vecPos.Z - z) * (m_vecPos.Z - z);
-	return (float)sqrt(fSX + fSY + fSZ);
+	fSX = m_vecPos.X - x;
+	fSY = m_vecPos.Y - y;
+	fSZ = m_vecPos.Z - z;
+	return (float)sqrt(fSX * fSX + fSY * fSY + fSZ * fSZ);
 }
 
 //----------------------------------------------------

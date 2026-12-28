@@ -32,12 +32,10 @@ BYTE GetVarNameChecksum(char *szName)
 
 CPlayerVars::CPlayerVars()
 {
-	int i = 0;
-	while (i != MAX_VARS)
+	for (int i = 0; i < MAX_VARS; i++)
 	{
 		memset(&m_Vars[i], 0, sizeof(SCRIPT_VAR));
 		m_bSlotState[i] = FALSE;
-		i++;
 	}
 	m_iUpperIndex = 0;
 }
@@ -48,12 +46,10 @@ CPlayerVars::CPlayerVars()
 
 CPlayerVars::~CPlayerVars()
 {
-	int i = 0;
-	while (i != MAX_VARS)
+	for (int i = 0; i < MAX_VARS; i++)
 	{
 		if (m_bSlotState[i] && m_Vars[i].szValue) free(m_Vars[i].szValue);
 		m_bSlotState[i] = FALSE;
-		i++;
 	}
 }
 

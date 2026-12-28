@@ -20,7 +20,6 @@ typedef struct _ACTOR_SPAWN_INFO
 	int		iCustomModel;
 	VECTOR	vecPos;
 	float	fRotation;
-	int		iUnused[2];
 } ACTOR_SPAWN_INFO;
 
 #pragma pack(1)
@@ -55,12 +54,13 @@ class CActor
 {
 public:
 
-	BYTE				m_byteUnused;
+	BYTE				m_byteState;
 	ACTOR_SPAWN_INFO	m_SpawnInfo;
+	int					m_iUnused[2];
 	bool				m_bHasAnimation;
 	ACTOR_ANIMATION		m_Animation;
 	float				m_fHealth;
-	int					m_iUnused;
+	float				m_fUnused;
 	float				m_fRotation;
 	VECTOR				m_vecPos;
 	VECTOR				m_vecUnused;
@@ -71,10 +71,15 @@ public:
 	~CActor();
 
 	void SetID(WORD wActorID) { m_wActorID = wActorID; };
+	void SetState(BYTE byteState);
 	void SetPosition(float fX, float fY, float fZ);
 	void SetRotation(float fRotation);
-	void SetHealth(float fHealth);
+	void Kill(BYTE byteReason);
+	void SetSpawnInfo(ACTOR_SPAWN_INFO *pSpawnInfo);
+	float GetDistance(float fX, float fY, float fZ);
+	float GetDistanceSquared(float fX, float fY, float fZ);
 	float GetDistanceSquared(float fX, float fY);
+	void SetHealth(float fHealth);
 	void SendAnimation(PLAYERID ForPlayerID, ACTOR_ANIMATION *pAnimation);
 	void ClearAnimations();
 	void ApplyAnimation(char *szAnimLib, char *szAnimName, float fDelta, bool bLoop, bool bLockX, bool bLockY, bool bFreeze, int iTime);

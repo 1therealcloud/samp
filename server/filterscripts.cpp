@@ -1337,6 +1337,7 @@ int CFilterScripts::OnPlayerTakeDamage(cell playerid, cell issuerid, float fAmou
 {
 	int idx;
 	cell ret = 0;
+	cell cAmount = amx_ftoc(fAmount);
 
 	for (int i=0; i<MAX_FILTER_SCRIPTS; i++)
 	{
@@ -1346,7 +1347,7 @@ int CFilterScripts::OnPlayerTakeDamage(cell playerid, cell issuerid, float fAmou
 			{
 				amx_Push(m_pFilterScripts[i], bodypart);
 				amx_Push(m_pFilterScripts[i], weaponid);
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fAmount));
+				amx_Push(m_pFilterScripts[i], cAmount);
 				amx_Push(m_pFilterScripts[i], issuerid);
 				amx_Push(m_pFilterScripts[i], playerid);
 				amx_Exec(m_pFilterScripts[i], &ret, idx);
@@ -1365,6 +1366,7 @@ int CFilterScripts::OnPlayerGiveDamage(cell playerid, cell damagedid, float fAmo
 {
 	int idx;
 	cell ret = 0;
+	cell cAmount = amx_ftoc(fAmount);
 
 	for (int i=0; i<MAX_FILTER_SCRIPTS; i++)
 	{
@@ -1374,7 +1376,7 @@ int CFilterScripts::OnPlayerGiveDamage(cell playerid, cell damagedid, float fAmo
 			{
 				amx_Push(m_pFilterScripts[i], bodypart);
 				amx_Push(m_pFilterScripts[i], weaponid);
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fAmount));
+				amx_Push(m_pFilterScripts[i], cAmount);
 				amx_Push(m_pFilterScripts[i], damagedid);
 				amx_Push(m_pFilterScripts[i], playerid);
 				amx_Exec(m_pFilterScripts[i], &ret, idx);
@@ -1393,6 +1395,7 @@ int CFilterScripts::OnPlayerGiveDamageActor(cell playerid, cell actorid, float f
 {
 	int idx;
 	cell ret = 0;
+	cell cAmount = amx_ftoc(fAmount);
 
 	for (int i=0; i<MAX_FILTER_SCRIPTS; i++)
 	{
@@ -1402,7 +1405,7 @@ int CFilterScripts::OnPlayerGiveDamageActor(cell playerid, cell actorid, float f
 			{
 				amx_Push(m_pFilterScripts[i], bodypart);
 				amx_Push(m_pFilterScripts[i], weaponid);
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fAmount));
+				amx_Push(m_pFilterScripts[i], cAmount);
 				amx_Push(m_pFilterScripts[i], actorid);
 				amx_Push(m_pFilterScripts[i], playerid);
 				amx_Exec(m_pFilterScripts[i], &ret, idx);
@@ -1484,6 +1487,9 @@ int CFilterScripts::OnPlayerClickMap(cell playerid, float fX, float fY, float fZ
 {
 	int idx;
 	cell ret = 0;
+	cell cX = amx_ftoc(fX);
+	cell cY = amx_ftoc(fY);
+	cell cZ = amx_ftoc(fZ);
 
 	for (int i=0; i<MAX_FILTER_SCRIPTS; i++)
 	{
@@ -1491,9 +1497,9 @@ int CFilterScripts::OnPlayerClickMap(cell playerid, float fX, float fY, float fZ
 		{
 			if (!amx_FindPublic(m_pFilterScripts[i], "OnPlayerClickMap", &idx))
 			{
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fZ));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fY));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fX));
+				amx_Push(m_pFilterScripts[i], cZ);
+				amx_Push(m_pFilterScripts[i], cY);
+				amx_Push(m_pFilterScripts[i], cX);
 				amx_Push(m_pFilterScripts[i], playerid);
 				amx_Exec(m_pFilterScripts[i], &ret, idx);
 				if (ret) return 1;
@@ -1557,6 +1563,12 @@ int CFilterScripts::OnPlayerEditObject(cell playerid, cell playerobject, cell ob
 {
 	int idx;
 	cell ret = 0;
+	cell cX = amx_ftoc(fX);
+	cell cY = amx_ftoc(fY);
+	cell cZ = amx_ftoc(fZ);
+	cell cRotX = amx_ftoc(fRotX);
+	cell cRotY = amx_ftoc(fRotY);
+	cell cRotZ = amx_ftoc(fRotZ);
 
 	for (int i=0; i<MAX_FILTER_SCRIPTS; i++)
 	{
@@ -1564,12 +1576,12 @@ int CFilterScripts::OnPlayerEditObject(cell playerid, cell playerobject, cell ob
 		{
 			if (!amx_FindPublic(m_pFilterScripts[i], "OnPlayerEditObject", &idx))
 			{
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fRotZ));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fRotY));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fRotX));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fZ));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fY));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fX));
+				amx_Push(m_pFilterScripts[i], cRotZ);
+				amx_Push(m_pFilterScripts[i], cRotY);
+				amx_Push(m_pFilterScripts[i], cRotX);
+				amx_Push(m_pFilterScripts[i], cZ);
+				amx_Push(m_pFilterScripts[i], cY);
+				amx_Push(m_pFilterScripts[i], cX);
 				amx_Push(m_pFilterScripts[i], response);
 				amx_Push(m_pFilterScripts[i], objectid);
 				amx_Push(m_pFilterScripts[i], playerobject);
@@ -1590,6 +1602,9 @@ int CFilterScripts::OnPlayerSelectObject(cell playerid, cell type, cell objectid
 {
 	int idx;
 	cell ret = 0;
+	cell cX = amx_ftoc(fX);
+	cell cY = amx_ftoc(fY);
+	cell cZ = amx_ftoc(fZ);
 
 	for (int i=0; i<MAX_FILTER_SCRIPTS; i++)
 	{
@@ -1597,9 +1612,9 @@ int CFilterScripts::OnPlayerSelectObject(cell playerid, cell type, cell objectid
 		{
 			if (!amx_FindPublic(m_pFilterScripts[i], "OnPlayerSelectObject", &idx))
 			{
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fZ));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fY));
-				amx_Push(m_pFilterScripts[i], amx_ftoc(fX));
+				amx_Push(m_pFilterScripts[i], cZ);
+				amx_Push(m_pFilterScripts[i], cY);
+				amx_Push(m_pFilterScripts[i], cX);
 				amx_Push(m_pFilterScripts[i], modelid);
 				amx_Push(m_pFilterScripts[i], objectid);
 				amx_Push(m_pFilterScripts[i], type);

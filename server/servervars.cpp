@@ -18,12 +18,10 @@ Copyright 2004-2017 SA:MP Team
 // 0x49ec60
 CServerVars::CServerVars()
 {
-	int i = 0;
-	while (i != MAX_SERVER_VARS)
+	for (int i = 0; i < MAX_SERVER_VARS; i++)
 	{
 		memset(&m_Vars[i], 0, sizeof(SCRIPT_VAR));
 		m_bSlotState[i] = FALSE;
-		i++;
 	}
 	m_iUpperIndex = 0;
 }
@@ -34,12 +32,10 @@ CServerVars::CServerVars()
 // 0x49eca0
 CServerVars::~CServerVars()
 {
-	int i = 0;
-	while (i != MAX_SERVER_VARS)
+	for (int i = 0; i < MAX_SERVER_VARS; i++)
 	{
 		if (m_bSlotState[i] && m_Vars[i].szValue) free(m_Vars[i].szValue);
 		m_bSlotState[i] = FALSE;
-		i++;
 	}
 }
 

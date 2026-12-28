@@ -29,7 +29,7 @@ void CActorPool::UpdateLastActorID()
 
 CActorPool::CActorPool()
 {
-	for (WORD wActorID = 0; wActorID < MAX_ACTORS; wActorID++)
+	for (WORD wActorID = 0; wActorID != MAX_ACTORS; wActorID++)
 	{
 		m_bActorSlotState[wActorID] = FALSE;
 		m_pActors[wActorID] = NULL;
