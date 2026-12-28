@@ -70,12 +70,7 @@ struct TextDrawState
 };
 class CTextDraw
 {
-    union
-    {
-        TextDrawState data;
-        // Retained for the precision-sensitive native drawing assembly.
-        BYTE nativeState[0x9d6];
-    };
+    TextDrawState data;
 
 public:
     // 0x000b32e0

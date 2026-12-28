@@ -167,15 +167,14 @@ CTextDraw::~CTextDraw()
 // 0x000b2b60
 void CTextDraw::SetText(const char* text)
 {
-    BYTE* state = (BYTE*)this;
     // Clear precedes input length lookup, including aliased input.
-    memset(state, 0, 800);
+    memset(data.text, 0, 800);
     if (strlen(text) >= 800)
         return;
-    strncpy((char*)state, text, 800);
-    state[800] = 0;
+    strncpy(data.text, text, 800);
+    data.text[800] = 0;
     data.hasKeyCodes = 0;
-    char* p = (char*)state;
+    char* p = data.text;
     bool inside = false, valid = true;
     int length = 0;
     for (; *p; ++p)
@@ -200,12 +199,12 @@ void CTextDraw::SetText(const char* text)
     }
     if (!valid || inside)
     {
-        memcpy(state, "Error: unmatched tilde", 23);
+        memcpy(data.text, "Error: unmatched tilde", 23);
         data.hasKeyCodes = 0;
     }
-    if (data.hasKeyCodes && strlen((char*)state) > 255)
+    if (data.hasKeyCodes && strlen(data.text) > 255)
     {
-        memcpy(state, "Error: can't use k-codes in long string", 40);
+        memcpy(data.text, "Error: can't use k-codes in long string", 40);
         data.hasKeyCodes = 0;
     }
     if (data.format.style == 4 && data.format.textureSlot != -1)

@@ -123,12 +123,7 @@ public:
     // 0x00014230
     DWORD GetRawFlag1C();
 
-    union
-    {
-        RemotePlayerState m_state;
-        // Existing raw view is retained for installed hooks and x87 assembly.
-        BYTE nativeState[0x1fd];
-    };
+    RemotePlayerState m_state;
     // 0x00015600
     void UpdateUnoccupied(const void* data);
     // 0x00015950

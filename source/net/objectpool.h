@@ -64,7 +64,7 @@ public:
     {
         if (id > 2100)
             return 0;
-        return *(DWORD*)((BYTE*)this + 4 + id * 4);
+        return active[id];
     }
     // 0x000129d0
     void UpdateAttachedObjectRotations();

@@ -1208,7 +1208,7 @@ void CLocalPlayer::RequestClass(int selection)
 // 0x000057c0
 void CLocalPlayer::SendInteriorChange(BYTE interior)
 {
-    ((BYTE*)this)[0x1d3] = interior;
+    m_state.interior = interior;
     RakNet::BitStream stream;
     stream.Write(interior);
     g_pNetGame->rakClient->RPC(RPC_InteriorChange, &stream, HIGH_PRIORITY, RELIABLE, 0, false);
