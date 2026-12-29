@@ -22,7 +22,7 @@ typedef struct _TEXT_LABEL
 	float	fY;
 	float	fZ;
 	float	fDrawDistance;
-	bool	bTestLOS;
+	BYTE	bTestLOS;
 	int		iVirtualWorld;
 	PLAYERID	AttachedPlayerID;
 	VEHICLEID	AttachedVehicleID;
