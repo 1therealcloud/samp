@@ -12,6 +12,7 @@ The folders follow the layout of the original source tree.
 | --- | --- |
 | [`saco`](saco) | The client, `samp.dll`. DXUT and Detours are inside. |
 | [`server`](server) | The 0.3.7-R3 server, `samp-server.exe` and `samp03svr`. AMX and SQLite are inside. |
+| [`bot`](bot) | The 0.3.7-R3 NPC client, `samp-npc.exe` and `samp-npc`. |
 | [`exgui`](exgui) | Server browser and game launcher, `samp.exe` (Delphi). |
 | [`announce`](announce) | `announce.exe`, announces a server to the master list. |
 | [`arctool2`](arctool2) | Builds and verifies SA-MP archives. |
@@ -36,6 +37,6 @@ Each project writes to its own `Release` or `Debug` folder, the client is `saco/
 `saco.vcproj` expects the DirectX SDK in `C:\Program Files (x86)\Microsoft DirectX 9.0 SDK (April 2005)`.\
 Change the include and library directories of the project if it is installed elsewhere.
 
-The linux server is built with gcc 3.4.6: run `make` in `server`.
+The linux server and NPC client are built with gcc 3.4.6: run `make` in `server` or `bot`.
 
 To build the server browser, open `exgui/samp.dpr` in Delphi 7 and build the project.
