@@ -37,7 +37,8 @@ static cell AMX_NATIVE_CALL n_db_open(AMX *amx, cell *params)
 	int i;
 
 	amx_StrParam(amx, params[1], szDBName);
-	if (!szDBName || szDBName == "") return 0;
+	const char *szEmpty = "";
+	if (szDBName == NULL || szDBName == szEmpty) return 0;
 
 	// the name can't start with a slash
 	if (szDBName[0] == '\\' || szDBName[0] == '/') return 0;
@@ -204,9 +205,8 @@ static cell AMX_NATIVE_CALL n_db_field_name(AMX *amx, cell *params)
 		return 0;
 	}
 
-	char *szValue = result->pResults[field];
-	if (szValue)
-		set_amxstring(amx, params[3], szValue, params[4]);
+	if (result->pResults[field])
+		set_amxstring(amx, params[3], result->pResults[field], params[4]);
 	else
 		set_amxstring(amx, params[3], "", params[4]);
 	return 1;

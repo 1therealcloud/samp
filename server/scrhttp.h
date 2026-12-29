@@ -41,8 +41,24 @@ public:
 	DWORD m_dwStartTick;
 	int m_iUnused;
 
-	CHttpRequest(char *szBindIp);
-	~CHttpRequest();
+	// 0x481450
+	CHttpRequest(char *szBindIp)
+	{
+		m_pHttpClient = new CHttpClient(szBindIp);
+		m_iState = HTTP_REQUEST_STATE_NONE;
+		m_iIndex = 0;
+		m_iType = 0;
+		m_bNoCallback = true;
+		memset(m_szCallback,0,sizeof(m_szCallback));
+		m_dwStartTick = 0;
+		m_iUnused = 0;
+	};
+
+	// 0x481510
+	~CHttpRequest()
+	{
+		SAFE_DELETE(m_pHttpClient);
+	};
 };
 
 //----------------------------------------------------

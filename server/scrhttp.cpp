@@ -25,7 +25,7 @@ extern CNetGame *pNetGame;
 // 0x481380
 CHttpRequests::CHttpRequests()
 {
-	memset(m_pRequests,0,sizeof(m_pRequests));
+	for(int i = 0; i < MAX_HTTP_REQUESTS; i++) m_pRequests[i] = NULL;
 }
 
 //----------------------------------------------------
@@ -74,28 +74,11 @@ BOOL StartHttpRequestThread(CHttpRequest *pRequest)
 }
 
 //----------------------------------------------------
-// 0x481450
+// not called
 
-// 0x481450
-CHttpRequest::CHttpRequest(char *szBindIp)
+void CloseHttpRequest(CHttpRequest *pRequest)
 {
-	m_pHttpClient = new CHttpClient(szBindIp);
-	m_iState = HTTP_REQUEST_STATE_NONE;
-	m_iIndex = 0;
-	m_iType = 0;
-	m_bNoCallback = true;
-	memset(m_szCallback,0,sizeof(m_szCallback));
-	m_dwStartTick = 0;
-	m_iUnused = 0;
-}
-
-//----------------------------------------------------
-// 0x481510
-
-// 0x481510
-CHttpRequest::~CHttpRequest()
-{
-	SAFE_DELETE(m_pHttpClient);
+	SAFE_DELETE(pRequest->m_pHttpClient);
 }
 
 //----------------------------------------------------
@@ -114,7 +97,7 @@ void CHttpRequests::Process()
 				int idx;
 				cell ret = 0;
 				cell amx_addr, *phys_addr;
-				char szEmpty[1] = {0};
+				char szEmpty[1] = "";
 
 				if(!amx_FindPublic(m_pRequests[i]->m_pAmx,m_pRequests[i]->m_szCallback,&idx))
 				{
