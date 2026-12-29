@@ -11,6 +11,12 @@
 #include "../raknet/GetTime.h"
 #include "../raknet/DatagramEncryption.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD50(netgame,0)
+PAD65(netgame,1)
+#endif
+
 float fRestartWaitTime=0.0f;
 int CanFileBeOpenedForReading(char * filename);
 

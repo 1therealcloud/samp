@@ -9,6 +9,11 @@
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD14(player,0)
+#endif
+
 #define NOT_KEY_FIRE 0xFB
 
 extern CNetGame *pNetGame;

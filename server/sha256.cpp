@@ -7,6 +7,13 @@
 #include <string.h>
 #include "sha256.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD14(sha256,0)
+PAD14(sha256,1)
+PAD65(sha256,2)
+#endif
+
 #define uchar unsigned char // 8-bit byte
 #define uint unsigned int // 32-bit word
 

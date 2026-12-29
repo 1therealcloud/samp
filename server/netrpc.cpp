@@ -17,6 +17,11 @@
 #include "runutil.h"
 #include "../raknet/GetTime.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD50(netrpc,0)
+#endif
+
 extern CNetGame *pNetGame;
 extern CArtwork *pArtwork;
 

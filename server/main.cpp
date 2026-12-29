@@ -10,6 +10,12 @@
 #include "main.h"
 #include "../raknet/GetTime.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD3(main,0)
+PAD50(main,1)
+#endif
+
 CNetGame		*pNetGame	= NULL;
 CConsole		*pConsole	= NULL;
 CPlugins		*pPlugins	= NULL;

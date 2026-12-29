@@ -9,6 +9,11 @@ Version: $Id: menupool.cpp,v 1.0 2007/02/13 19:26:45 Y_Less Exp $
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD14(menupool,0)
+#endif
+
 //----------------------------------------------------
 
 CMenuPool::CMenuPool()

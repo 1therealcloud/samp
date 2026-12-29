@@ -17,6 +17,13 @@
 #include <ctype.h> 
 #include "format.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD65(scrcore,0)
+PAD65(scrcore,1)
+PAD65(scrcore,2)
+#endif
+
 //----------------------------------------------------------------------------------
 
 // 0x46fa70

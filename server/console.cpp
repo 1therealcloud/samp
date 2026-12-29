@@ -14,6 +14,11 @@
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD65(console,0)
+#endif
+
 extern bool	bQuitApp;
 
 extern CNetGame* pNetGame;

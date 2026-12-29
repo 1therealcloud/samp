@@ -8,6 +8,11 @@
 */
 
 #include "main.h"
+
+#ifdef _WIN32
+#include "linkpad.h"
+PAD6(playerpool,0)
+#endif
 extern CNetGame *pNetGame;
 
 //----------------------------------------------------

@@ -9,6 +9,11 @@
 #include "sqlite/sqlite3.h"
 #include "../saco/game/modelarray.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD6(scrsqlite,0)
+#endif
+
 int set_amxstring(AMX *amx,cell amx_addr,const char *source,int max);
 
 extern int iDbLogging;

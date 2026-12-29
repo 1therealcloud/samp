@@ -9,6 +9,11 @@ Version: $Id: Objectpool.cpp,v 1.10 2006/04/12 19:26:45 mike Exp $
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD50(objectpool,0)
+#endif
+
 extern CNetGame *pNetGame;
 
 //----------------------------------------------------

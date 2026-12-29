@@ -11,6 +11,11 @@ Copyright 2004-2017 SA:MP Team
 */
 
 #include "main.h"
+
+#ifdef _WIN32
+#include "linkpad.h"
+PAD65(actor,0)
+#endif
 extern CNetGame *pNetGame;
 
 //----------------------------------------------------

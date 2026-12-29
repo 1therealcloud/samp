@@ -8,6 +8,12 @@ Version: $Id: vehicle.cpp,v 1.5 2006/05/07 15:35:32 kyeman Exp $
 */
 
 #include "main.h"
+
+#ifdef _WIN32
+#include "linkpad.h"
+PAD14(object,0)
+PAD65(object,1)
+#endif
 extern CNetGame *pNetGame;
 
 //----------------------------------------------------------

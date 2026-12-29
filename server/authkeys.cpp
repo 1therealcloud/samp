@@ -23,6 +23,11 @@ AuthKeyEntry AuthKeyTable[256] = {
 #include "main.h"
 #include "../ttmath/ttmath.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD3(authkeys,0)
+#endif
+
 #define AUTH_TYPE_INVALID	0
 #define AUTH_TYPE_PLAYER	1
 #define AUTH_TYPE_NPC		2

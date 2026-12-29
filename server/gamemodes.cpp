@@ -14,6 +14,11 @@
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD6(gamemodes,0)
+#endif
+
 #define CHECK_INIT() { if (!m_bInitialised) return 0; };
 
 extern "C" int amx_CoreInit(AMX* amx);

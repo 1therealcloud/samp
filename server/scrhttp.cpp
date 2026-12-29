@@ -13,6 +13,12 @@ Copyright 2004-2017 SA:MP Team
 #include "main.h"
 #include "scrhttp.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD50(scrhttp,0)
+PAD50(scrhttp,1)
+#endif
+
 #ifndef _WIN32
 #include <pthread.h>
 #endif

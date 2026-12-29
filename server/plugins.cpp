@@ -12,6 +12,11 @@
 #include "pluginkey.h"
 #include "console.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD3(plugins,0)
+#endif
+
 //---------------------------------------
 
 void logprintf(char* format, ...);

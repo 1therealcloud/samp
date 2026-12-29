@@ -23,6 +23,11 @@
 #include "../raknet/GetTime.h"
 #include "../saco/game/animation.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD3(scrcustom,0)
+#endif
+
 #define CHECK_PARAMS(n) { if (params[0] != (n * sizeof(cell))) { logprintf("SCRIPT: Bad parameter count (Count is %d, Should be %d): ", params[0] / sizeof(cell), n); return 0; } }
 
 #define ARGB_TO_ABGR(n) (((n & 0xFF) << 16) | (n & 0xFF00) | ((n >> 16) & 0xFF) | (n & 0xFF000000))
