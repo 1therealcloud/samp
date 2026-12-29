@@ -227,16 +227,11 @@ void SignalHandler(int sig)
 //----------------------------------------------------
 #include <time.h>
 
-long GetTickCount()
-{
-	tms tm;
-	return (times(&tm) * 10);
-}
-
 // strlwr is not included with the GNU C lib it seems.
 char* strlwr(char* str)
 {
-	for (size_t i=0; i<strlen(str); i++)
+	size_t uiLen = strlen(str);
+	for (size_t i=0; uiLen>i; i++)
 	{
 		if ((str[i] >= 'A') && (str[i] <= 'Z'))
 		{
@@ -315,10 +310,10 @@ int main (int argc, char** argv)
 	pConsole->AddVariable("incar_rate", CON_VARTYPE_INT, 0, &iInCarRate);
 	pConsole->AddVariable("weapon_rate", CON_VARTYPE_INT, 0, &iWeaponRate);
 	pConsole->AddVariable("chatlogging", CON_VARTYPE_INT, 0, &iChatLogging);
-	pConsole->AddVariable("timestamp", CON_VARTYPE_BOOL, 0, &bEnableTimestamp);
 #ifdef LINUX
 	pConsole->AddVariable("output", CON_VARTYPE_BOOL, 0, &bOutputEnable);
 #endif
+	pConsole->AddVariable("timestamp", CON_VARTYPE_BOOL, 0, &bEnableTimestamp);
 	pConsole->AddStringVariable("bind", 0, NULL);
 	pConsole->AddStringVariable("password", 0, NULL, ServerPasswordChanged);
 	pConsole->AddStringVariable("hostname", 0, "SA-MP Server");

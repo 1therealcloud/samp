@@ -138,10 +138,11 @@ int ProcessQueryPacket(unsigned int binaryAddress, unsigned short port, char* da
 					DWORD dwLanguageLen = strlen(szLanguage);
 					if (dwLanguageLen > 30) dwLanguageLen = 30;
 
+					WORD wPlayerCount = 0;
 					CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
 					if (!pPlayerPool) return 1;
 
-					WORD wPlayerCount = pPlayerPool->GetHumanCount();
+					wPlayerCount = pPlayerPool->GetHumanCount();
 					WORD wMaxPlayers = pConsole->GetIntVariable("maxplayers") - pPlayerPool->GetNPCCount();
 
 					BYTE byteIsPassworded = pConsole->GetStringVariable("password")[0] != 0;
@@ -202,10 +203,11 @@ int ProcessQueryPacket(unsigned int binaryAddress, unsigned short port, char* da
 					if(!pConsole->GetBoolVariable("query")) return 1;
 					if(CheckQueryFlood(binaryAddress)) return 1;
 
+					WORD wPlayerCount = 0;
 					CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
 					if (!pPlayerPool) return 1;
 
-					WORD wPlayerCount = pPlayerPool->GetHumanCount();
+					wPlayerCount = pPlayerPool->GetHumanCount();
 					if (wPlayerCount > 100) return 1;
 
 					char* newdata = (char*)malloc(13 + (wPlayerCount * (MAX_PLAYER_NAME + 5))); // 5 = 1b String len, and 4b Score
@@ -251,10 +253,11 @@ int ProcessQueryPacket(unsigned int binaryAddress, unsigned short port, char* da
 						if(!pConsole->GetBoolVariable("query")) return 1;
 						if(CheckQueryFlood(binaryAddress)) return 1;
 
+						WORD wPlayerCount = 0;
 						CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
 						if (!pPlayerPool) return 1;
 
-						WORD wPlayerCount = pPlayerPool->GetHumanCount();
+						wPlayerCount = pPlayerPool->GetHumanCount();
 						if (wPlayerCount > 100) return 1;
 						char* newdata = (char*)malloc(13 + (wPlayerCount * (MAX_PLAYER_NAME + 10))); // 9 = 1b String len, 4b Score, 4b Ping, 1b Playerid
 						char* keep_ptr = newdata;

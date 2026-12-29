@@ -182,7 +182,6 @@ float GetElapsedTime();
 
 #ifdef LINUX
 void SignalHandler(int sig);
-long GetTickCount();
 char* strlwr(char* str);
 #endif
 

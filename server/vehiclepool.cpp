@@ -124,7 +124,7 @@ void CVehiclePool::SpawnForPlayer(VEHICLEID VehicleID, PLAYERID ForPlayerID)
 
 	if( (pVehicle->m_matWorld.up.X != 0.0f || pVehicle->m_matWorld.up.Y != 0.0f) &&
 		pVehicle->m_SpawnInfo.iVehicleType != 537 && pVehicle->m_SpawnInfo.iVehicleType != 538 ) {
-		NewVehicle.fRotation = (float)atan2(-pVehicle->m_matWorld.up.X, pVehicle->m_matWorld.up.Y) * 180.0f / 3.1415927f;
+		NewVehicle.fRotation = (float)atan2((double)-pVehicle->m_matWorld.up.X, (double)pVehicle->m_matWorld.up.Y) * 180.0f / 3.1415927f;
 		if(NewVehicle.fRotation < 0.0f) NewVehicle.fRotation += 360.0f;
 		else if(NewVehicle.fRotation >= 360.0f) NewVehicle.fRotation -= 360.0f;
 	} else {
