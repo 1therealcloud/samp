@@ -92,7 +92,7 @@ void ClientJoin(RPCParameters *rpcParams)
 	}
 
 	RakPeer::RemoteSystemStruct *pRemoteSystem = pRak->GetRemoteSystemFromPlayerID(sender);
-	if(!pRemoteSystem || pRemoteSystem->remoteStateBytes[1] != AUTH_TYPE_PLAYER) {
+	if(!pRemoteSystem || pRemoteSystem->authType != AUTH_TYPE_PLAYER) {
 		in_addr in;
 		in.s_addr = sender.binaryAddress;
 		logprintf("(1) Invalid client connecting from %s",inet_ntoa(in));
@@ -192,7 +192,7 @@ void ClientJoin(RPCParameters *rpcParams)
 
 	pRemoteSystem = pRak->GetRemoteSystemFromPlayerID(MyPlayerID);
 	if(pRemoteSystem) {
-		pRemoteSystem->remoteStateBytes[2] = 1;
+		pRemoteSystem->hasJoined = 1;
 		pNetGame->ProcessClientJoin(playerid);
 	}
 }
@@ -247,7 +247,7 @@ void NPCJoin(RPCParameters *rpcParams)
 	}
 
 	RakPeer::RemoteSystemStruct *pRemoteSystem = pRak->GetRemoteSystemFromPlayerID(sender);
-	if(!pRemoteSystem || pRemoteSystem->remoteStateBytes[1] != AUTH_TYPE_NPC) {
+	if(!pRemoteSystem || pRemoteSystem->authType != AUTH_TYPE_NPC) {
 		logprintf("[connection:npc:error] (2) invalid client connecting from %s",sender.ToString());
 		pRak->Kick(sender);
 		return;
@@ -294,7 +294,7 @@ void NPCJoin(RPCParameters *rpcParams)
 
 	pRemoteSystem = pRak->GetRemoteSystemFromPlayerID(MyPlayerID);
 	if(pRemoteSystem) {
-		pRemoteSystem->remoteStateBytes[2] = 1;
+		pRemoteSystem->hasJoined = 1;
 		pNetGame->ProcessClientJoin(playerid);
 	}
 }

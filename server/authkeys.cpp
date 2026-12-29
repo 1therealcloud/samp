@@ -76,7 +76,7 @@ void CheckAuthKeyReply(const char *data, int length, PlayerID playerId)
 		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 		if(pPlayerPool && pPlayerPool->GetNPCCount() < iMaxNPC)
 		{
-			pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_NPC;
+			pRemoteSystem->authType = AUTH_TYPE_NPC;
 			AcceptConnection(pRemoteSystem);
 		}
 		else
@@ -86,15 +86,15 @@ void CheckAuthKeyReply(const char *data, int length, PlayerID playerId)
 	}
 	else
 	{
-		BYTE byteKeyIndex = pRemoteSystem->remoteStateBytes[0];
+		BYTE byteKeyIndex = pRemoteSystem->authKeyIndex;
 		if(!strcmp(AuthKeyTable[byteKeyIndex].replyKey,szKey))
 		{
-			pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_PLAYER;
+			pRemoteSystem->authType = AUTH_TYPE_PLAYER;
 			AcceptConnection(pRemoteSystem);
 		}
 		else
 		{
-			pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_INVALID;
+			pRemoteSystem->authType = AUTH_TYPE_INVALID;
 			pRemoteSystem->connectMode = RakPeer::RemoteSystemStruct::DISCONNECT_ASAP_SILENTLY;
 		}
 	}
