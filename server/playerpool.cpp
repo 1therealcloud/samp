@@ -236,14 +236,16 @@ void CPlayerPool::InitPlayersForPlayer(PLAYERID PlayerID)
 {
 	PLAYERID lp=0;
 	RakNet::BitStream bsExistingClient;
+	DWORD dwColor;
+	BYTE byteIsNPC;
 	CPlayerPool* pPlayerPool = pNetGame->GetPlayerPool();
 	int iLast = m_iLastPlayerID;
 
 	while(lp <= iLast) {
 		if((GetSlotState(lp) == TRUE) && (lp != PlayerID)) {
 			bsExistingClient.Reset();
-			BYTE byteIsNPC = pPlayerPool->IsNPC(lp) != FALSE;
-			DWORD dwColor = pPlayerPool->GetAt(lp)->GetPlayerColor();
+			byteIsNPC = pPlayerPool->IsNPC(lp) != FALSE;
+			dwColor = pPlayerPool->GetAt(lp)->GetPlayerColor();
 			BYTE namelen = strlen(GetPlayerName(lp));
 
 			bsExistingClient.Write(lp);
@@ -316,8 +318,8 @@ float CPlayerPool::GetDistanceSquaredFromPlayerToPlayer(PLAYERID Player1, PLAYER
 	VECTOR	*vecThisPlayer;
 	float	fSX,fSY,fSZ;
 
-	CPlayer * pPlayer1 = GetAt(Player1);
-	CPlayer * pPlayer2 = GetAt(Player2);
+	CPlayer * pPlayer1 = m_pPlayers[Player1];
+	CPlayer * pPlayer2 = m_pPlayers[Player2];
 
 	vecFromPlayer = &pPlayer1->m_vecPos;
 	vecThisPlayer = &pPlayer2->m_vecPos;
@@ -418,11 +420,8 @@ void CPlayerPool::SetPlayerVirtualWorld(PLAYERID PlayerID, int iVirtualWorld)
 {
 	if (!GetSlotState(PlayerID)) return;
 
-	if (pArtwork && iVirtualWorld) {
-		// the player has to finish the downloads of this world first
-		if (m_iVirtualWorld[PlayerID] == iVirtualWorld) return;
-		GetAt(PlayerID)->m_byteStreamingBlocked = 1;
-	}
+	// the player has to finish the downloads of this world first
+	if (pArtwork && iVirtualWorld && m_iVirtualWorld[PlayerID] != iVirtualWorld) GetAt(PlayerID)->m_bStreamingBlocked = true;
 
 	if (m_iVirtualWorld[PlayerID] != iVirtualWorld) {
 		m_iVirtualWorld[PlayerID] = iVirtualWorld;

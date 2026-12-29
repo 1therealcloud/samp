@@ -21,7 +21,7 @@ public:
 
 	TEXT_LABEL	m_Labels[MAX_3DTEXT_PLAYER];
 	BOOL		m_bSlotState[MAX_3DTEXT_PLAYER];
-	bool		m_bIsCreated[MAX_3DTEXT_PLAYER];
+	BYTE		m_bIsCreated[MAX_3DTEXT_PLAYER];
 	PLAYERID	m_PlayerID;
 
 	CPlayer3DLabels();

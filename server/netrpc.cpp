@@ -1467,7 +1467,7 @@ void FinishedRequests(RPCParameters *rpcParams)
 	bsSend.Write1();
 	pNetGame->SendRPC(RPC_ScrFinishedDownloading,&bsSend,playerid,2);
 
-	pPlayer->m_byteStreamingBlocked = 0;
+	pPlayer->m_bStreamingBlocked = false;
 }
 
 //----------------------------------------------------

@@ -133,7 +133,7 @@ void CPlayer::Reset()
 	m_dwLastOnFootSyncTick = 0;
 	m_dwLastInCarSyncTick = 0;
 	m_bHasJoined = FALSE;
-	m_byteStreamingBlocked = 0;
+	m_bStreamingBlocked = false;
 }
 
 //----------------------------------------------------
@@ -1130,7 +1130,7 @@ void CPlayer::StoreInCarFullSyncData(INCAR_SYNC_DATA *picSync, DWORD dwTick)
 void CPlayer::StreamVehicleIn(VEHICLEID VehicleID, bool bCheckDistance)
 {
 	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(m_byteStreamingBlocked) return;
+	if(m_bStreamingBlocked) return;
 	if(m_bVehicleStreamedIn[VehicleID]) return;
 	if(m_iStreamedVehicles > MAX_STREAMED_VEHICLES) return;
 
@@ -1281,7 +1281,7 @@ void CPlayer::SpawnForPlayer(PLAYERID ForPlayerID)
 void CPlayer::StreamPlayerIn(PLAYERID PlayerID)
 {
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(m_byteStreamingBlocked) return;
+	if(m_bStreamingBlocked) return;
 	if(!pPlayerPool) return;
 	if(m_bPlayerStreamedIn[PlayerID]) return;
 	if(m_iStreamedPlayers > MAX_STREAMED_PLAYERS) return;
@@ -1385,7 +1385,7 @@ void CPlayer::StreamAllPickupsOut()
 void CPlayer::StreamActorIn(WORD wActorID)
 {
 	CActorPool *pActorPool = pNetGame->GetActorPool();
-	if(m_byteStreamingBlocked) return;
+	if(m_bStreamingBlocked) return;
 	if(!pActorPool) return;
 	if(m_iStreamedActors > MAX_STREAMED_ACTORS) return;
 

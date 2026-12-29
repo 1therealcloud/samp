@@ -325,7 +325,7 @@ public:
 	DWORD					m_SpectateID; // Vehicle or player id
 
 	int						m_iLastStreamTick;
-	BYTE					m_byteStreamingBlocked;
+	bool					m_bStreamingBlocked;
 
 	int						m_iRecordingType;
 	FILE					*m_pRecordingFile;
