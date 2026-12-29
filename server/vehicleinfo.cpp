@@ -225,7 +225,7 @@ VEHICLE_MODEL_INFO VehicleModelInfo[212] =
 	{ { 2.13f, 3.16f, 1.83f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.93f, 0.34f, -0.25f }, { 0.93f, -0.38f, -0.25f }, { 0.0f, 0.0f, 0.0f }, -50.0f, -50.0f }, // 611
 };
 
-VECTOR vecModelInfoReturn;
+VECTOR vecModelInfoReturn = { 0.0f, 0.0f, 0.0f };
 float fModelInfoReturn; // not used by the server
 
 //----------------------------------------------------------
