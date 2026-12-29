@@ -119,7 +119,7 @@ void CPlayer3DLabels::Show(WORD wLabelID)
 		bsLabel.Write(m_Labels[wLabelID].fY);
 		bsLabel.Write(m_Labels[wLabelID].fZ);
 		bsLabel.Write(m_Labels[wLabelID].fDrawDistance);
-		bsLabel.Write((BYTE)m_Labels[wLabelID].bTestLOS);
+		bsLabel.Write(m_Labels[wLabelID].bTestLOS);
 		bsLabel.Write(m_Labels[wLabelID].AttachedPlayerID);
 		bsLabel.Write(m_Labels[wLabelID].AttachedVehicleID);
 		stringCompressor->EncodeString(m_Labels[wLabelID].szText, strlen(m_Labels[wLabelID].szText) + 1, &bsLabel);
