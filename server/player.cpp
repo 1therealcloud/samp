@@ -257,9 +257,10 @@ void CPlayer::UpdatePosition(float x, float y, float z, bool bForceStream)
 			if(GetDistance(m_vecPositionSet.X,m_vecPositionSet.Y,m_vecPositionSet.Z) > fStreamDistance) return;
 		}
 		m_bPositionSet = FALSE;
-		ProcessStreaming();
+		bForceStream = true;
 	}
-	else if(bForceStream)
+
+	if(bForceStream)
 	{
 		ProcessStreaming();
 	}
@@ -1057,70 +1058,71 @@ void CPlayer::StoreInCarFullSyncData(INCAR_SYNC_DATA *picSync, DWORD dwTick)
 
 	m_dwLastInCarSyncTick = dwTick;
 
-	if(picSync->VehicleID >= MAX_VEHICLES || !IsVehicleStreamedIn(picSync->VehicleID))
+	if(picSync->VehicleID < MAX_VEHICLES && IsVehicleStreamedIn(picSync->VehicleID))
 	{
-		m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
-		return;
-	}
+		m_VehicleID = picSync->VehicleID;
+		m_byteSeatID = 0;
 
-	m_VehicleID = picSync->VehicleID;
-	m_byteSeatID = 0;
+		memcpy(&m_icSync,picSync,sizeof(INCAR_SYNC_DATA));
 
-	memcpy(&m_icSync,picSync,sizeof(INCAR_SYNC_DATA));
+		UpdatePosition(m_icSync.vecPos.X,m_icSync.vecPos.Y,m_icSync.vecPos.Z,false);
 
-	UpdatePosition(m_icSync.vecPos.X,m_icSync.vecPos.Y,m_icSync.vecPos.Z,false);
+		m_fHealth = (float)m_icSync.bytePlayerHealth;
+		m_fArmour = (float)m_icSync.bytePlayerArmour;
+		SetCurrentWeapon(m_icSync.byteCurrentWeapon);
 
-	m_fHealth = (float)m_icSync.bytePlayerHealth;
-	m_fArmour = (float)m_icSync.bytePlayerArmour;
-	SetCurrentWeapon(m_icSync.byteCurrentWeapon);
+		m_iUpdateFromNetwork = UPDATE_TYPE_INCAR;
 
-	m_iUpdateFromNetwork = UPDATE_TYPE_INCAR;
-
-	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(m_VehicleID);
-	if(pVehicle) 
-	{
-		MATRIX4X4 matWorld;
-		float fVehicleHealth = m_icSync.fCarHealth;
-
-		QuaternionToMatrix(&m_icSync.quatRotation,&matWorld);
-		memcpy(&matWorld.pos,&m_icSync.vecPos,sizeof(VECTOR));
-
-		pVehicle->Update(m_PlayerID,&matWorld,fVehicleHealth,m_icSync.TrailerID,true);
-		pVehicle->m_vecMoveSpeed.X = m_icSync.vecMoveSpeed.X;
-		pVehicle->m_vecMoveSpeed.Y = m_icSync.vecMoveSpeed.Y;
-		pVehicle->m_vecMoveSpeed.Z = m_icSync.vecMoveSpeed.Z;
-		pVehicle->SetSirenState(m_PlayerID,m_icSync.byteSirenOn);
-		pVehicle->ResetWindows();
-
-		if(pVehicle->IsATrainLoco())
+		CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(m_VehicleID);
+		if(pVehicle) 
 		{
-			for(int i = 1; i < 4; i++)
+			MATRIX4X4 matWorld;
+			float fVehicleHealth = m_icSync.fCarHealth;
+
+			QuaternionToMatrix(&m_icSync.quatRotation,&matWorld);
+			memcpy(&matWorld.pos,&m_icSync.vecPos,sizeof(VECTOR));
+
+			pVehicle->Update(m_PlayerID,&matWorld,fVehicleHealth,m_icSync.TrailerID,true);
+			pVehicle->m_vecMoveSpeed.X = m_icSync.vecMoveSpeed.X;
+			pVehicle->m_vecMoveSpeed.Y = m_icSync.vecMoveSpeed.Y;
+			pVehicle->m_vecMoveSpeed.Z = m_icSync.vecMoveSpeed.Z;
+			pVehicle->SetSirenState(m_PlayerID,m_icSync.byteSirenOn);
+			pVehicle->ResetWindows();
+
+			if(pVehicle->IsATrainLoco())
 			{
-				CVehicle *pCarriage = pNetGame->GetVehiclePool()->GetAt(m_VehicleID + i);
-				if(pCarriage && pCarriage->IsATrainPart())
+				for(int i = 1; i < 4; i++)
 				{
-					pCarriage->Update(INVALID_PLAYER_ID,&matWorld,fVehicleHealth,m_icSync.TrailerID,true);
+					CVehicle *pCarriage = pNetGame->GetVehiclePool()->GetAt(m_VehicleID + i);
+					if(pCarriage && pCarriage->IsATrainPart())
+					{
+						pCarriage->Update(INVALID_PLAYER_ID,&matWorld,fVehicleHealth,m_icSync.TrailerID,true);
+					}
 				}
 			}
 		}
+
+		m_lrAnalog = m_icSync.lrAnalog;
+		m_udAnalog = m_icSync.udAnalog;
+		m_dwKeys = m_icSync.wKeys;
+
+		if(m_icSync.byteAim == 1) m_dwKeys |= 0x10000;
+		else if(m_icSync.byteAim == 2) m_dwKeys |= 0x20000;
+		else if(m_icSync.byteAim == 3) m_dwKeys |= 0x40000;
+
+		CheckKeyUpdatesForScript();
+		SetState(PLAYER_STATE_DRIVER);
+
+		if(m_iRecordingType == RECORDING_TYPE_DRIVER && m_pRecordingFile)
+		{
+			int iTime = pNetGame->GetTime() - m_iRecordingStartTick;
+			fwrite(&iTime,1,sizeof(int),m_pRecordingFile);
+			fwrite(&m_icSync,1,sizeof(INCAR_SYNC_DATA),m_pRecordingFile);
+		}
 	}
-
-	m_lrAnalog = m_icSync.lrAnalog;
-	m_udAnalog = m_icSync.udAnalog;
-	m_dwKeys = m_icSync.wKeys;
-
-	if(m_icSync.byteAim == 1) m_dwKeys |= 0x10000;
-	else if(m_icSync.byteAim == 2) m_dwKeys |= 0x20000;
-	else if(m_icSync.byteAim == 3) m_dwKeys |= 0x40000;
-
-	CheckKeyUpdatesForScript();
-	SetState(PLAYER_STATE_DRIVER);
-
-	if(m_iRecordingType == RECORDING_TYPE_DRIVER && m_pRecordingFile)
+	else
 	{
-		int iTime = pNetGame->GetTime() - m_iRecordingStartTick;
-		fwrite(&iTime,1,sizeof(int),m_pRecordingFile);
-		fwrite(&m_icSync,1,sizeof(INCAR_SYNC_DATA),m_pRecordingFile);
+		m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
 	}
 }
 
