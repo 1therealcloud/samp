@@ -458,20 +458,20 @@ int CPlayerPool::GetNPCCount()
 
 //----------------------------------------------------
 
+bool CPlayerPool::IsValidID(PLAYERID PlayerID)
+{
+	if(PlayerID >= MAX_PLAYERS) return false;
+	return true;
+}
+
+//----------------------------------------------------
+
 void CPlayerPool::SendIngameTimers()
 {
 	int iLast = m_iLastPlayerID;
 	for(int i = 0; i <= iLast; i++) {
 		if(GetSlotState(i) && m_pPlayers[i]) m_pPlayers[i]->SendIngameTimer();
 	}
-}
-
-//----------------------------------------------------
-
-bool CPlayerPool::IsValidID(PLAYERID PlayerID)
-{
-	if(PlayerID >= MAX_PLAYERS) return false;
-	return true;
 }
 
 //----------------------------------------------------
