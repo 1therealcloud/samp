@@ -8,3 +8,4 @@
 *.dfm -text
 /archive/** -text
 server/Makefile text eol=lf
+bot/Makefile text eol=lf
