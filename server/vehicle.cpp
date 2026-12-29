@@ -54,6 +54,13 @@ CVehicle::CVehicle( int iModel, VECTOR *vecPos,
 	m_DriverID = INVALID_PLAYER_ID;
 	m_fHealth = 1000.0f;
 	m_dwDoorDamageStatus = 0;
+	m_dwPanelDamageStatus = 0;
+	m_byteLightDamageStatus = 0;
+	m_byteTireDamageStatus = 0;
+	m_bDeathHasBeenNotified = false;
+	m_TrailerID = 0;
+	m_bDead = false;
+	m_KillerID = INVALID_PLAYER_ID;
 	m_Params.cAlarm = -1;
 	m_Params.cBonnet = -1;
 	m_Params.cBoot = -1;
@@ -70,15 +77,8 @@ CVehicle::CVehicle( int iModel, VECTOR *vecPos,
 	m_Params.cCarWindow[1] = -1;
 	m_Params.cCarWindow[2] = -1;
 	m_Params.cCarWindow[3] = -1;
-	m_dwPanelDamageStatus = 0;
-	m_byteLightDamageStatus = 0;
-	m_byteTireDamageStatus = 0;
-	m_bDeathHasBeenNotified = false;
-	m_TrailerID = 0;
-	m_bDead = false;
 	m_byteAddSiren = 0;
 	m_byteSirenState = 0;
-	m_KillerID = INVALID_PLAYER_ID;
 }
 
 //----------------------------------------------------
@@ -440,7 +440,7 @@ bool CVehicle::AddComponent(PLAYERID PlayerID, WORD wComponentID)
 
 	BYTE byteSlot = c_byteVehModSlots[byteComponent];
 	if(byteSlot == 8) return false;
-	((BYTE *)&m_CarModInfo)[byteSlot] = byteComponent + 1;
+	m_CarModInfo.byteModSlots[byteSlot] = byteComponent + 1;
 
 	RakNet::BitStream bsData;
 	DWORD dwVehicleID = m_VehicleID;
@@ -462,13 +462,12 @@ void CVehicle::RemoveComponent(PLAYERID PlayerID, WORD wComponentID)
 
 	BYTE byteComponent = (BYTE)(wComponentID - 1000);
 	BYTE byteSlot = c_byteVehModSlots[byteComponent];
-	BYTE *pbyteMod = (BYTE *)&m_CarModInfo + byteSlot;
-	if(*pbyteMod && *pbyteMod - 1 == byteComponent) {
+	if(m_CarModInfo.byteModSlots[byteSlot] && m_CarModInfo.byteModSlots[byteSlot] - 1 == byteComponent) {
 		RakNet::BitStream bsData;
 		bsData.Write(m_VehicleID);
 		bsData.Write(wComponentID);
 		pNetGame->BroadcastVehicleRPC(RPC_ScrMoveVehicleComponent, &bsData, m_VehicleID, PlayerID);
-		*pbyteMod = 0;
+		m_CarModInfo.byteModSlots[byteSlot] = 0;
 	}
 }
 
@@ -527,7 +526,7 @@ void CVehicle::SetColor(PLAYERID PlayerID, int iColor1, int iColor2)
 bool CVehicle::IsModified()
 {
 	for(int i = 0; i < 14; i++) {
-		if(((BYTE *)&m_CarModInfo)[i]) return true;
+		if(m_CarModInfo.byteModSlots[i]) return true;
 	}
 	if(m_CarModInfo.bytePaintJob) return true;
 	if(m_CarModInfo.iColor0 >= 0 && m_CarModInfo.iColor0 != m_SpawnInfo.iColor1) return true;

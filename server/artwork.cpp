@@ -62,10 +62,7 @@ void CArtwork::RemoveModelByNewID(int iNewID)
 	for(DWORD i = 0; i != m_Models.GetCount(); i++)
 	{
 		ARTWORK_MODEL *pModel = m_Models.Get(i);
-		if(pModel->iNewID == iNewID) {
-			RemoveModel(i);
-			return;
-		}
+		if(pModel->iNewID == iNewID) RemoveModel(i);
 	}
 }
 
@@ -90,7 +87,7 @@ void CArtwork::SendFile(BYTE byteFileType, DWORD dwChecksum, char *szFileName, D
 	if(pNetGame && pNetGame->GetPlayerPool())
 	{
 		CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
-		if(pPlayer) pPlayer->m_pFileTransfer->Start(byteFileType,dwChecksum,szFileName,dwFileSize);
+		if(pPlayer) pPlayer->GetFileTransfer()->Start(byteFileType,dwChecksum,szFileName,dwFileSize);
 	}
 }
 
@@ -117,31 +114,30 @@ void CArtwork::ProcessRequest(PLAYERID PlayerID, BYTE byteFileType, DWORD dwChec
 
 	if(pPlayer->m_pFileTransfer->m_bRedirected) return;
 
-	if(iFilterRet && iGameRet)
-	{
-		ARTWORK_MODEL *pModel = NULL;
-		char szPath[261];
-
-		if(byteFileType == ARTWORK_FILE_TXD) pModel = FindByTxd(dwChecksum);
-		else if(byteFileType == ARTWORK_FILE_DFF) pModel = FindByDff(dwChecksum);
-
-		if(!pModel) {
-			pPlayer->m_pFileTransfer->SendError();
-			return;
-		}
-		{
-			if(byteFileType == ARTWORK_FILE_TXD) {
-				sprintf(szPath,"%s/%s",m_szPath,pModel->szTxdName);
-				SendFile(ARTWORK_FILE_TXD,dwChecksum,szPath,pModel->dwTxdSize,PlayerID);
-			}
-			else if(byteFileType == ARTWORK_FILE_DFF) {
-				sprintf(szPath,"%s/%s",m_szPath,pModel->szDffName);
-				SendFile(ARTWORK_FILE_DFF,dwChecksum,szPath,pModel->dwDffSize,PlayerID);
-			}
-			return;
-		}
+	if(!iFilterRet || !iGameRet) {
+		pPlayer->m_pFileTransfer->SendError();
+		return;
 	}
-	pPlayer->m_pFileTransfer->SendError();
+
+	ARTWORK_MODEL *pModel = NULL;
+	char szPath[261];
+
+	if(byteFileType == ARTWORK_FILE_TXD) pModel = FindByTxd(dwChecksum);
+	else if(byteFileType == ARTWORK_FILE_DFF) pModel = FindByDff(dwChecksum);
+
+	if(!pModel) {
+		pPlayer->m_pFileTransfer->SendError();
+		return;
+	}
+
+	if(byteFileType == ARTWORK_FILE_TXD) {
+		sprintf(szPath,"%s/%s",m_szPath,pModel->szTxdName);
+		SendFile(ARTWORK_FILE_TXD,dwChecksum,szPath,pModel->dwTxdSize,PlayerID);
+	}
+	else if(byteFileType == ARTWORK_FILE_DFF) {
+		sprintf(szPath,"%s/%s",m_szPath,pModel->szDffName);
+		SendFile(ARTWORK_FILE_DFF,dwChecksum,szPath,pModel->dwDffSize,PlayerID);
+	}
 }
 
 //----------------------------------------------------

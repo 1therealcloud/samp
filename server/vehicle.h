@@ -30,20 +30,7 @@ typedef struct _VEHICLE_SPAWN_INFO
 #pragma pack(1)
 typedef struct _CAR_MOD_INFO
 {
-	BYTE byteCarMod0;
-	BYTE byteCarMod1;
-	BYTE byteCarMod2;
-	BYTE byteCarMod3;
-	BYTE byteCarMod4;
-	BYTE byteCarMod5;
-	BYTE byteCarMod6;
-	BYTE byteCarMod7;
-	BYTE byteCarMod8;
-	BYTE byteCarMod9;
-	BYTE byteCarMod10;
-	BYTE byteCarMod11;
-	BYTE byteCarMod12;
-	BYTE byteCarMod13;
+	BYTE byteModSlots[14];
 	BYTE bytePaintJob;
 	int iColor0;
 	int iColor1;

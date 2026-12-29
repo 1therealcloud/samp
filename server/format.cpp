@@ -20,7 +20,11 @@
 
 #define MAX_NUMBER_LEN	64
 
+#define IS_DIGIT(c)		((c) >= '0' && (c) <= '9')
+
 cell* get_amxaddr(AMX *amx, cell amx_addr);
+void AddHex(char *buf, int maxlen, unsigned int val, int width, int zeropad);
+void AddBin(char *buf, int maxlen, unsigned int val, int width, int zeropad);
 
 //----------------------------------------------------------------------------------
 // reads a width or a precision, returns the cell after it
@@ -31,9 +35,11 @@ cell* ParseNumber(cell *fmt, int *number)
 	char szNumber[12];
 	int i = 0;
 
-	while (*fmt && (char)*fmt >= '0' && (char)*fmt <= '9' && i < 11)
+	while (*fmt && IS_DIGIT((char)*fmt) && i < 11)
 	{
-		szNumber[i++] = (char)*fmt++;
+		szNumber[i] = (char)*fmt;
+		fmt++;
+		i++;
 	}
 	szNumber[i] = '\0';
 	*number = atol(szNumber);
@@ -131,6 +137,7 @@ void AddFloat(char *buf, int maxlen, double fval, int width, int prec, int zerop
 {
 	char *p = buf;
 	char text[MAX_NUMBER_LEN+1];
+	char fraction[MAX_NUMBER_LEN+1];
 	int digits;
 	int negative = 0;
 	int val, i;
@@ -183,21 +190,20 @@ void AddFloat(char *buf, int maxlen, double fval, int width, int prec, int zerop
 
 		// the fraction
 		digits = 0;
-		while (digits <= MAX_NUMBER_LEN)
+		while (digits <= MAX_NUMBER_LEN && digits < prec)
 		{
-			if (digits >= prec) break;
 			fval = (fval - val) * 10.0;
 			val = (int)fval;
-			text[digits++] = '0' + val % 10;
+			fraction[digits++] = '0' + val % 10;
 		}
 
 		if (digits > 0 && maxlen)
 		{
 			*p++ = '.';
 			maxlen--;
-			for (i = 0; maxlen && i < digits; i++)
+			for (prec = 0; maxlen && prec < digits; prec++)
 			{
-				*p++ = text[i];
+				*p++ = fraction[prec];
 				maxlen--;
 			}
 		}
@@ -243,6 +249,183 @@ void AddInt(char *buf, int maxlen, int val, int width, int zeropad)
 	}
 
 	*buf = '\0';
+}
+
+//----------------------------------------------------------------------------------
+
+// 0x46d680
+int atcprintf(char *buffer, int maxlen, cell *format, AMX *amx, cell *params, int *param)
+{
+	cell *fmt = format;
+	int args = params[0] / sizeof(cell);
+	int width = 0;
+	int prec = 0;
+	int arg = *param;
+	int llen = maxlen;
+	int zeropad;
+	char text[MAX_NUMBER_LEN+1];
+	char *p;
+
+	while ((char)*fmt && llen > 0)
+	{
+		if ((char)*fmt == '%')
+		{
+			fmt++;
+			if (!(char)*fmt)
+			{
+				*buffer++ = '%';
+				break;
+			}
+
+			zeropad = 0;
+			width = 0;
+			prec = -1;
+
+			while ((char)*fmt && ((char)*fmt == '0' || (char)*fmt == '-'))
+			{
+				if ((char)*fmt == '0') zeropad = 1;
+				fmt++;
+			}
+
+			if ((char)*fmt == '*')
+			{
+				width = *get_amxaddr(amx, params[arg]);
+				arg++;
+				fmt++;
+			}
+			else if (IS_DIGIT((char)*fmt))
+			{
+				fmt = ParseNumber(fmt, &width);
+			}
+
+			if ((char)*fmt == '.')
+			{
+				fmt++;
+				if ((char)*fmt == '*')
+				{
+					prec = *get_amxaddr(amx, params[arg]);
+					arg++;
+					fmt++;
+				}
+				else if (IS_DIGIT((char)*fmt))
+				{
+					fmt = ParseNumber(fmt, &prec);
+				}
+			}
+
+			if (!(char)*fmt)
+			{
+				*buffer++ = '%';
+				break;
+			}
+
+			if ((char)*fmt == 'd' || (char)*fmt == 'i')
+			{
+				if (arg <= args)
+				{
+					AddInt(text, MAX_NUMBER_LEN, *get_amxaddr(amx, params[arg]), width, zeropad);
+					p = text;
+					while (llen && *p)
+					{
+						*buffer++ = *p++;
+						llen--;
+					}
+					arg++;
+				}
+			}
+			else if ((char)*fmt == 'x' || (char)*fmt == 'h')
+			{
+				if (arg <= args)
+				{
+					AddHex(text, MAX_NUMBER_LEN, *get_amxaddr(amx, params[arg]), width, zeropad);
+					p = text;
+					while (llen && *p)
+					{
+						*buffer++ = *p++;
+						llen--;
+					}
+					arg++;
+				}
+			}
+			else if ((char)*fmt == 'b')
+			{
+				if (arg <= args)
+				{
+					AddBin(text, MAX_NUMBER_LEN, *get_amxaddr(amx, params[arg]), width, zeropad);
+					p = text;
+					while (llen && *p)
+					{
+						*buffer++ = *p++;
+						llen--;
+					}
+					arg++;
+				}
+			}
+			else if ((char)*fmt == 'f')
+			{
+				if (arg <= args)
+				{
+					AddFloat(text, MAX_NUMBER_LEN, amx_ctof(*get_amxaddr(amx, params[arg])), width, prec, zeropad);
+					p = text;
+					while (llen && *p)
+					{
+						*buffer++ = *p++;
+						llen--;
+					}
+					arg++;
+				}
+			}
+			else if ((char)*fmt == 's')
+			{
+				if (arg <= args)
+				{
+					AddString(&buffer, &llen, get_amxaddr(amx, params[arg]), width, prec);
+					arg++;
+				}
+			}
+			else if ((char)*fmt == 'q')
+			{
+				if (arg <= args)
+				{
+					char *szString;
+					amx_StrParam(amx, params[arg], szString);
+					if (szString)
+					{
+						char *szQuoted = sqlite3_mprintf("%q", szString);
+						AddString(&buffer, &llen, szQuoted, width, prec);
+						sqlite3_free(szQuoted);
+					}
+					arg++;
+				}
+			}
+			else if ((char)*fmt == '%')
+			{
+				*buffer++ = '%';
+				llen--;
+			}
+			else if ((char)*fmt == 'c')
+			{
+				*buffer++ = (char)*get_amxaddr(amx, params[arg]);
+				llen--;
+				arg++;
+			}
+			else
+			{
+				*buffer++ = (char)*fmt;
+				llen--;
+			}
+		}
+		else
+		{
+			*buffer++ = (char)*fmt;
+			llen--;
+		}
+		fmt++;
+	}
+
+	*buffer = '\0';
+	*param = arg;
+	return maxlen - llen;
 }
 
 //----------------------------------------------------------------------------------
@@ -301,187 +484,6 @@ void AddBin(char *buf, int maxlen, unsigned int val, int width, int zeropad)
 	}
 
 	*buf = '\0';
-}
-
-//----------------------------------------------------------------------------------
-
-// 0x46d680
-int atcprintf(char *buffer, int maxlen, cell *format, AMX *amx, cell *params, int *param)
-{
-	int args = params[0] / sizeof(cell);
-	cell *fmt = format;
-	int arg = *param;
-	int llen = maxlen;
-	int zeropad, width, prec;
-	char text[MAX_NUMBER_LEN+1];
-	char *p;
-
-	while (*fmt & 0xFF)
-	{
-		if (llen <= 0) break;
-
-		if ((char)*fmt == '%')
-		{
-			fmt++;
-			if (!(char)*fmt)
-			{
-				*buffer++ = '%';
-				break;
-			}
-
-			zeropad = 0;
-			width = 0;
-			prec = -1;
-
-			while ((char)*fmt)
-			{
-				if ((char)*fmt != '0')
-				{
-					if ((char)*fmt != '-') break;
-				}
-				else zeropad = 1;
-				fmt++;
-			}
-
-			if ((char)*fmt == '*')
-			{
-				width = *get_amxaddr(amx, params[arg]);
-				arg++;
-				fmt++;
-			}
-			else if ((char)*fmt >= '0' && (char)*fmt <= '9')
-			{
-				fmt = ParseNumber(fmt, &width);
-			}
-
-			if ((char)*fmt == '.')
-			{
-				fmt++;
-				if ((char)*fmt == '*')
-				{
-					prec = *get_amxaddr(amx, params[arg]);
-					arg++;
-					fmt++;
-				}
-				else if ((char)*fmt >= '0' && (char)*fmt <= '9')
-				{
-					fmt = ParseNumber(fmt, &prec);
-				}
-			}
-
-			if (!(char)*fmt)
-			{
-				*buffer++ = '%';
-				break;
-			}
-
-			if ((char)*fmt == 'd' || (char)*fmt == 'i')
-			{
-				if (arg <= args)
-				{
-					AddInt(text, MAX_NUMBER_LEN, *get_amxaddr(amx, params[arg]), width, zeropad);
-					p = text;
-					do
-					{
-						if (!*p) break;
-						*buffer++ = *p++;
-					} while (--llen);
-					arg++;
-				}
-			}
-			else if ((char)*fmt == 'x' || (char)*fmt == 'h')
-			{
-				if (arg <= args)
-				{
-					AddHex(text, MAX_NUMBER_LEN, *get_amxaddr(amx, params[arg]), width, zeropad);
-					p = text;
-					do
-					{
-						if (!*p) break;
-						*buffer++ = *p++;
-					} while (--llen);
-					arg++;
-				}
-			}
-			else if ((char)*fmt == 'b')
-			{
-				if (arg <= args)
-				{
-					AddBin(text, MAX_NUMBER_LEN, *get_amxaddr(amx, params[arg]), width, zeropad);
-					p = text;
-					do
-					{
-						if (!*p) break;
-						*buffer++ = *p++;
-					} while (--llen);
-					arg++;
-				}
-			}
-			else if ((char)*fmt == 'f')
-			{
-				if (arg <= args)
-				{
-					AddFloat(text, MAX_NUMBER_LEN, amx_ctof(*get_amxaddr(amx, params[arg])), width, prec, zeropad);
-					p = text;
-					do
-					{
-						if (!*p) break;
-						*buffer++ = *p++;
-					} while (--llen);
-					arg++;
-				}
-			}
-			else if ((char)*fmt == 's')
-			{
-				if (arg <= args)
-				{
-					AddString(&buffer, &llen, get_amxaddr(amx, params[arg]), width, prec);
-					arg++;
-				}
-			}
-			else if ((char)*fmt == 'q')
-			{
-				if (arg <= args)
-				{
-					char *szString;
-					amx_StrParam(amx, params[arg], szString);
-					if (szString)
-					{
-						char *szQuoted = sqlite3_mprintf("%q", szString);
-						AddString(&buffer, &llen, szQuoted, width, prec);
-						sqlite3_free(szQuoted);
-					}
-					arg++;
-				}
-			}
-			else if ((char)*fmt == '%')
-			{
-				*buffer++ = '%';
-				llen--;
-			}
-			else if ((char)*fmt == 'c')
-			{
-				*buffer++ = (char)*get_amxaddr(amx, params[arg]);
-				llen--;
-				arg++;
-			}
-			else
-			{
-				*buffer++ = (char)*fmt;
-				llen--;
-			}
-		}
-		else
-		{
-			*buffer++ = (char)*fmt;
-			llen--;
-		}
-		fmt++;
-	}
-
-	*buffer = '\0';
-	*param = arg;
-	return maxlen - llen;
 }
 
 //----------------------------------------------------------------------------------
