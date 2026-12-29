@@ -51,24 +51,23 @@ void ClientJoin(RPCParameters *rpcParams)
 	RakNet::BitStream bsReject;
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 
-	unsigned int uiChallengeResponse=0;
 	CHAR szPlayerName[257];
-	CHAR szSerial[257];
-	CHAR szVersion[257];
-
 	memset(szPlayerName,0,256);
 
+	unsigned int uiChallengeResponse=0;
 	PLAYERID playerid = pRak->GetIndexFromPlayerID(sender);
 	PlayerID MyPlayerID = pRak->GetPlayerIDFromIndex(playerid);
 	int  iVersion;
 	BYTE byteMod;
 	BYTE byteNickLen;
-	BYTE byteSerialLen = 0;
-	BYTE byteVersionLen;
 	BYTE byteRejectReason;
 
+	BYTE byteSerialLen = 0;
+	CHAR szSerial[257];
 	memset(szSerial,0,256);
-	byteVersionLen = 0;
+
+	BYTE byteVersionLen = 0;
+	CHAR szVersion[257];
 	memset(szVersion,0,256);
 
 	bsData.Read(iVersion);
@@ -101,15 +100,16 @@ void ClientJoin(RPCParameters *rpcParams)
 
 	if(bsData.GetNumberOfUnreadBits() > 0) {
 		bsData.Read(byteVersionLen);
-		if(byteVersionLen > 24) {
-			in_addr in;
-			in.s_addr = sender.binaryAddress;
-			logprintf("Invalid client connecting from %s",inet_ntoa(in));
-			pRak->Kick(MyPlayerID);
-			return;
-		}
 	} else {
 		byteVersionLen = 0;
+	}
+
+	if(byteVersionLen > 24) {
+		in_addr in;
+		in.s_addr = sender.binaryAddress;
+		logprintf("Invalid client connecting from %s",inet_ntoa(in));
+		pRak->Kick(MyPlayerID);
+		return;
 	}
 
 	if(byteVersionLen == 0) {
@@ -207,11 +207,12 @@ void NPCJoin(RPCParameters *rpcParams)
 	RakNet::BitStream bsReject;
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 
+	CHAR szPlayerName[256];
+	PLAYERID playerid;
 	unsigned int uiChallengeResponse=0;
 	int iMaxNPC = pConsole->GetIntVariable("maxnpc");
-	PLAYERID playerid = pRak->GetIndexFromPlayerID(sender);
+	playerid = pRak->GetIndexFromPlayerID(sender);
 	PlayerID MyPlayerID = pRak->GetPlayerIDFromIndex(playerid);
-	CHAR szPlayerName[256];
 	int  iVersion;
 	BYTE byteMod;
 	BYTE byteNickLen;
@@ -445,12 +446,10 @@ void Spawn(RPCParameters *rpcParams)
 	if(pNetGame->GetGameState() != GAMESTATE_RUNNING) return;
 	
 	PLAYERID playerid = pRak->GetIndexFromPlayerID(sender);
-	if(playerid >= MAX_PLAYERS) return;
 
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool->GetSlotState(playerid)) return;
+	if(!pNetGame->GetPlayerPool()->GetSlotState(playerid)) return;
 
-	CPlayer	*pPlayer = pPlayerPool->GetAt(playerid);
+	CPlayer	*pPlayer = pNetGame->GetPlayerPool()->GetAt(playerid);
 	if(!pPlayer) return;
 
 	// More sanity checks for crashers.
@@ -458,7 +457,7 @@ void Spawn(RPCParameters *rpcParams)
 	int iSpawnClass = pPlayer->m_SpawnInfo.iSkin;
 	if(iSpawnClass < 0 || iSpawnClass > 319) return;
 
-	if(!pPlayerPool->IsNPC(playerid) && !pPlayer->m_bSpawnRequested) {
+	if(!pNetGame->GetPlayerPool()->IsNPC(playerid) && !pPlayer->m_bSpawnRequested) {
 		if(sender != UNASSIGNED_PLAYER_ID) {
 			in_addr in;
 			in.s_addr = sender.binaryAddress;
@@ -679,9 +678,9 @@ void UpdateScoresPingsIPs(RPCParameters *rpcParams)
 	if(!pPlayerPool->IsAuthenticated(playerid)) return;
 
 	// once in two seconds is enough
-	int iLastTick = pPlayerPool->m_dwLastScoresTick[playerid];
+	int iLastTick = pPlayerPool->GetLastScoresTick(playerid);
 	if(iTick - iLastTick < 2000) return;
-	pPlayerPool->m_dwLastScoresTick[playerid] = iTick;
+	pPlayerPool->SetLastScoresTick(playerid,iTick);
 
 	PLAYERID x=0;
 	int iLast = pPlayerPool->GetLastPlayerID();
@@ -695,7 +694,7 @@ void UpdateScoresPingsIPs(RPCParameters *rpcParams)
 		x++;
 	}
 
-	bsParams.Write((WORD)pPlayerPool->m_iUniqueIpCount);
+	bsParams.Write((WORD)pPlayerPool->GetUniqueIpCount());
 
 	pRak->RPC(RPC_UpdateScoresPingsIPs,&bsParams,HIGH_PRIORITY,RELIABLE,0,sender,false,false);
 }
@@ -858,7 +857,8 @@ void MapClick(RPCParameters *rpcParams)
 	int iBitLength = rpcParams->numberOfBitsOfData;
 
 	if(!Data || !iBitLength) return;
-	PLAYERID playerid = pNetGame->GetRakServer()->GetIndexFromPlayerID(rpcParams->sender);
+	PlayerID sender = rpcParams->sender;
+	PLAYERID playerid = pNetGame->GetRakServer()->GetIndexFromPlayerID(sender);
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 
 	if(!pPlayerPool || !pPlayerPool->GetSlotState(playerid)) return;
@@ -930,7 +930,8 @@ void PickedUpWeapon(RPCParameters *rpcParams)
 	WORD wPickupID;
 	bsData.Read(wPickupID);
 
-	if(!pNetGame || pNetGame->GetGameState() != GAMESTATE_RUNNING) return;
+	if(!pNetGame) return;
+	if(pNetGame->GetGameState() != GAMESTATE_RUNNING) return;
 
 	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
 	if(!pPlayerPool) return;
@@ -1208,10 +1209,9 @@ void EditObject(RPCParameters *rpcParams)
 
 	if(!pNetGame || pNetGame->GetGameState() != GAMESTATE_RUNNING) return;
 
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(!pPlayerPool->GetSlotState(playerid)) return;
+	if(!pNetGame->GetPlayerPool()->GetSlotState(playerid)) return;
 
-	CPlayer *pPlayer = pPlayerPool->GetAt(playerid);
+	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(playerid);
 	if(!pPlayer || !pPlayer->m_bEditingObject) return;
 
 	BOOL bIsPlayerObject = FALSE;
@@ -1281,15 +1281,13 @@ void SelectObject(RPCParameters *rpcParams)
 	CGameMode *pGameMode = pNetGame->GetGameMode();
 	CFilterScripts *pFilters = pNetGame->GetFilterScripts();
 	iType = 0;
-	CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-
-	if(pObjectPool->GetAt(wObjectID)) {
+	if(pNetGame->GetObjectPool()->GetAt(wObjectID)) {
 		iType = 1;
-	} else if(pObjectPool->GetAtIndividual(playerid,wObjectID)) {
+	} else if(pNetGame->GetObjectPool()->GetAtIndividual(playerid,wObjectID)) {
 		iType = 2;
-	} else {
-		return;
 	}
+
+	if(!iType) return;
 
 	if(pFilters) {
 		if(!pFilters->OnPlayerSelectObject(playerid, iType, wObjectID, iModel, fX, fY, fZ)) {

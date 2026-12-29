@@ -120,6 +120,16 @@ public:
 		m_iPlayerDrunkLevel[PlayerID] = iLevel;
 	};
 
+	DWORD GetLastScoresTick(PLAYERID PlayerID) {
+		if(PlayerID >= MAX_PLAYERS) { return 0; }
+		return m_dwLastScoresTick[PlayerID];
+	};
+
+	void SetLastScoresTick(PLAYERID PlayerID, DWORD dwTick) {
+		if(PlayerID >= MAX_PLAYERS) return;
+		m_dwLastScoresTick[PlayerID] = dwTick;
+	};
+
 	void ResetPlayerScoresAndMoney() {
 		memset(&m_iPlayerScore[0],0,sizeof(int) * MAX_PLAYERS);
 		memset(&m_iPlayerMoney[0],0,sizeof(int) * MAX_PLAYERS);	
@@ -156,6 +166,7 @@ public:
 
 	int GetPlayerCount() { return m_iPlayerCount; };
 	int GetLastPlayerID() { return m_iLastPlayerID; };
+	int GetUniqueIpCount() { return m_iUniqueIpCount; };
 	int GetNPCCount();
 	int GetHumanCount();
 	void UpdateLastPlayerID();
