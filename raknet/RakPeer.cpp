@@ -120,11 +120,11 @@ int PlayerIDAndIndexComp( const PlayerID &key, const PlayerIDAndIndex &data )
 
 static const unsigned int SYN_COOKIE_OLD_RANDOM_NUMBER_DURATION = 5000;
 
-RakNetStatisticsStruct statisticsSum;
-
 #ifndef SAMPSRV
 unsigned short openConnectionCookie = 0;
 #endif
+RakNetStatisticsStruct statisticsSum;
+
 // the connection request limits, only used by the server
 unsigned int lastIgnoredConnectionAddress = 0;
 RakNetTime lastConnectionRequestTime = 0;
@@ -1132,8 +1132,8 @@ void RakPeer::RegisterClassMemberRPC( char* uniqueID, void *functionPointer )
 // for samp compatibility
 void RakPeer::UnregisterAsRemoteProcedureCall( char* uniqueID )
 {
-	// for samp compatibility: no-op
-	(void)uniqueID;
+	if ( uniqueID == 0 || *uniqueID == 0 )
+		return;
 
 	/*
 	char uppercaseUniqueID[ 256 ];
@@ -2713,10 +2713,11 @@ void RakPeer::NotifyAndFlagForDisconnect( const PlayerID playerId, bool performI
 	{
 		// look up the remote slot before sending
 		RemoteSystemStruct *rss=GetRemoteSystemFromPlayerID(playerId, false, true);
-		if (rss==0)
-			return;
-		SendImmediate((char*)temp.GetData(), temp.GetNumberOfBitsUsed(), HIGH_PRIORITY, UNRELIABLE, orderingChannel, playerId, false, false, RakNet::GetTime());
-		rss->connectMode=RemoteSystemStruct::DISCONNECT_ASAP;
+		if (rss)
+		{
+			SendImmediate((char*)temp.GetData(), temp.GetNumberOfBitsUsed(), HIGH_PRIORITY, UNRELIABLE, orderingChannel, playerId, false, false, RakNet::GetTime());
+			rss->connectMode=RemoteSystemStruct::DISCONNECT_ASAP;
+		}
 	}
 	else
 	{
@@ -2873,43 +2874,6 @@ RakNetTime RakPeer::AdjustTimestamp( const PlayerID playerId, RakNetTime timesta
 	return timestamp - GetBestClockDifferential( playerId );
 }
 
-// 0x3e770
-// for samp compatibility: RPC sent right away with SendImmediate instead of through the send queue
-bool RakPeer::RPCDirect( char* uniqueID, const char *data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
-{
-	if ( uniqueID == 0 )
-		return false;
-
-	RakNet::BitStream outgoingBitStream;
-
-	if ( shiftTimestamp )
-	{
-		outgoingBitStream.Write( (unsigned char) ID_TIMESTAMP );
-		outgoingBitStream.Write( RakNet::GetTime() );
-	}
-
-	outgoingBitStream.Write( (unsigned char) ID_RPC );
-	outgoingBitStream.Write( uniqueID, sizeof( unsigned char ) );
-	outgoingBitStream.WriteCompressed( bitLength );
-	if ( bitLength > 0 )
-		outgoingBitStream.WriteBits( (const unsigned char *) data, bitLength, false );
-	else
-		outgoingBitStream.WriteCompressed( ( unsigned int ) 0 );
-
-	SendImmediate( (char*)outgoingBitStream.GetData(), outgoingBitStream.GetNumberOfBitsUsed(), priority, reliability, orderingChannel, playerId, false, false, RakNet::GetTimeNS() );
-
-	return true;
-}
-
-// 0x3e8f0
-bool RakPeer::RPCDirect( char* uniqueID, RakNet::BitStream *bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
-{
-	if ( bitStream )
-		return RPCDirect( uniqueID, (const char*)bitStream->GetData(), bitStream->GetNumberOfBitsUsed(), priority, reliability, orderingChannel, playerId, broadcast, shiftTimestamp, networkID, replyFromTarget );
-
-	return RPCDirect( uniqueID, 0, 0, priority, reliability, orderingChannel, playerId, broadcast, shiftTimestamp, networkID, replyFromTarget );
-}
-
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // Thanks to Chris Taylor (cat02e@fsu.edu) for the improved timestamping algorithm
 RakNetTime RakPeer::GetBestClockDifferential( const PlayerID playerId ) const
@@ -2958,6 +2922,10 @@ RakNetTime RakPeer::GetBestClockDifferential( const PlayerID playerId ) const
 bool RakPeer::HandleRPCPacket( const char *data, int length, PlayerID playerId )
 {
     RakNet::BitStream incomingBitStream( (unsigned char *)data, length, false );
+    unsigned char uniqueIdentifier;
+    unsigned char *userData;
+    RPCIndex rpcIndex;
+    RPCNode *node;
     RPCParameters rpcParms;
     rpcParms.recipient = this;
     rpcParms.sender = playerId;
@@ -2967,15 +2935,14 @@ bool RakPeer::HandleRPCPacket( const char *data, int length, PlayerID playerId )
         incomingBitStream.IgnoreBits( 8 * (sizeof(RakNetTime) + sizeof(unsigned char)) );
 
     // the result is not checked
-    unsigned char uniqueIdentifier;
-    incomingBitStream.ReadBits( &uniqueIdentifier, 8, true );
-    RPCIndex rpcIndex = rpcMap.GetIndexFromFunctionName( uniqueIdentifier );
+    incomingBitStream.Read( uniqueIdentifier );
+    rpcIndex = rpcMap.GetIndexFromFunctionName( uniqueIdentifier );
     if ( incomingBitStream.ReadCompressed( rpcParms.numberOfBitsOfData ) == false )
         return false;
     if ( rpcIndex == (RPCIndex)UNDEFINED_RPC_INDEX )
         return false;
 
-    RPCNode *node = rpcMap.GetNodeFromIndex( rpcIndex );
+    node = rpcMap.GetNodeFromIndex( rpcIndex );
     if ( node == 0 )
         return false;
 
@@ -2983,33 +2950,32 @@ bool RakPeer::HandleRPCPacket( const char *data, int length, PlayerID playerId )
     {
         rpcParms.input = 0;
         node->staticFunctionPointer( &rpcParms );
-        return true;
-    }
-
-    int unreadBits = incomingBitStream.GetNumberOfUnreadBits();
-    if ( unreadBits == 0 )
-        return false;
-
-    unsigned char *userData;
-    bool usedAlloca = false;
-#if !defined(_COMPATIBILITY_1)
-    if ( BITS_TO_BYTES( unreadBits ) < MAX_ALLOCA_STACK_ALLOCATION )
-    {
-        userData = (unsigned char *)alloca( BITS_TO_BYTES( unreadBits ) );
-        usedAlloca = true;
     }
     else
+    {
+        if ( incomingBitStream.GetNumberOfUnreadBits() == 0 )
+            return false;
+
+        bool usedAlloca = false;
+#if !defined(_COMPATIBILITY_1)
+        if ( BITS_TO_BYTES( incomingBitStream.GetNumberOfUnreadBits() ) < MAX_ALLOCA_STACK_ALLOCATION )
+        {
+            userData = (unsigned char *)alloca( BITS_TO_BYTES( incomingBitStream.GetNumberOfUnreadBits() ) );
+            usedAlloca = true;
+        }
+        else
 #endif
-        userData = new unsigned char[BITS_TO_BYTES( unreadBits )];
+            userData = new unsigned char[BITS_TO_BYTES( incomingBitStream.GetNumberOfUnreadBits() )];
 
-    // Native failure returns without releasing a heap allocation here.
-    if ( incomingBitStream.ReadBits( userData, rpcParms.numberOfBitsOfData, false ) == false )
-        return false;
+        // Native failure returns without releasing a heap allocation here.
+        if ( incomingBitStream.ReadBits( userData, rpcParms.numberOfBitsOfData, false ) == false )
+            return false;
 
-    rpcParms.input = userData;
-    node->staticFunctionPointer( &rpcParms );
-    if ( usedAlloca == false && userData )
-        delete [] userData;
+        rpcParms.input = userData;
+        node->staticFunctionPointer( &rpcParms );
+        if ( usedAlloca == false && userData )
+            delete [] userData;
+    }
     return true;
 }
 
@@ -3022,6 +2988,43 @@ bool RakPeer::HandleAuthKeyPacket(const char *data, int length, PlayerID playerI
     CheckAuthKeyReply( data, length, playerId );
 #endif
     return true;
+}
+
+// 0x3e770
+// for samp compatibility: RPC sent right away with SendImmediate instead of through the send queue
+bool RakPeer::RPCDirect( char* uniqueID, const char *data, unsigned int bitLength, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
+{
+	if ( uniqueID == 0 )
+		return false;
+
+	RakNet::BitStream outgoingBitStream;
+
+	if ( shiftTimestamp )
+	{
+		outgoingBitStream.Write( (unsigned char) ID_TIMESTAMP );
+		outgoingBitStream.Write( RakNet::GetTime() );
+	}
+
+	outgoingBitStream.Write( (unsigned char) ID_RPC );
+	outgoingBitStream.Write( uniqueID, sizeof( unsigned char ) );
+	outgoingBitStream.WriteCompressed( bitLength );
+	if ( bitLength > 0 )
+		outgoingBitStream.WriteBits( (const unsigned char *) data, bitLength, false );
+	else
+		outgoingBitStream.WriteCompressed( ( unsigned int ) 0 );
+
+	SendImmediate( (char*)outgoingBitStream.GetData(), outgoingBitStream.GetNumberOfBitsUsed(), priority, reliability, orderingChannel, playerId, false, false, RakNet::GetTimeNS() );
+
+	return true;
+}
+
+// 0x3e8f0
+bool RakPeer::RPCDirect( char* uniqueID, RakNet::BitStream *bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast, bool shiftTimestamp, NetworkID networkID, RakNet::BitStream *replyFromTarget )
+{
+	if ( bitStream )
+		return RPCDirect( uniqueID, (const char*)bitStream->GetData(), bitStream->GetNumberOfBitsUsed(), priority, reliability, orderingChannel, playerId, broadcast, shiftTimestamp, networkID, replyFromTarget );
+
+	return RPCDirect( uniqueID, 0, 0, priority, reliability, orderingChannel, playerId, broadcast, shiftTimestamp, networkID, replyFromTarget );
 }
 
 // --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -4278,7 +4281,8 @@ bool RakPeer::RunUpdateCycle( void )
 			c[0] = ID_OPEN_CONNECTION_REQUEST;
 #ifndef SAMPSRV
 			// for samp compatibility: the server does not answer cookies, c[1] and c[2] stay as they are
-			*(unsigned short*)(c + 1) = openConnectionCookie ^ OPEN_CONNECTION_COOKIE_XOR;
+			unsigned short cookie = openConnectionCookie ^ OPEN_CONNECTION_COOKIE_XOR;
+			memcpy( c + 1, &cookie, sizeof(cookie) );
 #endif
 
 			SocketLayer::Instance()->SendTo( connectionSocket, (char*)c, sizeof(c), rcs->playerId.binaryAddress, rcs->playerId.port );
@@ -4672,8 +4676,8 @@ bool RakPeer::RunUpdateCycle( void )
 					}
 					else if ( (unsigned char)data[0] == ID_RPC_MAPPING )
 					{
-						// for samp compatibility
-						delete [] data;
+						if ( data ) // for samp compatibility
+							delete [] data;
 					}
 					else if ( (unsigned char) data[ 0 ] == ID_REQUEST_STATIC_DATA )
 					{
@@ -4768,7 +4772,8 @@ bool RakPeer::RunUpdateCycle( void )
 					else if ( (unsigned char)(data)[0] == ID_DETECT_LOST_CONNECTIONS && byteSize == sizeof(unsigned char) )
 					{
 						// Do nothing
-						delete [] data;
+						if ( data ) // for samp compatibility
+							delete [] data;
 					}
 					// for samp compatibility
 					else if ( (unsigned char)(data)[0] == ID_CONNECTION_REQUEST_ACCEPTED && byteSize == sizeof(unsigned char)+sizeof(unsigned int)+sizeof(unsigned short)+sizeof(PlayerIndex)+sizeof(unsigned int) )
@@ -4883,7 +4888,8 @@ bool RakPeer::RunUpdateCycle( void )
 						else
 						{
 							// for samp compatibility: drop unhandled internal packet ids
-							delete [] data;
+							if ( data )
+								delete [] data;
 						}
 					}
 				}

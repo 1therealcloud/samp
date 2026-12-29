@@ -21,6 +21,7 @@
 #include "RakAssert.h"
 #include "Rand.h"
 #include "PacketEnumerations.h"
+#include "SingleProducerConsumer.h"
 
 #ifdef SAMPSRV
 // for samp compatibility: the server's flood limits and player timeout (server.cfg
@@ -52,6 +53,8 @@ static const float PING_MULTIPLIER_TO_RESEND=3.0; // So internet ping variation 
 static const RakNetTime MIN_PING_TO_RESEND=30; // So system timer changes and CPU lag don't send needless resends
 static const RakNetTimeNS TIME_TO_NEW_SAMPLE=500000; // How many ns to wait before starting a new sample.  This way buffers have time to overflow or relax at the new send rate, if they are indeed going to overflow.
 static const RakNetTimeNS MAX_TIME_TO_SAMPLE=250000; // How many ns to sample the connection before deciding on a course of action(increase or decrease throughput). You must be at full send rate the whole time
+
+#include "RSACrypt.h"
 
 #ifdef _MSC_VER
 #pragma warning( push )
@@ -598,6 +601,10 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
             if ((RakNetTime)(receiveTime - statistics.messagesSampleTime) > 1000)
             {
                 statistics.messagesSampleTime = receiveTime;
+                // always 0, the sample time is already moved
+                RakNetTime elapsed = (receiveTime - statistics.messagesSampleTime) / 1000;
+                if (elapsed > 1)
+                    statistics.messagesThisSecond /= elapsed;
                 statistics.messagesPerSecond = statistics.messagesThisSecond;
                 statistics.messagesThisSecond = 0;
             }
@@ -754,11 +761,14 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
 					{
 						while ( orderingListAtOrderingStream->Size() > 0 )
 						{
+							int count=0;
+							int size=0;
+
 							// Cycle through the list until nothing is found
 							orderingListAtOrderingStream->Beginning();
 							indexFound=false;
-							int size=orderingListAtOrderingStream->Size();
-							int count=0;
+							size=orderingListAtOrderingStream->Size();
+							count=0;
 
 							while (count++ < size)
 							{
@@ -2019,8 +2029,11 @@ InternalPacket* ReliabilityLayer::CreateInternalPacketFromBitStream( RakNet::Bit
 	}
 
 	else
+	{
 		// for samp compatibility: the index is cleared first
-		internalPacket->splitPacketCount = internalPacket->splitPacketIndex = 0;
+		internalPacket->splitPacketIndex = 0;
+		internalPacket->splitPacketCount = 0;
+	}
 #endif
 
 
@@ -2383,6 +2396,7 @@ InternalPacket * ReliabilityLayer::BuildPacketFromSplitPacketList( SplitPacketId
 {
 	unsigned i, j;
 	unsigned byteProgress;
+	unsigned allocationLength;
 	InternalPacket * internalPacket;
 	bool objectExists;
 
@@ -2396,7 +2410,7 @@ InternalPacket * ReliabilityLayer::BuildPacketFromSplitPacketList( SplitPacketId
 		// Reconstruct
 		internalPacket = CreateInternalPacketCopy( splitPacketChannelList[i]->splitPacketList[0], 0, 0, time );
 		internalPacket->dataBitLength=0;
-        unsigned allocationLength = 0;
+		allocationLength=0;
 		for (j=0; j < splitPacketChannelList[i]->splitPacketList.Size(); j++)
         {
 			internalPacket->dataBitLength+=splitPacketChannelList[i]->splitPacketList[j]->dataBitLength;
