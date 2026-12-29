@@ -21,8 +21,8 @@
 			CharacterSet="2">
 			<Tool
 				Name="VCCLCompilerTool"
+				AdditionalOptions="/Ob1"
 				Optimization="2"
-				InlineFunctionExpansion="1"
 				FavorSizeOrSpeed="1"
 				PreprocessorDefinitions="WIN32;NDEBUG;_CONSOLE;SAMPSRV;AMX_NODYNALOAD"
 				StringPooling="TRUE"
