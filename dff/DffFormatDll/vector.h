@@ -16,5 +16,6 @@ void Subtract(CVector* Result, const CVector* A, const CVector* B);
 void Add(CVector* Result, const CVector* A, const CVector* B);
 // 0x00002d10
 void Normalize(CVector* Result, const CVector* Value);
+float Distance(const CVector* A, const CVector* B);
 
 #endif

@@ -312,3 +312,12 @@ int CClump::ReadGeometry()
     }
     return true;
 }
+
+// a guess: nothing calls it, but the originals were linked with dead functions like this
+int CClump::GetVertexCount()
+{
+    int Total = 0;
+    for (unsigned int i = 0; i != Geometries.Count; i++)
+        Total += Geometries.Items[i]->VertexCount;
+    return Total;
+}

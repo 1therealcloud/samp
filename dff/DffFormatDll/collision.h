@@ -37,6 +37,11 @@ struct ColSphere
     float Radius;
     unsigned char Material, Flags, Brightness, Light;
 };
+struct ColGroup
+{
+    CVector Min, Max;
+    unsigned short First, Last;
+};
 class CColModel
 {
 public:
@@ -73,6 +78,11 @@ public:
     int GenerateFaces(CGeometry* Geometry);
     // 0x000015c0
     int GenerateBox(CGeometry* Geometry);
+    void Clear();
+    int Read(CMemoryStream* Input);
+    int GenerateSphere(CGeometry* Geometry);
+    void Offset(CVector* Value);
+    int GenerateGroups();
     // 0x00001360
     int Save(const char* FileName, const char* ModelName);
 };
