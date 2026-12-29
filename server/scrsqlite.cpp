@@ -274,7 +274,7 @@ static cell AMX_NATIVE_CALL n_db_get_field_float(AMX *amx, cell *params)
 	int field = params[2];
 	if (field < 0 || field >= result->nColumns)
 	{
-		return amx_ftoc(fValue);
+		return 0;
 	}
 
 	char *szValue = result->pResults[result->nColumns * (result->nCurrentRow + 1) + field];

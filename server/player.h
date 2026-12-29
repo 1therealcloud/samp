@@ -349,24 +349,24 @@ public:
 	};
 
 	BYTE IsVehicleStreamedIn(VEHICLEID VehicleID) {
-		if(VehicleID >= MAX_VEHICLES) return 0;
-		return m_bVehicleStreamedIn[VehicleID];
+		if(VehicleID < MAX_VEHICLES) return m_bVehicleStreamedIn[VehicleID];
+		return 0;
 	};
 	BYTE IsPlayerStreamedIn(PLAYERID PlayerID) {
-		if(PlayerID >= MAX_PLAYERS) return 0;
-		return m_bPlayerStreamedIn[PlayerID];
+		if(PlayerID < MAX_PLAYERS) return m_bPlayerStreamedIn[PlayerID];
+		return 0;
 	};
 	BYTE IsLabelStreamedIn(WORD wLabelID) {
-		if(wLabelID >= MAX_3DTEXT_GLOBAL) return 0;
-		return m_bLabelStreamedIn[wLabelID];
+		if(wLabelID < MAX_3DTEXT_GLOBAL) return m_bLabelStreamedIn[wLabelID];
+		return 0;
 	};
 	BYTE IsPickupStreamedIn(int iPickup) {
-		if(iPickup >= MAX_PICKUPS) return 0;
-		return m_bPickupStreamedIn[iPickup];
+		if(iPickup < MAX_PICKUPS) return m_bPickupStreamedIn[iPickup];
+		return 0;
 	};
 	BYTE IsActorStreamedIn(WORD wActorID) {
-		if(wActorID >= MAX_ACTORS) return 0;
-		return m_bActorStreamedIn[wActorID];
+		if(wActorID < MAX_ACTORS) return m_bActorStreamedIn[wActorID];
+		return 0;
 	};
 
 	void StreamPlayerIn(PLAYERID PlayerID);
