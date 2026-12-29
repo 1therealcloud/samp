@@ -314,10 +314,32 @@ int CClump::ReadGeometry()
 }
 
 // a guess: nothing calls it, but the originals were linked with dead functions like this
-int CClump::GetVertexCount()
+void CClump::Print()
 {
-    int Total = 0;
-    for (unsigned int i = 0; i != Geometries.Count; i++)
-        Total += Geometries.Items[i]->VertexCount;
-    return Total;
+    printf("clump: %u\n", Error);
+    printf("clump: %u\n", ErrorDetail);
+    printf("clump: %u\n", FileSize);
+    printf("clump: %u\n", HasCol);
+    printf("clump: %u\n", Geometries.Count);
+    printf("clump: %u\n", Root ? Root->Header.Size : 0);
+    printf("clump: %u\n", Struct ? Struct->Header.Size : 0);
+    printf("clump: %u\n", FrameList ? FrameList->Header.Size : 0);
+    printf("clump: %u\n", GeometryList ? GeometryList->Header.Size : 0);
+    printf("clump: %u\n", Atomic ? Atomic->Header.Size : 0);
+    printf("clump: %u\n", Extension ? Extension->Header.Size : 0);
+    printf("clump: %u\n", Root ? Root->Header.Version : 0);
+    printf("clump: %u\n", Struct ? Struct->Header.Version : 0);
+    printf("clump: %u\n", FrameList ? FrameList->Header.Version : 0);
+    printf("clump: %u\n", GeometryList ? GeometryList->Header.Version : 0);
+    printf("clump: %u\n", Atomic ? Atomic->Header.Version : 0);
+    printf("clump: %u\n", Extension ? Extension->Header.Version : 0);
+    printf("clump: %u\n", File.Position);
+    printf("clump: %u\n", File.Size);
+    printf("clump: %u\n", File.Compressed);
+    printf("clump: %u\n", File.ScratchLength);
+    printf("clump: %u\n", Root ? Root->Header.Build : 0);
+    printf("clump: %u\n", Struct ? Struct->Header.Build : 0);
+    printf("clump: %u\n", FrameList ? FrameList->Header.Build : 0);
+    printf("clump: %u\n", GeometryList ? GeometryList->Header.Build : 0);
+    printf("clump: %u\n", Atomic ? Atomic->Header.Build : 0);
 }

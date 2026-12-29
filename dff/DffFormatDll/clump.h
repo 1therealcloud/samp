@@ -111,7 +111,7 @@ public:
     int ReadFrameExtension(CRwChunk* Chunk);
     // 0x00001c40 (kdff.exe)
     int ReadFrames();
-    int GetVertexCount();
+    void Print();
 };
 #pragma pack(pop)
 

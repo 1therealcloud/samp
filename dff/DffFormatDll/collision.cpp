@@ -11,17 +11,11 @@ void CColModel::Clear()
     for (i = 0; i != Boxes.Count; i++)
         if (Boxes.Items[i])
             delete Boxes.Items[i];
+    Boxes.Count = 0;
     for (i = 0; i != Spheres.Count; i++)
         if (Spheres.Items[i])
             delete Spheres.Items[i];
-    if (Faces)
-        free(Faces);
-    Faces = 0;
-    FaceCount = 0;
-    if (Vertices)
-        free(Vertices);
-    Vertices = 0;
-    VertexCount = 0;
+    Spheres.Count = 0;
 }
 
 // 0x000010a0
@@ -108,6 +102,8 @@ int CColModel::GenerateFaces(CGeometry* Geometry)
 int CColModel::Read(CMemoryStream* Input)
 {
     Input->Read(&Header, 0x78);
+    if (Header.Magic != 0x334c4f43)
+        return 0;
     unsigned int i;
     Input->Position = Header.SphereOffset + 4;
     Spheres.Resize(Header.SphereCount);
@@ -125,10 +121,6 @@ int CColModel::Read(CMemoryStream* Input)
         Input->Read(Item, 28);
         Boxes.Items[i] = Item;
     }
-    FaceCount = Header.FaceCount;
-    Faces = static_cast<ColFace*>(calloc(FaceCount, 8));
-    Input->Position = Header.FaceOffset + 4;
-    Input->Read(Faces, FaceCount * 8);
     return 1;
 }
 
@@ -223,17 +215,6 @@ int CColModel::GenerateSphere(CGeometry* Geometry)
 }
 
 // a guess: nothing calls it, but the originals were linked with dead functions like this
-void CColModel::Offset(CVector* Value)
-{
-    for (unsigned int i = 0; i != VertexCount; i++)
-    {
-        Vertices[i].x += static_cast<short>(Value->x * 128.0f);
-        Vertices[i].y += static_cast<short>(Value->y * 128.0f);
-        Vertices[i].z += static_cast<short>(Value->z * 128.0f);
-    }
-}
-
-// a guess: nothing calls it, but the originals were linked with dead functions like this
 int CColModel::GenerateGroups()
 {
     std::vector<ColGroup> List;
@@ -241,15 +222,15 @@ int CColModel::GenerateGroups()
     CVector* Points = new CVector[VertexCount];
     for (i = 0; i != VertexCount; i++)
     {
-        Points[i].x = Vertices[i].x / 128.0f;
-        Points[i].y = Vertices[i].y / 128.0f;
-        Points[i].z = Vertices[i].z / 128.0f;
+        Points[i].x = Vertices[i].x * 0.0078125f;
+        Points[i].y = Vertices[i].y * 0.0078125f;
+        Points[i].z = Vertices[i].z * 0.0078125f;
     }
     for (i = 0; i < FaceCount; i += 50)
     {
         ColGroup Group;
-        Group.Min = Header.Max;
-        Group.Max = Header.Min;
+        Group.Min.x = Group.Min.y = Group.Min.z = 100000.0f;
+        Group.Max.x = Group.Max.y = Group.Max.z = -100000.0f;
         Group.First = static_cast<unsigned short>(i);
         Group.Last = static_cast<unsigned short>(i + 50 < FaceCount ? i + 49 : FaceCount - 1);
         for (unsigned int j = Group.First; j <= Group.Last; j++)
@@ -275,8 +256,10 @@ int CColModel::GenerateGroups()
         List.push_back(Group);
     }
     delete[] Points;
+    if (List.empty())
+        return 0;
     GroupCount = List.size();
-    Groups = malloc(GroupCount * sizeof(ColGroup));
+    Groups = calloc(GroupCount, sizeof(ColGroup));
     memcpy(Groups, &List[0], GroupCount * sizeof(ColGroup));
     return 1;
 }

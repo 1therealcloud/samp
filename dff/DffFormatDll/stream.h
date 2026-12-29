@@ -128,6 +128,7 @@ public:
 
     void WriteUInt(unsigned int Value) { Write(&Value, 4); }
     void WriteWord(unsigned short Value) { Write(&Value, 2); }
+    bool Append(const CMemoryStream* Other);
 };
 
 struct RwChunkHeader

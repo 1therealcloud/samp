@@ -240,6 +240,8 @@ public:
     int GenerateNormals();
     // 0x000032b0
     int SetColors(const RwColor* Day, const RwColor* Night, const CVector* DayDirection, const CVector* NightDirection, float Minimum, float Maximum);
+    void RemoveNightColors();
+    void Print();
 };
 #pragma pack(pop)
 

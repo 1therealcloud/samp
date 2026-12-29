@@ -46,11 +46,3 @@ void Normalize(CVector* Result, const CVector* Value)
     Result->y = Scale * Value->y;
     Result->z = Scale * Value->z;
 }
-
-// a guess: nothing calls it, but the originals were linked with dead functions like this
-float Distance(const CVector* A, const CVector* B)
-{
-    CVector Delta;
-    Subtract(&Delta, A, B);
-    return static_cast<float>(sqrt(DotProduct(&Delta, &Delta)));
-}

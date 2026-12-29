@@ -157,3 +157,11 @@ unsigned int CMemoryStream::Load(const char* FileName)
     End = false;
     return Size;
 }
+
+// a guess: nothing calls it, but the originals were linked with dead functions like this
+bool CMemoryStream::Append(const CMemoryStream* Other)
+{
+    if (!Other->Data)
+        return false;
+    return Write(Other->Data, Other->Size) == Other->Size;
+}

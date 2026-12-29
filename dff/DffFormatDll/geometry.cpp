@@ -1,6 +1,7 @@
 #include "geometry.h"
 
 #include <math.h>
+#include <stdio.h>
 
 // folded with CClump::ReadChunk
 CRwChunk* CGeometry::ReadChunk(CMemoryStream* Stream)
@@ -626,4 +627,43 @@ bool CGeometry::Read(CMemoryStream* Stream, unsigned short Version)
         return false;
     }
     return true;
+}
+
+// a guess: nothing calls it, but the originals were linked with dead functions like this
+void CGeometry::RemoveNightColors()
+{
+    if (NightColors)
+        free(NightColors);
+    NightColors = 0;
+    HasNightColors = false;
+    Modified = true;
+}
+
+// a guess: nothing calls it, but the originals were linked with dead functions like this
+void CGeometry::Print()
+{
+    printf("flags: %u\n", Flags);
+    printf("format: %u\n", Format);
+    printf("triangles: %d\n", TriangleCount);
+    printf("vertices: %d\n", VertexCount);
+    printf("morph targets: %d\n", MorphCount);
+    printf("colors: %d\n", HasColors);
+    printf("night colors: %d\n", HasNightColors);
+    printf("center: %f %f %f\n", Morph.Center.x, Morph.Center.y, Morph.Center.z);
+    printf("radius: %f\n", Morph.Radius);
+    printf("has vertices: %d\n", Morph.HasVertices);
+    printf("has normals: %d\n", Morph.HasNormals);
+    printf("materials: %d\n", MaterialCount);
+    printf("bin mesh: %d\n", HasBinMesh);
+    printf("bin mesh flags: %u\n", BinMeshFlags);
+    printf("splits: %u\n", SplitCount);
+    printf("indices: %u\n", IndexCount);
+    printf("bones: %u\n", Skin.BoneCount);
+    printf("used bones: %u\n", Skin.UsedBoneCount);
+    printf("max weights: %u\n", Skin.MaxWeights);
+    printf("bone limit: %u\n", Skin.BoneLimit);
+    printf("skin meshes: %u\n", Skin.MeshCount);
+    printf("skin rle: %u\n", Skin.RleCount);
+    printf("error: %u\n", Error);
+    printf("error detail: %u\n", ErrorDetail);
 }

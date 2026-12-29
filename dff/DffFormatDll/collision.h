@@ -81,7 +81,6 @@ public:
     void Clear();
     int Read(CMemoryStream* Input);
     int GenerateSphere(CGeometry* Geometry);
-    void Offset(CVector* Value);
     int GenerateGroups();
     // 0x00001360
     int Save(const char* FileName, const char* ModelName);
