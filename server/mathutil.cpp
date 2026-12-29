@@ -48,6 +48,26 @@ float VectorMagnitude(VECTOR *vec)
 }
 
 //----------------------------------------------------
+// not used by the server
+
+void CrossProduct(VECTOR *vecOut, VECTOR *vecA, VECTOR *vecB)
+{
+	vecOut->X = vecA->Y * vecB->Z - vecA->Z * vecB->Y;
+	vecOut->Y = vecA->Z * vecB->X - vecA->X * vecB->Z;
+	vecOut->Z = vecA->X * vecB->Y - vecA->Y * vecB->X;
+}
+
+//----------------------------------------------------
+// not used by the server
+
+void ProjectMatrix(VECTOR *vecOut, MATRIX4X4 *mat, VECTOR *vecPos)
+{
+	vecOut->X = mat->pos.X + (mat->at.X * vecPos->Z + mat->up.X * vecPos->Y + mat->right.X * vecPos->X);
+	vecOut->Y = mat->at.Y * vecPos->Z + mat->right.Y * vecPos->X + mat->up.Y * vecPos->Y + mat->pos.Y;
+	vecOut->Z = mat->at.Z * vecPos->Z + mat->right.Z * vecPos->X + mat->up.Z * vecPos->Y + mat->pos.Z;
+}
+
+//----------------------------------------------------
 // 0x48ee60
 
 void MatrixToQuat(float m00, float m01, float m02, float m10, float m11, float m12, float m20, float m21, float m22, float *w, float *x, float *y, float *z)
@@ -131,6 +151,62 @@ void QuaternionToMatrix(QUATERNION *quat, MATRIX4X4 *mat)
 		&mat->right.X, &mat->right.Y, &mat->right.Z,
 		&mat->up.X, &mat->up.Y, &mat->up.Z,
 		&mat->at.X, &mat->at.Y, &mat->at.Z);
+}
+
+//----------------------------------------------------
+// not used by the server
+
+void EulerToQuaternion(VECTOR *vecRot, QUATERNION *quat)
+{
+	float c1 = cosf(vecRot->Z * 0.5f);
+	float c2 = cosf(vecRot->Y * 0.5f);
+	float c3 = cosf(vecRot->X * 0.5f);
+	float s1 = sinf(vecRot->Z * 0.5f);
+	float s2 = sinf(vecRot->Y * 0.5f);
+	float s3 = sinf(vecRot->X * 0.5f);
+
+	quat->w = c1 * c2 * c3 + s1 * s2 * s3;
+	quat->x = c1 * c2 * s3 - s1 * s2 * c3;
+	quat->y = c1 * s2 * c3 + s1 * c2 * s3;
+	quat->z = c3 * (s1 * c2) - c1 * s2 * s3;
+}
+
+//----------------------------------------------------
+// not used by the server
+
+void QuaternionToEuler(QUATERNION *quat, VECTOR *vecRot)
+{
+	float sqw = quat->w * quat->w;
+	float sqx = quat->x * quat->x;
+	float sqy = quat->y * quat->y;
+	float sqz = quat->z * quat->z;
+
+	vecRot->X = atan2f(2.0f * (quat->x * quat->y + quat->z * quat->w), sqx - sqy - sqz + sqw);
+	vecRot->Y = asinf(-2.0f * (quat->x * quat->z - quat->y * quat->w));
+	vecRot->Z = atan2f(2.0f * (quat->y * quat->z + quat->x * quat->w), -sqx - sqy + sqz + sqw);
+}
+
+//----------------------------------------------------
+// not used by the server
+
+void RotationMatrix(MATRIX4X4 *mat, float x, float y, float z)
+{
+	float cx = cosf(x);
+	float sx = sinf(x);
+	float cy = cosf(y);
+	float sy = sinf(y);
+	float cz = cosf(z);
+	float sz = sinf(z);
+
+	mat->right.X = cy * cz - sx * sz * sy;
+	mat->right.Y = sx * cz * sy + cy * sz;
+	mat->right.Z = -(sy * cx);
+	mat->up.X = -(sz * cx);
+	mat->up.Y = cx * cz;
+	mat->up.Z = sx;
+	mat->at.X = sx * sz * cy + cz * sy;
+	mat->at.Y = sz * sy - cz * sx * cy;
+	mat->at.Z = cy * cx;
 }
 
 //----------------------------------------------------

@@ -6822,49 +6822,43 @@ static cell AMX_NATIVE_CALL n_PlayCrimeReportForPlayer(AMX *amx, cell *params)
 	int iVehicleType;
 	int iColor1;
 
-	if(pNetGame)
-	{
-		if(!pNetGame->GetPlayerPool()) return 0;
+	if(pNetGame && pNetGame->GetPlayerPool()) {
 		if(!pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[1]) || !pNetGame->GetPlayerPool()->GetSlotState((PLAYERID)params[2])) return 0;
 		CPlayer *pSuspect = pNetGame->GetPlayerPool()->GetAt((PLAYERID)params[2]);
-		if(!pSuspect) return 0;
+		if(pSuspect) {
+			if(pSuspect->GetState() == PLAYER_STATE_DRIVER || pSuspect->GetState() == PLAYER_STATE_PASSENGER) {
+				CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+				if(pVehiclePool && pVehiclePool->GetSlotState(pSuspect->m_VehicleID)) {
+					CVehicle *pVehicle = pVehiclePool->GetAt(pSuspect->m_VehicleID);
+					if(pVehicle) {
+						iVehicleType = pVehicle->m_SpawnInfo.iVehicleType;
+						iColor1 = (pVehicle->m_CarModInfo.iColor0 != -1) ? pVehicle->m_CarModInfo.iColor0 : pVehicle->m_SpawnInfo.iColor1;
 
-		if(pSuspect->GetState() == PLAYER_STATE_DRIVER || pSuspect->GetState() == PLAYER_STATE_PASSENGER)
-		{
-			CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-			if(!pVehiclePool) return 0;
-			if(!pVehiclePool->GetSlotState(pSuspect->m_VehicleID)) return 0;
-
-			CVehicle *pVehicle = pVehiclePool->GetAt(pSuspect->m_VehicleID);
-			if(pVehicle)
-			{
-				iVehicleType = pVehicle->m_SpawnInfo.iVehicleType;
-				iColor1 = (pVehicle->m_CarModInfo.iColor0 != -1) ? pVehicle->m_CarModInfo.iColor0 : pVehicle->m_SpawnInfo.iColor1;
-
+						bsData.Write((PLAYERID)params[2]);
+						bsData.Write((int)1);
+						bsData.Write(iVehicleType);
+						bsData.Write(iColor1);
+						bsData.Write(iCrime);
+						bsData.Write(pVehicle->m_vecPos.X);
+						bsData.Write(pVehicle->m_vecPos.Y);
+						bsData.Write(pVehicle->m_vecPos.Z);
+						pNetGame->SendRPC(RPC_ScrPlayCrimeReport, &bsData, (PLAYERID)params[1], 2);
+						return 1;
+					}
+				}
+			}
+			else if(pSuspect->GetState() == PLAYER_STATE_ONFOOT) {
 				bsData.Write((PLAYERID)params[2]);
-				bsData.Write((int)1);
-				bsData.Write(iVehicleType);
-				bsData.Write(iColor1);
+				bsData.Write((int)0);
+				bsData.Write((int)0);
+				bsData.Write((int)0);
 				bsData.Write(iCrime);
-				bsData.Write(pVehicle->m_vecPos.X);
-				bsData.Write(pVehicle->m_vecPos.Y);
-				bsData.Write(pVehicle->m_vecPos.Z);
+				bsData.Write(pSuspect->m_vecPos.X);
+				bsData.Write(pSuspect->m_vecPos.Y);
+				bsData.Write(pSuspect->m_vecPos.Z);
 				pNetGame->SendRPC(RPC_ScrPlayCrimeReport, &bsData, (PLAYERID)params[1], 2);
 				return 1;
 			}
-		}
-		else if(pSuspect->GetState() == PLAYER_STATE_ONFOOT)
-		{
-			bsData.Write((PLAYERID)params[2]);
-			bsData.Write((int)0);
-			bsData.Write((int)0);
-			bsData.Write((int)0);
-			bsData.Write(iCrime);
-			bsData.Write(pSuspect->m_vecPos.X);
-			bsData.Write(pSuspect->m_vecPos.Y);
-			bsData.Write(pSuspect->m_vecPos.Z);
-			pNetGame->SendRPC(RPC_ScrPlayCrimeReport, &bsData, (PLAYERID)params[1], 2);
-			return 1;
 		}
 	}
 	return 0;

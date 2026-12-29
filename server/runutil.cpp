@@ -72,8 +72,52 @@ void Util_strupr(char *string)
 }
 
 //----------------------------------------------------
+// not used by the server
 
+int Util_wildcmp(char *wild, char *string)
+{
+	char *cp, *mp;
+	
+	while((*string) && (*wild != '*'))
+	{
+		if((*wild != *string) && (*wild != '?'))
+		{
+			return 0;
+		}
+		wild++;
+		string++;
+	}
+		
+	while (*string)
+	{
+		if (*wild == '*')
+		{
+			if (!*++wild)
+			{
+				return 1;
+			}
+			mp = wild;
+			cp = string+1;
+		}
+		else if ((*wild == *string) || (*wild == '?'))
+		{
+			wild++;
+			string++;
+		}
+		else
+		{
+			wild = mp;
+			string = cp++;
+		}
+	}
+		
+	while (*wild == '*')
+	{
+		wild++;
+	}
 
+	return !*wild;
+}
 
 //----------------------------------------------------
 
@@ -96,8 +140,22 @@ int Util_strnicmp(const char *s1, const char *s2, size_t n)
 }
 
 //----------------------------------------------------
+// not used by the server
 
+char *Util_strrev(char *str)
+{
+      char *p1, *p2;
 
+      if (! str || ! *str)
+            return str;
+      for (p1 = str, p2 = str + strlen(str) - 1; p2 > p1; ++p1, --p2)
+      {
+            *p1 ^= *p2;
+            *p2 ^= *p1;
+            *p1 ^= *p2;
+      }
+      return str;
+}
 
 //----------------------------------------------------
 

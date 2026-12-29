@@ -119,8 +119,8 @@ void CVehiclePool::SpawnForPlayer(VEHICLEID VehicleID, PLAYERID ForPlayerID)
 	RakNet::BitStream bsVehicleSpawn;
 	NEW_VEHICLE NewVehicle;
 
+	if(!m_pVehicles[VehicleID]) return;
 	CVehicle *pVehicle = m_pVehicles[VehicleID];
-	if(!pVehicle) return;
 
 	if( (pVehicle->m_matWorld.up.X != 0.0f || pVehicle->m_matWorld.up.Y != 0.0f) &&
 		pVehicle->m_SpawnInfo.iVehicleType != 537 && pVehicle->m_SpawnInfo.iVehicleType != 538 ) {

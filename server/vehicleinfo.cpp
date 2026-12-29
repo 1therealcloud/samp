@@ -231,34 +231,36 @@ VECTOR vecModelInfoReturn;
 
 VECTOR * GetVehicleModelInfo(int iModel, int iInfoType)
 {
-	if (iModel < 400 || iModel > 611) return NULL;
-
-	VEHICLE_MODEL_INFO *pInfo = &VehicleModelInfo[iModel - 400];
-
-	switch (iInfoType)
+	if (iModel >= 400 && iModel <= 611)
 	{
-		case VEHICLE_MODEL_INFO_SIZE:
-			return &pInfo->vecSize;
-		case VEHICLE_MODEL_INFO_FRONTSEAT:
-			return &pInfo->vecFrontSeat;
-		case VEHICLE_MODEL_INFO_REARSEAT:
-			return &pInfo->vecRearSeat;
-		case VEHICLE_MODEL_INFO_PETROLCAP:
-			return &pInfo->vecPetrolCap;
-		case VEHICLE_MODEL_INFO_WHEELSFRONT:
-			return &pInfo->vecWheelsFront;
-		case VEHICLE_MODEL_INFO_WHEELSREAR:
-			return &pInfo->vecWheelsRear;
-		case VEHICLE_MODEL_INFO_WHEELSMID:
-			return &pInfo->vecWheelsMid;
-		case VEHICLE_MODEL_INFO_FRONT_BUMPER_Z:
-			memset(&vecModelInfoReturn, 0, sizeof(VECTOR));
-			vecModelInfoReturn.Z = pInfo->fFrontBumperZ;
-			return &vecModelInfoReturn;
-		case VEHICLE_MODEL_INFO_REAR_BUMPER_Z:
-			memset(&vecModelInfoReturn, 0, sizeof(VECTOR));
-			vecModelInfoReturn.Z = pInfo->fRearBumperZ;
-			return &vecModelInfoReturn;
+		int iIndex = iModel - 400;
+		VEHICLE_MODEL_INFO *pInfo = &VehicleModelInfo[iIndex];
+
+		switch (iInfoType)
+		{
+			case VEHICLE_MODEL_INFO_SIZE:
+				return &pInfo->vecSize;
+			case VEHICLE_MODEL_INFO_FRONTSEAT:
+				return &pInfo->vecFrontSeat;
+			case VEHICLE_MODEL_INFO_REARSEAT:
+				return &pInfo->vecRearSeat;
+			case VEHICLE_MODEL_INFO_PETROLCAP:
+				return &pInfo->vecPetrolCap;
+			case VEHICLE_MODEL_INFO_WHEELSFRONT:
+				return &pInfo->vecWheelsFront;
+			case VEHICLE_MODEL_INFO_WHEELSREAR:
+				return &pInfo->vecWheelsRear;
+			case VEHICLE_MODEL_INFO_WHEELSMID:
+				return &pInfo->vecWheelsMid;
+			case VEHICLE_MODEL_INFO_FRONT_BUMPER_Z:
+				memset(&vecModelInfoReturn, 0, sizeof(VECTOR));
+				vecModelInfoReturn.Z = pInfo->fFrontBumperZ;
+				return &vecModelInfoReturn;
+			case VEHICLE_MODEL_INFO_REAR_BUMPER_Z:
+				memset(&vecModelInfoReturn, 0, sizeof(VECTOR));
+				vecModelInfoReturn.Z = pInfo->fRearBumperZ;
+				return &vecModelInfoReturn;
+		}
 	}
 	return NULL;
 }

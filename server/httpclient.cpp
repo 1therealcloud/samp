@@ -412,7 +412,11 @@ void CHttpClient::HandleEntity()
 	if(m_Response.response) m_Response.response[bytes_total] = '\0';
 
 	// check the returned header
-	if(bytes_total <= 0 || !header_got || Util_strnicmp(m_Response.header,"HTTP",4) != 0) {
+	if(bytes_total <= 0 || !header_got) {
+		m_iError = HTTP_ERROR_MALFORMED_RESPONSE;
+		return;
+	}
+	if(Util_strnicmp(m_Response.header,"HTTP",4) != 0) {
 		m_iError = HTTP_ERROR_MALFORMED_RESPONSE;
 		return;
 	}

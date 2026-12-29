@@ -316,7 +316,6 @@ float CPlayerPool::GetDistanceSquaredFromPlayerToPlayer(PLAYERID Player1, PLAYER
 {
 	VECTOR	*vecFromPlayer;
 	VECTOR	*vecThisPlayer;
-	float	fSX,fSY,fSZ;
 
 	CPlayer * pPlayer1 = m_pPlayers[Player1];
 	CPlayer * pPlayer2 = m_pPlayers[Player2];
@@ -324,11 +323,9 @@ float CPlayerPool::GetDistanceSquaredFromPlayerToPlayer(PLAYERID Player1, PLAYER
 	vecFromPlayer = &pPlayer1->m_vecPos;
 	vecThisPlayer = &pPlayer2->m_vecPos;
 	
-	fSX = (vecThisPlayer->X - vecFromPlayer->X) * (vecThisPlayer->X - vecFromPlayer->X);
-	fSY = (vecThisPlayer->Y - vecFromPlayer->Y) * (vecThisPlayer->Y - vecFromPlayer->Y);
-	fSZ = (vecThisPlayer->Z - vecFromPlayer->Z) * (vecThisPlayer->Z - vecFromPlayer->Z);
-
-	return (float)(fSX + fSY + fSZ);
+	return (float)((vecThisPlayer->X - vecFromPlayer->X) * (vecThisPlayer->X - vecFromPlayer->X) +
+		(vecThisPlayer->Y - vecFromPlayer->Y) * (vecThisPlayer->Y - vecFromPlayer->Y) +
+		(vecThisPlayer->Z - vecFromPlayer->Z) * (vecThisPlayer->Z - vecFromPlayer->Z));
 }
 
 //----------------------------------------------------

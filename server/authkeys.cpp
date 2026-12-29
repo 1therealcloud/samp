@@ -58,39 +58,43 @@ void CheckAuthKeyReply(const char *data, int length, PlayerID playerId)
 	BYTE bytePacketID = 0;
 
 	RakPeer::RemoteSystemStruct *pRemoteSystem = pRak->GetRemoteSystemFromPlayerID(playerId);
-	if(pRemoteSystem)
+	if(!pRemoteSystem) return;
+
+	char szKey[256];
+	BYTE byteKeyLen = 0;
+	memset(szKey,0,sizeof(szKey));
+
+	bsData.Read(bytePacketID);
+	bsData.Read(byteKeyLen);
+	bsData.Read(szKey,byteKeyLen);
+
+	if(!strcmp(szKey,"NPC"))
 	{
-		char szKey[256];
-		BYTE byteKeyLen = 0;
-		memset(szKey,0,sizeof(szKey));
-
-		bsData.Read(bytePacketID);
-		bsData.Read(byteKeyLen);
-		bsData.Read(szKey,byteKeyLen);
-
-		if(!strcmp(szKey,"NPC"))
+		int iMaxNPC = pConsole->GetIntVariable("maxnpc");
+		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+		if(pPlayerPool && pPlayerPool->GetNPCCount() < iMaxNPC)
 		{
-			int iMaxNPC = pConsole->GetIntVariable("maxnpc");
-			CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-			if(pPlayerPool && pPlayerPool->GetNPCCount() < iMaxNPC)
-			{
-				pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_NPC;
-				AcceptConnection(pRemoteSystem);
-				return;
-			}
+			pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_NPC;
+			AcceptConnection(pRemoteSystem);
 		}
 		else
 		{
-			BYTE byteKeyIndex = pRemoteSystem->remoteStateBytes[0];
-			if(!strcmp(AuthKeyTable[byteKeyIndex].replyKey,szKey))
-			{
-				pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_PLAYER;
-				AcceptConnection(pRemoteSystem);
-				return;
-			}
-			pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_INVALID;
+			pRemoteSystem->connectMode = RakPeer::RemoteSystemStruct::DISCONNECT_ASAP_SILENTLY;
 		}
-		pRemoteSystem->connectMode = RakPeer::RemoteSystemStruct::DISCONNECT_ASAP_SILENTLY;
+	}
+	else
+	{
+		BYTE byteKeyIndex = pRemoteSystem->remoteStateBytes[0];
+		if(!strcmp(AuthKeyTable[byteKeyIndex].replyKey,szKey))
+		{
+			pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_PLAYER;
+			AcceptConnection(pRemoteSystem);
+		}
+		else
+		{
+			pRemoteSystem->remoteStateBytes[1] = AUTH_TYPE_INVALID;
+			pRemoteSystem->connectMode = RakPeer::RemoteSystemStruct::DISCONNECT_ASAP_SILENTLY;
+		}
 	}
 }
 

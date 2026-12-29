@@ -96,9 +96,8 @@ void CArtwork::SendFile(BYTE byteFileType, DWORD dwChecksum, char *szFileName, D
 
 void CArtwork::ProcessRequest(PLAYERID PlayerID, BYTE byteFileType, DWORD dwChecksum)
 {
-	if(!pNetGame || !pNetGame->GetPlayerPool()) return;
-
-	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
+	CPlayer *pPlayer = NULL;
+	if(pNetGame && pNetGame->GetPlayerPool()) pPlayer = pNetGame->GetPlayerPool()->GetAt(PlayerID);
 	if(!pPlayer) return;
 
 	pPlayer->m_pFileTransfer->m_bRedirected = false;
