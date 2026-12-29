@@ -411,6 +411,26 @@
 				</FileConfiguration>
 			</File>
 			<File
+				RelativePath="..\raknet\BitStream_NoTemplate.cpp">
+				<FileConfiguration
+					Name="Debug|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						AdditionalOptions="/Ob1"
+						Optimization="2"
+						InlineFunctionExpansion="1"
+						WarningLevel="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
 				RelativePath="..\raknet\CheckSum.cpp">
 				<FileConfiguration
 					Name="Debug|Win32">
@@ -2189,6 +2209,15 @@
 			</File>
 			<File
 				RelativePath="game\modelinfo.cpp">
+				<FileConfiguration
+					Name="Release|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						InlineFunctionExpansion="1"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="game\modelvector.cpp">
 				<FileConfiguration
 					Name="Release|Win32">
 					<Tool
