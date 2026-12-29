@@ -44,11 +44,11 @@
 				OutputFile="$(OutDir)\samp-server.exe"
 				LinkIncremental="1"
 				SuppressStartupBanner="TRUE"
-				GenerateDebugInformation="TRUE"
+				GenerateDebugInformation="FALSE"
 				ProgramDatabaseFile="$(OutDir)\samp-server.pdb"
 				SubSystem="1"
-				OptimizeReferences="2"
-				EnableCOMDATFolding="2"
+				OptimizeReferences="0"
+				EnableCOMDATFolding="0"
 				TargetMachine="1"/>
 			<Tool
 				Name="VCMIDLTool"/>
@@ -183,6 +183,12 @@
 			</File>
 			<File
 				RelativePath="..\raknet\BitStream.h">
+			</File>
+			<File
+				RelativePath="..\raknet\BitStream_NoTemplate.cpp">
+			</File>
+			<File
+				RelativePath="..\raknet\BitStream_NoTemplate.h">
 			</File>
 			<File
 				RelativePath="..\raknet\CheckSum.cpp">
@@ -716,6 +722,9 @@
 				RelativePath="filechecks.h">
 			</File>
 			<File
+				RelativePath="jenkinshash.h">
+			</File>
+			<File
 				RelativePath="exceptions.cpp">
 			</File>
 			<File
@@ -737,6 +746,24 @@
 				RelativePath="sha256.h">
 			</File>
 			<File
+				RelativePath="signer.cpp">
+			</File>
+			<File
+				RelativePath="signer.h">
+			</File>
+			<File
+				RelativePath="rcon.cpp">
+			</File>
+			<File
+				RelativePath="rcon.h">
+			</File>
+			<File
+				RelativePath="rconrpc.cpp">
+			</File>
+			<File
+				RelativePath="rconrpc.h">
+			</File>
+			<File
 				RelativePath="plugins.cpp">
 			</File>
 			<File
@@ -747,6 +774,9 @@
 			</File>
 			<File
 				RelativePath="plugininternal.h">
+			</File>
+			<File
+				RelativePath="pluginkey.h">
 			</File>
 			<File
 				RelativePath="..\raknet\DatagramEncryption.cpp">
@@ -825,6 +855,18 @@
 			</File>
 			<File
 				RelativePath="playervars.h">
+			</File>
+			<File
+				RelativePath="playerobjects.cpp">
+			</File>
+			<File
+				RelativePath="playerobjects.h">
+			</File>
+			<File
+				RelativePath="SAMapAndreas.cpp">
+			</File>
+			<File
+				RelativePath="SAMapAndreas.h">
 			</File>
 			<File
 				RelativePath="vehicleinfo.cpp">
@@ -999,10 +1041,16 @@
 				RelativePath="query.cpp">
 			</File>
 			<File
+				RelativePath="nessie.h">
+			</File>
+			<File
 				RelativePath="servervars.cpp">
 			</File>
 			<File
 				RelativePath="servervars.h">
+			</File>
+			<File
+				RelativePath="specialbuild.cpp">
 			</File>
 			<File
 				RelativePath="system.h">

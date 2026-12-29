@@ -7,3 +7,4 @@
 *.bat text eol=crlf
 *.dfm -text
 /archive/** -text
+server/Makefile text eol=lf
