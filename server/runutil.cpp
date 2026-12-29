@@ -18,8 +18,28 @@
 #include "../raknet/BitStream.h"
 
 //----------------------------------------------------
+// not used by the server
 
+void Util_UrlUnencode(char *enc)
+{
+	char *write_pos = enc;
 
+	while(*enc)
+	{
+		if(*enc=='%')
+		{
+			*write_pos = (*++enc>'/'&&*enc<':')?((*enc-('0'))<<4):((*enc-('7'))<<4);
+			*write_pos |= (*++enc>'/'&&*enc<':')?(*enc-'0'):(*enc-'7');
+		}
+		else if (*enc=='+')
+			*write_pos= ' ';
+		else
+			*write_pos= *enc;
+
+		write_pos++; enc++;
+	}
+	*write_pos='\0';
+}
 
 //----------------------------------------------------
 

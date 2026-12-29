@@ -15,6 +15,7 @@ Copyright 2004-2017 SA:MP Team
 
 //----------------------------------------------------
 
+bool IsValidNormal(VECTOR *vec);
 bool IsValidPosition(VECTOR *vec);
 bool IsValidVelocity(VECTOR *vec);
 float VectorMagnitude(VECTOR *vec);

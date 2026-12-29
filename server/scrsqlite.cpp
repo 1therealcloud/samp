@@ -257,7 +257,7 @@ static cell AMX_NATIVE_CALL n_db_get_field_int(AMX *amx, cell *params)
 
 	char *szValue = result->pResults[result->nColumns * (result->nCurrentRow + 1) + field];
 	if (!szValue) return 0;
-	return atol(szValue);
+	return atoi(szValue);
 }
 
 // native Float:db_get_field_float(DBResult:result, field)
@@ -351,7 +351,7 @@ static cell AMX_NATIVE_CALL n_db_get_field_assoc_int(AMX *amx, cell *params)
 
 	char *szValue = result->pResults[result->nColumns * (result->nCurrentRow + 1) + field];
 	if (!szValue) return 0;
-	return atol(szValue);
+	return atoi(szValue);
 }
 
 // native Float:db_get_field_assoc_float(DBResult:result, const field[])

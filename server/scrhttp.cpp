@@ -20,15 +20,6 @@ Copyright 2004-2017 SA:MP Team
 extern CNetGame *pNetGame;
 
 //----------------------------------------------------
-// 0x481380
-
-// 0x481380
-CHttpRequests::CHttpRequests()
-{
-	for(int i = 0; i < MAX_HTTP_REQUESTS; i++) m_pRequests[i] = NULL;
-}
-
-//----------------------------------------------------
 // 0x4813a0
 
 #ifdef _WIN32
@@ -79,6 +70,15 @@ BOOL StartHttpRequestThread(CHttpRequest *pRequest)
 void CloseHttpRequest(CHttpRequest *pRequest)
 {
 	SAFE_DELETE(pRequest->m_pHttpClient);
+}
+
+//----------------------------------------------------
+// 0x481380
+
+// 0x481380
+CHttpRequests::CHttpRequests()
+{
+	for(int i = 0; i < MAX_HTTP_REQUESTS; i++) m_pRequests[i] = NULL;
 }
 
 //----------------------------------------------------

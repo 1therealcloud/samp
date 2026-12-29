@@ -18,6 +18,17 @@ Copyright 2004-2017 SA:MP Team
 #endif
 
 //----------------------------------------------------
+// not used by the server
+
+bool IsValidNormal(VECTOR *vec)
+{
+	if (vec->X <= 1.0f && vec->X >= -1.0f &&
+		vec->Y <= 1.0f && vec->Y >= -1.0f &&
+		vec->Z <= 1.0f && vec->Z >= -1.0f) return true;
+	return false;
+}
+
+//----------------------------------------------------
 // 0x48ed50
 
 bool IsValidPosition(VECTOR *vec)

@@ -42,7 +42,7 @@ cell* ParseNumber(cell *fmt, int *number)
 		i++;
 	}
 	szNumber[i] = '\0';
-	*number = atol(szNumber);
+	*number = atoi(szNumber);
 	return fmt;
 }
 

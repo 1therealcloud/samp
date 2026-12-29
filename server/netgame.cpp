@@ -19,14 +19,6 @@ int CanFileBeOpenedForReading(char * filename);
 char szGameModeFile[256];
 
 //----------------------------------------------------
-
-BOOL IsPacketTimestamped(Packet *p)
-{
-	if (p==0) return FALSE;
-	return (unsigned char)p->data[0] == ID_TIMESTAMP;
-}
-
-//----------------------------------------------------
 // 0x493380
 
 BYTE GetPacketID(Packet *p) 
@@ -37,6 +29,15 @@ BYTE GetPacketID(Packet *p)
 		return (unsigned char) p->data[sizeof(unsigned char) + sizeof(unsigned long)];
 	}
 	else return (unsigned char) p->data[0];
+}
+
+//----------------------------------------------------
+// not used by the server
+
+BOOL IsPacketTimestamped(Packet *p)
+{
+	if (p==0) return FALSE;
+	return (unsigned char)p->data[0] == ID_TIMESTAMP;
 }
 
 //----------------------------------------------------
