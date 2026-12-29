@@ -351,7 +351,7 @@ public:
 	/// \param[in] index Index should range between 0 and the maximum number of players allowed - 1.
 	virtual PlayerID GetPlayerIDFromIndex( int index )=0;
 
-	// vtable slot 59, 0x45A6A0: returns a slot's ID regardless of connectMode.
+	// vtable slot 59, 0x45A6F0: returns a slot's ID regardless of connectMode.
 	virtual PlayerID GetPlayerIDFromIndexAnyState( int index )=0;
 
 	/// Bans an IP from connecting.  Banned IPs persist between connections.
@@ -409,7 +409,7 @@ public:
 	/// \sa RakNetStatistics.h
 	virtual RakNetStatisticsStruct * const GetStatistics( const PlayerID playerId )=0;
 
-	// vtable slot 70, 0x45A7B0; returns timestamp - clock differential.
+	// vtable slot 70, 0x45A800; returns timestamp - clock differential.
 	virtual RakNetTime AdjustTimestamp( const PlayerID playerId, RakNetTime timestamp )=0;
 
 	/// Adds simulated ping and packet loss to the outgoing data flow.

@@ -110,7 +110,7 @@ bool RakServer::Send( RakNet::BitStream *bitStream, PacketPriority priority, Pac
 
 bool RakServer::SendImmediate( RakNet::BitStream *bitStream, PacketPriority priority, PacketReliability reliability, char orderingChannel, PlayerID playerId, bool broadcast )
 {
-	// 0x45AB10 reads bit count and data pointer, then calls 0x453AC0.
+	// 0x45AB60 reads bit count and data pointer, then calls 0x453B10.
 	return RakPeer::SendImmediate((char*)bitStream->GetData(), bitStream->GetNumberOfBitsUsed(), priority, reliability, orderingChannel, playerId, broadcast, false, RakNet::GetTimeNS());
 }
 
@@ -287,7 +287,7 @@ bool RakServer::RPC( char* uniqueID, RakNet::BitStream *parameters, PacketPriori
 
 RakPeer::RemoteSystemStruct* RakServer::GetRemoteSystemFromPlayerID( const PlayerID playerId )
 {
-	// 0x45A470 forwards with (false, false).
+	// 0x45A4C0 forwards with (false, false).
 	return RakPeer::GetRemoteSystemFromPlayerID(playerId, false, false);
 }
 
@@ -422,7 +422,7 @@ PlayerID RakServer::GetPlayerIDFromIndex( int index )
 
 PlayerID RakServer::GetPlayerIDFromIndexAnyState( int index )
 {
-	// 0x45A6A0 -> 0x450130: checks bounds but not connectMode.
+	// 0x45A6F0 -> 0x450130: checks bounds but not connectMode.
 	return RakPeer::GetPlayerIDFromIndexAnyState( index );
 }
 

@@ -11,6 +11,10 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "arctool2", "arctool2\arctoo
 	ProjectSection(ProjectDependencies) = postProject
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "server", "server\server.vcproj", "{8F93A3FA-F361-427C-9E33-014FED49A1B6}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfiguration) = preSolution
 		Debug = Debug
@@ -29,6 +33,10 @@ Global
 		{02A7A2FF-E050-4275-8A48-4A862F7648B9}.Debug.Build.0 = Debug|Win32
 		{02A7A2FF-E050-4275-8A48-4A862F7648B9}.Release.ActiveCfg = Release|Win32
 		{02A7A2FF-E050-4275-8A48-4A862F7648B9}.Release.Build.0 = Release|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Debug.ActiveCfg = Debug|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Debug.Build.0 = Debug|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Release.ActiveCfg = Release|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Release.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection

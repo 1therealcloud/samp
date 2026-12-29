@@ -1,6 +1,6 @@
 # SA-MP 0.3.7-R5
 
-Reconstructed sources of the SA-MP 0.3.7-R5 client, made through reverse engineering and matching decompilation.
+Reconstructed sources of the SA-MP 0.3.7-R5 client and of the 0.3.7-R3 server it plays on, made through reverse engineering and matching decompilation.
 
 The code is reconstructed from the original binaries.\
 The 0.2x sources serve as reference material for names, organization and some code.\
@@ -11,6 +11,7 @@ The folders follow the layout of the original source tree.
 | Folder | Contents |
 | --- | --- |
 | [`saco`](saco) | The client, `samp.dll`. DXUT and Detours are inside. |
+| [`server`](server) | The 0.3.7-R3 server, `samp-server.exe` and `samp03svr`. AMX and SQLite are inside. |
 | [`exgui`](exgui) | Server browser and game launcher, `samp.exe` (Delphi). |
 | [`announce`](announce) | `announce.exe`, announces a server to the master list. |
 | [`arctool2`](arctool2) | Builds and verifies SA-MP archives. |
@@ -34,5 +35,7 @@ Each project writes to its own `Release` or `Debug` folder, the client is `saco/
 
 `saco.vcproj` expects the DirectX SDK in `C:\Program Files (x86)\Microsoft DirectX 9.0 SDK (April 2005)`.\
 Change the include and library directories of the project if it is installed elsewhere.
+
+The linux server is built with gcc 3.4.6: run `make` in `server`.
 
 To build the server browser, open `exgui/samp.dpr` in Delphi 7 and build the project.

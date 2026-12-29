@@ -46,8 +46,13 @@ void logprintf(char* format, ...);
 
 static const int DEFAULT_HAS_RECEIVED_PACKET_QUEUE_SIZE=512;
 static const float PACKETLOSS_TOLERANCE=.02f; // What percentile packetloss we are willing to accept as background noise.
+#ifdef SAMPSRV
+static const double MINIMUM_SEND_BPS=14400.0; // Won't go below this send rate
+static const double STARTING_SEND_BPS=28800.0; // What send rate to start at.
+#else
 static const double MINIMUM_SEND_BPS=144400.0; // Won't go below this send rate
 static const double STARTING_SEND_BPS=512000.0; // What send rate to start at.
+#endif
 static const float PING_MULTIPLIER_TO_RESEND=3.0; // So internet ping variation doesn't cause needless resends
 static const RakNetTime MIN_PING_TO_RESEND=30; // So system timer changes and CPU lag don't send needless resends
 static const RakNetTimeNS TIME_TO_NEW_SAMPLE=500000; // How many ns to wait before starting a new sample.  This way buffers have time to overflow or relax at the new send rate, if they are indeed going to overflow.
@@ -366,7 +371,6 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
 	//int numberOfAcksInFrame = 0;
 	RakNetTimeNS time;
 	bool indexFound;
-	int count, size;
 	MessageNumberType holeCount;
 	unsigned i;
 	unsigned ackedHistogramCounter;
@@ -758,8 +762,8 @@ bool ReliabilityLayer::HandleSocketReceiveFromConnectedPlayer( const char *buffe
 							// Cycle through the list until nothing is found
 							orderingListAtOrderingStream->Beginning();
 							indexFound=false;
-							size=orderingListAtOrderingStream->Size();
-							count=0;
+							int size=orderingListAtOrderingStream->Size();
+							int count=0;
 
 							while (count++ < size)
 							{
@@ -1305,7 +1309,7 @@ void ReliabilityLayer::SendBitStream( SOCKET s, PlayerID playerId, RakNet::BitSt
 		statistics.encryptionBitsSent += ( length - oldLength ) * 8;
 
 #ifdef TEA_ENCRYPTOR
-		assert( ( length % 8 ) == 0 );
+		//assert( ( length % 8 ) == 0 );
 #else
 		assert( ( length % 16 ) == 0 );
 #endif
@@ -1910,7 +1914,13 @@ InternalPacket* ReliabilityLayer::CreateInternalPacketFromBitStream( RakNet::Bit
 #endif
 
 	// for samp compatibility: reject reliability values 0..5
-	if ( reliability < UNRELIABLE || bitStreamSucceeded == false )
+	if ( reliability < UNRELIABLE )
+	{
+		internalPacketPool.ReleasePointer( internalPacket );
+		return 0;
+	}
+
+	if ( bitStreamSucceeded == false )
 	{
 		internalPacketPool.ReleasePointer( internalPacket );
 		return 0;

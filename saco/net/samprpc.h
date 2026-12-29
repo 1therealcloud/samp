@@ -22,6 +22,7 @@
 #define RPC_ScrCancelEdit                 "\x1c" // 28
 #define RPC_ScrSetPlayerTime              "\x1d" // 29
 #define RPC_ScrToggleClock                "\x1e" // 30
+#define RPC_ScriptCash                    "\x1f" // 31
 #define RPC_ScrWorldPlayerAdd             "\x20" // 32
 #define RPC_ScrSetPlayerShopName          "\x21" // 33
 #define RPC_ScrSetPlayerSkillLevel        "\x22" // 34
@@ -42,6 +43,7 @@
 #define RPC_ServerCommand                 "\x32" // 50
 #define RPC_Spawn                         "\x34" // 52
 #define RPC_Death                         "\x35" // 53
+#define RPC_NPCJoin                       "\x36" // 54
 #define RPC_ScrDeathMessage               "\x37" // 55
 #define RPC_ScrSetPlayerMapIcon           "\x38" // 56
 #define RPC_ScrMoveVehicleComponent       "\x39" // 57

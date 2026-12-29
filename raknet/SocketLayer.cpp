@@ -55,12 +55,7 @@ WSADATA SocketLayer::winsockInfo;
 
 // for samp compatibility: the client encodes every datagram here before it is sent,
 // the server decodes every datagram here before it is processed
-// (the server buffer size is not confirmed; samp.dll reserves 32 KB)
-#ifndef SAMPSRV
 static unsigned char cryptBuffer[ 0x8000 ];
-#else
-static unsigned char cryptBuffer[ MAXIMUM_MTU_SIZE + 1 ];
-#endif
 
 bool SocketLayer::socketLayerStarted = false;
 SocketLayer SocketLayer::I;
@@ -431,6 +426,10 @@ int SocketLayer::RecvFrom( const SOCKET s, RakPeer *rakPeer, int *errorCode )
 			// for samp compatibility: query packets are not encoded
 			if ( ProcessQueryPacket( sa.sin_addr.s_addr, portnum, (char*)data, len, s ) )
 				return 1;
+
+			PlayerID thisPlayerId;
+			thisPlayerId.binaryAddress = sa.sin_addr.s_addr;
+			thisPlayerId.port = portnum;
 
 			if ( !DecodeDatagram( cryptBuffer, data, &len ) )
 			{
