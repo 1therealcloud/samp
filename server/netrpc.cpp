@@ -149,7 +149,7 @@ void ClientJoin(RPCParameters *rpcParams)
 		return;
 	}
 
-	if(byteMod != pNetGame->GetMod()) {
+	if(byteMod != pNetGame->m_byteMod) {
 		byteRejectReason = REJECT_REASON_BAD_MOD;
 		bsReject.Write(byteRejectReason);
 		pRak->RPCDirect(RPC_ConnectionRejected,&bsReject,HIGH_PRIORITY,UNRELIABLE,0,sender,false,false,UNASSIGNED_NETWORK_ID,0);
@@ -264,7 +264,7 @@ void NPCJoin(RPCParameters *rpcParams)
 		return;
 	}
 
-	if(byteMod != pNetGame->GetMod()) {
+	if(byteMod != pNetGame->m_byteMod) {
 		byteRejectReason = REJECT_REASON_BAD_MOD;
 		bsReject.Write(byteRejectReason);
 		pRak->RPC(RPC_ConnectionRejected,&bsReject,HIGH_PRIORITY,RELIABLE,0,sender,false,false);
@@ -457,7 +457,7 @@ void Spawn(RPCParameters *rpcParams)
 	int iSpawnClass = pPlayer->m_SpawnInfo.iSkin;
 	if(iSpawnClass < 0 || iSpawnClass > 319) return;
 
-	if(!pNetGame->GetPlayerPool()->IsNPC(playerid) && !pPlayer->m_bSpawnRequested) {
+	if(!pNetGame->GetPlayerPool()->IsNPC(playerid) && !pPlayer->IsSpawnRequested()) {
 		if(sender != UNASSIGNED_PLAYER_ID) {
 			in_addr in;
 			in.s_addr = sender.binaryAddress;
@@ -536,7 +536,7 @@ void DamageVehicle(RPCParameters *rpcParams)
 	bsData.Read(byteTires);
 
 	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(VehicleID);
-	if(pVehicle && pVehicle->m_DriverID == playerid) {
+	if(pVehicle && pVehicle->GetDriverID() == playerid) {
 		pVehicle->SetDamageStatus(playerid,dwPanels,dwDoors,byteLights,byteTires);
 	}
 }
@@ -1174,7 +1174,7 @@ void EditAttachedObject(RPCParameters *rpcParams)
 	if(!pPlayerPool->GetSlotState(playerid)) return;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt(playerid);
-	if(!pPlayer || !pPlayer->IsEditingAttachedObject()) return;
+	if(!pPlayer || !pPlayer->m_bEditingAttachedObject) return;
 
 	int iResponse;
 	int iIndex;
@@ -1212,7 +1212,7 @@ void EditObject(RPCParameters *rpcParams)
 	if(!pNetGame->GetPlayerPool()->GetSlotState(playerid)) return;
 
 	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(playerid);
-	if(!pPlayer || !pPlayer->IsEditingObject()) return;
+	if(!pPlayer || !pPlayer->m_bEditingObject) return;
 
 	BOOL bIsPlayerObject = FALSE;
 	bool bPlayerObject = false;
@@ -1467,7 +1467,7 @@ void FinishedRequests(RPCParameters *rpcParams)
 	bsSend.Write1();
 	pNetGame->SendRPC(RPC_ScrFinishedDownloading,&bsSend,playerid,2);
 
-	pPlayer->m_bStreamingBlocked = false;
+	pPlayer->SetStreamingBlocked(false);
 }
 
 //----------------------------------------------------

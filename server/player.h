@@ -434,8 +434,9 @@ public:
 	void SetRaceCheckpoint(int iType, float fX, float fY, float fZ, float fNX, float fNY, float fNZ, float fSize);
 	void ToggleRaceCheckpoint(BOOL bEnabled);
 
-	BOOL IsEditingObject() { return m_bEditingObject; };
-	BOOL IsEditingAttachedObject() { return m_bEditingAttachedObject; };
+	BOOL IsSpawnRequested() { return m_bSpawnRequested; };
+	void SetStreamingBlocked(bool bBlocked) { m_bStreamingBlocked = bBlocked; };
+
 	BOOL IsInCheckpoint() { return m_bInCheckpoint; };
 	BOOL IsInRaceCheckpoint() { return m_bInRaceCheckpoint; };
 	BYTE GetTeam() { return m_SpawnInfo.byteTeam; };

@@ -120,6 +120,7 @@ public:
 	BOOL IsActive() { return m_bIsActive; };
 	BOOL IsWasted() { return m_bIsWasted; };
 
+	PLAYERID GetDriverID() { return m_DriverID; };
 	void SetID(VEHICLEID VehicleID) { m_VehicleID = VehicleID; };
 	void SetCab(VEHICLEID VehicleID) { m_CabID = VehicleID; };
 	VEHICLE_SPAWN_INFO * GetSpawnInfo() { return &m_SpawnInfo; };
