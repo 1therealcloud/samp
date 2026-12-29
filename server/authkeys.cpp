@@ -34,8 +34,6 @@ extern unsigned int _uiRndSrvChallenge;
 
 //----------------------------------------------------
 // 0x48f8a0
-
-// 0x48f8a0
 void AcceptConnection(RakPeer::RemoteSystemStruct *pRemoteSystem)
 {
 	pRemoteSystem->connectMode = RakPeer::RemoteSystemStruct::HANDLING_CONNECTION_REQUEST;
@@ -50,8 +48,6 @@ void AcceptConnection(RakPeer::RemoteSystemStruct *pRemoteSystem)
 }
 
 //----------------------------------------------------
-// 0x48f9e0
-
 // 0x48f9e0
 void CheckAuthKeyReply(const char *data, int length, PlayerID playerId)
 {

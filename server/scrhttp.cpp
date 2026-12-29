@@ -45,8 +45,6 @@ void *HttpRequestThread(void *lpParam)
 
 //----------------------------------------------------
 // 0x481410
-
-// 0x481410
 BOOL StartHttpRequestThread(CHttpRequest *pRequest)
 {
 #ifdef _WIN32
@@ -74,16 +72,12 @@ void CloseHttpRequest(CHttpRequest *pRequest)
 
 //----------------------------------------------------
 // 0x481380
-
-// 0x481380
 CHttpRequests::CHttpRequests()
 {
 	for(int i = 0; i < MAX_HTTP_REQUESTS; i++) m_pRequests[i] = NULL;
 }
 
 //----------------------------------------------------
-// 0x4815a0
-
 // 0x4815a0
 void CHttpRequests::Process()
 {
@@ -121,8 +115,6 @@ void CHttpRequests::Process()
 }
 
 //----------------------------------------------------
-// 0x4816d0
-
 // 0x4816d0
 BOOL CHttpRequests::New(int iIndex, int iType, char *szUrl, char *szData, char *szBindIp, bool bNoCallback, AMX *amx, char *szCallback)
 {
