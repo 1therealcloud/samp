@@ -3214,7 +3214,7 @@ static cell AMX_NATIVE_CALL n_NetStats_MessagesRecvPerSecond(AMX *amx, cell *par
 	if(pRemote)
 	{
 		RakNetStatisticsStruct *pStats = &pRemote->reliabilityLayer.statistics;
-		if(pStats) return pStats->field_118;
+		if(pStats) return pStats->messagesPerSecond;
 	}
 	return 0;
 }

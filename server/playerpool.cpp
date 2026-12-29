@@ -507,7 +507,7 @@ bool CPlayerPool::IsAuthenticated(PLAYERID PlayerID)
 		if(IsNPC(PlayerID)) return true;
 
 		RakPeer::RemoteSystemStruct *pRemote = pRak->GetRemoteSystemFromPlayerID(pRak->GetPlayerIDFromIndex(PlayerID));
-		if(m_pPlayers[PlayerID] && pRemote && pRemote->remoteStateBytes[1] == 1) return true;
+		if(m_pPlayers[PlayerID] && pRemote && pRemote->authType == 1) return true;
 	}
 	return false;
 }
