@@ -898,6 +898,9 @@
 				RelativePath="console.h">
 			</File>
 			<File
+				RelativePath="linkpad.h">
+			</File>
+			<File
 				RelativePath="main.cpp">
 			</File>
 			<File

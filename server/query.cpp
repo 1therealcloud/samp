@@ -9,6 +9,11 @@
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD6(query,0)
+#endif
+
 //----------------------------------------------------
 
 BOOL	bRconSocketReply	= FALSE;

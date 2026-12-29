@@ -9,6 +9,11 @@
 #include "stdio.h"
 #include "memory.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD6(signer,0)
+#endif
+
 //----------------------------------------------
 
 using namespace big;

@@ -16,6 +16,11 @@
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD6(scrtimers,0)
+#endif
+
 extern CNetGame* pNetGame;
 
 //----------------------------------------------------------------------------------

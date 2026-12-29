@@ -13,6 +13,13 @@ Copyright 2004-2017 SA:MP Team
 #include "main.h"
 #include "SAMapAndreas.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD6(samapandreas,0)
+PAD50(samapandreas,1)
+PAD50(samapandreas,2)
+#endif
+
 //----------------------------------------------------
 
 CMapAndreas::CMapAndreas()

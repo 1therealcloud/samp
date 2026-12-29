@@ -9,6 +9,11 @@
 
 #include "main.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD3(vehiclepool,0)
+#endif
+
 //----------------------------------------------------
 
 void CVehiclePool::UpdateLastVehicleID()

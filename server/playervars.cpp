@@ -13,6 +13,11 @@ Copyright 2004-2017 SA:MP Team
 #include "main.h"
 #include "runutil.h"
 
+#ifdef _WIN32
+#include "linkpad.h"
+PAD3(playervars,0)
+#endif
+
 //----------------------------------------------------
 
 BYTE GetVarNameChecksum(char *szName)
