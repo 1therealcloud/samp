@@ -113,6 +113,7 @@ public:
 	BOOL SetNextScriptFile(char *szFile);
 	
 	int GetGameState() { return m_iGameState; };
+	BYTE GetMod() { return m_byteMod; };
 
 	CPlayerPool * GetPlayerPool() { return m_pPlayerPool; };
 	CVehiclePool * GetVehiclePool() { return m_pVehiclePool; };

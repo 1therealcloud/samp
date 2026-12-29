@@ -149,7 +149,7 @@ void ClientJoin(RPCParameters *rpcParams)
 		return;
 	}
 
-	if(byteMod != pNetGame->m_byteMod) {
+	if(byteMod != pNetGame->GetMod()) {
 		byteRejectReason = REJECT_REASON_BAD_MOD;
 		bsReject.Write(byteRejectReason);
 		pRak->RPCDirect(RPC_ConnectionRejected,&bsReject,HIGH_PRIORITY,UNRELIABLE,0,sender,false,false,UNASSIGNED_NETWORK_ID,0);
@@ -169,7 +169,7 @@ void ClientJoin(RPCParameters *rpcParams)
 	ttmath::UInt<100> uiSerial;
 	ttmath::uint uiRemainder = 0;
 	uiSerial.FromString(szSerial,16);
-	uiSerial.DivInt(SERIAL_DIVISOR,&uiRemainder);
+	uiSerial.DivInt(SERIAL_DIVISOR,uiRemainder);
 
 	if(uiRemainder != 0 || uiSerial.ToString(16).size() > 40 || uiSerial.ToString(16).size() <= 1) {
 		in_addr in;
@@ -264,7 +264,7 @@ void NPCJoin(RPCParameters *rpcParams)
 		return;
 	}
 
-	if(byteMod != pNetGame->m_byteMod) {
+	if(byteMod != pNetGame->GetMod()) {
 		byteRejectReason = REJECT_REASON_BAD_MOD;
 		bsReject.Write(byteRejectReason);
 		pRak->RPC(RPC_ConnectionRejected,&bsReject,HIGH_PRIORITY,RELIABLE,0,sender,false,false);
@@ -1174,7 +1174,7 @@ void EditAttachedObject(RPCParameters *rpcParams)
 	if(!pPlayerPool->GetSlotState(playerid)) return;
 
 	CPlayer *pPlayer = pPlayerPool->GetAt(playerid);
-	if(!pPlayer || !pPlayer->m_bEditingAttachedObject) return;
+	if(!pPlayer || !pPlayer->IsEditingAttachedObject()) return;
 
 	int iResponse;
 	int iIndex;
@@ -1212,7 +1212,7 @@ void EditObject(RPCParameters *rpcParams)
 	if(!pNetGame->GetPlayerPool()->GetSlotState(playerid)) return;
 
 	CPlayer *pPlayer = pNetGame->GetPlayerPool()->GetAt(playerid);
-	if(!pPlayer || !pPlayer->m_bEditingObject) return;
+	if(!pPlayer || !pPlayer->IsEditingObject()) return;
 
 	BOOL bIsPlayerObject = FALSE;
 	bool bPlayerObject = false;
