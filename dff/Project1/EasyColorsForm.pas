@@ -18,6 +18,9 @@ var
 
 implementation
 
+uses
+  NewColProj;
+
 {$R *.dfm}
 
 end.
