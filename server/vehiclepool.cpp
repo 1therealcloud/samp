@@ -25,22 +25,14 @@ void CVehiclePool::UpdateLastVehicleID()
 CVehiclePool::CVehiclePool()
 {
 	// loop through and initialize all net players to null and slot states to false
-	for(int i = 0; i != MAX_VEHICLES; i++) {
+	for (WORD i = 0; i != MAX_VEHICLES; i++)
+	{
 		m_bVehicleSlotState[i] = FALSE;
 		m_pVehicles[i] = NULL;
 		m_iVirtualWorld[i] = 0;
 	}
 	memset(m_byteModelCount,0,sizeof(m_byteModelCount));
 	m_iLastVehicleID = 0;
-}
-
-//----------------------------------------------------
-
-CVehiclePool::~CVehiclePool()
-{	
-	for(VEHICLEID VehicleID = 0; VehicleID != MAX_VEHICLES; VehicleID++) {
-		Delete(VehicleID);
-	}
 }
 
 //----------------------------------------------------
@@ -75,6 +67,15 @@ VEHICLEID CVehiclePool::New(int iVehicleType,
 	else
 	{
 		return 0xFFFF;
+	}
+}
+
+//----------------------------------------------------
+
+CVehiclePool::~CVehiclePool()
+{	
+	for(VEHICLEID VehicleID = 0; VehicleID != MAX_VEHICLES; VehicleID++) {
+		Delete(VehicleID);
 	}
 }
 
@@ -172,15 +173,6 @@ void CVehiclePool::SpawnForPlayer(VEHICLEID VehicleID, PLAYERID ForPlayerID)
 
 //----------------------------------------------------
 
-void CVehiclePool::DestroyForPlayer(VEHICLEID VehicleID, PLAYERID ForPlayerID)
-{
-	RakNet::BitStream bsData;
-	bsData.Write(VehicleID);
-	pNetGame->SendRPC(RPC_ScrWorldVehicleRemove, &bsData, ForPlayerID, 2);
-}
-
-//----------------------------------------------------
-
 int CVehiclePool::GetModelsUsed()
 {
 	int iCount = 0;
@@ -188,6 +180,15 @@ int CVehiclePool::GetModelsUsed()
 		if(m_byteModelCount[i] > 0) iCount++;
 	}
 	return iCount;
+}
+
+//----------------------------------------------------
+
+void CVehiclePool::DestroyForPlayer(VEHICLEID VehicleID, PLAYERID ForPlayerID)
+{
+	RakNet::BitStream bsData;
+	bsData.Write(VehicleID);
+	pNetGame->SendRPC(RPC_ScrWorldVehicleRemove, &bsData, ForPlayerID, 2);
 }
 
 //----------------------------------------------------
@@ -202,22 +203,26 @@ void CVehiclePool::SetVehicleVirtualWorld(VEHICLEID VehicleID, int iVirtualWorld
 
 PLAYERID CVehiclePool::GetClosestPlayer(VEHICLEID VehicleID)
 {
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	float fDistance;
 	PLAYERID ClosestID = INVALID_PLAYER_ID;
+	CPlayerPool *pPlayerPool;
+	pPlayerPool = pNetGame->GetPlayerPool();
 
 	if(!GetSlotState(VehicleID)) return INVALID_PLAYER_ID;
 	if(!pPlayerPool) return INVALID_PLAYER_ID;
 
 	float fClosest = 100000.0f;
 	int iLast = pPlayerPool->GetLastPlayerID();
-
-	for(PLAYERID i = 0; i <= iLast; i++) {
-		if(pPlayerPool->GetSlotState(i) && !pPlayerPool->IsNPC(i)) {
+	for(PLAYERID i = 0; i <= iLast; ++i)
+	{
+		if(pPlayerPool->GetSlotState(i) && !pPlayerPool->IsNPC(i))
+		{
 			CPlayer *pPlayer = pPlayerPool->GetAt(i);
-			if(pPlayer->IsActive() && pPlayer->IsVehicleStreamedIn(VehicleID)) {
-				CVehicle *pVehicle = m_pVehicles[VehicleID];
-				float fDistance = pPlayer->GetDistance(pVehicle->m_vecPos.X, pVehicle->m_vecPos.Y, pVehicle->m_vecPos.Z);
-				if(fDistance < fClosest) {
+			if(pPlayer->IsActive() && pPlayer->IsVehicleStreamedIn(VehicleID))
+			{
+				fDistance = pPlayer->GetDistance(m_pVehicles[VehicleID]->m_vecPos.X, m_pVehicles[VehicleID]->m_vecPos.Y, m_pVehicles[VehicleID]->m_vecPos.Z);
+				if(fDistance < fClosest)
+				{
 					fClosest = fDistance;
 					ClosestID = i;
 				}

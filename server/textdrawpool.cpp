@@ -74,8 +74,6 @@ WORD CTextDrawPool::New(float fX, float fY, char* szText)
 		TextDraw->dwBackgroundColor = 0xFF000000; // ABGR
 		TextDraw->byteShadow = 2;
 		TextDraw->byteOutline = 0;
-		TextDraw->byteLeft = 0;
-		TextDraw->byteRight = 0;
 		TextDraw->byteStyle = 1;
 		TextDraw->byteSelectable = 0;
 		TextDraw->fX = fX;
@@ -88,6 +86,9 @@ WORD CTextDrawPool::New(float fX, float fY, char* szText)
 		TextDraw->sColor1 = -1;
 		TextDraw->sColor2 = -1;
 		TextDraw->byteProportional = 1;
+		TextDraw->byteLeft = 0;
+		TextDraw->byteRight = 0;
+		TextDraw->byteCenter = 0;
 		m_TextDraw[wText] = TextDraw;
 		m_szFontText[wText] = Text;
 		m_bSlotState[wText] = TRUE;

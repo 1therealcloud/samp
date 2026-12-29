@@ -42,15 +42,6 @@ CPlayerPool::CPlayerPool()
 
 //----------------------------------------------------
 
-CPlayerPool::~CPlayerPool()
-{	
-	for(PLAYERID PlayerID = 0; PlayerID < MAX_PLAYERS; PlayerID++) {
-		Delete(PlayerID,0);
-	}
-}
-
-//----------------------------------------------------
-
 BOOL CPlayerPool::New(PLAYERID PlayerID, PCHAR szPlayerName, PCHAR szSerial, PCHAR szVersion, BOOL bIsNPC)
 {
 	if(PlayerID > MAX_PLAYERS) return FALSE;
@@ -132,6 +123,15 @@ BOOL CPlayerPool::New(PLAYERID PlayerID, PCHAR szPlayerName, PCHAR szSerial, PCH
 	else
 	{
 		return FALSE;
+	}
+}
+
+//----------------------------------------------------
+
+CPlayerPool::~CPlayerPool()
+{	
+	for(PLAYERID PlayerID = 0; PlayerID < MAX_PLAYERS; PlayerID++) {
+		Delete(PlayerID,0);
 	}
 }
 
@@ -434,18 +434,6 @@ void CPlayerPool::SetPlayerVirtualWorld(PLAYERID PlayerID, int iVirtualWorld)
 
 //----------------------------------------------------
 
-int CPlayerPool::GetNPCCount()
-{
-	int i = 0;
-	int iCount = 0;
-	for(; i <= m_iLastPlayerID; i++) {
-		if(GetSlotState(i) && m_bIsNPC[i]) iCount++;
-	}
-	return iCount;
-}
-
-//----------------------------------------------------
-
 int CPlayerPool::GetHumanCount()
 {
 	int i = 0;
@@ -459,9 +447,14 @@ int CPlayerPool::GetHumanCount()
 
 //----------------------------------------------------
 
-bool CPlayerPool::IsValidID(PLAYERID PlayerID)
+int CPlayerPool::GetNPCCount()
 {
-	return PlayerID < MAX_PLAYERS;
+	int i = 0;
+	int iCount = 0;
+	for(; i <= m_iLastPlayerID; i++) {
+		if(GetSlotState(i) && m_bIsNPC[i]) iCount++;
+	}
+	return iCount;
 }
 
 //----------------------------------------------------
@@ -472,6 +465,13 @@ void CPlayerPool::SendIngameTimers()
 	for(int i = 0; i <= iLast; i++) {
 		if(GetSlotState(i) && m_pPlayers[i]) m_pPlayers[i]->SendIngameTimer();
 	}
+}
+
+//----------------------------------------------------
+
+bool CPlayerPool::IsValidID(PLAYERID PlayerID)
+{
+	return PlayerID < MAX_PLAYERS;
 }
 
 //----------------------------------------------------

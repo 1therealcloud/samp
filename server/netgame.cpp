@@ -19,6 +19,14 @@ int CanFileBeOpenedForReading(char * filename);
 char szGameModeFile[256];
 
 //----------------------------------------------------
+
+BOOL IsPacketTimestamped(Packet *p)
+{
+	if (p==0) return FALSE;
+	return (unsigned char)p->data[0] == ID_TIMESTAMP;
+}
+
+//----------------------------------------------------
 // 0x493380
 
 BYTE GetPacketID(Packet *p) 
@@ -30,14 +38,6 @@ BYTE GetPacketID(Packet *p)
 		return (unsigned char) p->data[sizeof(unsigned char) + sizeof(unsigned long)];
 	}
 	else return (unsigned char) p->data[0];
-}
-
-//----------------------------------------------------
-
-BOOL IsPacketTimestamped(Packet *p)
-{
-	if (p==0) return FALSE;
-	return (unsigned char)p->data[0] == ID_TIMESTAMP;
 }
 
 //----------------------------------------------------
@@ -495,6 +495,71 @@ void CNetGame::MasterServerAnnounce(float fElapsedTime)
 }
 
 //----------------------------------------------------
+// 0x496890
+
+void CNetGame::UpdateNetwork()
+{
+	Packet* p;
+	unsigned char packetIdentifier;
+
+	while(p=m_pRak->Receive())
+	{
+		packetIdentifier = GetPacketID(p);
+		
+		switch(packetIdentifier) {
+
+		case ID_OPEN_CONNECTION_REQUEST:
+			Packet_NewIncomingConnection(p);
+			break;
+		case ID_DISCONNECTION_NOTIFICATION:
+			Packet_DisconnectionNotification(p);
+			break;
+		case ID_CONNECTION_LOST:
+			Packet_ConnectionLost(p);
+			break;
+		case ID_MODIFIED_PACKET:
+			Packet_ModifiedPacket(p);
+			break;
+		case ID_PLAYER_SYNC:
+			Packet_PlayerSync(p);
+			break;
+		case ID_VEHICLE_SYNC:
+			Packet_VehicleSync(p);
+			break;
+		case ID_PASSENGER_SYNC:
+			Packet_PassengerSync(p);
+			break;
+		case ID_SPECTATOR_SYNC:
+			Packet_SpectatorSync(p);
+			break;
+		case ID_BULLET_SYNC:
+			Packet_BulletSync(p);
+			break;
+		case ID_AIM_SYNC:
+			Packet_AimSync(p);
+			break;
+		case ID_RCON_COMMAND:
+			Packet_InGameRcon(p);
+			break;
+		case ID_STATS_UPDATE:
+			Packet_StatsUpdate(p);
+			break;
+		case ID_WEAPONS_UPDATE:
+			Packet_WeaponsUpdate(p);
+			break;
+		case ID_TRAILER_SYNC:
+			Packet_TrailerSync(p);
+			break;
+		case ID_UNOCCUPIED_SYNC:
+			Packet_UnoccupiedSync(p);
+			break;
+		}
+
+		m_pRak->DeallocatePacket(p);		
+	}
+}
+
+//----------------------------------------------------
 // 0x493960
 
 void CNetGame::BroadcastRPC(char *szUniqueID, RakNet::BitStream *bitStream, PLAYERID ExcludedPlayer, char orderingStream)
@@ -522,6 +587,42 @@ void CNetGame::BroadcastRPC(char *szUniqueID, RakNet::BitStream *bitStream, PLAY
 	}
 }
 
+//----------------------------------------------------
+// 0x496a90
+
+void CNetGame::Process()
+{
+	float fElapsedTime = GetElapsedTime();
+
+	UpdateTickRate();
+	UpdateNetwork();
+
+	if(m_iGameState == GAMESTATE_RUNNING) 
+	{
+		if(m_pPlayerPool) m_pPlayerPool->Process(fElapsedTime);
+		if(m_pVehiclePool) m_pVehiclePool->Process(fElapsedTime);
+		if(m_pObjectPool) m_pObjectPool->Process(fElapsedTime);
+		if(m_pGameMode) m_pGameMode->Frame(fElapsedTime);
+		if(m_pScriptTimers) m_pScriptTimers->Process((DWORD)(fElapsedTime * 1000.0f));
+		if(m_pHttpRequests) m_pHttpRequests->Process();
+	} 
+	else if(m_iGameState == GAMESTATE_RESTARTING) 
+	{
+		fRestartWaitTime += fElapsedTime;
+		if(fRestartWaitTime > 12.0f) // wait 12 seconds, then restart
+		{
+			ReInitWhenRestarting();
+		}
+	}
+
+	if (pConsole->GetBoolVariable("announce")) {
+		// Announce the server to the master
+		MasterServerAnnounce(fElapsedTime);
+	}
+
+	// Execute the tick event for loaded plugins
+	pPlugins->DoProcessTick();
+}
 //----------------------------------------------------
 // 0x493a40
 
@@ -653,6 +754,26 @@ void CNetGame::BroadcastData(RakNet::BitStream *bitStream, PLAYERID ExcludedPlay
 }
 
 //----------------------------------------------------
+// 0x4963f0
+
+void CNetGame::ReInitWhenRestarting()
+{
+	Init(FALSE);
+
+	PLAYERID PlayerID=0;
+
+	while(PlayerID != MAX_PLAYERS) {
+		if(m_pPlayerPool->GetSlotState(PlayerID)) {
+			m_pObjectPool->InitForPlayer(PlayerID);
+			InitGameForPlayer(PlayerID);
+			m_pFilterScripts->OnPlayerConnect(PlayerID);
+			if(m_pGameMode) m_pGameMode->OnPlayerConnect(PlayerID);
+		}
+		PlayerID++;
+	}
+}
+
+//----------------------------------------------------
 // 0x493e50
 
 void CNetGame::BroadcastUnoccupiedData(RakNet::BitStream *bitStream, VEHICLEID VehicleID, PLAYERID ExcludedPlayer)
@@ -680,6 +801,371 @@ void CNetGame::BroadcastUnoccupiedData(RakNet::BitStream *bitStream, VEHICLEID V
 }
 
 //----------------------------------------------------
+// 0x494dc0
+
+void CNetGame::Packet_PlayerSync(Packet *p)
+{
+	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
+	RakNet::BitStream bsPlayerSync((PCHAR)p->data, p->length, false);
+
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE				bytePacketID=0;
+	ONFOOT_SYNC_DATA	ofSync;
+	
+	bsPlayerSync.Read(bytePacketID);
+	bsPlayerSync.Read((PCHAR)&ofSync,sizeof(ONFOOT_SYNC_DATA));
+
+	if(pPlayer)	{
+		if(!IsValidVelocity(&ofSync.vecMoveSpeed)) return;
+		if(!IsValidPosition(&ofSync.vecPos)) return;
+		pPlayer->StoreOnFootFullSyncData(&ofSync,0);
+
+		CFilterScripts *pFilterScripts = m_pFilterScripts;
+		CGameMode *pGameMode = m_pGameMode;
+
+		if(pFilterScripts && pGameMode) {
+			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
+				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
+			}
+		}
+	}
+}
+
+//----------------------------------------------------
+// 0x494f00
+
+void CNetGame::Packet_AimSync(Packet *p)
+{
+	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
+	RakNet::BitStream bsAimSync((PCHAR)p->data, p->length, false);
+
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE				bytePacketID=0;
+	AIM_SYNC_DATA	aimSync;
+	
+	bsAimSync.Read(bytePacketID);
+	bsAimSync.Read((PCHAR)&aimSync,sizeof(AIM_SYNC_DATA));
+
+	if(pPlayer)	{
+		pPlayer->StoreAimSyncData(&aimSync);
+	}
+}
+
+//----------------------------------------------------
+// 0x494fd0
+
+void CNetGame::Packet_VehicleSync(Packet *p)
+{
+	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
+	RakNet::BitStream bsVehicleSync((PCHAR)p->data, p->length, false);
+
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE				bytePacketID=0;
+	INCAR_SYNC_DATA	icSync;
+	
+	bsVehicleSync.Read(bytePacketID);
+	bsVehicleSync.Read((PCHAR)&icSync,sizeof(INCAR_SYNC_DATA));
+
+	if(pPlayer)	{
+		if(icSync.VehicleID == INVALID_ID || icSync.VehicleID > MAX_VEHICLES) {
+			// Syncing a manually added/bad vehicle
+			KickPlayer((PLAYERID)p->playerIndex);
+			return;
+		}
+		if(!IsValidVelocity(&icSync.vecMoveSpeed)) return;
+		if(!IsValidPosition(&icSync.vecPos)) return;
+		pPlayer->StoreInCarFullSyncData(&icSync,0);
+
+		CFilterScripts *pFilterScripts = m_pFilterScripts;
+		CGameMode *pGameMode = m_pGameMode;
+
+		if(pFilterScripts && pGameMode) {
+			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
+				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
+			}
+		}
+	}
+}
+
+//----------------------------------------------------
+// 0x496450
+
+void CNetGame::Packet_InGameRcon(Packet* packet)
+{
+	RakNet::BitStream bsRcon((PCHAR)packet->data, packet->length, false);
+
+	if(!GetPlayerPool()) return;
+
+	PLAYERID PlayerID = (PLAYERID)packet->playerIndex;
+	CPlayer* pPlayer = GetPlayerPool()->GetAt(PlayerID);
+
+	BYTE bytePacketID=0;
+	bsRcon.Read(bytePacketID);
+
+	if (pPlayer)
+	{
+		char cmd[513];
+		DWORD dwCmdLen = 0;
+		memset(cmd,0,sizeof(cmd));
+
+		bsRcon.Read(dwCmdLen);
+		if(dwCmdLen == 0 || dwCmdLen > 256) return;
+		bsRcon.Read(cmd,dwCmdLen);
+
+		if(GetPlayerPool()->IsAdmin(PlayerID))
+		{
+			if (strlen(cmd) == 0)
+			{
+				SendClientMessage(PlayerID, 0xFFFFFFFF, "You forgot the RCON command!");
+				return;
+			}
+			logprintf("RCON (In-Game): Player [%s] sent command: %s", GetPlayerPool()->GetPlayerName(PlayerID), cmd);
+			RconUser = PlayerID;
+			pConsole->Execute(cmd);
+			RconUser = INVALID_PLAYER_ID;
+		} else {
+			char* szTemp = strtok(cmd, " ");
+			if (szTemp)
+			{
+				if (stricmp(szTemp, "login") == 0)
+				{
+					szTemp = strtok(NULL, " ");
+					if (szTemp)
+					{
+						in_addr in;
+						in.s_addr = packet->playerId.binaryAddress;
+						char *szIP = inet_ntoa(in);
+
+						if(strcmp(szTemp, pConsole->GetStringVariable("rcon_password")) == 0)
+						{
+							if(m_pFilterScripts) m_pFilterScripts->OnRconLoginAttempt(szIP,szTemp,1);
+							if(m_pGameMode) m_pGameMode->OnRconLoginAttempt(szIP,szTemp,1);
+							GetPlayerPool()->SetAdmin(PlayerID);						
+							logprintf("RCON (In-Game): Player #%d (%s) has logged in.", PlayerID, GetPlayerPool()->GetPlayerName(PlayerID));
+							SendClientMessage(PlayerID, 0xFFFFFFFF,"SERVER: You are logged in as admin.");
+						} else {
+							if(m_pFilterScripts) m_pFilterScripts->OnRconLoginAttempt(szIP,szTemp,0);
+							if(m_pGameMode) m_pGameMode->OnRconLoginAttempt(szIP,szTemp,0);
+							logprintf("RCON (In-Game): Player #%d (%s) failed login.", PlayerID, GetPlayerPool()->GetPlayerName(PlayerID));
+							SendClientMessage(PlayerID, 0xFFFFFFFF,"SERVER: Bad admin password. Repeated attempts will get you banned.");
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+//----------------------------------------------------
+// 0x495140
+
+void CNetGame::Packet_PassengerSync(Packet *p)
+{
+	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
+	RakNet::BitStream bsPassengerSync((PCHAR)p->data, p->length, false);
+
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE				bytePacketID=0;
+	PASSENGER_SYNC_DATA	psSync;
+	
+	bsPassengerSync.Read(bytePacketID);
+	bsPassengerSync.Read((PCHAR)&psSync,sizeof(PASSENGER_SYNC_DATA));
+
+	if(pPlayer)	{
+		if(psSync.VehicleID == INVALID_ID || psSync.VehicleID > MAX_VEHICLES) {
+			KickPlayer((BYTE)p->playerIndex);
+			return;
+		}
+		pPlayer->StorePassengerFullSyncData(&psSync);
+
+		CFilterScripts *pFilterScripts = m_pFilterScripts;
+		CGameMode *pGameMode = m_pGameMode;
+
+		if(pFilterScripts && pGameMode) {
+			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
+				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
+			}
+		}
+	}
+}
+
+//----------------------------------------------------
+// 0x495280
+
+void CNetGame::Packet_SpectatorSync(Packet *p)
+{
+	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
+	RakNet::BitStream bsSpectatorSync((PCHAR)p->data, p->length, false);
+
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE				bytePacketID=0;
+	SPECTATOR_SYNC_DATA	spSync;
+	
+	bsSpectatorSync.Read(bytePacketID);
+	bsSpectatorSync.Read((PCHAR)&spSync,sizeof(SPECTATOR_SYNC_DATA));
+
+	if(pPlayer)	{
+		pPlayer->StoreSpectatorFullSyncData(&spSync);
+
+		CFilterScripts *pFilterScripts = m_pFilterScripts;
+		CGameMode *pGameMode = m_pGameMode;
+
+		if(pFilterScripts && pGameMode) {
+			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
+				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
+			}
+		}
+	}
+}
+
+//----------------------------------------------------
+// 0x4953a0
+
+void CNetGame::Packet_TrailerSync(Packet *p)
+{
+	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
+	RakNet::BitStream bsTrailerSync((PCHAR)p->data, p->length, false);
+
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE				bytePacketID=0;
+	TRAILER_SYNC_DATA	trSync;
+	
+	bsTrailerSync.Read(bytePacketID);
+	bsTrailerSync.Read((PCHAR)&trSync,sizeof(TRAILER_SYNC_DATA));
+
+	if(pPlayer)	{
+		if(!IsValidVelocity(&trSync.vecMoveSpeed)) return;
+		if(!IsValidPosition(&trSync.vecPos)) return;
+		pPlayer->StoreTrailerFullSyncData(&trSync);
+	}
+}
+
+//----------------------------------------------------
+// 0x495490
+
+void CNetGame::Packet_UnoccupiedSync(Packet *p)
+{
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	PLAYERID PlayerID = (PLAYERID)p->playerIndex;
+	CPlayer * pPlayer = GetPlayerPool()->GetAt(PlayerID);
+	RakNet::BitStream bsUnocSync((PCHAR)p->data, p->length, false);
+
+	BYTE					bytePacketID=0;
+	UNOCCUPIED_SYNC_DATA	unSync;
+	MATRIX4X4				matWorld;
+	bool					bOccupied;
+
+	bsUnocSync.Read(bytePacketID);
+	bsUnocSync.Read((PCHAR)&unSync,sizeof(UNOCCUPIED_SYNC_DATA));
+
+	if(!pPlayer || !GetVehiclePool()->GetSlotState(unSync.VehicleID) ||
+		!pPlayer->IsVehicleStreamedIn(unSync.VehicleID)) return;
+
+	CVehicle *pVehicle = GetVehiclePool()->GetAt(unSync.VehicleID);
+
+	matWorld.pos = unSync.vecPos;
+	matWorld.up = unSync.vecUp;
+	matWorld.right = unSync.vecRight;
+
+	if(unSync.byteSeatID == 0)
+	{
+		BOOL bIsOccupied = pVehicle->IsOccupied();
+		if(bIsOccupied) return;
+		if(m_pVehiclePool->GetClosestPlayer(unSync.VehicleID) != PlayerID) return;
+		bOccupied = false;
+	}
+	else
+	{
+		if(pVehicle->HasDriver()) return;
+		bOccupied = true;
+	}
+
+	CFilterScripts *pFilterScripts = m_pFilterScripts;
+	CGameMode *pGameMode = m_pGameMode;
+
+	if(pFilterScripts && pGameMode)
+	{
+		if(!pFilterScripts->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,
+			&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed)) return;
+		if(!pGameMode->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,
+			&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed)) return;
+
+		pVehicle->Update(PlayerID,&matWorld,unSync.fHealth,INVALID_ID,bOccupied);
+		pPlayer->StoreUnoccupiedSyncData(&unSync);
+	}
+}
+
+//----------------------------------------------------
+// 0x4956d0
+
+void CNetGame::Packet_BulletSync(Packet *p)
+{
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
+	RakNet::BitStream bsBulletSync((PCHAR)p->data, p->length, false);
+
+	if(!pPlayer) return;
+
+	BYTE				bytePacketID=0;
+	BULLET_SYNC_DATA	btSync;
+
+	bsBulletSync.Read(bytePacketID);
+	bsBulletSync.Read((PCHAR)&btSync,sizeof(BULLET_SYNC_DATA));
+
+	if(btSync.byteHitType == BULLET_HIT_TYPE_OBJECT)
+	{
+		if(pNetGame->GetObjectPool()->GetSlotState(btSync.wHitID)) {
+			btSync.byteHitType = BULLET_HIT_TYPE_OBJECT;
+		} else if(pNetGame->GetObjectPool()->GetPlayerSlotState((PLAYERID)p->playerIndex,btSync.wHitID)) {
+			btSync.byteHitType = BULLET_HIT_TYPE_PLAYER_OBJECT;
+		}
+	}
+
+	memcpy(&pPlayer->m_LastBullet,&btSync,sizeof(BULLET_SYNC_DATA));
+
+	CFilterScripts *pFilterScripts = m_pFilterScripts;
+	CGameMode *pGameMode = m_pGameMode;
+
+	if(pFilterScripts->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset) &&
+		pGameMode->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset))
+	{
+		pPlayer->ProcessBulletSync(&btSync);
+	}
+}
+
+//----------------------------------------------------
+// 0x495860
+
+void CNetGame::Packet_StatsUpdate(Packet *p)
+{
+	RakNet::BitStream bsStats((PCHAR)p->data, p->length, false);
+	CPlayerPool *pPlayerPool = GetPlayerPool();
+	PLAYERID PlayerID = (PLAYERID)p->playerIndex;
+	int iMoney;
+	int iDrunkLevel;
+	BYTE bytePacketID;
+
+	bsStats.Read(bytePacketID);
+	bsStats.Read(iMoney);
+	bsStats.Read(iDrunkLevel);
+
+	if(pPlayerPool) {
+		if(pPlayerPool->GetSlotState(PlayerID)) {
+			pPlayerPool->SetPlayerMoney(PlayerID,iMoney);
+			pPlayerPool->SetPlayerDrunkLevel(PlayerID,iDrunkLevel);
+		}
+	}	
+}
+
+//----------------------------------------------------
 // 0x493f50
 
 void CNetGame::Packet_NewIncomingConnection(Packet* packet)
@@ -704,11 +1190,244 @@ void CNetGame::Packet_DisconnectionNotification(Packet* packet)
 }
 
 //----------------------------------------------------
+// 0x495940
+
+void CNetGame::Packet_WeaponsUpdate(Packet *p)
+{
+	RakNet::BitStream bsData((PCHAR)p->data, p->length, false);
+	CPlayerPool *pPlayerPool = GetPlayerPool();
+	PLAYERID PlayerID = (PLAYERID)p->playerIndex;
+
+	if(GetGameState() != GAMESTATE_RUNNING) return;
+
+	BYTE byteLength = 0; // Should be number of changed weapons
+	if(p->length > 3) byteLength = (p->length - 3) / 4;
+	
+	BYTE bytePacketID;
+	PLAYERID TargetPlayerID;
+	WORD wTargetActorID;
+	BYTE byteIndex;
+	BYTE byteWeapon;
+	WORD wordAmmo;
+
+	bsData.Read(bytePacketID);
+	
+	if (pPlayerPool)
+	{
+		if (pPlayerPool->GetSlotState(PlayerID))
+		{
+			CPlayer* pPlayer = pPlayerPool->GetAt(PlayerID);
+			if (pPlayer)
+			{
+				bsData.Read(TargetPlayerID);
+				bsData.Read(wTargetActorID);
+				pPlayer->m_TargetPlayerID = TargetPlayerID;
+				pPlayer->m_TargetActorID = wTargetActorID;
+
+				while (byteLength)
+				{
+					bsData.Read(byteIndex);
+					bsData.Read(byteWeapon);
+					bsData.Read(wordAmmo);
+					if (byteIndex < (BYTE)13)
+					{
+						pPlayer->m_dwSlotAmmo[byteIndex] = (DWORD)wordAmmo;
+						pPlayer->m_byteSlotWeapon[byteIndex] = byteWeapon;
+					}
+					byteLength--;
+				}
+			}
+		}
+	}
+}
+
+//----------------------------------------------------
 // 0x493ff0
 
 void CNetGame::Packet_ConnectionLost(Packet* packet)
 {
 	m_pPlayerPool->Delete((PLAYERID)packet->playerIndex,0);
+}
+
+//----------------------------------------------------
+
+void CNetGame::Packet_RemotePortRefused(Packet* packet)
+{
+	logprintf("Remote Port Refused for Player: %u\n", packet->playerIndex);
+}
+
+//----------------------------------------------------
+// 0x496740
+
+void CNetGame::ProcessClientJoin(PLAYERID PlayerID)
+{
+	// Perform all init operations.
+	if(GetGameState() == GAMESTATE_RUNNING) {
+		if(pArtwork) {
+			pArtwork->InitForPlayer(PlayerID); // give them all the custom models
+		} else {
+			m_pObjectPool->InitForPlayer(PlayerID); // give them all the existing map objects
+			m_pPlayerPool->GetAt(PlayerID)->m_bHasJoined = TRUE;
+		}
+		m_pMenuPool->ResetPlayer(PlayerID); // Mark them as requiring menus
+		InitGameForPlayer(PlayerID);
+		m_pPlayerPool->InitPlayersForPlayer(PlayerID); // let them know who's on the server
+	} 
+	else if(GetGameState() == GAMESTATE_RESTARTING)
+	{
+		if(pArtwork) pArtwork->InitForPlayer(PlayerID);
+		InitGameForPlayer(PlayerID);
+		m_pPlayerPool->InitPlayersForPlayer(PlayerID); // let them know who's on the server
+		// Tell them that the world is currently restarting.
+		RakNet::BitStream bsParams;
+		::PlayerID sender = m_pRak->GetPlayerIDFromIndex(PlayerID);
+		m_pRak->RPC(RPC_ScrGamemodeRestart, &bsParams, HIGH_PRIORITY,
+			RELIABLE,0,sender,false,false);
+	}
+}
+
+//----------------------------------------------------
+// 0x495ae0
+
+void CNetGame::SendClientMessage(PLAYERID PlayerID, DWORD dwColor, char* szMessage, ...)
+{
+	va_list va;
+	va_start(va, szMessage);
+	char szBuffer[1024];
+	memset(szBuffer,0,sizeof(szBuffer));
+	vsprintf(szBuffer, szMessage, va);
+	va_end(va);
+
+	RakNet::BitStream bsParams;
+	DWORD dwStrLen = strlen(szBuffer);
+
+	bsParams.Write(dwColor);
+	bsParams.Write(dwStrLen);
+	bsParams.Write(szBuffer, dwStrLen);
+	SendRPC(RPC_ClientMessage, &bsParams, PlayerID, 3);
+}
+
+//----------------------------------------------------
+// 0x495be0
+
+void CNetGame::SendClientMessageNoFormat(PLAYERID PlayerID, DWORD dwColor, char* szMessage)
+{
+	RakNet::BitStream bsParams;
+	DWORD dwStrLen = strlen(szMessage);
+
+	bsParams.Write(dwColor);
+	bsParams.Write(dwStrLen);
+	bsParams.Write(szMessage, dwStrLen);
+	SendRPC(RPC_ClientMessage, &bsParams, PlayerID, 3);
+}
+
+//----------------------------------------------------
+// 0x495cc0
+
+void CNetGame::SendClientMessageToAll(DWORD dwColor, char* szMessage, ...)
+{
+	va_list va;
+	va_start(va, szMessage);
+	char szBuffer[1024];
+	memset(szBuffer,0,sizeof(szBuffer));
+	vsprintf(szBuffer, szMessage, va);
+	va_end(va);
+
+	RakNet::BitStream bsParams;
+	DWORD dwStrLen = strlen(szBuffer);
+
+	bsParams.Write(dwColor);
+	bsParams.Write(dwStrLen);
+	bsParams.Write(szBuffer, dwStrLen);
+	BroadcastRPC(RPC_ClientMessage, &bsParams, INVALID_PLAYER_ID, 3);
+}
+
+//----------------------------------------------------
+// 0x495dc0
+
+void CNetGame::InitGameForPlayer(PLAYERID PlayerID)
+{
+	RakNet::BitStream bsInitGame;
+	bool bLanMode = false;
+
+	if(m_bLanMode) bLanMode = true;
+
+	bsInitGame.Write(m_bZoneNames);
+	bsInitGame.Write(m_bUseCJWalk);
+	bsInitGame.Write(m_bAllowWeapons);
+	bsInitGame.Write(m_bLimitGlobalChatRadius);
+	bsInitGame.Write(m_fGlobalChatRadius);
+	bsInitGame.Write(m_bStuntBonus);
+	bsInitGame.Write(m_fNameTagDrawDistance);
+	bsInitGame.Write(m_bDisableEnterExits);
+	bsInitGame.Write(m_bNameTagLOS);
+	bsInitGame.Write(m_bManualVehicleEngineAndLights);
+	bsInitGame.Write(m_iSpawnsAvailable);
+	bsInitGame.Write(PlayerID); // send them their own player ID so they know.
+	bsInitGame.Write(m_bShowNameTags);
+	bsInitGame.Write(m_iShowPlayerMarkers);
+	bsInitGame.Write(m_byteWorldTime);
+	bsInitGame.Write(m_byteWeather);
+	bsInitGame.Write(m_fGravity);
+	bsInitGame.Write(bLanMode);
+	bsInitGame.Write(m_iDeathDropMoney);
+	bsInitGame.Write(false);
+	bsInitGame.Write(iOnFootRate);
+	bsInitGame.Write(iInCarRate);
+	bsInitGame.Write(iWeaponRate);
+	bsInitGame.Write(iMultiplier);
+	bsInitGame.Write(iLagCompMode);
+	
+	char* szHostName = pConsole->GetStringVariable("hostname");
+	if(szHostName) {
+		BYTE byteStrLen = strlen(szHostName);
+		bsInitGame.Write(byteStrLen);
+		bsInitGame.Write(szHostName, byteStrLen);
+	} else {
+		bsInitGame.Write((BYTE)0);
+	}
+
+	CVehiclePool *pVehiclePool = m_pVehiclePool;
+	BYTE byteModelCount[212];
+	memset(byteModelCount,0,sizeof(byteModelCount));
+	if(pVehiclePool) memcpy(byteModelCount,pVehiclePool->m_byteModelCount,sizeof(byteModelCount));
+	bsInitGame.Write((PCHAR)byteModelCount,sizeof(byteModelCount));
+
+	bsInitGame.Write(m_bVehicleFriendlyFire);
+
+	SendRPC(RPC_InitGame,&bsInitGame,PlayerID,2);
+}
+
+//----------------------------------------------------
+// 0x496170
+
+void CNetGame::SetWorldTime(BYTE byteHour)
+{
+	RakNet::BitStream bsTime;
+
+	m_byteWorldTime = byteHour;
+	bsTime.Write(m_byteWorldTime);
+	BroadcastRPC(RPC_ScrSetWorldTime,&bsTime,INVALID_PLAYER_ID);
+
+	char szTime[256];
+	sprintf(szTime, "%02d:%02d", m_byteWorldTime, 0);
+	pConsole->SetStringVariable("worldtime", szTime);
+}
+
+//----------------------------------------------------
+// 0x496240
+
+void CNetGame::SetWeather(BYTE byteWeather)
+{
+	RakNet::BitStream bsWeather;
+	m_byteWeather = byteWeather;
+	bsWeather.Write(m_byteWeather);
+	BroadcastRPC(RPC_ScrSetWeather, &bsWeather, INVALID_PLAYER_ID);
+	
+	char szWeather[128];
+	sprintf(szWeather, "%d", m_byteWeather);
+	
+	pConsole->SetStringVariable("weather", szWeather);
 }
 
 //----------------------------------------------------
@@ -721,10 +1440,19 @@ void CNetGame::Packet_ModifiedPacket(Packet* packet)
 }
 
 //----------------------------------------------------
+// 0x496310
 
-void CNetGame::Packet_RemotePortRefused(Packet* packet)
+void CNetGame::SetGravity(float fGravity)
 {
-	logprintf("Remote Port Refused for Player: %u\n", packet->playerIndex);
+	m_fGravity =		fGravity;
+	RakNet::BitStream	bsGravity;
+	bsGravity.Write(m_fGravity);
+		
+	char szGravity[128];
+	sprintf(szGravity, "%f", m_fGravity);
+
+	pConsole->SetStringVariable("gravity", szGravity);
+	BroadcastRPC(RPC_ScrSetGravity, &bsGravity, INVALID_PLAYER_ID);
 }
 
 //----------------------------------------------------
@@ -982,731 +1710,3 @@ void CNetGame::UpdateTickRate()
 	m_iTickCounter++;
 }
 
-//----------------------------------------------------
-// 0x494dc0
-
-void CNetGame::Packet_PlayerSync(Packet *p)
-{
-	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
-	RakNet::BitStream bsPlayerSync((PCHAR)p->data, p->length, false);
-
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	BYTE				bytePacketID=0;
-	ONFOOT_SYNC_DATA	ofSync;
-	
-	bsPlayerSync.Read(bytePacketID);
-	bsPlayerSync.Read((PCHAR)&ofSync,sizeof(ONFOOT_SYNC_DATA));
-
-	if(pPlayer)	{
-		if(!IsValidVelocity(&ofSync.vecMoveSpeed)) return;
-		if(!IsValidPosition(&ofSync.vecPos)) return;
-		pPlayer->StoreOnFootFullSyncData(&ofSync,0);
-
-		CFilterScripts *pFilterScripts = m_pFilterScripts;
-		CGameMode *pGameMode = m_pGameMode;
-
-		if(pFilterScripts && pGameMode) {
-			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
-				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
-			}
-		}
-	}
-}
-
-//----------------------------------------------------
-// 0x494f00
-
-void CNetGame::Packet_AimSync(Packet *p)
-{
-	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
-	RakNet::BitStream bsAimSync((PCHAR)p->data, p->length, false);
-
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	BYTE				bytePacketID=0;
-	AIM_SYNC_DATA	aimSync;
-	
-	bsAimSync.Read(bytePacketID);
-	bsAimSync.Read((PCHAR)&aimSync,sizeof(AIM_SYNC_DATA));
-
-	if(pPlayer)	{
-		pPlayer->StoreAimSyncData(&aimSync);
-	}
-}
-
-//----------------------------------------------------
-// 0x494fd0
-
-void CNetGame::Packet_VehicleSync(Packet *p)
-{
-	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
-	RakNet::BitStream bsVehicleSync((PCHAR)p->data, p->length, false);
-
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	BYTE				bytePacketID=0;
-	INCAR_SYNC_DATA	icSync;
-	
-	bsVehicleSync.Read(bytePacketID);
-	bsVehicleSync.Read((PCHAR)&icSync,sizeof(INCAR_SYNC_DATA));
-
-	if(pPlayer)	{
-		if(icSync.VehicleID == INVALID_ID || icSync.VehicleID > MAX_VEHICLES) {
-			// Syncing a manually added/bad vehicle
-			KickPlayer((PLAYERID)p->playerIndex);
-			return;
-		}
-		if(!IsValidVelocity(&icSync.vecMoveSpeed)) return;
-		if(!IsValidPosition(&icSync.vecPos)) return;
-		pPlayer->StoreInCarFullSyncData(&icSync,0);
-
-		CFilterScripts *pFilterScripts = m_pFilterScripts;
-		CGameMode *pGameMode = m_pGameMode;
-
-		if(pFilterScripts && pGameMode) {
-			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
-				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
-			}
-		}
-	}
-}
-
-//----------------------------------------------------
-// 0x495140
-
-void CNetGame::Packet_PassengerSync(Packet *p)
-{
-	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
-	RakNet::BitStream bsPassengerSync((PCHAR)p->data, p->length, false);
-
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	BYTE				bytePacketID=0;
-	PASSENGER_SYNC_DATA	psSync;
-	
-	bsPassengerSync.Read(bytePacketID);
-	bsPassengerSync.Read((PCHAR)&psSync,sizeof(PASSENGER_SYNC_DATA));
-
-	if(pPlayer)	{
-		if(psSync.VehicleID == INVALID_ID || psSync.VehicleID > MAX_VEHICLES) {
-			KickPlayer((BYTE)p->playerIndex);
-			return;
-		}
-		pPlayer->StorePassengerFullSyncData(&psSync);
-
-		CFilterScripts *pFilterScripts = m_pFilterScripts;
-		CGameMode *pGameMode = m_pGameMode;
-
-		if(pFilterScripts && pGameMode) {
-			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
-				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
-			}
-		}
-	}
-}
-
-//----------------------------------------------------
-// 0x495280
-
-void CNetGame::Packet_SpectatorSync(Packet *p)
-{
-	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
-	RakNet::BitStream bsSpectatorSync((PCHAR)p->data, p->length, false);
-
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	BYTE				bytePacketID=0;
-	SPECTATOR_SYNC_DATA	spSync;
-	
-	bsSpectatorSync.Read(bytePacketID);
-	bsSpectatorSync.Read((PCHAR)&spSync,sizeof(SPECTATOR_SYNC_DATA));
-
-	if(pPlayer)	{
-		pPlayer->StoreSpectatorFullSyncData(&spSync);
-
-		CFilterScripts *pFilterScripts = m_pFilterScripts;
-		CGameMode *pGameMode = m_pGameMode;
-
-		if(pFilterScripts && pGameMode) {
-			if(!pFilterScripts->OnPlayerUpdate((cell)p->playerIndex) || !pGameMode->OnPlayerUpdate((cell)p->playerIndex)) {
-				if(GetPlayerPool()->GetSlotState((PLAYERID)p->playerIndex)) pPlayer->m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
-			}
-		}
-	}
-}
-
-//----------------------------------------------------
-// 0x4953a0
-
-void CNetGame::Packet_TrailerSync(Packet *p)
-{
-	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
-	RakNet::BitStream bsTrailerSync((PCHAR)p->data, p->length, false);
-
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	BYTE				bytePacketID=0;
-	TRAILER_SYNC_DATA	trSync;
-	
-	bsTrailerSync.Read(bytePacketID);
-	bsTrailerSync.Read((PCHAR)&trSync,sizeof(TRAILER_SYNC_DATA));
-
-	if(pPlayer)	{
-		if(!IsValidVelocity(&trSync.vecMoveSpeed)) return;
-		if(!IsValidPosition(&trSync.vecPos)) return;
-		pPlayer->StoreTrailerFullSyncData(&trSync);
-	}
-}
-
-//----------------------------------------------------
-// 0x495490
-
-void CNetGame::Packet_UnoccupiedSync(Packet *p)
-{
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	PLAYERID PlayerID = (PLAYERID)p->playerIndex;
-	CPlayer * pPlayer = GetPlayerPool()->GetAt(PlayerID);
-	RakNet::BitStream bsUnocSync((PCHAR)p->data, p->length, false);
-
-	BYTE					bytePacketID=0;
-	UNOCCUPIED_SYNC_DATA	unSync;
-	MATRIX4X4				matWorld;
-	bool					bOccupied;
-
-	bsUnocSync.Read(bytePacketID);
-	bsUnocSync.Read((PCHAR)&unSync,sizeof(UNOCCUPIED_SYNC_DATA));
-
-	if(!pPlayer || !GetVehiclePool()->GetSlotState(unSync.VehicleID) ||
-		!pPlayer->IsVehicleStreamedIn(unSync.VehicleID)) return;
-
-	CVehicle *pVehicle = GetVehiclePool()->GetAt(unSync.VehicleID);
-
-	matWorld.pos = unSync.vecPos;
-	matWorld.up = unSync.vecUp;
-	matWorld.right = unSync.vecRight;
-
-	if(unSync.byteSeatID == 0)
-	{
-		BOOL bIsOccupied = pVehicle->IsOccupied();
-		if(bIsOccupied) return;
-		if(m_pVehiclePool->GetClosestPlayer(unSync.VehicleID) != PlayerID) return;
-		bOccupied = false;
-	}
-	else
-	{
-		if(pVehicle->HasDriver()) return;
-		bOccupied = true;
-	}
-
-	CFilterScripts *pFilterScripts = m_pFilterScripts;
-	CGameMode *pGameMode = m_pGameMode;
-
-	if(pFilterScripts && pGameMode)
-	{
-		if(!pFilterScripts->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,
-			&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed)) return;
-		if(!pGameMode->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,
-			&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed)) return;
-
-		pVehicle->Update(PlayerID,&matWorld,unSync.fHealth,INVALID_ID,bOccupied);
-		pPlayer->StoreUnoccupiedSyncData(&unSync);
-	}
-}
-
-//----------------------------------------------------
-// 0x4956d0
-
-void CNetGame::Packet_BulletSync(Packet *p)
-{
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	CPlayer * pPlayer = GetPlayerPool()->GetAt((PLAYERID)p->playerIndex);
-	RakNet::BitStream bsBulletSync((PCHAR)p->data, p->length, false);
-
-	if(!pPlayer) return;
-
-	BYTE				bytePacketID=0;
-	BULLET_SYNC_DATA	btSync;
-
-	bsBulletSync.Read(bytePacketID);
-	bsBulletSync.Read((PCHAR)&btSync,sizeof(BULLET_SYNC_DATA));
-
-	if(btSync.byteHitType == BULLET_HIT_TYPE_OBJECT)
-	{
-		if(pNetGame->GetObjectPool()->GetSlotState(btSync.wHitID)) {
-			btSync.byteHitType = BULLET_HIT_TYPE_OBJECT;
-		} else if(pNetGame->GetObjectPool()->GetPlayerSlotState((PLAYERID)p->playerIndex,btSync.wHitID)) {
-			btSync.byteHitType = BULLET_HIT_TYPE_PLAYER_OBJECT;
-		}
-	}
-
-	memcpy(&pPlayer->m_LastBullet,&btSync,sizeof(BULLET_SYNC_DATA));
-
-	CFilterScripts *pFilterScripts = m_pFilterScripts;
-	CGameMode *pGameMode = m_pGameMode;
-
-	if(pFilterScripts->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset) &&
-		pGameMode->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset))
-	{
-		pPlayer->ProcessBulletSync(&btSync);
-	}
-}
-
-//----------------------------------------------------
-// 0x495860
-
-void CNetGame::Packet_StatsUpdate(Packet *p)
-{
-	RakNet::BitStream bsStats((PCHAR)p->data, p->length, false);
-	CPlayerPool *pPlayerPool = GetPlayerPool();
-	PLAYERID PlayerID = (PLAYERID)p->playerIndex;
-	int iMoney;
-	int iDrunkLevel;
-	BYTE bytePacketID;
-
-	bsStats.Read(bytePacketID);
-	bsStats.Read(iMoney);
-	bsStats.Read(iDrunkLevel);
-
-	if(pPlayerPool) {
-		if(pPlayerPool->GetSlotState(PlayerID)) {
-			pPlayerPool->SetPlayerMoney(PlayerID,iMoney);
-			pPlayerPool->SetPlayerDrunkLevel(PlayerID,iDrunkLevel);
-		}
-	}	
-}
-
-//----------------------------------------------------
-// 0x495940
-
-void CNetGame::Packet_WeaponsUpdate(Packet *p)
-{
-	RakNet::BitStream bsData((PCHAR)p->data, p->length, false);
-	CPlayerPool *pPlayerPool = GetPlayerPool();
-	PLAYERID PlayerID = (PLAYERID)p->playerIndex;
-
-	if(GetGameState() != GAMESTATE_RUNNING) return;
-
-	BYTE byteLength = 0; // Should be number of changed weapons
-	if(p->length > 3) byteLength = (p->length - 3) / 4;
-	
-	BYTE bytePacketID;
-	PLAYERID TargetPlayerID;
-	WORD wTargetActorID;
-	BYTE byteIndex;
-	BYTE byteWeapon;
-	WORD wordAmmo;
-
-	bsData.Read(bytePacketID);
-	
-	if (pPlayerPool)
-	{
-		if (pPlayerPool->GetSlotState(PlayerID))
-		{
-			CPlayer* pPlayer = pPlayerPool->GetAt(PlayerID);
-			if (pPlayer)
-			{
-				bsData.Read(TargetPlayerID);
-				bsData.Read(wTargetActorID);
-				pPlayer->m_TargetPlayerID = TargetPlayerID;
-				pPlayer->m_TargetActorID = wTargetActorID;
-
-				while (byteLength)
-				{
-					bsData.Read(byteIndex);
-					bsData.Read(byteWeapon);
-					bsData.Read(wordAmmo);
-					if (byteIndex < (BYTE)13)
-					{
-						pPlayer->m_dwSlotAmmo[byteIndex] = (DWORD)wordAmmo;
-						pPlayer->m_byteSlotWeapon[byteIndex] = byteWeapon;
-					}
-					byteLength--;
-				}
-			}
-		}
-	}
-}
-
-//----------------------------------------------------
-// 0x495ae0
-
-void CNetGame::SendClientMessage(PLAYERID PlayerID, DWORD dwColor, char* szMessage, ...)
-{
-	va_list va;
-	va_start(va, szMessage);
-	char szBuffer[1024];
-	memset(szBuffer,0,sizeof(szBuffer));
-	vsprintf(szBuffer, szMessage, va);
-	va_end(va);
-
-	RakNet::BitStream bsParams;
-	DWORD dwStrLen = strlen(szBuffer);
-
-	bsParams.Write(dwColor);
-	bsParams.Write(dwStrLen);
-	bsParams.Write(szBuffer, dwStrLen);
-	SendRPC(RPC_ClientMessage, &bsParams, PlayerID, 3);
-}
-
-//----------------------------------------------------
-// 0x495be0
-
-void CNetGame::SendClientMessageNoFormat(PLAYERID PlayerID, DWORD dwColor, char* szMessage)
-{
-	RakNet::BitStream bsParams;
-	DWORD dwStrLen = strlen(szMessage);
-
-	bsParams.Write(dwColor);
-	bsParams.Write(dwStrLen);
-	bsParams.Write(szMessage, dwStrLen);
-	SendRPC(RPC_ClientMessage, &bsParams, PlayerID, 3);
-}
-
-//----------------------------------------------------
-// 0x495cc0
-
-void CNetGame::SendClientMessageToAll(DWORD dwColor, char* szMessage, ...)
-{
-	va_list va;
-	va_start(va, szMessage);
-	char szBuffer[1024];
-	memset(szBuffer,0,sizeof(szBuffer));
-	vsprintf(szBuffer, szMessage, va);
-	va_end(va);
-
-	RakNet::BitStream bsParams;
-	DWORD dwStrLen = strlen(szBuffer);
-
-	bsParams.Write(dwColor);
-	bsParams.Write(dwStrLen);
-	bsParams.Write(szBuffer, dwStrLen);
-	BroadcastRPC(RPC_ClientMessage, &bsParams, INVALID_PLAYER_ID, 3);
-}
-
-//----------------------------------------------------
-// 0x495dc0
-
-void CNetGame::InitGameForPlayer(PLAYERID PlayerID)
-{
-	RakNet::BitStream bsInitGame;
-	bool bLanMode = false;
-
-	if(m_bLanMode) bLanMode = true;
-
-	bsInitGame.Write(m_bZoneNames);
-	bsInitGame.Write(m_bUseCJWalk);
-	bsInitGame.Write(m_bAllowWeapons);
-	bsInitGame.Write(m_bLimitGlobalChatRadius);
-	bsInitGame.Write(m_fGlobalChatRadius);
-	bsInitGame.Write(m_bStuntBonus);
-	bsInitGame.Write(m_fNameTagDrawDistance);
-	bsInitGame.Write(m_bDisableEnterExits);
-	bsInitGame.Write(m_bNameTagLOS);
-	bsInitGame.Write(m_bManualVehicleEngineAndLights);
-	bsInitGame.Write(m_iSpawnsAvailable);
-	bsInitGame.Write(PlayerID); // send them their own player ID so they know.
-	bsInitGame.Write(m_bShowNameTags);
-	bsInitGame.Write(m_iShowPlayerMarkers);
-	bsInitGame.Write(m_byteWorldTime);
-	bsInitGame.Write(m_byteWeather);
-	bsInitGame.Write(m_fGravity);
-	bsInitGame.Write(bLanMode);
-	bsInitGame.Write(m_iDeathDropMoney);
-	bsInitGame.Write(false);
-	bsInitGame.Write(iOnFootRate);
-	bsInitGame.Write(iInCarRate);
-	bsInitGame.Write(iWeaponRate);
-	bsInitGame.Write(iMultiplier);
-	bsInitGame.Write(iLagCompMode);
-	
-	char* szHostName = pConsole->GetStringVariable("hostname");
-	if(szHostName) {
-		BYTE byteStrLen = strlen(szHostName);
-		bsInitGame.Write(byteStrLen);
-		bsInitGame.Write(szHostName, byteStrLen);
-	} else {
-		bsInitGame.Write((BYTE)0);
-	}
-
-	CVehiclePool *pVehiclePool = m_pVehiclePool;
-	BYTE byteModelCount[212];
-	memset(byteModelCount,0,sizeof(byteModelCount));
-	if(pVehiclePool) memcpy(byteModelCount,pVehiclePool->m_byteModelCount,sizeof(byteModelCount));
-	bsInitGame.Write((PCHAR)byteModelCount,sizeof(byteModelCount));
-
-	bsInitGame.Write(m_bVehicleFriendlyFire);
-
-	SendRPC(RPC_InitGame,&bsInitGame,PlayerID,2);
-}
-
-//----------------------------------------------------
-// 0x496170
-
-void CNetGame::SetWorldTime(BYTE byteHour)
-{
-	RakNet::BitStream bsTime;
-
-	m_byteWorldTime = byteHour;
-	bsTime.Write(m_byteWorldTime);
-	BroadcastRPC(RPC_ScrSetWorldTime,&bsTime,INVALID_PLAYER_ID);
-
-	char szTime[256];
-	sprintf(szTime, "%02d:%02d", m_byteWorldTime, 0);
-	pConsole->SetStringVariable("worldtime", szTime);
-}
-
-//----------------------------------------------------
-// 0x496240
-
-void CNetGame::SetWeather(BYTE byteWeather)
-{
-	RakNet::BitStream bsWeather;
-	m_byteWeather = byteWeather;
-	bsWeather.Write(m_byteWeather);
-	BroadcastRPC(RPC_ScrSetWeather, &bsWeather, INVALID_PLAYER_ID);
-	
-	char szWeather[128];
-	sprintf(szWeather, "%d", m_byteWeather);
-	
-	pConsole->SetStringVariable("weather", szWeather);
-}
-
-//----------------------------------------------------
-// 0x496310
-
-void CNetGame::SetGravity(float fGravity)
-{
-	m_fGravity =		fGravity;
-	RakNet::BitStream	bsGravity;
-	bsGravity.Write(m_fGravity);
-		
-	char szGravity[128];
-	sprintf(szGravity, "%f", m_fGravity);
-
-	pConsole->SetStringVariable("gravity", szGravity);
-	BroadcastRPC(RPC_ScrSetGravity, &bsGravity, INVALID_PLAYER_ID);
-}
-
-//----------------------------------------------------
-// 0x4963f0
-
-void CNetGame::ReInitWhenRestarting()
-{
-	Init(FALSE);
-
-	PLAYERID PlayerID=0;
-
-	while(PlayerID != MAX_PLAYERS) {
-		if(m_pPlayerPool->GetSlotState(PlayerID)) {
-			m_pObjectPool->InitForPlayer(PlayerID);
-			InitGameForPlayer(PlayerID);
-			m_pFilterScripts->OnPlayerConnect(PlayerID);
-			if(m_pGameMode) m_pGameMode->OnPlayerConnect(PlayerID);
-		}
-		PlayerID++;
-	}
-}
-
-//----------------------------------------------------
-// 0x496450
-
-void CNetGame::Packet_InGameRcon(Packet* packet)
-{
-	RakNet::BitStream bsRcon((PCHAR)packet->data, packet->length, false);
-
-	if(!GetPlayerPool()) return;
-
-	PLAYERID PlayerID = (PLAYERID)packet->playerIndex;
-	CPlayer* pPlayer = GetPlayerPool()->GetAt(PlayerID);
-
-	BYTE bytePacketID=0;
-	bsRcon.Read(bytePacketID);
-
-	if (pPlayer)
-	{
-		char cmd[513];
-		DWORD dwCmdLen = 0;
-		memset(cmd,0,sizeof(cmd));
-
-		bsRcon.Read(dwCmdLen);
-		if(dwCmdLen == 0 || dwCmdLen > 256) return;
-		bsRcon.Read(cmd,dwCmdLen);
-
-		if(GetPlayerPool()->IsAdmin(PlayerID))
-		{
-			if (strlen(cmd) == 0)
-			{
-				SendClientMessage(PlayerID, 0xFFFFFFFF, "You forgot the RCON command!");
-				return;
-			}
-			logprintf("RCON (In-Game): Player [%s] sent command: %s", GetPlayerPool()->GetPlayerName(PlayerID), cmd);
-			RconUser = PlayerID;
-			pConsole->Execute(cmd);
-			RconUser = INVALID_PLAYER_ID;
-		} else {
-			char* szTemp = strtok(cmd, " ");
-			if (szTemp)
-			{
-				if (stricmp(szTemp, "login") == 0)
-				{
-					szTemp = strtok(NULL, " ");
-					if (szTemp)
-					{
-						in_addr in;
-						in.s_addr = packet->playerId.binaryAddress;
-						char *szIP = inet_ntoa(in);
-
-						if(strcmp(szTemp, pConsole->GetStringVariable("rcon_password")) == 0)
-						{
-							if(m_pFilterScripts) m_pFilterScripts->OnRconLoginAttempt(szIP,szTemp,1);
-							if(m_pGameMode) m_pGameMode->OnRconLoginAttempt(szIP,szTemp,1);
-							GetPlayerPool()->SetAdmin(PlayerID);						
-							logprintf("RCON (In-Game): Player #%d (%s) has logged in.", PlayerID, GetPlayerPool()->GetPlayerName(PlayerID));
-							SendClientMessage(PlayerID, 0xFFFFFFFF,"SERVER: You are logged in as admin.");
-						} else {
-							if(m_pFilterScripts) m_pFilterScripts->OnRconLoginAttempt(szIP,szTemp,0);
-							if(m_pGameMode) m_pGameMode->OnRconLoginAttempt(szIP,szTemp,0);
-							logprintf("RCON (In-Game): Player #%d (%s) failed login.", PlayerID, GetPlayerPool()->GetPlayerName(PlayerID));
-							SendClientMessage(PlayerID, 0xFFFFFFFF,"SERVER: Bad admin password. Repeated attempts will get you banned.");
-						}
-					}
-				}
-			}
-		}
-	}
-}
-
-//----------------------------------------------------
-// 0x496740
-
-void CNetGame::ProcessClientJoin(PLAYERID PlayerID)
-{
-	// Perform all init operations.
-	if(GetGameState() == GAMESTATE_RUNNING) {
-		if(pArtwork) {
-			pArtwork->InitForPlayer(PlayerID); // give them all the custom models
-		} else {
-			m_pObjectPool->InitForPlayer(PlayerID); // give them all the existing map objects
-			m_pPlayerPool->GetAt(PlayerID)->m_bHasJoined = TRUE;
-		}
-		m_pMenuPool->ResetPlayer(PlayerID); // Mark them as requiring menus
-		InitGameForPlayer(PlayerID);
-		m_pPlayerPool->InitPlayersForPlayer(PlayerID); // let them know who's on the server
-	} 
-	else if(GetGameState() == GAMESTATE_RESTARTING)
-	{
-		if(pArtwork) pArtwork->InitForPlayer(PlayerID);
-		InitGameForPlayer(PlayerID);
-		m_pPlayerPool->InitPlayersForPlayer(PlayerID); // let them know who's on the server
-		// Tell them that the world is currently restarting.
-		RakNet::BitStream bsParams;
-		::PlayerID sender = m_pRak->GetPlayerIDFromIndex(PlayerID);
-		m_pRak->RPC(RPC_ScrGamemodeRestart, &bsParams, HIGH_PRIORITY,
-			RELIABLE,0,sender,false,false);
-	}
-}
-
-//----------------------------------------------------
-// 0x496890
-
-void CNetGame::UpdateNetwork()
-{
-	Packet* p;
-	unsigned char packetIdentifier;
-
-	while(p=m_pRak->Receive())
-	{
-		packetIdentifier = GetPacketID(p);
-		
-		switch(packetIdentifier) {
-
-		case ID_OPEN_CONNECTION_REQUEST:
-			Packet_NewIncomingConnection(p);
-			break;
-		case ID_DISCONNECTION_NOTIFICATION:
-			Packet_DisconnectionNotification(p);
-			break;
-		case ID_CONNECTION_LOST:
-			Packet_ConnectionLost(p);
-			break;
-		case ID_MODIFIED_PACKET:
-			Packet_ModifiedPacket(p);
-			break;
-		case ID_PLAYER_SYNC:
-			Packet_PlayerSync(p);
-			break;
-		case ID_VEHICLE_SYNC:
-			Packet_VehicleSync(p);
-			break;
-		case ID_PASSENGER_SYNC:
-			Packet_PassengerSync(p);
-			break;
-		case ID_SPECTATOR_SYNC:
-			Packet_SpectatorSync(p);
-			break;
-		case ID_BULLET_SYNC:
-			Packet_BulletSync(p);
-			break;
-		case ID_AIM_SYNC:
-			Packet_AimSync(p);
-			break;
-		case ID_RCON_COMMAND:
-			Packet_InGameRcon(p);
-			break;
-		case ID_STATS_UPDATE:
-			Packet_StatsUpdate(p);
-			break;
-		case ID_WEAPONS_UPDATE:
-			Packet_WeaponsUpdate(p);
-			break;
-		case ID_TRAILER_SYNC:
-			Packet_TrailerSync(p);
-			break;
-		case ID_UNOCCUPIED_SYNC:
-			Packet_UnoccupiedSync(p);
-			break;
-		}
-
-		m_pRak->DeallocatePacket(p);		
-	}
-}
-
-//----------------------------------------------------
-// 0x496a90
-
-void CNetGame::Process()
-{
-	float fElapsedTime = GetElapsedTime();
-
-	UpdateTickRate();
-	UpdateNetwork();
-
-	if(m_iGameState == GAMESTATE_RUNNING) 
-	{
-		if(m_pPlayerPool) m_pPlayerPool->Process(fElapsedTime);
-		if(m_pVehiclePool) m_pVehiclePool->Process(fElapsedTime);
-		if(m_pObjectPool) m_pObjectPool->Process(fElapsedTime);
-		if(m_pGameMode) m_pGameMode->Frame(fElapsedTime);
-		if(m_pScriptTimers) m_pScriptTimers->Process((DWORD)(fElapsedTime * 1000.0f));
-		if(m_pHttpRequests) m_pHttpRequests->Process();
-	} 
-	else if(m_iGameState == GAMESTATE_RESTARTING) 
-	{
-		fRestartWaitTime += fElapsedTime;
-		if(fRestartWaitTime > 12.0f) // wait 12 seconds, then restart
-		{
-			ReInitWhenRestarting();
-		}
-	}
-
-	if (pConsole->GetBoolVariable("announce")) {
-		// Announce the server to the master
-		MasterServerAnnounce(fElapsedTime);
-	}
-
-	// Execute the tick event for loaded plugins
-	pPlugins->DoProcessTick();
-}

@@ -53,6 +53,26 @@ CPlayerTextDraws::~CPlayerTextDraws()
 
 //----------------------------------------------------
 
+// 0x488d40
+
+void CPlayerTextDraws::Delete(WORD wText)
+{
+	Hide(wText);
+	if (m_TextDraw[wText])
+	{
+		free(m_TextDraw[wText]);
+		m_TextDraw[wText] = NULL;
+	}
+	if (m_szFontText[wText])
+	{
+		free(m_szFontText[wText]);
+		m_szFontText[wText] = NULL;
+	}
+	m_bSlotState[wText] = FALSE;
+}
+
+//----------------------------------------------------
+
 // 0x488760
 
 WORD CPlayerTextDraws::New(float fX, float fY, char* szText)
@@ -84,8 +104,6 @@ WORD CPlayerTextDraws::New(float fX, float fY, char* szText)
 		TextDraw->dwBackgroundColor = 0xFF000000; // ABGR
 		TextDraw->byteShadow = 2;
 		TextDraw->byteOutline = 0;
-		TextDraw->byteLeft = 0;
-		TextDraw->byteRight = 0;
 		TextDraw->byteStyle = 1;
 		TextDraw->byteSelectable = 0;
 		TextDraw->fX = fX;
@@ -98,12 +116,47 @@ WORD CPlayerTextDraws::New(float fX, float fY, char* szText)
 		TextDraw->sColor1 = -1;
 		TextDraw->sColor2 = -1;
 		TextDraw->byteProportional = 1;
+		TextDraw->byteLeft = 0;
+		TextDraw->byteRight = 0;
+		TextDraw->byteCenter = 0;
 		m_TextDraw[wText] = TextDraw;
 		m_szFontText[wText] = Text;
 		m_bSlotState[wText] = TRUE;
 		return wText;
 	}
 	return 0xFFFF;
+}
+
+//----------------------------------------------------
+
+// 0x488a20
+
+void CPlayerTextDraws::Show(WORD wText)
+{
+	if (!GetSlotState(wText)) return;
+	RakNet::BitStream bsParams;
+	WORD wLen = strlen(m_szFontText[wText]);
+	WORD wSendID = wText + MAX_TEXT_DRAWS;
+	bsParams.Write(wSendID);
+	bsParams.Write((PCHAR)m_TextDraw[wText], sizeof (TEXT_DRAW_TRANSMIT));
+	bsParams.Write(wLen);
+	bsParams.Write(m_szFontText[wText], wLen);
+	pNetGame->SendRPC(RPC_ScrShowTextDraw, &bsParams, m_PlayerID, 2);
+	m_bHasText[wText] = true;
+}
+
+//----------------------------------------------------
+
+// 0x488b40
+
+void CPlayerTextDraws::Hide(WORD wText)
+{
+	if (!GetSlotState(wText)) return;
+	RakNet::BitStream bsParams;
+	WORD wSendID = wText + MAX_TEXT_DRAWS;
+	bsParams.Write(wSendID);
+	if (m_bHasText[wText]) pNetGame->SendRPC(RPC_ScrHideTextDrawForPlayer, &bsParams, m_PlayerID, 2);
+	m_bHasText[wText] = false;
 }
 
 //----------------------------------------------------
@@ -124,6 +177,29 @@ void CPlayerTextDraws::SetTextSize(WORD wText, float fXSize, float fYSize)
 {
 	m_TextDraw[wText]->fLineWidth = fXSize;
 	m_TextDraw[wText]->fLineHeight = fYSize;
+}
+
+//----------------------------------------------------
+
+// 0x488c10
+
+void CPlayerTextDraws::SetTextString(WORD wText, char* szText)
+{
+	if (m_szFontText[wText])
+	{
+		memset(m_szFontText[wText], 0, MAX_TEXT_DRAW_LINE);
+		strncpy(m_szFontText[wText], szText, MAX_TEXT_DRAW_LINE);
+		RakNet::BitStream bsParams;
+		WORD wLen = strlen(m_szFontText[wText]);
+		WORD wSendID = wText + MAX_TEXT_DRAWS;
+		bsParams.Write(wSendID);
+		bsParams.Write(wLen);
+		bsParams.Write(m_szFontText[wText], wLen);
+		if (m_bHasText[wText])
+		{
+			pNetGame->SendRPC(RPC_ScrTextDrawSetString, &bsParams, m_PlayerID, 2);
+		}
+	}
 }
 
 //----------------------------------------------------
@@ -176,80 +252,5 @@ void CPlayerTextDraws::SetBackgroundColor(WORD wText, DWORD dsColor)
 void CPlayerTextDraws::SetSelectable(WORD wText, BYTE byteSelectable)
 {
 	m_TextDraw[wText]->byteSelectable = byteSelectable;
-}
-
-//----------------------------------------------------
-
-// 0x488a20
-
-void CPlayerTextDraws::Show(WORD wText)
-{
-	if (!GetSlotState(wText)) return;
-	RakNet::BitStream bsParams;
-	WORD wLen = strlen(m_szFontText[wText]);
-	WORD wSendID = wText + MAX_TEXT_DRAWS;
-	bsParams.Write(wSendID);
-	bsParams.Write((PCHAR)m_TextDraw[wText], sizeof (TEXT_DRAW_TRANSMIT));
-	bsParams.Write(wLen);
-	bsParams.Write(m_szFontText[wText], wLen);
-	pNetGame->SendRPC(RPC_ScrShowTextDraw, &bsParams, m_PlayerID, 2);
-	m_bHasText[wText] = true;
-}
-
-//----------------------------------------------------
-
-// 0x488b40
-
-void CPlayerTextDraws::Hide(WORD wText)
-{
-	if (!GetSlotState(wText)) return;
-	RakNet::BitStream bsParams;
-	WORD wSendID = wText + MAX_TEXT_DRAWS;
-	bsParams.Write(wSendID);
-	if (m_bHasText[wText]) pNetGame->SendRPC(RPC_ScrHideTextDrawForPlayer, &bsParams, m_PlayerID, 2);
-	m_bHasText[wText] = false;
-}
-
-//----------------------------------------------------
-
-// 0x488c10
-
-void CPlayerTextDraws::SetTextString(WORD wText, char* szText)
-{
-	if (m_szFontText[wText])
-	{
-		memset(m_szFontText[wText], 0, MAX_TEXT_DRAW_LINE);
-		strncpy(m_szFontText[wText], szText, MAX_TEXT_DRAW_LINE);
-		RakNet::BitStream bsParams;
-		WORD wLen = strlen(m_szFontText[wText]);
-		WORD wSendID = wText + MAX_TEXT_DRAWS;
-		bsParams.Write(wSendID);
-		bsParams.Write(wLen);
-		bsParams.Write(m_szFontText[wText], wLen);
-		if (m_bHasText[wText])
-		{
-			pNetGame->SendRPC(RPC_ScrTextDrawSetString, &bsParams, m_PlayerID, 2);
-		}
-	}
-}
-
-//----------------------------------------------------
-
-// 0x488d40
-
-void CPlayerTextDraws::Delete(WORD wText)
-{
-	Hide(wText);
-	if (m_TextDraw[wText])
-	{
-		free(m_TextDraw[wText]);
-		m_TextDraw[wText] = NULL;
-	}
-	if (m_szFontText[wText])
-	{
-		free(m_szFontText[wText]);
-		m_szFontText[wText] = NULL;
-	}
-	m_bSlotState[wText] = FALSE;
 }
 

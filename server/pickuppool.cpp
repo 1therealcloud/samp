@@ -22,12 +22,12 @@ int CPickupPool::New(int iModel, int iType, float fX, float fY, float fZ, int iV
 	}
 	if (i == MAX_PICKUPS) return -1;
 
+	m_bActive[i] = TRUE;
 	m_Pickups[i].iModel = iModel;
 	m_Pickups[i].iType = iType;
 	m_Pickups[i].fX = fX;
 	m_Pickups[i].fY = fY;
 	m_Pickups[i].fZ = fZ;
-	m_bActive[i] = TRUE;
 	m_iVirtualWorld[i] = iVirtualWorld;
 	UpdateLastPickupID();
 	return i;
@@ -37,29 +37,28 @@ int CPickupPool::New(int iModel, int iType, float fX, float fY, float fZ, int iV
 
 int CPickupPool::Destroy(int iPickup)
 {
-	if (iPickup >= MAX_PICKUPS || !m_bActive[iPickup]) return 0;
-
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	int i = 0;
-	if (pPlayerPool)
+	if (iPickup >= MAX_PICKUPS) return 0;
+	if (m_bActive[iPickup])
 	{
+
+		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+		int i = 0;
+		if (!pPlayerPool) return 1;
 		while (i != MAX_PLAYERS)
 		{
 			if (pPlayerPool->GetSlotState(i))
 			{
 				CPlayer *pPlayer = pPlayerPool->GetAt(i);
-				if (pPlayer && pPlayer->IsPickupStreamedIn(iPickup))
-				{
-					pPlayer->StreamPickupOut(iPickup);
-				}
+				if (pPlayer && pPlayer->IsPickupStreamedIn(iPickup)) pPlayer->StreamPickupOut(iPickup);
 			}
 			i++;
 		}
 		m_bActive[iPickup] = FALSE;
-		m_iVirtualWorld[iPickup] = 0;
+		(*(&m_iVirtualWorld[iPickup])) = 0;
 		UpdateLastPickupID();
+		return 1;
 	}
-	return 1;
+	return 0;
 }
 
 //----------------------------------------------------

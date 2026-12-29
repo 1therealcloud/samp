@@ -15,64 +15,6 @@ extern CNetGame *pNetGame;
 
 //----------------------------------------------------
 
-CPlayer3DLabels::CPlayer3DLabels()
-{
-	m_PlayerID = INVALID_PLAYER_ID;
-	for (WORD wLabelID = 0; wLabelID < MAX_3DTEXT_PLAYER; wLabelID++)
-	{
-		memset(&m_Labels[wLabelID], 0, sizeof(TEXT_LABEL));
-		m_bSlotState[wLabelID] = FALSE;
-		m_bIsCreated[wLabelID] = false;
-	}
-}
-
-//----------------------------------------------------
-
-CPlayer3DLabels::~CPlayer3DLabels()
-{
-	for (WORD wLabelID = 0; wLabelID < MAX_3DTEXT_PLAYER; wLabelID++)
-	{
-		if (m_bSlotState[wLabelID]) Delete(wLabelID);
-	}
-}
-
-//----------------------------------------------------
-
-void CPlayer3DLabels::Hide(WORD wLabelID)
-{
-	RakNet::BitStream bsLabel;
-	WORD wSendID = wLabelID + MAX_3DTEXT_GLOBAL;
-	if (m_bSlotState[wLabelID])
-	{
-		bsLabel.Write(wSendID);
-		pNetGame->SendRPC(RPC_ScrDestroy3DTextLabel, &bsLabel, m_PlayerID, 2);
-	}
-}
-
-//----------------------------------------------------
-
-void CPlayer3DLabels::Show(WORD wLabelID)
-{
-	RakNet::BitStream bsLabel;
-	WORD wSendID = wLabelID + MAX_3DTEXT_GLOBAL;
-	if (m_bSlotState[wLabelID])
-	{
-		bsLabel.Write(wSendID);
-		bsLabel.Write(m_Labels[wLabelID].dwColor);
-		bsLabel.Write(m_Labels[wLabelID].vecPos.X);
-		bsLabel.Write(m_Labels[wLabelID].vecPos.Y);
-		bsLabel.Write(m_Labels[wLabelID].vecPos.Z);
-		bsLabel.Write(m_Labels[wLabelID].fDrawDistance);
-		bsLabel.Write((BYTE)m_Labels[wLabelID].bTestLOS);
-		bsLabel.Write(m_Labels[wLabelID].AttachedPlayerID);
-		bsLabel.Write(m_Labels[wLabelID].AttachedVehicleID);
-		stringCompressor->EncodeString(m_Labels[wLabelID].szText, strlen(m_Labels[wLabelID].szText) + 1, &bsLabel);
-		pNetGame->SendRPC(RPC_ScrCreate3DTextLabel, &bsLabel, m_PlayerID, 2);
-	}
-}
-
-//----------------------------------------------------
-
 WORD CPlayer3DLabels::New(char *szText, DWORD dwColor, float fX, float fY, float fZ, float fDrawDistance, PLAYERID AttachedPlayerID, VEHICLEID AttachedVehicleID, bool bTestLOS)
 {
 	WORD wLabelID;
@@ -86,9 +28,9 @@ WORD CPlayer3DLabels::New(char *szText, DWORD dwColor, float fX, float fY, float
 	m_Labels[wLabelID].szText = (char*)calloc(1, strlen(szText) + 1);
 	strcpy(m_Labels[wLabelID].szText, szText);
 	m_Labels[wLabelID].dwColor = dwColor;
-	m_Labels[wLabelID].vecPos.X = fX;
-	m_Labels[wLabelID].vecPos.Y = fY;
-	m_Labels[wLabelID].vecPos.Z = fZ;
+	m_Labels[wLabelID].fX = fX;
+	m_Labels[wLabelID].fY = fY;
+	m_Labels[wLabelID].fZ = fZ;
 	m_Labels[wLabelID].fDrawDistance = fDrawDistance;
 	m_Labels[wLabelID].bTestLOS = bTestLOS;
 	m_Labels[wLabelID].iVirtualWorld = -1;
@@ -115,6 +57,19 @@ BOOL CPlayer3DLabels::Delete(WORD wLabelID)
 
 //----------------------------------------------------
 
+CPlayer3DLabels::CPlayer3DLabels()
+{
+	m_PlayerID = INVALID_PLAYER_ID;
+	for (WORD wLabelID = 0; wLabelID < MAX_3DTEXT_PLAYER; wLabelID++)
+	{
+		memset(&m_Labels[wLabelID], 0, sizeof(TEXT_LABEL));
+		m_bSlotState[wLabelID] = FALSE;
+		m_bIsCreated[wLabelID] = false;
+	}
+}
+
+//----------------------------------------------------
+
 void CPlayer3DLabels::Update(WORD wLabelID, DWORD dwColor, char *szText)
 {
 	if (wLabelID >= MAX_3DTEXT_PLAYER || !m_bSlotState[wLabelID]) return;
@@ -125,6 +80,51 @@ void CPlayer3DLabels::Update(WORD wLabelID, DWORD dwColor, char *szText)
 	m_Labels[wLabelID].dwColor = dwColor;
 	Hide(wLabelID);
 	Show(wLabelID);
+}
+
+//----------------------------------------------------
+
+void CPlayer3DLabels::Hide(WORD wLabelID)
+{
+	RakNet::BitStream bsLabel;
+	WORD wSendID = wLabelID + MAX_3DTEXT_GLOBAL;
+	if (m_bSlotState[wLabelID])
+	{
+		bsLabel.Write(wSendID);
+		pNetGame->SendRPC(RPC_ScrDestroy3DTextLabel, &bsLabel, m_PlayerID, 2);
+	}
+}
+
+//----------------------------------------------------
+
+CPlayer3DLabels::~CPlayer3DLabels()
+{
+	for (WORD wLabelID = 0; wLabelID < MAX_3DTEXT_PLAYER; wLabelID++)
+	{
+		if (m_bSlotState[wLabelID]) Delete(wLabelID);
+	}
+}
+
+//----------------------------------------------------
+
+void CPlayer3DLabels::Show(WORD wLabelID)
+{
+	RakNet::BitStream bsLabel;
+	WORD wSendID = wLabelID + MAX_3DTEXT_GLOBAL;
+	if (m_bSlotState[wLabelID])
+	{
+		bsLabel.Write(wSendID);
+		bsLabel.Write(m_Labels[wLabelID].dwColor);
+		bsLabel.Write(m_Labels[wLabelID].fX);
+		bsLabel.Write(m_Labels[wLabelID].fY);
+		bsLabel.Write(m_Labels[wLabelID].fZ);
+		bsLabel.Write(m_Labels[wLabelID].fDrawDistance);
+		bsLabel.Write((BYTE)m_Labels[wLabelID].bTestLOS);
+		bsLabel.Write(m_Labels[wLabelID].AttachedPlayerID);
+		bsLabel.Write(m_Labels[wLabelID].AttachedVehicleID);
+		stringCompressor->EncodeString(m_Labels[wLabelID].szText, strlen(m_Labels[wLabelID].szText) + 1, &bsLabel);
+		pNetGame->SendRPC(RPC_ScrCreate3DTextLabel, &bsLabel, m_PlayerID, 2);
+	}
 }
 
 //----------------------------------------------------

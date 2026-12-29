@@ -34,7 +34,7 @@ CMapAndreas::~CMapAndreas()
 
 int CMapAndreas::Init(int iMode)
 {
-	if(m_iOperatingMode != MAP_ANDREAS_MODE_NONE) return MAP_ANDREAS_ERROR_FAILURE;
+	if(m_iOperatingMode != MAP_ANDREAS_MODE_NONE) return MAP_ANDREAS_ERROR_SUCCESS;
 
 	if(iMode == MAP_ANDREAS_MODE_FULL)
 	{
@@ -48,7 +48,7 @@ int CMapAndreas::Init(int iMode)
 		if(fileData == NULL) return MAP_ANDREAS_ERROR_DATA_FILES;
 
 		for(iDataCounter = 0; iDataCounter < (6000*6000); iDataCounter++) {
-			fread(&pPointData[iDataCounter],sizeof(unsigned short),1,fileData);
+			fread(&pPointData[iDataCounter],1,sizeof(unsigned short),fileData);
 		}
 
 		fclose(fileData);

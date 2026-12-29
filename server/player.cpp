@@ -138,6 +138,41 @@ void CPlayer::Reset()
 
 //----------------------------------------------------
 
+// 0x487a50
+void CPlayer::Process(float fElapsedTime)
+{
+	static float fLastSync = 0.0;
+	m_fGameTime += fElapsedTime;
+	if(m_pFileTransfer) m_pFileTransfer->Process(fElapsedTime);
+	if(IsActive()) {
+		if(m_iUpdateFromNetwork != UPDATE_TYPE_NONE)  {
+			BroadcastSyncData();
+			m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
+		}
+		
+		if (m_byteTime) // If this player has private time
+		{
+			if (m_fGameTime - fLastSync >= 300.0f) // Sync to server every 5 minutes (no chance of lagging in there really)
+			{
+				if (m_fGameTime >= 1440.0f) m_fGameTime -= 1440.0f; // Limit to 24 hours
+				fLastSync = m_fGameTime; // Only do it here as it's not going to be far out and it means syncs are correct
+				int iTime;
+				iTime = (int)m_fGameTime;
+
+				RakNet::BitStream bsPlayerTime;
+
+				bsPlayerTime.Write((BYTE)(iTime / 60));
+				bsPlayerTime.Write((BYTE)(iTime % 60));
+
+				pNetGame->SendRPC(RPC_ScrSetPlayerTime,&bsPlayerTime,m_PlayerID,2);
+			}
+		}
+	}
+	
+}
+
+//----------------------------------------------------
+
 // 0x4849f0
 CPlayer::CPlayer()
 {
@@ -169,6 +204,17 @@ CPlayer::~CPlayer()
 	if (m_pLabels) delete m_pLabels;
 	if (m_pPlayerVars) delete m_pPlayerVars;
 	if (m_pFileTransfer) delete m_pFileTransfer;
+}
+
+//----------------------------------------------------
+
+// 0x484b70
+void CPlayer::SendIngameTimer()
+{
+	int iTime = pNetGame->GetTime();
+	RakNet::BitStream bsTime;
+	bsTime.Write(iTime);
+	pNetGame->SendRPC(RPC_ScrSetIngameTimer,&bsTime,m_PlayerID,2);
 }
 
 //----------------------------------------------------
@@ -272,108 +318,6 @@ void CPlayer::UpdatePosition(float x, float y, float z, bool bForceStream)
 			}
 		}
 	}
-}
-
-//----------------------------------------------------
-
-// 0x484b70
-void CPlayer::SendIngameTimer()
-{
-	int iTime = pNetGame->GetTime();
-	RakNet::BitStream bsTime;
-	bsTime.Write(iTime);
-	pNetGame->SendRPC(RPC_ScrSetIngameTimer,&bsTime,m_PlayerID,2);
-}
-
-//----------------------------------------------------
-
-// 0x484c20
-void CPlayer::UpdateMarkers()
-{
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	if(pNetGame->m_iShowPlayerMarkers != 1) return;
-	if(!pPlayerPool) return;
-
-	int iVirtualWorld = pPlayerPool->GetPlayerVirtualWorld(m_PlayerID);
-	if(pNetGame->GetTime() - m_iLastMarkersTick <= 2500) return;
-	m_iLastMarkersTick = pNetGame->GetTime();
-
-	RakNet::BitStream bsMarkers;
-	int iCount = pPlayerPool->GetHumanCount() - 1;
-	bsMarkers.Write((BYTE)ID_MARKERS_SYNC);
-	bsMarkers.Write(iCount);
-
-	PLAYERID i = 0;
-	float fMaxDistance = pNetGame->m_fPlayerMarkerRadius * pNetGame->m_fPlayerMarkerRadius;
-	int iLast = pPlayerPool->GetLastPlayerID();
-	for(; i <= iLast; i++)
-	{
-		if(i == m_PlayerID) continue;
-		if(!pPlayerPool->GetSlotState(i)) continue;
-		if(pPlayerPool->IsNPC(i)) continue;
-
-		CPlayer *pPlayer = pPlayerPool->GetAt(i);
-		bsMarkers.Write(i);
-
-		int iPlayerVirtualWorld = pPlayerPool->GetPlayerVirtualWorld(i);
-		bool bTooFar = false;
-		if(pNetGame->m_bLimitPlayerMarkers)
-		{
-			if(pPlayer->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) > fMaxDistance) bTooFar = true;
-		}
-
-		if(pPlayer->IsActive() && iPlayerVirtualWorld == iVirtualWorld && !bTooFar)
-		{
-			bsMarkers.Write(true);
-			short sX = (short)pPlayer->m_vecPos.X;
-			short sY = (short)pPlayer->m_vecPos.Y;
-			short sZ = (short)pPlayer->m_vecPos.Z;
-			bsMarkers.Write(sX);
-			bsMarkers.Write(sY);
-			bsMarkers.Write(sZ);
-		}
-		else
-		{
-			bsMarkers.Write(false);
-		}
-	}
-
-	pNetGame->SendData(&bsMarkers,m_PlayerID);
-}
-
-//----------------------------------------------------
-
-// 0x487a50
-void CPlayer::Process(float fElapsedTime)
-{
-	static float fLastSync = 0.0;
-	m_fGameTime += fElapsedTime;
-	if(m_pFileTransfer) m_pFileTransfer->Process(fElapsedTime);
-	if(IsActive()) {
-		if(m_iUpdateFromNetwork != UPDATE_TYPE_NONE)  {
-			BroadcastSyncData();
-			m_iUpdateFromNetwork = UPDATE_TYPE_NONE;
-		}
-		
-		if (m_byteTime) // If this player has private time
-		{
-			if (m_fGameTime - fLastSync >= 300.0f) // Sync to server every 5 minutes (no chance of lagging in there really)
-			{
-				if (m_fGameTime >= 1440.0f) m_fGameTime -= 1440.0f; // Limit to 24 hours
-				fLastSync = m_fGameTime; // Only do it here as it's not going to be far out and it means syncs are correct
-				int iTime;
-				iTime = (int)m_fGameTime;
-
-				RakNet::BitStream bsPlayerTime;
-
-				bsPlayerTime.Write((BYTE)(iTime / 60));
-				bsPlayerTime.Write((BYTE)(iTime % 60));
-
-				pNetGame->SendRPC(RPC_ScrSetPlayerTime,&bsPlayerTime,m_PlayerID,2);
-			}
-		}
-	}
-	
 }
 
 //----------------------------------------------------
@@ -592,67 +536,58 @@ void CPlayer::BroadcastSyncData()
 
 //----------------------------------------------------
 
-// 0x487040
-void CPlayer::StoreOnFootFullSyncData(ONFOOT_SYNC_DATA *pofSync, DWORD dwTick)
+// 0x484c20
+void CPlayer::UpdateMarkers()
 {
-	m_VehicleID = 0;
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	if(pNetGame->m_iShowPlayerMarkers != 1) return;
+	if(!pPlayerPool) return;
 
-	memcpy(&m_ofSync,pofSync,sizeof(ONFOOT_SYNC_DATA));
-	m_dwLastOnFootSyncTick = dwTick;
+	int iVirtualWorld = pPlayerPool->GetPlayerVirtualWorld(m_PlayerID);
+	if(pNetGame->GetTime() - m_iLastMarkersTick <= 2500) return;
+	m_iLastMarkersTick = pNetGame->GetTime();
 
-	UpdatePosition(m_ofSync.vecPos.X,m_ofSync.vecPos.Y,m_ofSync.vecPos.Z,false);
+	RakNet::BitStream bsMarkers;
+	int iCount = pPlayerPool->GetHumanCount() - 1;
+	bsMarkers.Write((BYTE)ID_MARKERS_SYNC);
+	bsMarkers.Write(iCount);
 
-	memcpy(&m_quatRotation,&m_ofSync.quatRotation,sizeof(QUATERNION));
-	m_iUpdateFromNetwork = UPDATE_TYPE_ONFOOT;
-
-	MATRIX4X4 matWorld;
-	QuaternionToMatrix(&m_quatRotation,&matWorld);
-	float fX = -matWorld.up.X;
-	float fY = matWorld.up.Y;
-	m_fRotation = atan2(fX,fY) * DEGREES_PER_RADIAN;
-	if(m_fRotation < 0.0f) m_fRotation += 360.0f;
-	else if(m_fRotation >= 360.0f) m_fRotation -= 360.0f;
-
-	m_fHealth = (float)m_ofSync.byteHealth;
-	m_fArmour = (float)m_ofSync.byteArmour;
-	SetCurrentWeapon(m_ofSync.byteCurrentWeapon);
-
-	m_vecMoveSpeed.X = m_ofSync.vecMoveSpeed.X;
-	m_vecMoveSpeed.Y = m_ofSync.vecMoveSpeed.Y;
-	m_vecMoveSpeed.Z = m_ofSync.vecMoveSpeed.Z;
-	m_lrAnalog = m_ofSync.lrAnalog;
-	m_udAnalog = m_ofSync.udAnalog;
-	m_dwKeys = m_ofSync.wKeys;
-
-	if(m_ofSync.byteAim == 1) m_dwKeys |= 0x10000;
-	else if(m_ofSync.byteAim == 2) m_dwKeys |= 0x20000;
-	else if(m_ofSync.byteAim == 3) m_dwKeys |= 0x40000;
-
-	CheckKeyUpdatesForScript();
-	SetState(PLAYER_STATE_ONFOOT);
-
-	// surfing on an object that does not exist
-	if(m_ofSync.SurfVehicleId != 0 && m_ofSync.SurfVehicleId != 0xFFFF)
+	PLAYERID i = 0;
+	float fMaxDistance = pNetGame->m_fPlayerMarkerRadius * pNetGame->m_fPlayerMarkerRadius;
+	int iLast = pPlayerPool->GetLastPlayerID();
+	for(; i <= iLast; i++)
 	{
-		if(m_ofSync.SurfVehicleId >= MAX_VEHICLES && m_ofSync.SurfVehicleId < MAX_VEHICLES + MAX_OBJECTS)
+		if(i == m_PlayerID) continue;
+		if(!pPlayerPool->GetSlotState(i)) continue;
+		if(pPlayerPool->IsNPC(i)) continue;
+
+		CPlayer *pPlayer = pPlayerPool->GetAt(i);
+		bsMarkers.Write(i);
+
+		int iPlayerVirtualWorld = pPlayerPool->GetPlayerVirtualWorld(i);
+		bool bTooFar = false;
+		if(pNetGame->m_bLimitPlayerMarkers)
 		{
-			CObjectPool *pObjectPool = pNetGame->GetObjectPool();
-			if(pObjectPool && !pObjectPool->GetSlotState(m_ofSync.SurfVehicleId - MAX_VEHICLES))
-			{
-				m_ofSync.SurfVehicleId = 0xFFFF;
-				m_ofSync.vecSurfOffsets.X = 0.0f;
-				m_ofSync.vecSurfOffsets.Y = 0.0f;
-				m_ofSync.vecSurfOffsets.Z = 0.0f;
-			}
+			if(pPlayer->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) > fMaxDistance) bTooFar = true;
+		}
+
+		if(pPlayer->IsActive() && iPlayerVirtualWorld == iVirtualWorld && !bTooFar)
+		{
+			bsMarkers.Write(true);
+			short sX = (short)pPlayer->m_vecPos.X;
+			short sY = (short)pPlayer->m_vecPos.Y;
+			short sZ = (short)pPlayer->m_vecPos.Z;
+			bsMarkers.Write(sX);
+			bsMarkers.Write(sY);
+			bsMarkers.Write(sZ);
+		}
+		else
+		{
+			bsMarkers.Write(false);
 		}
 	}
 
-	if(m_iRecordingType == RECORDING_TYPE_ONFOOT && m_pRecordingFile)
-	{
-		int iTime = pNetGame->GetTime() - m_iRecordingStartTick;
-		fwrite(&iTime,1,sizeof(int),m_pRecordingFile);
-		fwrite(&m_ofSync,1,sizeof(ONFOOT_SYNC_DATA),m_pRecordingFile);
-	}
+	pNetGame->SendData(&bsMarkers,m_PlayerID);
 }
 
 //----------------------------------------------------
@@ -725,6 +660,382 @@ void CPlayer::ToggleCameraTarget(BOOL bEnabled)
 			pNetGame->SendRPC(RPC_ScrUpdateCameraTarget,&bsSend,m_PlayerID,2);
 		}
 	}
+}
+
+//----------------------------------------------------
+
+// 0x4838c0
+void CPlayer::StoreTrailerFullSyncData(TRAILER_SYNC_DATA* trSync)
+{
+	if(!pNetGame->GetVehiclePool()) return;
+
+	memcpy(&m_trSync, trSync, sizeof (TRAILER_SYNC_DATA));
+
+	if(m_byteState != PLAYER_STATE_DRIVER) return;
+	if(m_icSync.TrailerID != trSync->TrailerID) return;
+
+	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(trSync->TrailerID);
+	if(pVehicle)
+	{
+		MATRIX4X4 matWorld;
+
+		QuaternionToMatrix(&m_icSync.quatRotation, &matWorld);
+		memcpy(&matWorld.pos, &m_trSync.vecPos, sizeof(VECTOR));
+
+		pVehicle->Update(m_PlayerID, &matWorld, 1000.0f, 0xFFFF, true);
+		memcpy(&pVehicle->m_vecMoveSpeed, &m_trSync.vecMoveSpeed, sizeof (VECTOR));
+
+		CFilterScripts * pFilterScripts = pNetGame->GetFilterScripts();
+		CGameMode * pGameMode = pNetGame->GetGameMode();
+		if(pFilterScripts && pGameMode) {
+			if(pFilterScripts->OnTrailerUpdate(m_PlayerID, trSync->TrailerID) &&
+				pGameMode->OnTrailerUpdate(m_PlayerID, trSync->TrailerID)) {
+				m_bHasTrailerUpdates = TRUE;
+			}
+		}
+	}
+}
+
+//----------------------------------------------------
+
+// 0x484eb0
+void CPlayer::Say(unsigned char * szText, BYTE byteTextLen)
+{
+	RakNet::BitStream bsSend;
+
+	bsSend.Write(m_PlayerID);
+	bsSend.Write(byteTextLen);
+	bsSend.Write((const char *)szText,byteTextLen);
+
+	// Comment by spookie:
+	//   Chat text is now sent to all players, including the player that said it.
+	//   This is so the filter scripts can modify the text before it gets displayed.
+
+	if(pNetGame->m_bLimitGlobalChatRadius) {
+		// we only send to players within pNetGame->m_fGlobalChatRadius
+		// and the player who send it
+		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+		PLAYERID x=0; 
+		float fDist; 
+		float fAllowedDist = pNetGame->m_fGlobalChatRadius;
+
+		while(x!=MAX_PLAYERS) {
+			if((x != m_PlayerID) && pPlayerPool->GetSlotState(x)) {
+				fDist = pPlayerPool->GetDistanceFromPlayerToPlayer(m_PlayerID,x);
+				if(fDist <= fAllowedDist) {
+					pNetGame->SendRPC(RPC_Chat,&bsSend,x,3);
+				}
+			}
+			x++;
+		}
+
+		// send to the originating person
+		pNetGame->SendRPC(RPC_Chat,&bsSend,m_PlayerID,3);
+
+	} else {
+		pNetGame->BroadcastRPC(RPC_Chat,&bsSend,INVALID_PLAYER_ID,3);
+	}
+}
+
+//----------------------------------------------------
+
+// 0x4839f0
+void CPlayer::SetSpawnInfo(PLAYER_SPAWN_INFO *pSpawn)
+{
+	memcpy(&m_SpawnInfo,pSpawn,sizeof(PLAYER_SPAWN_INFO));
+	m_bHasSpawnInfo = TRUE;
+}
+
+//----------------------------------------------------
+
+// 0x485020
+void CPlayer::HandleDeath(BYTE byteReason, PLAYERID WhoWasResponsible)
+{
+	RakNet::BitStream bsPlayerDeath;
+
+	SetState(PLAYER_STATE_WASTED);
+	
+	pNetGame->GetFilterScripts()->OnPlayerDeath((cell)m_PlayerID, (cell)WhoWasResponsible, (cell)byteReason);
+	CGameMode *pGameMode = pNetGame->GetGameMode();
+	if(pGameMode) pGameMode->OnPlayerDeath((cell)m_PlayerID, (cell)WhoWasResponsible, (cell)byteReason);
+
+	bsPlayerDeath.Write(m_PlayerID);
+
+	pNetGame->BroadcastRPC(RPC_ScrWorldPlayerDeath,&bsPlayerDeath,m_PlayerID,2);
+
+	if ( pConsole && pConsole->GetIntVariable("chatlogging") )
+	{
+		if ( WhoWasResponsible == INVALID_PLAYER_ID )
+		{
+			logprintf("[death] %s died %d",pNetGame->GetPlayerPool()->GetPlayerName(m_PlayerID), byteReason);
+		} else {
+			logprintf("[kill] %s killed %s %s", pNetGame->GetPlayerPool()->GetPlayerName(WhoWasResponsible), pNetGame->GetPlayerPool()->GetPlayerName(m_PlayerID), pNetGame->GetWeaponName(byteReason));
+		}
+	}
+
+	StreamAllPickupsOut();
+}
+
+//----------------------------------------------------
+
+// 0x4851d0
+void CPlayer::ProcessStreaming()
+{
+	int i, iLast;
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
+	CPickupPool *pPickupPool = pNetGame->GetPickupPool();
+	CLabelPool *pLabelPool = pNetGame->GetLabelPool();
+	CActorPool *pActorPool = pNetGame->GetActorPool();
+	int iVirtualWorld = pPlayerPool->GetPlayerVirtualWorld(m_PlayerID);
+	float fMaxDistance = fStreamDistance * fStreamDistance;
+
+	if(!pVehiclePool || !pPlayerPool || !pLabelPool || !pPickupPool) return;
+
+	UpdateMarkers();
+
+	// vehicles
+	iLast = pVehiclePool->GetLastVehicleID();
+	i = 1;
+	while(i <= iLast)
+	{
+		CVehicle *pVehicle = pVehiclePool->GetAt(i);
+		int iVehicleWorld = pVehiclePool->GetVehicleVirtualWorld(i);
+		if(pVehicle && pVehicle->IsActive() && iVirtualWorld == iVehicleWorld && 
+			pVehicle->m_SpawnInfo.iVehicleType != TRAIN_PASSENGER && pVehicle->m_SpawnInfo.iVehicleType != TRAIN_FREIGHT)
+		{
+			if(pVehicle->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) <= fMaxDistance)
+			{
+				if(!IsVehicleStreamedIn(i)) StreamVehicleIn(i,false);
+			}
+			else if(i != m_VehicleID)
+			{
+				if(IsVehicleStreamedIn(i)) StreamVehicleOut(i);
+			}
+		}
+		else
+		{
+			if(IsVehicleStreamedIn(i)) StreamVehicleOut(i);
+		}
+		i++;
+	}
+
+	// players
+	iLast = pPlayerPool->GetLastPlayerID();
+	i = 0;
+	while(i <= iLast)
+	{
+		if(i == m_PlayerID) { i++; continue; }
+
+		CPlayer *pPlayer = pPlayerPool->GetAt(i);
+		int iPlayerWorld = pPlayerPool->GetPlayerVirtualWorld(i);
+		if(pPlayer && pPlayer->IsActive() && iVirtualWorld == iPlayerWorld)
+		{
+			float fDistance;
+			if(pPlayer->GetState() == PLAYER_STATE_PASSENGER)
+			{
+				if(!pVehiclePool->GetSlotState(pPlayer->m_VehicleID)) { i++; continue; }
+				CVehicle *pVehicle = pVehiclePool->GetAt(pPlayer->m_VehicleID);
+				if(!pVehicle) { i++; continue; }
+				fDistance = pVehicle->GetDistanceSquared(m_vecPos.X,m_vecPos.Y);
+			}
+			else
+			{
+				fDistance = pPlayer->GetDistanceSquared(m_vecPos.X,m_vecPos.Y);
+			}
+
+			if(fDistance <= fMaxDistance)
+			{
+				if(!IsPlayerStreamedIn(i)) StreamPlayerIn(i);
+			}
+			else
+			{
+				if(IsPlayerStreamedIn(i)) StreamPlayerOut(i);
+			}
+		}
+		else
+		{
+			if(IsPlayerStreamedIn(i)) StreamPlayerOut(i);
+		}
+		i++;
+	}
+
+	// labels
+	for(i = 0; i < MAX_3DTEXT_GLOBAL; i++)
+	{
+		if(pLabelPool->GetSlotState(i))
+		{
+			if(pLabelPool->GetAttachedPlayer(i) != 0xFFFF)
+			{
+				if(IsPlayerStreamedIn(pLabelPool->GetAttachedPlayer(i)))
+				{
+					if(!IsLabelStreamedIn(i)) StreamLabelIn(i);
+				}
+				else
+				{
+					if(IsLabelStreamedIn(i)) StreamLabelOut(i);
+				}
+			}
+			else if(pLabelPool->GetAttachedVehicle(i) != 0xFFFF)
+			{
+				if(IsVehicleStreamedIn(pLabelPool->GetAttachedVehicle(i)))
+				{
+					if(!IsLabelStreamedIn(i)) StreamLabelIn(i);
+				}
+				else
+				{
+					if(IsLabelStreamedIn(i)) StreamLabelOut(i);
+				}
+			}
+			else
+			{
+				TEXT_LABEL *pLabel = pLabelPool->GetAt(i);
+				if(iVirtualWorld == pLabel->iVirtualWorld &&
+					GetDistanceSquared3D(pLabel->fX,pLabel->fY,pLabel->fZ) <= pLabel->fDrawDistance * pLabel->fDrawDistance)
+				{
+					if(!IsLabelStreamedIn(i)) StreamLabelIn(i);
+				}
+				else
+				{
+					if(IsLabelStreamedIn(i)) StreamLabelOut(i);
+				}
+			}
+		}
+		else
+		{
+			if(IsLabelStreamedIn(i)) StreamLabelOut(i);
+		}
+	}
+
+	// pickups
+	iLast = pPickupPool->GetLastPickupID();
+	for(i = 0; i <= iLast; i++)
+	{
+		if(pPickupPool->GetSlotState(i))
+		{
+			if((pPickupPool->m_iVirtualWorld[i] == -1 || iVirtualWorld == pPickupPool->m_iVirtualWorld[i]) &&
+				GetDistanceSquared(pPickupPool->m_Pickups[i].fX,pPickupPool->m_Pickups[i].fY) <= fMaxDistance)
+			{
+				if(!IsPickupStreamedIn(i)) StreamPickupIn(i);
+			}
+			else
+			{
+				if(IsPickupStreamedIn(i)) StreamPickupOut(i);
+			}
+		}
+		else
+		{
+			if(IsPickupStreamedIn(i)) StreamPickupOut(i);
+		}
+	}
+
+	// actors
+	iLast = pActorPool->GetLastActorID();
+	for(i = 0; i <= iLast; i++)
+	{
+		if(!pActorPool->GetSlotState(i)) continue;
+
+		CActor *pActor = pActorPool->GetAt(i);
+		int iActorWorld = pActorPool->GetVirtualWorld(i);
+		if(pActor && iVirtualWorld == iActorWorld)
+		{
+			if(pActor->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) <= fMaxDistance)
+			{
+				if(!IsActorStreamedIn(i)) StreamActorIn(i);
+			}
+			else
+			{
+				if(IsActorStreamedIn(i)) StreamActorOut(i);
+			}
+		}
+		else
+		{
+			if(IsActorStreamedIn(i)) StreamActorOut(i);
+		}
+	}
+}
+
+//----------------------------------------------------
+
+// 0x487040
+void CPlayer::StoreOnFootFullSyncData(ONFOOT_SYNC_DATA *pofSync, DWORD dwTick)
+{
+	m_VehicleID = 0;
+
+	memcpy(&m_ofSync,pofSync,sizeof(ONFOOT_SYNC_DATA));
+	m_dwLastOnFootSyncTick = dwTick;
+
+	UpdatePosition(m_ofSync.vecPos.X,m_ofSync.vecPos.Y,m_ofSync.vecPos.Z,false);
+
+	memcpy(&m_quatRotation,&m_ofSync.quatRotation,sizeof(QUATERNION));
+	m_iUpdateFromNetwork = UPDATE_TYPE_ONFOOT;
+
+	MATRIX4X4 matWorld;
+	QuaternionToMatrix(&m_quatRotation,&matWorld);
+	float fX = -matWorld.up.X;
+	float fY = matWorld.up.Y;
+	m_fRotation = atan2(fX,fY) * DEGREES_PER_RADIAN;
+	if(m_fRotation < 0.0f) m_fRotation += 360.0f;
+	else if(m_fRotation >= 360.0f) m_fRotation -= 360.0f;
+
+	m_fHealth = (float)m_ofSync.byteHealth;
+	m_fArmour = (float)m_ofSync.byteArmour;
+	SetCurrentWeapon(m_ofSync.byteCurrentWeapon);
+
+	m_vecMoveSpeed.X = m_ofSync.vecMoveSpeed.X;
+	m_vecMoveSpeed.Y = m_ofSync.vecMoveSpeed.Y;
+	m_vecMoveSpeed.Z = m_ofSync.vecMoveSpeed.Z;
+	m_lrAnalog = m_ofSync.lrAnalog;
+	m_udAnalog = m_ofSync.udAnalog;
+	m_dwKeys = m_ofSync.wKeys;
+
+	if(m_ofSync.byteAim == 1) m_dwKeys |= 0x10000;
+	else if(m_ofSync.byteAim == 2) m_dwKeys |= 0x20000;
+	else if(m_ofSync.byteAim == 3) m_dwKeys |= 0x40000;
+
+	CheckKeyUpdatesForScript();
+	SetState(PLAYER_STATE_ONFOOT);
+
+	// surfing on an object that does not exist
+	if(m_ofSync.SurfVehicleId != 0 && m_ofSync.SurfVehicleId != 0xFFFF)
+	{
+		if(m_ofSync.SurfVehicleId >= MAX_VEHICLES && m_ofSync.SurfVehicleId < MAX_VEHICLES + MAX_OBJECTS)
+		{
+			CObjectPool *pObjectPool = pNetGame->GetObjectPool();
+			if(pObjectPool && !pObjectPool->GetSlotState(m_ofSync.SurfVehicleId - MAX_VEHICLES))
+			{
+				m_ofSync.SurfVehicleId = 0xFFFF;
+				m_ofSync.vecSurfOffsets.X = 0.0f;
+				m_ofSync.vecSurfOffsets.Y = 0.0f;
+				m_ofSync.vecSurfOffsets.Z = 0.0f;
+			}
+		}
+	}
+
+	if(m_iRecordingType == RECORDING_TYPE_ONFOOT && m_pRecordingFile)
+	{
+		int iTime = pNetGame->GetTime() - m_iRecordingStartTick;
+		fwrite(&iTime,1,sizeof(int),m_pRecordingFile);
+		fwrite(&m_ofSync,1,sizeof(ONFOOT_SYNC_DATA),m_pRecordingFile);
+	}
+}
+
+//----------------------------------------------------
+
+// 0x483a20
+void CPlayer::StreamVehicleOut(VEHICLEID VehicleID)
+{
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	if(!m_bVehicleStreamedIn[VehicleID]) return;
+
+	pVehiclePool->DestroyForPlayer(VehicleID,m_PlayerID);
+	m_bVehicleStreamedIn[VehicleID] = 0;
+	m_iStreamedVehicles--;
+
+	CGameMode *pGameMode = pNetGame->GetGameMode();
+	CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
+	if(pFilterScripts) pFilterScripts->OnVehicleStreamOut(VehicleID,m_PlayerID);
+	if(pGameMode) pGameMode->OnVehicleStreamOut(VehicleID,m_PlayerID);
 }
 
 //----------------------------------------------------
@@ -806,35 +1117,40 @@ void CPlayer::StoreInCarFullSyncData(INCAR_SYNC_DATA *picSync, DWORD dwTick)
 
 //----------------------------------------------------
 
-// 0x4838c0
-void CPlayer::StoreTrailerFullSyncData(TRAILER_SYNC_DATA* trSync)
+// 0x483aa0
+void CPlayer::StreamVehicleIn(VEHICLEID VehicleID, bool bCheckDistance)
 {
-	if(!pNetGame->GetVehiclePool()) return;
+	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
+	if(m_byteStreamingBlocked) return;
+	if(m_bVehicleStreamedIn[VehicleID]) return;
+	if(m_iStreamedVehicles > MAX_STREAMED_VEHICLES) return;
 
-	memcpy(&m_trSync, trSync, sizeof (TRAILER_SYNC_DATA));
-
-	if(m_byteState != PLAYER_STATE_DRIVER) return;
-	if(m_icSync.TrailerID != trSync->TrailerID) return;
-
-	CVehicle *pVehicle = pNetGame->GetVehiclePool()->GetAt(trSync->TrailerID);
-	if(pVehicle)
+	CVehicle *pVehicle = pVehiclePool->GetAt(VehicleID);
+	if(bCheckDistance)
 	{
-		MATRIX4X4 matWorld;
-
-		QuaternionToMatrix(&m_icSync.quatRotation, &matWorld);
-		memcpy(&matWorld.pos, &m_trSync.vecPos, sizeof(VECTOR));
-
-		pVehicle->Update(m_PlayerID, &matWorld, 1000.0f, 0xFFFF, true);
-		memcpy(&pVehicle->m_vecMoveSpeed, &m_trSync.vecMoveSpeed, sizeof (VECTOR));
-
-		CFilterScripts * pFilterScripts = pNetGame->GetFilterScripts();
-		CGameMode * pGameMode = pNetGame->GetGameMode();
-		if(pFilterScripts && pGameMode) {
-			if(pFilterScripts->OnTrailerUpdate(m_PlayerID, trSync->TrailerID) &&
-				pGameMode->OnTrailerUpdate(m_PlayerID, trSync->TrailerID)) {
-				m_bHasTrailerUpdates = TRUE;
+		float fMaxDistance = fStreamDistance * fStreamDistance;
+		if(pVehicle->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) <= fMaxDistance)
+		{
+			pVehiclePool->SpawnForPlayer(VehicleID,m_PlayerID);
+			m_bVehicleStreamedIn[VehicleID]++;
+			m_iStreamedVehicles++;
+	
+			CGameMode *pGameMode = pNetGame->GetGameMode();
+			CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
+			if(pFilterScripts) pFilterScripts->OnVehicleStreamIn(VehicleID,m_PlayerID);
+			if(pGameMode) pGameMode->OnVehicleStreamIn(VehicleID,m_PlayerID);
 			}
-		}
+	}
+	else
+	{
+		pVehiclePool->SpawnForPlayer(VehicleID,m_PlayerID);
+		m_bVehicleStreamedIn[VehicleID]++;
+		m_iStreamedVehicles++;
+
+		CGameMode *pGameMode = pNetGame->GetGameMode();
+		CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
+		if(pFilterScripts) pFilterScripts->OnVehicleStreamIn(VehicleID,m_PlayerID);
+		if(pGameMode) pGameMode->OnVehicleStreamIn(VehicleID,m_PlayerID);
 	}
 }
 
@@ -895,86 +1211,6 @@ void CPlayer::StoreSpectatorFullSyncData(SPECTATOR_SYNC_DATA *pspSync)
 
 //----------------------------------------------------
 
-// 0x484eb0
-void CPlayer::Say(unsigned char * szText, BYTE byteTextLen)
-{
-	RakNet::BitStream bsSend;
-
-	bsSend.Write(m_PlayerID);
-	bsSend.Write(byteTextLen);
-	bsSend.Write((const char *)szText,byteTextLen);
-
-	// Comment by spookie:
-	//   Chat text is now sent to all players, including the player that said it.
-	//   This is so the filter scripts can modify the text before it gets displayed.
-
-	if(pNetGame->m_bLimitGlobalChatRadius) {
-		// we only send to players within pNetGame->m_fGlobalChatRadius
-		// and the player who send it
-		CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-		PLAYERID x=0; 
-		float fDist; 
-		float fAllowedDist = pNetGame->m_fGlobalChatRadius;
-
-		while(x!=MAX_PLAYERS) {
-			if((x != m_PlayerID) && pPlayerPool->GetSlotState(x)) {
-				fDist = pPlayerPool->GetDistanceFromPlayerToPlayer(m_PlayerID,x);
-				if(fDist <= fAllowedDist) {
-					pNetGame->SendRPC(RPC_Chat,&bsSend,x,3);
-				}
-			}
-			x++;
-		}
-
-		// send to the originating person
-		pNetGame->SendRPC(RPC_Chat,&bsSend,m_PlayerID,3);
-
-	} else {
-		pNetGame->BroadcastRPC(RPC_Chat,&bsSend,INVALID_PLAYER_ID,3);
-	}
-}
-
-//----------------------------------------------------
-
-// 0x485020
-void CPlayer::HandleDeath(BYTE byteReason, PLAYERID WhoWasResponsible)
-{
-	RakNet::BitStream bsPlayerDeath;
-
-	SetState(PLAYER_STATE_WASTED);
-	
-	pNetGame->GetFilterScripts()->OnPlayerDeath((cell)m_PlayerID, (cell)WhoWasResponsible, (cell)byteReason);
-	CGameMode *pGameMode = pNetGame->GetGameMode();
-	if(pGameMode) pGameMode->OnPlayerDeath((cell)m_PlayerID, (cell)WhoWasResponsible, (cell)byteReason);
-
-	bsPlayerDeath.Write(m_PlayerID);
-
-	pNetGame->BroadcastRPC(RPC_ScrWorldPlayerDeath,&bsPlayerDeath,m_PlayerID,2);
-
-	if ( pConsole && pConsole->GetIntVariable("chatlogging") )
-	{
-		if ( WhoWasResponsible == INVALID_PLAYER_ID )
-		{
-			logprintf("[death] %s died %d",pNetGame->GetPlayerPool()->GetPlayerName(m_PlayerID), byteReason);
-		} else {
-			logprintf("[kill] %s killed %s %s", pNetGame->GetPlayerPool()->GetPlayerName(WhoWasResponsible), pNetGame->GetPlayerPool()->GetPlayerName(m_PlayerID), pNetGame->GetWeaponName(byteReason));
-		}
-	}
-
-	StreamAllPickupsOut();
-}
-
-//----------------------------------------------------
-
-// 0x4839f0
-void CPlayer::SetSpawnInfo(PLAYER_SPAWN_INFO *pSpawn)
-{
-	memcpy(&m_SpawnInfo,pSpawn,sizeof(PLAYER_SPAWN_INFO));
-	m_bHasSpawnInfo = TRUE;
-}
-
-//----------------------------------------------------
-
 // 0x487730
 void CPlayer::Spawn()
 {
@@ -1025,63 +1261,6 @@ void CPlayer::SpawnForPlayer(PLAYERID ForPlayerID)
 	for(int i = 0; i < MAX_PLAYER_ATTACHED_OBJECTS; i++)
 	{
 		if(m_bAttachedObjectSlotState[i]) SendAttachedObject(ForPlayerID,i);
-	}
-}
-
-//----------------------------------------------------
-
-// 0x483a20
-void CPlayer::StreamVehicleOut(VEHICLEID VehicleID)
-{
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(!m_bVehicleStreamedIn[VehicleID]) return;
-
-	pVehiclePool->DestroyForPlayer(VehicleID,m_PlayerID);
-	m_bVehicleStreamedIn[VehicleID] = 0;
-	m_iStreamedVehicles--;
-
-	CGameMode *pGameMode = pNetGame->GetGameMode();
-	CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
-	if(pFilterScripts) pFilterScripts->OnVehicleStreamOut(VehicleID,m_PlayerID);
-	if(pGameMode) pGameMode->OnVehicleStreamOut(VehicleID,m_PlayerID);
-}
-
-//----------------------------------------------------
-
-// 0x483aa0
-void CPlayer::StreamVehicleIn(VEHICLEID VehicleID, bool bCheckDistance)
-{
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	if(m_byteStreamingBlocked) return;
-	if(m_bVehicleStreamedIn[VehicleID]) return;
-	if(m_iStreamedVehicles > MAX_STREAMED_VEHICLES) return;
-
-	CVehicle *pVehicle = pVehiclePool->GetAt(VehicleID);
-	if(bCheckDistance)
-	{
-		float fMaxDistance = fStreamDistance * fStreamDistance;
-		if(pVehicle->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) <= fMaxDistance)
-		{
-			pVehiclePool->SpawnForPlayer(VehicleID,m_PlayerID);
-			m_bVehicleStreamedIn[VehicleID]++;
-			m_iStreamedVehicles++;
-	
-			CGameMode *pGameMode = pNetGame->GetGameMode();
-			CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
-			if(pFilterScripts) pFilterScripts->OnVehicleStreamIn(VehicleID,m_PlayerID);
-			if(pGameMode) pGameMode->OnVehicleStreamIn(VehicleID,m_PlayerID);
-			}
-	}
-	else
-	{
-		pVehiclePool->SpawnForPlayer(VehicleID,m_PlayerID);
-		m_bVehicleStreamedIn[VehicleID]++;
-		m_iStreamedVehicles++;
-
-		CGameMode *pGameMode = pNetGame->GetGameMode();
-		CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
-		if(pFilterScripts) pFilterScripts->OnVehicleStreamIn(VehicleID,m_PlayerID);
-		if(pGameMode) pGameMode->OnVehicleStreamIn(VehicleID,m_PlayerID);
 	}
 }
 
@@ -1229,181 +1408,14 @@ void CPlayer::StreamActorOut(WORD wActorID)
 
 //----------------------------------------------------
 
-// 0x4851d0
-void CPlayer::ProcessStreaming()
+// 0x483ee0
+void CPlayer::SetExpectedPosition(float x, float y, float z)
 {
-	int i, iLast;
-	CVehiclePool *pVehiclePool = pNetGame->GetVehiclePool();
-	CPlayerPool *pPlayerPool = pNetGame->GetPlayerPool();
-	CPickupPool *pPickupPool = pNetGame->GetPickupPool();
-	CLabelPool *pLabelPool = pNetGame->GetLabelPool();
-	CActorPool *pActorPool = pNetGame->GetActorPool();
-	int iVirtualWorld = pPlayerPool->GetPlayerVirtualWorld(m_PlayerID);
-	float fMaxDistance = fStreamDistance * fStreamDistance;
-
-	if(!pVehiclePool || !pPlayerPool || !pLabelPool || !pPickupPool) return;
-
-	UpdateMarkers();
-
-	// vehicles
-	iLast = pVehiclePool->GetLastVehicleID();
-	i = 1;
-	while(i <= iLast)
-	{
-		CVehicle *pVehicle = pVehiclePool->GetAt(i);
-		int iVehicleWorld = pVehiclePool->GetVehicleVirtualWorld(i);
-		if(pVehicle && pVehicle->IsActive() && iVirtualWorld == iVehicleWorld && 
-			pVehicle->m_SpawnInfo.iVehicleType != TRAIN_PASSENGER && pVehicle->m_SpawnInfo.iVehicleType != TRAIN_FREIGHT)
-		{
-			if(pVehicle->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) <= fMaxDistance)
-			{
-				if(!IsVehicleStreamedIn(i)) StreamVehicleIn(i,false);
-			}
-			else if(i != m_VehicleID)
-			{
-				if(IsVehicleStreamedIn(i)) StreamVehicleOut(i);
-			}
-		}
-		else
-		{
-			if(IsVehicleStreamedIn(i)) StreamVehicleOut(i);
-		}
-		i++;
-	}
-
-	// players
-	iLast = pPlayerPool->GetLastPlayerID();
-	i = 0;
-	while(i <= iLast)
-	{
-		if(i == m_PlayerID) { i++; continue; }
-
-		CPlayer *pPlayer = pPlayerPool->GetAt(i);
-		int iPlayerWorld = pPlayerPool->GetPlayerVirtualWorld(i);
-		if(pPlayer && pPlayer->IsActive() && iVirtualWorld == iPlayerWorld)
-		{
-			float fDistance;
-			if(pPlayer->GetState() == PLAYER_STATE_PASSENGER)
-			{
-				if(!pVehiclePool->GetSlotState(pPlayer->m_VehicleID)) { i++; continue; }
-				CVehicle *pVehicle = pVehiclePool->GetAt(pPlayer->m_VehicleID);
-				if(!pVehicle) { i++; continue; }
-				fDistance = pVehicle->GetDistanceSquared(m_vecPos.X,m_vecPos.Y);
-			}
-			else
-			{
-				fDistance = pPlayer->GetDistanceSquared(m_vecPos.X,m_vecPos.Y);
-			}
-
-			if(fDistance <= fMaxDistance)
-			{
-				if(!IsPlayerStreamedIn(i)) StreamPlayerIn(i);
-			}
-			else
-			{
-				if(IsPlayerStreamedIn(i)) StreamPlayerOut(i);
-			}
-		}
-		else
-		{
-			if(IsPlayerStreamedIn(i)) StreamPlayerOut(i);
-		}
-		i++;
-	}
-
-	// labels
-	for(i = 0; i < MAX_3DTEXT_GLOBAL; i++)
-	{
-		if(pLabelPool->GetSlotState(i))
-		{
-			if(pLabelPool->GetAttachedPlayer(i) != 0xFFFF)
-			{
-				if(IsPlayerStreamedIn(pLabelPool->GetAttachedPlayer(i)))
-				{
-					if(!IsLabelStreamedIn(i)) StreamLabelIn(i);
-				}
-				else
-				{
-					if(IsLabelStreamedIn(i)) StreamLabelOut(i);
-				}
-			}
-			else if(pLabelPool->GetAttachedVehicle(i) != 0xFFFF)
-			{
-				if(IsVehicleStreamedIn(pLabelPool->GetAttachedVehicle(i)))
-				{
-					if(!IsLabelStreamedIn(i)) StreamLabelIn(i);
-				}
-				else
-				{
-					if(IsLabelStreamedIn(i)) StreamLabelOut(i);
-				}
-			}
-			else
-			{
-				TEXT_LABEL *pLabel = pLabelPool->GetAt(i);
-				if(iVirtualWorld == pLabel->iVirtualWorld &&
-					GetDistanceSquared3D(pLabel->vecPos.X,pLabel->vecPos.Y,pLabel->vecPos.Z) <= pLabel->fDrawDistance * pLabel->fDrawDistance)
-				{
-					if(!IsLabelStreamedIn(i)) StreamLabelIn(i);
-				}
-				else
-				{
-					if(IsLabelStreamedIn(i)) StreamLabelOut(i);
-				}
-			}
-		}
-		else
-		{
-			if(IsLabelStreamedIn(i)) StreamLabelOut(i);
-		}
-	}
-
-	// pickups
-	iLast = pPickupPool->GetLastPickupID();
-	for(i = 0; i <= iLast; i++)
-	{
-		if(pPickupPool->GetSlotState(i))
-		{
-			if((pPickupPool->m_iVirtualWorld[i] == -1 || iVirtualWorld == pPickupPool->m_iVirtualWorld[i]) &&
-				GetDistanceSquared(pPickupPool->m_Pickups[i].fX,pPickupPool->m_Pickups[i].fY) <= fMaxDistance)
-			{
-				if(!IsPickupStreamedIn(i)) StreamPickupIn(i);
-			}
-			else
-			{
-				if(IsPickupStreamedIn(i)) StreamPickupOut(i);
-			}
-		}
-		else
-		{
-			if(IsPickupStreamedIn(i)) StreamPickupOut(i);
-		}
-	}
-
-	// actors
-	iLast = pActorPool->GetLastActorID();
-	for(i = 0; i <= iLast; i++)
-	{
-		if(!pActorPool->GetSlotState(i)) continue;
-
-		CActor *pActor = pActorPool->GetAt(i);
-		int iActorWorld = pActorPool->GetVirtualWorld(i);
-		if(pActor && iVirtualWorld == iActorWorld)
-		{
-			if(pActor->GetDistanceSquared(m_vecPos.X,m_vecPos.Y) <= fMaxDistance)
-			{
-				if(!IsActorStreamedIn(i)) StreamActorIn(i);
-			}
-			else
-			{
-				if(IsActorStreamedIn(i)) StreamActorOut(i);
-			}
-		}
-		else
-		{
-			if(IsActorStreamedIn(i)) StreamActorOut(i);
-		}
-	}
+	m_bPositionSet = TRUE;
+	m_iPositionSetTick = pNetGame->GetTime();
+	m_vecPositionSet.X = x;
+	m_vecPositionSet.Y = y;
+	m_vecPositionSet.Z = z;
 }
 
 //----------------------------------------------------
@@ -1472,172 +1484,6 @@ void CPlayer::SetCheckpoint(float fX, float fY, float fZ, float fSize)
 
 //----------------------------------------------------
 
-// 0x485950
-void CPlayer::ToggleCheckpoint(BOOL bEnabled)
-{
-	m_bCheckpointEnabled = bEnabled;
-	m_bInCheckpoint = FALSE;
-
-	RakNet::BitStream bsParams;
-
-	if (bEnabled)
-	{
-		bsParams.Write(m_vecCheckpoint.X);
-		bsParams.Write(m_vecCheckpoint.Y);
-		bsParams.Write(m_vecCheckpoint.Z);
-		bsParams.Write(m_fCheckpointSize);
-		pNetGame->SendRPC(RPC_ScrSetCheckpoint, &bsParams, m_PlayerID, 2);
-	} else {
-		pNetGame->SendRPC(RPC_ScrDisableCheckpoint, &bsParams, m_PlayerID, 2);
-	}
-}
-
-//----------------------------------------------------
-
-// 0x4879f0
-void CPlayer::SetRaceCheckpoint(int iType, float fX, float fY, float fZ, float fNX, float fNY, float fNZ, float fSize)
-{
-	m_vecRaceCheckpoint.X = fX;
-	m_vecRaceCheckpoint.Y = fY;
-	m_vecRaceCheckpoint.Z = fZ;
-	m_vecRaceNextCheckpoint.X = fNX;
-	m_vecRaceNextCheckpoint.Y = fNY;
-	m_vecRaceNextCheckpoint.Z = fNZ;
-	m_fRaceCheckpointSize = fSize;
-	m_byteRaceCheckpointType = iType;
-	ToggleRaceCheckpoint(TRUE);
-}
-
-//----------------------------------------------------
-
-// 0x485a80
-void CPlayer::ToggleRaceCheckpoint(BOOL bEnabled)
-{
-	m_bRaceCheckpointEnabled = bEnabled;
-	m_bInRaceCheckpoint = FALSE;
-
-	RakNet::BitStream bsParams;
-
-	if (bEnabled)
-	{
-		bsParams.Write(m_byteRaceCheckpointType);
-		bsParams.Write(m_vecRaceCheckpoint.X);
-		bsParams.Write(m_vecRaceCheckpoint.Y);
-		bsParams.Write(m_vecRaceCheckpoint.Z);
-		bsParams.Write(m_vecRaceNextCheckpoint.X);
-		bsParams.Write(m_vecRaceNextCheckpoint.Y);
-		bsParams.Write(m_vecRaceNextCheckpoint.Z);
-		bsParams.Write(m_fRaceCheckpointSize);
-		pNetGame->SendRPC(RPC_ScrSetRaceCheckpoint, &bsParams, m_PlayerID, 2);
-	} else {
-		pNetGame->SendRPC(RPC_ScrDisableRaceCheckpoint, &bsParams, m_PlayerID, 2);
-	}
-}
-
-//----------------------------------------------------
-
-void CPlayer::SetWeaponSlot(BYTE byteSlot, DWORD dwWeapon, DWORD dwAmmo)
-{
-	if (byteSlot < 13)
-	{
-		//m_WeaponSlots[byteSlot]->dwType = dwWeapon;
-		//m_WeaponSlots[byteSlot]->dwAmmo = dwAmmo;
-		m_byteSlotWeapon[byteSlot] = dwWeapon;
-		m_dwSlotAmmo[byteSlot] = dwAmmo;
-	}
-}
-
-//----------------------------------------------------
-
-// 0x485c20
-void CPlayer::SetTime(BYTE byteHour, BYTE byteMinute)
-{
-	
-	RakNet::BitStream bsPlayerTime;
-
-	bsPlayerTime.Write(byteHour);
-	bsPlayerTime.Write(byteMinute);
-
-	pNetGame->SendRPC(RPC_ScrSetPlayerTime,&bsPlayerTime,m_PlayerID,2);
-
-	m_fGameTime = (float)((byteHour * 60) + byteMinute); // Save server representation
-
-}
-
-//----------------------------------------------------
-
-// 0x485d00
-void CPlayer::SetClock(BYTE byteClock)
-{
-	m_byteTime = byteClock;
-
-	RakNet::BitStream bsPlayerClock;
-
-	bsPlayerClock.Write(byteClock);
-
-	pNetGame->SendRPC(RPC_ScrToggleClock,&bsPlayerClock,m_PlayerID,2);
-	
-}
-
-//----------------------------------------------------
-
-// 0x485db0
-void CPlayer::ProcessBulletSync(BULLET_SYNC_DATA *pbtSync)
-{
-	m_iLastShotTick = pNetGame->GetTime();
-	m_byteLastShotWeapon = m_byteCurrentWeapon;
-
-	if(CheckBulletSyncData(pbtSync))
-	{
-		RakNet::BitStream bsBullet;
-		bsBullet.Write((BYTE)ID_BULLET_SYNC);
-		bsBullet.Write(m_PlayerID);
-		bsBullet.Write((PCHAR)pbtSync,sizeof(BULLET_SYNC_DATA));
-		pNetGame->BroadcastData(&bsBullet,m_PlayerID,FALSE);
-	}
-}
-
-//----------------------------------------------------
-
-// 0x485eb0
-void CPlayer::EnterExitModShop(VEHICLEID VehicleID, int iEnterExit, int iInterior)
-{
-	if(iEnterExit) m_bInModShop = TRUE;
-	else m_bInModShop = FALSE;
-
-	RakNet::BitStream bsData;
-	DWORD dwVehicleID = VehicleID;
-	bsData.Write(m_PlayerID);
-	bsData.Write((int)EVENT_TYPE_MODSHOP);
-	bsData.Write(dwVehicleID);
-	bsData.Write(iEnterExit);
-	bsData.Write(iInterior);
-
-	CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
-	CGameMode *pGameMode = pNetGame->GetGameMode();
-	if(pFilterScripts && pGameMode)
-	{
-		pFilterScripts->OnEnterExitModShop(m_PlayerID,iEnterExit,iInterior);
-		pGameMode->OnEnterExitModShop(m_PlayerID,iEnterExit,iInterior);
-	}
-
-	pNetGame->BroadcastPlayerRPC(RPC_ScmEvent,&bsData,m_PlayerID,2);
-}
-
-//----------------------------------------------------
-
-// 0x483ee0
-void CPlayer::SetExpectedPosition(float x, float y, float z)
-{
-	m_bPositionSet = TRUE;
-	m_iPositionSetTick = pNetGame->GetTime();
-	m_vecPositionSet.X = x;
-	m_vecPositionSet.Y = y;
-	m_vecPositionSet.Z = z;
-}
-
-//----------------------------------------------------
-
 // 0x483f20
 BOOL CPlayer::StartRecording(int iType, char *szName)
 {
@@ -1683,6 +1529,115 @@ void CPlayer::StopRecording()
 		m_pRecordingFile = NULL;
 	}
 	m_iRecordingType = 0;
+}
+
+//----------------------------------------------------
+
+// 0x4879f0
+void CPlayer::SetRaceCheckpoint(int iType, float fX, float fY, float fZ, float fNX, float fNY, float fNZ, float fSize)
+{
+	m_vecRaceCheckpoint.X = fX;
+	m_vecRaceCheckpoint.Y = fY;
+	m_vecRaceCheckpoint.Z = fZ;
+	m_vecRaceNextCheckpoint.X = fNX;
+	m_vecRaceNextCheckpoint.Y = fNY;
+	m_vecRaceNextCheckpoint.Z = fNZ;
+	m_fRaceCheckpointSize = fSize;
+	m_byteRaceCheckpointType = iType;
+	ToggleRaceCheckpoint(TRUE);
+}
+
+//----------------------------------------------------
+
+void CPlayer::SetWeaponSlot(BYTE byteSlot, DWORD dwWeapon, DWORD dwAmmo)
+{
+	if (byteSlot < 13)
+	{
+		//m_WeaponSlots[byteSlot]->dwType = dwWeapon;
+		//m_WeaponSlots[byteSlot]->dwAmmo = dwAmmo;
+		m_byteSlotWeapon[byteSlot] = dwWeapon;
+		m_dwSlotAmmo[byteSlot] = dwAmmo;
+	}
+}
+
+//----------------------------------------------------
+
+// 0x485950
+void CPlayer::ToggleCheckpoint(BOOL bEnabled)
+{
+	m_bCheckpointEnabled = bEnabled;
+	m_bInCheckpoint = FALSE;
+
+	RakNet::BitStream bsParams;
+
+	if (bEnabled)
+	{
+		bsParams.Write(m_vecCheckpoint.X);
+		bsParams.Write(m_vecCheckpoint.Y);
+		bsParams.Write(m_vecCheckpoint.Z);
+		bsParams.Write(m_fCheckpointSize);
+		pNetGame->SendRPC(RPC_ScrSetCheckpoint, &bsParams, m_PlayerID, 2);
+	} else {
+		pNetGame->SendRPC(RPC_ScrDisableCheckpoint, &bsParams, m_PlayerID, 2);
+	}
+}
+
+//----------------------------------------------------
+
+// 0x485a80
+void CPlayer::ToggleRaceCheckpoint(BOOL bEnabled)
+{
+	m_bRaceCheckpointEnabled = bEnabled;
+	m_bInRaceCheckpoint = FALSE;
+
+	RakNet::BitStream bsParams;
+
+	if (bEnabled)
+	{
+		bsParams.Write(m_byteRaceCheckpointType);
+		bsParams.Write(m_vecRaceCheckpoint.X);
+		bsParams.Write(m_vecRaceCheckpoint.Y);
+		bsParams.Write(m_vecRaceCheckpoint.Z);
+		bsParams.Write(m_vecRaceNextCheckpoint.X);
+		bsParams.Write(m_vecRaceNextCheckpoint.Y);
+		bsParams.Write(m_vecRaceNextCheckpoint.Z);
+		bsParams.Write(m_fRaceCheckpointSize);
+		pNetGame->SendRPC(RPC_ScrSetRaceCheckpoint, &bsParams, m_PlayerID, 2);
+	} else {
+		pNetGame->SendRPC(RPC_ScrDisableRaceCheckpoint, &bsParams, m_PlayerID, 2);
+	}
+}
+
+//----------------------------------------------------
+
+// 0x485c20
+void CPlayer::SetTime(BYTE byteHour, BYTE byteMinute)
+{
+	
+	RakNet::BitStream bsPlayerTime;
+
+	bsPlayerTime.Write(byteHour);
+	bsPlayerTime.Write(byteMinute);
+
+	pNetGame->SendRPC(RPC_ScrSetPlayerTime,&bsPlayerTime,m_PlayerID,2);
+
+	m_fGameTime = (float)((byteHour * 60) + byteMinute); // Save server representation
+
+}
+
+//----------------------------------------------------
+
+// 0x485d00
+void CPlayer::SetClock(BYTE byteClock)
+{
+	m_byteTime = byteClock;
+
+	RakNet::BitStream bsPlayerClock;
+
+	bsPlayerClock.Write(byteClock);
+
+	pNetGame->SendRPC(RPC_ScrToggleClock,&bsPlayerClock,m_PlayerID,2);
+	
 }
 
 //----------------------------------------------------
@@ -1821,19 +1776,47 @@ void CPlayer::SetCurrentWeapon(BYTE byteWeaponID)
 
 //----------------------------------------------------
 
-// 0x486010
-void CPlayer::SetSkillLevel(int iSkill, WORD wLevel)
+// 0x485db0
+void CPlayer::ProcessBulletSync(BULLET_SYNC_DATA *pbtSync)
 {
-	RakNet::BitStream bsSkill;
+	m_iLastShotTick = pNetGame->GetTime();
+	m_byteLastShotWeapon = m_byteCurrentWeapon;
 
-	if(iSkill >= NUM_WEAPON_SKILLS) return;
+	if(CheckBulletSyncData(pbtSync))
+	{
+		RakNet::BitStream bsBullet;
+		bsBullet.Write((BYTE)ID_BULLET_SYNC);
+		bsBullet.Write(m_PlayerID);
+		bsBullet.Write((PCHAR)pbtSync,sizeof(BULLET_SYNC_DATA));
+		pNetGame->BroadcastData(&bsBullet,m_PlayerID,FALSE);
+	}
+}
 
-	m_wSkillLevel[iSkill] = wLevel;
-	bsSkill.Write(m_PlayerID);
-	bsSkill.Write(iSkill);
-	bsSkill.Write(wLevel);
-	pNetGame->SendRPC(RPC_ScrSetPlayerSkillLevel,&bsSkill,m_PlayerID,2);
-	if(IsActive()) pNetGame->BroadcastPlayerRPC(RPC_ScrSetPlayerSkillLevel,&bsSkill,m_PlayerID,2);
+//----------------------------------------------------
+
+// 0x485eb0
+void CPlayer::EnterExitModShop(VEHICLEID VehicleID, int iEnterExit, int iInterior)
+{
+	if(iEnterExit) m_bInModShop = TRUE;
+	else m_bInModShop = FALSE;
+
+	RakNet::BitStream bsData;
+	DWORD dwVehicleID = VehicleID;
+	bsData.Write(m_PlayerID);
+	bsData.Write((int)EVENT_TYPE_MODSHOP);
+	bsData.Write(dwVehicleID);
+	bsData.Write(iEnterExit);
+	bsData.Write(iInterior);
+
+	CFilterScripts *pFilterScripts = pNetGame->GetFilterScripts();
+	CGameMode *pGameMode = pNetGame->GetGameMode();
+	if(pFilterScripts && pGameMode)
+	{
+		pFilterScripts->OnEnterExitModShop(m_PlayerID,iEnterExit,iInterior);
+		pGameMode->OnEnterExitModShop(m_PlayerID,iEnterExit,iInterior);
+	}
+
+	pNetGame->BroadcastPlayerRPC(RPC_ScmEvent,&bsData,m_PlayerID,2);
 }
 
 //----------------------------------------------------
@@ -1887,6 +1870,23 @@ bool CPlayer::CheckBulletSyncData(BULLET_SYNC_DATA *pbtSync)
 		}
 	}
 	return true;
+}
+
+//----------------------------------------------------
+
+// 0x486010
+void CPlayer::SetSkillLevel(int iSkill, WORD wLevel)
+{
+	RakNet::BitStream bsSkill;
+
+	if(iSkill >= NUM_WEAPON_SKILLS) return;
+
+	m_wSkillLevel[iSkill] = wLevel;
+	bsSkill.Write(m_PlayerID);
+	bsSkill.Write(iSkill);
+	bsSkill.Write(wLevel);
+	pNetGame->SendRPC(RPC_ScrSetPlayerSkillLevel,&bsSkill,m_PlayerID,2);
+	if(IsActive()) pNetGame->BroadcastPlayerRPC(RPC_ScrSetPlayerSkillLevel,&bsSkill,m_PlayerID,2);
 }
 
 //----------------------------------------------------

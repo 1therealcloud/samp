@@ -18,7 +18,9 @@ typedef struct _TEXT_LABEL
 {
 	char	*szText;
 	DWORD	dwColor;
-	VECTOR	vecPos;
+	float	fX;
+	float	fY;
+	float	fZ;
 	float	fDrawDistance;
 	bool	bTestLOS;
 	int		iVirtualWorld;

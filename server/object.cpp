@@ -89,79 +89,6 @@ VECTOR* CObject::GetRotation()
 	return &m_vecRotation;
 }
 
-//----------------------------------------------------
-// 0x49dcc0
-
-int CObject::Process(float fElapsedTime)
-{
-	int ret = 0;
-	if (m_byteMoving & 1)
-	{
-		// Calculate new position based on elapsed time (interpolate)
-		// distance = speed * time
-		// time = fElapsedTime
-		// speed = m_fMoveSpeed
-		float distance = fElapsedTime * m_fMoveSpeed;
-		float remaining = DistanceRemaining();
-		if (distance >= remaining)
-		{
-			ret |= 1; // The object will reach it's destination
-			m_byteMoving &= ~1; // Stop it moving
-			m_matWorld.pos.X = m_matTarget.pos.X;
-			m_matWorld.pos.Y = m_matTarget.pos.Y;
-			m_matWorld.pos.Z = m_matTarget.pos.Z;
-			// Force the final location so we don't overshoot slightly
-		}
-		else
-		{
-			// Else interpolate the new position between the current and final positions
-			remaining /= distance; // Calculate ratio
-			m_matWorld.pos.X += (m_matTarget.pos.X - m_matWorld.pos.X) / remaining;
-			m_matWorld.pos.Y += (m_matTarget.pos.Y - m_matWorld.pos.Y) / remaining;
-			m_matWorld.pos.Z += (m_matTarget.pos.Z - m_matWorld.pos.Z) / remaining;
-		}
-	}
-	return ret;
-}
-
-//----------------------------------------------------------
-
-// 0x49dd70
-
-void CObject::WriteMaterial(int iMaterial, RakNet::BitStream *bitStream)
-{
-	BYTE byteLen;
-
-	if(m_Materials[iMaterial].byteType == OBJECT_MATERIAL_TEXTURE)
-	{
-		bitStream->Write((BYTE)OBJECT_MATERIAL_TEXTURE);
-		bitStream->Write(m_Materials[iMaterial].byteSlot);
-		bitStream->Write(m_Materials[iMaterial].wModel);
-		byteLen = strlen(m_Materials[iMaterial].szTxdName);
-		bitStream->Write(byteLen);
-		bitStream->Write(m_Materials[iMaterial].szTxdName, byteLen);
-		byteLen = strlen(m_Materials[iMaterial].szTextureName);
-		bitStream->Write(byteLen);
-		bitStream->Write(m_Materials[iMaterial].szTextureName, byteLen);
-		bitStream->Write(m_Materials[iMaterial].dwColor);
-	}
-	else if(m_Materials[iMaterial].byteType == OBJECT_MATERIAL_TEXT)
-	{
-		bitStream->Write((BYTE)OBJECT_MATERIAL_TEXT);
-		bitStream->Write(m_Materials[iMaterial].byteSlot);
-		bitStream->Write(m_Materials[iMaterial].byteMaterialSize);
-		byteLen = strlen(m_Materials[iMaterial].szFontName);
-		bitStream->Write(byteLen);
-		bitStream->Write(m_Materials[iMaterial].szFontName, byteLen);
-		bitStream->Write(m_Materials[iMaterial].byteFontSize);
-		bitStream->Write(m_Materials[iMaterial].byteBold);
-		bitStream->Write(m_Materials[iMaterial].dwFontColor);
-		bitStream->Write(m_Materials[iMaterial].dwBackColor);
-		bitStream->Write(m_Materials[iMaterial].byteAlignment);
-		stringCompressor->EncodeString(m_szMaterialText[iMaterial], strlen(m_szMaterialText[iMaterial]) + 1, bitStream);
-	}
-}
-
 //----------------------------------------------------------
 
 // This is the method used for spawning players that
@@ -209,6 +136,41 @@ void CObject::SpawnForPlayer(PLAYERID ForPlayerID)
 	}
 
 	pNetGame->SendRPC(RPC_ScrCreateObject, &bsObjectSpawn, ForPlayerID, 2);
+}
+
+//----------------------------------------------------
+// 0x49dcc0
+
+int CObject::Process(float fElapsedTime)
+{
+	int ret = 0;
+	if (m_byteMoving & 1)
+	{
+		// Calculate new position based on elapsed time (interpolate)
+		// distance = speed * time
+		// time = fElapsedTime
+		// speed = m_fMoveSpeed
+		float distance = fElapsedTime * m_fMoveSpeed;
+		float remaining = DistanceRemaining();
+		if (distance >= remaining)
+		{
+			ret |= 1; // The object will reach it's destination
+			m_byteMoving &= ~1; // Stop it moving
+			m_matWorld.pos.X = m_matTarget.pos.X;
+			m_matWorld.pos.Y = m_matTarget.pos.Y;
+			m_matWorld.pos.Z = m_matTarget.pos.Z;
+			// Force the final location so we don't overshoot slightly
+		}
+		else
+		{
+			// Else interpolate the new position between the current and final positions
+			remaining /= distance; // Calculate ratio
+			m_matWorld.pos.X += (m_matTarget.pos.X - m_matWorld.pos.X) / remaining;
+			m_matWorld.pos.Y += (m_matTarget.pos.Y - m_matWorld.pos.Y) / remaining;
+			m_matWorld.pos.Z += (m_matTarget.pos.Z - m_matWorld.pos.Z) / remaining;
+		}
+	}
+	return ret;
 }
 
 //----------------------------------------------------------
@@ -352,3 +314,41 @@ void CObject::SetMaterialText(BYTE byteSlot, char *szText, BYTE byteMaterialSize
 
 	m_iMaterialCount++;
 }
+//----------------------------------------------------------
+
+// 0x49dd70
+
+void CObject::WriteMaterial(int iMaterial, RakNet::BitStream *bitStream)
+{
+	BYTE byteLen;
+
+	if(m_Materials[iMaterial].byteType == OBJECT_MATERIAL_TEXTURE)
+	{
+		bitStream->Write((BYTE)OBJECT_MATERIAL_TEXTURE);
+		bitStream->Write(m_Materials[iMaterial].byteSlot);
+		bitStream->Write(m_Materials[iMaterial].wModel);
+		byteLen = strlen(m_Materials[iMaterial].szTxdName);
+		bitStream->Write(byteLen);
+		bitStream->Write(m_Materials[iMaterial].szTxdName, byteLen);
+		byteLen = strlen(m_Materials[iMaterial].szTextureName);
+		bitStream->Write(byteLen);
+		bitStream->Write(m_Materials[iMaterial].szTextureName, byteLen);
+		bitStream->Write(m_Materials[iMaterial].dwColor);
+	}
+	else if(m_Materials[iMaterial].byteType == OBJECT_MATERIAL_TEXT)
+	{
+		bitStream->Write((BYTE)OBJECT_MATERIAL_TEXT);
+		bitStream->Write(m_Materials[iMaterial].byteSlot);
+		bitStream->Write(m_Materials[iMaterial].byteMaterialSize);
+		byteLen = strlen(m_Materials[iMaterial].szFontName);
+		bitStream->Write(byteLen);
+		bitStream->Write(m_Materials[iMaterial].szFontName, byteLen);
+		bitStream->Write(m_Materials[iMaterial].byteFontSize);
+		bitStream->Write(m_Materials[iMaterial].byteBold);
+		bitStream->Write(m_Materials[iMaterial].dwFontColor);
+		bitStream->Write(m_Materials[iMaterial].dwBackColor);
+		bitStream->Write(m_Materials[iMaterial].byteAlignment);
+		stringCompressor->EncodeString(m_szMaterialText[iMaterial], strlen(m_szMaterialText[iMaterial]) + 1, bitStream);
+	}
+}
+

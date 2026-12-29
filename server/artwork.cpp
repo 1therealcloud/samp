@@ -14,15 +14,6 @@ Copyright 2004-2017 SA:MP Team
 #include "filechecks.h"
 
 //----------------------------------------------------
-// 0x497480
-
-CArtwork::CArtwork(char *szPath)
-{
-	memset(m_szPath,0,sizeof(m_szPath));
-	strncpy(m_szPath,szPath,MAX_PATH);
-}
-
-//----------------------------------------------------
 // 0x496ce0
 
 void CArtwork::InitForPlayer(PLAYERID PlayerID)
@@ -62,6 +53,20 @@ ARTWORK_MODEL *CArtwork::FindByDff(DWORD dwChecksum)
 		if(dwChecksum == pModel->dwDffChecksum) return pModel;
 	}
 	return NULL;
+}
+
+//----------------------------------------------------
+
+void CArtwork::RemoveModelByNewID(int iNewID)
+{
+	for(DWORD i = 0; i != m_Models.GetCount(); i++)
+	{
+		ARTWORK_MODEL *pModel = m_Models.Get(i);
+		if(pModel->iNewID == iNewID) {
+			RemoveModel(i);
+			return;
+		}
+	}
 }
 
 //----------------------------------------------------
@@ -193,6 +198,38 @@ char *CArtwork::GetLineParams(char *szLine)
 }
 
 //----------------------------------------------------
+// 0x4976a0
+
+BOOL CArtwork::LoadConfig(char *szFile)
+{
+	char szPath[261];
+	char szLine[513];
+
+	sprintf(szPath,"%s/%s",m_szPath,szFile);
+
+	FILE *f = fopen(szPath,"r");
+	if(!f) return FALSE;
+
+	while(!feof(f))
+	{
+		memset(szLine,0,sizeof(szLine));
+		fgets(szLine,512,f);
+		ProcessLine(szLine);
+	}
+
+	fclose(f);
+	return TRUE;
+}
+//----------------------------------------------------
+// 0x497480
+
+CArtwork::CArtwork(char *szPath)
+{
+	memset(m_szPath,0,sizeof(m_szPath));
+	strncpy(m_szPath,szPath,MAX_PATH);
+}
+
+//----------------------------------------------------
 // 0x497120
 
 int CArtwork::GetBaseID(int iNewID)
@@ -203,6 +240,56 @@ int CArtwork::GetBaseID(int iNewID)
 		if(pModel->iNewID == iNewID) return pModel->iBaseID;
 	}
 	return -1;
+}
+
+//----------------------------------------------------
+// 0x4974c0
+
+void CArtwork::AddSimpleModel(char *szParams)
+{
+	if(!szParams) return;
+
+	char szDffName[261];
+	char szTxdName[261];
+
+	int iVirtualWorld = atoi(strtok(szParams,","));
+	int iBaseID = atoi(strtok(NULL,","));
+	int iNewID = atoi(strtok(NULL,","));
+	FilterFileName(szDffName,MAX_PATH,strtok(NULL,","));
+	FilterFileName(szTxdName,MAX_PATH,strtok(NULL,","));
+
+	AddModel(ARTWORK_TYPE_SIMPLE,iVirtualWorld,iBaseID,iNewID,szDffName,szTxdName,0,0);
+}
+
+//----------------------------------------------------
+// 0x497590
+
+void CArtwork::AddCharModel(char *szParams)
+{
+	if(!szParams) return;
+
+	char szDffName[261];
+	char szTxdName[261];
+
+	int iBaseID = atoi(strtok(szParams,","));
+	int iNewID = atoi(strtok(NULL,","));
+	FilterFileName(szDffName,MAX_PATH,strtok(NULL,","));
+	FilterFileName(szTxdName,MAX_PATH,strtok(NULL,","));
+
+	AddModel(ARTWORK_TYPE_CHAR,-1,iBaseID,iNewID,szDffName,szTxdName,0,0);
+}
+
+//----------------------------------------------------
+// 0x497640
+
+void CArtwork::ProcessLine(char *szLine)
+{
+	if(!strncmp(szLine,"AddCharModel",12)) {
+		AddCharModel(GetLineParams(szLine));
+	}
+	else if(!strncmp(szLine,"AddSimpleModel",14)) {
+		AddSimpleModel(GetLineParams(szLine));
+	}
 }
 
 //----------------------------------------------------
@@ -264,56 +351,6 @@ DWORD CArtwork::AddModel(BYTE byteType, int iVirtualWorld, int iBaseID, int iNew
 }
 
 //----------------------------------------------------
-// 0x4974c0
-
-void CArtwork::AddSimpleModel(char *szParams)
-{
-	if(!szParams) return;
-
-	char szDffName[261];
-	char szTxdName[261];
-
-	int iVirtualWorld = atoi(strtok(szParams,","));
-	int iBaseID = atoi(strtok(NULL,","));
-	int iNewID = atoi(strtok(NULL,","));
-	FilterFileName(szDffName,MAX_PATH,strtok(NULL,","));
-	FilterFileName(szTxdName,MAX_PATH,strtok(NULL,","));
-
-	AddModel(ARTWORK_TYPE_SIMPLE,iVirtualWorld,iBaseID,iNewID,szDffName,szTxdName,0,0);
-}
-
-//----------------------------------------------------
-// 0x497590
-
-void CArtwork::AddCharModel(char *szParams)
-{
-	if(!szParams) return;
-
-	char szDffName[261];
-	char szTxdName[261];
-
-	int iBaseID = atoi(strtok(szParams,","));
-	int iNewID = atoi(strtok(NULL,","));
-	FilterFileName(szDffName,MAX_PATH,strtok(NULL,","));
-	FilterFileName(szTxdName,MAX_PATH,strtok(NULL,","));
-
-	AddModel(ARTWORK_TYPE_CHAR,-1,iBaseID,iNewID,szDffName,szTxdName,0,0);
-}
-
-//----------------------------------------------------
-// 0x497640
-
-void CArtwork::ProcessLine(char *szLine)
-{
-	if(!strncmp(szLine,"AddCharModel",12)) {
-		AddCharModel(GetLineParams(szLine));
-	}
-	else if(!strncmp(szLine,"AddSimpleModel",14)) {
-		AddSimpleModel(GetLineParams(szLine));
-	}
-}
-
-//----------------------------------------------------
 
 int CArtwork::RemoveModel(DWORD dwIndex)
 {
@@ -342,40 +379,3 @@ int CArtwork::RemoveModel(DWORD dwIndex)
 	return dwIndex;
 }
 
-//----------------------------------------------------
-
-void CArtwork::RemoveModelByNewID(int iNewID)
-{
-	for(DWORD i = 0; i != m_Models.GetCount(); i++)
-	{
-		ARTWORK_MODEL *pModel = m_Models.Get(i);
-		if(pModel->iNewID == iNewID) {
-			RemoveModel(i);
-			return;
-		}
-	}
-}
-
-//----------------------------------------------------
-// 0x4976a0
-
-BOOL CArtwork::LoadConfig(char *szFile)
-{
-	char szPath[261];
-	char szLine[513];
-
-	sprintf(szPath,"%s/%s",m_szPath,szFile);
-
-	FILE *f = fopen(szPath,"r");
-	if(!f) return FALSE;
-
-	while(!feof(f))
-	{
-		memset(szLine,0,sizeof(szLine));
-		fgets(szLine,512,f);
-		ProcessLine(szLine);
-	}
-
-	fclose(f);
-	return TRUE;
-}

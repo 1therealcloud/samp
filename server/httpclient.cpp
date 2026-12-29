@@ -91,6 +91,124 @@ bool CHttpClient::GetHeaderValue(char *szHeaderName, char *szReturnBuffer, int i
 
 //----------------------------------------------------
 
+// 0x4688a0
+CHttpClient::~CHttpClient()
+{
+	CloseConnection();
+
+	// Deallocate the response data memory
+	if(m_Response.header) free(m_Response.header);
+	if(m_Response.response) free(m_Response.response);
+
+	// Winsock cleanup
+#ifdef WIN32
+	WSACleanup();
+#endif
+}
+
+//----------------------------------------------------
+
+// 0x468a50
+void CHttpClient::Process()
+{
+	int header_len;
+
+	if(!Connect(m_Request.host,m_Request.port)) {
+		return;
+	}
+
+	// Build the HTTP Header
+	switch(m_Request.rtype)
+	{
+	case HTTP_GET:
+		header_len = strlen(m_Request.file)+strlen(m_Request.host)+
+			(strlen(GET_FORMAT)-8)+strlen(USER_AGENT)+strlen(m_Request.referer);
+		if(header_len > MAX_REQUEST_LENGTH) return;
+		sprintf(m_Request.request_head,GET_FORMAT,m_Request.file,USER_AGENT,m_Request.referer,m_Request.host);
+		break;
+
+	case HTTP_HEAD:
+		header_len = strlen(m_Request.file)+strlen(m_Request.host)+
+			(strlen(HEAD_FORMAT)-8)+strlen(USER_AGENT)+strlen(m_Request.referer);
+		if(header_len > MAX_REQUEST_LENGTH) return;
+		sprintf(m_Request.request_head,HEAD_FORMAT,m_Request.file,USER_AGENT,m_Request.referer,m_Request.host);
+		break;
+
+	case HTTP_POST:
+		header_len = strlen(m_Request.data)+strlen(m_Request.file)+strlen(m_Request.host)+
+			strlen(POST_FORMAT)+strlen(USER_AGENT)+strlen(m_Request.referer);
+		if(header_len > MAX_REQUEST_LENGTH) return;
+		sprintf(m_Request.request_head,POST_FORMAT,m_Request.file,USER_AGENT,m_Request.referer,m_Request.host,
+			strlen(m_Request.data),m_Request.data);
+		break;
+	}
+
+	if(!Send(m_Request.request_head)) return;
+
+	HandleEntity();
+}
+
+//----------------------------------------------------
+
+// 0x4688e0
+bool CHttpClient::Connect(char *szHost, int iPort)
+{
+	struct sockaddr_in sa;
+	struct sockaddr_in sa_bind;
+	struct hostent *hp;
+
+	// Hostname translation
+	if((hp=(struct hostent *)gethostbyname(szHost)) == NULL ) {
+		m_iError = HTTP_ERROR_BAD_HOST;
+		return false;
+	}
+
+	// Prepare a socket
+	memset(&sa,0,sizeof(sa));
+	memset(&sa_bind,0,sizeof(sa_bind));
+	memcpy(&sa.sin_addr,hp->h_addr,hp->h_length);
+	sa.sin_family = hp->h_addrtype;
+	sa.sin_port = htons((unsigned short)iPort);
+
+	if(m_bHasBindAddress) {
+		if((hp=(struct hostent *)gethostbyname(m_szBindAddress)) == NULL ) {
+			m_iError = HTTP_ERROR_BAD_HOST;
+			return false;
+		}
+		memcpy(&sa_bind.sin_addr,hp->h_addr,hp->h_length);
+		sa_bind.sin_family = hp->h_addrtype;
+		sa_bind.sin_port = 0;
+	}
+
+	if((m_iSocket=socket(AF_INET,SOCK_STREAM,0)) < 0) {
+		m_iError = HTTP_ERROR_NO_SOCKET;
+		return false;
+	}
+
+	if(m_bHasBindAddress) {
+		if(bind(m_iSocket,(struct sockaddr *)&sa_bind,sizeof(sa_bind)) < 0) {
+			m_iError = HTTP_ERROR_CANT_CONNECT;
+			return false;
+		}
+	}
+
+	struct timeval timeout;
+	timeout.tv_sec = 20000;
+	timeout.tv_usec = 20000;
+	setsockopt(m_iSocket,SOL_SOCKET,SO_RCVTIMEO,(char *)&timeout,sizeof(timeout));
+
+	// Try to connect
+	if(connect(m_iSocket,(struct sockaddr *)&sa,sizeof sa) < 0) {
+		CloseConnection();
+		m_iError = HTTP_ERROR_CANT_CONNECT;
+		return false;
+	}
+
+	return true;
+}
+
+//----------------------------------------------------
+
 // 0x468360
 void CHttpClient::CloseConnection()
 {
@@ -99,6 +217,16 @@ void CHttpClient::CloseConnection()
 #else
 	close(m_iSocket);
 #endif
+}
+
+//----------------------------------------------------
+
+// 0x468c30
+int CHttpClient::ProcessURL(int iType, char *szURL, char *szPostData, char *szReferer)
+{
+	InitRequest(iType,szURL,szPostData,szReferer);
+	Process();
+	return m_iError;
 }
 
 //----------------------------------------------------
@@ -314,134 +442,6 @@ void CHttpClient::HandleEntity()
 			m_Response.content_type = CONTENT_TYPE_UNKNOWN;
 		}
 	}
-}
-
-//----------------------------------------------------
-
-// 0x4688a0
-CHttpClient::~CHttpClient()
-{
-	CloseConnection();
-
-	// Deallocate the response data memory
-	if(m_Response.header) free(m_Response.header);
-	if(m_Response.response) free(m_Response.response);
-
-	// Winsock cleanup
-#ifdef WIN32
-	WSACleanup();
-#endif
-}
-
-//----------------------------------------------------
-
-// 0x4688e0
-bool CHttpClient::Connect(char *szHost, int iPort)
-{
-	struct sockaddr_in sa;
-	struct sockaddr_in sa_bind;
-	struct hostent *hp;
-
-	// Hostname translation
-	if((hp=(struct hostent *)gethostbyname(szHost)) == NULL ) {
-		m_iError = HTTP_ERROR_BAD_HOST;
-		return false;
-	}
-
-	// Prepare a socket
-	memset(&sa,0,sizeof(sa));
-	memset(&sa_bind,0,sizeof(sa_bind));
-	memcpy(&sa.sin_addr,hp->h_addr,hp->h_length);
-	sa.sin_family = hp->h_addrtype;
-	sa.sin_port = htons((unsigned short)iPort);
-
-	if(m_bHasBindAddress) {
-		if((hp=(struct hostent *)gethostbyname(m_szBindAddress)) == NULL ) {
-			m_iError = HTTP_ERROR_BAD_HOST;
-			return false;
-		}
-		memcpy(&sa_bind.sin_addr,hp->h_addr,hp->h_length);
-		sa_bind.sin_family = hp->h_addrtype;
-		sa_bind.sin_port = 0;
-	}
-
-	if((m_iSocket=socket(AF_INET,SOCK_STREAM,0)) < 0) {
-		m_iError = HTTP_ERROR_NO_SOCKET;
-		return false;
-	}
-
-	if(m_bHasBindAddress) {
-		if(bind(m_iSocket,(struct sockaddr *)&sa_bind,sizeof(sa_bind)) < 0) {
-			m_iError = HTTP_ERROR_CANT_CONNECT;
-			return false;
-		}
-	}
-
-	struct timeval timeout;
-	timeout.tv_sec = 20000;
-	timeout.tv_usec = 20000;
-	setsockopt(m_iSocket,SOL_SOCKET,SO_RCVTIMEO,(char *)&timeout,sizeof(timeout));
-
-	// Try to connect
-	if(connect(m_iSocket,(struct sockaddr *)&sa,sizeof sa) < 0) {
-		CloseConnection();
-		m_iError = HTTP_ERROR_CANT_CONNECT;
-		return false;
-	}
-
-	return true;
-}
-
-//----------------------------------------------------
-
-// 0x468a50
-void CHttpClient::Process()
-{
-	int header_len;
-
-	if(!Connect(m_Request.host,m_Request.port)) {
-		return;
-	}
-
-	// Build the HTTP Header
-	switch(m_Request.rtype)
-	{
-	case HTTP_GET:
-		header_len = strlen(m_Request.file)+strlen(m_Request.host)+
-			(strlen(GET_FORMAT)-8)+strlen(USER_AGENT)+strlen(m_Request.referer);
-		if(header_len > MAX_REQUEST_LENGTH) return;
-		sprintf(m_Request.request_head,GET_FORMAT,m_Request.file,USER_AGENT,m_Request.referer,m_Request.host);
-		break;
-
-	case HTTP_HEAD:
-		header_len = strlen(m_Request.file)+strlen(m_Request.host)+
-			(strlen(HEAD_FORMAT)-8)+strlen(USER_AGENT)+strlen(m_Request.referer);
-		if(header_len > MAX_REQUEST_LENGTH) return;
-		sprintf(m_Request.request_head,HEAD_FORMAT,m_Request.file,USER_AGENT,m_Request.referer,m_Request.host);
-		break;
-
-	case HTTP_POST:
-		header_len = strlen(m_Request.data)+strlen(m_Request.file)+strlen(m_Request.host)+
-			strlen(POST_FORMAT)+strlen(USER_AGENT)+strlen(m_Request.referer);
-		if(header_len > MAX_REQUEST_LENGTH) return;
-		sprintf(m_Request.request_head,POST_FORMAT,m_Request.file,USER_AGENT,m_Request.referer,m_Request.host,
-			strlen(m_Request.data),m_Request.data);
-		break;
-	}
-
-	if(!Send(m_Request.request_head)) return;
-
-	HandleEntity();
-}
-
-//----------------------------------------------------
-
-// 0x468c30
-int CHttpClient::ProcessURL(int iType, char *szURL, char *szPostData, char *szReferer)
-{
-	InitRequest(iType,szURL,szPostData,szReferer);
-	Process();
-	return m_iError;
 }
 
 //----------------------------------------------------
