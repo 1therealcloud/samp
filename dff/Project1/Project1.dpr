@@ -2,8 +2,8 @@ program Project1;
 
 uses
   Forms,
-  ColObject in 'ColObject.pas',
   NewColProj in 'NewColProj.pas' {Form1},
+  ColObject in 'ColObject.pas',
   EasyColorsForm in 'EasyColorsForm.pas' {Form2};
 
 {$R *.res}

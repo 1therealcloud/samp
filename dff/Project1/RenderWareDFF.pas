@@ -5,8 +5,8 @@ unit RenderWareDFF;
 interface
 
 uses
-  VectorGeometry, VectorTypes, OpenGL12, Windows, Messages, SysUtils, Classes, Graphics,
-  Controls, Forms, StdCtrls, Dialogs, ExtCtrls, rwtxd;
+  Classes, Controls, Dialogs, ExtCtrls, Forms, Graphics, Messages, rwtxd, StdCtrls,
+  SysUtils, Windows, OpenGL12, VectorTypes, VectorGeometry;
 
 const
   // sections
@@ -1433,14 +1433,13 @@ end;
               if highlight = hl_novertexl then
                 glColor4f(1.0, 1.0, 1.0, 1.0);
 
-
-
-            if (MaterialSplit.Header.TriagleFormat = 0) then
-              glDrawElements(GL_TRIANGLES, High(MaterialSplit.Split[i].Index) + 1, GL_UNSIGNED_INT, @MaterialSplit.Split[i].Index[0])
-            else
-              glDrawElements(GL_TRIANGLE_STRIP, High(MaterialSplit.Split[i].Index) + 1, GL_UNSIGNED_INT, @MaterialSplit.Split[i].Index[0]);
-
           end;
+
+          if (MaterialSplit.Header.TriagleFormat = 0) then
+            glDrawElements(GL_TRIANGLES, High(MaterialSplit.Split[i].Index) + 1, GL_UNSIGNED_INT, @MaterialSplit.Split[i].Index[0])
+          else
+            glDrawElements(GL_TRIANGLE_STRIP, High(MaterialSplit.Split[i].Index) + 1, GL_UNSIGNED_INT, @MaterialSplit.Split[i].Index[0]);
+
         end;
 
         // experimental - particle emitters
@@ -1466,7 +1465,9 @@ end;
 
       end;
 
-    end;
+    end
+    else
+      glMultMatrixf(@N); // a guess: the original has room for N on the stack
 
   end;
 

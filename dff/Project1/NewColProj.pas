@@ -5,9 +5,27 @@ unit NewColProj;
 interface
 
 uses
-  RenderWareDFF, Windows, Messages, SysUtils, Classes, Graphics, Controls, Forms, Dialogs,
-  StdCtrls, ExtCtrls, ComCtrls, Buttons, OpenGL12, rwtxd, ActnColorMaps, ActnMan, XPMan,
-  CameraClass, Trackbar_32, EasyColorsForm;
+  ColObject, RenderWareDFF, Windows, Messages, SysUtils, Variants, Classes, Graphics, Controls,
+  Forms, Dialogs, StdCtrls, ExtCtrls, ComCtrls, Buttons, OpenGL12, ActnMan, ActnColorMaps, XPMan,
+  CameraClass, rwtxd, Trackbar_32, VectorGeometry;
+
+// 0x00071ebc (import thunk)
+function GenerateColFromDff(SourceDff: PChar; Mode: Integer; DestinationCol: PChar): Integer;
+  cdecl; external 'kdff.dll' name 'GenerateColFromDff';
+
+// 0x00071ec4 (import thunk)
+function AppendColToDff(SourceDff, SourceCol, DestinationDff: PChar): Integer;
+  cdecl; external 'kdff.dll' name 'AppendColToDff';
+
+// 0x00071ecc (import thunk)
+function ImportNVCFromDff(SourceDff, NightDff, DestinationDff: PChar): Integer;
+  cdecl; external 'kdff.dll' name 'ImportNVCFromDff';
+
+// 0x00071ed4 (import thunk)
+function EasyVertexColors(SourceDff: PChar; DayColor, NightColor: Cardinal;
+  DayX, DayY, DayZ, NightX, NightY, NightZ, Minimum, Maximum: Single;
+  DestinationDff: PChar): Integer;
+  cdecl; external 'kdff.dll' name 'EasyVertexColors';
 
 type
   TForm1 = class(TForm)
@@ -144,15 +162,7 @@ var
   // 0x00078aa4
   Form1: TForm1;
 
-implementation
-
-uses
-  ColObject;
-
-{$R *.dfm}
-
-// Descriptive global names; original spelling is not available.
-var
+  // Descriptive global names; original spelling is not available.
   // 0x00075fc0
   ViewAngleX: Single = -90.0;
   // 0x00075fc4
@@ -202,23 +212,12 @@ var
   // 0x00078b0c
   EditColorDialog: TColorDialog;
 
-// 0x00071ebc (import thunk)
-function GenerateColFromDff(SourceDff: PChar; Mode: Integer; DestinationCol: PChar): Integer;
-  cdecl; external 'kdff.dll' name 'GenerateColFromDff';
+implementation
 
-// 0x00071ec4 (import thunk)
-function AppendColToDff(SourceDff, SourceCol, DestinationDff: PChar): Integer;
-  cdecl; external 'kdff.dll' name 'AppendColToDff';
+uses
+  EasyColorsForm;
 
-// 0x00071ecc (import thunk)
-function ImportNVCFromDff(SourceDff, NightDff, DestinationDff: PChar): Integer;
-  cdecl; external 'kdff.dll' name 'ImportNVCFromDff';
-
-// 0x00071ed4 (import thunk)
-function EasyVertexColors(SourceDff: PChar; DayColor, NightColor: Cardinal;
-  DayX, DayY, DayZ, NightX, NightY, NightZ, Minimum, Maximum: Single;
-  DestinationDff: PChar): Integer;
-  cdecl; external 'kdff.dll' name 'EasyVertexColors';
+{$R *.dfm}
 
 // 0x000726e8
 procedure InitializeGL;
@@ -319,7 +318,7 @@ end;
 // 0x00072c10
 procedure TForm1.SetPedModelExportType;
 var
-  Rotation: TMatrix3f;
+  Rotation: RenderWareDFF.TMatrix3f;
 begin
   if IsPedModel = True then
   begin
