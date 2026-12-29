@@ -15,7 +15,7 @@ float fRestartWaitTime=0.0f;
 int CanFileBeOpenedForReading(char * filename);
 
 char szGameModeFile[256];
-DWORD dwStartTick;
+DWORD dwStartTick = 0;
 
 //----------------------------------------------------
 // 0x493380

@@ -477,7 +477,7 @@ void CPlayerPool::SendIngameTimers()
 //----------------------------------------------------
 
 unsigned int uiUniqueIps[MAX_PLAYERS] = {0};
-int iUniqueIpCount = 0;
+int iUniqueIpCount;
 
 void CPlayerPool::UpdateUniqueIpCount()
 {

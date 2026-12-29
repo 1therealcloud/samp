@@ -21,9 +21,7 @@ AuthKeyEntry AuthKeyTable[256] = {
 };
 
 #include "main.h"
-#ifdef LINUX
-#include <iostream>
-#endif
+#include "../ttmath/ttmath.h"
 
 #define AUTH_TYPE_INVALID	0
 #define AUTH_TYPE_PLAYER	1
