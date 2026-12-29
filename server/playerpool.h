@@ -166,7 +166,7 @@ public:
 
 	int GetPlayerCount() { return m_iPlayerCount; };
 	int GetLastPlayerID() { return m_iLastPlayerID; };
-	int GetUniqueIpCount() { return m_iUniqueIpCount; };
+	WORD GetUniqueIpCount() { return m_iUniqueIpCount; };
 	int GetNPCCount();
 	int GetHumanCount();
 	void UpdateLastPlayerID();

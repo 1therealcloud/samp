@@ -694,7 +694,7 @@ void UpdateScoresPingsIPs(RPCParameters *rpcParams)
 		x++;
 	}
 
-	bsParams.Write((WORD)pPlayerPool->GetUniqueIpCount());
+	bsParams.Write(pPlayerPool->GetUniqueIpCount());
 
 	pRak->RPC(RPC_UpdateScoresPingsIPs,&bsParams,HIGH_PRIORITY,RELIABLE,0,sender,false,false);
 }
