@@ -149,7 +149,7 @@ void ClientJoin(RPCParameters *rpcParams)
 		return;
 	}
 
-	if(byteMod != (BYTE)pNetGame->m_bInstagib) {
+	if(byteMod != pNetGame->m_byteMod) {
 		byteRejectReason = REJECT_REASON_BAD_MOD;
 		bsReject.Write(byteRejectReason);
 		pRak->RPCDirect(RPC_ConnectionRejected,&bsReject,HIGH_PRIORITY,UNRELIABLE,0,sender,false,false,UNASSIGNED_NETWORK_ID,0);
@@ -263,7 +263,7 @@ void NPCJoin(RPCParameters *rpcParams)
 		return;
 	}
 
-	if(byteMod != (BYTE)pNetGame->m_bInstagib) {
+	if(byteMod != pNetGame->m_byteMod) {
 		byteRejectReason = REJECT_REASON_BAD_MOD;
 		bsReject.Write(byteRejectReason);
 		pRak->RPC(RPC_ConnectionRejected,&bsReject,HIGH_PRIORITY,RELIABLE,0,sender,false,false);

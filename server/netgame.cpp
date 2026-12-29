@@ -34,7 +34,6 @@ BYTE GetPacketID(Packet *p)
 	if (p==0) return 255;
 
 	if ((unsigned char)p->data[0] == ID_TIMESTAMP) {
-		assert(p->length > sizeof(unsigned char) + sizeof(unsigned long));
 		return (unsigned char) p->data[sizeof(unsigned char) + sizeof(unsigned long)];
 	}
 	else return (unsigned char) p->data[0];
@@ -66,7 +65,7 @@ CNetGame::CNetGame()
 	m_pLabelPool = NULL;
 	m_pActorPool = NULL;
 	m_bLanMode = FALSE;
-	m_bInstagib = true;
+	m_byteMod = 1;
 
 	fRestartWaitTime = 0.0f;
 	m_bAllowWeapons = false;
@@ -93,6 +92,10 @@ CNetGame::CNetGame()
 
 	m_pScriptTimers = new CScriptTimers;
 	m_pHttpRequests = new CHttpRequests;
+
+	#ifndef WIN32
+		m_dElapsedTime = 0.0;
+	#endif
 
 	if(pConsole->GetIntVariable("maxplayers") > MAX_PLAYERS) {
 		pConsole->SetIntVariable("maxplayers", MAX_PLAYERS);
@@ -470,23 +473,25 @@ void CNetGame::MasterServerAnnounce(float fElapsedTime)
 {
 	static float fRemainingTime = 0.0f;
 	fRemainingTime -= fElapsedTime;
-	char szPort[32];
-	char szParams[256];
 
 	if(fRemainingTime <= 0.0f)
 	{
+		char szPort[32];
 		fRemainingTime = 300.0f; // 300secs = 5mins.
 		sprintf(szPort,"%d",pConsole->GetIntVariable("port"));
 		char *szBind = pConsole->GetStringVariable("bind");
-		sprintf(szParams,"%s",szPort);
+		if(szBind && !strlen(szBind)) szBind = NULL;
 
 #ifdef WIN32
+		char szParams[256];
+		sprintf(szParams,"%s",szPort);
 		ShellExecute(0,"open","announce.exe",szParams,NULL,SW_HIDE);
 #else
-		char szCurrentDir[256];
 		char szAnnounceCmd[256];
+		char szCurrentDir[256];
 		getcwd(szCurrentDir,256);
-		sprintf(szAnnounceCmd,"%s/announce %s &",szCurrentDir,szPort);
+		if(szBind) sprintf(szAnnounceCmd,"%s/announce %s %s &",szCurrentDir,szPort,szBind);
+		else sprintf(szAnnounceCmd,"%s/announce %s &",szCurrentDir,szPort);
 		//printf("Running announce. %s",szAnnounceCmd);
 		system(szAnnounceCmd);
 #endif
@@ -622,6 +627,10 @@ void CNetGame::Process()
 
 	// Execute the tick event for loaded plugins
 	pPlugins->DoProcessTick();
+
+	#ifndef WIN32
+		m_dElapsedTime += (double)fElapsedTime;
+	#endif
 }
 //----------------------------------------------------
 // 0x493a40
@@ -712,8 +721,7 @@ BOOL CNetGame::ShouldSkipForDistance(float fDistance)
 {
 	if(!(fDistance < 150.0f))
 	{
-		int iSendRate = 1;
-		if(!(fDistance < 250.0f)) iSendRate = 2;
+		int iSendRate = (fDistance < 250.0f) ? 1 : 2;
 		if(rand() % iSendRate) return TRUE;
 	}
 	return FALSE;
@@ -899,8 +907,8 @@ void CNetGame::Packet_InGameRcon(Packet* packet)
 
 	if(!GetPlayerPool()) return;
 
+	CPlayer* pPlayer = GetPlayerPool()->GetAt((PLAYERID)packet->playerIndex);
 	PLAYERID PlayerID = (PLAYERID)packet->playerIndex;
-	CPlayer* pPlayer = GetPlayerPool()->GetAt(PlayerID);
 
 	BYTE bytePacketID=0;
 	bsRcon.Read(bytePacketID);
@@ -1060,15 +1068,14 @@ void CNetGame::Packet_UnoccupiedSync(Packet *p)
 	BYTE					bytePacketID=0;
 	UNOCCUPIED_SYNC_DATA	unSync;
 	MATRIX4X4				matWorld;
-	bool					bOccupied;
 
 	bsUnocSync.Read(bytePacketID);
 	bsUnocSync.Read((PCHAR)&unSync,sizeof(UNOCCUPIED_SYNC_DATA));
-
-	if(!pPlayer || !GetVehiclePool()->GetSlotState(unSync.VehicleID) ||
-		!pPlayer->IsVehicleStreamedIn(unSync.VehicleID)) return;
+	if(!pPlayer || !GetVehiclePool()->GetSlotState(unSync.VehicleID)) return;
+	if(!pPlayer->IsVehicleStreamedIn(unSync.VehicleID)) return;
 
 	CVehicle *pVehicle = GetVehiclePool()->GetAt(unSync.VehicleID);
+	bool bOccupied = false;
 
 	matWorld.pos = unSync.vecPos;
 	matWorld.up = unSync.vecUp;
@@ -1076,9 +1083,8 @@ void CNetGame::Packet_UnoccupiedSync(Packet *p)
 
 	if(unSync.byteSeatID == 0)
 	{
-		BOOL bIsOccupied = pVehicle->IsOccupied();
-		if(bIsOccupied) return;
-		if(m_pVehiclePool->GetClosestPlayer(unSync.VehicleID) != PlayerID) return;
+		if(pVehicle->IsOccupied()) return;
+		if(GetVehiclePool()->GetClosestPlayer(unSync.VehicleID) != PlayerID) return;
 		bOccupied = false;
 	}
 	else
@@ -1092,13 +1098,16 @@ void CNetGame::Packet_UnoccupiedSync(Packet *p)
 
 	if(pFilterScripts && pGameMode)
 	{
-		if(!pFilterScripts->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,
-			&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed)) return;
-		if(!pGameMode->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,
-			&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed)) return;
+		int iFilterRet = 1;
+		int iGameRet = 1;
 
-		pVehicle->Update(PlayerID,&matWorld,unSync.fHealth,INVALID_ID,bOccupied);
-		pPlayer->StoreUnoccupiedSyncData(&unSync);
+		iFilterRet = pFilterScripts->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed);
+		if(iFilterRet) iGameRet = pGameMode->OnUnoccupiedVehicleUpdate(unSync.VehicleID,(cell)p->playerIndex,unSync.byteSeatID,&pVehicle->m_vecPos,&unSync.vecPos,&unSync.vecMoveSpeed);
+		if(iFilterRet && iGameRet)
+		{
+			pVehicle->Update(PlayerID,&matWorld,unSync.fHealth,INVALID_ID,bOccupied);
+			pPlayer->StoreUnoccupiedSyncData(&unSync);
+		}
 	}
 }
 
@@ -1122,22 +1131,30 @@ void CNetGame::Packet_BulletSync(Packet *p)
 
 	if(btSync.byteHitType == BULLET_HIT_TYPE_OBJECT)
 	{
-		if(pNetGame->GetObjectPool()->GetSlotState(btSync.wHitID)) {
+		if(pNetGame->GetObjectPool()->GetAt(btSync.wHitID)) {
 			btSync.byteHitType = BULLET_HIT_TYPE_OBJECT;
-		} else if(pNetGame->GetObjectPool()->GetPlayerSlotState((PLAYERID)p->playerIndex,btSync.wHitID)) {
+		} else if(pNetGame->GetObjectPool()->GetAtIndividual((PLAYERID)p->playerIndex,btSync.wHitID)) {
 			btSync.byteHitType = BULLET_HIT_TYPE_PLAYER_OBJECT;
 		}
 	}
 
+	if(pPlayer)
+	{
 	memcpy(&pPlayer->m_LastBullet,&btSync,sizeof(BULLET_SYNC_DATA));
 
 	CFilterScripts *pFilterScripts = m_pFilterScripts;
 	CGameMode *pGameMode = m_pGameMode;
 
-	if(pFilterScripts->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset) &&
-		pGameMode->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset))
+	int iFilterRet = 1;
+	int iGameRet = 1;
+
+	iFilterRet = pFilterScripts->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset);
+	if(iFilterRet) iGameRet = pGameMode->OnPlayerWeaponShot((cell)p->playerIndex,btSync.byteWeaponID,btSync.byteHitType,btSync.wHitID,&btSync.vecHitOffset);
+
+	if(iFilterRet && iGameRet)
 	{
 		pPlayer->ProcessBulletSync(&btSync);
+	}
 	}
 }
 
@@ -1204,11 +1221,11 @@ void CNetGame::Packet_WeaponsUpdate(Packet *p)
 	if(p->length > 3) byteLength = (p->length - 3) / 4;
 	
 	BYTE bytePacketID;
+	WORD wordAmmo;
 	PLAYERID TargetPlayerID;
 	WORD wTargetActorID;
 	BYTE byteIndex;
 	BYTE byteWeapon;
-	WORD wordAmmo;
 
 	bsData.Read(bytePacketID);
 	
@@ -1292,9 +1309,9 @@ void CNetGame::ProcessClientJoin(PLAYERID PlayerID)
 void CNetGame::SendClientMessage(PLAYERID PlayerID, DWORD dwColor, char* szMessage, ...)
 {
 	va_list va;
-	va_start(va, szMessage);
 	char szBuffer[1024];
 	memset(szBuffer,0,sizeof(szBuffer));
+	va_start(va, szMessage);
 	vsprintf(szBuffer, szMessage, va);
 	va_end(va);
 
@@ -1327,9 +1344,9 @@ void CNetGame::SendClientMessageNoFormat(PLAYERID PlayerID, DWORD dwColor, char*
 void CNetGame::SendClientMessageToAll(DWORD dwColor, char* szMessage, ...)
 {
 	va_list va;
-	va_start(va, szMessage);
 	char szBuffer[1024];
 	memset(szBuffer,0,sizeof(szBuffer));
+	va_start(va, szMessage);
 	vsprintf(szBuffer, szMessage, va);
 	va_end(va);
 
@@ -1387,9 +1404,9 @@ void CNetGame::InitGameForPlayer(PLAYERID PlayerID)
 		bsInitGame.Write((BYTE)0);
 	}
 
-	CVehiclePool *pVehiclePool = m_pVehiclePool;
 	BYTE byteModelCount[212];
 	memset(byteModelCount,0,sizeof(byteModelCount));
+	CVehiclePool *pVehiclePool = m_pVehiclePool;
 	if(pVehiclePool) memcpy(byteModelCount,pVehiclePool->m_byteModelCount,sizeof(byteModelCount));
 	bsInitGame.Write((PCHAR)byteModelCount,sizeof(byteModelCount));
 
@@ -1462,8 +1479,8 @@ void CNetGame::KickPlayer(PLAYERID KickPlayer)
 {
 	if(KickPlayer < MAX_PLAYERS)
 	{
-		PlayerID plr = m_pRak->GetPlayerIDFromIndexAnyState(KickPlayer);
-		if(plr != UNASSIGNED_PLAYER_ID) m_pRak->Kick(plr);
+		PlayerID plr = GetRakServer()->GetPlayerIDFromIndexAnyState(KickPlayer);
+		if(plr != UNASSIGNED_PLAYER_ID) GetRakServer()->Kick(plr);
 		if(m_pPlayerPool->GetSlotState(KickPlayer)) m_pPlayerPool->Delete(KickPlayer,2);
 	}
 }

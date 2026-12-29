@@ -6839,8 +6839,7 @@ static cell AMX_NATIVE_CALL n_PlayCrimeReportForPlayer(AMX *amx, cell *params)
 			if(pVehicle)
 			{
 				iVehicleType = pVehicle->m_SpawnInfo.iVehicleType;
-				iColor1 = pVehicle->m_CarModInfo.iColor0;
-				if(iColor1 == -1) iColor1 = pVehicle->m_SpawnInfo.iColor1;
+				iColor1 = (pVehicle->m_CarModInfo.iColor0 != -1) ? pVehicle->m_CarModInfo.iColor0 : pVehicle->m_SpawnInfo.iColor1;
 
 				bsData.Write((PLAYERID)params[2]);
 				bsData.Write((int)1);

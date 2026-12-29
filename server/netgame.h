@@ -82,7 +82,7 @@ public:
 	float						m_fGravity;
 	int							m_iDeathDropMoney;
 	bool						m_bZoneNames;
-	bool						m_bInstagib;
+	BYTE						m_byteMod;
 	bool						m_bLimitGlobalChatRadius; // limit global player chat to other players within a certain radius
 	bool						m_bUseCJWalk;
 	float						m_fGlobalChatRadius; // limit global chat radius
@@ -94,6 +94,10 @@ public:
 	float						m_fPlayerMarkerRadius;
 	BOOL						m_bVehicleFriendlyFire;
 	int							m_iUnused;
+
+	#ifndef WIN32
+		double					m_dElapsedTime;
+	#endif
 
 	// CLASS SYSTEM
 	int							m_iSpawnsAvailable;

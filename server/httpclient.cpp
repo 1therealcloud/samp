@@ -259,7 +259,7 @@ void CHttpClient::InitRequest(int iType, char *szURL, char *szPostData, char *sz
 	char *port_char;			// position of ':' if any
 	unsigned int slash_pos;		// position of first '/' numeric
 	char *slash_ptr;
-	char szUseURL[MAX_URL_LENGTH+1];	// incase we have to cat something to it.
+	char szUseURL[MAX_URL_LENGTH+1] = {0};	// incase we have to cat something to it.
 
 	memset(szUseURL,0,sizeof(szUseURL));
 	strncpy(szUseURL,szURL,MAX_URL_LENGTH);
@@ -312,8 +312,8 @@ void CHttpClient::HandleEntity()
 	bool		  header_got = false;
 	bool		  has_content_len = false;
 	int			  content_len = 0;
-	char		  content_len_str[65];
 	char		  buffer[RECV_BUFFER_SIZE];
+	char		  content_len_str[65];
 	char		  *head_end;
 	char		  *pcontent_buf;
 
