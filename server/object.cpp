@@ -120,14 +120,15 @@ void CObject::SpawnForPlayer(PLAYERID ForPlayerID)
 		bsObjectSpawn.Write(m_vecAttachedRotation.X);
 		bsObjectSpawn.Write(m_vecAttachedRotation.Y);
 		bsObjectSpawn.Write(m_vecAttachedRotation.Z);
-		bsObjectSpawn.Write(m_byteSyncRotation);
+		BYTE byteSyncRotationV = m_byteSyncRotation;
+		bsObjectSpawn.Write(byteSyncRotationV);
 	}
 
 	bsObjectSpawn.Write((BYTE)m_iMaterialCount);
-
-	int i = 0;
 	if(m_iMaterialCount > 0)
 	{
+		int i;
+		i = 0;
 		while(i != m_iMaterialCount)
 		{
 			WriteMaterial(i, &bsObjectSpawn);

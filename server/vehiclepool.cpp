@@ -123,26 +123,23 @@ void CVehiclePool::SpawnForPlayer(VEHICLEID VehicleID, PLAYERID ForPlayerID)
 	if(!pVehicle) return;
 
 	if( (pVehicle->m_matWorld.up.X != 0.0f || pVehicle->m_matWorld.up.Y != 0.0f) &&
-		pVehicle->GetSpawnInfo()->iVehicleType != 537 && pVehicle->GetSpawnInfo()->iVehicleType != 538 ) {
-		// the current heading
-		float fX = -pVehicle->m_matWorld.up.X;
-		float fY = pVehicle->m_matWorld.up.Y;
-		NewVehicle.fRotation = atan2(fX, fY) * DEGREES_PER_RADIAN;
+		pVehicle->m_SpawnInfo.iVehicleType != 537 && pVehicle->m_SpawnInfo.iVehicleType != 538 ) {
+		NewVehicle.fRotation = (float)atan2(-pVehicle->m_matWorld.up.X, pVehicle->m_matWorld.up.Y) * 180.0f / 3.1415927f;
 		if(NewVehicle.fRotation < 0.0f) NewVehicle.fRotation += 360.0f;
 		else if(NewVehicle.fRotation >= 360.0f) NewVehicle.fRotation -= 360.0f;
 	} else {
-		NewVehicle.fRotation = pVehicle->GetSpawnInfo()->fRotation;
+		NewVehicle.fRotation = pVehicle->m_SpawnInfo.fRotation;
 	}
 
 	NewVehicle.VehicleID = VehicleID;
-	NewVehicle.iVehicleType = pVehicle->GetSpawnInfo()->iVehicleType;
+	NewVehicle.iVehicleType = pVehicle->m_SpawnInfo.iVehicleType;
 	NewVehicle.vecPos.X = pVehicle->m_matWorld.pos.X;
 	NewVehicle.vecPos.Y = pVehicle->m_matWorld.pos.Y;
 	NewVehicle.vecPos.Z = pVehicle->m_matWorld.pos.Z;
-	NewVehicle.byteColor1 = pVehicle->GetSpawnInfo()->iColor1;
-	NewVehicle.byteColor2 = pVehicle->GetSpawnInfo()->iColor2;
+	NewVehicle.byteColor1 = pVehicle->m_SpawnInfo.iColor1;
+	NewVehicle.byteColor2 = pVehicle->m_SpawnInfo.iColor2;
 	NewVehicle.fHealth = pVehicle->m_fHealth;
-	NewVehicle.byteInterior = pVehicle->GetSpawnInfo()->iInterior;
+	NewVehicle.byteInterior = pVehicle->m_SpawnInfo.iInterior;
 	NewVehicle.dwDoorDamageStatus = pVehicle->m_dwDoorDamageStatus;
 	NewVehicle.dwPanelDamageStatus = pVehicle->m_dwPanelDamageStatus;
 	NewVehicle.byteLightDamageStatus = pVehicle->m_byteLightDamageStatus;

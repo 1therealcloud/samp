@@ -26,7 +26,7 @@ void CPlayerPool::UpdateLastPlayerID()
 CPlayerPool::CPlayerPool()
 {
 	// loop through and initialize all net players to null and slot states to false
-	for(int i = 0; i < MAX_PLAYERS; i++) {
+	for(PLAYERID i = 0; i < MAX_PLAYERS; i++) {
 		m_bPlayerSlotState[i] = FALSE;
 		m_pPlayers[i] = NULL;
 		m_pRemoteSystem[i] = NULL;
@@ -216,8 +216,7 @@ BOOL CPlayerPool::Process(float fElapsedTime)
 
 void CPlayerPool::SpawnForPlayer(PLAYERID PlayerID, PLAYERID ForPlayerID)
 {
-	CPlayer *pPlayer = GetAt(PlayerID);
-	if(pPlayer) pPlayer->SpawnForPlayer(ForPlayerID);
+	if(GetAt(PlayerID)) GetAt(PlayerID)->SpawnForPlayer(ForPlayerID);
 }
 
 //----------------------------------------------------
@@ -374,11 +373,13 @@ void CPlayerPool::StreamVehicleInForAll(VEHICLEID VehicleID)
 
 void CPlayerPool::StreamPlayerOutForAll(PLAYERID PlayerID)
 {
+	PLAYERID i = 0;
 	int iLast = m_iLastPlayerID;
-	for(PLAYERID i = 0; i <= iLast; i++) {
+	while(i <= iLast) {
 		if(i != PlayerID && m_bPlayerSlotState[i] && m_pPlayers[i] && m_pPlayers[i]->IsPlayerStreamedIn(PlayerID)) {
 			m_pPlayers[i]->StreamPlayerOut(PlayerID);
 		}
+		i++;
 	}
 }
 
@@ -451,8 +452,10 @@ int CPlayerPool::GetNPCCount()
 {
 	int i = 0;
 	int iCount = 0;
-	for(; i <= m_iLastPlayerID; i++) {
+	int iLast = m_iLastPlayerID;
+	while(i <= iLast) {
 		if(GetSlotState(i) && m_bIsNPC[i]) iCount++;
+		i++;
 	}
 	return iCount;
 }
@@ -471,7 +474,8 @@ void CPlayerPool::SendIngameTimers()
 
 bool CPlayerPool::IsValidID(PLAYERID PlayerID)
 {
-	return PlayerID < MAX_PLAYERS;
+	if(PlayerID >= MAX_PLAYERS) return false;
+	return true;
 }
 
 //----------------------------------------------------
@@ -491,15 +495,17 @@ void CPlayerPool::UpdateUniqueIpCount()
 		if(GetSlotState(i)) {
 		::PlayerID Player = pNetGame->GetRakServer()->GetPlayerIDFromIndex(i);
 		int x = 0;
+		bool bFound = false;
 		while(x != iUniqueIpCount) {
-			if(uiUniqueIps[x] == Player.binaryAddress) goto next;
+			if(uiUniqueIps[x] == Player.binaryAddress) { bFound = true; break; }
 			x++;
 		}
+		if(!bFound) {
 		uiUniqueIps[iUniqueIpCount] = Player.binaryAddress;
 		iUniqueIpCount++;
 		m_iUniqueIpCount++;
 		}
-next:
+		}
 		i++;
 	}
 }
