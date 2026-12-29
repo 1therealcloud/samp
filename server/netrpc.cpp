@@ -11,7 +11,7 @@
 
 // ttmath asserts are compiled in, as in the client's auth.cpp
 #define TTMATH_DEBUG
-#include <ttmath.h>
+#include "../ttmath/ttmath.h"
 
 #include "artwork.h"
 #include "runutil.h"

@@ -36,7 +36,7 @@ char* format_amxstring(AMX *amx, cell *params, int parm, int &len);
 
 //----------------------------------------------------------------------------------
 
-static char szEmptyString[1];
+static char szEmptyString[] = "";
 
 //----------------------------------------------------------------------------------
 

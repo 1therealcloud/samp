@@ -226,6 +226,7 @@ VEHICLE_MODEL_INFO VehicleModelInfo[212] =
 };
 
 VECTOR vecModelInfoReturn;
+float fModelInfoReturn; // not used by the server
 
 //----------------------------------------------------------
 

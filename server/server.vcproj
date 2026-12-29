@@ -527,7 +527,7 @@
 				RelativePath="..\raknet\ReplicaEnums.h">
 			</File>
 			<File
-				RelativePath="..\raknet\replicamanager.cpp">
+				RelativePath="..\raknet\ReplicaManager.cpp">
 			</File>
 			<File
 				RelativePath="..\raknet\ReplicaManager.h">

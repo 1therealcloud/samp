@@ -1231,7 +1231,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\raknet\replicamanager.cpp">
+				RelativePath="..\raknet\ReplicaManager.cpp">
 				<FileConfiguration
 					Name="Debug|Win32">
 					<Tool

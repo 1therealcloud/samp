@@ -14,6 +14,7 @@ CNetGame		*pNetGame	= NULL;
 CConsole		*pConsole	= NULL;
 CPlugins		*pPlugins	= NULL;
 CArtwork		*pArtwork	= NULL;
+CServerVars		ServerVars;
 
 PLAYERID	RconUser	= INVALID_PLAYER_ID;
 SOCKET		sockRconReply=INVALID_SOCKET;
@@ -51,8 +52,6 @@ unsigned int _uiRndSrvChallenge = 0;
 unsigned int _uiRndSrvCookieKey = 0;
 DWORD		dwCookieKeyTime = 0;
 int			iCookieLogging = 0;
-
-CServerVars	ServerVars;
 
 #ifdef WIN32
 extern LONG WINAPI exc_handler(_EXCEPTION_POINTERS* exc_inf);

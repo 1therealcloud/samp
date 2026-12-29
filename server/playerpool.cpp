@@ -476,8 +476,8 @@ bool CPlayerPool::IsValidID(PLAYERID PlayerID)
 
 //----------------------------------------------------
 
-int iUniqueIpCount = 0;
 unsigned int uiUniqueIps[MAX_PLAYERS] = {0};
+int iUniqueIpCount = 0;
 
 void CPlayerPool::UpdateUniqueIpCount()
 {

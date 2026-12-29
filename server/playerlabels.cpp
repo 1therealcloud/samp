@@ -84,6 +84,16 @@ void CPlayer3DLabels::Update(WORD wLabelID, DWORD dwColor, char *szText)
 
 //----------------------------------------------------
 
+CPlayer3DLabels::~CPlayer3DLabels()
+{
+	for (WORD wLabelID = 0; wLabelID < MAX_3DTEXT_PLAYER; wLabelID++)
+	{
+		if (m_bSlotState[wLabelID]) Delete(wLabelID);
+	}
+}
+
+//----------------------------------------------------
+
 void CPlayer3DLabels::Hide(WORD wLabelID)
 {
 	RakNet::BitStream bsLabel;
@@ -92,16 +102,6 @@ void CPlayer3DLabels::Hide(WORD wLabelID)
 	{
 		bsLabel.Write(wSendID);
 		pNetGame->SendRPC(RPC_ScrDestroy3DTextLabel, &bsLabel, m_PlayerID, 2);
-	}
-}
-
-//----------------------------------------------------
-
-CPlayer3DLabels::~CPlayer3DLabels()
-{
-	for (WORD wLabelID = 0; wLabelID < MAX_3DTEXT_PLAYER; wLabelID++)
-	{
-		if (m_bSlotState[wLabelID]) Delete(wLabelID);
 	}
 }
 

@@ -23,8 +23,8 @@ typedef struct _SQLiteResult
 	int nCurrentRow;
 } SQLiteResult;
 
-CModelArray<SQLiteResult*> DbResults;
 CModelArray<sqlite3*> DbFiles;
+CModelArray<SQLiteResult*> DbResults;
 
 //----------------------------------------------------------
 

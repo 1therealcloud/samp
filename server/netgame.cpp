@@ -12,11 +12,10 @@
 #include "../raknet/DatagramEncryption.h"
 
 float fRestartWaitTime=0.0f;
-DWORD dwStartTick;
-
 int CanFileBeOpenedForReading(char * filename);
 
 char szGameModeFile[256];
+DWORD dwStartTick;
 
 //----------------------------------------------------
 // 0x493380
