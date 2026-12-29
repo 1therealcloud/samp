@@ -104,7 +104,7 @@ void DatagramTransform(unsigned char evenKey, unsigned char oddKey, unsigned cha
 		if (odd == 0)
 		{
 			data[i] ^= evenKey;
-			odd = 1;
+			odd++;
 		}
 		else
 		{
@@ -117,11 +117,12 @@ void DatagramTransform(unsigned char evenKey, unsigned char oddKey, unsigned cha
 // 0x0001f170
 void EncodeDatagram(unsigned char *output, const char *data, int *length)
 {
-	unsigned char key = (unsigned char)datagramPortKey;
-	output[0] = DatagramChecksum((const unsigned char *)data, *length);
+	unsigned char evenKey = (unsigned char)(datagramPortKey & 0xFF00) >> 8; // always 0
+	unsigned char oddKey = (unsigned char)datagramPortKey;
+	*(char *)output = DatagramChecksum((const unsigned char *)data, *length);
 	memcpy(output + 1, data, *length);
-	DatagramTransform(0, key, output + 1, *length);
-	(*length)++;
+	DatagramTransform(evenKey, oddKey, output + 1, *length);
+	*length = *length + 1;
 }
 #endif
 

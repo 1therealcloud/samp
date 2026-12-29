@@ -35,7 +35,7 @@
 
 /// The largest value for an UDP datagram
 /// \sa RakPeer::SetMTUSize()
-#ifdef SAMPSRV
+#if defined(SAMPSRV) || defined(SAMPBOT)
 #define MAXIMUM_MTU_SIZE 576
 #else
 #define MAXIMUM_MTU_SIZE 1492

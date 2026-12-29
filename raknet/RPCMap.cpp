@@ -15,6 +15,7 @@
 /// option) any later version.
 
 #include "RPCMap.h"
+#include "DS_List.h"
 #include <string.h>
 
 // for samp compatibility: use a direct 256-entry RPC table
@@ -62,5 +63,6 @@ void RPCMap::AddIdentifierWithFunction(unsigned char uniqueIdentifier, void *fun
     node->uniqueIdentifier = uniqueIdentifier;
     node->functionPointer = functionPointer;
     node->isPointerToMember = isPointerToMember;
-    rpcSet[uniqueIdentifier] = node;
+    RPCIndex index = uniqueIdentifier;
+    rpcSet[index] = node;
 }

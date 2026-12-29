@@ -93,6 +93,9 @@ void PacketLogger::OnInternalPacket(InternalPacket *internalPacket, unsigned fra
 
 	if (isSend)
 		return;
+
+	if (isSend)
+		strcpy(sendType, "Snd");
 	else
 		strcpy(sendType, "Rcv");
 
