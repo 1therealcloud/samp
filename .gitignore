@@ -1,0 +1,42 @@
+# visual studio 6, .net 2003
+[Dd]ebug/
+[Rr]elease/
+*.ncb
+*.suo
+*.opt
+*.plg
+*.user
+*.aps
+*.ilk
+*.pch
+*.idb
+BuildLog.htm
+
+# delphi 7
+*.dcu
+*.ddp
+*.dsk
+*.~*
+__history/
+**/exgui/*.exe
+**/exgui/*.map
+**/exgui/*.drc
+**/pawno/*.exe
+**/pawno/*.map
+**/Project1/*.exe
+**/Project1/*.map
+**/Project1/*.drc
+
+# linux
+*.o
+samp03svr
+samp-npc
+
+# os
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# python
+__pycache__/
+!02x/pawno/pawncc.exe

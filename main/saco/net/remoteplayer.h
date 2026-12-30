@@ -1,0 +1,218 @@
+#ifndef REMOTEPLAYER_H
+#define REMOTEPLAYER_H
+
+#include "net/localplayer.h"
+
+#include <stddef.h>
+#include <windows.h>
+
+struct VECTOR;
+class MATRIX4X4;
+#pragma pack(push, 1)
+class CPlayerPed;
+class CVehicle;
+class CRemotePlayer
+{
+public:
+    // 0x00017790
+    void ShowNameTag(BYTE show)
+    {
+        m_bShowNameTag = show != 0;
+    }
+    // 0x000739c0
+    float GetReportedHealth()
+    {
+        return m_fReportedHealth;
+    }
+    // 0x000739d0
+    float GetReportedArmour()
+    {
+        return m_fReportedArmour;
+    }
+    // 0x00008180
+    void SetTeam(BYTE team)
+    {
+        m_byteTeam = team;
+    }
+    // 0x000a21e0
+    BYTE GetTeam();
+    // 0x00001070
+    CPlayerPed* GetPlayerPed()
+    {
+        return m_pPlayerPed;
+    }
+    // 0x00001080
+    BOOL IsActive()
+    {
+        return m_pPlayerPed && m_byteState != 0;
+    }
+    // 0x000010a0
+    CVehicle* GetVehicle()
+    {
+        return m_pCurrentVehicle;
+    }
+
+    // 0x00002dc0
+    BYTE GetState()
+    {
+        return m_byteState;
+    }
+    // 0x000135d0
+    void SetID(WORD id)
+    {
+        m_PlayerID = id;
+    }
+    // 0x000135e0
+    WORD GetID()
+    {
+        return m_PlayerID;
+    }
+    // 0x000135f0
+    void SetNpc(DWORD value)
+    {
+        m_bIsNPC = value;
+    }
+    // 0x00013600
+    void ResetStateAndLabels()
+    {
+        m_byteState = 0;
+        m_bShowNameTag = 1;
+    }
+    // 0x00014220
+    BYTE GetSpecialAction();
+    // 0x00014230
+    DWORD IsNpc();
+
+    WORD m_PlayerID, m_VehicleID;
+    CPlayerPed* m_pPlayerPed;
+    CVehicle* m_pCurrentVehicle;
+    DWORD m_dwStreamUpdate, m_bShowNameTag, m_dwJetpackState;
+    BYTE m_byteSpecialAction, m_byteTeam, m_byteState, m_byteSeatID;
+    DWORD m_bIsNPC, m_bPassengerDriveByMode;
+    PASSENGER_SYNC_DATA m_psSync;
+    ONFOOT_SYNC_DATA m_ofSync;
+    INCAR_SYNC_DATA m_icSync;
+    TRAILER_SYNC_DATA m_trSync;
+    AIM_SYNC_DATA m_aimSync;
+    BYTE _pad114[12];
+    VECTOR m_vecOnfootTargetPos, m_vecOnfootTargetSpeed;
+    VECTOR m_vecIncarTargetPos, m_vecIncarTargetSpeed;
+    MATRIX4X4 m_matIncarTarget;
+    VECTOR m_vecPositionInaccuracy;
+    GameQuaternion m_quatIncarTargetRotation;
+    float m_fReportedArmour, m_fReportedHealth;
+    VECTOR m_vecReferencePosition;
+    DWORD m_dwAppliedAnimation;
+    BYTE m_byteUpdateFromNetwork;
+    DWORD m_dwLastUpdateTick, m_dwLastNetworkTimestamp;
+    // set by the animation rpc even without a ped
+    DWORD m_dwScriptedAnimation;
+    DWORD m_dwStatus;
+    VECTOR m_vecHeadDirection;
+    DWORD m_dwLastHeadUpdate, m_dwLastHeadTaskTick;
+    DWORD m_bMarkerEnabled;
+    int m_iMarkerX, m_iMarkerY, m_iMarkerZ;
+    DWORD m_dwMarkerID;
+
+    // 0x00015600
+    void StoreUnoccupiedSyncData(const void* data);
+    // 0x00015950
+    void StoreTrailerFullSyncData(const void* data);
+    // 0x00016010
+    void StoreBulletSyncData(const void* data);
+    // 0x00016230
+    void SetState(BYTE state);
+    // 0x00016310
+    void Process();
+    // 0x00014240
+    void ProcessHead();
+    // 0x00014390
+    void SetMarkerState(BOOL enabled);
+    // 0x000143d0
+    void SetMarkerPosition(short x, short y, short z);
+    // 0x00014470
+    BOOL HasSurfingTarget();
+    // 0x000144a0
+    BOOL SurfingOnObject();
+    // 0x00014780
+    void ProcessSpecialActions();
+    // 0x000149f0
+    void UpdateOnFootPositionAndSpeed();
+    // 0x00014c00
+    void UpdateOnfootXYSpeedAndPosition();
+    // 0x00014ec0
+    void UpdateInCarMatrixAndSpeed();
+    // 0x00014d80
+    void UpdateOnfootRotation();
+    // 0x000151c0
+    void UpdateIncarRotation();
+    // 0x000153a0
+    void UpdateTrainDriverMatrixAndSpeed(const MATRIX4X4* matrix, const VECTOR* speed, float trainSpeed);
+    // 0x00014e50
+    void UpdateOnfootTargetPosition(const VECTOR* position, const VECTOR* speed);
+    // 0x00015330
+    void UpdateIncarTargetPosition(const MATRIX4X4* matrix, const VECTOR* position, const VECTOR* speed);
+    // the team is not used
+    // 0x00016c50
+    BOOL Spawn(BYTE team, int model, int customModel, const VECTOR* position, float rotation, DWORD color, BYTE fightingStyle);
+    // 0x00016da0
+    void StoreOnFootFullSyncData(const void* data, DWORD timestamp);
+    // 0x00016e70
+    void StoreInCarFullSyncData(const void* data, DWORD timestamp);
+    // 0x00016f60
+    void StorePassengerFullSyncData(const void* data);
+    // 0x000154a0
+    void UpdateAimFromSyncData(const void* data);
+    // 0x00014660
+    void OnEnterVehicle();
+    // 0x00014730
+    void OnExitVehicle();
+    // 0x00017120
+    void Say(char* text);
+    // 0x00016250
+    CRemotePlayer();
+    // 0x000162c0
+    ~CRemotePlayer();
+    // 0x00015c60
+    void ResetAllSyncAttributes();
+    // 0x00015d50
+    float GetDistanceFromRemotePlayer(CRemotePlayer* other);
+    // 0x00015dd0
+    float GetDistanceFromLocalPlayer();
+    // 0x00015e00
+    void SetPlayerColor(DWORD color);
+    // 0x00015e20
+    DWORD GetPlayerColorAsRGBA();
+    // 0x00015e50
+    void EnterVehicle(WORD id, BOOL passenger);
+    // 0x00015ee0
+    void ExitVehicle();
+    // 0x00015f10
+    void StateChange(BYTE newState, BYTE oldState);
+    // 0x00017080
+    void HandleDeath();
+    // 0x00015e30
+    DWORD GetPlayerColorAsARGB();
+    // 0x00015fd0
+    int GetStatus();
+    // 0x000144d0
+    void ApplySurfingMatrix();
+    // 0x00017040
+    void Remove();
+};
+#pragma pack(pop)
+// 0x001181e4
+// 0x0013c4a0
+extern DWORD dwRemoteClampTurnSpeed;
+// 0x0013c498
+extern float fOnFootCorrectionMultiplier;
+// 0x0013c49c
+extern float fInCarCorrectionMultiplier;
+// 0x0011797c
+// 0x00117868
+// 0x001181fc
+// 0x00118200
+// 0x001181dc
+// 0x001181e0
+
+#endif // REMOTEPLAYER_H

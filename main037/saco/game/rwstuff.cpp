@@ -1,0 +1,1198 @@
+#include "main.h"
+#include "game/game.h"
+#include "game/util.h"
+
+#include <string.h>
+
+// 0x0015535c
+VECTOR vecPreviewAxes[3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+// 0x000b0ff0
+DWORD GameRwInvokeEngineSlot20(DWORD first, DWORD second)
+{
+    // clang-format off
+    __asm {
+        mov edx, 0xc97b24
+        mov eax, [edx]
+        push second
+        push first
+        call dword ptr [eax+0x20]
+        pop eax
+        pop eax
+    }
+    // clang-format on
+}
+
+// 0x000b1010
+int GameRwCountClumpAtomics(void* clump)
+{
+    int result = 0;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx,0x7498e0
+        call edx
+        pop edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1030
+void* GameRwGetRenderCallback(const void* object)
+{
+    const GameRwAtomic* atomic = (const GameRwAtomic*)object;
+    return atomic && atomic->type == 1 ? atomic->renderCallback : 0;
+}
+
+// 0x000b1050
+void* GameRwQueryAtomic7c(void* object)
+{
+    BYTE* bytes = (BYTE*)object;
+    return bytes && *bytes == 1 ? bytes + 0x7c : 0;
+}
+
+// 0x000b1070
+void GameClearModelCollision(int model)
+{
+    GameModelInfo* info = GameGetModelInfo(model);
+    if (info)
+        info->collision = 0;
+}
+
+// 0x000b1090
+void* GameRwForAllAtomics(void* clump, GameRwObjectCallback callback, void* data)
+{
+    void* result = 0;
+    DWORD target = 0x749b70;
+    // clang-format off
+    __asm {
+        push data
+        push callback
+        push clump
+        mov eax,target
+        call eax
+        mov result,eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b10c0
+void* GameRwForAllFrameObjects(void* frame, GameRwObjectCallback callback, void* data)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7f1200 : 0x7f1240;
+    void* result;
+    // clang-format off
+    __asm {
+        push data
+        push callback
+        push frame
+        mov eax,target
+        call eax
+        mov result,eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1100
+void* GameRwUnlockGeometry(void* geometry)
+{
+    // clang-format off
+    __asm {
+        push geometry
+        mov eax, 0x74c800
+        call eax
+        pop eax
+    }
+    // clang-format on
+}
+
+// 0x000b1110
+DWORD GameRwLockGeometry(void* geometry)
+{
+    // clang-format off
+    __asm {
+        push 0xfff
+        push geometry
+        mov eax, 0x74c7d0
+        call eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+}
+
+// 0x000b1130
+void* __stdcall GameRwGetRasterTexture(const void* object)
+{
+    void* result = 0;
+    if (object)
+    {
+        // clang-format off
+        __asm {
+            mov eax,object
+            mov edx,0x34
+            lea esi,[edx+eax]
+            mov eax,[esi]
+            mov result,eax
+        }
+        // clang-format on
+        return result;
+    }
+    return 0;
+}
+
+// 0x000b1170
+void __stdcall GameRwSetRasterTexture(void* object, void* replacement)
+{
+    IUnknown* previous = 0;
+    if (object)
+    {
+        // clang-format off
+        __asm {
+            mov eax,object
+            mov edx,0x34
+            lea esi,[edx+eax]
+            mov eax,[esi]
+            mov previous,eax
+        }
+        // clang-format on
+        if (previous)
+        {
+            previous->Release();
+            // clang-format off
+            __asm {
+                mov eax,object
+                mov edx,0x34
+                lea esi,[edx+eax]
+                mov eax,replacement
+                mov [esi],eax
+            }
+            // clang-format on
+        }
+    }
+}
+
+// 0x000b11c0
+void* GameRwDumpAtomicMaterials(void* object, void* data)
+{
+    GameRwAtomic* atomic = (GameRwAtomic*)object;
+    if (atomic->type == 1)
+    {
+        if (atomic->geometry)
+        {
+            int count = atomic->geometry->materialCount;
+            if (pChatWindow)
+                pChatWindow->AddDebugMessage("NumMaterials = %d", count);
+            for (int i = 0; i < count; ++i)
+            {
+                GameRwMaterial* material = atomic->geometry->materials[i];
+                if (material)
+                {
+                    GameRwTexture* texture = material->texture;
+                    if (texture)
+                    {
+                        if (pChatWindow)
+                            pChatWindow->AddDebugMessage("Material Index: %d TextureName: %s", i, texture->name);
+                    }
+                    else if (pChatWindow)
+                        pChatWindow->AddDebugMessage("Material Index: %d Texture: NULL", i);
+                }
+            }
+        }
+    }
+    return object;
+}
+
+// 0x000b1260
+void* __stdcall GameRwDumpObjectFrameMaterials(void* object)
+{
+    void* frame = ((GameRwObject*)object)->frame;
+    if (frame)
+        frame = GameRwForAllFrameObjects(frame, GameRwDumpAtomicMaterials, 0);
+    return frame;
+}
+
+// 0x000b1280
+void* GameRwKeepType1Object(void* object, void* data)
+{
+    return ((GameRwObject*)object)->type == 1 ? object : 0;
+}
+
+// 0x000b12a0
+void* __stdcall GameRwEnumerateObjectFrameType1(void* object)
+{
+    void* frame = ((GameRwObject*)object)->frame;
+    if (!frame)
+        return frame;
+    return GameRwForAllFrameObjects(frame, GameRwKeepType1Object, 0);
+}
+
+// 0x000b12d0
+void* GameRwCreateRaster(int width, int height, int depth, int flags)
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7fb230 : 0x7fb270;
+    // clang-format off
+    __asm {
+        push flags
+        push depth
+        push height
+        push width
+        mov edx,target
+        call edx
+        mov result,eax
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1320
+void* GameRwCreateTexture(void* raster)
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7f37c0 : 0x7f3800;
+    // clang-format off
+    __asm {
+        push raster
+        mov edx,target
+        call edx
+        mov result,eax
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1360
+void GameRwDestroyTexture(void* texture)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7f3820 : 0x7f3860;
+    // clang-format off
+    __asm {
+        push texture
+        mov edx,target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1390
+void* GameRwCreateFrame()
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7f0410 : 0x7f0450;
+    // clang-format off
+    __asm {
+        mov edx,target
+        call edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b13d0
+void GameRwDestroyFrame(void* frame)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7f05a0 : 0x7f05e0;
+    // clang-format off
+    __asm {
+        push frame
+        mov edx,target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1400
+void GameRwDestroyAtomic(void* atomic)
+{
+    DWORD target = iGtaVersion == 1 ? 0x749dc0 : 0x749e10;
+    // clang-format off
+    __asm {
+        push atomic
+        mov edx,target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1430
+void* GameRwCreateCamera()
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7ee4f0 : 0x7ee530;
+    // clang-format off
+    __asm {
+        mov edx,target
+        call edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1470
+void GameRwDestroyRaster(void* raster)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7fb020 : 0x7fb060;
+    // clang-format off
+    __asm {
+        push raster
+        mov edx,target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b14a0
+#pragma warning(push)
+#pragma warning(disable : 4035)
+DWORD GameCreateShadowCamera(DWORD argument)
+{
+    // result is left in eax
+    // clang-format off
+    __asm {
+        push argument
+        mov edx, 0x705b60
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b14b0
+void GameRwWorldAddCamera(void* camera)
+{
+    void* world = *(void**)0xc17038;
+    if (world)
+    {
+        DWORD target = iGtaVersion == 1 ? 0x750f20 : 0x750f70;
+        // clang-format off
+        __asm {
+            push camera
+            push world
+            mov edx,target
+            call edx
+            pop edx
+            pop edx
+        }
+        // clang-format on
+    }
+}
+
+// 0x000b14f0
+void GameRwClearCamera(void* camera, const void* color, DWORD flags)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7ee340 : 0x7ee380;
+    // clang-format off
+    __asm {
+        push flags
+        push color
+        push camera
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1520
+void GameRwBeginCameraUpdate(void* camera)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7ee190 : 0x7ee1d0;
+    // clang-format off
+    __asm {
+        push camera
+        mov edx,target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1550
+void GameRwEndCameraUpdate(void* camera)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7ee180 : 0x7ee1c0;
+    // clang-format off
+    __asm {
+        push camera
+        mov edx,target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1580
+void GameRwSetObjectFrame(void* object, void* frame)
+{
+    DWORD target = iGtaVersion == 1 ? 0x804ef0 : 0x804f30;
+    // clang-format off
+    __asm {
+        push frame
+        push object
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b15b0
+void GameRwSetCameraRasters(void* camera, void* color, void* depth)
+{
+    // clang-format off
+    __asm {
+        mov ebx,camera
+        mov edx,color
+        mov [ebx+0x60],edx
+        mov edx,depth
+        mov [ebx+0x64],edx
+    }
+    // clang-format on
+}
+
+// 0x000b15d0
+void GameRwRenderClump(void* clump)
+{
+    DWORD target = iGtaVersion == 1 ? 0x749b20 : 0x749b70;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx,target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1600
+void GameRwWorldAddClump(void* clump)
+{
+    void* world = *(void**)0xc17038;
+    if (world)
+    {
+        // clang-format off
+        __asm {
+            push clump
+            push world
+            mov edx,0x751300
+            call edx
+            pop edx
+            pop edx
+        }
+        // clang-format on
+    }
+}
+
+// 0x000b1630
+void GameRwWorldRemoveClump(void* clump)
+{
+    void* world = *(void**)0xc17038;
+    if (world)
+    {
+        // clang-format off
+        __asm {
+            push clump
+            push world
+            mov edx,0x751460
+            call edx
+            pop edx
+            pop edx
+        }
+        // clang-format on
+    }
+}
+
+// 0x000b1660
+void GameRwWorldRender()
+{
+    void* world = *(void**)0xc17038;
+    if (world)
+    {
+        // clang-format off
+        __asm {
+            push world
+            mov edx,0x74f570
+            call edx
+            pop edx
+        }
+        // clang-format on
+    }
+}
+
+// 0x000b1680
+void GameRwSetClipDistances(void* camera, float farClip, float nearClip)
+{
+    DWORD farAddress, nearAddress;
+    if (iGtaVersion == 1)
+    {
+        farAddress = 0x7ee2a0;
+        nearAddress = 0x7ee1d0;
+    }
+    else
+    {
+        farAddress = 0x7ee2e0;
+        nearAddress = 0x7ee210;
+    }
+    // clang-format off
+    __asm {
+        push farClip
+        push camera
+        mov edx,farAddress
+        call edx
+        pop edx
+        pop edx
+        push nearClip
+        push camera
+        mov edx,nearAddress
+        call edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b16d0
+void GameRwSetViewWindow(void* camera, const float* window)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7ee410 : 0x7ee450;
+    // clang-format off
+    __asm {
+        push window
+        push camera
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1700
+void* GameRwCreateLight(int lightType)
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x752110 : 0x752160;
+    // clang-format off
+    __asm {
+        push lightType
+        mov edx,target
+        call edx
+        pop edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1740
+void GameRwAddClumpLight(void* clump, void* light)
+{
+    DWORD target = iGtaVersion == 1 ? 0x74a4f0 : 0x74a540;
+    void* result;
+    // clang-format off
+    __asm {
+        push light
+        push clump
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+        mov result,eax
+    }
+    // clang-format on
+}
+
+// 0x000b1770
+void GameRwSetLightColor(void* light, const float* rgba)
+{
+    DWORD target = iGtaVersion == 1 ? 0x751a90 : 0x751ae0;
+    // clang-format off
+    __asm {
+        push rgba
+        push light
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b17a0
+void GameRwSetLightRadius(void* light, float radius)
+{
+    DWORD target = 0x751a70;
+    // clang-format off
+    __asm {
+        push radius
+        push light
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b17c0
+void GameRwWorldAddLight(void* light)
+{
+    void* world = *(void**)0xc17038;
+    if (world)
+    {
+        DWORD target = iGtaVersion == 1 ? 0x751910 : 0x751960;
+        // clang-format off
+        __asm {
+            push light
+            push world
+            mov edx,target
+            call edx
+            pop edx
+            pop edx
+        }
+        // clang-format on
+    }
+}
+
+// 0x000b1800
+void GameRwWorldRemoveLight(void* light)
+{
+    void* world = *(void**)0xc17038;
+    if (world)
+    {
+        DWORD target = iGtaVersion == 1 ? 0x751960 : 0x7519b0;
+        // clang-format off
+        __asm {
+            push light
+            push world
+            mov edx,target
+            call edx
+            pop edx
+            pop edx
+        }
+        // clang-format on
+    }
+}
+
+// 0x000b1840
+void GameRwSetVisibilityCamera(void* camera)
+{
+    // clang-format off
+    __asm {
+        push camera
+        mov edx,0x7328c0
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1850
+void* GameRwCloneClump(void* clump)
+{
+    void* result = 0;
+    if (!clump)
+        return 0;
+    // clang-format off
+    __asm {
+        push clump
+        mov edx,0x749f70
+        call edx
+        pop edx
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1880
+BOOL GameRwDestroyClump(void* clump)
+{
+    int result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x74a310 : 0x74a360;
+    // clang-format off
+    __asm {
+        push clump
+        mov eax,target
+        call eax
+        mov result,eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b18c0
+void GameRwSetProjection(void* camera, int projection)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7ee3a0 : 0x7ee3e0;
+    // clang-format off
+    __asm {
+        push projection
+        push camera
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b18f0
+void GameRwTranslateFrame(void* frame, const VECTOR* position, int combine)
+{
+    DWORD target = iGtaVersion == 1 ? 0x7f0e30 : 0x7f0e70;
+    // clang-format off
+    __asm {
+        push combine
+        push position
+        push frame
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1920
+void GameRwRotateFrame(void* frame, int axis, float angle)
+{
+    const VECTOR* direction = vecPreviewAxes + axis;
+    DWORD target = iGtaVersion == 1 ? 0x7f1010 : 0x7f1050;
+    // clang-format off
+    __asm {
+        push 1
+        push angle
+        push direction
+        push frame
+        mov edx,target
+        call edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1970
+void* GameRwGetObjectFrame(const void* object)
+{
+    if (!object)
+        return (void*)object;
+    return *(void**)((const BYTE*)object + 4);
+}
+
+// 0x000b1980
+void GameRwUpdateClumpHierarchy(void* clump)
+{
+    // clang-format off
+    __asm {
+        push clump
+        mov edx,0x734a40
+        call edx
+        pop edx
+        push eax
+        mov edx,0x7c51d0
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b19a0
+void GameRwUpdateClumpAnimations(void* clump, float timeStep, DWORD onScreen)
+{
+    // clang-format off
+    __asm {
+        push onScreen
+        push timeStep
+        push clump
+        mov edx,0x4d34f0
+        call edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b19c0
+void* GameRwStreamOpen(int streamType, int access, const void* data)
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7ecef0 : 0x7ecf30;
+    // clang-format off
+    __asm {
+        push data
+        push access
+        push streamType
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1a00
+BOOL GameRwStreamClose(void* stream, void* data)
+{
+    BOOL result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7ece20 : 0x7ece60;
+    // clang-format off
+    __asm {
+        push data
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1a40
+DWORD GameReadStream(void* stream, void* buffer, DWORD dataLength)
+{
+    DWORD result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7ec9d0 : 0x7eca10;
+    // clang-format off
+    __asm {
+        push dataLength
+        push buffer
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1a80
+BOOL GameRwFindChunk(void* stream, DWORD chunkType, DWORD* chunkLength, DWORD* version)
+{
+    BOOL result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7ed2d0 : 0x7ed310;
+    // clang-format off
+    __asm {
+        push version
+        push chunkLength
+        push chunkType
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+        pop eax
+        pop eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1ad0
+void* GameRwReadClump(void* stream)
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x74b420 : 0x74b470;
+    // clang-format off
+    __asm {
+        push stream
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1b10
+void* GameLoadPedDff(const char* path)
+{
+    void* stream = GameRwStreamOpen(2, 1, path);
+    if (!stream)
+        return 0;
+    UnFuck((BYTE*)0x41b1d0, 1);
+    *(BYTE*)0x41b1d0 = 0xc3;
+    bCustomStreamRead = true;
+    if (GameRwFindChunk(stream, 0x10, 0, 0))
+    {
+        void* clump = GameRwReadClump(stream);
+        GameRwStreamClose(stream, 0);
+        *(BYTE*)0x41b1d0 = 0x64;
+        bCustomStreamRead = false;
+        return clump;
+    }
+    GameRwStreamClose(stream, 0);
+    *(BYTE*)0x41b1d0 = 0x64;
+    bCustomStreamRead = false;
+    return 0;
+}
+
+// 0x000b1ba0
+DWORD GameLoadAtomicStream(void* stream, int model)
+{
+    DWORD result;
+    // clang-format off
+    __asm {
+        push model
+        push stream
+        mov edx, 0x5371f0
+        call edx
+        movzx edx, al
+        mov result, edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1bc0
+BOOL GameLoadObjectDff(const char* path, int model)
+{
+    void* stream = GameRwStreamOpen(2, 1, path);
+    if (!stream)
+        return FALSE;
+    UnFuck((BYTE*)0x41b1d0, 1);
+    *(BYTE*)0x41b1d0 = 0xc3;
+    bCustomStreamRead = true;
+    if (!GameLoadAtomicStream(stream, model))
+    {
+        // the stream stays open on failure
+        *(BYTE*)0x41b1d0 = 0x64;
+        bCustomStreamRead = false;
+        return FALSE;
+    }
+    GameRwStreamClose(stream, 0);
+    GameSetModelReferenceCount(model, 0);
+    *(BYTE*)0x41b1d0 = 0x64;
+    bCustomStreamRead = false;
+    return TRUE;
+}
+
+// 0x000b1c40
+BOOL GameCleanupModelAndTxd(int model)
+{
+    void* info = GameGetModelInfo(model);
+    if (!info)
+        return FALSE;
+    int index = (int)GameGetModelTxdIndex(model);
+    // clang-format off
+    __asm {
+        mov ecx,info
+        mov edx,0x4c4d50
+        call edx
+    }
+    // clang-format on
+    if (GameTxdGetReferenceCount(index) == 0)
+    {
+        GameTxdRemove(index);
+        GameTxdRemoveSlot(index);
+    }
+    return TRUE;
+}
+
+// 0x000b1ca0
+void* GameRwGetFirstAtomic(void* clump)
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x734820 : 0x734880;
+    // clang-format off
+    __asm {
+        push clump
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1ce0
+void* GameRwGetGeometrySkin(void* geometry)
+{
+    void* result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x7c7550 : 0x7c7590;
+    // clang-format off
+    __asm {
+        push geometry
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1d20
+void* GameRwGetClumpSkin(void* clump)
+{
+    void* atomic = GameRwGetFirstAtomic(clump);
+    return GameRwGetGeometrySkin(((GameRwAtomic*)atomic)->geometry);
+}
+
+// 0x000b1d40
+void* GameRwGetClumpAnimHierarchy(void* clump)
+{
+    void* result = 0;
+    DWORD target = 0x734b10;
+    // clang-format off
+    __asm {
+        push clump
+        mov eax, target
+        call eax
+        mov result, eax
+        pop eax
+    }
+    // clang-format on
+    return result;
+}
+
+// 0x000b1d70
+void* GameRwCreateHierarchyAnimation(void* hierarchy)
+{
+    void* result = 0;
+    // clang-format off
+    __asm {
+        push hierarchy
+        mov edx, 0x4d60e0
+        call edx
+        mov result, eax
+        pop edx
+    }
+    // clang-format on
+    return result;
+}
+
+// not used
+// 0x000b1d90
+int GameRwNop()
+{
+    return 0;
+}
+
+// 0x000b1da0
+int GameRwRegisterClumpPlugin(DWORD pluginId)
+{
+    int result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x74bdd0 : 0x74be20;
+    *(DWORD*)0xc97b20 = 0;
+    // clang-format off
+    __asm {
+        push 0x41b1b0
+        push 0x41b1c0
+        push 0x41b1a0
+        push pluginId
+        push 0
+        mov edx, target
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    *(DWORD*)0xc97b20 = 1;
+    return result;
+}
+
+// the flag goes back to 1, not to its old value
+// 0x000b1e00
+int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback)
+{
+    int result = 0;
+    DWORD target = iGtaVersion == 1 ? 0x74be70 : 0x74bec0;
+    *(DWORD*)0xc97b20 = 0;
+    // clang-format off
+    __asm {
+        push 0x41b300
+        push 0x41b2f0
+        push readCallback
+        push pluginId
+        mov edx, target
+        call edx
+        mov result, eax
+        pop edx
+        pop edx
+        pop edx
+        pop edx
+    }
+    // clang-format on
+    *(DWORD*)0xc97b20 = 1;
+    return result;
+}
+
+// 0x000b1e60
+void GameRwEnableAutoMipmapping()
+{
+    DWORD target = iGtaVersion == 1 ? 0x7f3560 : 0x7f35a0;
+    // clang-format off
+    __asm {
+        push 1
+        mov edx, target
+        call edx
+        pop edx
+    }
+    // clang-format on
+}
+
+// 0x000b1e90
+void* GameRwGetClumpWord8Minus64(void* clump, int index)
+{
+    int count = GameRwCountClumpAtomics(clump);
+    if (!count || index > count)
+        return 0;
+    void* result = 0;
+    // clang-format off
+    __asm {
+        mov eax,clump
+        mov edx,[eax+8]
+        lea eax,[edx-0x40]
+        mov result,eax
+    }
+    // clang-format on
+    return result;
+}

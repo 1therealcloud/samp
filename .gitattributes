@@ -1,0 +1,5 @@
+* text=auto eol=crlf
+Makefile text eol=lf
+*.dfm -text
+01b/archive/** -text
+02x/archive/** -text

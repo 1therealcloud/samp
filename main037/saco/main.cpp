@@ -1,0 +1,798 @@
+#define RAKNET_NO_UNASSIGNED_IDS
+
+#include "main.h"
+#include "anticheat.h"
+#include "cmdprocs.h"
+#include "config.h"
+#include "d3dhook/ID3DXFontHook.h"
+#include "d3dhook/ID3DXSpriteHook.h"
+#include "d3dhook/IDirect3DDevice9Hook.h"
+#include "game/game.h"
+#include "game/hooks.h"
+#include "game/model_preview.h"
+#include "game/util.h"
+#include "gui/chatwindow.h"
+#include "gui/cmdwindow.h"
+#include "gui/gui.h"
+#include "gui/textdrawselection.h"
+
+#include <RakClientInterface.h>
+
+#include <mmsystem.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// 0x002abe70
+IDirect3DDevice9* pSavedD3DDevice = 0;
+// 0x002abe78
+GAME_SETTINGS tSettings = {0};
+// 0x002ac390
+char szCustomProxy[261] = {0};
+// 0x002ac498
+char szConfigFilename[520] = {0};
+// 0x002ac6a0
+char szChatFilename[264] = {0};
+// 0x002ac7a8
+char szDataDirectory[261] = {0};
+// 0x002ac8b0
+char szCacheDirectory[261] = {0};
+// 0x002ac9b8
+int iGtaVersion = 0;
+// 0x002ac9bc
+BOOL bGameModded = FALSE;
+// 0x002ac9c0
+DWORD bQuitGame = 0;
+// 0x002ac9c4
+DWORD dwStartQuitTick = 0;
+// 0x002ac9c8
+HMODULE hInstance = 0;
+// 0x002ac9cc
+DWORD dwGameLoop = 0;
+// 0x002ac9d0
+IDirect3DDevice9* pD3DDevice = 0;
+// 0x002ac9d4
+CArchiveFS* pFileSystem = 0;
+// 0x002ac9d8
+CNewPlayerTags* pNewPlayerTags = 0;
+// 0x002ac9dc
+CScoreBoard* pScoreBoard = 0;
+// 0x002ac9e0
+CDialog* pDialog = 0;
+// 0x002ac9e4
+CRenderPanel* pRenderPanel = 0;
+// 0x002ac9e8
+CDownloadWindow* pDownloadWindow = 0;
+// 0x002ac9ec
+CLabel* pLabel = 0;
+// 0x002ac9f0
+CObjectEdit* pObjectEdit = 0;
+// 0x002ac9f4
+CObjectSelection* pObjectSelection = 0;
+// 0x002ac9f8
+CTextDrawSelection* pTextDrawSelection = 0;
+// 0x002ac9fc
+CNetStats* pNetStats = 0;
+// 0x002aca00
+CSvrNetStats* pSvrNetStats = 0;
+// 0x002aca04
+CHelpDialog* pHelpDialog = 0;
+// 0x002aca08
+CChatBubble* pChatBubble = 0;
+// 0x002aca0c
+CConfig* pConfig = 0;
+// 0x002aca10
+CChatWindow* pChatWindow = 0;
+// 0x002aca14
+CCmdWindow* pCmdWindow = 0;
+// 0x002aca18
+CDeathWindow* pDeathWindow = 0;
+// 0x002aca1c
+CAudioStream* pAudioStream = 0;
+// 0x002aca20
+CSpawnScreen* pSpawnScreen = 0;
+// 0x002aca24
+CNetGame* pNetGame = 0;
+// 0x002aca28
+CCustomModels* pCustomModels = 0;
+// 0x002aca2c
+CFontRender* pDefaultFont = 0;
+// 0x002aca30
+CLicensePlate* pLicensePlate = 0;
+// 0x002aca34
+CObjectMaterialText* pObjectMaterialText = 0;
+// 0x002aca38
+CModelPreview* pModelPreview = 0;
+// 0x002aca3c
+CGame* pGame = 0;
+// 0x002aca40
+DWORD bGameInited = 0;
+// 0x002aca44
+DWORD bNetworkInited = 0;
+// 0x002aca48
+BYTE bShowDebugLabels = 0;
+// 0x002aca4c
+DWORD uiCounter = 0;
+// 0x002aca50
+DWORD dwOrgRwSetState = 0;
+// 0x002aca54
+DWORD dwSetStateCaller = 0;
+// 0x002aca58
+DWORD dwSetStateOption = 0;
+// 0x002aca5c
+DWORD dwSetStateParam = 0;
+// 0x002aca60
+DWORD dwIntegrityFailures = 0;
+// 0x002aca64
+DWORD dwIntegrityFailed = 0;
+// 0x002aca68
+DWORD dwSkipGameFrame = 0;
+// 0x002aca6c
+DWORD dwFogEnabled = 0;
+// 0x002aca70
+DWORD gDisableAllFog = 0;
+// 0x002aca74
+DWORD dwLastFrameRateCheck = 0;
+// 0x002aca78
+DWORD dwIntegrityFramePrevious = 0;
+// 0x002aca7c
+DWORD dwIntegrityFrameFirst = 0;
+// 0x002aca80
+DWORD dwIntegrityFrameCounter = 0;
+
+// 0x000c5150
+void __cdecl LaunchMonitor(void* argument)
+{
+    (void)argument;
+    if (pGame)
+        pGame->InitGame();
+    while (*(volatile DWORD*)0xc8d4c0 != 7)
+        Sleep(5);
+    GameMarkStartupStage();
+    pGame->StartGame();
+    ExitThread(0);
+}
+
+// 0x000c51a0
+const char* ClientGetDataDirectory()
+{
+    return szDataDirectory;
+}
+
+// 0x000c51b0
+const char* ClientGetCacheDirectory()
+{
+    return szCacheDirectory;
+}
+
+// 0x000c51c0
+void ClientInitializeCacheDirectory()
+{
+    memset(szCacheDirectory, 0, 261);
+    DWORD length = 260, type;
+    BYTE configured[261];
+    memset(configured, 0, sizeof(configured));
+    HKEY key;
+    sprintf(szCacheDirectory, "%s\\cache", szDataDirectory);
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\SAMP", 0, KEY_READ, &key) == ERROR_SUCCESS)
+    {
+        if (RegQueryValueExA(key, "model_cache", 0, &type, configured, &length) == ERROR_SUCCESS)
+            strncpy(szCacheDirectory, (const char*)configured, 261);
+    }
+    if (!GameFileExists(szCacheDirectory))
+        CreateDirectoryA(szCacheDirectory, 0);
+    char local[264];
+    sprintf(local, "%s\\local", szCacheDirectory);
+    if (!GameFileExists(local))
+        CreateDirectoryA(local, 0);
+}
+
+// 0x000c52d0
+const char* CustomModelGetProxy()
+{
+    memset(szCustomProxy, 0, 261);
+    HKEY key;
+    DWORD length = 260, type;
+    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\SAMP", 0, 0x20019, &key) == ERROR_SUCCESS)
+    {
+        return RegQueryValueExA(key, "artwork_proxy", 0, &type, (BYTE*)szCustomProxy, &length) == ERROR_SUCCESS ? szCustomProxy : 0;
+    }
+    return 0;
+}
+
+// 0x000c5340
+void ClientInitializePaths()
+{
+    memset(szDataDirectory, 0, 261);
+    const char* documents = (const char*)0xc92368;
+    if (!strlen(documents))
+    {
+        GetCurrentDirectoryA(261, szDataDirectory);
+        return;
+    }
+    sprintf(szDataDirectory, "%s\\SAMP", documents);
+    if (!GameFileExists(szDataDirectory))
+        CreateDirectoryA(szDataDirectory, 0);
+    char screens[264];
+    sprintf(screens, "%s\\screens", szDataDirectory);
+    if (!GameFileExists(screens))
+        CreateDirectoryA(screens, 0);
+    ClientInitializeCacheDirectory();
+}
+
+// 0x000c5400
+void SetupD3DFog(DWORD enabled)
+{
+    if (gDisableAllFog)
+        enabled = 0;
+    if (pD3DDevice)
+    {
+        pD3DDevice->SetRenderState(D3DRS_FOGENABLE, enabled);
+        pD3DDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
+        pD3DDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
+    }
+}
+
+// 0x000c5450
+__declspec(naked) void ClientRenderStateHook()
+{
+    // clang-format off
+    __asm {
+        mov eax,[esp]
+        mov dwSetStateCaller,eax
+        mov eax,[esp+4]
+        mov dwSetStateOption,eax
+        mov eax,[esp+8]
+        mov dwSetStateParam,eax
+        cmp dwSetStateOption,14
+        jne forward
+        cmp dwSetStateParam,0
+        je fog_off
+        push 1
+        call SetupD3DFog
+        add esp,4
+        mov dwFogEnabled,1
+        jmp clear_fog
+    fog_off:
+        push 0
+        call SetupD3DFog
+        add esp,4
+        mov dwFogEnabled,0
+    clear_fog:
+        mov byte ptr [esp+8],0
+    forward:
+        mov eax,dwOrgRwSetState
+        jmp eax
+    }
+    // clang-format on
+}
+
+// 0x000c54c0
+inline void HookRwRenderStateSet()
+{
+    DWORD hook = (DWORD)ClientRenderStateHook;
+    // clang-format off
+    __asm {
+        mov ebx, 0xc97b24
+        mov eax, [ebx]
+        mov edx, [eax+0x20]
+        mov dwOrgRwSetState, edx
+        mov edx, hook
+        mov [eax+0x20], edx
+    }
+    // clang-format on
+}
+
+// 0x000c54f0
+void CallRwRenderStateSet(DWORD state, DWORD value)
+{
+    // clang-format off
+    __asm {
+        push value
+        push state
+        mov ebx, 0xc97b24
+        mov eax, [ebx]
+        call dword ptr [eax+0x20]
+        add esp, 8
+    }
+    // clang-format on
+}
+
+// 0x000c5510
+DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second)
+{
+    // clang-format off
+    __asm {
+        push second
+        push first
+        mov ebx, 0xc97b24
+        mov eax, [ebx]
+        call dword ptr [eax+0x24]
+        add esp, 8
+    }
+    // clang-format on
+}
+
+// 0x000c66b0
+void TheGameLoop()
+{
+    // clang-format off
+    __asm pushad
+    TheGraphicsLoop();
+    __asm popad
+    if (!dwSkipGameFrame)
+    {
+        __asm mov edx, 0x53e230
+        __asm call edx
+    }
+    // clang-format on
+    if (dwSkipGameFrame)
+        dwSkipGameFrame = 0;
+    // clang-format off
+    __asm pushad
+    // clang-format on
+    // the original reads the pool field directly here
+    if (pGame && !pGame->IsMenuActive() && pNetGame && pNetGame->m_pPools->m_pTextDrawPool)
+        pNetGame->m_pPools->m_pTextDrawPool->Draw();
+    if (bQuitGame)
+    {
+        if (GetTickCount() - dwStartQuitTick > 1000)
+        {
+            if (pNetGame)
+            {
+                delete pNetGame;
+                pNetGame = 0;
+            }
+            ExitProcess(0);
+        }
+        // clang-format off
+        __asm popad
+        // clang-format on
+        return;
+    }
+    if (pGame)
+        pGame->ProcessInputDisabling();
+    if (dwIntegrityFailures > 10)
+        dwIntegrityFailed = 1;
+    // clang-format off
+    __asm popad
+    // clang-format on
+}
+
+// 0x000c5550
+void QuitGame()
+{
+    if (pNetGame && pNetGame->GetGameState() == CNetGame::StateConnected)
+        pNetGame->GetRakClient()->Disconnect(500, 0);
+    bQuitGame = 1;
+    dwStartQuitTick = GetTickCount();
+}
+
+// no length checks, as in the original
+// 0x000c5590
+void Settings::GetFromCommandLine(const char* line, char* output)
+{
+    while (*line == ' ')
+        ++line;
+    while (*line && *line != ' ' && *line != '-' && *line != '/')
+        *output++ = *line++;
+    *output = 0;
+}
+
+// 0x000c55e0
+void Settings::GetFromQuotes(const char* line, char* output)
+{
+    while (*line != '"')
+        ++line;
+    ++line;
+    while (*line && *line != '"')
+        *output++ = *line++;
+    *output = 0;
+}
+
+// 0x000c5620
+void d3d9DestroyDeviceObjects()
+{
+    if (pNewPlayerTags)
+        pNewPlayerTags->DeleteDeviceObjects();
+    if (pDefaultFont)
+        pDefaultFont->DeleteDeviceObjects();
+    if (pSpawnScreen)
+        pSpawnScreen->DeleteDeviceObjects();
+    if (pLabel)
+        pLabel->DeleteDeviceObjects();
+    if (pLicensePlate)
+        pLicensePlate->OnLostDevice();
+    if (pObjectMaterialText)
+        pObjectMaterialText->OnLostDevice();
+    if (pNetGame && pNetGame->GetObjectPool())
+        pNetGame->GetObjectPool()->ShutdownMaterials();
+    if (pDeathWindow && pDeathWindow->m_pD3DFont)
+        pDeathWindow->m_pD3DFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponFont)
+        pDeathWindow->m_pWeaponFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponBackgroundFont)
+        pDeathWindow->m_pWeaponBackgroundFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryFont)
+        pDeathWindow->m_pAuxiliaryFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryBackgroundFont)
+        pDeathWindow->m_pAuxiliaryBackgroundFont->OnLostDevice();
+    if (pDeathWindow && pDeathWindow->m_pSprite)
+        pDeathWindow->m_pSprite->OnLostDevice();
+    if (pObjectEdit && pObjectEdit->smallFont)
+        pObjectEdit->smallFont->OnLostDevice();
+    if (pObjectEdit && pObjectEdit->largeFont)
+        pObjectEdit->largeFont->OnLostDevice();
+    if (pObjectEdit && pObjectEdit->line)
+        pObjectEdit->line->OnLostDevice();
+    if (pChatWindow)
+        pChatWindow->DeleteDeviceObjects();
+    if (pChatWindow && pChatWindow->m_pChatTextSprite)
+        pChatWindow->m_pChatTextSprite->OnLostDevice();
+    if (pChatWindow && pChatWindow->m_pSprite)
+        pChatWindow->m_pSprite->OnLostDevice();
+    if (pCmdWindow && pCmdWindow->m_bEnabled)
+        pCmdWindow->Disable();
+    if (pScoreBoard && pScoreBoard->m_bEnabled)
+        pScoreBoard->Disable(true);
+    if (pDialogResourceManager)
+        pDialogResourceManager->OnLostDevice();
+    if (pCursorSurface)
+    {
+        pCursorSurface->Release();
+        pCursorSurface = 0;
+    }
+    dwResetMarker = 0;
+    dwKeepBuffer = 0;
+    if (pNetGame)
+    {
+        CVehiclePool* pool = pNetGame->GetVehiclePool();
+        if (pool)
+        {
+            pool->m_bLicensePlatesReady = 0;
+            pNetGame->GetVehiclePool()->ShutdownLicensePlates();
+        }
+        if (pNetGame && pNetGame->GetTextDrawPool())
+            pNetGame->GetTextDrawPool()->DeleteDeviceObjects();
+    }
+}
+
+// 0x000c5880
+void d3d9RestoreDeviceObjects()
+{
+    SetCursor(0);
+    if (pDialogResourceManager)
+        pDialogResourceManager->OnResetDevice();
+    if (pNewPlayerTags)
+        pNewPlayerTags->RestoreDeviceObjects();
+    if (pDefaultFont)
+        pDefaultFont->RestoreDeviceObjects();
+    if (pSpawnScreen)
+        pSpawnScreen->RestoreDeviceObjects();
+    if (pLabel)
+        pLabel->RestoreDeviceObjects();
+    if (pLicensePlate)
+        pLicensePlate->OnResetDevice();
+    if (pObjectMaterialText)
+        pObjectMaterialText->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pD3DFont)
+        pDeathWindow->m_pD3DFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponFont)
+        pDeathWindow->m_pWeaponFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pWeaponBackgroundFont)
+        pDeathWindow->m_pWeaponBackgroundFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryFont)
+        pDeathWindow->m_pAuxiliaryFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pAuxiliaryBackgroundFont)
+        pDeathWindow->m_pAuxiliaryBackgroundFont->OnResetDevice();
+    if (pDeathWindow && pDeathWindow->m_pSprite)
+        pDeathWindow->m_pSprite->OnResetDevice();
+    if (pObjectEdit && pObjectEdit->smallFont)
+        pObjectEdit->smallFont->OnResetDevice();
+    if (pObjectEdit && pObjectEdit->largeFont)
+        pObjectEdit->largeFont->OnResetDevice();
+    if (pObjectEdit && pObjectEdit->line)
+        pObjectEdit->line->OnResetDevice();
+    if (pChatWindow)
+        pChatWindow->RestoreDeviceObjects();
+    if (pChatWindow && pChatWindow->m_pChatTextSprite)
+        pChatWindow->m_pChatTextSprite->OnResetDevice();
+    if (pChatWindow && pChatWindow->m_pSprite)
+        pChatWindow->m_pSprite->OnResetDevice();
+    pD3DDevice->CreateOffscreenPlainSurface(32, 32, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &pCursorSurface, 0);
+    D3DXLoadSurfaceFromFileA(pCursorSurface, 0, 0, "mouse.png", 0, D3DX_FILTER_NONE, 0, 0);
+    if (pCursorSurface)
+        pD3DDevice->SetCursorProperties(0, 0, pCursorSurface);
+    if (pScoreBoard)
+        pScoreBoard->Recalc();
+    if (!pGame->IsMenuActive())
+    {
+        pGame->SetCursorMode(2, FALSE);
+        pGame->SetCursorMode(0, TRUE);
+        pGame->ProcessInputDisabling();
+    }
+    dwKeepBuffer = 1;
+    if (pNetGame)
+    {
+        CVehiclePool* pool = pNetGame->GetVehiclePool();
+        if (pool)
+            pool->m_bLicensePlatesReady = 1;
+    }
+}
+
+// 0x000c5b00
+double __cdecl ClientGetFrameElapsed()
+{
+    static BOOL initialized = FALSE;
+    static BOOL usePerformanceCounter = FALSE;
+    static __int64 ticksPerSecond = 0;
+    double result;
+    if (!initialized)
+    {
+        LARGE_INTEGER frequency;
+        initialized = TRUE;
+        usePerformanceCounter = QueryPerformanceFrequency(&frequency);
+        if (usePerformanceCounter)
+            ticksPerSecond = frequency.QuadPart;
+    }
+    if (usePerformanceCounter)
+    {
+        LARGE_INTEGER counter;
+        QueryPerformanceCounter(&counter);
+        static __int64 previous = counter.QuadPart;
+        __int64 elapsed = counter.QuadPart - previous;
+        previous = counter.QuadPart;
+        result = (double)elapsed / (double)ticksPerSecond;
+    }
+    else
+    {
+        double seconds = timeGetTime() * 0.001;
+        static double previousSeconds = seconds;
+        // long double keeps the value in the register
+        long double elapsed = seconds - previousSeconds;
+        previousSeconds = seconds;
+        result = elapsed;
+    }
+    return result;
+}
+
+// 0x000c5c10
+DWORD __stdcall GameIntegrityMismatch(DWORD code, DWORD a, DWORD b, DWORD c, DWORD d, DWORD e, DWORD f)
+{
+    if (pNetGame && pGame)
+    {
+        UnFuck((void*)0x541df5, 5);
+        memset((void*)0x541df5, 0x90, 5);
+        GameDisableMouseCalls();
+        GameClearMouseDelta();
+        GameUpdateMouse();
+        UnFuck((void*)0x6194a0, 1);
+        *(BYTE*)0x6194a0 = 0xc3;
+        ++dwIntegrityFailures;
+    }
+    return 69;
+}
+
+// later -c/-d override the earlier ones
+// 0x000c5e70
+void DoInitStuff()
+{
+    if (!bGameInited)
+    {
+        ClientInitializePaths();
+        sprintf(szConfigFilename, "%s\\sa-mp.cfg", szDataDirectory);
+        sprintf(szChatFilename, "%s\\chatlog.txt", szDataDirectory);
+        pConfig = new CConfig(szConfigFilename);
+        timeBeginPeriod(1);
+        GameMarkStartupStage();
+        SubclassGameWindow();
+        pSavedD3DDevice = GameGetCurrentD3DDevice();
+        pD3DDevice = pGame->GetD3DDevice();
+        *(IDirect3DDevice9**)0xc97c28 = new IDirect3DDevice9Hook;
+        pD3DDevice->ShowCursor(FALSE);
+        pDefaultFont = new CFontRender(pD3DDevice);
+        pChatWindow = new CChatWindow(pD3DDevice, pDefaultFont, szChatFilename);
+        pCmdWindow = new CCmdWindow(pD3DDevice);
+        pFontOriginalText = (char*)calloc(1, 100001);
+        pFontStrippedText = (char*)calloc(1, 100001);
+        if (pConfig->GetIntValue("timestamp"))
+        {
+            CChatWindow* chat = pChatWindow;
+            chat->m_bTimestamps = true;
+            chat->m_bRedraw = TRUE;
+        }
+        if (pConfig->GetIntValue("pagesize"))
+            pChatWindow->SetPageSize(pConfig->GetIntValue("pagesize"));
+        if (pConfig->GetIntValue("nohudscalefix") == 1)
+            byteHudAspectFix = 0;
+        ClientInitializeDialogResources();
+        if (tSettings.bPlayOnline)
+        {
+            pDeathWindow = new CDeathWindow(pD3DDevice);
+            pSpawnScreen = new CSpawnScreen(pD3DDevice);
+            pNewPlayerTags = new CNewPlayerTags(pD3DDevice);
+            pScoreBoard = new CScoreBoard(pD3DDevice);
+            pDialog = new CDialog(pD3DDevice);
+            pRenderPanel = new CRenderPanel(pD3DDevice);
+            pDownloadWindow = new CDownloadWindow(pD3DDevice);
+            pNetStats = new CNetStats(pD3DDevice);
+            pSvrNetStats = new CSvrNetStats(pD3DDevice);
+            pHelpDialog = new CHelpDialog(pD3DDevice);
+            pChatBubble = new CChatBubble;
+        }
+        pLabel = new CLabel(pD3DDevice);
+        pObjectEdit = new CObjectEdit(pD3DDevice);
+        pObjectSelection = new CObjectSelection;
+        pTextDrawSelection = new CTextDrawSelection;
+        pLicensePlate = new CLicensePlate(pD3DDevice);
+        pObjectMaterialText = new CObjectMaterialText(pD3DDevice);
+        pModelPreview = new CModelPreview;
+        SetupGameUI();
+        SetupCommands();
+        HookRwRenderStateSet();
+        pGame->SetMaxStats();
+        pGame->ToggleThePassingOfTime(0);
+        if (tSettings.bDebug)
+        {
+            CCamera* camera = pGame->m_pGameCamera;
+            camera->Detach();
+            camera->Restore();
+            pGame->DisplayHud(TRUE);
+            pGame->EnableClock(false);
+            if (strlen(tSettings.szDebugScript))
+                DebugScript::Initialize(tSettings.szDebugScript);
+        }
+        int limit = pConfig->GetIntValue("fpslimit");
+        if (!limit)
+        {
+            pConfig->WriteIntValue("fpslimit", 48, FALSE);
+            limit = 48;
+        }
+        if (limit >= 20 && limit <= 90)
+            pGame->SetFrameLimiter(limit);
+        if (!pConfig->DoesExist("multicore"))
+            pConfig->WriteIntValue("multicore", 1, FALSE);
+        if (!pConfig->GetIntValue("multicore"))
+            SetProcessAffinityMask(GetCurrentProcess(), 1);
+        pAudioStream = new CAudioStream;
+        pAudioStream->Reset();
+        pGame->m_bHeadMove = pConfig->GetIntValue("disableheadmove") == 0;
+        bGameInited = 1;
+    }
+    else if (!bNetworkInited && tSettings.bPlayOnline)
+    {
+        pNetGame = new CNetGame(tSettings.szConnectHost, atoi(tSettings.szConnectPort), tSettings.szNickName, tSettings.szConnectPass);
+        bNetworkInited = 1;
+    }
+}
+
+// 0x000c5c90
+void Settings::Initialize()
+{
+    const char* line = GetCommandLineA();
+    memset(&tSettings, 0, sizeof(tSettings));
+    while (*line)
+    {
+        if (*line == '-' || *line == '/')
+        {
+            ++line;
+            switch (*line)
+            {
+                case 'd':
+                    tSettings.bDebug = TRUE;
+                    tSettings.bPlayOnline = FALSE;
+                    break;
+                case 'c':
+                    tSettings.bPlayOnline = TRUE;
+                    tSettings.bDebug = FALSE;
+                    break;
+                case 'z':
+                    GetFromCommandLine(++line, tSettings.szConnectPass);
+                    break;
+                case 'h':
+                    GetFromCommandLine(++line, tSettings.szConnectHost);
+                    break;
+                case 'p':
+                    GetFromCommandLine(++line, tSettings.szConnectPort);
+                    break;
+                case 'n':
+                    GetFromCommandLine(++line, tSettings.szNickName);
+                    break;
+                case 'l':
+                    GetFromQuotes(++line, tSettings.szDebugScript);
+                    break;
+            }
+        }
+        ++line;
+    }
+}
+
+// 0x000c5d90
+DWORD __cdecl ClientIntegrityFrame(BYTE check)
+{
+    if (dwIntegrityFrameMarker == 69)
+    {
+        dwIntegrityFrameFirst = dwIntegrityComparisons;
+        dwIntegrityFramePrevious = dwIntegrityComparisons;
+        dwIntegrityFrameMarker = 70;
+        return ++dwIntegrityFrameCounter;
+    }
+    if (check)
+    {
+        if (dwIntegrityComparisons <= dwIntegrityFrameFirst && GameIntegrityMismatch(0x3b, 1, 6, 12, 17, 2, 50) != 69)
+            exit(0);
+        if (dwIntegrityFramePrevious >= dwIntegrityComparisons && GameIntegrityMismatch(0x3c, 1, 6, 12, 17, 2, 50) != 69)
+            exit(0);
+        dwIntegrityFramePrevious = dwIntegrityComparisons;
+    }
+    if (dwIntegrityFailures > 5 && GameIntegrityMismatch(0x41, 1, 6, 12, 17, 2, 50) != 69)
+        exit(0);
+    return ++dwIntegrityFrameCounter;
+}
+
+// 0x000c6630
+void TheGraphicsLoop()
+{
+    DoInitStuff();
+    BOOL fog = TRUE;
+    if (gDisableAllFog)
+        fog = FALSE;
+    if (pD3DDevice)
+    {
+        pD3DDevice->SetRenderState(D3DRS_FOGENABLE, fog);
+        pD3DDevice->SetRenderState(D3DRS_FOGTABLEMODE, D3DFOG_NONE);
+        pD3DDevice->SetRenderState(D3DRS_FOGVERTEXMODE, D3DFOG_LINEAR);
+    }
+    if (pNetGame)
+        pNetGame->Process();
+    if (pAudioStream)
+        pAudioStream->ControlGameRadio();
+    if (pGame)
+        pGame->m_pAudio->Process();
+}
+
+// 0x000c6780
+BOOL WINAPI ClientDllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
+{
+    if (reason == DLL_PROCESS_ATTACH)
+    {
+        hInstance = module;
+        Settings::Initialize();
+        if (tSettings.bDebug || tSettings.bPlayOnline)
+        {
+            SetUnhandledExceptionFilter(exc_handler);
+            dwGameLoop = (DWORD)TheGameLoop;
+            char archivePath[MAX_PATH];
+            GetModuleFileNameA(hInstance, archivePath, MAX_PATH);
+            int end = strlen(archivePath);
+            while (archivePath[end] != '\\')
+                --end;
+            memcpy(archivePath + end + 1, "samp.saa", 9);
+            // archivePath is not used, the relative name is opened
+            pFileSystem = new CArchiveFS;
+            if (!pFileSystem->Load("samp.saa"))
+            {
+                // clang-format off
+                __asm { int 3 }
+                // clang-format on
+            }
+            AddFontResourceA("gtaweap3.ttf");
+            AddFontResourceA("sampaux3.ttf");
+            InstallFileSystemHooks();
+            ArchiveInstallCursorHook();
+            pGame = new CGame;
+            _beginthread(LaunchMonitor, 0, 0);
+        }
+    }
+    else if (reason == DLL_PROCESS_DETACH && (tSettings.bDebug || tSettings.bPlayOnline))
+    {
+        UninstallFileSystemHooks();
+    }
+    return TRUE;
+}
+
+// 0x000c6930
+extern "C" BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
+{
+    return ClientDllMain(module, reason, reserved);
+}

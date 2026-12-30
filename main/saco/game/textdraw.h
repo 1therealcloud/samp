@@ -1,0 +1,117 @@
+#ifndef TEXTDRAW_H
+#define TEXTDRAW_H
+
+#include <stddef.h>
+#include <windows.h>
+
+#pragma pack(push, 1)
+struct TEXT_DRAW_TRANSMIT
+{
+    union
+    {
+        BYTE byteData[63];
+        struct
+        {
+            BYTE byteFlags;
+            float fLetterWidth, fLetterHeight;
+            DWORD dwLetterColor;
+            float fLineWidth, fLineHeight;
+            DWORD dwBoxColor;
+            BYTE byteShadow, byteOutline;
+            DWORD dwBackgroundColor;
+            BYTE byteStyle, byteSelectable;
+            float fX, fY;
+            short sModel;
+            float fRotation[3];
+            float fZoom;
+            short sVehicleColor1, sVehicleColor2;
+        };
+    };
+};
+struct TEXT_DRAW_DATA
+{
+    float fLetterWidth, fLetterHeight;
+    DWORD dwLetterColor;
+    BYTE byteUnk12, byteCentered, byteBox;
+    float fLineWidth, fLineHeight;
+    DWORD dwBoxColor;
+    BYTE byteProportional;
+    DWORD dwBackgroundColor;
+    BYTE byteShadow, byteOutline, byteAlignLeft, byteAlignRight;
+    DWORD dwStyle;
+    float fX, fY;
+    char cGXT[8];
+    DWORD dwParam1, dwParam2;
+    int iTextureSlot;
+    BYTE byteSelectable;
+    short sModel;
+    float fRotation[3];
+    float fZoom;
+    short sVehicleColor1, sVehicleColor2;
+};
+class CTextDraw
+{
+public:
+    char m_szText[801];
+    char m_szString[801 * 2];
+    TEXT_DRAW_DATA m_TextDrawData;
+    BYTE _pad9be;
+    BYTE m_byteHasSelectableRect, m_byteHasKeyCodes;
+    RECT m_rcSelectable;
+    BYTE m_byteHovered;
+    DWORD m_dwHoverColor;
+
+    // 0x000b32e0
+    CTextDraw(const TEXT_DRAW_TRANSMIT* info, const char* text);
+    // 0x00070d10
+    RECT* GetSelectableRect()
+    {
+        return m_TextDrawData.byteSelectable && m_byteHasSelectableRect ? &m_rcSelectable : 0;
+    }
+    // 0x00070d30
+    void SetHover(BYTE active, DWORD color)
+    {
+        m_byteHovered = active;
+        m_dwHoverColor = color;
+    }
+    // 0x000b2b50
+    ~CTextDraw();
+    // 0x000b2b60
+    void SetText(const char* text);
+    // 0x000b28d0
+    void LoadTexture();
+    // 0x000b3080
+    void Draw();
+    // 0x000b30a0
+    void PrepareModelPreview();
+    // 0x000b32b0
+    void DeleteDeviceObjects();
+    // 0x000b2c90
+    void DrawSprite();
+    // 0x000b2da0
+    void DrawString();
+};
+#pragma pack(pop)
+// 0x000b2750
+void GameReleaseTextDrawTexture(int slot);
+struct TextDrawRect
+{
+    float left, bottom, right, top;
+};
+// 0x002a9400
+extern void* pTextDrawTextures[200];
+// 0x002a9720
+extern DWORD dwTextDrawTextureUsed[200];
+// 0x00117884
+// 0x000b2720
+int GameAllocateTextDrawTexture();
+// 0x000b2750
+void GameReleaseTextDrawTexture(int slot);
+// 0x000b3560
+void GameDestroyTextDrawTexture(void* texture);
+// 0x000b28a0
+void GameDrawTextDrawTexture(void* texture, TextDrawRect* rect, DWORD* color);
+// 0x000b26f0
+BOOL GameInitializeTextDrawTextures();
+
+#endif // TEXTDRAW_H

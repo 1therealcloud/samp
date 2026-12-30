@@ -1,0 +1,266 @@
+#ifndef CUSTOMMODELS_H
+#define CUSTOMMODELS_H
+
+#include <stddef.h>
+#include <windows.h>
+
+#include "game/modelarray.h"
+
+struct GameModelInfo;
+
+#pragma pack(push, 1)
+struct CustomModelDownload
+{
+    void* file;
+    BYTE type;
+    DWORD downloaded, total, crc, hash, index;
+    char temporaryPath[261];
+};
+struct CustomModelWorker
+{
+    DWORD id;
+    BYTE active, paused, enabled, stop;
+    DWORD thread;
+    char url[257];
+    BYTE failed;
+    DWORD result;
+    CustomModelDownload download;
+};
+struct CustomModelRecord
+{
+    BYTE dffCached, txdCached;
+    BYTE dffMarked, txdMarked;
+    BYTE dffRequested, txdRequested;
+    BYTE failed;
+    BYTE type; // 1 ped, 2 object
+    DWORD virtualWorld;
+    int baseModel, model;
+    BYTE _pad14[50]; // never filled by the client
+    DWORD dffHash, txdHash;
+    DWORD dffSize, txdSize;
+    BYTE firstHour, lastHour;
+    BYTE loaded, releasePending;
+    DWORD releaseDelay;
+};
+#pragma pack(pop)
+#pragma pack(push, 1)
+class CCustomModels
+{
+public:
+    // null entries are not checked
+    // 0x0000cd50
+    void ProcessDelayedReleases();
+    // dff hash of the first type 2 record
+    // 0x0000cdb0
+    DWORD GetObjectDffHash(int model);
+    // 0x0000beb0
+    DWORD CountEnabledActiveWorkers();
+    // 0x0000bf40
+    DWORD CountEnabledPausedWorkers();
+
+    // 0x00008200
+    DWORD GetActiveVirtualWorld()
+    {
+        return virtualWorld;
+    }
+    // 0x00017820
+    void SetActiveVirtualWorld(DWORD world)
+    {
+        if (virtualWorld != world)
+        {
+            virtualWorld = world;
+            stopRequested = 0;
+            requestsFinished = 0;
+        }
+    }
+    // 0x00008210
+    BYTE GetStopFlag()
+    {
+        return stopRequested;
+    }
+    // 0x0000e400
+    void RequestStop()
+    {
+        stopRequested = 1;
+        StopWorkers();
+    }
+
+    CModelArray<CustomModelRecord*> records;
+    BYTE initialized;
+    char cacheDirectory[261], localDirectory[261];
+    DWORD transferState; // 1 downloading, 2 idle
+    DWORD virtualWorld;
+    DWORD expectedRecordCount;
+    BYTE recordsComplete, requestsFinished, stopRequested;
+    CustomModelDownload directDownload;
+    BYTE compressed[4096];
+    DWORD compressedLength;
+    BYTE workersStarted;
+    CustomModelWorker workers[6];
+    DWORD unpackedBytes, compressedBytes;
+    // 0x0000d070
+    void ProcessCompressedChunk(BYTE stage, DWORD unpackedLength, const void* data, DWORD length);
+    // 0x0000da80
+    bool VerifyDff(const char* filename, DWORD hash);
+    // 0x0000bfd0
+    bool VerifyTxd(const char* filename, DWORD hash);
+    // 0x0000dbd0
+    void FinishDownload(CustomModelDownload* download);
+    // 0x0000dff0
+    bool StartWorkers();
+    // 0x0000e0a0
+    void QueueUrl(CustomModelDownload* download, const char* url);
+    // 0x0000e180
+    void BeginUrlDownload(BYTE type, DWORD hash, const char* url);
+    // 0x0000c7e0
+    int FindResourceIndex(BYTE type, DWORD hash);
+    // 0x0000c830
+    bool FillDownloadInfo(BYTE type, DWORD hash, CustomModelDownload* download);
+    // 0x0000bc30
+    void WriteDownload(CustomModelDownload* download, const void* data, DWORD length);
+    // 0x0000c760
+    void AbortDownload(CustomModelDownload* download, int error, const char* detail);
+    // 0x0000d1c0
+    BOOL BeginDirectDownload(BYTE type, DWORD hash);
+    // counts entries without a file too
+    // 0x0000bca0
+    int FindWorkerByFile(void* file);
+    // 0x0000c8e0
+    int CountMissingResources();
+    // 0x0000b9c0
+    DWORD SanitizeCacheHost(char* output, DWORD capacity, const char* host);
+    // 0x0000ba40
+    void Initialize();
+    // 8 digits, no terminator
+    // 0x0000c0b0
+    DWORD ParseCacheHash(const char* filename);
+    // 0x0000c100
+    BOOL DeleteCachedDff(DWORD hash);
+    // 0x0000c140
+    BOOL DeleteCachedTxd(DWORD hash);
+    // 0x0000c180
+    BOOL DeleteTemporaryFile(const char* filename);
+    // every hash counts as present when the manifest is disabled
+    // 0x0000ca40
+    bool HasResourceHash(DWORD hash);
+    // 0x0000ca90
+    void PurgeUnusedCache();
+    // 0x0000cbf0
+    void RefreshCachedResources();
+    // 0x0000d030
+    void SetExpectedRecordCount(DWORD count);
+    // 0x0000d890
+    CCustomModels();
+    // the records are neither freed nor cleared
+    // 0x0000b990
+    void ClearTransferStorage();
+    // leaks the allocation when the base id is invalid
+    // 0x0000d550
+    DWORD AddRecord(DWORD index, const CustomModelRecord* record);
+    // 0x0000d5a0
+    DWORD DeleteRecord(DWORD index);
+    // signals the six workers, does not wait for them
+    // 0x0000bd10
+    void StopWorkers();
+    // 0x0000bd90
+    void ResumeReadyWorker();
+    // 0x0000bb10
+    bool IsDffCached(DWORD hash);
+    // 0x0000bba0
+    bool IsTxdCached(DWORD hash);
+    // 0x0000bd40
+    bool PauseReadyWorker();
+    // 0x0000bde0
+    int CountReadyWorkers();
+    // 0x0000c6e0
+    bool IsDffRequested(DWORD hash);
+    // 0x0000c720
+    bool IsTxdRequested(DWORD hash);
+    // 0x0000d270
+    BOOL RequestResource(DWORD index, BYTE type, DWORD hash, DWORD size);
+    // 0x0000d390
+    void Process();
+    // 0x0000c950
+    bool HasEarlierResourceRequest(int endIndex, DWORD hash);
+    // -1 while disabled
+    // 0x0000c9b0
+    int MarkResourceRequests();
+    // empty, the object is not unloaded
+    // 0x0000cd40
+    void ReleaseObjectEntry(int model);
+    // 0x0000cc80
+    bool IsPedEntry(int model);
+    // 0x0000ccc0
+    bool IsObjectEntry(int model);
+    // 0x0000cd00
+    BYTE GetLoadedFlag(int model);
+    // loads type 1 entries as a side effect
+    // 0x0000ce30
+    BOOL DoesExist(int model);
+    // time of the first type 2 record
+    // 0x0000cf00
+    BYTE GetObjectFirstHour(int model);
+    // 0x0000cf40
+    BYTE GetObjectLastHour(int model);
+    // txd hash of the first type 2 record
+    // 0x0000cdf0
+    DWORD GetObjectTextureHash(int model);
+    // 0x0000ce90
+    BOOL LoadObjectEntry(int model);
+    // 0x0000c1c0
+    BOOL LoadPedModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash);
+    // 0x0000c2e0
+    BOOL LoadObjectModel(DWORD base, DWORD model, DWORD dffHash, DWORD txdHash);
+};
+#pragma pack(pop)
+// 0x002aca28
+extern CCustomModels* pCustomModels;
+// 0x00156b44
+extern CCustomModels* pCustomDownloadManager;
+// 0x0000bcd0
+// 0x0000df90
+void __cdecl CustomModelDownloadThread(void* worker);
+// 0x000c52d0
+const char* CustomModelGetProxy();
+// 0x000b5900
+BOOL GameFileExists(const char* path);
+// 0x000a77c0
+BOOL GameRegisterCustomPed(int base, int model, const char* name, const char* dff, const char* txd);
+// 0x000a7820
+BOOL GameRegisterCustomObject(int base, int model, const char* name, const char* dff, const char* txd);
+// 0x000a7670
+GameModelInfo* GameClonePedModelInfo(int base, int model);
+// 0x000a76c0
+GameModelInfo* GameCloneObjectModelInfo(int base, int model);
+// 0x000a7750
+bool GameAttachModelTxd(int model, const char* name, const char* path);
+// 0x000b1b10
+void* GameLoadPedDff(const char* path);
+// 0x000b1bc0
+BOOL GameLoadObjectDff(const char* path, int model);
+// 0x000b41d0
+void __stdcall GamePublishPedClump(int model, void* clump);
+// 0x000b34a0
+int GameTxdAdd(const char* name);
+// 0x000b34c0
+DWORD GameTxdLoad(int index, const char* path);
+// 0x000b4260
+void __stdcall GameSetModelTxd(int model, int index);
+// 0x000b19c0
+void* GameRwStreamOpen(int type, int access, const void* data);
+// 0x000b1a00
+BOOL GameRwStreamClose(void* stream, void* data);
+// 0x000b1a80
+BOOL GameRwFindChunk(void* stream, DWORD type, DWORD* length, DWORD* version);
+// 0x000b1ad0
+void* GameRwReadClump(void* stream);
+// 0x000b1ba0
+DWORD GameLoadAtomicStream(void* stream, int model);
+// 0x000b4330
+void __stdcall GameSetModelReferenceCount(int model, WORD value);
+// 0x000b40e0
+BOOL __stdcall GameIsObjectModelInfo(GameModelInfo* info);
+// 0x001e0448
+extern DWORD dwLoadingCustomModel;
+
+#endif // CUSTOMMODELS_H

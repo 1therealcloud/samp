@@ -1,0 +1,269 @@
+#ifndef NETGAME_H
+#define NETGAME_H
+
+#include "game/scripting.h"
+
+#include <stddef.h>
+#include <windows.h>
+
+class CVehiclePool;
+class CPlayerPool;
+class CMenuPool;
+class CObjectPool;
+class CActorPool;
+class CPickupPool;
+class CGangZonePool;
+class CLabelPool;
+class CTextDrawPool;
+class RakClientInterface;
+
+struct Packet;
+struct VECTOR;
+#pragma pack(push, 1)
+struct CNetGameSettings
+{
+    BYTE m_bUseCJWalk;
+    int m_iDeathDropMoney;
+    float m_WorldBounds[4];
+    BYTE m_bAllowWeapons;
+    float m_fGravity;
+    BYTE m_bDisableEnterExits;
+    DWORD m_bVehicleDamageFilter;
+    BYTE m_byteHoldTime;
+    BYTE m_bInstagib;
+    BYTE m_bZoneNames;
+    BYTE m_byteFriendlyFire;
+    DWORD m_iSpawnsAvailable;
+    float m_fNameTagDrawDistance;
+    BYTE m_bManualVehicleControl;
+    BYTE m_byteWorldTime, m_byteWorldMinute, m_byteWeather;
+    BYTE m_bNameTagLOS;
+    DWORD m_iPlayerMarkersMode;
+    float m_fGlobalChatRadius;
+    BYTE m_bShowPlayerTags;
+    BYTE m_bLimitGlobalChatRadius;
+};
+struct CNetGamePools
+{
+    CVehiclePool* m_pVehiclePool;
+    CPlayerPool* m_pPlayerPool;
+    CPickupPool* m_pPickupPool;
+    CObjectPool* m_pObjectPool;
+    CActorPool* m_pActorPool;
+    CGangZonePool* m_pGangZonePool;
+    CLabelPool* m_pLabelPool;
+    CTextDrawPool* m_pTextDrawPool;
+    CMenuPool* m_pMenuPool;
+};
+class CNetGame
+{
+public:
+    enum
+    {
+        StateWaitingToConnect = 1,
+        StateConnecting = 2,
+        StateConnected = 5,
+        StateAwaitingInit = 6,
+        StateRestarting = 11
+    };
+    // 0x00001a90
+    RakClientInterface* GetRakClient()
+    {
+        return m_pRakClient;
+    }
+    // 0x00017800
+    CTextDrawPool* GetTextDrawPool()
+    {
+        return m_pPools->m_pTextDrawPool;
+    }
+    // 0x00017810
+    CGangZonePool* GetGangZonePool()
+    {
+        return m_pPools->m_pGangZonePool;
+    }
+    // 0x000a21f0
+    DWORD GetSettingsByte0()
+    {
+        return m_pSettings->m_bUseCJWalk;
+    }
+    DWORD GetSettingsByte0OutOfLine();
+
+    // 0x0000e3e0
+    CLabelPool* GetLabelPool()
+    {
+        return m_pPools->m_pLabelPool;
+    }
+    // 0x0000e3f0
+    void SetLanMode(DWORD value)
+    {
+        m_bLanMode = value;
+    }
+
+    // 0x00002e40 (out-of-line copy, called from the naked hooks)
+    CObjectPool* GetObjectPool()
+    {
+        return m_pPools->m_pObjectPool;
+    }
+    // 0x00002e50
+    CActorPool* GetActorPool()
+    {
+        return m_pPools->m_pActorPool;
+    }
+    // 0x00002e60
+    int GetGameState()
+    {
+        return m_iGameState;
+    }
+    // 0x00002e70
+    BOOL IsLanMode()
+    {
+        return (BOOL)m_bLanMode;
+    }
+    // 0x0000af40
+    void UpdateNetwork();
+    // 0x00008590
+    BYTE GetPacketID(Packet* packet);
+    // 0x000085b0
+    BYTE IsTimestampedPacket(Packet* packet); // the name is ours
+    // 0x00009df0
+    void Packet_AuthKey(Packet* packet);
+    // 0x0000aa60
+    void Packet_ConnectionSucceeded(Packet* packet);
+    // 0x0000a9d0
+    void Packet_ConnectionLost(Packet* packet);
+    // 0x0000a420
+    void Packet_PlayerSync(Packet* packet);
+    // 0x0000a6f0
+    void Packet_VehicleSync(Packet* packet);
+    // 0x00009730
+    void Packet_UnoccupiedSync(Packet* packet);
+    // 0x00009b10
+    void Packet_TrailerSync(Packet* packet);
+    // 0x00009830
+    void Packet_BulletSync(Packet* packet);
+    // 0x00009930
+    void Packet_AimSync(Packet* packet);
+    // 0x00009a20
+    void Packet_PassengerSync(Packet* packet);
+    // 0x00009c00
+    void Packet_MarkersSync(Packet* packet);
+    // 0x0000a230
+    void ShutdownForGameModeRestart();
+    // 0x00008810
+    void ProcessPools();
+    // 0x00008750
+    void ProcessCustomModelWait();
+    // 0x00008450
+    void InitialNotification();
+    // 0x000085e0
+    void InitGameLogic();
+    // 0x00008ad0
+    void Packet_DisconnectionNotification(Packet* packet);
+    // 0x00008b10
+    void Packet_InvalidPassword(Packet* packet);
+    void Packet_ModifiedPacket(Packet* packet);
+    // 0x00009fb0
+    void ResetMapIcons();
+    // 0x00009ff0
+    void SetMapIcon(BYTE index, float x, float y, float z, BYTE icon, DWORD color, int type);
+    // 0x0000a1e0
+    void ResetPools();
+    // 0x00008630
+    void Connect();
+    // 0x000086a0
+    void SpawnScreen();
+    // 0x00008a40
+    void Packet_RSAPublicKeyMismatch(Packet* packet);
+    // 0x00008a60
+    void Packet_ConnectionBanned(Packet* packet);
+    // 0x00008a80
+    void Packet_ConnectionRequestAccepted(Packet* packet);
+    // 0x00008aa0
+    void Packet_NoFreeIncomingConnections(Packet* packet);
+    // 0x00008b50
+    void Packet_ConnectAttemptFailed(Packet* packet);
+    // 0x00008230
+    void InitializePools();
+    // 0x00008cd0
+    void ResetPlayerPool();
+    // 0x00008d70
+    void ResetVehiclePool();
+    // 0x00008e10
+    void ResetTextDrawPool();
+    // 0x00008eb0
+    void ResetObjectPool();
+    // 0x00008f50
+    void ResetGangZonePool();
+    // 0x00008ff0
+    void ResetPickupPool();
+    // 0x00009050
+    void ResetMenuPool();
+    // 0x000090e0
+    void ResetLabelPool();
+    // 0x00009180
+    void ResetActorPool();
+    // 0x00008ca0
+    void DisableMapIcon(BYTE index);
+    // 0x000081d0
+    CPickupPool* GetPickupPool()
+    {
+        return m_pPools->m_pPickupPool;
+    }
+    // 0x000085d0
+    unsigned int GetCounter();
+    // 0x00008c00
+    void UpdatePlayerScoresAndPings();
+    // 0x000081e0
+    CMenuPool* GetMenuPool()
+    {
+        return m_pPools->m_pMenuPool;
+    }
+    // 0x000081f0
+    void SetGameState(DWORD state)
+    {
+        m_iGameState = state;
+    }
+    RakClientInterface* m_pRakClient;
+    BYTE _pad4[0x2c];
+    char m_szHostOrIp[257];
+    char m_szHostName[257];
+    BYTE m_byteDisableVehicleCollisions;
+    BYTE m_byteUpdateCameraTarget;
+    BYTE m_byteShowNameTagStatus;
+    int m_iPort;
+    DWORD m_bLanMode;
+    DWORD m_dwMapIcon[100];
+    int m_iGameState;
+    DWORD m_dwLastConnectAttempt;
+    CNetGameSettings* m_pSettings;
+    BYTE m_byteModelWaitActive;
+    DWORD m_dwModelWaitTick;
+    CNetGamePools* m_pPools;
+    // 0x0000b610
+    CNetGame(const char* host, int port, const char* nickname, const char* password);
+    // 0x00008b80
+    void ToggleNameTagStatus();
+    // 0x0000b290
+    void Process();
+    // 0x00009570
+    ~CNetGame();
+    // 0x00001170
+    CPlayerPool* GetPlayerPool()
+    {
+        return m_pPools->m_pPlayerPool;
+    }
+    // 0x00001180
+    CVehiclePool* GetVehiclePool()
+    {
+        return m_pPools->m_pVehiclePool;
+    }
+};
+#pragma pack(pop)
+// 0x00156b38
+extern DWORD dwNetPlayersInfoTick;
+// 0x00156b2c
+extern DWORD iVehiclePoolProcessFlag;
+// 0x00156b30
+extern DWORD iPickupPoolProcessFlag;
+
+#endif // NETGAME_H

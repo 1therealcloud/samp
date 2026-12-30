@@ -1,0 +1,193 @@
+#ifndef ENTITY_H
+#define ENTITY_H
+
+#include <stddef.h>
+#include <string.h>
+#include <windows.h>
+
+#include "game/common.h"
+
+// CColSphere
+struct GameColSphere
+{
+    VECTOR centre;
+    float radius;
+    BYTE data[4];
+};
+// 0x000b3990
+void GameReplaceBuildingModel(void* entity, DWORD model);
+// 0x000b4120
+DWORD __stdcall GameGetEntityVtable(const void* backend);
+#pragma pack(push, 1)
+// 0x0011e30c (vtable)
+class CEntity
+{
+public:
+    // 0x0009eb80
+    void SetAveragedSpeed(VECTOR speed);
+    // 0x0009f630
+    void SetEulerRotation(float x, float y, float z);
+
+    // 0x0009f500
+    void SetWaitingForCollision(BOOL enabled);
+    // 0x0009f540
+    void SetDontStream();
+    // 0x0009f580
+    void SetApplySpeed(BOOL apply);
+    // 0x0009f610
+    DWORD GetRwObjectWord38();
+    // 0x0009f7a0
+    void GetRwMatrixAngles(float* x, float* y, float* z);
+    // 0x0009f870
+    int GetModelAtomicCount();
+
+    VECTOR m_vecSpeedHistory[5];
+    ENTITY_TYPE* m_pEntity;
+    DWORD m_dwGTAId;
+    // 0x0009bce0
+    CEntity()
+    {
+        memset(m_vecSpeedHistory, 0, sizeof(m_vecSpeedHistory));
+    }
+
+    // 0x0009bd00
+    virtual ~CEntity() {}
+    // 0x0009f140
+    virtual void Add();
+    // 0x0009f240
+    virtual void Remove();
+    // 0x0009f5c0
+    void ClearCollidable();
+    // 0x0009e950
+    void GetMatrix(MATRIX4X4* matrix);
+    // 0x0009fb40
+    void ApplyMatrix(MATRIX4X4 matrix);
+    // 0x0009f0f0
+    float GetDistanceFromPoint(float x, float y, float z);
+    // 0x0009ea00
+    void SetMatrix(MATRIX4X4 matrix);
+    // 0x0009eb20
+    void GetMoveSpeedVector(VECTOR* speed);
+    // 0x0009eb50
+    void SetMoveSpeedVector(VECTOR speed);
+    // 0x0009ec70
+    void GetTurnSpeedVector(VECTOR* speed);
+    // 0x0009eca0
+    void SetTurnSpeedVector(VECTOR speed);
+    // 0x0009ecd0
+    void ApplyTurnSpeed();
+    // 0x0009ecf0
+    float GetDistanceFromCentreOfMassToBaseOfModel();
+    // 0x0009ed30
+    void GetBoundCentre(VECTOR* centre);
+    // 0x0009ee70
+    int GetModelIndex();
+    // 0x0009ef00
+    float GetDistanceFromLocalPlayerPed();
+    // 0x0009efd0
+    float GetDistanceToCamera();
+    // 0x0009f030
+    float GetDistanceToLocalPlayerNoHeight();
+    // 0x0009f560
+    void SetTunnelTransition();
+    // 0x0009fa20
+    void ProcessControl();
+    // 0x0009ed60
+    void GetBoundRect(DWORD argument);
+    // 0x0009f5d0
+    void SetClumpAlpha(DWORD argument);
+    // 0x0009f810
+    void ApplyTurnForce(float fx, float fy, float fz, float ox, float oy, float oz);
+    // 0x0009f840
+    void AddVehicleAudioEvent(DWORD argument);
+    // 0x0009f960
+    void RenderNow();
+    // 0x0009fba0
+    void ApplyMoveSpeed();
+    // 0x0009fa40
+    bool TestCollisionShapes(const GameColSphere* first, const GameColSphere* second, BYTE mode);
+    // true only if the model had to be loaded, not whenever it was changed
+    // 0x0009ed90
+    BOOL SetModelIndex(int model);
+    // 0x0009f210
+    BOOL DoesExist();
+    // 0x0009f260
+    BOOL EnforceWorldBoundries(float positiveX, float negativeX, float positiveY, float negativeY);
+    // 0x0009f400
+    BOOL HasExceededWorldBoundries(float positiveX, float negativeX, float positiveY, float negativeY);
+    // 0x0009f4a0
+    DWORD GetCollisionFlag();
+    // 0x0009f470
+    void SetCollisionFlag(BOOL enabled);
+    // 0x0009f4c0
+    void SetCollisionProcessed(BOOL processed);
+    // 0x0009f730
+    void GetEulerInverted(float* x, float* y, float* z);
+    // 0x0009f8a0
+    DWORD* GetRwObject();
+    // 0x0009f9f0
+    void DeleteRwObject();
+    // 0x0009fb20
+    bool IsIgnored();
+    // 0x0009fc20
+    BOOL IsStationary();
+    // 0x0009eac0
+    void UpdateRwFrame();
+    // 0x0009ee80
+    void TeleportTo(float x, float y, float z);
+};
+#pragma pack(pop)
+// 0x000b3720
+void __stdcall WorldAddEntity(void* entity);
+// 0x000b3740
+void __stdcall WorldRemoveEntity(void* entity);
+// 0x001181b8
+// 0x0011c660
+// 0x0011e644
+#endif
+
+#ifndef SAMP_ENTITY_COLLISION_H
+#define SAMP_ENTITY_COLLISION_H
+#include "game/util.h"
+typedef bool(__cdecl* GameEntityCollisionBackend)(const GameColSphere*, const GameColSphere*, void*);
+// 0x0018de60
+extern GameColSphere sphEntityCollisionShapeA;
+// 0x0018de4c
+extern GameColSphere sphEntityCollisionShapeB;
+// 0x0018de7c
+extern void* pEntityCollisionEntity;
+// 0x00155404
+extern GameEntityCollisionBackend EntityCollisionBackend;
+// 0x00155408
+extern void** ppEntityCollisionContextSlot;
+// 0x002abe5c
+extern void* pEntityCollisionSavedContext;
+// 0x002abe60
+extern BYTE byteEntityCollisionResult;
+// 0x000b5ea0
+float __cdecl GameGetModelCollisionRadius(int model);
+// 0x000b6070
+bool __stdcall GameEntityCollisionQueryDirect(const GameColSphere* first, const GameColSphere* second, void* entity);
+// 0x000b6090
+bool __stdcall GameEntityCollisionQueryScoped(const GameColSphere* first, const GameColSphere* second, void* entity);
+struct GameCollisionSphere
+{
+    VECTOR centre;
+    float radius;
+};
+// 0x000b60e0
+BOOL GameTestCollisionSpheres(const GameCollisionSphere* first, const GameCollisionSphere* second);
+// 0x000b43f0
+BYTE GameHasCollisionLoaded(const void* data);
+// 0x000b3710
+DWORD ProcessLineOfSight(const VECTOR* origin, const VECTOR* target, void* colPoint, void** entity, DWORD buildings, DWORD vehicles, DWORD peds, DWORD objects, DWORD dummies,
+                         DWORD seeThrough, DWORD cameraIgnore, DWORD shootThrough);
+#endif
+
+#ifndef SAMP_ENTITY_DETACH_H
+#define SAMP_ENTITY_DETACH_H
+// 0x0011bcc8
+// 0x0009f8b0
+void __cdecl GameRenderEntity(void* entity, void* object);
+
+#endif // ENTITY_H

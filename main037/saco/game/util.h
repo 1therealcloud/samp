@@ -1,0 +1,361 @@
+#ifndef UTIL_H
+#define UTIL_H
+
+#include "game/entity.h"
+
+#include <d3d9.h>
+
+#include <windows.h>
+// 0x000c5110
+inline IDirect3DDevice9* GameGetCurrentD3DDevice()
+{
+    return *(IDirect3DDevice9**)0xc97c28;
+}
+// 0x000c5510
+DWORD GameRwInvokeEngineSlot24(DWORD first, DWORD second);
+// 0x001181ac
+// 0x001181c4
+// 0x0011f578
+// 0x0011f574
+// 0x001181b4
+// 0x001179b0
+// 0x000b44e0
+float __cdecl GameNormalizeAngle(float angle);
+// 0x000b4850
+void GameTransformPoint(VECTOR* out, const MATRIX4X4* matrix, const VECTOR* delta);
+// 0x000b44b0
+float FloatOffset(float first, float second);
+// 0x000b6440
+VECTOR* __stdcall GameBuildAimUpVector(const VECTOR* direction, VECTOR* up);
+
+// no bounds check
+// 0x001553d8
+extern VECTOR vecRotationAxes[3];
+// 0x002aae14
+extern float fQueryAngle;
+// 0x000b5320
+void __cdecl GameRotateRwQuaternion(void* quaternion, int axis, float angle, int combine);
+// 0x000b5370
+void __cdecl GameQueryRwMatrixAngle(const MATRIX4X4* matrix, int axis, float* angle);
+// 0x000b53e0
+void __cdecl GameQueryRwQuaternionAngle(const void* quaternion, VECTOR* axis, float* angle);
+// 0x000b5410
+void __cdecl GameRotateRwMatrix(MATRIX4X4* matrix, const VECTOR* axis, float angle);
+// 0x000b5450
+void __cdecl GameOrthoNormalizeRwMatrix(MATRIX4X4* out, const MATRIX4X4* matrix);
+// 0x000b5480
+void __cdecl GameScaleRwMatrix(MATRIX4X4* matrix, const VECTOR* scale);
+// 0x000b4d20
+void GameRwQuaternionFromMatrix(void* quaternion, const MATRIX4X4* matrix);
+
+// 0x000b4630
+void VectorNormalise(VECTOR* vector);
+// 0x000b4750
+VECTOR* GameVectorCrossProduct(VECTOR* out, const VECTOR* left, const VECTOR* right);
+// rotation only, no translation
+// 0x000b4790
+VECTOR* GameTransformVectorByTranspose(VECTOR* out, const VECTOR* vector, const MATRIX4X4* matrix);
+
+typedef VECTOR*(__cdecl* GameRwPointTransformBackend)(VECTOR*, const VECTOR*, int, const MATRIX4X4*);
+typedef void(__cdecl* GameRwAxisRotateBackend)(MATRIX4X4*, const VECTOR*, float, int);
+// 0x001553d4
+extern GameRwPointTransformBackend PointTransformBackend;
+// 0x001553fc
+extern GameRwAxisRotateBackend AxisRotateBackend;
+// 0x0011f58c
+// 0x0011f590
+// 0x000b5210
+VECTOR* GameTransformRwVector(VECTOR* out, const VECTOR* vector, const MATRIX4X4* matrix);
+// 0x000b5230
+VECTOR* GameTransformRwPoint(VECTOR* out, const VECTOR* point, const MATRIX4X4* matrix);
+// 0x000b5260
+void GameRepeatRwMatrixInvert();
+// 0x000b5280
+void GameInvertRwMatrix(MATRIX4X4* out, const MATRIX4X4* matrix);
+// 0x000b52d0
+void GameRotateRwMatrixOnAxis(MATRIX4X4* matrix, int axis, float angle);
+// 0x000b54b0
+float DegToRad(float heading);
+
+typedef void*(__cdecl* GameRwObjectCallback)(void* object, void* data);
+// 0x000b1010
+int GameRwCountClumpAtomics(void* clump);
+// 0x000b1090
+void* GameRwForAllAtomics(void* clump, GameRwObjectCallback callback, void* data);
+// 0x000b10c0
+void* GameRwForAllFrameObjects(void* frame, GameRwObjectCallback callback, void* data);
+// 0x000b1360
+void GameRwDestroyTexture(void* texture);
+// 0x000b13d0
+void GameRwDestroyFrame(void* frame);
+// 0x000b1400
+void GameRwDestroyAtomic(void* atomic);
+// 0x000b1470
+void GameRwDestroyRaster(void* raster);
+// 0x000b14f0
+void GameRwClearCamera(void* camera, const void* color, DWORD flags);
+// 0x000b1520
+void GameRwBeginCameraUpdate(void* camera);
+// 0x000b1550
+void GameRwEndCameraUpdate(void* camera);
+// 0x000b15d0
+void GameRwRenderClump(void* clump);
+// 0x000b1740
+void GameRwAddClumpLight(void* clump, void* light);
+// 0x000b17a0
+void GameRwSetLightRadius(void* light, float radius);
+// 0x000b1880
+BOOL GameRwDestroyClump(void* clump);
+// 0x000b1030
+void* GameRwGetRenderCallback(const void* object);
+// 0x000b1130
+void* __stdcall GameRwGetRasterTexture(const void* object);
+// 0x000b14b0
+void GameRwWorldAddCamera(void* camera);
+// 0x000b1600
+void GameRwWorldAddClump(void* clump);
+// 0x000b1630
+void GameRwWorldRemoveClump(void* clump);
+// 0x000b1660
+void GameRwWorldRender();
+// 0x000b17c0
+void GameRwWorldAddLight(void* light);
+// 0x000b1800
+void GameRwWorldRemoveLight(void* light);
+// 0x000b1850
+void* GameRwCloneClump(void* clump);
+// 0x000b0ff0
+DWORD GameRwInvokeEngineSlot20(DWORD first, DWORD second);
+// 0x000b1100
+void* GameRwUnlockGeometry(void* geometry);
+// 0x000b1110
+DWORD GameRwLockGeometry(void* geometry);
+// 0x000b1840
+void GameRwSetVisibilityCamera(void* camera);
+// 0x000b1980
+void GameRwUpdateClumpHierarchy(void* clump);
+// 0x000b19a0
+void GameRwUpdateClumpAnimations(void* clump, float timeStep, DWORD onScreen);
+// 0x000b1050
+void* GameRwQueryAtomic7c(void* object);
+// 0x000b5df0
+void GameRwDestroyObject(void* object);
+// 0x000b5e30
+BOOL __stdcall GameRwRenderAtomic(void* object);
+// 0x000b5e70
+void __stdcall GameRwRenderObject(void* object);
+
+// 0x000b37a0
+int __stdcall GamePool_Ped_GetIndex(void* ped);
+// 0x000b3800
+DWORD __stdcall GamePool_Vehicle_GetIndex(void* vehicle);
+// 0x000b3870
+void* GamePoolBuildingGetArray();
+// 0x000b3890
+void* GamePoolDummyGetArray();
+// 0x000b38b0
+void* GamePoolObjectGetArray();
+// 0x000b3930
+bool GamePoolHasObjectModel(int model);
+// 0x000b3a00
+
+// 0x002a9a40
+extern int Height;
+// 0x002aae10
+extern void* dwRwImage;
+// 0x00155400
+extern void** ppSceneCameraSlot;
+// 0x000b57d0
+void GameCreateSceneRasters();
+// 0x000b5860
+void GameRenderWithSceneRasters();
+
+// 0x002aae18
+extern BYTE byteCollisionBoundingBox[0x1000];
+// 0x0015535c
+extern VECTOR vecPreviewAxes[3];
+// 0x000b1700
+void* GameRwCreateLight(int type);
+// 0x000b1770
+void GameRwSetLightColor(void* light, const float* rgba);
+// 0x000b12d0
+void* GameRwCreateRaster(int width, int height, int depth, int flags);
+// 0x000b1430
+void* GameRwCreateCamera();
+// 0x000b1390
+void* GameRwCreateFrame();
+// 0x000b18f0
+void GameRwTranslateFrame(void* frame, const VECTOR* position, int combine);
+// 0x000b1920
+void GameRwRotateFrame(void* frame, int axis, float angle);
+// 0x000b15b0
+void GameRwSetCameraRasters(void* camera, void* color, void* depth);
+// 0x000b1580
+void GameRwSetObjectFrame(void* object, void* frame);
+// 0x000b1680
+void GameRwSetClipDistances(void* camera, float farClip, float nearClip);
+// 0x000b16d0
+void GameRwSetViewWindow(void* camera, const float* window);
+// 0x000b18c0
+void GameRwSetProjection(void* camera, int projection);
+// 0x000b1320
+void* GameRwCreateTexture(void* raster);
+// 0x000b58e0
+void GameClearLocalPad(DWORD first, DWORD second);
+// 0x000b6020
+bool __stdcall GameWeaponFireInstantHit(void* weapon, void* shooter, const VECTOR* origin, const VECTOR* muzzle, void* victim, const VECTOR* target, const VECTOR* driveBy,
+                                        DWORD crossHair, DWORD effects);
+// 0x000b6050
+bool __stdcall GameWeaponFireSniper(void* weapon, void* shooter);
+// 0x00151b20
+extern DWORD dwHudColors[1000];
+// 0x0018f6c0
+extern DWORD dwUseHudColors[1000];
+// 0x000a6fc0
+void GameResetRadarColors();
+// 0x000a6f50
+void __stdcall SetRadarColor(DWORD index, DWORD color);
+// 0x000a6f70
+DWORD __stdcall TranslateColorCodeToRGBA(DWORD index);
+// 0x000b2790
+BOOL GameLoadTextureDictionary(const char* name, const char* filename, BYTE fromSamp);
+// 0x000b2860
+void* GameLoadDictionaryTexture(const char* dictionary, const char* name);
+// 0x000b3480
+int GameTxdFind(const char* name);
+// 0x000b3510
+void GameTxdPush();
+// 0x000b3520
+void GameTxdPop();
+// 0x000b3530
+void GameTxdSetCurrent(int index);
+// 0x000b3540
+void* GameTxdReadTexture(const char* name);
+// 0x000b34f0
+void GameTxdAddRef(int index);
+// 0x000b3500
+void GameTxdRemoveRef(int index);
+// 0x000b35b0
+void GameTxdRemove(int index);
+// 0x000b35d0
+void GameTxdRemoveSlot(int index);
+// 0x000b35f0
+DWORD GameTxdGetReferenceCount(int index);
+// 0x000b3580
+void GameTxdRemoveSlotByName(const char* name);
+// 0x000b1ce0
+void* GameRwGetGeometrySkin(void* geometry);
+// 0x000b1da0
+int GameRwRegisterClumpPlugin(DWORD pluginId);
+// 0x000b1e00
+int GameRwRegisterClumpPluginStream(DWORD pluginId, DWORD readCallback);
+// 0x000b1e60
+void GameRwEnableAutoMipmapping();
+// 0x000b1ca0
+void* GameRwGetFirstAtomic(void* clump);
+// 0x000b1d40
+void* GameRwGetClumpAnimHierarchy(void* clump);
+// 0x000b1d70
+void* GameRwCreateHierarchyAnimation(void* hierarchy);
+
+// 0x000b1d20
+void* GameRwGetClumpSkin(void* clump);
+
+// 0x000b3e40
+DWORD __stdcall GameTestCameraSphere(const VECTOR* centre, float radius);
+
+// 0x000b1170
+void __stdcall GameRwSetRasterTexture(void* object, void* replacement);
+// 0x000b11c0
+void* GameRwDumpAtomicMaterials(void* object, void* data);
+// 0x000b1260
+void* __stdcall GameRwDumpObjectFrameMaterials(void* object);
+// 0x000b1280
+void* GameRwKeepType1Object(void* object, void* data);
+// 0x000b12a0
+void* __stdcall GameRwEnumerateObjectFrameType1(void* object);
+// 0x000b1970
+void* GameRwGetObjectFrame(const void* object);
+// 0x000b1e90
+void* GameRwGetClumpWord8Minus64(void* clump, int index);
+
+// 0x00117884
+// 0x00118490
+// newton approximation, not sqrt
+// 0x000b55a0
+float GameApproximateSqrt(float value);
+// 0x0011f414
+// 0x0011f3f0
+// 0x0011f3cc
+
+// 0x000b62f0
+BOOL GameCopyBoneMatrix(ENTITY_TYPE* entity, MATRIX4X4* out, int bone);
+
+// 0x000b14a0
+DWORD GameCreateShadowCamera(DWORD argument);
+// 0x000b4770
+DWORD GameMultiply3x3(DWORD first, DWORD second, DWORD third);
+// 0x000b4360
+void GameReplaceBuildingPoolModels(int model, int replacement);
+
+// 0x000b44a0
+float FloatDifference(float first, float second);
+
+// 0x000b4510
+float __stdcall GameSquaredDistance2D(float x, float y, float otherX, float otherY);
+
+// 0x000b4540
+float __stdcall DistanceBetweenHorizontalPoints(float x, float y, float otherX, float otherY);
+
+// 0x000b4570
+float __stdcall DistanceBetweenPoints(float x, float y, float z, float otherX, float otherY, float otherZ);
+
+// 0x000b45b0
+float __stdcall GameSquaredDistance3D(float x, float y, float z, float otherX, float otherY, float otherZ);
+
+// 0x000b45f0
+float __stdcall GameSquaredDistanceVectors(const VECTOR* first, const VECTOR* second);
+
+// 0x000b4640
+float GameVectorLengthSquared(const VECTOR* vector);
+
+// 0x000b4670
+bool GameIsVectorWithinUnitBounds(const VECTOR* vector);
+BYTE GameIsSpeedValid(const VECTOR* speed);
+
+// 0x000b47b0
+void GameVectorCrossProductLocal(VECTOR* out, const VECTOR* left, const VECTOR* right);
+
+// 0x000b47f0
+float GetNormalisation(const VECTOR* vector);
+
+// 0x000b4820
+float GameVectorLengthSquaredD3dx(const VECTOR* vector);
+void GameVectorNormalize(VECTOR* out, const VECTOR* vector);
+
+// 0x000b4b20
+float GameLengthSquared3D(float x, float y, float z);
+
+// 0x000b4b40
+float GameVectorDotProduct(const VECTOR* first, const VECTOR* second);
+
+// 0x000b4cf0
+void GameScaleVector(VECTOR* out, const VECTOR* vector, float scale);
+
+// 0x000b5520
+float GameHeadingToRadiansBounded(float heading);
+
+// 0x000b38d0
+DWORD GameCountObjectPoolSlots();
+// 0x000b3900
+DWORD GameCountTxdPoolSlots();
+// 0x000b4130
+void __stdcall GameMakeClumpModelInfo(GameModelInfo* info);
+// 0x000b42c0
+void GameSetCollisionModelInfo(DWORD modelInfo);
+// 0x000b3620
+
+// 0x000b6260
+void GameGetEntityPositionAndHeading(ENTITY_TYPE* entity, VECTOR* position, float* heading);
+
+#endif // UTIL_H

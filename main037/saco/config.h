@@ -1,0 +1,128 @@
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <stddef.h>
+#include <windows.h>
+
+#pragma pack(push, 1)
+class CConfig
+{
+public:
+    enum
+    {
+        MAX_ENTRIES = 512,
+        MAX_ENTRY_NAME = 40
+    };
+    enum ValueType
+    {
+        VALUE_TYPE_NONE,
+        VALUE_TYPE_INT,
+        VALUE_TYPE_STRING,
+        VALUE_TYPE_FLOAT
+    };
+    struct ConfigEntry
+    {
+        char name[41];
+        BOOL readOnly;
+        int type;
+        int intValue;
+        float floatValue;
+        char* stringValue;
+    };
+    ConfigEntry entries[MAX_ENTRIES];
+    BOOL occupied[MAX_ENTRIES];
+    char filename[261];
+    int upperBound; // highest used index + 1
+    // 0x00065e60
+    CConfig(const char*);
+    // 0x00065680
+    ~CConfig();
+    // 0x000656c0
+    void FindFirstFree();
+    // 0x00065710
+    int GetIndex(const char*);
+    // 0x000657b0
+    bool DoesExist(const char*);
+    // 0x000657d0
+    int CreateEntry(const char*);
+    // 0x00065890
+    int GetIntValue(const char*);
+    // 0x000658c0
+    const char* GetStringValue(const char*);
+    // 0x000658f0
+    float GetFloatValue(const char*);
+    // 0x00065920
+    BOOL Free(const char*);
+    // 0x00065980
+    int GetValueType(const char*);
+    // 0x000659b0
+    ConfigEntry* GetEntry(int);
+    // 0x000659e0
+    int GetType(const char*);
+    // 0x00065a50
+    BOOL Save();
+    // 0x00065b00
+    BOOL WriteIntValue(const char*, int, BOOL = FALSE);
+    // 0x00065b60
+    BOOL WriteStringValue(const char*, const char*, BOOL = FALSE);
+    // 0x00065c00
+    BOOL WriteFloatValue(const char*, float, BOOL = FALSE);
+    // 0x00065c60
+    void Write(const char*, char*);
+    // 0x00065cf0
+    BOOL Load();
+};
+#pragma pack(pop)
+// 0x002aca0c
+extern CConfig* pConfig;
+
+#pragma pack(push, 1)
+struct GAME_SETTINGS
+{
+    BOOL bDebug, bPlayOnline;
+    BOOL bWindowedMode;
+    char szConnectPass[257], szConnectHost[257], szConnectPort[257], szNickName[257], szDebugScript[257];
+};
+#pragma pack(pop)
+// 0x002abe78
+extern GAME_SETTINGS tSettings;
+
+namespace Settings
+{
+// 0x000c5c90
+void Initialize();
+// 0x000c5590
+void GetFromCommandLine(const char* line, char* output);
+// 0x000c55e0
+void GetFromQuotes(const char* line, char* output);
+} // namespace Settings
+
+// 0x002ac498
+extern char szConfigFilename[520];
+
+// 0x002ac6a0
+extern char szChatFilename[264];
+
+// 0x002ac7a8
+extern char szDataDirectory[261];
+
+// 0x002ac8b0
+extern char szCacheDirectory[261];
+
+// 0x000c51a0
+const char* ClientGetDataDirectory();
+
+// 0x000c51b0
+const char* ClientGetCacheDirectory();
+
+// true for directories too
+// 0x000b5900
+BOOL GameFileExists(const char* path);
+
+// 0x000c51c0
+void ClientInitializeCacheDirectory();
+
+// 0x000c5340
+void ClientInitializePaths();
+
+#endif // CONFIG_H

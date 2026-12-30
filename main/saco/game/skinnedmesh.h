@@ -1,0 +1,90 @@
+#ifndef SKINNEDMESH_H
+#define SKINNEDMESH_H
+
+#include <d3dx9.h>
+
+#include <stddef.h>
+
+struct SkinFrame : D3DXFRAME
+{
+    D3DXMATRIX combined;
+    // 0x000b87f0
+    SkinFrame()
+    {
+    }
+};
+struct SkinMeshContainer : D3DXMESHCONTAINER
+{
+    IDirect3DTexture9** textures;
+    D3DMATERIAL9* materialStorage;
+    ID3DXMesh* workingMesh;
+    D3DXMATRIX* boneOffsets;
+    D3DXMATRIX** boneFrames;
+    void* attributeTable;
+    DWORD attributeGroups;
+};
+
+// 0x0011f8c8 (vtable)
+class CSkinHierarchyAllocator : public ID3DXAllocateHierarchy
+{
+public:
+    // 0x000b9340
+    CSkinHierarchyAllocator();
+    // 0x000b8ad0
+    HRESULT __stdcall CreateFrame(LPCSTR name, D3DXFRAME** out);
+    // 0x000b8800
+    HRESULT __stdcall CreateMeshContainer(LPCSTR name, const D3DXMESHDATA* mesh, const D3DXMATERIAL* materials, const D3DXEFFECTINSTANCE* effects, DWORD materialCount,
+                                          const DWORD* adjacency, ID3DXSkinInfo* skin, D3DXMESHCONTAINER** out);
+    // 0x000b86b0
+    HRESULT __stdcall DestroyFrame(D3DXFRAME* frame);
+    // 0x000b86e0
+    HRESULT __stdcall DestroyMeshContainer(D3DXMESHCONTAINER* container);
+};
+
+class MATRIX4X4;
+class CSkinnedMesh
+{
+public:
+    IDirect3DDevice9* device;
+    SkinMeshContainer* mesh;
+    SkinFrame* root;
+    D3DXMATRIX* boneMatrices;
+    D3DXVECTOR3 center;
+    float radius;
+    DWORD maximumBones, currentAnimation, animationCapacity;
+    ID3DXAnimationController* controller;
+    // 0x000b8bc0
+    CSkinnedMesh(IDirect3DDevice9* device);
+    // 0x000b9510
+    virtual ~CSkinnedMesh();
+    // 0x000b8c30
+    void SetupBonePointers(SkinFrame* frame, const D3DXMATRIX* parent);
+    // 0x000b8d10
+    void SetAnimation(DWORD index);
+    // 0 drawn, 1 no device, 2 no mesh
+    // 0x000b8d60
+    int Render(const MATRIX4X4* matrix);
+    // 0x000b9190
+    void DrawFrame(SkinFrame* frame);
+    // 0x000b9250
+    void Nop(DWORD first, DWORD second, DWORD third);
+    // 0x000b9260
+    void DumpBones();
+    // 0x000b92e0
+    void UpdateFrameMatrices(SkinFrame* frame, const D3DXMATRIX* parent);
+    // 1 on failure, 0 on success
+    // 0x000b9350
+    int Load(const char* filename);
+    // the argument is not used
+    // 0x000b9450
+    void UpdateSkin(DWORD unused);
+};
+
+// 0x0011f860
+extern const char szSkinTextureDirectory[];
+// 0x0011f84c
+extern const char szSkinTextureFailed[];
+// 0x0011f838
+extern const char szSkinTextureLoaded[];
+
+#endif // SKINNEDMESH_H

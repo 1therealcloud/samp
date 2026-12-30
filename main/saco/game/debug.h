@@ -1,0 +1,131 @@
+#ifndef SAMP_GAME_DEBUG_H
+#define SAMP_GAME_DEBUG_H
+#include <stdio.h>
+#include <windows.h>
+// 0x000b3cf0
+const char* GetTaskNameFromTask(void* task);
+// task types of the game
+enum
+{
+    TASK_COMPLEX_FALL_AND_GET_UP = 208,
+    TASK_COMPLEX_JUMP = 211,
+    TASK_COMPLEX_IN_WATER = 268,
+    TASK_SIMPLE_NAMED_ANIM = 401,
+    TASK_COMPLEX_LEAVE_CAR = 704,
+    TASK_SIMPLE_SLIDE_TO_COORD = 934,
+    TASK_SIMPLE_FIGHT = 1016,
+    TASK_SIMPLE_GANG_DRIVEBY = 1022,
+};
+// 0x0011f56c
+// 0x000b3ca0
+DWORD GetTaskTypeFromTask(void* task);
+// 0x000b3c50
+void* GetNextTaskFromTask(void* task);
+struct VECTOR;
+struct GTA_CONTROLSET;
+class CCamera;
+class CVehicle;
+// 0x0009dee0
+void GameDebugEntity(DWORD first, DWORD second, DWORD stage);
+// 0x0009df00
+void GameDebugScreensOff();
+// 0x001518d4
+extern DWORD iSelection;
+// 0x0018dd48
+extern GTA_CONTROLSET* pControls;
+// 0x0018dd4c
+extern CCamera* pCam;
+// 0x0018de30
+extern DWORD bSelVehicleInit;
+// 0x0018de34
+extern CVehicle* pVehicle;
+// 0x0018ddec
+extern DWORD dwDebugEntity1;
+// 0x0018ddf0
+extern DWORD dwDebugEntity2;
+// 0x0011c198
+// 0x0009df10
+void GameBuildRecreateVehicle();
+// 0x0009df50
+void GameDrawDebugEntities();
+// 0x000b3a00
+DWORD __stdcall GameCountUnusedModelSlots();
+#endif
+
+// 0x0018dc20
+extern BYTE byteUnusedDebugFlag;
+// 0x0018dd50
+extern float fDebugHeightmapStartX;
+// 0x0018dde4
+extern float fDebugHeightmapStartY;
+// 0x0018de18
+extern DWORD dwDebugHeightmapStage;
+// 0x0018de28
+extern DWORD dwDebugHeightmapFlagCopy;
+// 0x0018de2c
+extern FILE* pDebugHeightmapFile;
+// 0x00117d30
+// 0x0009dc80
+float GameDebugGroundHeight(const VECTOR* position);
+// 0x0009dcd0
+void GameDebugWriteHeightmap();
+// 0x0009dda0
+void GameDebugOpenHeightmap();
+// 0x0009d3a0
+void __stdcall GameSetUnusedDebugFlag(BYTE value);
+
+#ifndef SAMP_GAME_DEBUG_PLACEMENT_H
+#define SAMP_GAME_DEBUG_PLACEMENT_H
+#pragma pack(push, 1)
+struct GameDebugPlacementRecord
+{
+    float x, y, z, qx, qy, qz, qw;
+    int model;
+    int areaCodeAndFlags;
+    int lodIndex;
+};
+#pragma pack(pop)
+// 0x0018dc1c
+extern FILE* pDebugPlacementFile;
+// 0x0011e3d8
+extern const char szDebugPlacementFilename[];
+// 0x0011e3a8
+extern const char szDebugPlacementFormat[];
+// 0x0011e340
+// 0x0011d7c0
+// 0x0011e36c
+// 0x0011e368
+// 0x0009ce60
+void GameDebugWriteEntityPlacement(struct ENTITY_TYPE* entity, FILE* file);
+// 0x0009d100
+int GameDebugWritePlacementRecord(const GameDebugPlacementRecord* record);
+
+#endif
+
+// 0x001518d0
+extern DWORD dwDebugHeightmapTileEnd;
+// 0x0018de1c
+extern DWORD dwDebugHeightmapFinished;
+// 0x0018de20
+extern DWORD dwDebugHeightmapTilePrepared;
+// 0x0018de24
+extern DWORD dwDebugHeightmapWaitFrames;
+// 0x0009dba0
+void GameDebugSelectHeightmapBlock(int index);
+// 0x0009dc30
+void GameDebugMoveToHeightmapBlock();
+// 0x0009ddd0
+void GameDebugProcessHeightmap();
+
+// 0x0011f594
+// 0x0011f5cc
+// 0x0011f5a0
+// 0x0011f5ac
+// 0x0009cf80
+void GameDebugExportWorldPlacements();
+// 0x000b5610
+void GameDebugBindRasterResult();
+// 0x000b5690
+void GameDebugWriteRasterImage(void* raster, const char* filename);
+// 0x000b5700
+void GameDebugDumpRasterImages();

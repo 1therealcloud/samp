@@ -1,0 +1,37 @@
+Microsoft Visual Studio Solution File, Format Version 8.00
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "saco", "saco\saco.vcproj", "{B68A7D03-6F39-44F4-935C-6D36DA5A8F34}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "server", "server\server.vcproj", "{8F93A3FA-F361-427C-9E33-014FED49A1B6}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "bot", "bot\bot.vcproj", "{A349E271-5E59-538A-97DC-FE477D287103}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfiguration) = preSolution
+		Debug = Debug
+		Release = Release
+	EndGlobalSection
+	GlobalSection(ProjectConfiguration) = postSolution
+		{B68A7D03-6F39-44F4-935C-6D36DA5A8F34}.Debug.ActiveCfg = Debug|Win32
+		{B68A7D03-6F39-44F4-935C-6D36DA5A8F34}.Debug.Build.0 = Debug|Win32
+		{B68A7D03-6F39-44F4-935C-6D36DA5A8F34}.Release.ActiveCfg = Release|Win32
+		{B68A7D03-6F39-44F4-935C-6D36DA5A8F34}.Release.Build.0 = Release|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Debug.ActiveCfg = Debug|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Debug.Build.0 = Debug|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Release.ActiveCfg = Release|Win32
+		{8F93A3FA-F361-427C-9E33-014FED49A1B6}.Release.Build.0 = Release|Win32
+		{A349E271-5E59-538A-97DC-FE477D287103}.Debug.ActiveCfg = Debug|Win32
+		{A349E271-5E59-538A-97DC-FE477D287103}.Debug.Build.0 = Debug|Win32
+		{A349E271-5E59-538A-97DC-FE477D287103}.Release.ActiveCfg = Release|Win32
+		{A349E271-5E59-538A-97DC-FE477D287103}.Release.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal
