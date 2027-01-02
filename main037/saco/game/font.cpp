@@ -98,7 +98,7 @@ __declspec(naked) void Font_SetRightJustifyWrap(float wrap)
 }
 
 // 0x0009fd30
-__declspec(naked) void Font_UseBox(int use, int unknown)
+__declspec(naked) void Font_UseBox(int use, int unk)
 {
     // clang-format off
     __asm mov eax,0x7195c0

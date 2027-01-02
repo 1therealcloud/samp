@@ -23,7 +23,7 @@ void Font_SetProportional(int proportional);
 // 0x0009fd20
 void Font_SetRightJustifyWrap(float wrap);
 // 0x0009fd30
-void Font_UseBox(int use, int unknown);
+void Font_UseBox(int use, int unk);
 // 0x0009fd40
 void Font_UseBoxColor(DWORD color);
 // 0x0009fd50
