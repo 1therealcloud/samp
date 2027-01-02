@@ -23,7 +23,7 @@ public:
     CRwChunk* GeometryList;
     CRwChunk* Atomic;
     CRwChunk* Extension;
-    unsigned int Unknown44;
+    unsigned int FrameCount;
     RwFrame* Frames;
 
     // 0x00002300
@@ -39,7 +39,7 @@ public:
         Atomic = 0;
         Extension = 0;
         HasCol = false;
-        Unknown44 = 0;
+        FrameCount = 0;
         Frames = 0;
     }
 

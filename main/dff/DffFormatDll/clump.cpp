@@ -239,7 +239,7 @@ bool CClump::RebuildGeometry()
     if (Geometries.Count <= 0)
         return false;
     CGeometry* Geometry = Geometries.Get(0);
-    if (Geometry && (Geometry->Modified || Geometry->Unknown01))
+    if (Geometry && (Geometry->Modified || Geometry->ModifiedOther))
     {
         CRwChunk* List = new CRwChunk;
         CRwChunk* Header = new CRwChunk;

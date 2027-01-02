@@ -155,7 +155,7 @@ bool CGeometry::ReadSkin(CMemoryStream* Stream)
     Skin.BoneCount = Stream->ReadByte();
     Skin.UsedBoneCount = Stream->ReadByte();
     Skin.MaxWeights = Stream->ReadByte();
-    Skin.Unused = Stream->ReadByte();
+    Skin.Padding = Stream->ReadByte();
     if (Skin.BoneCount >= 64 || Skin.UsedBoneCount > Skin.BoneCount)
         return false;
     Skin.Bones = static_cast<unsigned char*>(calloc(Skin.UsedBoneCount, 1));

@@ -7,12 +7,12 @@
 struct ColHeader
 {
     unsigned int Magic, Size;
-    char Name[20];
-    unsigned short ModelId, Unknown1e;
+    char Name[22];
+    unsigned short ModelId;
     CVector Min, Max, Center;
     float Radius;
     unsigned short SphereCount, BoxCount, FaceCount;
-    unsigned char LineCount, Unknown4f;
+    unsigned char LineCount, Padding;
     unsigned int Flags;
     unsigned int SphereOffset, BoxOffset, LineOffset, VertexOffset, FaceOffset, PlaneOffset;
     unsigned int ShadowFaceCount, ShadowVertexOffset, ShadowFaceOffset;
@@ -59,7 +59,7 @@ public:
     CColModel()
     {
         memset(&Header, 0, sizeof(Header));
-        Header.Unknown1e = 0xffff;
+        Header.ModelId = 0xffff;
         Header.Magic = 0x334c4f43;
         Faces = 0;
         FaceCount = 0;

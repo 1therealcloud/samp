@@ -40,15 +40,15 @@ struct RwSplit
 };
 struct RwSkin
 {
-    unsigned char BoneCount, UsedBoneCount, MaxWeights, Unused;
+    unsigned char BoneCount, UsedBoneCount, MaxWeights, Padding;
     unsigned char* Bones;
     unsigned int* Indices;
     float* Weights;
     float* Matrices;
     unsigned int BoneLimit, MeshCount, RleCount;
-    void* Unknown20;
-    void* Unknown24;
-    void* Unknown28;
+    void* SplitBoneRemap;
+    void* SplitRunCounts;
+    void* SplitRuns;
 };
 
 struct RwMorphTarget
@@ -64,7 +64,7 @@ struct RwMorphTarget
 class CGeometry
 {
 public:
-    bool Modified, Unknown01;
+    bool Modified, ModifiedOther;
     unsigned int Error, ErrorDetail;
     unsigned short Flags, Format;
     int TriangleCount, VertexCount, MorphCount;
@@ -106,7 +106,7 @@ public:
         SplitCount = 0;
         IndexCount = 0;
         Modified = false;
-        Unknown01 = false;
+        ModifiedOther = false;
         memset(&Skin, 0, sizeof(Skin));
         MaterialChunk = 0;
         ExtensionChunk = 0;
@@ -165,20 +165,20 @@ public:
             free(Skin.Matrices);
             Skin.Matrices = 0;
         }
-        if (Skin.Unknown20)
+        if (Skin.SplitBoneRemap)
         {
-            free(Skin.Unknown20);
-            Skin.Unknown20 = 0;
+            free(Skin.SplitBoneRemap);
+            Skin.SplitBoneRemap = 0;
         }
-        if (Skin.Unknown24)
+        if (Skin.SplitRunCounts)
         {
-            free(Skin.Unknown24);
-            Skin.Unknown24 = 0;
+            free(Skin.SplitRunCounts);
+            Skin.SplitRunCounts = 0;
         }
-        if (Skin.Unknown28)
+        if (Skin.SplitRuns)
         {
-            free(Skin.Unknown28);
-            Skin.Unknown28 = 0;
+            free(Skin.SplitRuns);
+            Skin.SplitRuns = 0;
         }
         unsigned int i;
         unsigned int Count = Materials.Count;
