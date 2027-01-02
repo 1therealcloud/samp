@@ -70,6 +70,5 @@ With `OK` the `.map` gets the original link time too, and the `.pdb` the link ti
 | [`0.3.7-R5`](../../tree/0.3.7-R5) | the same versions as `main037`, with `announce`, `arctool2` and the `samp.saa` files |
 | [`matching`](../../tree/matching) | 0.3.DL-R1 client, ninja build and the scripts that compare it with the original |
 | [`dev`](../../tree/dev) | client with fixes and improvements, for Visual Studio 2022 |
-| [`server`](../../tree/server) | old attempt at the 0.3.DL-R1 server, use `main/server` instead |
 
 `pawno`, `samp_debug` (`launch3`) and `rcon` are in `0.1b`. They need other compilers: Visual C++ 6 for `samp_debug` and `rcon`, Delphi 7 for `pawno`.
