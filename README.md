@@ -2,6 +2,10 @@
 
 Reconstructed sources of San Andreas Multiplayer that build into the same files as the released ones, byte for byte.
 
+The goal is to know exactly how SA-MP works, not to make a new client. The code is kept as it was, with its bugs, so that it can be checked against the released files.
+
+SA-MP was made by Kalcor and the SA-MP Team. This is an unofficial reconstruction, partly based on the 0.2x sources, and is not affiliated with them.
+
 | folder | client | server, npc |
 | --- | --- | --- |
 | `main` | 0.3.DL-R1 | 0.3.DL-R1 |
